@@ -6653,6 +6653,10 @@ public enum L10n {
         /// Shake the App to open debug
         public static var title: String { return L10n.tr("Localizable", "settings.debugging.shake_disclaimer_optional.title") }
       }
+      public enum ShowCameraStreamTypeBadge {
+        /// Show camera stream type badge
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.show_camera_stream_type_badge.title") }
+      }
       public enum SimulateRestoredDevice {
         /// Simulate a restore from another device?
         public static var alertTitle: String { return L10n.tr("Localizable", "settings.debugging.simulate_restored_device.alert_title") }

@@ -1,10 +1,10 @@
-import AVKit
+import AVFoundation
 import Shared
 import SwiftUI
 
 /// A SwiftUI view for playing HLS camera streams.
 struct CameraStreamHLSView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     private let server: Server
     private let cameraEntityId: String
@@ -21,6 +21,7 @@ struct CameraStreamHLSView: View {
     @State private var isLoading = true
     @State private var errorMessage: String?
     @State private var hasCalledFallback = false
+    @State private var recovery: CameraHLSPlaybackRecovery
 
     init(
         server: Server,
@@ -28,6 +29,7 @@ struct CameraStreamHLSView: View {
         cameraName: String? = nil,
         controlsVisible: Binding<Bool>? = nil,
         isMuted: Bool = false,
+        recovery: CameraHLSPlaybackRecovery = CameraHLSPlaybackRecovery(),
         onHLSUnsupported: (() -> Void)? = nil,
         onVideoStarted: (() -> Void)? = nil
     ) {
@@ -36,19 +38,15 @@ struct CameraStreamHLSView: View {
         self.cameraName = cameraName
         self.controlsVisible = controlsVisible
         self.isMuted = isMuted
+        self._recovery = State(initialValue: recovery)
         self.onHLSUnsupported = onHLSUnsupported
         self.onVideoStarted = onVideoStarted
     }
 
     var body: some View {
-        ZStack {
-            Color.black.edgesIgnoringSafeArea(.all)
-
-            if let player {
-                VideoPlayer(player: player)
-                    .edgesIgnoringSafeArea(.all)
-            }
-
+        CameraZoomableView(controlsVisible: controlsVisible) {
+            CameraHLSPlayerSurface(player: player)
+        } overlay: {
             if isLoading {
                 CameraStreamLoadingView()
             }
@@ -66,20 +64,22 @@ struct CameraStreamHLSView: View {
                 }
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            controlsVisible?.wrappedValue.toggle()
-        }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .task { await loadStream() }
         .onChange(of: isMuted) { _ in applyMute(to: player) }
         .onChange(of: player) { applyMute(to: $0) }
-        .onDisappear {
-            player?.pause()
-            player = nil
-            assetLoader = nil
-        }
+        .onChange(of: scenePhase) { recovery.sceneActiveChanged(to: $0 == .active, player: player) }
+        .onDisappear { stopPlayback() }
+    }
+
+    /// Non-private for tests.
+    @MainActor
+    func stopPlayback() {
+        recovery.stop()
+        player?.pause()
+        player = nil
+        assetLoader = nil
     }
 
     @MainActor
@@ -161,8 +161,9 @@ struct CameraStreamHLSView: View {
             avPlayer.play()
         case .item(.failed):
             handleError(avPlayer.currentItem?.error?.localizedDescription ?? L10n.CameraPlayer.Errors.unknown)
-        case .timeControl(.playing):
-            onVideoStarted?()
+        case let .timeControl(status):
+            if status == .playing { onVideoStarted?() }
+            recovery.timeControlChanged(to: status, of: avPlayer)
         default:
             break
         }
@@ -177,6 +178,7 @@ struct CameraStreamHLSView: View {
         let playerItem = AVPlayerItem(asset: asset)
         let avPlayer = AVPlayer(playerItem: playerItem)
         applyMute(to: avPlayer)
+        recovery.begin()
         player = avPlayer
 
         let events = playerItem.publisher(for: \.status).map(PlaybackEvent.item)

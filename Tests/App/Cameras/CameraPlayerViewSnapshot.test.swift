@@ -4,6 +4,7 @@ import HAKit_Mocks
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import SnapshotTesting
 import SwiftUI
 import XCTest
@@ -18,6 +19,7 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
     private var previousWebhooks: WebhookManager!
     private var server: Server!
     private var connection: HAMockConnection!
+    private var settings: PrivateSettingsStore?
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -59,6 +61,8 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
         previousWebhooks = nil
         connection = nil
         server = nil
+        settings?.restore()
+        settings = nil
         super.tearDown()
     }
 
@@ -101,6 +105,26 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
         ])))
 
         _ = try waitForRequest("camera/webrtc/get_client_config")
+    }
+
+    func testACameraWithTheStreamTypeBadgeSwitchedOnMountsItsPlayer() throws {
+        settings = PrivateSettingsStore()
+        Current.settingsStore.showCameraStreamTypeBadge = true
+        let window = try XCTUnwrap(
+            UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first
+        )
+        let previousRoot = window.rootViewController
+        defer { window.rootViewController = previousRoot }
+        window.rootViewController = UIHostingController(rootView: player(sizeClass: .regular))
+        window.makeKeyAndVisible()
+
+        let capabilities = try waitForRequest("camera/capabilities")
+        capabilities.completion(.success(.init(value: [
+            "frontend_stream_types": ["web_rtc"],
+        ])))
+
+        _ = try waitForRequest("camera/webrtc/get_client_config")
+        window.layoutIfNeeded()
     }
 
     func testACameraOfferingBothLoadsHLSNextToWebRTC() throws {

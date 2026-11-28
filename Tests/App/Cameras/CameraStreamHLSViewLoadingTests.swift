@@ -1,4 +1,5 @@
 import AVFoundation
+import AVKit
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
@@ -53,6 +54,7 @@ struct CameraStreamHLSViewLoadingTests {
     private final class Recorder {
         var fallbacks = 0
         var started = 0
+        var resumed = 0
     }
 
     private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) async -> Bool {
@@ -234,6 +236,72 @@ struct CameraStreamHLSViewLoadingTests {
 
         #expect(recorder.fallbacks == 1)
         #expect(recorder.started == 0)
+    }
+
+    @Test func aStreamThatPausesAfterPlayingIsResumed() async {
+        let recorder = Recorder()
+        let view = CameraStreamHLSView(
+            server: server(reachable: true),
+            cameraEntityId: "camera.porch",
+            recovery: CameraHLSPlaybackRecovery(delay: 0.01) { _ in recorder.resumed += 1 }
+        )
+        let player = AVPlayer()
+
+        view.handle(.timeControl(.playing), of: player)
+        view.handle(.timeControl(.paused), of: player)
+
+        let resumed = await waitUntil(timeout: 30) { recorder.resumed == 1 }
+        #expect(resumed)
+    }
+
+    @Test func aStreamThatWasClosedIsNotResumed() async {
+        let recorder = Recorder()
+        let view = CameraStreamHLSView(
+            server: server(reachable: true),
+            cameraEntityId: "camera.porch",
+            recovery: CameraHLSPlaybackRecovery(delay: 0.1) { _ in recorder.resumed += 1 }
+        )
+        let player = AVPlayer()
+
+        view.handle(.timeControl(.playing), of: player)
+        view.handle(.timeControl(.paused), of: player)
+        view.stopPlayback()
+        try? await Task.sleep(for: .milliseconds(400))
+
+        #expect(recorder.resumed == 0)
+    }
+
+    /// The picture is drawn on a bare player layer under the same zoom gestures as the WebRTC
+    /// player, with none of the system player's transport controls.
+    @Test func theStreamIsDrawnWithoutPlayerControlsAndCanBeZoomed() async {
+        await withWebhooks(.failure(StreamError.refused)) {
+            let (controller, window) = host(CameraStreamHLSView(
+                server: server(reachable: true),
+                cameraEntityId: "camera.porch",
+                controlsVisible: .constant(true)
+            ))
+            defer { tearDown(window) }
+
+            let isMounted = await waitUntil(timeout: 30) {
+                surface(in: controller.view) != nil && zoomGestures(in: controller.view) != nil
+            }
+            #expect(isMounted)
+            #expect(surface(in: controller.view)?.isUserInteractionEnabled == false)
+            #expect(!controller.children.contains { $0 is AVPlayerViewController })
+        }
+    }
+
+    private func surface(in view: UIView) -> CameraHLSPlayerSurface.PlayerView? {
+        if let surface = view as? CameraHLSPlayerSurface.PlayerView {
+            return surface
+        }
+        return view.subviews.lazy.compactMap { surface(in: $0) }.first
+    }
+
+    private func zoomGestures(in view: UIView) -> CameraZoomGestureOverlay.Coordinator? {
+        let coordinator = view.gestureRecognizers?.lazy
+            .compactMap { $0.delegate as? CameraZoomGestureOverlay.Coordinator }.first
+        return coordinator ?? view.subviews.lazy.compactMap { zoomGestures(in: $0) }.first
     }
 
     @Test(arguments: [true, false])

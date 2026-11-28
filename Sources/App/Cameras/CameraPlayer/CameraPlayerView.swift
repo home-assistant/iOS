@@ -104,8 +104,14 @@ struct CameraPlayerView: View {
                 .transition(.opacity)
             }
         }
-        // Only the WebRTC player toggles `controlsVisible` inside `withAnimation`; the HLS and MJPEG
-        // ones toggle it bare, so the fade is scoped here for every player type.
+        .overlay(alignment: .bottomLeading) {
+            if let visible = playback.visible, Current.settingsStore.showCameraStreamTypeBadge {
+                CameraStreamTypeBadge(playerType: visible)
+                    .padding(DesignSystem.Spaces.two)
+            }
+        }
+        // The WebRTC and HLS players toggle `controlsVisible` inside `withAnimation`; the MJPEG one
+        // toggles it bare, so the fade is scoped here for every player type.
         .animation(.easeInOut(duration: 0.2), value: controlsVisible)
         .onAppear {
             loadMetadata()
@@ -223,6 +229,7 @@ struct CameraPlayerView: View {
                 cameraEntityId: cameraEntityId,
                 cameraName: name ?? cameraName,
                 supportsTalkback: supportsTwoWayAudio,
+                hasStandIn: playback.visible == .hls,
                 controlsVisible: $controlsVisible,
                 showLoader: $showLoader,
                 onWebRTCUnsupported: {

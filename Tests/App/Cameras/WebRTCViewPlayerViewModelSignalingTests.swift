@@ -78,6 +78,14 @@ final class WebRTCViewPlayerViewModelSignalingTests: XCTestCase {
         viewModel = makeViewModel(timing: timing)
     }
 
+    private func useStandInViewModel(timeoutExtension: TimeInterval) {
+        var standInTiming = timing
+        standInTiming.standInTimeoutExtension = timeoutExtension
+        viewModel.stop()
+        viewModel = makeViewModel(timing: standInTiming)
+        viewModel.hasStandIn = true
+    }
+
     override func tearDown() {
         // A request or subscription the test never answers holds the code under test, and through it
         // the API: XCTest keeps this test case alive for the whole run, and an API left alive stays
@@ -376,6 +384,39 @@ final class WebRTCViewPlayerViewModelSignalingTests: XCTestCase {
 
         viewModel.handleVideoRendered()
         spinMain(for: timing.connectionTimeout * 3)
+
+        XCTAssertFalse(viewModel.didFail)
+    }
+
+    func testAStreamWithAStandInOutlivesTheTimeout() throws {
+        useStandInViewModel(timeoutExtension: 60)
+        _ = try startAndOffer()
+
+        spinMain(for: timing.connectionTimeout * 3)
+
+        XCTAssertFalse(viewModel.didFail)
+        XCTAssertTrue(viewModel.showLoader)
+    }
+
+    func testAStandInOnlyBuysOneLongerWait() throws {
+        useStandInViewModel(timeoutExtension: 0.4)
+        let started = Date()
+        _ = try startAndOffer()
+
+        spinMain(until: { viewModel.didFail })
+
+        XCTAssertTrue(viewModel.didFail)
+        XCTAssertFalse(viewModel.showLoader)
+        XCTAssertGreaterThan(Date().timeIntervalSince(started), 0.5)
+    }
+
+    func testARenderedFrameCancelsTheLongerWait() throws {
+        useStandInViewModel(timeoutExtension: 0.4)
+        _ = try startAndOffer()
+
+        spinMain(for: timing.connectionTimeout * 1.5)
+        viewModel.handleVideoRendered()
+        spinMain(for: 0.8)
 
         XCTAssertFalse(viewModel.didFail)
     }
