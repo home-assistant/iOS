@@ -304,19 +304,20 @@ struct CameraStreamHLSViewLoadingTests {
         return coordinator ?? view.subviews.lazy.compactMap { zoomGestures(in: $0) }.first
     }
 
-    @Test(arguments: [true, false])
-    func thePlayerFollowsTheMuteItIsGiven(isMuted: Bool) {
+    @Test(arguments: [true, false], [true, false])
+    func thePlayerIsSilentWhenMutedByTheRaceOrByTheUser(isMuted: Bool, isUserMuted: Bool) {
         let view = CameraStreamHLSView(
             server: server(reachable: true),
             cameraEntityId: "camera.porch",
-            isMuted: isMuted
+            isMuted: isMuted,
+            isUserMuted: isUserMuted
         )
         let player = AVPlayer()
-        player.isMuted = !isMuted
+        player.isMuted = !(isMuted || isUserMuted)
 
         view.applyMute(to: player)
 
-        #expect(player.isMuted == isMuted)
+        #expect(player.isMuted == (isMuted || isUserMuted))
     }
 
     @Test func streamErrorsDescribeThemselves() {

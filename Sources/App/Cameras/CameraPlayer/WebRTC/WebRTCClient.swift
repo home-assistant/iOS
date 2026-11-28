@@ -608,6 +608,17 @@ extension WebRTCClient: RTCPeerConnectionDelegate {
         delegate?.webRTCClient(self, didChangeConnectionState: newState)
     }
 
+    func peerConnection(
+        _ peerConnection: RTCPeerConnection,
+        didChangeStandardizedIceConnectionState newState: RTCIceConnectionState
+    ) {
+        Current.Log.info("peerConnection new ICE transport state: \(newState)")
+    }
+
+    func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
+        Current.Log.info("peerConnection new peer connection state: \(newState)")
+    }
+
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
         Current.Log.info("peerConnection new gathering state: \(newState)")
     }

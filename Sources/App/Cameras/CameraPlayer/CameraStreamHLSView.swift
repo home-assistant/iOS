@@ -1,4 +1,5 @@
 import AVFoundation
+import HADesignSystem
 import Shared
 import SwiftUI
 
@@ -22,6 +23,7 @@ struct CameraStreamHLSView: View {
     @State private var errorMessage: String?
     @State private var hasCalledFallback = false
     @State private var recovery: CameraHLSPlaybackRecovery
+    @State private var isUserMuted: Bool
 
     init(
         server: Server,
@@ -29,6 +31,7 @@ struct CameraStreamHLSView: View {
         cameraName: String? = nil,
         controlsVisible: Binding<Bool>? = nil,
         isMuted: Bool = false,
+        isUserMuted: Bool = false,
         recovery: CameraHLSPlaybackRecovery = CameraHLSPlaybackRecovery(),
         onHLSUnsupported: (() -> Void)? = nil,
         onVideoStarted: (() -> Void)? = nil
@@ -38,6 +41,7 @@ struct CameraStreamHLSView: View {
         self.cameraName = cameraName
         self.controlsVisible = controlsVisible
         self.isMuted = isMuted
+        self._isUserMuted = State(initialValue: isUserMuted)
         self._recovery = State(initialValue: recovery)
         self.onHLSUnsupported = onHLSUnsupported
         self.onVideoStarted = onVideoStarted
@@ -64,10 +68,18 @@ struct CameraStreamHLSView: View {
                 }
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if !isMuted, controlsVisible?.wrappedValue ?? true {
+                CameraMuteButton(isMuted: isUserMuted) { isUserMuted.toggle() }
+                    .padding(DesignSystem.Spaces.two)
+                    .transition(.opacity)
+            }
+        }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .task { await loadStream() }
         .onChange(of: isMuted) { _ in applyMute(to: player) }
+        .onChange(of: isUserMuted) { _ in applyMute(to: player) }
         .onChange(of: player) { applyMute(to: $0) }
         .onChange(of: scenePhase) { recovery.sceneActiveChanged(to: $0 == .active, player: player) }
         .onDisappear { stopPlayback() }
@@ -139,7 +151,7 @@ struct CameraStreamHLSView: View {
     /// Non-private for tests.
     @MainActor
     func applyMute(to avPlayer: AVPlayer?) {
-        avPlayer?.isMuted = isMuted
+        avPlayer?.isMuted = isMuted || isUserMuted
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(

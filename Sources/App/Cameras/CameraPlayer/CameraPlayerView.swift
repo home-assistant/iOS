@@ -98,9 +98,9 @@ struct CameraPlayerView: View {
                     }
                 }
                 .padding(DesignSystem.Spaces.two)
-                // The WebRTC player puts its mute button in the trailing corner, at the same inset and
-                // size, so the clock and a long name stop short of it.
-                .padding(.trailing, playback.visible == .webRTC ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
+                // The WebRTC player, and the HLS one once it plays on its own, put a mute button in the
+                // trailing corner, at the same inset and size, so the clock and a long name stop short of it.
+                .padding(.trailing, playback.hasMuteButton ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
                 .transition(.opacity)
             }
         }
