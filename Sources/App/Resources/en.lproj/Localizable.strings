@@ -927,6 +927,7 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "flight_greetings.empty_state.configure_hint" = "Configure flight greetings in Settings";
 "flight_greetings.empty_state.title" = "Have a nice flight";
 "flight_greetings.greeting" = "Have a nice flight!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Open Settings > Focus on this device, pick a Focus, add Home Assistant under Focus Filters and choose the matching name.";
 "focus.how_it_works.filter.title" = "Pair it with a Focus";
 "focus.how_it_works.intro" = "iOS tells apps that a Focus is on, but never which one. A Focus Filter is the one place iOS lets you hand that detail to an app, so you tell it the name once and it reports it from then on.";
