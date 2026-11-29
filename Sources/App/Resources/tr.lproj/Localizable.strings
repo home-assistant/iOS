@@ -1912,6 +1912,7 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.debugging.delete_saved_credentials.title" = "Kaydedilmiş kimlik bilgilerini sil";
 "settings.debugging.header.subtitle" = "Hadi bunu düzeltelim 🐞";
 "settings.debugging.header.title" = "Hata ayıklama";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Erişim grubu";
 "settings.debugging.keychain_explorer.accessibility_label" = "Erişilebilirlik";
 "settings.debugging.keychain_explorer.account_label" = "Hesap";
