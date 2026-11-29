@@ -103,6 +103,7 @@ struct FlightDetectorTests {
                 try? await Task.sleep(for: .milliseconds(10))
             }
             #expect(ToastPresenter.shared.toast?.title == L10n.FlightGreetings.greeting)
+            #expect(ToastPresenter.shared.toast?.message == L10n.FlightGreetings.greetingSubtitle)
         }
     }
 
