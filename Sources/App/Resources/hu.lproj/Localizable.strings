@@ -1911,6 +1911,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.delete_saved_credentials.title" = "Mentett hitelesítő adatok törlése";
 "settings.debugging.header.subtitle" = "Javítsuk ki ezt a hibát! 🐞";
 "settings.debugging.header.title" = "Hibakeresés";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Hozzáférési csoport";
 "settings.debugging.keychain_explorer.accessibility_label" = "Akadálymentesség";
 "settings.debugging.keychain_explorer.account_label" = "Fiók";

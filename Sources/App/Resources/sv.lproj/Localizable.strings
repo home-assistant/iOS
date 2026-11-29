@@ -1907,6 +1907,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.debugging.delete_saved_credentials.title" = "Ta bort sparade inloggningsuppgifter";
 "settings.debugging.header.subtitle" = "Låt oss fixa det 🐞";
 "settings.debugging.header.title" = "Felsökning";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Åtkomstgrupp";
 "settings.debugging.keychain_explorer.accessibility_label" = "Tillgänglighet";
 "settings.debugging.keychain_explorer.account_label" = "Konto";

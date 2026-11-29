@@ -1912,6 +1912,7 @@ A importação substitui todas as categorias listadas nesta tela, incluindo as c
 "settings.debugging.delete_saved_credentials.title" = "Excluir credenciais salvas";
 "settings.debugging.header.subtitle" = "Vamos consertar isso 🐞";
 "settings.debugging.header.title" = "Depuração";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Grupo de acesso";
 "settings.debugging.keychain_explorer.accessibility_label" = "Acessibilidade";
 "settings.debugging.keychain_explorer.account_label" = "Conta";
