@@ -289,6 +289,34 @@ class ServerManagerTests: XCTestCase {
         XCTAssertEqual(server.info.token.expiration, newer.token.expiration)
     }
 
+    func testAdoptStoredTokenReadsPastTheCache() throws {
+        Current.isAppExtension = false
+        let cached = with(ServerInfo.fake()) {
+            $0.token = .init(
+                accessToken: "cached",
+                refreshToken: "cachedRefresh",
+                expiration: Current.date().addingTimeInterval(60)
+            )
+        }
+        try setupRegular(["fake1": cached])
+        let server = try XCTUnwrap(servers.server(for: "fake1"))
+        XCTAssertEqual(server.info.token.accessToken, "cached")
+
+        let refreshedElsewhere = with(cached) {
+            $0.token = .init(
+                accessToken: "refreshed",
+                refreshToken: "refreshedRefresh",
+                expiration: Current.date().addingTimeInterval(3600)
+            )
+        }
+        try keychain.set(encoder.encode(refreshedElsewhere), key: "fake1")
+
+        XCTAssertEqual(server.info.token.accessToken, "cached")
+
+        XCTAssertTrue(server.adoptStoredToken())
+        XCTAssertEqual(server.info.token.refreshToken, "refreshedRefresh")
+    }
+
     func testWithInitialServers() throws {
         let info1 = with(ServerInfo.fake()) {
             $0.connection.webhookID = "webhook1"

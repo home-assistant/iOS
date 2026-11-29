@@ -254,7 +254,32 @@ public final class TokenManager: @unchecked Sendable {
         return nil
     }
 
+    @discardableResult
+    public func adoptTokenRefreshedElsewhere() -> Bool {
+        let adoptedFromStore = server.adoptStoredToken()
+        guard let token = HANetworkingEnvironment.current.tokenRefreshedElsewhere(server) else {
+            return adoptedFromStore
+        }
+        server.update { $0.token = token }
+        return true
+    }
+
     private func refreshToken() -> Promise<TokenInfo> {
+        let queue = DispatchQueue.global(qos: .userInitiated)
+        return Promise<TokenInfo?> { seal in
+            queue.async { [self] in
+                seal.fulfill(adoptTokenRefreshedElsewhere() ? server.info.token : nil)
+            }
+        }.then(on: queue) { [self] adopted -> Promise<TokenInfo> in
+            if let adopted, !adopted.requiresRefresh {
+                HANetworkingEnvironment.current.log.info("using token \(adopted.accessToken.hash) refreshed elsewhere")
+                return .value(adopted)
+            }
+            return refreshStoredToken()
+        }
+    }
+
+    private func refreshStoredToken() -> Promise<TokenInfo> {
         var shouldReportMissingRefreshToken = false
         let refresh: Promise<TokenInfo> = refreshPromiseCache.queue.sync { [self, server] in
             let tokenInfo = server.info.token

@@ -134,7 +134,9 @@ public final class ServerManagerImpl: ServerManager {
         self.init(
             // Write-behind so saving server info (e.g. during token refresh on the main thread)
             // never blocks on securityd's synchronous XPC, which was a top field hang.
-            keychain: WriteBehindServerManagerKeychain(upstream: Keychain(service: ServerManagerImpl.service)),
+            keychain: WriteBehindServerManagerKeychain(
+                upstream: TokenPreservingServerManagerKeychain(upstream: Keychain(service: ServerManagerImpl.service))
+            ),
             historicKeychain: Keychain(service: HANetworkingEnvironment.current.bundleID),
             mirrorStore: ServerManagerGRDBMirrorStore()
         )
@@ -487,7 +489,8 @@ public final class ServerManagerImpl: ServerManager {
                 identifier: identifier,
                 encoder: encoder,
                 notify: { [weak self] in self?.notify() }
-            )
+            ),
+            stored: { [keychain, decoder] in keychain.getServerInfo(key: key, decoder: decoder) }
         )
         currentCache.server[identifier] = server
         return server

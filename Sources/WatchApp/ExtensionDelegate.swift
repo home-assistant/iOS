@@ -48,6 +48,13 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
 
         UNUserNotificationCenter.current().delegate = self
 
+        HANetworkingEnvironment.current.tokenRefreshedElsewhere = { server in
+            WatchWidgetServerCredential.tokenRefreshedByWidget(
+                for: server,
+                in: UserDefaults(suiteName: AppConstants.AppGroupID)
+            )
+        }
+
         let options: UNAuthorizationOptions = [.alert, .badge, .sound, .criticalAlert, .providesAppNotificationSettings]
 
         // No `registerForRemoteNotifications()` here: the watch target carries no `aps-environment`
@@ -767,6 +774,7 @@ enum WatchWidgetComplicationSnapshotStore {
         // stay fresh even when this WatchApp isn't woken). Best-effort; a missing credential just means the
         // widget keeps its last-known value until we write a fresh one.
         await writeWidgetCredentials(to: defaults)
+        HomeAssistantAPI.syncWatchContext()
 
         // GRDB is the single source of truth on the watch (populated by the background context and the
         // reload mirror). Legacy complications render synchronously from their server-rendered data.

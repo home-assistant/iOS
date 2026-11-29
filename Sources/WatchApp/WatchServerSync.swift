@@ -110,6 +110,7 @@ enum WatchServerSync {
 
     private static func applyServersState(_ data: Data) {
         WatchUserDefaults.shared.set(Date(), key: .serversUpdatedAt)
+        WatchServerTokens.rememberSynced(data, in: .standard)
         Current.servers.restoreState(data)
         applyURLOverrides()
         // The restored state is the whole list, so any server it left out is one the iPhone no

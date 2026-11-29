@@ -188,7 +188,8 @@ enum WatchWidgetLiveFetch {
                 refreshToken: credential.refreshToken,
                 clientID: credential.clientID,
                 clientCertLabel: credential.clientCertLabel,
-                trustExceptions: credential.trustExceptions
+                trustExceptions: credential.trustExceptions,
+                appRefreshToken: credential.appRefreshToken
             )
         }
         WatchWidgetServerCredential.write(updated, to: defaults)
@@ -260,7 +261,8 @@ enum WatchWidgetLiveFetch {
             refreshToken: (json["refresh_token"] as? String) ?? credential.refreshToken,
             clientID: credential.clientID,
             clientCertLabel: credential.clientCertLabel,
-            trustExceptions: credential.trustExceptions
+            trustExceptions: credential.trustExceptions,
+            appRefreshToken: credential.appRefreshToken
         )
     }
 

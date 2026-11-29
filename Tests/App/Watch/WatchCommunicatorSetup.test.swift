@@ -139,5 +139,26 @@ struct WatchCommunicatorSetupTests {
 
         context.fire(.init(content: [WatchContext.watchModel.rawValue: "Watch7,1"]))
         context.fire(.init(content: [:]))
+
+        let servers = FakeServerManager()
+        let server = servers.add(
+            identifier: "watch-tokens",
+            serverInfo: with(.fake()) { $0.connection.set(address: nil, for: .external) }
+        )
+        Current.servers = servers
+        let suiteName = "WatchCommunicatorSetupTests.\(UUID().uuidString)"
+        let watchDefaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { watchDefaults.removePersistentDomain(forName: suiteName) }
+        try WatchServerTokens.rememberSynced(JSONEncoder().encode(["watch-tokens": server.info]), in: watchDefaults)
+        let onWatch = Server.fake(identifier: server.identifier, update: {
+            $0.token = .init(
+                accessToken: "WatchAccessToken",
+                refreshToken: "WatchRefreshToken",
+                expiration: server.info.token.expiration
+            )
+        })
+        let tokens = try #require(WatchServerTokens.encoded(for: [onWatch], in: watchDefaults))
+        context.fire(.init(content: [WatchContext.serverTokens.rawValue: tokens]))
+        #expect(server.info.token.refreshToken == "WatchRefreshToken")
     }
 }

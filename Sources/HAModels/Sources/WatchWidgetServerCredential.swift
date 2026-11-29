@@ -31,6 +31,8 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
     public let clientCertLabel: String?
     /// Raw `SecTrustCopyExceptions` blobs for self-signed / pinned server trust (empty when none).
     public let trustExceptions: [Data]
+    /// The refresh token the WatchApp held when it wrote this credential.
+    public let appRefreshToken: String?
 
     public init(
         serverId: String,
@@ -40,7 +42,8 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
         refreshToken: String,
         clientID: String,
         clientCertLabel: String?,
-        trustExceptions: [Data]
+        trustExceptions: [Data],
+        appRefreshToken: String? = nil
     ) {
         self.serverId = serverId
         self.baseURL = baseURL
@@ -50,6 +53,7 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
         self.clientID = clientID
         self.clientCertLabel = clientCertLabel
         self.trustExceptions = trustExceptions
+        self.appRefreshToken = appRefreshToken
     }
 
     /// The OAuth `client_id` to present when refreshing a token, matching the value used during

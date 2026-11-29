@@ -4,7 +4,7 @@ import Foundation
 /// exchanged between the iPhone and the watch. Raw values cross the wire — never repurpose them.
 ///
 /// The iPhone sends `complications`/`complicationConfigs`; the watch sends `activeFamilies`,
-/// `watchModel` and `watchVersion`.
+/// `watchModel`, `watchVersion` and `serverTokens`.
 ///
 /// `watchBattery` and `watchBatteryState` used to be watch-sent keys here; the watch now reports its
 /// battery to Home Assistant directly, as a `mobile_app` device of its own. Their raw values are
@@ -16,4 +16,5 @@ public enum WatchContext: String, CaseIterable {
     case activeFamilies
     case watchModel
     case watchVersion
+    case serverTokens
 }

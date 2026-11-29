@@ -280,6 +280,14 @@ public final class Server: Hashable, Comparable, CustomStringConvertible {
         info = value
     }
 
+    @discardableResult
+    public func adoptStoredToken() -> Bool {
+        guard let token = stored?()?.token, !token.refreshToken.isEmpty,
+              token.refreshToken != info.token.refreshToken else { return false }
+        update { $0.token = token }
+        return true
+    }
+
     public func observe(_ block: @escaping Observer) -> HACancellable {
         let uuid = UUID()
         observers[uuid] = block
@@ -291,19 +299,23 @@ public final class Server: Hashable, Comparable, CustomStringConvertible {
     public typealias Getter = () -> ServerInfo
     public typealias Setter = (ServerInfo) -> Bool
     public typealias Observer = (ServerInfo) -> Void
+    public typealias Stored = () -> ServerInfo?
 
     private let getter: Getter
     private let setter: Setter
+    private let stored: Stored?
     private var observers = [UUID: Observer]()
 
     public init(
         identifier: Identifier<Server>,
         getter: @escaping Getter,
-        setter: @escaping Setter
+        setter: @escaping Setter,
+        stored: Stored? = nil
     ) {
         self.identifier = identifier
         self.getter = getter
         self.setter = setter
+        self.stored = stored
     }
 
     public static func == (lhs: Server, rhs: Server) -> Bool {
