@@ -1912,6 +1912,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.delete_saved_credentials.title" = "저장된 자격 증명 삭제";
 "settings.debugging.header.subtitle" = "해결해 봅시다 🐞";
 "settings.debugging.header.title" = "디버그";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "접근 그룹";
 "settings.debugging.keychain_explorer.accessibility_label" = "접근성";
 "settings.debugging.keychain_explorer.account_label" = "계정";

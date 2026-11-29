@@ -271,6 +271,12 @@ final class SwiftUIScreenDriver {
         return true
     }
 
+    func accessibilityLabels() async -> [String] {
+        Self.enableAccessibility()
+        await settle()
+        return accessibilityElements(in: window).compactMap(\.accessibilityLabel)
+    }
+
     private static let enableAccessibility: () -> Void = {
         guard let handle = dlopen("/usr/lib/libAccessibility.dylib", RTLD_LOCAL),
               let symbol = dlsym(handle, "_AXSApplicationAccessibilitySetEnabled") else {
