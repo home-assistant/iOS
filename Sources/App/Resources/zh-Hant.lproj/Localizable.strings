@@ -1912,6 +1912,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.debugging.delete_saved_credentials.title" = "刪除儲存憑證";
 "settings.debugging.header.subtitle" = "讓我們來修正此問題 🐞";
 "settings.debugging.header.title" = "除錯";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "存取群組";
 "settings.debugging.keychain_explorer.accessibility_label" = "輔助功能";
 "settings.debugging.keychain_explorer.account_label" = "帳號";
