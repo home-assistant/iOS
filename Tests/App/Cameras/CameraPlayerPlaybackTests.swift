@@ -165,4 +165,23 @@ final class CameraPlayerPlaybackTests: XCTestCase {
 
         XCTAssertEqual(playback, CameraPlayerPlayback())
     }
+
+    func testOnlyAPlayerWithSoundOfItsOwnHasAMuteButton() {
+        var playback = CameraPlayerPlayback()
+        XCTAssertFalse(playback.hasMuteButton)
+
+        playback.start(with: [.webRTC, .hls, .mjpeg])
+        XCTAssertTrue(playback.hasMuteButton)
+
+        playback.videoStarted(on: .hls)
+        XCTAssertFalse(playback.hasMuteButton)
+
+        playback.advance(from: .webRTC)
+        XCTAssertEqual(playback.visible, .hls)
+        XCTAssertTrue(playback.hasMuteButton)
+
+        playback.advance(from: .hls)
+        XCTAssertEqual(playback.visible, .mjpeg)
+        XCTAssertFalse(playback.hasMuteButton)
+    }
 }
