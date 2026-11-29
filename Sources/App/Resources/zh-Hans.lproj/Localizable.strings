@@ -1909,6 +1909,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.delete_saved_credentials.title" = "删除已保存的凭据";
 "settings.debugging.header.subtitle" = "让我们解决这个问题 🐞";
 "settings.debugging.header.title" = "调试";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "访问组";
 "settings.debugging.keychain_explorer.accessibility_label" = "无障碍";
 "settings.debugging.keychain_explorer.account_label" = "账户";
