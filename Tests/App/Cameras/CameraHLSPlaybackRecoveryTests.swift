@@ -155,4 +155,16 @@ struct CameraHLSPlaybackRecoveryTests {
         let isPlaying = await waitUntil { player.timeControlStatus != .paused }
         #expect(isPlaying)
     }
+
+    @Test func aRecoveryGivenNoResumeOfItsOwnResumesAtTheLiveEdge() async {
+        let player = AVPlayer()
+        defer { player.pause() }
+        let recovery = CameraHLSPlaybackRecovery(delay: 0.01)
+
+        recovery.timeControlChanged(to: .playing, of: player)
+        recovery.sceneActiveChanged(to: true, player: player)
+
+        let isPlaying = await waitUntil { player.timeControlStatus != .paused }
+        #expect(isPlaying)
+    }
 }
