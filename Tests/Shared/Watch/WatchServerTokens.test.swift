@@ -1,7 +1,9 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.sharedState)
 struct WatchServerTokensTests {
     private static let synced = TokenInfo(
         accessToken: "SyncedAccess",
