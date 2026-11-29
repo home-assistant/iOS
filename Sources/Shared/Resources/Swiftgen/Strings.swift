@@ -2875,6 +2875,8 @@ public enum L10n {
   public enum FlightGreetings {
     /// Have a nice flight!
     public static var greeting: String { return L10n.tr("Localizable", "flight_greetings.greeting") }
+    /// See you when you land.
+    public static var greetingSubtitle: String { return L10n.tr("Localizable", "flight_greetings.greeting_subtitle") }
     public enum EmptyState {
       /// You're currently disconnected. Your home will be waiting when you land.
       public static var body: String { return L10n.tr("Localizable", "flight_greetings.empty_state.body") }
