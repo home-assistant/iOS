@@ -1911,6 +1911,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.debugging.delete_saved_credentials.title" = "保存済みの認証情報を削除する";
 "settings.debugging.header.subtitle" = "それを修正しましょう🐞";
 "settings.debugging.header.title" = "デバッグ";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "アクセスグループ";
 "settings.debugging.keychain_explorer.accessibility_label" = "アクセシビリティ";
 "settings.debugging.keychain_explorer.account_label" = "アカウント";
