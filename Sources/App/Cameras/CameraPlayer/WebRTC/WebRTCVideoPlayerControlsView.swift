@@ -1,5 +1,4 @@
 import HADesignSystem
-import SFSafeSymbols
 import Shared
 import SwiftUI
 
@@ -16,8 +15,6 @@ struct WebRTCVideoPlayerControlsView<Content: View>: View {
     private let onToggleTalkback: () -> Void
     private let onToggleMute: () -> Void
     private let content: Content
-
-    private let controlSize: CGFloat = 44
 
     init(
         controlsVisible: Binding<Bool>,
@@ -43,18 +40,9 @@ struct WebRTCVideoPlayerControlsView<Content: View>: View {
         content
             .overlay(alignment: .topTrailing) {
                 if controlsVisible {
-                    Button(action: onToggleMute) {
-                        Image(systemSymbol: isMuted ? .speakerSlashFill : .speakerWave2Fill)
-                            .font(DesignSystem.Font.body.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .frame(width: controlSize, height: controlSize)
-                            .haGlassBackground(in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(isMuted ? L10n.Component.MediaControl.unmute : L10n.Component.MediaControl.mute)
-                    .padding(DesignSystem.Spaces.two)
-                    .transition(.opacity)
+                    CameraMuteButton(isMuted: isMuted, action: onToggleMute)
+                        .padding(DesignSystem.Spaces.two)
+                        .transition(.opacity)
                 }
             }
             .overlay(alignment: .bottom) {

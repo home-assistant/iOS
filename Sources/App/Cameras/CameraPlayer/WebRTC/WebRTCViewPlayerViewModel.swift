@@ -76,6 +76,8 @@ final class WebRTCViewPlayerViewModel: ObservableObject {
 
     private static let privateCandidateHoldDuration: TimeInterval = 3
 
+    private static let standInTimeoutExtension: TimeInterval = 35
+
     struct Timing {
         var connectionTimeout: TimeInterval
         var disconnectedGracePeriod: TimeInterval
@@ -84,6 +86,7 @@ final class WebRTCViewPlayerViewModel: ObservableObject {
         var backgroundTeardownDelay: TimeInterval
         var microphoneHoldDuration: TimeInterval = WebRTCViewPlayerViewModel.microphoneHoldDuration
         var privateCandidateHoldDuration: TimeInterval = WebRTCViewPlayerViewModel.privateCandidateHoldDuration
+        var standInTimeoutExtension: TimeInterval = WebRTCViewPlayerViewModel.standInTimeoutExtension
 
         static let production = Timing(
             connectionTimeout: WebRTCViewPlayerViewModel.connectionTimeout,
@@ -143,6 +146,8 @@ final class WebRTCViewPlayerViewModel: ObservableObject {
     /// Set when the stream can't be established (offer rejected, signaling error, ICE failure or
     /// timeout), so the in-app player can cascade to the next streaming method.
     @Published var didFail: Bool = false
+
+    var hasStandIn = false
 
     /// Invoked on offer rejection, signaling error, ICE failure or timeout. Used by the
     /// notification extension to fall back; the SwiftUI player leaves it `nil` and observes the
@@ -532,16 +537,22 @@ final class WebRTCViewPlayerViewModel: ObservableObject {
         candidateStaging = nil
     }
 
-    private func scheduleTimeout() {
+    private func scheduleTimeout(isExtension: Bool = false) {
         timeoutWorkItem?.cancel()
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
             guard showLoader, failureReason == nil else { return }
+            if hasStandIn, !isExtension {
+                Current.Log.info("WebRTC stream for \(cameraEntityId) has no frame yet, waiting longer behind HLS")
+                scheduleTimeout(isExtension: true)
+                return
+            }
             Current.Log.error("WebRTC stream for \(cameraEntityId) timed out before first frame")
             handleFailure(reason: nil)
         }
         timeoutWorkItem = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + timing.connectionTimeout, execute: workItem)
+        let delay = isExtension ? timing.standInTimeoutExtension : timing.connectionTimeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
     }
 
     private func cancelTimeout() {

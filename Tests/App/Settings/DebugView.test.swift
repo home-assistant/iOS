@@ -85,6 +85,18 @@ struct DebugViewTests {
         #expect(!binding.wrappedValue)
     }
 
+    @Test func theCameraStreamTypeBadgeToggleReadsAndWritesThePreference() {
+        let original = Current.settingsStore.showCameraStreamTypeBadge
+        defer { Current.settingsStore.showCameraStreamTypeBadge = original }
+
+        let binding = DebugView.showCameraStreamTypeBadgeBinding
+        binding.wrappedValue = true
+        #expect(Current.settingsStore.showCameraStreamTypeBadge)
+        #expect(binding.wrappedValue)
+        binding.wrappedValue = false
+        #expect(!binding.wrappedValue)
+    }
+
     @Test func theRegionEnterFuzzDistancePickerReadsAndWritesThePreference() {
         let original = Current.settingsStore.regionEnterMaximumFuzzDistance
         defer { Current.settingsStore.regionEnterMaximumFuzzDistance = original }
