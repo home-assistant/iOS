@@ -26,6 +26,10 @@ struct CameraPlayerPlayback: Equatable {
         isRacingHLS && hlsHasVideo ? .hls : current
     }
 
+    var hasMuteButton: Bool {
+        visible == .webRTC || (visible == .hls && !isRacingHLS)
+    }
+
     /// Whether the player's own loader should cover the screen: while there is no method yet, and
     /// for WebRTC, which reports its loading state upwards. The HLS and MJPEG players draw their
     /// own, so a second spinner over theirs would never clear.

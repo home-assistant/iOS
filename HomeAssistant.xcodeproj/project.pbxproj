@@ -1348,11 +1348,15 @@
 		42FD0000000200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CameraPlayer/CameraHLSPlaybackRecovery.swift,
+				CameraPlayer/CameraHLSPlayerSurface.swift,
 				CameraPlayer/CameraMJPEGPlayerView.swift,
 				CameraPlayer/CameraOverlayHostingController.swift,
 				CameraPlayer/CameraOverlayPresenter.swift,
 				CameraPlayer/CameraPlayerView.swift,
 				CameraPlayer/CameraStreamHLSView.swift,
+				CameraPlayer/CameraStreamTypeBadge.swift,
+				CameraPlayer/CameraZoomableView.swift,
 				CameraPlayer/WebRTC/CameraZoomGestureOverlay.swift,
 				CameraPlayer/WebRTC/WebRTCVideoPlayerView.swift,
 			);
