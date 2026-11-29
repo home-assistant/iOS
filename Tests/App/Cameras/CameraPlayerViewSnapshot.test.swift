@@ -4,6 +4,7 @@ import HAKit_Mocks
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import SnapshotTesting
 import SwiftUI
 import XCTest
@@ -18,6 +19,7 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
     private var previousWebhooks: WebhookManager!
     private var server: Server!
     private var connection: HAMockConnection!
+    private var settings: PrivateSettingsStore?
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -51,6 +53,7 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
         // registered with the app's sensor container, which every later sensor signal fans out to.
         connection?.pendingRequests.removeAll()
         connection?.pendingSubscriptions.removeAll()
+        Self.webhooks.releaseHeldRequests()
         Current.cachedApis = [:]
         Current.servers = previousServers
         Current.database = previousDatabase
@@ -59,6 +62,8 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
         previousWebhooks = nil
         connection = nil
         server = nil
+        settings?.restore()
+        settings = nil
         super.tearDown()
     }
 
@@ -103,6 +108,52 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
         _ = try waitForRequest("camera/webrtc/get_client_config")
     }
 
+    /// A camera streaming over HLS alone, with the stream type badge switched on: the mute button
+    /// joins the top row and the badge names the stream in the bottom corner. The player only gets
+    /// there once `camera/capabilities` has answered, so it is hosted first and snapshotted after.
+    func testAnHLSCameraShowsTheMuteButtonAndTheStreamTypeBadge() throws {
+        settings = PrivateSettingsStore()
+        Current.settingsStore.showCameraStreamTypeBadge = true
+        Self.webhooks.requestTypes = []
+        Self.webhooks.holdsRequests = true
+        Current.webhooks = Self.webhooks
+        try addCameras(["camera.front_door": "Front Door"])
+
+        for style in [UIUserInterfaceStyle.light, UIUserInterfaceStyle.dark] {
+            connection.pendingRequests.removeAll()
+            Self.webhooks.requestTypes = []
+            let controller: UIViewController = UIHostingController(rootView: player(sizeClass: .compact))
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = controller
+            window.isHidden = false
+            controller.view.layoutIfNeeded()
+
+            let capabilities = try waitForRequest("camera/capabilities")
+            capabilities.completion(.success(.init(value: [
+                "frontend_stream_types": ["hls"],
+            ])))
+            let deadline = Date().addingTimeInterval(30)
+            while !Self.webhooks.requestTypes.contains("stream_camera"), Date() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            }
+            XCTAssertTrue(Self.webhooks.requestTypes.contains("stream_camera"))
+            window.isHidden = true
+            window.rootViewController = nil
+
+            assertSnapshot(
+                of: controller,
+                as: .image(
+                    on: .iPhone13(.portrait),
+                    drawHierarchyInKeyWindow: true,
+                    precision: defaultSnapshotPrecision,
+                    perceptualPrecision: defaultSnapshotPrecision,
+                    traits: .init(userInterfaceStyle: style)
+                ),
+                named: style == .light ? "light" : "dark"
+            )
+        }
+    }
+
     func testACameraOfferingBothLoadsHLSNextToWebRTC() throws {
         Self.webhooks.requestTypes = []
         Current.webhooks = Self.webhooks
@@ -131,6 +182,9 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
 
     private final class RefusingWebhookManager: WebhookManager {
         var requestTypes: [String] = []
+        /// Leaves requests unanswered until `releaseHeldRequests()`, which keeps a player loading.
+        var holdsRequests = false
+        private var heldRequests: [(Error) -> Void] = []
 
         override func sendEphemeral<ResponseType>(
             server: Server,
@@ -138,7 +192,19 @@ final class CameraPlayerViewSnapshotTests: XCTestCase {
             overrideURL: URL? = nil
         ) -> Promise<ResponseType> {
             requestTypes.append(request.type)
-            return .init(error: RequestTimeout(command: request.type))
+            guard holdsRequests else {
+                return .init(error: RequestTimeout(command: request.type))
+            }
+            let (promise, resolver) = Promise<ResponseType>.pending()
+            heldRequests.append(resolver.reject)
+            return promise
+        }
+
+        func releaseHeldRequests() {
+            holdsRequests = false
+            let held = heldRequests
+            heldRequests = []
+            held.forEach { $0(RequestTimeout(command: "stream_camera")) }
         }
     }
 

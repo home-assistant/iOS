@@ -98,14 +98,20 @@ struct CameraPlayerView: View {
                     }
                 }
                 .padding(DesignSystem.Spaces.two)
-                // The WebRTC player puts its mute button in the trailing corner, at the same inset and
-                // size, so the clock and a long name stop short of it.
-                .padding(.trailing, playback.visible == .webRTC ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
+                // The WebRTC player, and the HLS one once it plays on its own, put a mute button in the
+                // trailing corner, at the same inset and size, so the clock and a long name stop short of it.
+                .padding(.trailing, playback.hasMuteButton ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
                 .transition(.opacity)
             }
         }
-        // Only the WebRTC player toggles `controlsVisible` inside `withAnimation`; the HLS and MJPEG
-        // ones toggle it bare, so the fade is scoped here for every player type.
+        .overlay(alignment: .bottomLeading) {
+            if let visible = playback.visible, Current.settingsStore.showCameraStreamTypeBadge {
+                CameraStreamTypeBadge(playerType: visible)
+                    .padding(DesignSystem.Spaces.two)
+            }
+        }
+        // The WebRTC and HLS players toggle `controlsVisible` inside `withAnimation`; the MJPEG one
+        // toggles it bare, so the fade is scoped here for every player type.
         .animation(.easeInOut(duration: 0.2), value: controlsVisible)
         .onAppear {
             loadMetadata()
@@ -223,6 +229,7 @@ struct CameraPlayerView: View {
                 cameraEntityId: cameraEntityId,
                 cameraName: name ?? cameraName,
                 supportsTalkback: supportsTwoWayAudio,
+                hasStandIn: playback.visible == .hls,
                 controlsVisible: $controlsVisible,
                 showLoader: $showLoader,
                 onWebRTCUnsupported: {
