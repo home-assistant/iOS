@@ -49,7 +49,7 @@ struct KioskScreensaverView: View {
 
     private func clockContent(for date: Date) -> some View {
         VStack(spacing: clockPointSize * 0.1) {
-            Text(date.formatted(date: .omitted, time: settings.showSeconds ? .standard : .shortened))
+            Text(Self.timeText(for: date, showSeconds: settings.showSeconds))
                 .font(.system(
                     size: clockPointSize,
                     weight: Self.fontWeight(for: settings.clockFontWeight),
@@ -83,6 +83,22 @@ struct KioskScreensaverView: View {
         let clamped = min(max(settings.dateFontSize, 0), 1)
         let ratio = 0.1 + (0.34 - 0.1) * clamped
         return clockPointSize * CGFloat(ratio)
+    }
+
+    static func timeText(
+        for date: Date,
+        showSeconds: Bool,
+        locale: Locale = .autoupdatingCurrent,
+        timeZone: TimeZone = .autoupdatingCurrent
+    ) -> String {
+        let is24Hour = [.zeroToTwentyThree, .oneToTwentyFour].contains(locale.hourCycle)
+        var style = Date.FormatStyle(locale: locale, timeZone: timeZone)
+            .hour(is24Hour ? .twoDigits(amPM: .abbreviated) : .defaultDigits(amPM: .abbreviated))
+            .minute(.twoDigits)
+        if showSeconds {
+            style = style.second(.twoDigits)
+        }
+        return date.formatted(style)
     }
 
     static func fontWeight(for value: Double) -> Font.Weight {
