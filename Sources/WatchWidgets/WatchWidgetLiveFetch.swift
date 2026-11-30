@@ -188,7 +188,8 @@ enum WatchWidgetLiveFetch {
                 refreshToken: credential.refreshToken,
                 clientID: credential.clientID,
                 clientCertLabel: credential.clientCertLabel,
-                trustExceptions: credential.trustExceptions
+                trustExceptions: credential.trustExceptions,
+                supersededRefreshTokens: credential.supersededRefreshTokens
             )
         }
         WatchWidgetServerCredential.write(updated, to: defaults)
@@ -251,16 +252,18 @@ enum WatchWidgetLiveFetch {
             return nil
         }
         let ttl = (json["expires_in"] as? Double) ?? (json["expires_in"] as? Int).map(Double.init) ?? 1800
+        // A refresh response may omit the refresh token, the current one then stays valid.
+        let refreshToken = (json["refresh_token"] as? String) ?? credential.refreshToken
         return WatchWidgetServerCredential(
             serverId: credential.serverId,
             baseURL: credential.baseURL,
             token: accessToken,
             expiration: Date(timeIntervalSinceNow: ttl),
-            // A refresh response may omit the refresh token, the current one then stays valid.
-            refreshToken: (json["refresh_token"] as? String) ?? credential.refreshToken,
+            refreshToken: refreshToken,
             clientID: credential.clientID,
             clientCertLabel: credential.clientCertLabel,
-            trustExceptions: credential.trustExceptions
+            trustExceptions: credential.trustExceptions,
+            supersededRefreshTokens: credential.refreshTokensSuperseded(by: refreshToken)
         )
     }
 
