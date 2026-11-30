@@ -812,6 +812,7 @@ Deze server vereist een clientcertificaat (mTLS), maar de bewerking is geannulee
 "flight_greetings.empty_state.configure_hint" = "Configureer vluchtbegroetingen in de instellingen";
 "flight_greetings.empty_state.title" = "Een prettige vlucht gewenst";
 "flight_greetings.greeting" = "Prettige vlucht!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Open Instellingen > Focus op dit apparaat, kies een focus, voeg Home Assistant toe onder Focusfilters en kies de bijbehorende naam.";
 "focus.how_it_works.filter.title" = "Koppel het aan een focus";
 "focus.how_it_works.intro" = "iOS laat apps weten dat er een Focus-modus is ingeschakeld, maar nooit welke. Een Focusfilter is de enige manier waarop iOS je toestaat zulke details aan een app door te geven. Geef het één keer een naam en de app geeft dit in het vervolg door.";
@@ -2031,6 +2032,7 @@ Door te importeren worden alle categorieën die op dit scherm worden weergegeven
 "settings.debugging.reset_app.toast.title" = "App-gegevens verwijderen";
 "settings.debugging.shake_disclaimer.title" = "Als je nu de app schudt, krijg je toegang tot de debugfuncties.";
 "settings.debugging.shake_disclaimer_optional.title" = "Schud de app om debug te openen";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "Een herstel vanaf een ander apparaat simuleren?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simuleer herstellen";
 "settings.debugging.simulate_restored_device.message" = "Markeert elke server als geregistreerd door een ander apparaat, alsof de gegevens van deze app zijn hersteld vanuit een back-up van een andere telefoon. De volgende keer dat de app op de voorgrond verschijnt, wordt gevraagd of je die registraties wilt behouden of dit apparaat als een nieuw apparaat wilt instellen. Er wordt niets naar jullie servers verzonden totdat je een keuze hebt gemaakt.";
