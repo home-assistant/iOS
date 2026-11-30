@@ -116,16 +116,20 @@ struct BarcodeScannerModelTests {
     @Test func theCameraFollowsTheInterfaceOrientation() async {
         let model = BarcodeScannerDataModel()
         defer { model.stop() }
-        #expect(await model.camera.currentVideoOrientation == .portrait)
+        let initial = await model.camera.currentVideoOrientation
+        #expect(initial == .portrait)
 
         model.camera.updateVideoOrientation(for: .landscapeLeft)
-        #expect(await model.camera.currentVideoOrientation == .landscapeLeft)
+        let rotated = await model.camera.currentVideoOrientation
+        #expect(rotated == .landscapeLeft)
 
         model.camera.updateVideoOrientation(for: .unknown)
-        #expect(await model.camera.currentVideoOrientation == .landscapeLeft)
+        let afterUnknown = await model.camera.currentVideoOrientation
+        #expect(afterUnknown == .landscapeLeft)
 
         model.camera.updateVideoOrientation(for: .portraitUpsideDown)
-        #expect(await model.camera.currentVideoOrientation == .portraitUpsideDown)
+        let flipped = await model.camera.currentVideoOrientation
+        #expect(flipped == .portraitUpsideDown)
     }
 
     @Test func theScannerKeepsTheCameraOrientationWithoutAWindow() async {
@@ -142,7 +146,8 @@ struct BarcodeScannerModelTests {
         host.viewWillTransition(to: CGSize(width: 390, height: 844), with: ImmediateTransitionCoordinator())
 
         #expect(host.supportedInterfaceOrientations == .portrait)
-        #expect(await camera.currentVideoOrientation == .landscapeRight)
+        let unchanged = await camera.currentVideoOrientation
+        #expect(unchanged == .landscapeRight)
     }
 
     @Test func theViewModelForwardsResultsToTheFrontend() {
