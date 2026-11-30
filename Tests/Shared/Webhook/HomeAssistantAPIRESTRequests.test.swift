@@ -160,4 +160,22 @@ struct HomeAssistantAPIRESTRequestsTests {
         }
         #expect(api.temporaryDownloadFileURL()?.pathExtension == "")
     }
+
+    @Test func unauthenticatedDownloadsFromTheServerPresentItsClientCertificate() throws {
+        let api = makeAPI()
+
+        let serverURL = try #require(URL(string: "http://\(Self.host):8123/api/frigate/clip.mp4"))
+        let serverSession = api.downloadSession(for: serverURL, needsAuth: false)
+        #expect(serverSession !== HomeAssistantAPI.unauthenticatedManager)
+        #expect(serverSession !== api.manager)
+        #expect(serverSession.delegate is ClientCertificateSessionDelegate)
+        #expect(serverSession.serverTrustManager is CustomServerTrustManager)
+        #expect(api.downloadSession(for: serverURL, needsAuth: true) === api.manager)
+
+        let otherPort = try #require(URL(string: "http://\(Self.host):9000/clip.mp4"))
+        #expect(api.downloadSession(for: otherPort, needsAuth: false) === HomeAssistantAPI.unauthenticatedManager)
+
+        let thirdParty = try #require(URL(string: "https://images.example.org/clip.mp4"))
+        #expect(api.downloadSession(for: thirdParty, needsAuth: false) === HomeAssistantAPI.unauthenticatedManager)
+    }
 }
