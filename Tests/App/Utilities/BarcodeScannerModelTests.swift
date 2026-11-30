@@ -16,6 +16,15 @@ struct BarcodeScannerModelTests {
         }
     }
 
+    private final class FakeConnection: VideoOrientationConnection {
+        let isVideoOrientationSupported: Bool
+        var videoOrientation = AVCaptureVideoOrientation.landscapeRight
+
+        init(isVideoOrientationSupported: Bool) {
+            self.isVideoOrientationSupported = isVideoOrientationSupported
+        }
+    }
+
     @MainActor
     private final class ImmediateTransitionCoordinator: NSObject, UIViewControllerTransitionCoordinator {
         let isAnimated = false
@@ -130,6 +139,27 @@ struct BarcodeScannerModelTests {
         model.camera.updateVideoOrientation(for: .portraitUpsideDown)
         let flipped = await model.camera.currentVideoOrientation
         #expect(flipped == .portraitUpsideDown)
+    }
+
+    @Test(arguments: [false, true])
+    func theConnectionRotatesOnlyWhenItSupportsIt(_ supported: Bool) {
+        let connection = FakeConnection(isVideoOrientationSupported: supported)
+
+        connection.setVideoOrientationIfSupported(.portrait)
+
+        #expect(connection.videoOrientation == (supported ? .portrait : .landscapeRight))
+    }
+
+    @Test func theSessionIsNotConfiguredWithoutACaptureDevice() async {
+        let camera = BarcodeScannerCamera()
+        var configured: Bool?
+
+        camera.configureCaptureSession { configured = $0 }
+
+        #expect(configured == false)
+        #expect(!camera.isRunning)
+        let orientation = await camera.currentVideoOrientation
+        #expect(orientation == .portrait)
     }
 
     @Test func theScannerKeepsTheCameraOrientationWithoutAWindow() async {

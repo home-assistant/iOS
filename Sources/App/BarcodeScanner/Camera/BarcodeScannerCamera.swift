@@ -101,12 +101,13 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
         feedbackGenerator.prepare()
     }
 
-    private func configureCaptureSession(completionHandler: (_ success: Bool) -> Void) {
+    func configureCaptureSession(completionHandler: (_ success: Bool) -> Void) {
         var success = false
 
         captureSession.beginConfiguration()
 
         defer {
+            applyVideoOrientation()
             self.captureSession.commitConfiguration()
             completionHandler(success)
         }
@@ -161,7 +162,6 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
 
         self.deviceInput = deviceInput
         self.videoOutput = videoOutput
-        applyVideoOrientation()
 
         isCaptureSessionConfigured = true
 
@@ -327,10 +327,7 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     }
 
     private func applyVideoOrientation() {
-        guard let connection = videoOutput?.connection(with: .video), connection.isVideoOrientationSupported else {
-            return
-        }
-        connection.videoOrientation = videoOrientation
+        videoOutput?.connection(with: .video)?.setVideoOrientationIfSupported(videoOrientation)
     }
 }
 
