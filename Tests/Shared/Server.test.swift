@@ -78,6 +78,35 @@ class ServerTests: XCTestCase {
         XCTAssertEqual(server.info.token.refreshToken, "CachedRefresh")
     }
 
+    func testReplaceTokenOnlyReplacesTheTokenThatIsHeld() {
+        let server = Server.fake(update: { $0.token = self.token(access: "HeldAccess", refresh: "HeldRefresh") })
+        let replacement = token(access: "NewAccess", refresh: "NewRefresh")
+
+        XCTAssertFalse(server.replaceToken(with: replacement) { $0.refreshToken == "OtherRefresh" })
+        XCTAssertEqual(server.info.token.refreshToken, "HeldRefresh")
+
+        XCTAssertTrue(server.replaceToken(with: replacement) { $0.refreshToken == "HeldRefresh" })
+        XCTAssertEqual(server.info.token.refreshToken, "NewRefresh")
+    }
+
+    func testReplaceTokenIsLeftToTheReplacerWhenThereIsOne() {
+        var replaced: TokenInfo?
+        let server = Server(
+            identifier: "replacer",
+            getter: { .fake() },
+            setter: { _ in XCTFail("the replacer stores the token"); return false },
+            tokenReplacer: { replacement, isHeld in
+                guard isHeld(ServerInfo.fake().token) else { return false }
+                replaced = replacement
+                return true
+            }
+        )
+
+        XCTAssertTrue(server.replaceToken(with: token(access: "NewAccess", refresh: "NewRefresh")) { _ in true })
+        XCTAssertEqual(replaced?.refreshToken, "NewRefresh")
+        XCTAssertFalse(server.replaceToken(with: token(access: "NewAccess", refresh: "NewRefresh")) { _ in false })
+    }
+
     func testAdoptStoredTokenDoesNothingWithoutAStore() {
         XCTAssertFalse(Server.fake().adoptStoredToken())
     }

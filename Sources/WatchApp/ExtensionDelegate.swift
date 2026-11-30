@@ -18,6 +18,8 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
     /// they run on their own queue rather than on the main run loop.
     private static let watchdogQueue = DispatchQueue(label: "background-task-watchdog", qos: .utility)
 
+    private var advertisedServerTokens: Data?
+
     private let pendingConnectivityTasksLock = NSLock()
     private var pendingConnectivityTasks: [WKWatchConnectivityRefreshBackgroundTask] = []
 
@@ -54,6 +56,7 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
                 in: UserDefaults(suiteName: AppConstants.AppGroupID)
             )
         }
+        Current.servers.add(observer: self)
 
         let options: UNAuthorizationOptions = [.alert, .badge, .sound, .criticalAlert, .providesAppNotificationSettings]
 
@@ -727,7 +730,10 @@ enum WatchWidgetComplicationSnapshotStore {
                 credentials.append(credential)
             }
         }
-        WatchWidgetServerCredential.write(credentials, to: defaults)
+        WatchWidgetServerCredential.write(
+            WatchWidgetServerCredential.keepingTokensRefreshedByWidget(credentials, in: defaults),
+            to: defaults
+        )
     }
 
     /// Serializes `refresh()` so overlapping triggers share one run instead of racing.
@@ -774,7 +780,6 @@ enum WatchWidgetComplicationSnapshotStore {
         // stay fresh even when this WatchApp isn't woken). Best-effort; a missing credential just means the
         // widget keeps its last-known value until we write a fresh one.
         await writeWidgetCredentials(to: defaults)
-        HomeAssistantAPI.syncWatchContext()
 
         // GRDB is the single source of truth on the watch (populated by the background context and the
         // reload mirror). Legacy complications render synchronously from their server-rendered data.
@@ -1088,5 +1093,14 @@ enum WatchWidgetComplicationSnapshotStore {
         guard defaults.string(forKey: recommendationsIdentityKey) != identity else { return }
         WidgetCenter.shared.invalidateConfigurationRecommendations()
         defaults.set(identity, forKey: recommendationsIdentityKey)
+    }
+}
+
+extension ExtensionDelegate: ServerObserver {
+    func serversDidChange(_ serverManager: ServerManager) {
+        let tokens = WatchServerTokens.encoded(for: serverManager.all, in: .standard)
+        guard tokens != advertisedServerTokens else { return }
+        advertisedServerTokens = tokens
+        HomeAssistantAPI.syncWatchContext()
     }
 }

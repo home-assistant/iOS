@@ -5,18 +5,6 @@ import Testing
 
 @Suite(.sharedState)
 struct WatchServerTokensTests {
-    private static let synced = TokenInfo(
-        accessToken: "SyncedAccess",
-        refreshToken: "SyncedRefresh",
-        expiration: Date(timeIntervalSinceReferenceDate: 100)
-    )
-
-    private static let refreshedOnWatch = TokenInfo(
-        accessToken: "WatchAccess",
-        refreshToken: "WatchRefresh",
-        expiration: Date(timeIntervalSinceReferenceDate: 200)
-    )
-
     private let defaults: UserDefaults
 
     init() throws {
@@ -25,90 +13,144 @@ struct WatchServerTokensTests {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
-    private func rememberSynced(_ tokens: [String: TokenInfo]) throws {
-        let snapshot = tokens.mapValues { token in with(ServerInfo.fake()) { $0.token = token } }
-        try WatchServerTokens.rememberSynced(JSONEncoder().encode(snapshot), in: defaults)
+    private func token(_ name: String) -> TokenInfo {
+        .init(
+            accessToken: "\(name)Access",
+            refreshToken: "\(name)Refresh",
+            expiration: Date(timeIntervalSinceReferenceDate: 100)
+        )
     }
 
-    private func watchServer(_ identifier: Identifier<Server>, token: TokenInfo) -> Server {
-        Server.fake(identifier: identifier, update: { $0.token = token })
+    private func server(_ identifier: Identifier<Server> = "server", holding name: String) -> Server {
+        Server.fake(identifier: identifier, update: { $0.token = token(name) })
     }
 
-    private func phone(_ identifier: Identifier<Server>, token: TokenInfo) -> FakeServerManager {
+    private func rememberSynced(_ name: String, for servers: [Server]) throws {
+        let snapshot = Dictionary(uniqueKeysWithValues: servers.map { server in
+            (server.identifier.rawValue, with(ServerInfo.fake()) { $0.token = token(name) })
+        })
+        try WatchServerTokens.rememberSynced(JSONEncoder().encode(snapshot), for: servers, in: defaults)
+    }
+
+    private func phone(holding name: String) -> FakeServerManager {
         let servers = FakeServerManager()
-        servers.add(identifier: identifier, serverInfo: with(.fake()) { $0.token = token })
+        servers.add(identifier: "server", serverInfo: with(.fake()) { $0.token = token(name) })
         return servers
     }
 
-    @Test func tokenRefreshedOnTheWatchReplacesTheOneItWasSyncedFrom() throws {
-        try rememberSynced(["server": Self.synced])
-        let watch = watchServer("server", token: Self.refreshedOnWatch)
-        let phone = phone("server", token: Self.synced)
+    private func advertise(_ watch: Server) -> Data? {
+        WatchServerTokens.encoded(for: [watch], in: defaults)
+    }
 
-        try WatchServerTokens.adopt(#require(WatchServerTokens.encoded(for: [watch], in: defaults)), in: phone)
+    @Test func tokenRefreshedOnTheWatchReplacesTheOneItWasSyncedFrom() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        let phone = phone(holding: "Synced")
+
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
 
         #expect(phone.all[0].info.token.refreshToken == "WatchRefresh")
         #expect(phone.all[0].info.token.accessToken == "WatchAccess")
     }
 
-    @Test func tokenIsIgnoredWhenThePhoneNoLongerHoldsTheOneItWasSyncedFrom() throws {
-        try rememberSynced(["server": Self.synced])
-        let watch = watchServer("server", token: Self.refreshedOnWatch)
-        let phone = phone("server", token: .init(
-            accessToken: "PhoneAccess",
-            refreshToken: "PhoneRefresh",
-            expiration: Date(timeIntervalSinceReferenceDate: 50)
-        ))
+    @Test func laterRefreshIsAdoptedByAPhoneThatTookAnEarlierOne() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("First") }
+        let phone = phone(holding: "Synced")
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
+        #expect(phone.all[0].info.token.refreshToken == "FirstRefresh")
 
-        try WatchServerTokens.adopt(#require(WatchServerTokens.encoded(for: [watch], in: defaults)), in: phone)
+        watch.update { $0.token = token("Second") }
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
 
-        #expect(phone.all[0].info.token.refreshToken == "PhoneRefresh")
+        #expect(phone.all[0].info.token.refreshToken == "SecondRefresh")
     }
 
-    @Test func tokenForAnUnknownServerIsIgnored() throws {
-        try rememberSynced(["other": Self.synced])
-        let watch = watchServer("other", token: Self.refreshedOnWatch)
-        let phone = phone("server", token: Self.synced)
+    @Test func tokenIsIgnoredWhenThePhoneHoldsOneTheWatchNeverHeld() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        let phone = phone(holding: "NewLogin")
 
-        try WatchServerTokens.adopt(#require(WatchServerTokens.encoded(for: [watch], in: defaults)), in: phone)
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
 
-        #expect(phone.all[0].info.token.refreshToken == "SyncedRefresh")
+        #expect(phone.all[0].info.token.refreshToken == "NewLoginRefresh")
     }
 
-    @Test func nothingIsSentWhileTheWatchHoldsTheTokenItWasSynced() throws {
-        try rememberSynced(["unchanged": Self.synced, "placeholder": Self.synced])
-        let unchanged = watchServer("unchanged", token: Self.synced)
-        let neverSynced = watchServer("neverSynced", token: Self.refreshedOnWatch)
-        let placeholder = watchServer("placeholder", token: ServerInfo.mirrorPlaceholderToken)
+    @Test func snapshotTheWatchDidNotTakeDoesNotBecomeWhatItsTokenReplaces() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        try rememberSynced("NewLogin", for: [watch])
+        let phone = phone(holding: "NewLogin")
 
-        #expect(WatchServerTokens.encoded(for: [unchanged, neverSynced, placeholder], in: defaults) == nil)
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
+
+        #expect(phone.all[0].info.token.refreshToken == "NewLoginRefresh")
+    }
+
+    @Test func snapshotTheWatchTookStartsOver() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        #expect(advertise(watch) != nil)
+
+        try rememberSynced("Watch", for: [watch])
+
+        #expect(advertise(watch) == nil)
+    }
+
+    @Test func nothingIsSentBeforeTheWatchRefreshes() throws {
+        let synced = server("synced", holding: "Synced")
+        try rememberSynced("Synced", for: [synced])
+        let neverSynced = server("neverSynced", holding: "Watch")
+        let placeholder = Server.fake(identifier: "placeholder", update: {
+            $0.token = ServerInfo.mirrorPlaceholderToken
+        })
+
+        #expect(WatchServerTokens.encoded(for: [synced, neverSynced, placeholder], in: defaults) == nil)
+
+        neverSynced.update { $0.token = token("Refreshed") }
+        #expect(WatchServerTokens.encoded(for: [synced, neverSynced, placeholder], in: defaults) != nil)
+    }
+
+    @Test func serverMissingFromTheSnapshotIsForgotten() throws {
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        #expect(advertise(watch) != nil)
+
+        try rememberSynced("Synced", for: [server("other", holding: "Synced")])
+
+        #expect(advertise(watch) == nil)
     }
 
     @Test func undecodableSnapshotLeavesWhatWasRememberedInPlace() throws {
-        try rememberSynced(["server": Self.synced])
+        let watch = server(holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
 
-        WatchServerTokens.rememberSynced(Data("not servers".utf8), in: defaults)
+        WatchServerTokens.rememberSynced(Data("not servers".utf8), for: [watch], in: defaults)
 
-        let watch = watchServer("server", token: Self.refreshedOnWatch)
-        #expect(WatchServerTokens.encoded(for: [watch], in: defaults) != nil)
+        #expect(advertise(watch) != nil)
     }
 
-    @Test func undecodablePayloadIsIgnored() {
-        let phone = phone("server", token: Self.synced)
+    @Test func payloadThatCannotBeUsedIsIgnored() throws {
+        let phone = phone(holding: "Synced")
+        let watch = server("unknown", holding: "Synced")
+        try rememberSynced("Synced", for: [watch])
+        watch.update { $0.token = token("Watch") }
+        let placeholder = try JSONSerialization
+            .jsonObject(with: JSONEncoder().encode(ServerInfo.mirrorPlaceholderToken))
+        let empty = try JSONSerialization.data(withJSONObject: [
+            "server": ["token": placeholder, "replaces": [token("Synced").refreshTokenDigest]],
+        ])
 
         WatchServerTokens.adopt(Data("not tokens".utf8), in: phone)
-
-        #expect(phone.all[0].info.token.refreshToken == "SyncedRefresh")
-    }
-
-    @Test func emptyTokenIsNeverAdopted() throws {
-        let token = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ServerInfo.mirrorPlaceholderToken))
-        let payload = try JSONSerialization.data(withJSONObject: [
-            "server": ["token": token, "replaces": Self.synced.refreshTokenDigest],
-        ])
-        let phone = phone("server", token: Self.synced)
-
-        WatchServerTokens.adopt(payload, in: phone)
+        try WatchServerTokens.adopt(#require(advertise(watch)), in: phone)
+        WatchServerTokens.adopt(empty, in: phone)
 
         #expect(phone.all[0].info.token.refreshToken == "SyncedRefresh")
     }

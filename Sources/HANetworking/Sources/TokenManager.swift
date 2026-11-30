@@ -257,11 +257,11 @@ public final class TokenManager: @unchecked Sendable {
     @discardableResult
     public func adoptTokenRefreshedElsewhere() -> Bool {
         let adoptedFromStore = server.adoptStoredToken()
+        let held = server.info.token.refreshToken
         guard let token = HANetworkingEnvironment.current.tokenRefreshedElsewhere(server) else {
             return adoptedFromStore
         }
-        server.update { $0.token = token }
-        return true
+        return server.replaceToken(with: token) { $0.refreshToken == held } || adoptedFromStore
     }
 
     private func refreshToken() -> Promise<TokenInfo> {

@@ -31,8 +31,8 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
     public let clientCertLabel: String?
     /// Raw `SecTrustCopyExceptions` blobs for self-signed / pinned server trust (empty when none).
     public let trustExceptions: [Data]
-    /// The refresh token the WatchApp held when it wrote this credential.
-    public let appRefreshToken: String?
+    /// The refresh tokens `refreshToken` replaced since the WatchApp wrote this credential, oldest first.
+    public let supersededRefreshTokens: [String]?
 
     public init(
         serverId: String,
@@ -43,7 +43,7 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
         clientID: String,
         clientCertLabel: String?,
         trustExceptions: [Data],
-        appRefreshToken: String? = nil
+        supersededRefreshTokens: [String]? = nil
     ) {
         self.serverId = serverId
         self.baseURL = baseURL
@@ -53,7 +53,16 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
         self.clientID = clientID
         self.clientCertLabel = clientCertLabel
         self.trustExceptions = trustExceptions
-        self.appRefreshToken = appRefreshToken
+        self.supersededRefreshTokens = supersededRefreshTokens
+    }
+
+    public func supersedes(refreshToken: String) -> Bool {
+        supersededRefreshTokens?.contains(refreshToken) == true
+    }
+
+    public func refreshTokensSuperseded(by refreshToken: String) -> [String]? {
+        guard refreshToken != self.refreshToken else { return supersededRefreshTokens }
+        return Array(((supersededRefreshTokens ?? []) + [self.refreshToken]).suffix(16))
     }
 
     /// The OAuth `client_id` to present when refreshing a token, matching the value used during

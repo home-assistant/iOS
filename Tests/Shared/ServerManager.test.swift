@@ -289,6 +289,48 @@ class ServerManagerTests: XCTestCase {
         XCTAssertEqual(server.info.token.expiration, newer.token.expiration)
     }
 
+    func testReplaceTokenChecksTheHeldTokenAndKeepsEverythingElse() throws {
+        Current.isAppExtension = false
+        let held = with(ServerInfo.fake()) { $0.connection.webhookID = "webhook1" }
+        try setupRegular(["fake1": held])
+        let server = try XCTUnwrap(servers.server(for: "fake1"))
+        let replacement = TokenInfo(
+            accessToken: "replacement",
+            refreshToken: "replacementRefresh",
+            expiration: Current.date().addingTimeInterval(3600)
+        )
+
+        XCTAssertFalse(server.replaceToken(with: replacement) { $0.refreshToken == "somethingElse" })
+        XCTAssertEqual(server.info.token.refreshToken, held.token.refreshToken)
+
+        XCTAssertTrue(server.replaceToken(with: replacement) { $0.refreshToken == held.token.refreshToken })
+        XCTAssertEqual(server.info.token.refreshToken, "replacementRefresh")
+        XCTAssertEqual(server.info.connection.webhookID, "webhook1")
+        let persisted = try JSONDecoder().decode(ServerInfo.self, from: XCTUnwrap(keychain.getData("fake1")))
+        XCTAssertEqual(persisted.token.refreshToken, "replacementRefresh")
+    }
+
+    func testOnlySavesThatChangeTheRefreshTokenReplaceTheStoredOne() throws {
+        Current.isAppExtension = false
+        let recording = RecordingServerManagerKeychain()
+        try recording.storage.set(encoder.encode(ServerInfo.fake()), key: "fake1")
+        servers = ServerManagerImpl(keychain: recording, historicKeychain: historicKeychain, mirrorStore: mirrorStore)
+        servers.setup()
+        let server = try XCTUnwrap(servers.server(for: "fake1"))
+
+        server.update { $0.connection.webhookID = "changed" }
+        XCTAssertEqual(recording.calls, [.setKeepingStoredToken("fake1")])
+
+        server.update { $0.token.accessToken = "refreshedAccess" }
+        XCTAssertEqual(recording.calls.last, .setKeepingStoredToken("fake1"))
+
+        server.update { $0.token.refreshToken = "rotatedRefresh" }
+        XCTAssertEqual(recording.calls.last, .set("fake1"))
+
+        XCTAssertFalse(server.adoptStoredToken())
+        XCTAssertEqual(recording.calls.last, .getStoredData("fake1"))
+    }
+
     func testAdoptStoredTokenReadsPastTheCache() throws {
         Current.isAppExtension = false
         let cached = with(ServerInfo.fake()) {

@@ -1,10 +1,8 @@
 import Foundation
-import HAKit
 
-/// Keeps a refresh token another process stored when this process saves a server it read before that.
+/// Keeps a refresh token another process stored when this process saves a server without changing its own.
 public final class TokenPreservingServerManagerKeychain: ServerManagerKeychain {
     private let upstream: ServerManagerKeychain
-    private let lastSeen = HAProtected<[String: Data]>(value: [:])
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
@@ -13,7 +11,6 @@ public final class TokenPreservingServerManagerKeychain: ServerManagerKeychain {
     }
 
     public func removeAll() throws {
-        lastSeen.mutate { $0 = [:] }
         try upstream.removeAll()
     }
 
@@ -22,36 +19,29 @@ public final class TokenPreservingServerManagerKeychain: ServerManagerKeychain {
     }
 
     public func getData(_ key: String) throws -> Data? {
-        let data = try upstream.getData(key)
-        lastSeen.mutate { $0[key] = data }
-        return data
+        try upstream.getData(key)
     }
 
     public func set(_ value: Data, key: String) throws {
-        let merged = keepingTokenStoredElsewhere(in: value, key: key)
-        try upstream.set(merged, key: key)
-        lastSeen.mutate { $0[key] = merged }
+        try upstream.set(value, key: key)
     }
 
     public func remove(_ key: String) throws {
-        lastSeen.mutate { $0[key] = nil }
         try upstream.remove(key)
     }
 
-    private func keepingTokenStoredElsewhere(in value: Data, key: String) -> Data {
-        guard let known = lastSeen.read({ $0[key] }).flatMap(serverInfo(from:)),
-              let stored = (try? upstream.getData(key)).flatMap(serverInfo(from:)),
-              var pending = serverInfo(from: value),
-              pending.token.refreshToken == known.token.refreshToken,
-              stored.token.refreshToken != known.token.refreshToken,
-              !stored.token.refreshToken.isEmpty else {
+    public func setKeepingStoredToken(_ value: Data, key: String) throws {
+        try upstream.set(keepingStoredToken(in: value, key: key), key: key)
+    }
+
+    private func keepingStoredToken(in value: Data, key: String) -> Data {
+        guard let stored = upstream.getServerInfo(key: key, decoder: decoder),
+              var pending = try? decoder.decode(ServerInfo.self, from: value),
+              !stored.token.refreshToken.isEmpty,
+              stored.token.refreshToken != pending.token.refreshToken else {
             return value
         }
         pending.token = stored.token
         return (try? encoder.encode(pending)) ?? value
-    }
-
-    private func serverInfo(from data: Data) -> ServerInfo? {
-        try? decoder.decode(ServerInfo.self, from: data)
     }
 }

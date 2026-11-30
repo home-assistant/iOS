@@ -404,7 +404,30 @@ public final class ServerManagerImpl: ServerManager {
         }
     }
 
-    private func serverInfoSetter(
+    private typealias ServerInfoUpdater = (_ update: (ServerInfo?) -> ServerInfo?) -> Bool
+
+    private func serverInfoSetter(_ update: @escaping ServerInfoUpdater) -> (ServerInfo) -> Bool {
+        { baseServerInfo in
+            var serverInfo = baseServerInfo
+
+            // update active URL so we can update just once if it's different than the save is doing
+            // intentionally not in the lock
+            _ = serverInfo.connection.evaluateActiveURL()
+
+            return update { _ in serverInfo }
+        }
+    }
+
+    private func tokenReplacer(_ update: @escaping ServerInfoUpdater) -> Server.TokenReplacer {
+        { replacement, isHeld in
+            update { held in
+                guard let held, isHeld(held.token) else { return nil }
+                return with(held) { $0.token = replacement }
+            }
+        }
+    }
+
+    private func serverInfoUpdater(
         cache: HAProtected<ServerCache>,
         keychain: ServerManagerKeychain,
         mirrorStore: ServerManagerMirrorStore,
@@ -412,13 +435,9 @@ public final class ServerManagerImpl: ServerManager {
         identifier: Identifier<Server>,
         encoder: JSONEncoder,
         notify: @escaping () -> Void
-    ) -> (ServerInfo) -> Bool {
-        { [weak self] baseServerInfo in
-            var serverInfo = baseServerInfo
-
-            // update active URL so we can update just once if it's different than the save is doing
-            // intentionally not in the lock
-            _ = serverInfo.connection.evaluateActiveURL()
+    ) -> ServerInfoUpdater {
+        { [weak self] update in
+            var updated: ServerInfo?
 
             let (didUpdate, mirrorTicket) = cache.mutate { cache -> (Bool, ServerManagerMirrorWriteSequencer.Ticket?) in
                 // Read tombstones inside the lock: remove() writes its tombstone before it
@@ -433,11 +452,17 @@ public final class ServerManagerImpl: ServerManager {
 
                 let old = cache.info[identifier]
 
-                guard old != serverInfo || cache.restrictCaching else {
+                guard let serverInfo = update(old), old != serverInfo || cache.restrictCaching else {
                     return (false, nil)
                 }
 
-                keychain.set(serverInfo: serverInfo, key: identifier.keychainKey, encoder: encoder)
+                updated = serverInfo
+                keychain.set(
+                    serverInfo: serverInfo,
+                    key: identifier.keychainKey,
+                    encoder: encoder,
+                    keepingStoredToken: old?.token.refreshToken == serverInfo.token.refreshToken
+                )
                 cache.info[identifier] = serverInfo
 
                 if old?.sortOrder != serverInfo.sortOrder {
@@ -456,9 +481,9 @@ public final class ServerManagerImpl: ServerManager {
             // every settings change, not just the launch-time snapshot — otherwise a setting changed
             // after launch (local push, URLs, SSIDs) reverts to its old value on restore.
             // Written outside the lock, in ticket order: the mirror is a database write.
-            if let mirrorTicket {
+            if let mirrorTicket, let updated {
                 mirrorWrites.apply(mirrorTicket, key: identifier.keychainKey) {
-                    mirrorStore.set(serverInfo, key: identifier.keychainKey)
+                    mirrorStore.set(updated, key: identifier.keychainKey)
                 }
             }
 
@@ -473,6 +498,15 @@ public final class ServerManagerImpl: ServerManager {
             return server
         }
 
+        let update = serverInfoUpdater(
+            cache: cache,
+            keychain: keychain,
+            mirrorStore: mirrorStore,
+            mirrorWrites: mirrorWrites,
+            identifier: identifier,
+            encoder: encoder,
+            notify: { [weak self] in self?.notify() }
+        )
         let server = Server(
             identifier: identifier,
             getter: serverInfoGetter(
@@ -481,16 +515,10 @@ public final class ServerManagerImpl: ServerManager {
                 identifier: identifier,
                 decoder: decoder,
                 fallback: value
-            ), setter: serverInfoSetter(
-                cache: cache,
-                keychain: keychain,
-                mirrorStore: mirrorStore,
-                mirrorWrites: mirrorWrites,
-                identifier: identifier,
-                encoder: encoder,
-                notify: { [weak self] in self?.notify() }
             ),
-            stored: { [keychain, decoder] in keychain.getServerInfo(key: key, decoder: decoder) }
+            setter: serverInfoSetter(update),
+            stored: { [keychain, decoder] in keychain.getStoredServerInfo(key: key, decoder: decoder) },
+            tokenReplacer: tokenReplacer(update)
         )
         currentCache.server[identifier] = server
         return server

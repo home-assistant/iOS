@@ -13,6 +13,12 @@ class TokenPreservingServerManagerKeychainTests: XCTestCase {
         keychain = TokenPreservingServerManagerKeychain(upstream: upstream)
     }
 
+    override func tearDown() {
+        upstream = nil
+        keychain = nil
+        super.tearDown()
+    }
+
     private func info(token name: String, webhookID: String = "webhook") -> ServerInfo {
         with(ServerInfo.fake()) {
             $0.connection.webhookID = webhookID
@@ -28,106 +34,83 @@ class TokenPreservingServerManagerKeychainTests: XCTestCase {
         try decoder.decode(ServerInfo.self, from: XCTUnwrap(upstream.getData(key)))
     }
 
-    func testFirstWriteIsStoredAsIs() throws {
-        let data = try encoder.encode(info(token: "Mine"))
-
-        try keychain.set(data, key: "server")
-
-        XCTAssertEqual(try upstream.getData("server"), data)
-        XCTAssertEqual(keychain.allKeys(), ["server"])
-    }
-
-    func testWriteThatDoesNotChangeTheTokenKeepsTheOneAnotherProcessStored() throws {
-        try upstream.set(encoder.encode(info(token: "Mine")), key: "server")
-        _ = try keychain.getData("server")
+    func testKeepingStoredTokenLeavesARefreshTokenAnotherProcessStored() throws {
         try upstream.set(encoder.encode(info(token: "Theirs")), key: "server")
 
-        try keychain.set(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
+        try keychain.setKeepingStoredToken(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
 
         let result = try stored("server")
         XCTAssertEqual(result.token.refreshToken, "TheirsRefresh")
+        XCTAssertEqual(result.token.accessToken, "TheirsAccess")
         XCTAssertEqual(result.connection.webhookID, "changed")
     }
 
-    func testAccessTokenAnotherProcessStoredIsNotKeptWhenTheRefreshTokenIsTheSame() throws {
-        let theirs = with(info(token: "Mine")) { $0.token.accessToken = "TheirsAccess" }
-        try upstream.set(encoder.encode(info(token: "Mine")), key: "server")
-        _ = try keychain.getData("server")
-        try upstream.set(encoder.encode(theirs), key: "server")
+    func testKeepingStoredTokenKeepsDoingSoOnEverySave() throws {
+        try upstream.set(encoder.encode(info(token: "Theirs")), key: "server")
 
-        try keychain.set(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
+        try keychain.setKeepingStoredToken(encoder.encode(info(token: "Mine", webhookID: "first")), key: "server")
+        try keychain.setKeepingStoredToken(encoder.encode(info(token: "Mine", webhookID: "second")), key: "server")
 
-        XCTAssertEqual(try stored("server").token.accessToken, "MineAccess")
+        let result = try stored("server")
+        XCTAssertEqual(result.token.refreshToken, "TheirsRefresh")
+        XCTAssertEqual(result.connection.webhookID, "second")
     }
 
-    func testPlaceholderAnotherProcessStoredIsNotKept() throws {
+    func testKeepingStoredTokenStoresTheSaveAsIsWhenTheRefreshTokenIsTheSame() throws {
+        let theirs = with(info(token: "Mine")) { $0.token.accessToken = "TheirsAccess" }
+        try upstream.set(encoder.encode(theirs), key: "server")
+
+        try keychain.setKeepingStoredToken(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
+
+        let result = try stored("server")
+        XCTAssertEqual(result.token.accessToken, "MineAccess")
+        XCTAssertEqual(result.connection.webhookID, "changed")
+    }
+
+    func testKeepingStoredTokenIgnoresAStoredPlaceholder() throws {
         let placeholder = with(info(token: "Mine")) { $0.token = ServerInfo.mirrorPlaceholderToken }
-        try upstream.set(encoder.encode(info(token: "Mine")), key: "server")
-        _ = try keychain.getData("server")
         try upstream.set(encoder.encode(placeholder), key: "server")
 
-        try keychain.set(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
+        try keychain.setKeepingStoredToken(encoder.encode(info(token: "Mine")), key: "server")
 
         XCTAssertEqual(try stored("server").token.refreshToken, "MineRefresh")
     }
 
-    func testWriteOfANewTokenReplacesTheOneAnotherProcessStored() throws {
-        try upstream.set(encoder.encode(info(token: "Mine")), key: "server")
-        _ = try keychain.getData("server")
-        try upstream.set(encoder.encode(info(token: "Theirs")), key: "server")
+    func testKeepingStoredTokenStoresTheSaveAsIsWhenNothingReadableIsStored() throws {
+        let data = try encoder.encode(info(token: "Mine"))
 
-        try keychain.set(encoder.encode(info(token: "MineRefreshed")), key: "server")
+        try keychain.setKeepingStoredToken(data, key: "missing")
+        try upstream.set(Data("old".utf8), key: "undecodable")
+        try keychain.setKeepingStoredToken(data, key: "undecodable")
+        try upstream.set(data, key: "server")
+        try keychain.setKeepingStoredToken(Data("new".utf8), key: "server")
 
-        XCTAssertEqual(try stored("server").token.refreshToken, "MineRefreshedRefresh")
-    }
-
-    func testWriteIsStoredAsIsWhenNoOtherProcessChangedTheToken() throws {
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
-
-        try keychain.set(encoder.encode(info(token: "Mine", webhookID: "changed")), key: "server")
-
-        let result = try stored("server")
-        XCTAssertEqual(result.token.refreshToken, "MineRefresh")
-        XCTAssertEqual(result.connection.webhookID, "changed")
-    }
-
-    func testOwnWritesAreNotMistakenForAnotherProcess() throws {
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
-        try keychain.set(encoder.encode(info(token: "MineRefreshed")), key: "server")
-
-        try keychain.set(encoder.encode(info(token: "MineRefreshed", webhookID: "changed")), key: "server")
-
-        XCTAssertEqual(try stored("server").token.refreshToken, "MineRefreshedRefresh")
-    }
-
-    func testUndecodableDataIsStoredAsIs() throws {
-        try upstream.set(Data("old".utf8), key: "server")
-        _ = try keychain.getData("server")
-
-        try keychain.set(Data("new".utf8), key: "server")
-
+        XCTAssertEqual(try upstream.getData("missing"), data)
+        XCTAssertEqual(try upstream.getData("undecodable"), data)
         XCTAssertEqual(try upstream.getData("server"), Data("new".utf8))
     }
 
-    func testRemovedServerIsForgotten() throws {
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
-        try keychain.remove("server")
-        XCTAssertNil(try upstream.getData("server"))
+    func testSetReplacesTheRefreshTokenAnotherProcessStored() throws {
         try upstream.set(encoder.encode(info(token: "Theirs")), key: "server")
 
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
+        try keychain.set(encoder.encode(info(token: "MineRefreshed")), key: "server")
 
-        XCTAssertEqual(try stored("server").token.refreshToken, "MineRefresh")
+        XCTAssertEqual(try stored("server").token.refreshToken, "MineRefreshedRefresh")
     }
 
-    func testRemoveAllForgetsEveryServer() throws {
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
+    func testEverythingElseGoesStraightToTheStore() throws {
+        let data = try encoder.encode(info(token: "Mine"))
+        try keychain.set(data, key: "first")
+        try keychain.set(data, key: "second")
+
+        XCTAssertEqual(try keychain.getData("first"), data)
+        XCTAssertEqual(try keychain.getStoredData("first"), data)
+        XCTAssertEqual(Set(keychain.allKeys()), ["first", "second"])
+
+        try keychain.remove("first")
+        XCTAssertEqual(upstream.allKeys(), ["second"])
+
         try keychain.removeAll()
         XCTAssertTrue(upstream.allKeys().isEmpty)
-        try upstream.set(encoder.encode(info(token: "Theirs")), key: "server")
-
-        try keychain.set(encoder.encode(info(token: "Mine")), key: "server")
-
-        XCTAssertEqual(try stored("server").token.refreshToken, "MineRefresh")
     }
 }

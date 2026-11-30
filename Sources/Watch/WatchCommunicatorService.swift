@@ -189,7 +189,9 @@ final class WatchCommunicatorService {
             }
 
             if let tokens = context.content[WatchContext.serverTokens.rawValue] as? Data {
-                WatchServerTokens.adopt(tokens, in: Current.servers)
+                DispatchQueue.global(qos: .utility).async {
+                    WatchServerTokens.adopt(tokens, in: Current.servers)
+                }
             }
 
             Current.apis.forEach({ $0.UpdateSensors(trigger: .watchContext).cauterize() })

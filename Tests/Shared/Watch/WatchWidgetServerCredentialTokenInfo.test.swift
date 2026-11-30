@@ -18,7 +18,7 @@ struct WatchWidgetServerCredentialTokenInfoTests {
     private func credential(
         for server: Server,
         refreshToken: String,
-        appRefreshToken: String?
+        superseding superseded: [String]? = nil
     ) throws -> WatchWidgetServerCredential {
         let baseURL = try #require(URL(string: "http://homeassistant.local:8123"))
         return WatchWidgetServerCredential(
@@ -30,14 +30,15 @@ struct WatchWidgetServerCredentialTokenInfoTests {
             clientID: WatchWidgetServerCredential.clientID(isDebug: false),
             clientCertLabel: nil,
             trustExceptions: [],
-            appRefreshToken: appRefreshToken
+            supersededRefreshTokens: superseded
         )
     }
 
     @Test func tokenTheWidgetRefreshedFromTheAppTokenIsReturned() throws {
         let server = Server.fake()
+        let current = server.info.token.refreshToken
         let defaults = try defaults(holding: [
-            credential(for: server, refreshToken: "WidgetRefresh", appRefreshToken: server.info.token.refreshToken),
+            credential(for: server, refreshToken: "WidgetRefresh", superseding: ["Earlier", current, "Later"]),
         ])
 
         let token = try #require(WatchWidgetServerCredential.tokenRefreshedByWidget(for: server, in: defaults))
@@ -47,36 +48,67 @@ struct WatchWidgetServerCredentialTokenInfoTests {
         #expect(token.expiration == expiration)
     }
 
-    @Test func nothingIsReturnedWhileTheWidgetHoldsTheAppToken() throws {
+    @Test func nothingIsReturnedUnlessTheWidgetTokenReplacedTheAppToken() throws {
         let server = Server.fake()
         let current = server.info.token.refreshToken
         let defaults = try defaults(holding: [
-            credential(for: server, refreshToken: current, appRefreshToken: current),
+            credential(for: server, refreshToken: current),
+            credential(for: server, refreshToken: "WidgetRefresh", superseding: ["PreviousSessionRefresh"]),
+            credential(for: .fake(), refreshToken: "WidgetRefresh", superseding: [current]),
         ])
 
         #expect(WatchWidgetServerCredential.tokenRefreshedByWidget(for: server, in: defaults) == nil)
     }
 
-    @Test func nothingIsReturnedWhenTheWidgetTokenComesFromAnotherAppToken() throws {
-        let server = Server.fake()
+    @Test func credentialsAboutToBeWrittenKeepATokenTheWidgetRefreshedMeanwhile() throws {
+        let refreshed = Server.fake()
+        let untouched = Server.fake()
+        let fromApp = try [
+            credential(for: refreshed, refreshToken: "AppRefresh"),
+            credential(for: untouched, refreshToken: "AppRefresh"),
+        ]
         let defaults = try defaults(holding: [
-            credential(for: server, refreshToken: "WidgetRefresh", appRefreshToken: "PreviousSessionRefresh"),
-            credential(for: server, refreshToken: "WidgetRefresh", appRefreshToken: nil),
-            credential(for: .fake(), refreshToken: "WidgetRefresh", appRefreshToken: server.info.token.refreshToken),
+            credential(for: refreshed, refreshToken: "WidgetRefresh", superseding: ["AppRefresh"]),
+            credential(for: untouched, refreshToken: "OlderRefresh"),
         ])
 
-        #expect(WatchWidgetServerCredential.tokenRefreshedByWidget(for: server, in: defaults) == nil)
+        let written = WatchWidgetServerCredential.keepingTokensRefreshedByWidget(fromApp, in: defaults)
+
+        #expect(written.map(\.refreshToken) == ["WidgetRefresh", "AppRefresh"])
     }
 
-    @Test func credentialStoredBeforeTheAppTokenWasRecordedStillDecodes() throws {
+    @Test func refreshTokensAreRecordedAsSupersededOnlyWhenTheyChange() throws {
         let server = Server.fake()
-        let current = try credential(for: server, refreshToken: "WidgetRefresh", appRefreshToken: "AppRefresh")
+        let fresh = try credential(for: server, refreshToken: "First")
+        let refreshed = try credential(for: server, refreshToken: "Second", superseding: ["First"])
+
+        #expect(fresh.refreshTokensSuperseded(by: "First") == nil)
+        #expect(fresh.refreshTokensSuperseded(by: "Second") == ["First"])
+        #expect(refreshed.refreshTokensSuperseded(by: "Second") == ["First"])
+        #expect(refreshed.refreshTokensSuperseded(by: "Third") == ["First", "Second"])
+        #expect(refreshed.supersedes(refreshToken: "First"))
+        #expect(!refreshed.supersedes(refreshToken: "Second"))
+        #expect(!fresh.supersedes(refreshToken: "First"))
+    }
+
+    @Test func supersededRefreshTokensAreCapped() throws {
+        let many = (0 ..< 40).map { "Token\($0)" }
+        let credential = try credential(for: .fake(), refreshToken: "Current", superseding: many)
+
+        let superseded = try #require(credential.refreshTokensSuperseded(by: "Next"))
+
+        #expect(superseded.count == 16)
+        #expect(superseded.last == "Current")
+    }
+
+    @Test func credentialStoredBeforeSupersededTokensWereRecordedStillDecodes() throws {
+        let current = try credential(for: .fake(), refreshToken: "WidgetRefresh", superseding: ["AppRefresh"])
         let stored = try #require(String(data: JSONEncoder().encode([current]), encoding: .utf8))
-        let legacy = stored.replacingOccurrences(of: "appRefreshToken", with: "unknown")
+        let legacy = stored.replacingOccurrences(of: "supersededRefreshTokens", with: "unknown")
 
         let decoded = try JSONDecoder().decode([WatchWidgetServerCredential].self, from: Data(legacy.utf8))
 
         #expect(decoded.first?.refreshToken == "WidgetRefresh")
-        #expect(decoded.first?.appRefreshToken == nil)
+        #expect(decoded.first?.supersededRefreshTokens == nil)
     }
 }

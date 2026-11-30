@@ -116,8 +116,7 @@ enum ComplicationStateFetcher {
             refreshToken: tokenInfo.refreshToken,
             clientID: WatchWidgetServerCredential.clientID(isDebug: Current.appConfiguration == .debug),
             clientCertLabel: server.info.connection.clientCertificate?.keychainIdentifier,
-            trustExceptions: server.info.connection.securityExceptions.rawExceptionData,
-            appRefreshToken: tokenInfo.refreshToken
+            trustExceptions: server.info.connection.securityExceptions.rawExceptionData
         )
     }
 
