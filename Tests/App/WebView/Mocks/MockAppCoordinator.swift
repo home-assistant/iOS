@@ -22,6 +22,7 @@ final class MockAppCoordinator: AppCoordinator {
     var onShowAssistSettings: (() -> Void)?
     var onOpenServer: (() -> Void)?
     var onActivateServer: (() -> Void)?
+    var completesPresentedContentDismissal = true
 
     var presentedViewController: UIViewController?
     var window: UIWindow?
@@ -92,6 +93,8 @@ final class MockAppCoordinator: AppCoordinator {
 
     func dismissPresentedContent(completion: (() -> Void)?) {
         dismissPresentedContentCallCount += 1
-        completion?()
+        if completesPresentedContentDismissal {
+            completion?()
+        }
     }
 }
