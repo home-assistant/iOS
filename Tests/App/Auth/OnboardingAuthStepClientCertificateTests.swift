@@ -93,6 +93,7 @@ struct OnboardingAuthStepClientCertificateTests {
 
     @Test(arguments: [true, false])
     func aServerAskingForACertificatePromptsForOne(imports: Bool) async throws {
+        Current.isCatalyst = false
         try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let presenter = OnboardingAuthPresenter()
             let details = try OnboardingAuthDetails(baseURL: url)

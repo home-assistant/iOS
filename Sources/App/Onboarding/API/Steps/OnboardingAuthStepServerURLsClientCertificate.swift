@@ -21,6 +21,18 @@ struct OnboardingAuthStepServerURLsClientCertificate: OnboardingAuthPostStep {
         }
     }
 
+    static func anyRequiresClientCertificate(
+        _ urls: [URL],
+        probe: @escaping (URL) -> Promise<Bool> = OnboardingAuthStepClientCertificate.requiresClientCertificate(at:)
+    ) async -> Bool {
+        let results = AsyncStream<Bool> { continuation in
+            for url in urls {
+                probe(url).done { continuation.yield($0) }.cauterize()
+            }
+        }
+        return await results.prefix(urls.count).contains(true)
+    }
+
     func perform(point: OnboardingAuthStepPoint) -> Promise<Void> {
         let connection = api.server.info.connection
         let urls = Self.uncheckedURLs(of: connection)
@@ -28,16 +40,26 @@ struct OnboardingAuthStepServerURLsClientCertificate: OnboardingAuthPostStep {
             return .value(())
         }
 
-        return firstly {
-            when(fulfilled: urls.map(OnboardingAuthStepClientCertificate.requiresClientCertificate(at:)))
-        }.then { [presenter] results -> Promise<ClientCertificate?> in
-            let requiresClientCertificate = results.contains(true)
-            Current.Log.info("[mTLS] Server URLs require a client certificate: \(requiresClientCertificate)")
-            guard requiresClientCertificate else { return .value(nil) }
-            return OnboardingAuthStepClientCertificate.promptForCertificate(presenter: presenter).map { $0 }
-        }.done { [api] certificate in
-            guard let certificate else { return }
-            api.server.update { $0.connection.clientCertificate = certificate }
+        return Promise { seal in
+            Task { @MainActor in
+                do {
+                    try await requestCertificateIfRequired(at: urls)
+                    seal.fulfill(())
+                } catch {
+                    seal.reject(error)
+                }
+            }
         }
+    }
+
+    @MainActor
+    private func requestCertificateIfRequired(at urls: [URL]) async throws {
+        let requiresClientCertificate = await Self.anyRequiresClientCertificate(urls)
+        Current.Log.info("[mTLS] Server URLs require a client certificate: \(requiresClientCertificate)")
+        guard requiresClientCertificate else { return }
+
+        let certificate = try await OnboardingAuthStepClientCertificate.promptForCertificate(presenter: presenter)
+            .asyncValue()
+        api.server.update { $0.connection.clientCertificate = certificate }
     }
 }

@@ -105,8 +105,29 @@ struct OnboardingAuthStepServerURLsClientCertificateTests {
         #expect(OnboardingAuthStepServerURLsClientCertificate.uncheckedURLs(of: shared) == [Self.otherURL])
     }
 
+    @Test func promptsAsSoonAsOneURLAsksForACertificate() async throws {
+        let slow = try #require(URL(string: "https://slow.example"))
+        let pending = Promise<Bool>.pending()
+        defer { pending.resolver.fulfill(false) }
+
+        let requires = await OnboardingAuthStepServerURLsClientCertificate.anyRequiresClientCertificate(
+            [slow, Self.linkURL],
+            probe: { $0 == slow ? pending.promise : .value(true) }
+        )
+        #expect(requires)
+    }
+
+    @Test func needsNoCertificateOnlyOnceEveryURLHasAnswered() async {
+        let requires = await OnboardingAuthStepServerURLsClientCertificate.anyRequiresClientCertificate(
+            [Self.otherURL, Self.linkURL],
+            probe: { _ in .value(false) }
+        )
+        #expect(!requires)
+    }
+
     @Test(arguments: [false, true])
     func aURLAskingForACertificatePromptsForOne(viaHomeAssistantLink: Bool) async throws {
+        Current.isCatalyst = false
         try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let api = api(connection(
                 internalURL: Self.signedInURL,
@@ -130,6 +151,7 @@ struct OnboardingAuthStepServerURLsClientCertificateTests {
     }
 
     @Test func cancellingThePromptFailsOnboarding() async throws {
+        Current.isCatalyst = false
         try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let api = api(connection(externalURL: Self.signedInURL, remoteUIURL: url))
             let presenter = OnboardingAuthPresenter()
