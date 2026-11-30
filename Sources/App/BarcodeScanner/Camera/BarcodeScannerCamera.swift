@@ -12,6 +12,7 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     private var isCaptureSessionConfigured = false
     private var deviceInput: AVCaptureDeviceInput?
     private var videoOutput: AVCaptureVideoDataOutput?
+    private(set) var videoOrientation: AVCaptureVideoOrientation = .portrait
     private let metadataOutput = AVCaptureMetadataOutput()
     private var sessionQueue: DispatchQueue!
     private let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -160,6 +161,7 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
 
         self.deviceInput = deviceInput
         self.videoOutput = videoOutput
+        applyVideoOrientation()
 
         isCaptureSessionConfigured = true
 
@@ -306,15 +308,19 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
         }
     }
 
-    // TODO: Modernization - `UIScreen.main` is deprecated. Rotate frames with
-    // `AVCaptureDevice.RotationCoordinator` (iOS 17+) driven by the preview, or read the screen of the
-    // window hosting the preview (`view.window?.windowScene?.screen`) instead of the main screen.
-    private var deviceOrientation: UIDeviceOrientation {
-        var orientation = UIDevice.current.orientation
-        if orientation == UIDeviceOrientation.unknown {
-            orientation = UIScreen.main.orientation
+    func updateVideoOrientation(for interfaceOrientation: UIInterfaceOrientation) {
+        guard let orientation = AVCaptureVideoOrientation(interfaceOrientation: interfaceOrientation) else { return }
+        sessionQueue.async { [self] in
+            videoOrientation = orientation
+            applyVideoOrientation()
         }
-        return orientation
+    }
+
+    private func applyVideoOrientation() {
+        guard let connection = videoOutput?.connection(with: .video), connection.isVideoOrientationSupported else {
+            return
+        }
+        connection.videoOrientation = videoOrientation
     }
 }
 
@@ -325,12 +331,6 @@ extension BarcodeScannerCamera: AVCaptureVideoDataOutputSampleBufferDelegate {
         from connection: AVCaptureConnection
     ) {
         guard let pixelBuffer = sampleBuffer.imageBuffer else { return }
-
-        if connection.isVideoOrientationSupported,
-           let videoOrientation = AVCaptureVideoOrientation(deviceOrientation: deviceOrientation) {
-            connection.videoOrientation = videoOrientation
-        }
-
         addToPreviewStream?(CIImage(cvPixelBuffer: pixelBuffer))
     }
 }

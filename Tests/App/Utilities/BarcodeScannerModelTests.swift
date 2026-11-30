@@ -16,6 +16,63 @@ struct BarcodeScannerModelTests {
         }
     }
 
+    @MainActor
+    private final class ImmediateTransitionCoordinator: NSObject, UIViewControllerTransitionCoordinator {
+        let isAnimated = false
+        let presentationStyle = UIModalPresentationStyle.none
+        let initiallyInteractive = false
+        let isInterruptible = false
+        let isInteractive = false
+        let isCancelled = false
+        let transitionDuration: TimeInterval = 0
+        let percentComplete: CGFloat = 1
+        let completionVelocity: CGFloat = 1
+        let completionCurve = UIView.AnimationCurve.linear
+        let containerView = UIView()
+        let targetTransform = CGAffineTransform.identity
+
+        func viewController(forKey key: UITransitionContextViewControllerKey) -> UIViewController? {
+            nil
+        }
+
+        func view(forKey key: UITransitionContextViewKey) -> UIView? {
+            nil
+        }
+
+        func animate(
+            alongsideTransition animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?,
+            completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?
+        ) -> Bool {
+            animation?(self)
+            completion?(self)
+            return true
+        }
+
+        func animateAlongsideTransition(
+            in view: UIView?,
+            animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?,
+            completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?
+        ) -> Bool {
+            animate(alongsideTransition: animation, completion: completion)
+        }
+
+        func notifyWhenInteractionEnds(
+            _ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void
+        ) {}
+
+        func notifyWhenInteractionChanges(
+            _ handler: @escaping (any UIViewControllerTransitionCoordinatorContext) -> Void
+        ) {}
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        var attempts = 0
+        while !condition(), attempts < 200 {
+            attempts += 1
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
+
     @Test func everySymbologyHasItsFrontendName() {
         let expected: [AVMetadataObject.ObjectType: String] = [
             .codabar: "codabar",
@@ -62,6 +119,39 @@ struct BarcodeScannerModelTests {
         model.camera.isPreviewPaused = true
         model.stop()
         #expect(!model.camera.isRunning)
+    }
+
+    @Test func theCameraFollowsTheInterfaceOrientation() async throws {
+        let model = BarcodeScannerDataModel()
+        defer { model.stop() }
+        #expect(model.camera.videoOrientation == .portrait)
+
+        model.camera.updateVideoOrientation(for: .landscapeLeft)
+        try await waitUntil { model.camera.videoOrientation == .landscapeLeft }
+        #expect(model.camera.videoOrientation == .landscapeLeft)
+
+        model.camera.updateVideoOrientation(for: .unknown)
+        model.camera.updateVideoOrientation(for: .portraitUpsideDown)
+        try await waitUntil { model.camera.videoOrientation == .portraitUpsideDown }
+        #expect(model.camera.videoOrientation == .portraitUpsideDown)
+    }
+
+    @Test func theScannerKeepsTheCameraOrientationWithoutAWindow() async throws {
+        let host = BarcodeScannerHostingController(rootView: BarcodeScannerView(
+            title: "Scan",
+            description: "Point at a code",
+            incomingMessageId: 1
+        ))
+        let camera = host.rootView.cameraDataModel.camera
+        defer { host.rootView.cameraDataModel.stop() }
+        camera.updateVideoOrientation(for: .landscapeRight)
+        try await waitUntil { camera.videoOrientation == .landscapeRight }
+
+        host.viewIsAppearing(false)
+        host.viewWillTransition(to: CGSize(width: 390, height: 844), with: ImmediateTransitionCoordinator())
+
+        #expect(host.supportedInterfaceOrientations == .portrait)
+        #expect(camera.videoOrientation == .landscapeRight)
     }
 
     @Test func theViewModelForwardsResultsToTheFrontend() {
