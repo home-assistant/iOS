@@ -19,6 +19,61 @@ struct SensorListViewTests {
     }
 
     @MainActor
+    @Test func sensorListWarnsWhenLocalPushUpdatesSensorsInBackground() async throws {
+        let previousServers = Current.servers
+        let previousSensors = Current.sensors
+        let previousInterval = Current.settingsStore.periodicUpdateInterval
+        let previousRunner = Current.backgroundTask
+        defer {
+            Current.servers = previousServers
+            Current.sensors = previousSensors
+            Current.settingsStore.periodicUpdateInterval = previousInterval
+            Current.backgroundTask = previousRunner
+            SensorEnablementStore.resetForTesting()
+        }
+        Current.settingsStore.periodicUpdateInterval = 300
+        let servers = FakeServerManager(initial: 1)
+        Current.servers = servers
+        SensorEnablementStore.resetForTesting()
+        Current.sensors = SensorContainer()
+        Current.sensors.resetSensorsForFirstRun()
+        Current.backgroundTask = NoTimeRunner()
+        let server = try #require(servers.all.first)
+        server.update { $0.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal) }
+
+        let driver = await SwiftUIScreenDriver.show(SensorListView())
+        defer { driver.close() }
+
+        let labels = await driver.accessibilityLabels()
+        #expect(labels.contains { $0.contains(L10n.SettingsSensors.PeriodicUpdate.localPushWarning) })
+    }
+
+    @MainActor
+    @Test func localPushWarningNeedsAnIntervalAndAServerLocalPushCanReach() throws {
+        try withServers(count: 1) { servers in
+            let server = try #require(servers.all.first)
+            let internalURL = URL(string: "http://homeassistant.local:8123")
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+
+            server.update { $0.connection.set(address: internalURL, for: .internal) }
+            let viewModel = SensorListViewModel()
+            #expect(viewModel.showsLocalPushPeriodicUpdateWarning)
+
+            viewModel.periodicUpdateInterval = nil
+            #expect(!viewModel.showsLocalPushPeriodicUpdateWarning)
+
+            server.update { $0.connection.isLocalPushEnabled = false }
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+
+            server.update {
+                $0.connection.isLocalPushEnabled = true
+                $0.connection.internalSSIDs = []
+            }
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+        }
+    }
+
+    @MainActor
     @Test func sensorListWithSeveralServersListsThem() throws {
         try withServers(count: 3) { _ in
             assertLightDarkSnapshots(of: NavigationView { SensorListView() }, drawHierarchyInKeyWindow: true)

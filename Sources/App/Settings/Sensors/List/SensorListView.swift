@@ -1,4 +1,5 @@
 import Foundation
+import SFSafeSymbols
 import Shared
 import SwiftUI
 
@@ -69,6 +70,16 @@ struct SensorListView: View {
                         .pickerStyle(.menu)
                         .onChange(of: viewModel.periodicUpdateInterval) { newValue in
                             viewModel.setPeriodicUpdateInterval(newValue)
+                        }
+
+                        if viewModel.showsLocalPushPeriodicUpdateWarning {
+                            Label {
+                                Text(L10n.SettingsSensors.PeriodicUpdate.localPushWarning)
+                            } icon: {
+                                Image(systemSymbol: .exclamationmarkTriangleFill)
+                                    .foregroundStyle(.orange)
+                            }
+                            .font(.footnote)
                         }
                     }
 

@@ -8095,6 +8095,8 @@ public enum L10n {
       public static var descriptionMac: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_mac") }
       /// When app is open
       public static var foregroundHeader: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.foreground_header") }
+      /// While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.
+      public static var localPushWarning: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.local_push_warning") }
       /// Off
       public static var off: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.off") }
       /// Periodic Update

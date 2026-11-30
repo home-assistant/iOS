@@ -2490,6 +2490,7 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings_sensors.periodic_update.description_foreground" = "This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.";
 "settings_sensors.periodic_update.description_mac" = "When enabled, these sensors will update with this frequency while the app is open. Some sensors will update automatically more often.";
 "settings_sensors.periodic_update.foreground_header" = "When app is open";
+"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
 "settings_sensors.periodic_update.off" = "Off";
 "settings_sensors.periodic_update.title" = "Periodic Update";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
