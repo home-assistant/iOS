@@ -63,14 +63,17 @@ extension WebViewController {
     }
 
     /// `url` without the `external_auth` query item, which only makes sense to the frontend running inside
-    /// our webview. The other query items keep their `?` separator. Non-private for tests.
+    /// our webview. The other query items keep their `?` separator and their percent encoding, so a value
+    /// such as `%2B` is not turned into a `+` that the frontend would read as a space. Non-private for tests.
     static func urlWithoutExternalAuth(_ url: URL) -> URL? {
         guard var urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return nil
         }
-        urlComponents.queryItems = urlComponents.queryItems?.filter { $0.name != "external_auth" }
-        if urlComponents.queryItems?.isEmpty == true {
-            urlComponents.queryItems = nil
+        urlComponents.percentEncodedQueryItems = urlComponents.percentEncodedQueryItems?.filter {
+            $0.name.removingPercentEncoding != "external_auth"
+        }
+        if urlComponents.percentEncodedQueryItems?.isEmpty == true {
+            urlComponents.percentEncodedQueryItems = nil
         }
         return urlComponents.url
     }

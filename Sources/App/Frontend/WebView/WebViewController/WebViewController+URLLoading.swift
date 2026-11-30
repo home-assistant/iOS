@@ -277,20 +277,9 @@ extension WebViewController {
               let relative = URLComponents(string: relativePath) else {
             return nil
         }
-        var path = relative.percentEncodedPath
-        var query = relative.percentEncodedQuery
-        // Earlier builds removed "?external_auth=1" as plain text, so a page with more query items was
-        // saved as "/config/dashboard&more-info-entity-id=…". Put the "?" back so it still opens, but only
-        // when everything after the "&" reads as query items, so a page name with "&" in it is left alone.
-        if query == nil, let separator = path.firstIndex(of: "&") {
-            let rest = String(path[path.index(after: separator)...])
-            if looksLikeQueryItems(rest) {
-                query = rest
-                path = String(path[..<separator])
-            }
-        }
-        components.percentEncodedPath = path
-        components.percentEncodedQuery = query
+        // Percent encoding is kept as saved, so an encoded "&" or "+" means the same thing after a restore.
+        components.percentEncodedPath = relative.percentEncodedPath
+        components.percentEncodedQuery = relative.percentEncodedQuery
         components.fragment = relative.fragment
         return components.url
     }
@@ -307,18 +296,6 @@ extension WebViewController {
             relative += "#\(fragment)"
         }
         return relative
-    }
-
-    /// Whether `string` is a list of `name=value` items joined by "&", with names made of letters, digits,
-    /// "_" and "-", like the query items the frontend uses.
-    private static func looksLikeQueryItems(_ string: String) -> Bool {
-        string.split(separator: "&", omittingEmptySubsequences: false).allSatisfy { item in
-            guard item.contains("=") else { return false }
-            let name = item.prefix { $0 != "=" }
-            return !name.isEmpty && name.allSatisfy { character in
-                character.isASCII && (character.isLetter || character.isNumber || character == "_" || character == "-")
-            }
-        }
     }
 
     /// The URL of the kiosk-configured dashboard for this server, or `nil` when kiosk mode is off, this

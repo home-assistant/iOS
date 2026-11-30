@@ -130,19 +130,12 @@ struct WebViewControllerNavigationTests {
         )
     }
 
-    @Test func aRestoredPathSavedWithoutItsQuerySeparatorIsRepaired() throws {
+    @Test func aRestoredPathKeepsAnAmpersandInThePath() throws {
         let base = try #require(URL(string: "http://127.0.0.1:9"))
+        // Media IDs can hold "&", even followed by something that looks like a query item.
         #expect(
-            WebViewController.restoredURL(
-                base: base,
-                relativePath: "/config/dashboard&more-info-entity-id=update.core&more-info-view=info"
-            )?.absoluteString
-                == "http://127.0.0.1:9/config/dashboard?more-info-entity-id=update.core&more-info-view=info"
-        )
-        // A page name with "&" in it, as earlier builds saved it, is not split.
-        #expect(
-            WebViewController.restoredURL(base: base, relativePath: "/media-browser/browser/Tom & Jerry")?
-                .absoluteString == "http://127.0.0.1:9/media-browser/browser/Tom%20&%20Jerry"
+            WebViewController.restoredURL(base: base, relativePath: "/media-browser/browser/music,album&year=2026")?
+                .absoluteString == "http://127.0.0.1:9/media-browser/browser/music,album&year=2026"
         )
         #expect(
             WebViewController.restoredURL(base: base, relativePath: "/media-browser/a&b")?.absoluteString
@@ -160,6 +153,10 @@ struct WebViewControllerNavigationTests {
             (
                 "http://127.0.0.1:9/media-browser/browser/Tom%20%26%20Jerry",
                 "http://127.0.0.1:9/media-browser/browser/Tom%20%26%20Jerry"
+            ),
+            (
+                "http://127.0.0.1:9/history?external_auth=1&start_date=2026-11-27T12:00:00%2B02:00",
+                "http://127.0.0.1:9/history?start_date=2026-11-27T12:00:00%2B02:00"
             ),
             ("http://127.0.0.1:9/map?zoom=2#top", "http://127.0.0.1:9/map?zoom=2#top"),
         ]
@@ -186,6 +183,35 @@ struct WebViewControllerNavigationTests {
             WebViewController.urlWithoutExternalAuth(onlyExternalAuth)?.absoluteString
                 == "http://127.0.0.1:9/lovelace/0"
         )
+        // An encoded "+" stays encoded; as a bare "+" the frontend would read it as a space.
+        let encodedPlus = try #require(URL(
+            string: "http://127.0.0.1:9/history?external_auth=1&start_date=2026-11-27T12:00:00%2B02:00"
+        ))
+        #expect(
+            WebViewController.urlWithoutExternalAuth(encodedPlus)?.absoluteString
+                == "http://127.0.0.1:9/history?start_date=2026-11-27T12:00:00%2B02:00"
+        )
+    }
+
+    @Test func theURLObserverSavesThePageWithoutExternalAuth() async throws {
+        let previousPath = Current.settingsStore.lastActiveURLPath
+        let previousServer = Current.settingsStore.lastActiveServerIdentifier
+        defer {
+            Current.settingsStore.lastActiveURLPath = previousPath
+            Current.settingsStore.lastActiveServerIdentifier = previousServer
+        }
+        let sut = makeSUT()
+        sut.setupURLObserver()
+
+        let page = "http://127.0.0.1:9/config/dashboard?external_auth=1&more-info-entity-id=update.core"
+            + "&start_date=2026-11-27T12:00:00%2B02:00"
+        try sut.webView.load(URLRequest(url: #require(URL(string: page))))
+
+        let saved = await waitUntil {
+            Current.settingsStore.lastActiveURLPath
+                == "/config/dashboard?more-info-entity-id=update.core&start_date=2026-11-27T12:00:00%2B02:00"
+        }
+        #expect(saved)
     }
 
     @Test func aServerVersionChangeClearsTheFrontendCacheAndReloads() async {
