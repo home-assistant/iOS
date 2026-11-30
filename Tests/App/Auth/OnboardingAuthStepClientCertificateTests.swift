@@ -1,5 +1,4 @@
 @testable import HomeAssistant
-import Network
 import PromiseKit
 @testable import Shared
 import Testing
@@ -8,46 +7,6 @@ import Testing
 /// listener on the loopback interface that answers the way such a server, or a plain one, would.
 @MainActor
 struct OnboardingAuthStepClientCertificateTests {
-    /// Answers every request with `response`, then closes the connection.
-    private final class LoopbackServer {
-        private let listener: NWListener
-        private let queue = DispatchQueue(label: "client-certificate-step-tests.listener")
-
-        init(response: String) throws {
-            let parameters = NWParameters.tcp
-            parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
-            self.listener = try NWListener(using: parameters)
-            listener.newConnectionHandler = { [queue] connection in
-                connection.start(queue: queue)
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { _, _, _, _ in
-                    connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
-                        connection.cancel()
-                    })
-                }
-            }
-            listener.start(queue: queue)
-        }
-
-        func waitForPort() async -> UInt16? {
-            var port: UInt16?
-            _ = await LoadTolerantDeadline.waitUntil {
-                if case .ready = listener.state {
-                    port = listener.port?.rawValue
-                }
-                return port != nil
-            }
-            return port
-        }
-
-        func stop() {
-            listener.cancel()
-        }
-    }
-
-    private static func httpResponse(status: String, body: String) -> String {
-        "HTTP/1.1 \(status)\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
-    }
-
     private enum Outcome: Equatable {
         case fulfilled
         case rejected
@@ -89,7 +48,7 @@ struct OnboardingAuthStepClientCertificateTests {
         responding response: String,
         _ body: (URL) async throws -> Void
     ) async throws {
-        let server = try LoopbackServer(response: response)
+        let server = try CannedHTTPResponseServer(response: response)
         defer { server.stop() }
         let portValue = await server.waitForPort()
         let port = try #require(portValue)
@@ -102,7 +61,7 @@ struct OnboardingAuthStepClientCertificateTests {
         (status: "200 OK", body: "<html></html>", requires: false),
     ])
     func detectsAServerThatAsksForACertificate(status: String, body: String, requires: Bool) async throws {
-        try await withServer(responding: Self.httpResponse(status: status, body: body)) { url in
+        try await withServer(responding: CannedHTTPResponseServer.httpResponse(status: status, body: body)) { url in
             let result = try await value(OnboardingAuthStepClientCertificate.requiresClientCertificate(at: url))
             #expect(result == requires)
         }
@@ -116,7 +75,7 @@ struct OnboardingAuthStepClientCertificateTests {
     }
 
     @Test func aPlainServerLetsTheFlowContinue() async throws {
-        try await withServer(responding: Self.httpResponse(status: "200 OK", body: "")) { url in
+        try await withServer(responding: CannedHTTPResponseServer.httpResponse(status: "200 OK", body: "")) { url in
             let presenter = OnboardingAuthPresenter()
             let step = try OnboardingAuthStepClientCertificate(
                 authDetails: OnboardingAuthDetails(baseURL: url),
@@ -132,8 +91,7 @@ struct OnboardingAuthStepClientCertificateTests {
 
     @Test(arguments: [true, false])
     func aServerAskingForACertificatePromptsForOne(imports: Bool) async throws {
-        let response = Self.httpResponse(status: "400 Bad Request", body: "No required SSL certificate was sent")
-        try await withServer(responding: response) { url in
+        try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let presenter = OnboardingAuthPresenter()
             let details = try OnboardingAuthDetails(baseURL: url)
             let step = OnboardingAuthStepClientCertificate(authDetails: details, presenter: presenter)

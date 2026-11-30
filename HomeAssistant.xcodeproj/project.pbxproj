@@ -1395,6 +1395,7 @@
 				API/Steps/OnboardingAuthStepModels.swift,
 				API/Steps/OnboardingAuthStepNotify.swift,
 				API/Steps/OnboardingAuthStepRegister.swift,
+				API/Steps/OnboardingAuthStepRemoteUIClientCertificate.swift,
 				API/Steps/OnboardingAuthStepSensors.swift,
 				API/Steps/OnboardingAuthStepServerIdentity.swift,
 				Container/OnboardingNavigationView.swift,
