@@ -190,14 +190,18 @@ struct HomeAssistantAPIRESTRequestsTests {
         }
         let api = HomeAssistantAPI(server: server)
         let serverURL = try #require(URL(string: "http://\(Self.host):8123/api/frigate/clip.mp4"))
-        let downloadDelegate = api.downloadSession(for: serverURL, needsAuth: false).delegate
+        let download = api.downloadSession(for: serverURL, needsAuth: false).delegate
+        let redirect = "redirect.example.org"
 
-        #expect(challengeDisposition(downloadDelegate, host: "redirect.example.org", port: 443) ==
-            .performDefaultHandling)
-        #expect(challengeDisposition(downloadDelegate, host: Self.host, port: 9000) == .performDefaultHandling)
-        #expect(challengeDisposition(downloadDelegate, host: Self.host, port: 8123) == .cancelAuthenticationChallenge)
-        #expect(challengeDisposition(api.manager.delegate, host: "redirect.example.org", port: 443) ==
-            .cancelAuthenticationChallenge)
+        let redirected = challengeDisposition(download, host: redirect, port: 443)
+        let otherPort = challengeDisposition(download, host: Self.host, port: 9000)
+        let serverHost = challengeDisposition(download, host: Self.host, port: 8123)
+        let unscoped = challengeDisposition(api.manager.delegate, host: redirect, port: 443)
+
+        #expect(redirected == .performDefaultHandling)
+        #expect(otherPort == .performDefaultHandling)
+        #expect(serverHost == .cancelAuthenticationChallenge)
+        #expect(unscoped == .cancelAuthenticationChallenge)
     }
 
     private func challengeDisposition(
