@@ -18,11 +18,11 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
 
     private let recorder = RequestRecorder()
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         previousPrefs = HANetworkingEnvironment.current.prefs
         prefsSuiteName = "TokenManagerRefreshTokenRejectionTests-\(UUID().uuidString)"
-        HANetworkingEnvironment.current.prefs = UserDefaults(suiteName: prefsSuiteName)!
+        HANetworkingEnvironment.current.prefs = try XCTUnwrap(UserDefaults(suiteName: prefsSuiteName))
         previousReauthenticationHandler = HANetworkingEnvironment.current.handleReauthenticationRequired
         HANetworkingEnvironment.current.handleReauthenticationRequired = { [recorder] _, _, _ in
             recorder.recordReauthentication()

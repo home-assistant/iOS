@@ -40,13 +40,13 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertEqual(style, .unauthenticated)
     }
 
-    func testEmptyStateStyleExplainsATokenAcceptedAgainAfterARefusal() {
+    func testEmptyStateStyleExplainsATokenAcceptedAgainAfterARefusal() throws {
         let server = Server.fake()
         let serverID = server.identifier.rawValue
         let refreshToken = server.info.token.refreshToken
         let previousPrefs = HANetworkingEnvironment.current.prefs
         let suiteName = "WebViewControllerTests-\(UUID().uuidString)"
-        HANetworkingEnvironment.current.prefs = UserDefaults(suiteName: suiteName)!
+        HANetworkingEnvironment.current.prefs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer {
             HANetworkingEnvironment.current.prefs.removePersistentDomain(forName: suiteName)
             HANetworkingEnvironment.current.prefs = previousPrefs
