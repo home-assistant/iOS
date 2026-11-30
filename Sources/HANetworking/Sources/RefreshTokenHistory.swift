@@ -1,6 +1,16 @@
 import CryptoKit
 import Foundation
 
+/// Detects a server address that two different Home Assistant systems answer, from how they treat this
+/// device's refresh token. A refresh token exists on only the system that issued it, and once that system
+/// refuses it (`invalid_grant`) it is gone there for good. So a token is flagged as answered by another
+/// server when:
+/// - it is refused, and a later refresh with it is accepted again; or
+/// - it is refused within `quickRefusalWindow` of being issued by a login or accepted by a refresh.
+///
+/// Only `invalid_grant` counts as a refusal, so a proxy's 403 or a network error never flags a token.
+/// The flag belongs to the token it was raised for, so logging in again starts clean. Tokens are kept
+/// only as SHA-256 digests, under keys of their own for each server.
 public struct RefreshTokenHistory {
     static let quickRefusalWindow: TimeInterval = 60
 

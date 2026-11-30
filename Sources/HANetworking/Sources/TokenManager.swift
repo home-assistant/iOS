@@ -132,6 +132,8 @@ public final class TokenManager: @unchecked Sendable {
         server.update { $0.token.expiration = .distantPast }
     }
 
+    /// Whether the stored refresh token has been both accepted and refused by whatever answers this
+    /// server's address, meaning two Home Assistant systems answer it. See `RefreshTokenHistory`.
     public var isAnsweredByAnotherServer: Bool {
         RefreshTokenHistory().isAnsweredByAnotherServer(server.info.token.refreshToken, for: server.identifier.rawValue)
     }
