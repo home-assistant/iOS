@@ -1,4 +1,6 @@
 import Foundation
+import HAKit
+import HAKit_Mocks
 import OHHTTPStubs
 import OHHTTPStubsSwift
 import PromiseKit
@@ -66,11 +68,10 @@ class TokenManagerRevocationTests: XCTestCase {
         wait(for: [settled], timeout: 5)
     }
 
-    /// The expiration is pushed into the past so the invalidation reaches the processes that read the
-    /// store fresh, but the token strings stay: clearing those is what the keychain-mirror placeholder
-    /// is, and it would send the app to the recovered-server import flow at launch instead of the
-    /// logged-out state.
-    func testRevocationInvalidatesExpirationWithoutBlankingTheToken() {
+    /// The refresh token is cleared so the revocation reaches the processes that read the store fresh,
+    /// but the access token stays: clearing both is what the keychain-mirror placeholder is, and it
+    /// would send the app to the recovered-server import flow at launch instead of the logged-out state.
+    func testRevocationForgetsTheRefreshTokenWithoutLookingLikeAMirrorRestore() {
         let server = Server.fake()
         let tokenManager = TokenManager(server: server)
         let token = server.info.token
@@ -78,9 +79,26 @@ class TokenManagerRevocationTests: XCTestCase {
         tokenManager.handleTokenRevoked()
 
         XCTAssertEqual(server.info.token.accessToken, token.accessToken)
-        XCTAssertEqual(server.info.token.refreshToken, token.refreshToken)
+        XCTAssertEqual(server.info.token.refreshToken, "")
         XCTAssertEqual(server.info.token.expiration, .distantPast)
         XCTAssertFalse(server.info.requiresReauthenticationAfterMirrorRestore)
+    }
+
+    func testEndingTheSessionDisconnectsBeforeRevoking() {
+        stubRevocation()
+        let api = HomeAssistantAPI(server: .fake())
+        let connection = HAMockConnection()
+        api.connection = connection
+        connection.setState(.connecting)
+        let refreshToken = api.server.info.token.refreshToken
+
+        let ended = expectation(description: "session ended")
+        api.endSession().ensure { ended.fulfill() }.cauterize()
+        XCTAssertEqual(connection.state, .disconnected(reason: .disconnected))
+        wait(for: [ended], timeout: 10)
+
+        XCTAssertEqual(recorder.lastField("token"), refreshToken)
+        XCTAssertEqual(api.server.info.token.refreshToken, "")
     }
 
     private func stubRevocation() {
