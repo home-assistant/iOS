@@ -122,7 +122,7 @@ public class HomeAssistantAPI {
         self.tokenManager = tokenManager
         self.serverUnauthenticatedManager = HomeAssistantAPI.configureSessionManager(
             urlConfig: urlConfig,
-            delegate: ClientCertificateSessionDelegate(server: server),
+            delegate: ClientCertificateSessionDelegate(server: server, presentsCertificateOnlyToServerHosts: true),
             trustManager: CustomServerTrustManager(server: server)
         )
 

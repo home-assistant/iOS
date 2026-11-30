@@ -1,3 +1,4 @@
+import Alamofire
 import Foundation
 import OHHTTPStubs
 import OHHTTPStubsSwift
@@ -177,5 +178,60 @@ struct HomeAssistantAPIRESTRequestsTests {
 
         let thirdParty = try #require(URL(string: "https://images.example.org/clip.mp4"))
         #expect(api.downloadSession(for: thirdParty, needsAuth: false) === HomeAssistantAPI.unauthenticatedManager)
+    }
+
+    @Test func unauthenticatedDownloadsKeepTheClientCertificateFromRedirectedHosts() throws {
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "http://\(Self.host):8123")!, for: .external)
+            info.connection.clientCertificate = ClientCertificate(
+                keychainIdentifier: "missing-redirect-test-identity",
+                displayName: "Redirect Test"
+            )
+        }
+        let api = HomeAssistantAPI(server: server)
+        let serverURL = try #require(URL(string: "http://\(Self.host):8123/api/frigate/clip.mp4"))
+        let downloadDelegate = api.downloadSession(for: serverURL, needsAuth: false).delegate
+
+        #expect(challengeDisposition(downloadDelegate, host: "redirect.example.org", port: 443) ==
+            .performDefaultHandling)
+        #expect(challengeDisposition(downloadDelegate, host: Self.host, port: 9000) == .performDefaultHandling)
+        #expect(challengeDisposition(downloadDelegate, host: Self.host, port: 8123) == .cancelAuthenticationChallenge)
+        #expect(challengeDisposition(api.manager.delegate, host: "redirect.example.org", port: 443) ==
+            .cancelAuthenticationChallenge)
+    }
+
+    private func challengeDisposition(
+        _ delegate: SessionDelegate,
+        host: String,
+        port: Int
+    ) -> URLSession.AuthChallengeDisposition? {
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let task = session.dataTask(with: URL(string: "https://\(host):\(port)/clip.mp4")!)
+        let challenge = URLAuthenticationChallenge(
+            protectionSpace: URLProtectionSpace(
+                host: host,
+                port: port,
+                protocol: NSURLProtectionSpaceHTTPS,
+                realm: nil,
+                authenticationMethod: NSURLAuthenticationMethodClientCertificate
+            ),
+            proposedCredential: nil,
+            previousFailureCount: 0,
+            failureResponse: nil,
+            error: nil,
+            sender: ChallengeSender()
+        )
+        var disposition: URLSession.AuthChallengeDisposition?
+        delegate.urlSession(session, task: task, didReceive: challenge) { result, _ in
+            disposition = result
+        }
+        return disposition
+    }
+
+    private final class ChallengeSender: NSObject, URLAuthenticationChallengeSender {
+        func use(_ credential: URLCredential, for challenge: URLAuthenticationChallenge) {}
+        func continueWithoutCredential(for challenge: URLAuthenticationChallenge) {}
+        func cancel(_ challenge: URLAuthenticationChallenge) {}
     }
 }
