@@ -84,8 +84,12 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
 
     func stopRecording() {
         sessionQueue.async { [weak self] in
-            self?.captureSession?.stopRunning()
-            self?.delegate?.didStopRecording()
+            guard let self else { return }
+            captureSession?.stopRunning()
+            if managesAudioSession {
+                AssistRecordingAudioSession.deactivateIfRecording()
+            }
+            delegate?.didStopRecording()
         }
     }
 
@@ -117,7 +121,7 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
         do {
             if managesAudioSession {
                 try audioSession.setActive(false)
-                try audioSession.setCategory(.record, mode: .default)
+                try AssistRecordingAudioSession.setCategory(on: audioSession)
                 try audioSession.setPreferredSampleRate(16000.0)
                 try audioSession.setActive(true)
             }
