@@ -113,7 +113,8 @@ final class AssistEntryPointsTests: XCTestCase {
 
     @MainActor
     func testAssistDeeplinkOpensAssistWithItsQueryParameters() throws {
-        let handler = IncomingURLHandler(coordinator: MockAppCoordinator())
+        let coordinator = MockAppCoordinator()
+        let handler = IncomingURLHandler(coordinator: coordinator)
         Current.sceneManager.setWebViewController(makeWebViewController())
 
         let url = try XCTUnwrap(URL(
@@ -130,5 +131,6 @@ final class AssistEntryPointsTests: XCTestCase {
         XCTAssertEqual(delegate.contexts.first?.server.identifier, server.identifier)
         XCTAssertEqual(delegate.contexts.first?.pipelineId, "pipeline-2")
         XCTAssertEqual(delegate.contexts.first?.autoStartRecording, true)
+        XCTAssertEqual(coordinator.dismissPresentedContentCallCount, 0)
     }
 }
