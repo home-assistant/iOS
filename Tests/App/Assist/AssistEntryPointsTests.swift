@@ -133,4 +133,25 @@ final class AssistEntryPointsTests: XCTestCase {
         XCTAssertEqual(delegate.contexts.first?.autoStartRecording, true)
         XCTAssertEqual(coordinator.dismissPresentedContentCallCount, 0)
     }
+
+    @MainActor
+    func testAssistDeeplinkWithoutARunningSessionDismissesPresentedContentFirst() throws {
+        AssistSession.shared.inProgress = false
+        let coordinator = MockAppCoordinator()
+        coordinator.completesPresentedContentDismissal = false
+        let handler = IncomingURLHandler(coordinator: coordinator)
+        Current.sceneManager.setWebViewController(makeWebViewController())
+
+        let url = try XCTUnwrap(URL(
+            string: "\(AppConstants.deeplinkURL.absoluteString)assist/?serverId=\(server.identifier.rawValue)"
+        ))
+
+        XCTAssertTrue(handler.handle(url: url))
+        let routed = expectation(description: "deeplink routed")
+        Current.sceneManager.webViewControllerPromise.done { _ in routed.fulfill() }
+        wait(for: [routed], timeout: 30)
+
+        XCTAssertEqual(coordinator.dismissPresentedContentCallCount, 1)
+        XCTAssertTrue(delegate.contexts.isEmpty)
+    }
 }
