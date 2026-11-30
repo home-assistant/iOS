@@ -182,12 +182,17 @@ class IncomingURLHandler {
                     $0.identifier.rawValue == serverId
                 }) ?? Current.servers.all.first else { return false }
 
-                presentOverFrontend { webViewController in
+                let showAssist: (WebViewController) -> Void = { webViewController in
                     webViewController.webViewExternalMessageHandler.showAssist(
                         server: server,
                         pipeline: pipelineId,
                         autoStartRecording: startlistening
                     )
+                }
+                if AssistSession.shared.inProgress {
+                    Current.sceneManager.webViewControllerPromise.done(showAssist)
+                } else {
+                    presentOverFrontend(showAssist)
                 }
             case .createCustomWidget:
                 presentOverFrontend { webViewController in
@@ -653,9 +658,9 @@ class IncomingURLHandler {
 
     private func showTagApproval(tag: String, type: TagManagerHandleResult.HandledType) {
         // Built empty first so `onDismiss` can weakly reference the controller it lives in: it has to dismiss
-        // this sheet specifically — not whatever is top-most, which may be an overlay that appeared above it.
+        // this host specifically — not whatever is top-most, which may be an overlay that appeared above it.
         let controller = UIHostingController(rootView: AnyView(EmptyView()))
-        controller.rootView = AnyView(TagApprovalBottomSheet(
+        controller.rootView = AnyView(TagApprovalSheet(
             tag: tag,
             onAllowOnce: { [weak self] in
                 self?.fireApprovedTag(tag, type: type)

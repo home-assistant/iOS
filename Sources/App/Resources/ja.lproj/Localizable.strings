@@ -6,7 +6,7 @@
 "about.easter_egg.title" = "あなたは私を見つけた！";
 "about.forums.title" = "フォーラム";
 "about.github.title" = "GitHub";
-"about.github_issue_tracker.title" = "GitHub IssueTracker";
+"about.github_issue_tracker.title" = "GitHub Issue Tracker";
 "about.help_localize.title" = "アプリのローカライズを手伝ってください！";
 "about.home_assistant_on_facebook.title" = "Home AssistantのFacebook";
 "about.home_assistant_on_twitter.title" = "Home AssistantのTwitter";
@@ -694,7 +694,7 @@
 "connection.error.details.button.clipboard" = "クリップボードにコピー";
 "connection.error.details.button.discord" = "Discordで質問する";
 "connection.error.details.button.doc" = "ドキュメントを読む";
-"connection.error.details.button.github" = "GitHubで問題を報告する";
+"connection.error.details.button.github" = "GitHubで問題を報告";
 "connection.error.details.button.search_github" = "GitHubで検索";
 "connection.error.details.label.code" = "コード";
 "connection.error.details.label.description" = "説明";
@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "設定でフライトの挨拶を設定する";
 "flight_greetings.empty_state.title" = "快適なフライトを";
 "flight_greetings.greeting" = "快適なフライトを！";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "「設定」＞「このデバイスにフォーカス」を開き、フォーカスを選択して、「フォーカスフィルター」に「Home Assistant」を追加し、該当する名前を選択してください。";
 "focus.how_it_works.filter.title" = "「フォーカス」と組み合わせて";
 "focus.how_it_works.intro" = "iOSはアプリに対して「フォーカス」が有効になっていることを通知しますが、どのフォーカスかが特定されることはありません。「フォーカスフィルター」は、iOSがアプリにその詳細情報を渡すことを許可する唯一の機能であり、一度名前を指定しておけば、その後はアプリがそれを報告してくれます。";
@@ -1173,7 +1174,7 @@
 "location_change_notification.push_notification.body" = "プッシュ通知で場位置情報が更新されました";
 "location_change_notification.region_enter.body" = "%@ が入力されました";
 "location_change_notification.region_exit.body" = "%@ が終了しました";
-"location_change_notification.signaled.body" = "更新信号（update signal）で位置情報を更新";
+"location_change_notification.signaled.body" = "更新シグナルにより位置情報が更新されました";
 "location_change_notification.significant_location_update.body" = "大幅な位置変更が検出されました";
 "location_change_notification.siri.body" = "Siriによってトリガーされる位置情報の更新";
 "location_change_notification.title" = "ロケーション変更";
@@ -1545,9 +1546,9 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "reminders_sync.settings.access_denied.body" = "リストを同期するには、システム設定アプリで「リマインダー」への完全なアクセスを許可してください。";
 "reminders_sync.settings.access_denied.title" = "リマインダーへのアクセス権が必要です";
 "reminders_sync.settings.add_list" = "追加";
-"reminders_sync.settings.completed.footer" = "Items that were already completed before syncing started normally stay where they are. Turn this on to copy them to the other list as completed, so checked-off items are known on both sides. A list with a long history can gain many completed items on the first sync.";
-"reminders_sync.settings.completed.header" = "Completed items";
-"reminders_sync.settings.completed.title" = "Include completed items";
+"reminders_sync.settings.completed.footer" = "同期が始まる前にすでに完了していた項目は、通常はそのままで残ります。この機能を有効にすると、それらの項目が「完了」状態のままもう一方のリストにコピーされるため、チェック済みの項目が両方のリストで共有されます。履歴が長いリストの場合、最初の同期時に多くの完了項目が追加されることがあります。";
+"reminders_sync.settings.completed.header" = "完了した項目";
+"reminders_sync.settings.completed.title" = "完了した項目を含める";
 "reminders_sync.settings.conflicts.footer" = "これは双方向同期の場合にのみ適用されます。前回の同期以降、両方のアプリで同じ項目が編集された場合、ここで選択した側のバージョンが保持されます。";
 "reminders_sync.settings.conflicts.header" = "競合の解決";
 "reminders_sync.settings.conflicts.title" = "変更の優先元";
@@ -1911,6 +1912,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.debugging.delete_saved_credentials.title" = "保存済みの認証情報を削除する";
 "settings.debugging.header.subtitle" = "それを修正しましょう🐞";
 "settings.debugging.header.title" = "デバッグ";
+"settings.debugging.hold_private_webrtc_candidates.title" = "リモート接続時は、プライベートWebRTC候補を保留にする";
 "settings.debugging.keychain_explorer.access_group_label" = "アクセスグループ";
 "settings.debugging.keychain_explorer.accessibility_label" = "アクセシビリティ";
 "settings.debugging.keychain_explorer.account_label" = "アカウント";
@@ -2029,6 +2031,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.debugging.reset_app.toast.title" = "アプリデータの削除";
 "settings.debugging.shake_disclaimer.title" = "アプリをシェイクするとデバッグ機能にアクセスできるようになりました。";
 "settings.debugging.shake_disclaimer_optional.title" = "アプリをシェイクしてデバッグを開く";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "別のデバイスからの復元をシミュレートしますか？";
 "settings.debugging.simulate_restored_device.confirm_button" = "復元をシミュレート";
 "settings.debugging.simulate_restored_device.message" = "すべてのサーバーに対して、あたかもこのアプリのデータが別のスマートフォンのバックアップから復元されたかのように、各サーバーを「別のデバイスによって登録済み」としてマークします。次にアプリがアクティブになった際、それらの登録情報を保持するか、このデバイスを新規として設定するかを尋ねます。ユーザーが選択するまでは、サーバーへは何も送信されません。";
@@ -3432,7 +3435,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "widgets.todo_list.due_date.in_format" = "%@以内";
 "widgets.todo_list.due_date.now" = "現在";
 "widgets.todo_list.due_date.today" = "今日";
-"widgets.todo_list.load_failed" = "Couldn't update. Tap refresh.";
+"widgets.todo_list.load_failed" = "更新できませんでした。更新をタップしてください。";
 "widgets.todo_list.parameter.item_id" = "アイテムID";
 "widgets.todo_list.parameter.list" = "リスト";
 "widgets.todo_list.parameter.list_id" = "リストID";

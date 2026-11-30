@@ -2875,6 +2875,8 @@ public enum L10n {
   public enum FlightGreetings {
     /// Have a nice flight!
     public static var greeting: String { return L10n.tr("Localizable", "flight_greetings.greeting") }
+    /// See you when you land.
+    public static var greetingSubtitle: String { return L10n.tr("Localizable", "flight_greetings.greeting_subtitle") }
     public enum EmptyState {
       /// You're currently disconnected. Your home will be waiting when you land.
       public static var body: String { return L10n.tr("Localizable", "flight_greetings.empty_state.body") }
@@ -6293,6 +6295,10 @@ public enum L10n {
         /// Debug
         public static var title: String { return L10n.tr("Localizable", "settings.debugging.header.title") }
       }
+      public enum HoldPrivateWebrtcCandidates {
+        /// Hold back private WebRTC candidates when remote
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.hold_private_webrtc_candidates.title") }
+      }
       public enum KeychainExplorer {
         /// Access group
         public static var accessGroupLabel: String { return L10n.tr("Localizable", "settings.debugging.keychain_explorer.access_group_label") }
@@ -6648,6 +6654,10 @@ public enum L10n {
       public enum ShakeDisclaimerOptional {
         /// Shake the App to open debug
         public static var title: String { return L10n.tr("Localizable", "settings.debugging.shake_disclaimer_optional.title") }
+      }
+      public enum ShowCameraStreamTypeBadge {
+        /// Show camera stream type badge
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.show_camera_stream_type_badge.title") }
       }
       public enum SimulateRestoredDevice {
         /// Simulate a restore from another device?
@@ -8282,10 +8292,14 @@ public enum L10n {
       public static var search: String { return L10n.tr("Localizable", "tab_bar.item.search") }
     }
     public enum More {
+      /// App Settings
+      public static var appSettings: String { return L10n.tr("Localizable", "tab_bar.more.app_settings") }
       /// Customize
       public static var customize: String { return L10n.tr("Localizable", "tab_bar.more.customize") }
       /// Edit profile
       public static var editProfile: String { return L10n.tr("Localizable", "tab_bar.more.edit_profile") }
+      /// Home Assistant Settings
+      public static var homeAssistantSettings: String { return L10n.tr("Localizable", "tab_bar.more.home_assistant_settings") }
       /// Other servers
       public static var otherServers: String { return L10n.tr("Localizable", "tab_bar.more.other_servers") }
       /// More

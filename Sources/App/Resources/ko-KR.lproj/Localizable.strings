@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "설정에서 비행 인사말 구성";
 "flight_greetings.empty_state.title" = "즐거운 비행 되세요";
 "flight_greetings.greeting" = "즐거운 비행 되세요!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "이 기기에서 설정 > 집중 모드를 열고 집중 모드를 선택한 다음, 집중 모드 필터에 Home Assistant를 추가하고 일치하는 이름을 선택하세요.";
 "focus.how_it_works.filter.title" = "집중 모드와 연결";
 "focus.how_it_works.intro" = "iOS는 집중 모드가 켜졌다는 사실만 앱에 알리고 어떤 집중 모드인지는 알려 주지 않습니다. 집중 모드 필터를 사용하면 이 정보를 앱에 전달할 수 있습니다. 이름을 한 번 지정하면 이후부터 앱이 해당 이름을 보고합니다.";
@@ -1546,9 +1547,9 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "reminders_sync.settings.access_denied.body" = "목록을 동기화하려면 시스템 설정 앱에서 미리 알림에 대한 전체 접근을 허용하세요.";
 "reminders_sync.settings.access_denied.title" = "미리 알림 접근 권한 필요";
 "reminders_sync.settings.add_list" = "추가";
-"reminders_sync.settings.completed.footer" = "Items that were already completed before syncing started normally stay where they are. Turn this on to copy them to the other list as completed, so checked-off items are known on both sides. A list with a long history can gain many completed items on the first sync.";
-"reminders_sync.settings.completed.header" = "Completed items";
-"reminders_sync.settings.completed.title" = "Include completed items";
+"reminders_sync.settings.completed.footer" = "동기화가 시작되기 전에 이미 완료한 항목은 기본적으로 기존 목록에 그대로 남습니다. 이 옵션을 켜면 해당 항목이 완료 상태로 다른 목록에 복사되어 양쪽 목록에서 완료한 항목을 확인할 수 있습니다. 오래 사용한 목록에는 첫 동기화 때 완료 항목이 많이 추가될 수 있습니다.";
+"reminders_sync.settings.completed.header" = "완료한 항목";
+"reminders_sync.settings.completed.title" = "완료한 항목 포함";
 "reminders_sync.settings.conflicts.footer" = "이 설정은 양방향 동기화에만 적용됩니다. 마지막 동기화 이후 두 앱에서 같은 항목이 모두 편집된 경우, 여기에서 선택한 쪽의 버전이 유지됩니다.";
 "reminders_sync.settings.conflicts.header" = "충돌";
 "reminders_sync.settings.conflicts.title" = "변경 사항 유지 기준";
@@ -1912,6 +1913,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.delete_saved_credentials.title" = "저장된 자격 증명 삭제";
 "settings.debugging.header.subtitle" = "해결해 봅시다 🐞";
 "settings.debugging.header.title" = "디버그";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "접근 그룹";
 "settings.debugging.keychain_explorer.accessibility_label" = "접근성";
 "settings.debugging.keychain_explorer.account_label" = "계정";
@@ -2030,6 +2032,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.reset_app.toast.title" = "앱 데이터 삭제 중";
 "settings.debugging.shake_disclaimer.title" = "이제 앱을 흔들면 디버그 기능에 액세스할 수 있습니다.";
 "settings.debugging.shake_disclaimer_optional.title" = "앱을 흔들어 디버그 열기";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "다른 기기에서 복원한 상황을 시뮬레이션하시겠습니까?";
 "settings.debugging.simulate_restored_device.confirm_button" = "복원 시뮬레이션";
 "settings.debugging.simulate_restored_device.message" = "다른 휴대폰의 백업에서 이 앱의 데이터를 복원한 것처럼 모든 서버를 다른 기기가 등록한 것으로 표시합니다. 다음에 앱이 전면에 표시되면 기존 등록을 유지할지 이 기기를 새 기기로 설정할지 묻습니다. 선택하기 전까지 서버에 아무것도 전송하지 않습니다.";
@@ -3431,7 +3434,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "widgets.todo_list.due_date.in_format" = "%@ 후";
 "widgets.todo_list.due_date.now" = "지금";
 "widgets.todo_list.due_date.today" = "오늘";
-"widgets.todo_list.load_failed" = "Couldn't update. Tap refresh.";
+"widgets.todo_list.load_failed" = "업데이트하지 못했습니다. 새로 고침을 탭하세요.";
 "widgets.todo_list.parameter.item_id" = "항목 ID";
 "widgets.todo_list.parameter.list" = "목록";
 "widgets.todo_list.parameter.list_id" = "목록 ID";

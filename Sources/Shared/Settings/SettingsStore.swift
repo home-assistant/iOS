@@ -195,12 +195,7 @@ public class SettingsStore {
     }
 
     public func isLocationEnabled(for state: UIApplication.State) -> Bool {
-        let authorizationStatus: CLAuthorizationStatus
-
-        let locationManager = CLLocationManager()
-        authorizationStatus = locationManager.authorizationStatus
-
-        switch authorizationStatus {
+        switch Current.location.permissionStatus() {
         case .authorizedAlways:
             return true
         case .authorizedWhenInUse:
@@ -774,6 +769,24 @@ public class SettingsStore {
         }
         set {
             prefs.set(newValue, forKey: "notifyOnLocalPushStateChanges")
+        }
+    }
+
+    public var holdPrivateWebRTCCandidates: Bool {
+        get {
+            prefs.bool(forKey: "holdPrivateWebRTCCandidates")
+        }
+        set {
+            prefs.set(newValue, forKey: "holdPrivateWebRTCCandidates")
+        }
+    }
+
+    public var showCameraStreamTypeBadge: Bool {
+        get {
+            prefs.bool(forKey: "showCameraStreamTypeBadge")
+        }
+        set {
+            prefs.set(newValue, forKey: "showCameraStreamTypeBadge")
         }
     }
 

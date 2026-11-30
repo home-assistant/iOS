@@ -6,9 +6,8 @@ import Foundation
 /// probing: no stream type means the MJPEG proxy, `hls` alone means the HLS player, and WebRTC is
 /// preferred whenever the camera offers it. This mirrors that choice.
 ///
-/// The app keeps a cascade after that first choice, where the browser instead mounts both players
-/// at once and hides the one that loses. The outcome is the same — a stream that negotiates but
-/// never delivers a frame gives way to the next one — but the app gets there one player at a time.
+/// The app keeps a cascade after that first choice. Like the browser, it mounts HLS next to WebRTC
+/// when a camera offers both and hides the one that loses; see `CameraPlayerPlayback`.
 enum CameraStreamPlan {
     /// The players to try, most preferred first. Always ends in `.mjpeg`, which needs no stream
     /// support at all and so is the last thing that can still show a picture.
@@ -28,5 +27,20 @@ enum CameraStreamPlan {
         }
         players.append(.mjpeg)
         return players
+    }
+
+    /// The players to try given how the capabilities request went.
+    ///
+    /// A request the server never answered means its WebSocket is not carrying commands, and WebRTC
+    /// signaling runs over that same socket: starting there would only spend the connection gate's
+    /// wait before cascading. HLS (`stream_camera` over the webhook) and the MJPEG proxy go over
+    /// HTTP and play while the socket is still coming back.
+    static func players(for outcome: CameraCapabilitiesFetchOutcome) -> [CameraPlayerType] {
+        switch outcome {
+        case let .answered(capabilities):
+            return players(for: capabilities)
+        case .unanswered:
+            return [.hls, .mjpeg]
+        }
     }
 }

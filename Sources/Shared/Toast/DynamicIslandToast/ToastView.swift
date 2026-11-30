@@ -145,6 +145,8 @@ private struct ToastWindowContent: View {
 // https://www.patreon.com/posts/swiftui-dynamic-147414349
 @available(iOS 18, *)
 public struct ToastView: View {
+    @Environment(\.layoutDirection) private var layoutDirection
+
     public let toast: Toast?
     public let isExpanded: Bool
 
@@ -157,6 +159,7 @@ public struct ToastView: View {
         GeometryReader {
             let safeArea = $0.safeAreaInsets
             let size = $0.size
+            let leadingSafeAreaShift = (safeArea.leading - safeArea.trailing) / 2
 
             /// Dynamic Island
             let haveDynamicIsland: Bool = safeArea.top >= 59
@@ -181,6 +184,7 @@ public struct ToastView: View {
                             .fill(.black)
                     }
                 }
+                .modifier(Rim(isVisible: isExpanded))
                 .overlay {
                     ToastContent(haveDynamicIsland)
                         /// Keeping the exact expanded size and using the scale to shrink and fit
@@ -193,6 +197,7 @@ public struct ToastView: View {
                     height: isExpanded ? expandedHeight : dynamicIslandHeight
                 )
                 .offset(
+                    x: layoutDirection == .rightToLeft ? -leadingSafeAreaShift : leadingSafeAreaShift,
                     y: haveDynamicIsland ? topOffset : (isExpanded ? safeArea.top + 10 : -80)
                 )
                 /// For Non Dynamic Island Based Phones!
@@ -245,6 +250,31 @@ public struct ToastView: View {
             .compositingGroup()
             .blur(radius: isExpanded ? 0 : 5)
             .opacity(isExpanded ? 1 : 0)
+        }
+    }
+
+    private struct Rim: ViewModifier {
+        private static let color = Color.white.opacity(0.22)
+        private static let width: CGFloat = 1
+        private static let appearAnimation = Animation.easeOut(duration: 0.2).delay(0.12)
+        private static let disappearAnimation = Animation.easeOut(duration: 0.08)
+
+        let isVisible: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .overlay {
+                    LinearGradient(colors: [Self.color, .clear], startPoint: .bottom, endPoint: .top)
+                        .mask { content }
+                        .animation(isVisible ? Self.appearAnimation : Self.disappearAnimation) { gradient in
+                            gradient
+                                .opacity(isVisible ? 1 : 0)
+                        }
+                }
+                .overlay {
+                    content
+                        .padding(Self.width)
+                }
         }
     }
 }

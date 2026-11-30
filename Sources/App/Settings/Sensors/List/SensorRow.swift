@@ -16,14 +16,8 @@ struct SensorRow: View {
                     .foregroundColor(isEnabled ? .accentColor : .secondary)
             }
             VStack(alignment: .leading) {
-                HStack(spacing: DesignSystem.Spaces.one) {
-                    Text(sensor.Name ?? L10n.unknownLabel)
-                        .foregroundColor(isEnabled ? .primary : .secondary)
-                    // The focus name sensor is a Labs feature, so the row says so next to its name.
-                    if sensor.UniqueID == WebhookSensorId.focusName.rawValue {
-                        LabsLabel()
-                    }
-                }
+                Text(sensor.Name ?? L10n.unknownLabel)
+                    .foregroundColor(isEnabled ? .primary : .secondary)
                 // The badge sits under the state rather than beside it, so neither a long name nor
                 // a long translated state has to share its width with the badge.
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
