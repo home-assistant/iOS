@@ -1,8 +1,10 @@
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.sharedState)
 @MainActor
 struct OnboardingAuthStepRemoteUIClientCertificateTests {
     private func result(_ promise: Promise<Void>) async -> Swift.Result<Void, Error> {

@@ -1,10 +1,12 @@
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// The onboarding pre-step that spots a server asking for a client certificate. It is pointed at a
 /// listener on the loopback interface that answers the way such a server, or a plain one, would.
+@Suite(.sharedState)
 @MainActor
 struct OnboardingAuthStepClientCertificateTests {
     private enum Outcome: Equatable {
