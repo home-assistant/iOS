@@ -293,7 +293,11 @@ public final class TokenManager: @unchecked Sendable {
                 }
                 HANetworkingEnvironment.current.log.info("storing refresh token")
                 server.info.token = refreshed
-                RefreshTokenHistory().recordAcceptance(of: tokenInfo.refreshToken, for: server.identifier.rawValue)
+                RefreshTokenHistory().recordAcceptance(
+                    of: tokenInfo.refreshToken,
+                    storing: refreshed.refreshToken,
+                    for: server.identifier.rawValue
+                )
             }.tap(on: refreshPromiseCache.queue) { [self, server, tokenInfo] result in
                 // On the cache's own queue, and ahead of the `ensure` that clears it, so the refusal is
                 // recorded before any caller can be handed a cleared cache: one that arrived in between
