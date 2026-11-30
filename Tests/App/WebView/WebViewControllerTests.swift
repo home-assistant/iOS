@@ -40,6 +40,24 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertEqual(style, .unauthenticated)
     }
 
+    func testEmptyStateStyleExplainsATokenAcceptedAgainAfterARefusal() {
+        let server = Server.fake()
+        let serverID = server.identifier.rawValue
+        let refreshToken = server.info.token.refreshToken
+        let history = RefreshTokenHistory()
+        history.recordRefusal(of: refreshToken, for: serverID)
+        history.recordAcceptance(of: refreshToken, for: serverID)
+        defer {
+            HANetworkingEnvironment.current.prefs.removeObject(forKey: "refusedRefreshTokenDigests")
+            HANetworkingEnvironment.current.prefs.removeObject(forKey: "refreshTokenDigestsAcceptedAfterRefusal")
+        }
+        let sut = makeSUT(server: server)
+
+        let style = sut.emptyStateStyle(for: .authInvalid)
+
+        XCTAssertEqual(style, .answeredByAnotherServer)
+    }
+
     func testEmptyStateStyleUsesDisconnectedVariantForDisconnectedConnectionState() {
         let sut = makeSUT()
 

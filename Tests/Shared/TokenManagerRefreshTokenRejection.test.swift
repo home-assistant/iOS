@@ -18,6 +18,7 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
+        forgetRefreshTokenHistory()
         previousReauthenticationHandler = HANetworkingEnvironment.current.handleReauthenticationRequired
         HANetworkingEnvironment.current.handleReauthenticationRequired = { [recorder] _, _, _ in
             recorder.recordReauthentication()
@@ -30,7 +31,34 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
             HTTPStubs.removeStub(stubDescriptor)
         }
         stubDescriptor = nil
+        forgetRefreshTokenHistory()
         super.tearDown()
+    }
+
+    func testTokenAcceptedAgainAfterARefusalIsAnsweredByAnotherServer() async {
+        let server = Self.serverWithExpiredToken()
+        stubRefreshToken(.rejection)
+        await assertRefused(TokenManager(server: server).bearerToken)
+        XCTAssertFalse(TokenManager(server: server).isAnsweredByAnotherServer)
+
+        stubRefreshToken(.success)
+        _ = await settle(TokenManager(server: server).bearerToken)
+
+        XCTAssertTrue(TokenManager(server: server).isAnsweredByAnotherServer)
+    }
+
+    func testRefusalAloneIsNotAnsweredByAnotherServer() async {
+        let server = Self.serverWithExpiredToken()
+        stubRefreshToken(.rejection)
+
+        await assertRefused(TokenManager(server: server).bearerToken)
+
+        XCTAssertFalse(TokenManager(server: server).isAnsweredByAnotherServer)
+    }
+
+    private func forgetRefreshTokenHistory() {
+        HANetworkingEnvironment.current.prefs.removeObject(forKey: "refusedRefreshTokenDigests")
+        HANetworkingEnvironment.current.prefs.removeObject(forKey: "refreshTokenDigestsAcceptedAfterRefusal")
     }
 
     /// The incident this guards against: one revoked session turned into sixteen refusals in

@@ -3160,6 +3160,8 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.add_to.option.NfcTag.title" = "NFC Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch Complication";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are signed in to the same Home Assistant Cloud account. Sign the other one out of Home Assistant Cloud, then log in again.";
+"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
 "web_view.empty_state.body" = "Please check your connection or try again later. If Home Assistant is restarting it will reconnect after it is back online.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Clean cache and reload";
 "web_view.empty_state.client_certificate.import_button" = "Import certificate";

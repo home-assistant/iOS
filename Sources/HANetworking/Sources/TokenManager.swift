@@ -132,6 +132,10 @@ public final class TokenManager: @unchecked Sendable {
         server.update { $0.token.expiration = .distantPast }
     }
 
+    public var isAnsweredByAnotherServer: Bool {
+        RefreshTokenHistory().wasAcceptedAfterRefusal(server.info.token.refreshToken, for: server.identifier.rawValue)
+    }
+
     public var bearerToken: Promise<(String, Date)> {
         firstly {
             self.currentToken
@@ -289,7 +293,8 @@ public final class TokenManager: @unchecked Sendable {
                 }
                 HANetworkingEnvironment.current.log.info("storing refresh token")
                 server.info.token = refreshed
-            }.tap(on: refreshPromiseCache.queue) { [self, tokenInfo] result in
+                RefreshTokenHistory().recordAcceptance(of: tokenInfo.refreshToken, for: server.identifier.rawValue)
+            }.tap(on: refreshPromiseCache.queue) { [self, server, tokenInfo] result in
                 // On the cache's own queue, and ahead of the `ensure` that clears it, so the refusal is
                 // recorded before any caller can be handed a cleared cache: one that arrived in between
                 // would otherwise open a second request carrying the token the server just refused.
@@ -297,6 +302,9 @@ public final class TokenManager: @unchecked Sendable {
                       let underlying = error.authenticationAPIError,
                       underlying.shouldRequireReauthentication else { return }
                 rejectedRefreshTokens.mutate { $0.insert(tokenInfo.refreshToken) }
+                if case let .serverError(_, errorCode, _) = underlying, errorCode == "invalid_grant" {
+                    RefreshTokenHistory().recordRefusal(of: tokenInfo.refreshToken, for: server.identifier.rawValue)
+                }
             }.ensure(on: refreshPromiseCache.queue) { [self] in
                 HANetworkingEnvironment.current.log.info("reset cached refreshToken promise")
                 refreshPromiseCache.promise = nil

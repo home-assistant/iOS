@@ -27,6 +27,23 @@ final class WebViewEmptyStateActionButtonsTests: XCTestCase {
         }
     }
 
+    func testAnsweredByAnotherServerReauthenticates() {
+        var reauthenticated = false
+        let sut = WebViewEmptyStateActionButtons(
+            style: .answeredByAnotherServer,
+            availableReauthURLTypes: [.external],
+            retryAction: {},
+            settingsAction: {},
+            errorDetailsAction: {},
+            reauthAction: { _ in reauthenticated = true },
+            clientCertificateAction: {}
+        )
+
+        sut.performPrimaryAction()
+
+        XCTAssertTrue(reauthenticated)
+    }
+
     /// Surfaces that show the certificate styles without wiring an import (previews, the recovered-server
     /// screen) get a primary button that does nothing rather than one that retries or re-authenticates.
     func testClientCertificateStylesWithoutAnImportActionDoNothing() {
