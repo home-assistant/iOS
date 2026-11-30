@@ -440,7 +440,11 @@ public actor WatchDeviceReporter {
         for sensor in sensors {
             guard let uniqueID = sensor.UniqueID else { continue }
             let enabled = enabledIDs.contains(uniqueID)
-            let payload = WatchDeviceSensors.registrationPayload(sensor: sensor, enabled: enabled)
+            let payload = WatchDeviceSensors.registrationPayload(
+                sensor: sensor,
+                enabled: enabled,
+                serverVersion: server.info.version
+            )
             _ = try await send(type: "register_sensor", data: payload, server: server, timeout: timeout)
 
             var updated = store.registration(for: server.identifier) ?? registration

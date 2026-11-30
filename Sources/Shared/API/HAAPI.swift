@@ -1051,7 +1051,13 @@ public class HomeAssistantAPI {
         }.get { sensors in
             Current.Log.verbose("Registering sensors \(sensors.map(\.UniqueID))")
         }.thenMap { [server] sensor in
-            Current.webhooks.send(server: server, request: .init(type: "register_sensor", data: sensor.toJSON()))
+            Current.webhooks.send(
+                server: server,
+                request: .init(
+                    type: "register_sensor",
+                    data: sensor.registrationPayload(serverVersion: server.info.version)
+                )
+            )
         }.tap { result in
             Current.Log.info("finished registering sensors: \(result)")
         }.asVoid().get { [server] _ in
