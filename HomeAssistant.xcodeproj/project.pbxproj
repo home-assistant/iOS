@@ -1399,6 +1399,7 @@
 				API/Steps/OnboardingAuthStepRegister.swift,
 				API/Steps/OnboardingAuthStepSensors.swift,
 				API/Steps/OnboardingAuthStepServerIdentity.swift,
+				API/Steps/OnboardingAuthStepServerURLsClientCertificate.swift,
 				Container/OnboardingNavigationView.swift,
 				Container/OnboardingNavigationViewModel.swift,
 				Migration/AppMigrationAnnouncement.swift,
