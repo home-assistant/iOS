@@ -46,9 +46,18 @@ final class AssistRecordingAudioSessionTests: XCTestCase {
         XCTAssertEqual(audioSession.category, AssistRecordingAudioSession.category)
     }
 
-    func testRecorderReleasesTheSessionWhenStopped() throws {
-        try AssistRecordingAudioSession.setCategory(on: audioSession)
+    func testRecorderActivatesARecordingSessionWithAPreferredRate() throws {
         let recorder = AudioRecorder(captureDevice: { nil })
+
+        try recorder.activateAudioSession(audioSession)
+
+        XCTAssertEqual(audioSession.category, AssistRecordingAudioSession.category)
+        XCTAssertEqual(audioSession.preferredSampleRate, 16000)
+    }
+
+    func testRecorderReleasesTheSessionItActivatedWhenStopped() throws {
+        let recorder = AudioRecorder(captureDevice: { nil })
+        try recorder.activateAudioSession(audioSession)
         let delegate = MockAudioRecorderDelegate()
         recorder.delegate = delegate
         let stopped = expectation(description: "Recording stops")
