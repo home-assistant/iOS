@@ -9,7 +9,7 @@ struct WebhookSensorRegistrationPayloadTests {
 
     @Test("A sensor without metadata registers each field as null")
     func sensorWithoutMetadataSendsNulls() {
-        let sensor = WebhookSensor(name: "Battery State", uniqueID: "battery_state", state: "Not Charging")
+        let sensor = WebhookSensor(name: "Activity", uniqueID: WebhookSensorId.activity.rawValue, state: "Walking")
 
         let payload = sensor.registrationPayload(serverVersion: Self.current)
 
@@ -53,7 +53,7 @@ struct WebhookSensorRegistrationPayloadTests {
 
     @Test("A server older than 2023.2 gets no nulls")
     func olderServerGetsNoNulls() {
-        let sensor = WebhookSensor(name: "Battery State", uniqueID: "battery_state", state: "Not Charging")
+        let sensor = WebhookSensor(name: "Activity", uniqueID: WebhookSensorId.activity.rawValue, state: "Walking")
 
         let payload = sensor.registrationPayload(serverVersion: Self.beforeNullMetadata)
 
@@ -64,10 +64,11 @@ struct WebhookSensorRegistrationPayloadTests {
 
     @Test("The payload still serializes as JSON")
     func payloadSerializesAsJSON() throws {
-        let sensor = WebhookSensor(name: "Battery State", uniqueID: "battery_state", state: "Not Charging")
+        let sensor = WebhookSensor(name: "Activity", uniqueID: WebhookSensorId.activity.rawValue, state: "Walking")
 
         let data = try JSONSerialization.data(withJSONObject: sensor.registrationPayload(serverVersion: Self.current))
-        let decoded = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let object = try JSONSerialization.jsonObject(with: data)
+        let decoded = try #require(object as? [String: Any])
 
         #expect(decoded["device_class"] is NSNull)
     }
