@@ -10181,7 +10181,7 @@ public enum L10n {
       /// You're disconnected
       public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.title") }
       public enum AnsweredByAnotherServer {
-        /// This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are signed in to the same Home Assistant Cloud account. Sign the other one out of Home Assistant Cloud, then log in again.
+        /// This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.
         public static var body: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.body") }
         /// Two Home Assistant systems share this address
         public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.title") }
