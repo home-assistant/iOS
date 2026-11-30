@@ -133,7 +133,7 @@ public final class TokenManager: @unchecked Sendable {
     }
 
     public var isAnsweredByAnotherServer: Bool {
-        RefreshTokenHistory().wasAcceptedAfterRefusal(server.info.token.refreshToken, for: server.identifier.rawValue)
+        RefreshTokenHistory().isAnsweredByAnotherServer(server.info.token.refreshToken, for: server.identifier.rawValue)
     }
 
     public var bearerToken: Promise<(String, Date)> {

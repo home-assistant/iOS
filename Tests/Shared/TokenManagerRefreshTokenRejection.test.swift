@@ -64,6 +64,41 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
         XCTAssertTrue(TokenManager(server: server).isAnsweredByAnotherServer)
     }
 
+    func testTokenRefusedRightAfterBeingIssuedIsAnsweredByAnotherServer() async {
+        let server = Self.serverWithExpiredToken()
+        RefreshTokenHistory().recordIssue(of: server.info.token.refreshToken, for: server.identifier.rawValue)
+        stubRefreshToken(.rejection)
+
+        await assertRefused(TokenManager(server: server).bearerToken)
+
+        XCTAssertTrue(TokenManager(server: server).isAnsweredByAnotherServer)
+    }
+
+    func testTokenRefusedRightAfterASuccessfulRefreshIsAnsweredByAnotherServer() async {
+        let server = Self.serverWithExpiredToken()
+        let tokenManager = TokenManager(server: server)
+        stubRefreshToken(.success)
+        _ = await settle(tokenManager.bearerToken)
+
+        stubRefreshToken(.rejection)
+        await assertRefused(tokenManager.authDictionaryForWebView(forceRefresh: true))
+
+        XCTAssertTrue(tokenManager.isAnsweredByAnotherServer)
+    }
+
+    func testTokenRefusedLongAfterBeingIssuedIsNotAnsweredByAnotherServer() async {
+        let server = Self.serverWithExpiredToken()
+        let previousDate = HANetworkingEnvironment.current.date
+        HANetworkingEnvironment.current.date = { Date(timeIntervalSinceNow: -120) }
+        RefreshTokenHistory().recordIssue(of: server.info.token.refreshToken, for: server.identifier.rawValue)
+        HANetworkingEnvironment.current.date = previousDate
+        stubRefreshToken(.rejection)
+
+        await assertRefused(TokenManager(server: server).bearerToken)
+
+        XCTAssertFalse(TokenManager(server: server).isAnsweredByAnotherServer)
+    }
+
     func testRefusalAloneIsNotAnsweredByAnotherServer() async {
         let server = Self.serverWithExpiredToken()
         stubRefreshToken(.rejection)
