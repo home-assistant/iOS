@@ -10,6 +10,7 @@ public enum NotificationIdentifier: String {
     case intentPerformActionFailed
     case serverUnreachable
     case liveActivityTokenUnreachable
+    case notificationActionFailed
 
     // Debug
     case debug

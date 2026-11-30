@@ -350,9 +350,13 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertEqual(api.receivedInfo?.textInput, "")
     }
 
-    /// Home Assistant rejecting the action is handled rather than left as an unhandled rejection.
     @MainActor
-    func testHandlesHomeAssistantRejectingTheAction() {
+    func testTellsTheUserWhenHomeAssistantRejectsTheAction() {
+        let previousDispatcher = Current.notificationDispatcher
+        let dispatcher = MockLocalNotificationDispatcher()
+        Current.notificationDispatcher = dispatcher
+        defer { Current.notificationDispatcher = previousDispatcher }
+
         api.failure = FakeTapActionAPI.TestError.any
 
         sut.perform(
@@ -362,12 +366,18 @@ final class NotificationTapActionPresenterTests: XCTestCase {
             textInput: nil
         )
 
-        // Nothing observable comes back from a rejected action, so this just lets the promise settle.
-        let settled = expectation(description: "settled")
-        settled.isInverted = true
-        wait(for: [settled], timeout: 0.5)
+        let notified = expectation(
+            for: NSPredicate { _, _ in dispatcher.lastNotificationSent != nil },
+            evaluatedWith: nil
+        )
+        wait(for: [notified], timeout: 5)
 
         XCTAssertEqual(api.receivedInfo?.identifier, "OPEN")
+        XCTAssertEqual(dispatcher.lastNotificationSent?.id, .notificationActionFailed)
+        XCTAssertEqual(
+            dispatcher.lastNotificationSent?.body,
+            L10n.NotificationActionFailed.bodyWithAction("Open the gate")
+        )
     }
 
     @MainActor

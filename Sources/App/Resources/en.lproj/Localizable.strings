@@ -1314,6 +1314,9 @@ Tags will work on any device with Home Assistant installed which has hardware su
 "nfc.write.start_message" = "Hold your %@ near a writable NFC tag";
 "nfc.write.success_message" = "Tag Written!";
 "no_label" = "No";
+"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.title" = "Notification action failed";
 "notification_service.failed_to_load" = "Failed to load attachment";
 "notification_service.loading_dynamic_actions" = "Loading Actions…";
 "notification_service.parser.camera.invalid_entity" = "entity_id provided was invalid.";
