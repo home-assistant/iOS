@@ -182,12 +182,17 @@ class IncomingURLHandler {
                     $0.identifier.rawValue == serverId
                 }) ?? Current.servers.all.first else { return false }
 
-                presentOverFrontend { webViewController in
+                let showAssist: (WebViewController) -> Void = { webViewController in
                     webViewController.webViewExternalMessageHandler.showAssist(
                         server: server,
                         pipeline: pipelineId,
                         autoStartRecording: startlistening
                     )
+                }
+                if AssistSession.shared.inProgress {
+                    Current.sceneManager.webViewControllerPromise.done(showAssist)
+                } else {
+                    presentOverFrontend(showAssist)
                 }
             case .createCustomWidget:
                 presentOverFrontend { webViewController in

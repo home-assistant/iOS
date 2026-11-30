@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -251,7 +252,16 @@ def drop_resolved_pin(reference):
     RESOLVED.write_text(json.dumps(resolved, indent=2) + "\n")
 
 
-def resolve_packages():
+def drop_transitive_pins(references):
+    direct = {normalize_url(reference.url) for reference in references}
+    resolved = json.loads(RESOLVED.read_text())
+    dropped = [pin["identity"] for pin in resolved["pins"] if normalize_url(pin["location"]) not in direct]
+    resolved["pins"] = [pin for pin in resolved["pins"] if normalize_url(pin["location"]) in direct]
+    RESOLVED.write_text(json.dumps(resolved, indent=2) + "\n")
+    return dropped
+
+
+def run_xcodebuild_resolve(*extra_arguments):
     subprocess.run(
         [
             "xcodebuild",
@@ -260,10 +270,23 @@ def resolve_packages():
             str(PROJECT_DIR),
             "-scheme",
             RESOLVE_SCHEME,
+            *extra_arguments,
         ],
         check=True,
         cwd=REPO_ROOT,
     )
+
+
+def resolve_packages(references):
+    try:
+        run_xcodebuild_resolve()
+    except subprocess.CalledProcessError:
+        dropped = drop_transitive_pins(references)
+        if not dropped:
+            raise
+        print(f"Resolving with the existing pins failed; retrying with {', '.join(dropped)} unpinned", flush=True)
+        with tempfile.TemporaryDirectory() as packages_dir:
+            run_xcodebuild_resolve("-clonedSourcePackagesDirPath", packages_dir)
     subprocess.run(
         ["ruby", str(ROOT_RESOLVED_GENERATOR)],
         check=True,
@@ -286,14 +309,14 @@ def verify_resolved(reference):
         raise RuntimeError(f"{reference.name} resolved to {state.get('version')} instead of {reference.latest}")
 
 
-def apply_update(reference):
-    print(f"Updating {reference.name} from {reference.current} to {reference.target}")
+def apply_update(reference, references):
+    print(f"Updating {reference.name} from {reference.current} to {reference.target}", flush=True)
     if reference.kind == "branch":
         drop_resolved_pin(reference)
     else:
         update_pbxproj(reference)
         update_manifests(reference)
-    resolve_packages()
+    resolve_packages(references)
     verify_resolved(reference)
 
 
@@ -341,7 +364,7 @@ def main():
         to_apply.append(reference)
 
     for reference in to_apply:
-        apply_update(reference)
+        apply_update(reference, references)
     return 0
 
 
