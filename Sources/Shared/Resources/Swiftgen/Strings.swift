@@ -8091,6 +8091,8 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description") }
       /// This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.
       public static var descriptionForeground: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_foreground") }
+      /// This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.
+      public static var descriptionLocalPush: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_local_push") }
       /// When enabled, these sensors will update with this frequency while the app is open. Some sensors will update automatically more often.
       public static var descriptionMac: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_mac") }
       /// When app is open

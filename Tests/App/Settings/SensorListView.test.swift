@@ -19,33 +19,12 @@ struct SensorListViewTests {
     }
 
     @MainActor
-    @Test func sensorListWarnsWhenLocalPushUpdatesSensorsInBackground() async throws {
-        let previousServers = Current.servers
-        let previousSensors = Current.sensors
-        let previousInterval = Current.settingsStore.periodicUpdateInterval
-        let previousRunner = Current.backgroundTask
-        defer {
-            Current.servers = previousServers
-            Current.sensors = previousSensors
-            Current.settingsStore.periodicUpdateInterval = previousInterval
-            Current.backgroundTask = previousRunner
-            SensorEnablementStore.resetForTesting()
+    @Test func sensorListWarnsWhenLocalPushUpdatesSensorsInBackground() throws {
+        try withServers(count: 1) { servers in
+            let server = try #require(servers.all.first)
+            server.update { $0.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal) }
+            assertLightDarkSnapshots(of: NavigationView { SensorListView() }, drawHierarchyInKeyWindow: true)
         }
-        Current.settingsStore.periodicUpdateInterval = 300
-        let servers = FakeServerManager(initial: 1)
-        Current.servers = servers
-        SensorEnablementStore.resetForTesting()
-        Current.sensors = SensorContainer()
-        Current.sensors.resetSensorsForFirstRun()
-        Current.backgroundTask = NoTimeRunner()
-        let server = try #require(servers.all.first)
-        server.update { $0.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal) }
-
-        let driver = await SwiftUIScreenDriver.show(SensorListView())
-        defer { driver.close() }
-
-        let labels = await driver.accessibilityLabels()
-        #expect(labels.contains { $0.contains(L10n.SettingsSensors.PeriodicUpdate.localPushWarning) })
     }
 
     @MainActor
