@@ -198,7 +198,7 @@ final class NotificationTapActionPresenter {
         Current.backgroundTask(withName: BackgroundTask.handlePushAction.rawValue) { _ in
             Current.api(for: server)?
                 .handlePushAction(for: info) ?? .init(error: HomeAssistantAPI.APIError.noAPIAvailable)
-        }.catch { error in
+        }.catch(policy: .allErrors) { error in
             Current.Log.error("Error when handling a notification action chosen from a tap: \(error)")
             NotificationActionFailureNotifier.notify(actionTitle: action.title)
         }

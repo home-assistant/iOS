@@ -435,7 +435,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             Current.backgroundTask(withName: BackgroundTask.handlePushAction.rawValue) { _ in
                 Current.api(for: server)?
                     .handlePushAction(for: info) ?? .init(error: HomeAssistantAPI.APIError.noAPIAvailable)
-            }.catch { err in
+            }.catch(policy: .allErrors) { err in
                 Current.Log.error("Error when handling push action: \(err)")
                 NotificationActionFailureNotifier.notify(
                     actionTitle: NotificationActionFailureNotifier.actionTitle(

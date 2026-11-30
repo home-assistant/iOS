@@ -352,12 +352,22 @@ final class NotificationTapActionPresenterTests: XCTestCase {
 
     @MainActor
     func testTellsTheUserWhenHomeAssistantRejectsTheAction() {
+        assertTellsTheUser(whenTheActionFailsWith: FakeTapActionAPI.TestError.any)
+    }
+
+    @MainActor
+    func testTellsTheUserWhenTheRequestIsCancelled() {
+        assertTellsTheUser(whenTheActionFailsWith: NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+    }
+
+    @MainActor
+    private func assertTellsTheUser(whenTheActionFailsWith error: Error) {
         let previousDispatcher = Current.notificationDispatcher
         let dispatcher = MockLocalNotificationDispatcher()
         Current.notificationDispatcher = dispatcher
         defer { Current.notificationDispatcher = previousDispatcher }
 
-        api.failure = FakeTapActionAPI.TestError.any
+        api.failure = error
 
         sut.perform(
             NotificationAction(identifier: "OPEN", title: "Open the gate"),

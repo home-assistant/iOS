@@ -35,6 +35,12 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    private final class CancelledPushActionAPI: HomeAssistantAPI {
+        override func handlePushAction(for info: PushActionInfo) -> Promise<Void> {
+            Promise(error: NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+        }
+    }
+
     private struct World {
         let manager: NotificationManager
         let dispatcher: MockLocalNotificationDispatcher
@@ -317,6 +323,26 @@ struct NotificationManagerDelegateTests {
             let sent = try #require(world.dispatcher.lastNotificationSent)
             #expect(sent.id == .notificationActionFailed)
             #expect(sent.title == L10n.NotificationActionFailed.title)
+            #expect(sent.body == L10n.NotificationActionFailed.bodyWithAction("Turn Back On"))
+        }
+    }
+
+    @Test func aCancelledActionRequestTellsTheUser() async throws {
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        let previousCachedApis = Current.cachedApis
+        defer { Current.cachedApis = previousCachedApis }
+        Current.setCachedApi(CancelledPushActionAPI(server: server), for: server.identifier)
+
+        try await withWorld(servers: servers) { world in
+            let completed = try await respond(
+                world,
+                to: content(userInfo: ["actions": [["action": "TURN_ON_TEA", "title": "Turn Back On"]]]),
+                action: "TURN_ON_TEA"
+            )
+            #expect(completed)
+            let sent = try #require(world.dispatcher.lastNotificationSent)
+            #expect(sent.id == .notificationActionFailed)
             #expect(sent.body == L10n.NotificationActionFailed.bodyWithAction("Turn Back On"))
         }
     }
