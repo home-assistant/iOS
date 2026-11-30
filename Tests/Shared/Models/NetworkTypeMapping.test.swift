@@ -51,6 +51,13 @@ struct NetworkTypeMappingTests {
         #expect(Self.radioTypes.contains(NetworkReachability.getWWANNetworkType()))
     }
 
+    @Test func liveReachabilityNamesTheWiFiInterfaceOnlyWhenThereIsOne() {
+        // Whether the machine running the tests has Wi-Fi is up to it; a name has to be a BSD interface name.
+        if let name = NetworkReachability().getWiFiInterfaceName() {
+            #expect(!name.isEmpty)
+        }
+    }
+
     /// What `getWWANNetworkType()` can return: a radio generation, or `.unknown` without a known radio.
     private static let radioTypes: [NetworkType] = [.unknown, .wwan2g, .wwan3g, .wwan4g, .wwan5g]
 }

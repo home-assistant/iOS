@@ -19,12 +19,13 @@ public class ConnectivityWrapper {
     public var cellularNetworkType: () -> NetworkType
     public var networkAttributes: () -> [String: Any]
 
-    /// The IPv4 address the device has on its Wi-Fi interface, if any; replaceable in tests.
+    /// The addresses the device has on its Wi-Fi interface, empty when Wi-Fi isn't connected; replaceable in
+    /// tests.
     ///
     /// Read from the interface directly rather than being part of `NetworkState`: `NetworkState` decides
     /// whether the device is on a known network (`emptyNetworkStateGrace`, the connectivity-changed
     /// notification), and an address that arrives or changes independently of the SSID must not take part.
-    public var wifiIPAddress: () -> String?
+    public var wifiIPAddresses: () -> NetworkInterfaceAddresses
 
     /// Fetches up-to-date network information (SSID, BSSID, hardware address); replaceable in tests.
     ///
@@ -206,7 +207,7 @@ public class ConnectivityWrapper {
         }
         self.cellularNetworkType = { .unknown }
         // macBridge only exposes the interface's display name, not the BSD name needed to look its address up.
-        self.wifiIPAddress = { nil }
+        self.wifiIPAddresses = { NetworkInterfaceAddresses() }
         self.networkAttributes = {
             if let interface = Current.macBridge.networkConnectivity.interface {
                 return [
@@ -251,7 +252,11 @@ public class ConnectivityWrapper {
         self.simpleNetworkType = { reachability.getSimpleNetworkType() }
         self.cellularNetworkType = { reachability.getNetworkType() }
         self.networkAttributes = { [:] }
-        self.wifiIPAddress = { NetworkInterfaceAddress.ipv4(ofInterface: "en0") }
+        self.wifiIPAddresses = {
+            // The system knows which interface is Wi-Fi; no name means Wi-Fi isn't connected.
+            reachability.getWiFiInterfaceName().map(NetworkInterfaceAddresses.read(ofInterface:))
+                ?? NetworkInterfaceAddresses()
+        }
 
         observeConnectivityChanges()
     }
@@ -283,7 +288,7 @@ public class ConnectivityWrapper {
         self.simpleNetworkType = { .unknown }
         self.cellularNetworkType = { .unknown }
         self.networkAttributes = { [:] }
-        self.wifiIPAddress = { nil }
+        self.wifiIPAddresses = { NetworkInterfaceAddresses() }
 
         observeConnectivityChanges()
         // Reachability observer is not available for watchOS

@@ -50,7 +50,7 @@ class ConnectivitySensorTests: XCTestCase {
         radioTech: [String: String]? = nil,
         hasWiFi: Bool = true,
         networkAttributes: [String: Any] = [:],
-        wifiIPAddress: String? = nil
+        wifiAddresses: NetworkInterfaceAddresses = NetworkInterfaceAddresses()
     ) throws -> (ssid: WebhookSensor?, bssid: WebhookSensor?, connection: WebhookSensor?, sims: [WebhookSensor]) {
         Current.connectivity.hasWiFi = { hasWiFi }
         Current.connectivity.currentNetworkState = { NetworkState(ssid: ssid, bssid: bssid) }
@@ -59,7 +59,7 @@ class ConnectivitySensorTests: XCTestCase {
         Current.connectivity.telephonyCarriers = { cellular }
         Current.connectivity.telephonyRadioAccessTechnology = { radioTech }
         Current.connectivity.networkAttributes = { networkAttributes }
-        Current.connectivity.wifiIPAddress = { wifiIPAddress }
+        Current.connectivity.wifiIPAddresses = { wifiAddresses }
 
         let promise = ConnectivitySensor(request: .init(
             reason: .trigger("unit-test"),
@@ -190,44 +190,74 @@ class ConnectivitySensorTests: XCTestCase {
         XCTAssertEqual(s.sims.count, 0)
     }
 
-    func testWifiReportsIPAddress() throws {
+    func testWifiReportsIPv4AndIPv6Addresses() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
             networkType: .wifi,
             cellularNetworkType: nil,
-            wifiIPAddress: "192.168.178.27"
+            wifiAddresses: NetworkInterfaceAddresses(
+                ipv4: "192.168.178.27",
+                ipv6: ["2001:db8::1", "2001:db8::2"]
+            )
         )
 
         XCTAssertEqual(s.ssid?.State as? String, "Bob's Burgers Guest Wi-Fi")
-        XCTAssertEqual(s.ssid?.Attributes?["IP Address"] as? String, "192.168.178.27")
+        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
+        XCTAssertEqual(s.ssid?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1", "2001:db8::2"])
         XCTAssertNil(s.bssid?.Attributes)
     }
 
-    func testWifiWithoutIPAddressHasNoAttributes() throws {
+    func testWifiWithOnlyIPv4OmitsIPv6Attribute() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
             networkType: .wifi,
             cellularNetworkType: nil,
-            wifiIPAddress: nil
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27")
+        )
+
+        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
+        XCTAssertNil(s.ssid?.Attributes?["IPv6 Addresses"])
+    }
+
+    func testWifiWithOnlyIPv6OmitsIPv4Attribute() throws {
+        let s = try setUp(
+            ssid: "Bob's Burgers Guest Wi-Fi",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses(ipv6: ["2001:db8::1"])
+        )
+
+        XCTAssertNil(s.ssid?.Attributes?["IPv4 Address"])
+        XCTAssertEqual(s.ssid?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1"])
+    }
+
+    func testWifiWithoutAddressesHasNoAttributes() throws {
+        let s = try setUp(
+            ssid: "Bob's Burgers Guest Wi-Fi",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses()
         )
 
         XCTAssertEqual(s.ssid?.State as? String, "Bob's Burgers Guest Wi-Fi")
         XCTAssertNil(s.ssid?.Attributes)
     }
 
-    func testIPAddressIsReportedWhenSSIDIsUnreadable() throws {
+    func testAddressesAreReportedWhenSSIDIsUnreadable() throws {
         let s = try setUp(
             ssid: nil,
             bssid: nil,
             networkType: .wifi,
             cellularNetworkType: nil,
-            wifiIPAddress: "192.168.178.27"
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27")
         )
 
         XCTAssertEqual(s.ssid?.State as? String, "Not Connected")
-        XCTAssertEqual(s.ssid?.Attributes?["IP Address"] as? String, "192.168.178.27")
+        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
     }
 
     func testBSSIDFormattingWithSingleDigitHex() throws {
