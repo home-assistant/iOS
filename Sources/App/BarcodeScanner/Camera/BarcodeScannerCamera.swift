@@ -12,7 +12,7 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     private var isCaptureSessionConfigured = false
     private var deviceInput: AVCaptureDeviceInput?
     private var videoOutput: AVCaptureVideoDataOutput?
-    private(set) var videoOrientation: AVCaptureVideoOrientation = .portrait
+    private var videoOrientation: AVCaptureVideoOrientation = .portrait
     private let metadataOutput = AVCaptureMetadataOutput()
     private var sessionQueue: DispatchQueue!
     private let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -305,6 +305,16 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
             captureDevice.unlockForConfiguration()
         } catch {
             Current.Log.info("Flashlight could not be turned off: \(error)")
+        }
+    }
+
+    var currentVideoOrientation: AVCaptureVideoOrientation {
+        get async {
+            await withCheckedContinuation { continuation in
+                sessionQueue.async { [self] in
+                    continuation.resume(returning: videoOrientation)
+                }
+            }
         }
     }
 
