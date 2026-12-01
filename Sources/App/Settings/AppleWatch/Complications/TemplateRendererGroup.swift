@@ -6,6 +6,7 @@ import Foundation
 ///
 /// The complication preview uses it for the templates in customized slots. Their number depends on
 /// the user's formulas, so they can't each get a fixed renderer like the main template does.
+@MainActor
 final class TemplateRendererGroup: ObservableObject {
     /// Successful renders keyed by template source. A template that is still loading or failed is
     /// left out, so its slot renders empty, like on the watch.
