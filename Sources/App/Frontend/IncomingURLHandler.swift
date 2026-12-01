@@ -53,8 +53,20 @@ class IncomingURLHandler {
         // Restrict to web schemes since `showMy(for:)` presents an `SFSafariViewController`, which only
         // supports http/https; this also prevents a crafted `homeassistant://my.home-assistant.io/...`
         // from reaching Safari.
-        if ["http", "https"].contains(url.scheme?.lowercased()), host.lowercased() == "my.home-assistant.io" {
-            return showMy(for: url)
+        if ["http", "https"].contains(url.scheme?.lowercased()) {
+            if host.lowercased() == "my.home-assistant.io" {
+                return showMy(for: url)
+            }
+            // Any other web link is one of the app's universal links on `www.home-assistant.io` (NFC tags,
+            // `/ios/...?url=` links, `/get-mobile-app` from install QR codes), so route it the same way as
+            // when it arrives as a user activity. One with nothing to route, like `/get-mobile-app`, was
+            // only meant to open the app, which has happened.
+            let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+            activity.webpageURL = url
+            if !handle(userActivity: activity) {
+                Current.Log.info("Opened by a web link with nothing to route: \(url)")
+            }
+            return true
         }
 
         if let requestedAction = IncomingURLAction(rawValue: host.lowercased()) {

@@ -239,6 +239,34 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    @Test(arguments: [
+        "https://www.home-assistant.io/get-mobile-app/",
+        "https://www.home-assistant.io/get-mobile-app",
+        "https://home-assistant.io/get-mobile-app/",
+    ])
+    func theGetTheAppLinkOpensTheAppWithoutAnError(link: String) async throws {
+        try await withHarness { harness in
+            let webLink = try #require(URL(string: link))
+            #expect(harness.handler.handle(url: webLink))
+            // Alerts are presented in order, so one for the web link would come before this one.
+            let unknownRoute = try url("not_a_route")
+            #expect(harness.handler.handle(url: unknownRoute))
+            let alert = try await alert(harness, at: 0)
+            #expect(alert.message == L10n.UrlHandler.NoService.message("not_a_route"))
+            #expect(harness.coordinator.presentedViewControllers.count == 1)
+        }
+    }
+
+    @Test func aWebLinkOpenedAsAURLIsRoutedLikeAUserActivity() async throws {
+        try await withHarness { harness in
+            harness.tags.result = try .open(url("settings"))
+            let link = try #require(URL(string: "https://www.home-assistant.io/ios/nfc/?url=homeassistant://settings"))
+            #expect(harness.handler.handle(url: link))
+            #expect(harness.coordinator.showSettingsCalled)
+            #expect(!harness.coordinator.presentedViewControllers.contains { $0 is UIAlertController })
+        }
+    }
+
     @Test func anUnknownHostShowsAnError() async throws {
         try await withHarness { harness in
             let expectation2 = try harness.handler.handle(url: url("not_a_route"))
