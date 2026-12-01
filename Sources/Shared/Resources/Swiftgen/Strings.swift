@@ -7654,6 +7654,8 @@ public enum L10n {
     public enum MacOpenInBrowser {
       /// Opens Home Assistant in your default browser instead of the in-app web view, while keeping native features such as widgets working.
       public static var footer: String { return L10n.tr("Localizable", "settings_details.mac_open_in_browser.footer") }
+      /// Open in browser when the app starts
+      public static var openOnLaunch: String { return L10n.tr("Localizable", "settings_details.mac_open_in_browser.open_on_launch") }
       /// Open Home Assistant UI in browser
       public static var title: String { return L10n.tr("Localizable", "settings_details.mac_open_in_browser.title") }
     }
