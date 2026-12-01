@@ -364,12 +364,18 @@ public class SettingsStore {
         }
     }
 
+    /// The page "Remember Last Page" reopens, as a relative reference that keeps its percent encoding.
+    ///
+    /// It has its own key because older builds saved the decoded path under `lastActiveURLPath`, and
+    /// some of those values joined a query to the path with "&", which reopens a blank page on every
+    /// launch. That old value is never read, and the first save removes it.
     public var lastActiveURLPath: String? {
         get {
-            prefs.string(forKey: "lastActiveURLPath")
+            prefs.string(forKey: "lastActiveRelativeURL")
         }
         set {
-            prefs.set(newValue, forKey: "lastActiveURLPath")
+            prefs.set(newValue, forKey: "lastActiveRelativeURL")
+            prefs.removeObject(forKey: "lastActiveURLPath")
         }
     }
 
