@@ -133,7 +133,7 @@ Följ anvisningarna på {url} för att slutföra konfigurationen.";
 "component::improv_ble::config::step::main_menu::menu_options::provision" = "Anslut enheten till ett Wi-Fi-nätverk";
 "component::improv_ble::config::step::provision::data::password" = "Lösenord";
 "component::improv_ble::config::step::provision::data::ssid" = "SSID";
-"component::improv_ble::config::step::provision::description" = "Ange Wi-Fi-autentiseringsuppgifter för att ansluta enheten till ditt nätverk.";
+"component::improv_ble::config::step::provision::description" = "Ange Wi-Fi-uppgifterna för att ansluta enheten till nätverket.";
 "component::improv_ble::config::step::user::data::address" = "Enhet";
 "component::improv_ble::config::step::user::description" = "Välj en enhet att konfigurera";
 "component::input_boolean::entity_component::_::state::off" = "Av";

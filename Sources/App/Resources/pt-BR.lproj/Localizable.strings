@@ -812,7 +812,7 @@ Este servidor requer um certificado de cliente (mTLS), mas a operação foi canc
 "flight_greetings.empty_state.configure_hint" = "Defina as saudações de voo nas Configurações";
 "flight_greetings.empty_state.title" = "Tenha um bom voo";
 "flight_greetings.greeting" = "Tenha um bom voo!";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "Até mais quando você pousar.";
 "focus.how_it_works.filter.body" = "Abra Ajustes > Foco neste dispositivo, escolha um Foco, adicione o Home Assistant em Filtros de Foco e selecione o nome correspondente.";
 "focus.how_it_works.filter.title" = "Pareie com um Foco";
 "focus.how_it_works.intro" = "O iOS informa aos aplicativos que um Foco está ligado, mas nunca qual deles. O Filtro de Foco é o único lugar em que o iOS permite passar esse detalhe a um aplicativo: você informa o nome uma vez e ele é reportado a partir de então.";
@@ -2032,7 +2032,7 @@ A importação substitui todas as categorias listadas nesta tela, incluindo as c
 "settings.debugging.reset_app.toast.title" = "Excluindo dados do aplicativo";
 "settings.debugging.shake_disclaimer.title" = "Agora, ao agitar o aplicativo, você pode acessar os recursos de depuração.";
 "settings.debugging.shake_disclaimer_optional.title" = "Agite o aplicativo para abrir a depuração";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "Mostrar selo do tipo de stream da câmera";
 "settings.debugging.simulate_restored_device.alert_title" = "Simular uma restauração de outro dispositivo?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simular restauração";
 "settings.debugging.simulate_restored_device.message" = "Marca todos os servidores como registrados por outro dispositivo, como se os dados deste app tivessem sido restaurados de um backup de outro celular. Na próxima vez que o app vier para o primeiro plano, ele perguntará se você deseja manter esses registros ou configurar este dispositivo como novo. Nada é enviado aos seus servidores até que você escolha.";

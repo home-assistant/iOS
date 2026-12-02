@@ -812,7 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "於設定中設定飛行問候語";
 "flight_greetings.empty_state.title" = "祝您飛行旅途愉快";
 "flight_greetings.greeting" = "祝您飛行旅途愉快！";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "降落後見。";
 "focus.how_it_works.filter.body" = "開啟設定 > 專注於此裝置，選擇專注模式，在專注模式過濾下新增 Home Assistant，然後選擇對應的名稱。";
 "focus.how_it_works.filter.title" = "搭配使用專注模式";
 "focus.how_it_works.intro" = "iOS 會告知 App 目前已開啟專注模式，但不會透露是哪一個。專注模式過濾是 iOS 唯一讓你將這項細節傳遞給 App 的途徑，只需設定一次名稱，App 便會從此持續回報該資訊。";
@@ -2032,7 +2032,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.debugging.reset_app.toast.title" = "刪除應用資料";
 "settings.debugging.shake_disclaimer.title" = "現在只要搖動 App 時、即可以訪問除錯功能。";
 "settings.debugging.shake_disclaimer_optional.title" = "搖動 App 以開啟除錯";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "顯示攝影機串流類型實體章";
 "settings.debugging.simulate_restored_device.alert_title" = "模擬從其他裝置回復？";
 "settings.debugging.simulate_restored_device.confirm_button" = "模擬回復";
 "settings.debugging.simulate_restored_device.message" = "將每個伺服器標記為已由其他裝置註冊，就像此應用程式的資料是從另一支手機的備份回復一樣。下次應用程式回到前景時，會詢問是否保留這些註冊，或將此裝置設定為新裝置。在做出選擇之前，不會有任何資料傳送至伺服器。";
