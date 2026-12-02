@@ -142,7 +142,7 @@ struct WebViewEmptyStateActionButtons: View {
     }
 
     private var showsReauthURLPicker: Bool {
-        guard style == .unauthenticated || style == .loggedOut
+        guard style == .unauthenticated || style == .answeredByAnotherServer || style == .loggedOut
             || style == .recoveredServerNeedingReauthentication else { return false }
         return availableReauthURLTypes.count > 1
     }
@@ -152,7 +152,7 @@ struct WebViewEmptyStateActionButtons: View {
         switch style {
         case .disconnected, .inFlight:
             retryAction()
-        case .unauthenticated, .loggedOut:
+        case .unauthenticated, .answeredByAnotherServer, .loggedOut:
             reauthAction(selectedReauthURLType)
         case .recoveredServerNeedingReauthentication:
             if recoveredServerReauthAction == nil {

@@ -478,6 +478,8 @@ public class SettingsStore {
         }
     }
 
+    public static let newInstallPeriodicUpdateInterval: TimeInterval = 900
+
     public var periodicUpdateInterval: TimeInterval? {
         get {
             if prefs.object(forKey: "periodicUpdateInterval") == nil {
