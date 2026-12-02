@@ -1007,7 +1007,11 @@ public class HomeAssistantAPI {
         return when(resolved: actions.map { action -> Promise<Void> in
             Current.Log.verbose("Sending action: \(action.eventType) payload: \(action.eventData)")
             return CreateEvent(eventType: action.eventType, eventData: action.eventData)
-        }).asVoid()
+        }).map { results in
+            for case let .rejected(error) in results {
+                throw error
+            }
+        }
     }
 
     public func executeActionForDomainType(domain: Domain, entityId: String, state: String) -> Promise<Void> {

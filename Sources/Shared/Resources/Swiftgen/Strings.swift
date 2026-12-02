@@ -4452,6 +4452,17 @@ public enum L10n {
     }
   }
 
+  public enum NotificationActionFailed {
+    /// Your choice may not have reached Home Assistant. Check your connection and try again.
+    public static var body: String { return L10n.tr("Localizable", "notification_action_failed.body") }
+    /// “%@” may not have reached Home Assistant. Check your connection and try again.
+    public static func bodyWithAction(_ p1: Any) -> String {
+      return L10n.tr("Localizable", "notification_action_failed.body_with_action", String(describing: p1))
+    }
+    /// Notification action failed
+    public static var title: String { return L10n.tr("Localizable", "notification_action_failed.title") }
+  }
+
   public enum NotificationService {
     /// Failed to load attachment
     public static var failedToLoad: String { return L10n.tr("Localizable", "notification_service.failed_to_load") }
