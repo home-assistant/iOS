@@ -221,6 +221,20 @@ public class WebhookSensor: Mappable, Equatable, Comparable {
         }
     }
 
+    public func registrationPayload(serverVersion: Version) -> [String: Any] {
+        var payload = toJSON()
+        guard serverVersion >= .registerSensorAcceptsNullMetadata else { return payload }
+
+        var clearableKeys = ["device_class", "entity_category"]
+        if self.Type == "sensor" {
+            clearableKeys += ["unit_of_measurement", "state_class"]
+        }
+        for key in clearableKeys where payload[key] == nil {
+            payload[key] = NSNull()
+        }
+        return payload
+    }
+
     public var StateDescription: String? {
         if let value = State {
             return String(describing: value) + (UnitOfMeasurement.flatMap { " " + $0 } ?? "")
