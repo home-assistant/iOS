@@ -812,6 +812,7 @@ Tento server vyžaduje klientský certifikát (mTLS), ale operace byla zrušena.
 "flight_greetings.empty_state.configure_hint" = "Nastavte si letové pozdravy v Nastavení";
 "flight_greetings.empty_state.title" = "Mějte hezký let";
 "flight_greetings.greeting" = "Mějte hezký let!";
+"flight_greetings.greeting_subtitle" = "Uvidíme se, až přistanete.";
 "focus.how_it_works.filter.body" = "Otevřete Nastavení > Zaměření na tomto zařízení, vyberte Zaměření, přidejte Home Assistanta v části Filtry zaměření a vyberte odpovídající název.";
 "focus.how_it_works.filter.title" = "Spárovat se zaměřením";
 "focus.how_it_works.intro" = "iOS aplikacím říká, že je aktivní zaměření, ale nikdy ne, jaké. Filtr zaměření je jediné místo, kde iOS umožňuje předat aplikaci tento detail, takže jí jednou sdělíte název a od té doby jej bude hlásit.";
@@ -1912,7 +1913,7 @@ Import nahradí všechny kategorie uvedené na této obrazovce, včetně nastave
 "settings.debugging.delete_saved_credentials.title" = "Smazat uložené přihlašovací údaje";
 "settings.debugging.header.subtitle" = "Pojďme to napravit 🐞";
 "settings.debugging.header.title" = "Ladění";
-"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Zadržet soukromé kandidáty WebRTC při vzdáleném přístupu";
 "settings.debugging.keychain_explorer.access_group_label" = "Přístupová skupina";
 "settings.debugging.keychain_explorer.accessibility_label" = "Přístupnost";
 "settings.debugging.keychain_explorer.account_label" = "Účet";
@@ -2031,6 +2032,7 @@ Import nahradí všechny kategorie uvedené na této obrazovce, včetně nastave
 "settings.debugging.reset_app.toast.title" = "Mazání dat aplikace";
 "settings.debugging.shake_disclaimer.title" = "Nyní, když zatřesete aplikací, získáte přístup k funkcím ladění.";
 "settings.debugging.shake_disclaimer_optional.title" = "Zatřesením telefonu otevřete ladění";
+"settings.debugging.show_camera_stream_type_badge.title" = "Zobrazit odznak typu přenosu z kamery";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulovat obnovení z jiného zařízení?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulovat obnovení";
 "settings.debugging.simulate_restored_device.message" = "Označí každý server jako registrovaný jiným zařízením, jako by data této aplikace byla obnovena ze zálohy jiného telefonu. Při příštím spuštění aplikace se zeptá, zda má tyto registrace zachovat, nebo zda má toto zařízení nastavit jako nové. Na vaše servery se nic neodesílá, dokud se nerozhodnete.";
