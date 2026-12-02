@@ -58,6 +58,8 @@ final class HomeAssistantViewModel: ObservableObject {
     var loaderWatchdogTimeout = Constants.loaderWatchdogTimeout
     /// Overridable for the same reason, the first cycle starts in `init` and takes the real value.
     var loaderMinimumDuration = Constants.minimumLoaderDuration
+    /// Overridable so tests can see when pull-to-refresh reloads without loading a page or updating sensors.
+    var pullToRefreshReload: (WebViewController?) -> Void = { $0?.pullToRefreshActions() }
 
     // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
     // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
@@ -278,15 +280,15 @@ final class HomeAssistantViewModel: ObservableObject {
         guard let lastPullToRefreshDate,
               now.timeIntervalSince(lastPullToRefreshDate) < Constants.pullToRefreshCacheResetWindow else {
             lastPullToRefreshDate = now
-            controller?.pullToRefreshActions()
+            pullToRefreshReload(controller)
             return
         }
 
         self.lastPullToRefreshDate = nil
         Current.Log.info("Pull-to-refresh twice in a row: resetting frontend cache before reload")
         Current.websiteDataStoreHandler
-            .cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
-                controller?.pullToRefreshActions()
+            .cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) { [weak self] in
+                self?.pullToRefreshReload(controller)
             }
     }
 
