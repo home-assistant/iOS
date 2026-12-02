@@ -812,7 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "設定でフライトの挨拶を設定する";
 "flight_greetings.empty_state.title" = "快適なフライトを";
 "flight_greetings.greeting" = "快適なフライトを！";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "着陸後にお会いしましょう。";
 "focus.how_it_works.filter.body" = "「設定」＞「このデバイスにフォーカス」を開き、フォーカスを選択して、「フォーカスフィルター」に「Home Assistant」を追加し、該当する名前を選択してください。";
 "focus.how_it_works.filter.title" = "「フォーカス」と組み合わせて";
 "focus.how_it_works.intro" = "iOSはアプリに対して「フォーカス」が有効になっていることを通知しますが、どのフォーカスかが特定されることはありません。「フォーカスフィルター」は、iOSがアプリにその詳細情報を渡すことを許可する唯一の機能であり、一度名前を指定しておけば、その後はアプリがそれを報告してくれます。";
@@ -2031,7 +2031,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.debugging.reset_app.toast.title" = "アプリデータの削除";
 "settings.debugging.shake_disclaimer.title" = "アプリをシェイクするとデバッグ機能にアクセスできるようになりました。";
 "settings.debugging.shake_disclaimer_optional.title" = "アプリをシェイクしてデバッグを開く";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "カメラのストリーム種別バッジを表示";
 "settings.debugging.simulate_restored_device.alert_title" = "別のデバイスからの復元をシミュレートしますか？";
 "settings.debugging.simulate_restored_device.confirm_button" = "復元をシミュレート";
 "settings.debugging.simulate_restored_device.message" = "すべてのサーバーに対して、あたかもこのアプリのデータが別のスマートフォンのバックアップから復元されたかのように、各サーバーを「別のデバイスによって登録済み」としてマークします。次にアプリがアクティブになった際、それらの登録情報を保持するか、このデバイスを新規として設定するかを尋ねます。ユーザーが選択するまでは、サーバーへは何も送信されません。";

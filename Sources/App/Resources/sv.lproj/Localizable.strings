@@ -810,7 +810,7 @@
 "flight_greetings.empty_state.configure_hint" = "Ställ in välkomstmeddelanden för flygningar i Inställningar";
 "flight_greetings.empty_state.title" = "Ha en trevlig flygresa";
 "flight_greetings.greeting" = "Ha en trevlig flygresa!";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "Vi ses när du har landat.";
 "focus.how_it_works.filter.body" = "Öppna Inställningar &gt; Fokus på den här enheten, välj ett fokus, lägg till Home Assistant under Fokusfilter och välj motsvarande namn.";
 "focus.how_it_works.filter.title" = "Koppla det till ett fokusläge";
 "focus.how_it_works.intro" = "iOS meddelar apparna att ett fokusläge är aktiverat, men aldrig vilket. Ett fokusfilter är den enda platsen där iOS låter dig förmedla den informationen till en app, så att du anger namnet en gång och appen sedan rapporterar det.";
@@ -1908,7 +1908,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.debugging.delete_saved_credentials.title" = "Ta bort sparade inloggningsuppgifter";
 "settings.debugging.header.subtitle" = "Låt oss fixa det 🐞";
 "settings.debugging.header.title" = "Felsökning";
-"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Håll tillbaka privata WebRTC-kandidater vid fjärranslutning";
 "settings.debugging.keychain_explorer.access_group_label" = "Åtkomstgrupp";
 "settings.debugging.keychain_explorer.accessibility_label" = "Tillgänglighet";
 "settings.debugging.keychain_explorer.account_label" = "Konto";
@@ -2027,7 +2027,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.debugging.reset_app.toast.title" = "Radera appdata";
 "settings.debugging.shake_disclaimer.title" = "Nu när du skakar appen kan du komma åt felsökningsfunktioner.";
 "settings.debugging.shake_disclaimer_optional.title" = "Skaka appen för att öppna felsökning";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "Visa märket för kameraströmstyp";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulera återställning från en annan enhet?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulera återställning";
 "settings.debugging.simulate_restored_device.message" = "Markerar varje server som registrerad av en annan enhet, som om appens data hade återställts från en säkerhetskopia av en annan telefon. Nästa gång appen visas frågar den om du vill behålla registreringarna eller konfigurera den här enheten som en ny. Ingenting skickas till dina servrar förrän du har gjort ditt val.";
