@@ -6,6 +6,20 @@ enum WebViewEmptyStateStyle: Equatable {
     /// actions as `.disconnected`, with a friendlier header and greeting.
     case inFlight
     case unauthenticated
+    /// The session was refused, and this server's current refresh token has been both known and unknown
+    /// to whatever answers the server's address (see `RefreshTokenHistory`). One Home Assistant can't do
+    /// that, so two different systems are answering, and only one of them holds this device's login.
+    /// Same recovery action as `.unauthenticated`; the copy explains the cause instead of an expired
+    /// session, because logging in again only lasts until the other system answers.
+    ///
+    /// Possible causes, most likely first:
+    /// - Two Home Assistant systems connected to the same Home Assistant Link, such as an old machine, a
+    ///   test instance or a restored backup still running. They take turns holding the remote
+    ///   connection, so the remote UI URL reaches one or the other.
+    /// - A reverse proxy, load balancer or DNS entry that sends the server's address to two instances.
+    /// - Rarely, a false positive: this device's session was deleted on the server (from the user's
+    ///   profile, or by logging out elsewhere) within a minute of a login or refresh.
+    case answeredByAnotherServer
     /// The user signed out from the frontend. Same recovery action as `.unauthenticated`, with copy
     /// that reads as a deliberate log out rather than an expired session.
     case loggedOut
@@ -41,6 +55,8 @@ enum WebViewEmptyStateStyle: Equatable {
             L10n.FlightGreetings.EmptyState.title
         case .unauthenticated:
             L10n.Unauthenticated.Message.title
+        case .answeredByAnotherServer:
+            L10n.WebView.EmptyState.AnsweredByAnotherServer.title
         case .loggedOut:
             L10n.WebView.EmptyState.LoggedOut.title
         case .recoveredServerNeedingReauthentication:
@@ -60,6 +76,8 @@ enum WebViewEmptyStateStyle: Equatable {
             L10n.FlightGreetings.EmptyState.body
         case .unauthenticated:
             L10n.Unauthenticated.Message.body
+        case .answeredByAnotherServer:
+            L10n.WebView.EmptyState.AnsweredByAnotherServer.body
         case .loggedOut:
             L10n.WebView.EmptyState.LoggedOut.body
         case .recoveredServerNeedingReauthentication, .clientCertificateRequired, .clientCertificateRejected:
@@ -81,7 +99,7 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .disconnected, .inFlight:
             L10n.WebView.EmptyState.retryButton
-        case .unauthenticated:
+        case .unauthenticated, .answeredByAnotherServer:
             L10n.WebView.EmptyState.reauthenticateButton
         case .loggedOut:
             L10n.WebView.EmptyState.LoggedOut.loginButton
@@ -94,8 +112,8 @@ enum WebViewEmptyStateStyle: Equatable {
 
     var secondaryButtonTitle: String {
         switch self {
-        case .disconnected, .inFlight, .unauthenticated, .loggedOut, .recoveredServerNeedingReauthentication,
-             .clientCertificateRequired, .clientCertificateRejected:
+        case .disconnected, .inFlight, .unauthenticated, .answeredByAnotherServer, .loggedOut,
+             .recoveredServerNeedingReauthentication, .clientCertificateRequired, .clientCertificateRejected:
             L10n.WebView.EmptyState.openSettingsButton
         }
     }
@@ -104,7 +122,8 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .disconnected, .inFlight:
             .none
-        case .unauthenticated, .loggedOut, .clientCertificateRequired, .clientCertificateRejected:
+        case .unauthenticated, .answeredByAnotherServer, .loggedOut, .clientCertificateRequired,
+             .clientCertificateRejected:
             .settings
         case .recoveredServerNeedingReauthentication:
             .none
@@ -115,7 +134,8 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .disconnected, .inFlight:
             .hiddenDismiss
-        case .unauthenticated, .loggedOut, .clientCertificateRequired, .clientCertificateRejected:
+        case .unauthenticated, .answeredByAnotherServer, .loggedOut, .clientCertificateRequired,
+             .clientCertificateRejected:
             .none
         case .recoveredServerNeedingReauthentication:
             .settings
@@ -126,8 +146,8 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .disconnected, .inFlight:
             true
-        case .unauthenticated, .loggedOut, .recoveredServerNeedingReauthentication, .clientCertificateRequired,
-             .clientCertificateRejected:
+        case .unauthenticated, .answeredByAnotherServer, .loggedOut, .recoveredServerNeedingReauthentication,
+             .clientCertificateRequired, .clientCertificateRejected:
             false
         }
     }
@@ -138,16 +158,16 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .disconnected, .inFlight:
             false
-        case .unauthenticated, .loggedOut, .recoveredServerNeedingReauthentication, .clientCertificateRequired,
-             .clientCertificateRejected:
+        case .unauthenticated, .answeredByAnotherServer, .loggedOut, .recoveredServerNeedingReauthentication,
+             .clientCertificateRequired, .clientCertificateRejected:
             true
         }
     }
 
     var showsServerPicker: Bool {
         switch self {
-        case .disconnected, .inFlight, .unauthenticated, .loggedOut, .recoveredServerNeedingReauthentication,
-             .clientCertificateRequired, .clientCertificateRejected:
+        case .disconnected, .inFlight, .unauthenticated, .answeredByAnotherServer, .loggedOut,
+             .recoveredServerNeedingReauthentication, .clientCertificateRequired, .clientCertificateRejected:
             true
         }
     }
@@ -158,14 +178,16 @@ enum WebViewEmptyStateStyle: Equatable {
         switch self {
         case .clientCertificateRequired, .clientCertificateRejected:
             true
-        case .disconnected, .inFlight, .unauthenticated, .loggedOut, .recoveredServerNeedingReauthentication:
+        case .disconnected, .inFlight, .unauthenticated, .answeredByAnotherServer, .loggedOut,
+             .recoveredServerNeedingReauthentication:
             false
         }
     }
 
     var urlPickerTitle: String {
         switch self {
-        case .disconnected, .inFlight, .unauthenticated, .clientCertificateRequired, .clientCertificateRejected:
+        case .disconnected, .inFlight, .unauthenticated, .answeredByAnotherServer, .clientCertificateRequired,
+             .clientCertificateRejected:
             L10n.WebView.EmptyState.reauthenticateButton
         case .loggedOut:
             L10n.WebView.EmptyState.LoggedOut.loginButton

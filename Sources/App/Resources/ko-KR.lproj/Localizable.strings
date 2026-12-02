@@ -812,7 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "설정에서 비행 인사말 구성";
 "flight_greetings.empty_state.title" = "즐거운 비행 되세요";
 "flight_greetings.greeting" = "즐거운 비행 되세요!";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "착륙할 때 만나요.";
 "focus.how_it_works.filter.body" = "이 기기에서 설정 > 집중 모드를 열고 집중 모드를 선택한 다음, 집중 모드 필터에 Home Assistant를 추가하고 일치하는 이름을 선택하세요.";
 "focus.how_it_works.filter.title" = "집중 모드와 연결";
 "focus.how_it_works.intro" = "iOS는 집중 모드가 켜졌다는 사실만 앱에 알리고 어떤 집중 모드인지는 알려 주지 않습니다. 집중 모드 필터를 사용하면 이 정보를 앱에 전달할 수 있습니다. 이름을 한 번 지정하면 이후부터 앱이 해당 이름을 보고합니다.";
@@ -1913,7 +1913,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.delete_saved_credentials.title" = "저장된 자격 증명 삭제";
 "settings.debugging.header.subtitle" = "해결해 봅시다 🐞";
 "settings.debugging.header.title" = "디버그";
-"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
+"settings.debugging.hold_private_webrtc_candidates.title" = "원격 연결 시 비공개 WebRTC 후보 보류";
 "settings.debugging.keychain_explorer.access_group_label" = "접근 그룹";
 "settings.debugging.keychain_explorer.accessibility_label" = "접근성";
 "settings.debugging.keychain_explorer.account_label" = "계정";
@@ -2032,7 +2032,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.reset_app.toast.title" = "앱 데이터 삭제 중";
 "settings.debugging.shake_disclaimer.title" = "이제 앱을 흔들면 디버그 기능에 액세스할 수 있습니다.";
 "settings.debugging.shake_disclaimer_optional.title" = "앱을 흔들어 디버그 열기";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "카메라 스트림 유형 배지 표시";
 "settings.debugging.simulate_restored_device.alert_title" = "다른 기기에서 복원한 상황을 시뮬레이션하시겠습니까?";
 "settings.debugging.simulate_restored_device.confirm_button" = "복원 시뮬레이션";
 "settings.debugging.simulate_restored_device.message" = "다른 휴대폰의 백업에서 이 앱의 데이터를 복원한 것처럼 모든 서버를 다른 기기가 등록한 것으로 표시합니다. 다음에 앱이 전면에 표시되면 기존 등록을 유지할지 이 기기를 새 기기로 설정할지 묻습니다. 선택하기 전까지 서버에 아무것도 전송하지 않습니다.";

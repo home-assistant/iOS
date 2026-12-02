@@ -812,7 +812,7 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "flight_greetings.empty_state.configure_hint" = "A repülős üdvözlések a Beállításokban adhatók meg";
 "flight_greetings.empty_state.title" = "Kellemes utat kívánunk";
 "flight_greetings.greeting" = "Kellemes utat!";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "Találkozunk, ha leszállt.";
 "focus.how_it_works.filter.body" = "Nyissa meg a Beállítások > Fókusz menüpontot ezen az eszközön, válasszon egy fókuszt, adja hozzá a Home Assistantot a Fókuszszűrők alatt, majd válassza ki a megfelelő nevet.";
 "focus.how_it_works.filter.title" = "Párosítsa egy fókusszal";
 "focus.how_it_works.intro" = "Az iOS jelzi az alkalmazásoknak, hogy egy fókusz be van kapcsolva, de azt soha nem árulja el, hogy melyik. A fókuszszűrő az egyetlen hely, ahol az iOS lehetővé teszi, hogy ezt az információt átadja egy alkalmazásnak, így a nevet elég egyszer megadnia, és az alkalmazás onnantól jelenti azt.";
@@ -2031,7 +2031,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.reset_app.toast.title" = "Alkalmazásadatok törlése";
 "settings.debugging.shake_disclaimer.title" = "Mostantól, ha megrázza az alkalmazást, elérheti a hibakeresési funkciókat.";
 "settings.debugging.shake_disclaimer_optional.title" = "Rázza meg az alkalmazást a hibakeresés megnyitásához";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "Kamera adatfolyam típusjelvényének megjelenítése";
 "settings.debugging.simulate_restored_device.alert_title" = "Szimulálja a másik eszközről történő visszaállítást?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Visszaállítás szimulálása";
 "settings.debugging.simulate_restored_device.message" = "Minden szervert úgy jelöl meg, mintha egy másik eszköz regisztrálta volna, mintha az alkalmazás adatait egy másik telefon biztonsági mentéséből állították volna vissza. Amikor az alkalmazás legközelebb előtérbe kerül, megkérdezi, hogy megtartja-e ezeket a regisztrációkat, vagy ezt az eszközt újként állítja be. Amíg Ön nem dönt, semmi nem kerül elküldésre a szervereknek.";

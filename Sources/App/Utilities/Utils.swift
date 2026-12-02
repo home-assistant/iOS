@@ -131,6 +131,10 @@ func convertToDictionary(text: String) -> [String: Any]? {
 }
 
 func setDefaults() {
+    if prefs.object(forKey: "lastInstalledShortVersion") == nil, prefs.object(forKey: "periodicUpdateInterval") == nil {
+        prefs.set(SettingsStore.newInstallPeriodicUpdateInterval, forKey: "periodicUpdateInterval")
+    }
+
     prefs.set(AppConstants.build, forKey: "lastInstalledBundleVersion")
     prefs.set(AppConstants.version, forKey: "lastInstalledShortVersion")
 

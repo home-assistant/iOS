@@ -1,4 +1,5 @@
 import Foundation
+import SFSafeSymbols
 import Shared
 import SwiftUI
 
@@ -69,6 +70,16 @@ struct SensorListView: View {
                         .pickerStyle(.menu)
                         .onChange(of: viewModel.periodicUpdateInterval) { newValue in
                             viewModel.setPeriodicUpdateInterval(newValue)
+                        }
+
+                        if viewModel.showsLocalPushPeriodicUpdateWarning {
+                            Label {
+                                Text(L10n.SettingsSensors.PeriodicUpdate.localPushWarning)
+                            } icon: {
+                                Image(systemSymbol: .exclamationmarkTriangleFill)
+                                    .foregroundStyle(.orange)
+                            }
+                            .font(.footnote)
                         }
                     }
 
@@ -220,12 +231,18 @@ struct SensorListView: View {
             : L10n.SettingsSensors.Sensors.searchPrompt
     }
 
+    private var foregroundPeriodicUpdateFooter: String {
+        viewModel.showsLocalPushPeriodicUpdateWarning
+            ? L10n.SettingsSensors.PeriodicUpdate.descriptionLocalPush
+            : L10n.SettingsSensors.PeriodicUpdate.descriptionForeground
+    }
+
     /// On Mac the periodic update also runs while the app is in the background, everywhere else
     /// the interval only applies while the app is on screen.
     private var periodicUpdateFooter: String {
         PeriodicUpdateManager.supportsBackgroundPeriodicUpdates
             ? L10n.SettingsSensors.PeriodicUpdate.descriptionMac
-            : L10n.SettingsSensors.PeriodicUpdate.descriptionForeground
+            : foregroundPeriodicUpdateFooter
     }
 
     private func periodicUpdateDisplayText(for value: TimeInterval?) -> String {
