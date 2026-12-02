@@ -19,6 +19,40 @@ struct SensorListViewTests {
     }
 
     @MainActor
+    @Test func sensorListWarnsWhenLocalPushUpdatesSensorsInBackground() throws {
+        try withServers(count: 1) { servers in
+            let server = try #require(servers.all.first)
+            server.update { $0.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal) }
+            assertLightDarkSnapshots(of: NavigationView { SensorListView() }, drawHierarchyInKeyWindow: true)
+        }
+    }
+
+    @MainActor
+    @Test func localPushWarningNeedsAnIntervalAndAServerLocalPushCanReach() throws {
+        try withServers(count: 1) { servers in
+            let server = try #require(servers.all.first)
+            let internalURL = URL(string: "http://homeassistant.local:8123")
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+
+            server.update { $0.connection.set(address: internalURL, for: .internal) }
+            let viewModel = SensorListViewModel()
+            #expect(viewModel.showsLocalPushPeriodicUpdateWarning)
+
+            viewModel.periodicUpdateInterval = nil
+            #expect(!viewModel.showsLocalPushPeriodicUpdateWarning)
+
+            server.update { $0.connection.isLocalPushEnabled = false }
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+
+            server.update {
+                $0.connection.isLocalPushEnabled = true
+                $0.connection.internalSSIDs = []
+            }
+            #expect(!SensorListViewModel().showsLocalPushPeriodicUpdateWarning)
+        }
+    }
+
+    @MainActor
     @Test func sensorListWithSeveralServersListsThem() throws {
         try withServers(count: 3) { _ in
             assertLightDarkSnapshots(of: NavigationView { SensorListView() }, drawHierarchyInKeyWindow: true)
