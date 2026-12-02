@@ -256,7 +256,7 @@ public actor WatchDeviceReporter {
         do {
             let registration: WatchDeviceRegistration
             if let existing = store.registration(for: server.identifier) {
-                registration = try await renamedIfNeeded(existing, server: server, timeout: timeout)
+                registration = try await updatedIfNeeded(existing, server: server, timeout: timeout)
             } else {
                 registration = try await dependencies.register(server, timeout)
             }
@@ -279,18 +279,27 @@ public actor WatchDeviceReporter {
         }
     }
 
-    /// Sends `update_registration` when the device name changed since the registration was made.
-    private func renamedIfNeeded(
+    /// Sends `update_registration` when the device name, app version, model or OS version changed
+    /// since the registration was made or last updated.
+    private func updatedIfNeeded(
         _ registration: WatchDeviceRegistration,
         server: Server,
         timeout: TimeInterval
     ) async throws -> WatchDeviceRegistration {
-        let identity = dependencies.identity(server)
-        guard !WatchDeviceIdentity.isDeviceName(registration.deviceName, variantOf: identity.deviceName) else {
+        var identity = dependencies.identity(server)
+        let keepsName = WatchDeviceIdentity.isDeviceName(registration.deviceName, variantOf: identity.deviceName)
+        guard !keepsName || !registration.describesDevice(of: identity) else {
             return registration
         }
 
-        Current.Log.info("renaming watch registration with \(server.info.name) to \"\(identity.deviceName)\"")
+        if keepsName, let deviceName = registration.deviceName {
+            identity.deviceName = deviceName
+            Current.Log.info(
+                "updating watch registration with \(server.info.name) to \(identity.osName) \(identity.osVersion)"
+            )
+        } else {
+            Current.Log.info("renaming watch registration with \(server.info.name) to \"\(identity.deviceName)\"")
+        }
         _ = try await send(
             type: "update_registration",
             data: WatchDeviceRegistrar.updateRegistrationBody(identity: identity),
@@ -298,10 +307,10 @@ public actor WatchDeviceReporter {
             timeout: timeout
         )
 
-        var renamed = dependencies.registrations.registration(for: server.identifier) ?? registration
-        renamed.deviceName = identity.deviceName
-        try dependencies.registrations.set(renamed, for: server.identifier)
-        return renamed
+        var updated = dependencies.registrations.registration(for: server.identifier) ?? registration
+        updated.recordDevice(of: identity)
+        try dependencies.registrations.set(updated, for: server.identifier)
+        return updated
     }
 
     /// Registers whichever sensors Home Assistant doesn't know with their current enablement, then
