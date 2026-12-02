@@ -512,6 +512,8 @@ public extension Version {
     static let externalBusCommandRestart: Version = .init(major: 2021, minor: 12, prerelease: "b6")
     static let updateLocationGPSOptional: Version = .init(major: 2022, minor: 2, prerelease: "any0")
     static let conversationWebhook: Version = .init(major: 2023, minor: 2, prerelease: "any0")
+    /// Core's `register_sensor` accepts `null` for device class, unit, state class and entity category from 2023.2.
+    static let registerSensorAcceptsNullMetadata: Version = .init(major: 2023, minor: 2, prerelease: "any0")
     static let externalBusCommandSidebar: Version = .init(major: 2023, minor: 4, prerelease: "b3")
     /// render_template accepts `report_errors`, so template errors arrive as subscription events
     /// instead of being logged only server-side.
