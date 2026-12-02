@@ -233,6 +233,24 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
         XCTAssertEqual(server.info.token, Self.reauthenticatedToken)
     }
 
+    func testRefreshFinishingAfterRevocationIsNotUsed() async {
+        stubRefreshToken(.success, delay: 0.5)
+        let server = Self.serverWithExpiredToken()
+        let tokenManager = TokenManager(server: server)
+
+        let refresh = tokenManager.bearerToken
+        await waitForRequest()
+        tokenManager.handleTokenRevoked()
+        let result = await settle(refresh)
+
+        guard case let .failure(error) = result else {
+            return XCTFail("a refresh of a revoked session must not hand out its token")
+        }
+        XCTAssertEqual(error as? TokenManager.TokenError, .reauthenticationRequired)
+        XCTAssertEqual(server.info.token.accessToken, "FakeAccessToken")
+        XCTAssertEqual(server.info.token.refreshToken, "")
+    }
+
     /// The previous session being refused after the user already signed in again says nothing about
     /// the new one, so it must not send them back to the login.
     func testRefusalArrivingAfterReauthenticationDoesNotRequestReauthentication() async {

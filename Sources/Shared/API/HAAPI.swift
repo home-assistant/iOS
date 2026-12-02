@@ -644,6 +644,13 @@ public class HomeAssistantAPI {
         }
     }
 
+    public func endSession() -> Promise<Void> {
+        connection.disconnect()
+        return tokenManager.revokeToken().done { [tokenManager] _ in
+            tokenManager.handleTokenRevoked()
+        }
+    }
+
     public func register(deviceName: String? = nil) -> Promise<Void> {
         let identity = Current.settingsStore.registrationIdentity(for: server)
 
