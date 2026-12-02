@@ -34,7 +34,7 @@ struct WebViewEmptyStateMessage: View {
 
     private var bodyText: String {
         switch style {
-        case .disconnected, .inFlight, .unauthenticated, .loggedOut:
+        case .disconnected, .inFlight, .unauthenticated, .answeredByAnotherServer, .loggedOut:
             style.body
         case .recoveredServerNeedingReauthentication:
             L10n.Onboarding.ServerImport.Reauthenticate.message(server.info.name)

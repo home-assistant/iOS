@@ -160,6 +160,23 @@ struct ComplicationFormulaTests {
         #expect(config.formula(for: .title, family: .inline).parts == [.template("{{ tpl }}")])
     }
 
+    @Test func slotTemplatesAreDeduplicatedAcrossSizesAndSkipBlankSources() {
+        var config = WatchComplicationConfig(serverId: "server", kind: .customTemplate)
+        config.customTextTemplate = "{{ tpl }}"
+        func slot(_ source: String) -> ComplicationSlotConfig {
+            ComplicationSlotConfig(formula: ComplicationFormula(parts: [.template(source), .text(" kWh")]))
+        }
+        config.setSlotConfig(slot("{{ a }}"), slot: .value, for: .circular)
+        config.setSlotConfig(slot("{{ a }}"), slot: .title, for: .rectangular)
+        config.setSlotConfig(slot("{{ b }}"), slot: .bottomText, for: .rectangular)
+        config.setSlotConfig(slot(" "), slot: .subtitle, for: .rectangular)
+        #expect(config.slotTemplates == ["{{ a }}", "{{ b }}"])
+
+        var entity = config
+        entity.kind = .entity
+        #expect(entity.slotTemplates.isEmpty)
+    }
+
     @Test func customFormulaSurvivesCodableRoundTrip() throws {
         var config = entityConfig
         config.setSlotConfig(

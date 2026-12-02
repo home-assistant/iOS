@@ -61,6 +61,9 @@ struct AllFamiliesComplicationPreview: View {
     @StateObject private var cornerMaxRenderer: TemplateRenderer
     @StateObject private var rectangularMinRenderer: TemplateRenderer
     @StateObject private var rectangularMaxRenderer: TemplateRenderer
+    /// Templates the customized slots carry, which the watch renders too. How many there are depends
+    /// on the user's formulas, so they share a group instead of fixed renderers.
+    @StateObject private var slotRenderers: TemplateRendererGroup
 
     init(
         config: WatchComplicationConfig,
@@ -90,6 +93,7 @@ struct AllFamiliesComplicationPreview: View {
         _cornerMaxRenderer = StateObject(wrappedValue: makeRenderer())
         _rectangularMinRenderer = StateObject(wrappedValue: makeRenderer())
         _rectangularMaxRenderer = StateObject(wrappedValue: makeRenderer())
+        _slotRenderers = StateObject(wrappedValue: TemplateRendererGroup(makeRenderer: makeRenderer))
     }
 
     private var fetchKey: String {
@@ -99,7 +103,13 @@ struct AllFamiliesComplicationPreview: View {
             config.customGaugeColorTemplate ?? "", config.customIconColorTemplate ?? "",
             config.customTextColorTemplate ?? "",
             labelRenderers.map { $0.0 ?? "" }.joined(separator: "|"),
+            slotTemplates.sorted().joined(separator: "|"),
         ].joined(separator: "|")
+    }
+
+    /// Slot templates other than the main text template, which `valueRenderer` already renders.
+    private var slotTemplates: Set<String> {
+        config.slotTemplates.subtracting([config.customTextTemplate ?? ""])
     }
 
     private var labelRenderers: [(String?, TemplateRenderer)] {
@@ -293,13 +303,14 @@ struct AllFamiliesComplicationPreview: View {
                 value: value,
                 fraction: fraction,
                 iconImage: iconImage,
-                // The slot formulas resolve the display-name template through this lookup; without it
-                // the value slot renders empty and the face falls back to showing just the
-                // complication name.
-                renderedTemplates: renderedLabelTemplates.merging(
-                    config.customTextTemplate.map { [$0: value] } ?? [:],
-                    uniquingKeysWith: { _, main in main }
-                )
+                // The slot formulas resolve every template through this lookup, the display-name
+                // template included; a template missing here renders its slot empty.
+                renderedTemplates: renderedLabelTemplates
+                    .merging(slotRenderers.rendered, uniquingKeysWith: { label, _ in label })
+                    .merging(
+                        config.customTextTemplate.map { [$0: value] } ?? [:],
+                        uniquingKeysWith: { _, main in main }
+                    )
             )
         }
     }
@@ -323,6 +334,7 @@ struct AllFamiliesComplicationPreview: View {
             for (template, renderer) in labelRenderers {
                 renderer.updateTemplate(template ?? "", skipDelay: skipInitialDelay)
             }
+            slotRenderers.update(templates: slotTemplates, skipDelay: skipInitialDelay)
         }
     }
 
