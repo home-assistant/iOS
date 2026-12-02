@@ -277,10 +277,25 @@ extension WebViewController {
               let relative = URLComponents(string: relativePath) else {
             return nil
         }
-        components.path = relative.path
-        components.query = relative.query
+        // Percent encoding is kept as saved, so an encoded "&" or "+" means the same thing after a restore.
+        components.percentEncodedPath = relative.percentEncodedPath
+        components.percentEncodedQuery = relative.percentEncodedQuery
         components.fragment = relative.fragment
         return components.url
+    }
+
+    /// The relative reference (`path?query#fragment`) saved for "Remember Last Page". It keeps the percent
+    /// encoding, so an encoded "&" in a page name is not read back as a query separator by `restoredURL`.
+    /// Non-private for tests.
+    static func savedRelativePath(for components: URLComponents) -> String {
+        var relative = components.percentEncodedPath.isEmpty ? "/" : components.percentEncodedPath
+        if let query = components.percentEncodedQuery {
+            relative += "?\(query)"
+        }
+        if let fragment = components.percentEncodedFragment {
+            relative += "#\(fragment)"
+        }
+        return relative
     }
 
     /// The URL of the kiosk-configured dashboard for this server, or `nil` when kiosk mode is off, this
