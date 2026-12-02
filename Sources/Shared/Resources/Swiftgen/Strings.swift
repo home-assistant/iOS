@@ -10195,6 +10195,12 @@ public enum L10n {
       public static var retryButton: String { return L10n.tr("Localizable", "web_view.empty_state.retry_button") }
       /// You're disconnected
       public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.title") }
+      public enum AnsweredByAnotherServer {
+        /// This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.
+        public static var body: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.body") }
+        /// Two Home Assistant systems share this address
+        public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.title") }
+      }
       public enum ClientCertificate {
         /// Import certificate
         public static var importButton: String { return L10n.tr("Localizable", "web_view.empty_state.client_certificate.import_button") }

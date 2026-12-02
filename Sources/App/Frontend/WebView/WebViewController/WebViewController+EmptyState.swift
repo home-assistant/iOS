@@ -19,7 +19,9 @@ extension WebViewController {
         }
         switch connectionState {
         case .authInvalid:
-            return .unauthenticated
+            return Current.api(for: server)?.tokenManager.isAnsweredByAnotherServer == true
+                ? .answeredByAnotherServer
+                : .unauthenticated
         case .connected, .loaded, .disconnected, .unknown:
             return .disconnected
         }
