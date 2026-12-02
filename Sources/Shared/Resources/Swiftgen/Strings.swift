@@ -4452,6 +4452,17 @@ public enum L10n {
     }
   }
 
+  public enum NotificationActionFailed {
+    /// Your choice may not have reached Home Assistant. Check your connection and try again.
+    public static var body: String { return L10n.tr("Localizable", "notification_action_failed.body") }
+    /// “%@” may not have reached Home Assistant. Check your connection and try again.
+    public static func bodyWithAction(_ p1: Any) -> String {
+      return L10n.tr("Localizable", "notification_action_failed.body_with_action", String(describing: p1))
+    }
+    /// Notification action failed
+    public static var title: String { return L10n.tr("Localizable", "notification_action_failed.title") }
+  }
+
   public enum NotificationService {
     /// Failed to load attachment
     public static var failedToLoad: String { return L10n.tr("Localizable", "notification_service.failed_to_load") }
@@ -8091,10 +8102,14 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description") }
       /// This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.
       public static var descriptionForeground: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_foreground") }
+      /// This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.
+      public static var descriptionLocalPush: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_local_push") }
       /// When enabled, these sensors will update with this frequency while the app is open. Some sensors will update automatically more often.
       public static var descriptionMac: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_mac") }
       /// When app is open
       public static var foregroundHeader: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.foreground_header") }
+      /// While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.
+      public static var localPushWarning: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.local_push_warning") }
       /// Off
       public static var off: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.off") }
       /// Periodic Update
@@ -10180,6 +10195,12 @@ public enum L10n {
       public static var retryButton: String { return L10n.tr("Localizable", "web_view.empty_state.retry_button") }
       /// You're disconnected
       public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.title") }
+      public enum AnsweredByAnotherServer {
+        /// This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.
+        public static var body: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.body") }
+        /// Two Home Assistant systems share this address
+        public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.title") }
+      }
       public enum ClientCertificate {
         /// Import certificate
         public static var importButton: String { return L10n.tr("Localizable", "web_view.empty_state.client_certificate.import_button") }

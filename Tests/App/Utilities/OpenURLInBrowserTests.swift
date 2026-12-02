@@ -42,7 +42,7 @@ struct OpenURLInBrowserTests {
 
     private static let preferenceKeys = [
         "openInBrowser", "openInPrivateTab", "openInChrome", "confirmBeforeOpeningUrl",
-        "lastInstalledBundleVersion", "lastInstalledShortVersion",
+        "lastInstalledBundleVersion", "lastInstalledShortVersion", "periodicUpdateInterval",
     ]
 
     private func withOpener(_ opener: SchemeOpener, _ body: () throws -> Void) rethrows {
@@ -150,6 +150,25 @@ struct OpenURLInBrowserTests {
             controller.openInFirefox(URL(string: "mailto:a@b.c")!, privateTab: privateTab)
         }
         #expect(OpenInFirefoxControllerSwift.FirefoxType.klar.urlScheme == "firefox-klar")
+    }
+
+    @Test func launchDefaultsGiveOnlyNewInstallsTheLongerPeriodicUpdateInterval() {
+        withOpener(SchemeOpener()) {
+            prefs.removeObject(forKey: "lastInstalledShortVersion")
+            prefs.removeObject(forKey: "periodicUpdateInterval")
+            setDefaults()
+            #expect(Current.settingsStore.periodicUpdateInterval == 900)
+
+            prefs.removeObject(forKey: "periodicUpdateInterval")
+            setDefaults()
+            #expect(prefs.object(forKey: "periodicUpdateInterval") == nil)
+            #expect(Current.settingsStore.periodicUpdateInterval == 300)
+
+            prefs.removeObject(forKey: "lastInstalledShortVersion")
+            prefs.set(60.0, forKey: "periodicUpdateInterval")
+            setDefaults()
+            #expect(Current.settingsStore.periodicUpdateInterval == 60)
+        }
     }
 
     @Test func launchDefaultsMigrateTheChromeToggle() {
