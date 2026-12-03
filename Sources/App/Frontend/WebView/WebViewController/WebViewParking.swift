@@ -1,20 +1,12 @@
 import UIKit
 import WebKit
 
-/// Keeps a web view out of its window while nobody can see that window.
-///
-/// WebKit calls a page visible for as long as its web view is in a window of a scene in the foreground.
-/// A Mac window that other windows cover completely keeps its scene in the foreground, so its page goes
-/// on rendering every frame and running its timers at full rate. A web view that is in no window has a
-/// hidden page instead: no frames, timers once a second, and a frontend that closes its connection to
-/// the server after five minutes. Hiding the web view does not do that, only taking it out of the
-/// window does.
+/// Takes a web view out of its window, which hides its page, while nobody can see that window.
 @MainActor
 final class WebViewParking {
     typealias TimerScheduler = @MainActor (TimeInterval, @escaping @MainActor () -> Void) -> () -> Void
 
-    /// Long enough that switching to another app and back does not park anything, and short next to the
-    /// minutes and hours a covered window stays covered.
+    /// Long enough that a quick switch to another app and back parks nothing.
     static let defaultDelay: TimeInterval = 30
 
     private let delay: TimeInterval
@@ -33,16 +25,12 @@ final class WebViewParking {
         self.scheduleTimer = scheduleTimer
     }
 
-    deinit {
-        cancelTimer?()
-    }
-
-    /// Runs `action` after the delay, unless `cancelScheduled()` comes first. One at a time: asking again
-    /// while one is pending, or while the web view is parked, changes nothing.
+    /// Runs `action` after the delay unless cancelled, one at a time and never while parked.
     func schedule(_ action: @escaping @MainActor () -> Void) {
         guard !isParked, cancelTimer == nil else { return }
         cancelTimer = scheduleTimer(delay) { [weak self] in
-            self?.cancelTimer = nil
+            guard let self else { return }
+            cancelTimer = nil
             action()
         }
     }
@@ -65,8 +53,7 @@ final class WebViewParking {
         return true
     }
 
-    /// Puts `webView` back where `park(_:)` took it from. Constraints between the web view and its
-    /// siblings went with it, and are the caller's to restore.
+    /// Puts `webView` back where it was. Its constraints to its siblings are the caller's to restore.
     /// - Returns: Whether this call put the web view back.
     @discardableResult
     func unpark(_ webView: WKWebView, into container: UIView) -> Bool {

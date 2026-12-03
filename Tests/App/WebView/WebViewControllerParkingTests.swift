@@ -13,10 +13,12 @@ final class WebViewControllerParkingTests: XCTestCase {
     private var isWindowVisible = true
     private var scheduledActions: [@MainActor () -> Void] = []
     private var cancelledTimers = 0
+    private var previousIsCatalyst = false
 
     override func setUp() {
         super.setUp()
         previousCachedApis = Current.cachedApis
+        previousIsCatalyst = Current.isCatalyst
     }
 
     override func tearDown() {
@@ -24,6 +26,7 @@ final class WebViewControllerParkingTests: XCTestCase {
         // app's sensor container for the rest of the run.
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
+        Current.isCatalyst = previousIsCatalyst
         isWindowVisible = true
         scheduledActions = []
         cancelledTimers = 0
@@ -83,7 +86,27 @@ final class WebViewControllerParkingTests: XCTestCase {
         XCTAssertEqual(scheduledActions.count, 1)
     }
 
+    func testOffTheMacNothingIsParked() {
+        let sut = makeSUT()
+        sut.isAnyAppWindowVisible = nil
+
+        sut.updateFrontendParking()
+        sut.parkFrontendIfOutOfSight()
+
+        XCTAssertTrue(scheduledActions.isEmpty)
+        XCTAssertFalse(sut.webViewParking.isParked)
+        XCTAssertTrue(sut.webView.superview === sut.view)
+    }
+
+    #if !targetEnvironment(macCatalyst)
+    func testOffTheMacThereIsNoWindowVisibility() {
+        XCTAssertNil(WebViewController(server: .fake()).isAnyAppWindowVisible)
+    }
+    #endif
+
+    /// Parking only happens on the Mac, where the web view sits below the status bar view.
     func testAVisibleWindowPutsTheFrontendBackWithItsLayout() throws {
+        Current.isCatalyst = true
         let sut = makeSUT()
         let statusBarView = UIView()
         sut.view.addSubview(statusBarView)
@@ -102,6 +125,8 @@ final class WebViewControllerParkingTests: XCTestCase {
         XCTAssertTrue(sut.webView.superview === sut.view)
         XCTAssertTrue(sut.isFrontendOnScreen)
         XCTAssertEqual(sut.webViewTopConstraint?.isActive, true)
+        XCTAssertTrue(sut.webViewTopConstraint?.secondItem === statusBarView, "pinned below the status bar view")
+        XCTAssertFalse(statusBarView.isHidden)
         let pinnedEdges = sut.view.constraints.filter { $0.firstItem === sut.webView && $0.isActive }
         XCTAssertEqual(pinnedEdges.count, 4, "left, right, bottom and top went with the web view")
         XCTAssertNil(anchor.superview, "its constraints to the web view went with the web view")

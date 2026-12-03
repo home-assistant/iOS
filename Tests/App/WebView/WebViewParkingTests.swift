@@ -106,6 +106,17 @@ final class WebViewParkingTests: XCTestCase {
         XCTAssertEqual(scheduledDelays, [30, 30], "nothing is scheduled while the web view is parked")
     }
 
+    func testAnActionScheduledByAReleasedParkingNeverRuns() throws {
+        var sut: WebViewParking? = makeSUT()
+        var runs = 0
+        sut?.schedule { runs += 1 }
+
+        sut = nil
+        try XCTUnwrap(scheduledActions.first)()
+
+        XCTAssertEqual(runs, 0)
+    }
+
     /// A parking that is handed no timer keeps time with a real one.
     func testWithoutATimerOfItsOwnAnActionRunsAfterTheDelayAndACancelledOneNever() {
         let sut = WebViewParking(delay: 0.01)

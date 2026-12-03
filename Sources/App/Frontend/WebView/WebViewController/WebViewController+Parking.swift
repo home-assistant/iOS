@@ -17,15 +17,14 @@ extension WebViewController {
         #endif
     }
 
-    /// Whether somebody can see this frontend: its scene is active and its web view is in the window.
+    /// Whether the scene is active and the web view is in its window.
     var isFrontendOnScreen: Bool {
         isSceneActive(frontendWindowScene) && !webViewParking.isParked
     }
 
-    /// Compares what is with what should be, instead of following the notification: a controller that is
-    /// built while its window is covered, which is what a reconnect does, gets no change to follow.
+    /// Parks or unparks to match whether a window is visible now, not what a notification reports.
     @objc func updateFrontendParking() {
-        guard !isRetired else { return }
+        guard let isAnyAppWindowVisible, !isRetired else { return }
         if isAnyAppWindowVisible() {
             unparkFrontend()
         } else {
@@ -35,10 +34,10 @@ extension WebViewController {
         }
     }
 
-    /// The timer and the notification about a window that is back can cross, so this looks again: the
-    /// frontend is parked only when it is alive, in its view, and in a window nobody can see.
+    /// Parks the web view if it is still in its view and no window is visible when the timer fires.
     func parkFrontendIfOutOfSight() {
-        guard !isRetired, let webView, webView.superview === viewIfLoaded, !isAnyAppWindowVisible(),
+        guard let isAnyAppWindowVisible, !isRetired, let webView, webView.superview === viewIfLoaded,
+              !isAnyAppWindowVisible(),
               webViewParking.park(webView) else { return }
         Current.Log.info("Parking the frontend of \(server.identifier.rawValue) while no window is visible")
         // What happens to the frontend from here on is what happens to one in the background: its
