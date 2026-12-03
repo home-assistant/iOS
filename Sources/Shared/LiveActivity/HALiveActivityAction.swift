@@ -17,6 +17,7 @@ public struct HALiveActivityAction: Codable, Hashable, Identifiable, Sendable {
         case showTitle = "show_title"
         case authenticationRequired = "authentication_required"
         case uri
+        case url
         case behavior
     }
 
@@ -37,7 +38,7 @@ public struct HALiveActivityAction: Codable, Hashable, Identifiable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let behavior = try? container.decode(String.self, forKey: .behavior)
-        guard !container.contains(.uri), behavior?.lowercased() != "textinput" else {
+        guard !container.contains(.uri), !container.contains(.url), behavior?.lowercased() != "textinput" else {
             throw DecodingError.dataCorruptedError(
                 forKey: .id,
                 in: container,
@@ -76,7 +77,7 @@ public struct HALiveActivityAction: Codable, Hashable, Identifiable, Sendable {
         for action in actions {
             guard !action.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   action.id.utf8.count <= 64,
-                  action.id != "URI", action.id != "REPLY",
+                  action.id != "URI", action.id.lowercased() != "reply",
                   !action.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   action.title.utf8.count <= 96,
                   identifiers.insert(action.id).inserted else { continue }
@@ -102,7 +103,7 @@ public struct HALiveActivityAction: Codable, Hashable, Identifiable, Sendable {
             guard let entry = entry as? [String: Any],
                   let id = entry["action"] as? String,
                   let title = entry["title"] as? String,
-                  entry["uri"] == nil,
+                  entry["uri"] == nil, entry["url"] == nil,
                   (entry["behavior"] as? String)?.lowercased() != "textinput" else { return nil }
             return Self(
                 id: id,

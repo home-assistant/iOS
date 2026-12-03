@@ -13,12 +13,17 @@ import Testing
 @Suite(.isolatedEnvironment)
 struct HALiveActivityActionIntentTests {
     @available(iOS 17.2, *)
-    @Test(arguments: [false, true])
-    func aTapSendsItsActionAndTagToTheOwningServer(withoutAuthentication: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func aTapSendsItsActionAndTagToTheOwningServer(withoutAuthentication: Bool, cloudhookOnly: Bool) async throws {
         let servers = FakeServerManager()
         _ = servers.addFake()
         let owner = servers.addFake()
         owner.info.connection.webhookID = "activity-owner"
+        if cloudhookOnly {
+            owner.info.connection.set(address: nil, for: .external)
+            owner.info.connection.cloudhookURL = try #require(URL(string: "https://example.com/cloudhook"))
+            #expect(owner.info.connection.configuredURLs.isEmpty)
+        }
         Current.servers = servers
         let webhooks = RecordingWebhooks()
         Current.webhooks = webhooks
@@ -27,11 +32,13 @@ struct HALiveActivityActionIntentTests {
             title: "Music",
             serverWebhookId: owner.info.connection.webhookID
         )
+        // An old intent can match the current action despite a different UTF-8 spelling.
+        let currentID = "caf\u{E9}"
         let state = HALiveActivityAttributes.ContentState(message: "Track", actions: [
-            .init(id: "PAUSE", title: "Pause", authenticationRequired: !withoutAuthentication),
+            .init(id: currentID, title: "Pause", authenticationRequired: !withoutAuthentication),
         ])
         try await HALiveActivityActionIntent.sendAction(
-            actionID: "PAUSE",
+            actionID: "cafe\u{301}",
             attributes: attributes,
             state: state,
             withoutAuthentication: withoutAuthentication
@@ -44,7 +51,8 @@ struct HALiveActivityActionIntentTests {
         #expect(sent.server.identifier == owner.identifier)
         #expect(sent.request.type == "fire_event")
         #expect(data["event_type"] as? String == "mobile_app_notification_action")
-        #expect(event["action"] as? String == "PAUSE")
+        let sentID = try #require(event["action"] as? String)
+        #expect(sentID.utf8.elementsEqual(currentID.utf8))
         #expect(event["action_data"] as? [String: String] == ["tag": "music"])
     }
 

@@ -55,18 +55,15 @@ struct HALiveActivityActionIntent: LiveActivityIntent {
             throw ShortcutAppIntentError(L10n.Widgets.Custom.IntentPerformActionFailed.body)
         }
         guard let webhookID = attributes.serverWebhookId,
-              let server = Current.servers.server(forWebhookID: webhookID),
-              let api = Current.api(for: server) else {
+              let server = Current.servers.server(forWebhookID: webhookID) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
         }
 
-        let event = api.mobileAppNotificationActionEvent(
-            identifier: actionID,
-            category: nil,
-            actionData: ["tag": attributes.tag],
-            textInput: nil
-        )
-        try await api.CreateEvent(eventType: event.eventType, eventData: event.eventData).async()
+        let request = WebhookRequest(type: "fire_event", data: [
+            "event_type": "mobile_app_notification_action",
+            "event_data": ["action": action.id, "action_data": ["tag": attributes.tag]],
+        ])
+        try await Current.webhooks.sendEphemeral(server: server, request: request).async()
     }
 }
 #endif
