@@ -1986,6 +1986,7 @@
 				AppAreaTable.swift,
 				AppConstants.swift,
 				AppDatabaseUpdater.swift,
+				AppMigrationHandoff.swift,
 				ConnectivityWrapper.swift,
 				CrashReporter.swift,
 				DeviceBattery.swift,
