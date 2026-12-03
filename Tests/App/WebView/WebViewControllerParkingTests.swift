@@ -4,9 +4,7 @@ import UIKit
 import WebKit
 import XCTest
 
-/// A Mac window that other windows cover completely keeps its scene active, so nothing tells its
-/// frontend to stop rendering. The controller parks the web view for as long as no window of the app
-/// is visible.
+/// The controller parks the web view while no window of the app is visible.
 @MainActor
 final class WebViewControllerParkingTests: XCTestCase {
     private var previousCachedApis: [Identifier<Server>: HomeAssistantAPI]!
@@ -22,8 +20,7 @@ final class WebViewControllerParkingTests: XCTestCase {
     }
 
     override func tearDown() {
-        // The empty state caches an API for its server, and one left behind stays registered with the
-        // app's sensor container for the rest of the run.
+        // A cached API left behind stays registered with the app's sensor container.
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
         Current.isCatalyst = previousIsCatalyst
@@ -133,10 +130,7 @@ final class WebViewControllerParkingTests: XCTestCase {
         XCTAssertTrue(sut.assistZoomAnchorView?.superview === sut.view)
     }
 
-    /// Five minutes after its page went hidden the frontend closes its connection. Nobody can see an
-    /// empty state about that, and showing one starts the reconnects that would rebuild the frontend
-    /// in the window it was parked for. It waits for a window that is back, and gets its grace period
-    /// then.
+    /// A hidden page drops its connection after five minutes, and the empty state waits for a window.
     func testTheDisconnectedEmptyStateWaitsForAVisibleWindow() throws {
         let sut = makeSUT()
         let overlayState = WebFrontendOverlayState()
@@ -162,8 +156,7 @@ final class WebViewControllerParkingTests: XCTestCase {
         XCTAssertNotNil(sut.emptyStateTimer)
     }
 
-    /// An empty state that is up goes on reconnecting, and every reconnect would rebuild the frontend in
-    /// the window nobody can see.
+    /// A showing empty state would keep reconnecting into the window nobody can see.
     func testParkingTakesDownADisconnectedEmptyStateUntilAWindowIsBack() throws {
         let sut = makeSUT()
         let overlayState = WebFrontendOverlayState()
@@ -187,8 +180,7 @@ final class WebViewControllerParkingTests: XCTestCase {
         XCTAssertNotNil(sut.emptyStateTimer)
     }
 
-    /// A scene can become active while its window is still covered. The grace period belongs to the
-    /// moment the web view is back.
+    /// A scene that activates while its window is covered leaves the grace period to unparking.
     func testASceneThatActivatesWhileTheFrontendIsParkedStartsNoGracePeriod() throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first)
         let sut = makeSUT()

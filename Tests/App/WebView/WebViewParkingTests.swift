@@ -3,8 +3,7 @@ import UIKit
 import WebKit
 import XCTest
 
-/// A web view that is in no window has a hidden page, which is the only way to stop a frontend from
-/// rendering in a Mac window nobody can see.
+/// Taking a web view out of its window hides its page.
 @MainActor
 final class WebViewParkingTests: XCTestCase {
     private var scheduledActions: [@MainActor () -> Void] = []
@@ -64,8 +63,7 @@ final class WebViewParkingTests: XCTestCase {
         XCTAssertFalse(makeSUT().park(webView), "a web view in no view cannot be parked")
     }
 
-    /// Leaving the window costs the web view the keyboard, and typing has to go on working once the
-    /// window is back.
+    /// Leaving the window costs the web view the keyboard, so unparking gives it back.
     func testUnparkingGivesTheKeyboardBack() throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)

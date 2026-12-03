@@ -40,11 +40,9 @@ extension WebViewController {
               !isAnyAppWindowVisible(),
               webViewParking.park(webView) else { return }
         Current.Log.info("Parking the frontend of \(server.identifier.rawValue) while no window is visible")
-        // What happens to the frontend from here on is what happens to one in the background: its
-        // connection goes after five minutes, and nobody is there to see an empty state about that.
+        // From here on the frontend is treated as one in the background.
         handleSceneDidEnterBackground()
-        // An empty state that is already up keeps reconnecting, and a reconnect rebuilds the frontend in
-        // the window this one was parked for. It comes back through the grace period like any other.
+        // A showing empty state would keep reconnecting into the hidden window, so it waits as well.
         if overlayState?.emptyState != nil, emptyStateStyle(for: connectionState) == .disconnected,
            clientCertificateIssue == nil {
             hideEmptyState()

@@ -40,8 +40,7 @@ final class WebViewParking {
         cancelTimer = nil
     }
 
-    /// Takes `webView` out of its superview.
-    /// - Returns: Whether this call took the web view out. One that is in no view cannot be parked.
+    /// Takes `webView` out of its superview and returns whether it did.
     @discardableResult
     func park(_ webView: WKWebView) -> Bool {
         guard !isParked, let container = webView.superview else { return false }
@@ -53,8 +52,7 @@ final class WebViewParking {
         return true
     }
 
-    /// Puts `webView` back where it was. Its constraints to its siblings are the caller's to restore.
-    /// - Returns: Whether this call put the web view back.
+    /// Puts `webView` back where it was and returns whether it did. Constraints are the caller's to restore.
     @discardableResult
     func unpark(_ webView: WKWebView, into container: UIView) -> Bool {
         guard isParked else { return false }
@@ -70,8 +68,7 @@ final class WebViewParking {
         delay: TimeInterval,
         action: @escaping @MainActor () -> Void
     ) -> () -> Void {
-        // On the main run loop, so the action runs as the timer fires: one that is queued instead could
-        // still run after its timer was cancelled.
+        // A main run loop timer runs the action as it fires, so a cancelled one never runs it.
         let timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { _ in
             MainActor.assumeIsolated {
                 action()
