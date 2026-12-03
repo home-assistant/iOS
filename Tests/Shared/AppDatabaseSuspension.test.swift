@@ -36,9 +36,10 @@ struct AppDatabaseSuspensionTests {
         }
     }
 
-    private func makeSuspension() -> (AppDatabaseSuspension, Recorder) {
+    private func makeSuspension(suspendsDatabase: Bool = true) -> (AppDatabaseSuspension, Recorder) {
         let recorder = Recorder()
         let suspension = AppDatabaseSuspension(
+            suspendsDatabase: suspendsDatabase,
             performExpiringActivity: { _, block in recorder.recordActivity(block) },
             postNotification: { recorder.recordPost($0) }
         )
@@ -145,6 +146,29 @@ struct AppDatabaseSuspensionTests {
         // The count still returned to zero, so a later idle check can suspend.
         suspension.suspendIfIdle()
         #expect(recorder.posted.last == Database.suspendNotification)
+    }
+
+    @Test("Without suspension, background access never arms an expiring activity")
+    func disabledSuspensionNeverArmsActivity() {
+        let (suspension, recorder) = makeSuspension(suspendsDatabase: false)
+
+        suspension.suspend()
+        suspension.suspendIfIdle()
+        suspension.resumeForAccess()
+
+        #expect(recorder.posted == [Database.resumeNotification])
+        #expect(recorder.armedActivities.isEmpty)
+    }
+
+    @Test("Without suspension, the last protected access leaves the database resumed")
+    func disabledSuspensionKeepsDatabaseResumedAfterProtectedAccess() {
+        let (suspension, recorder) = makeSuspension(suspendsDatabase: false)
+
+        suspension.beginProtectedAccess()
+        suspension.endProtectedAccess(suspend: true)
+
+        #expect(recorder.posted == [Database.resumeNotification])
+        #expect(recorder.armedActivities.isEmpty)
     }
 
     @Test("A stale expiration after foreground resume does not re-suspend")
