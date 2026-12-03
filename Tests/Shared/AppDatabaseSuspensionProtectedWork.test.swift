@@ -80,6 +80,7 @@ struct AppDatabaseSuspensionProtectedWorkTests {
     private func makeSuspension() -> (AppDatabaseSuspension, Recorder) {
         let recorder = Recorder()
         let suspension = AppDatabaseSuspension(
+            suspendsDatabase: true,
             performExpiringActivity: { _, _ in },
             postNotification: { recorder.recordPost($0) }
         )
