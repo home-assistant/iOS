@@ -157,6 +157,19 @@ struct HomeAssistantAPIActionsTests {
         }
     }
 
+    @Test func handlePushActionFailsWhenTheEventsAreNotDelivered() async throws {
+        try await withAPI { api, webhooks, _ in
+            webhooks.sendEphemeralHandler = nil
+            let content = UNMutableNotificationContent()
+            let info = HomeAssistantAPI.PushActionInfo(content: content, actionIdentifier: "OK", textInput: nil)
+
+            await #expect(throws: FakeWebhookManagerError.noEphemeralHandler) {
+                try await value(api.handlePushAction(for: info))
+            }
+            #expect(webhooks.sentEphemeralOverrideURLs.count == 2)
+        }
+    }
+
     @Test func createEventSendsFireEvent() async throws {
         try await withAPI { api, webhooks, _ in
             var sentType: String?

@@ -98,14 +98,20 @@ struct CameraPlayerView: View {
                     }
                 }
                 .padding(DesignSystem.Spaces.two)
-                // The WebRTC player puts its mute button in the trailing corner, at the same inset and
-                // size, so the clock and a long name stop short of it.
-                .padding(.trailing, playback.current == .webRTC ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
+                // The WebRTC player, and the HLS one once it plays on its own, put a mute button in the
+                // trailing corner, at the same inset and size, so the clock and a long name stop short of it.
+                .padding(.trailing, playback.hasMuteButton ? controlSize + DesignSystem.Spaces.oneAndHalf : .zero)
                 .transition(.opacity)
             }
         }
-        // Only the WebRTC player toggles `controlsVisible` inside `withAnimation`; the HLS and MJPEG
-        // ones toggle it bare, so the fade is scoped here for every player type.
+        .overlay(alignment: .bottomLeading) {
+            if let visible = playback.visible, Current.settingsStore.showCameraStreamTypeBadge {
+                CameraStreamTypeBadge(playerType: visible)
+                    .padding(DesignSystem.Spaces.two)
+            }
+        }
+        // The WebRTC and HLS players toggle `controlsVisible` inside `withAnimation`; the MJPEG one
+        // toggles it bare, so the fade is scoped here for every player type.
         .animation(.easeInOut(duration: 0.2), value: controlsVisible)
         .onAppear {
             loadMetadata()
@@ -197,13 +203,15 @@ struct CameraPlayerView: View {
     }
 
     private var content: some View {
-        Group {
-            if let playerType = playback.current {
+        ZStack {
+            // Waiting on `camera/capabilities` to say which player this camera needs; the
+            // loader in `body` covers this.
+            Color.black
+            ForEach(playback.mounted, id: \.self) { playerType in
                 player(playerType)
-            } else {
-                // Waiting on `camera/capabilities` to say which player this camera needs; the
-                // loader in `body` covers this.
-                Color.black
+                    .opacity(playback.visible == playerType ? 1 : 0)
+                    .allowsHitTesting(playback.visible == playerType)
+                    .accessibilityHidden(playback.visible != playerType)
             }
         }
         // Rebuild the whole player subtree when the camera changes so the previous stream is torn
@@ -221,11 +229,13 @@ struct CameraPlayerView: View {
                 cameraEntityId: cameraEntityId,
                 cameraName: name ?? cameraName,
                 supportsTalkback: supportsTwoWayAudio,
+                hasStandIn: playback.visible == .hls,
                 controlsVisible: $controlsVisible,
                 showLoader: $showLoader,
                 onWebRTCUnsupported: {
                     advanceToNextPlayer(from: .webRTC)
-                }
+                },
+                onVideoStarted: { withAnimation { playback.videoStarted(on: .webRTC) } }
             )
         case .hls:
             CameraStreamHLSView(
@@ -233,9 +243,11 @@ struct CameraPlayerView: View {
                 cameraEntityId: cameraEntityId,
                 cameraName: name ?? cameraName,
                 controlsVisible: $controlsVisible,
+                isMuted: playback.isRacingHLS,
                 onHLSUnsupported: {
                     advanceToNextPlayer(from: .hls)
-                }
+                },
+                onVideoStarted: { withAnimation { playback.videoStarted(on: .hls) } }
             )
         case .mjpeg:
             CameraMJPEGPlayerView(

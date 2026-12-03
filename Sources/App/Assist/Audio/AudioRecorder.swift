@@ -43,6 +43,7 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
 
     private(set) var audioSampleRate: Double?
     private var captureSession: AVCaptureSession?
+    private var ownsAudioSession = false
     /// Only ever read and written on the sample buffer delegate's own queue.
     private var lastLevelEmission: TimeInterval = .zero
     private var audioConverter: AssistAudioConverter?
@@ -84,8 +85,26 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
 
     func stopRecording() {
         sessionQueue.async { [weak self] in
-            self?.captureSession?.stopRunning()
-            self?.delegate?.didStopRecording()
+            guard let self else { return }
+            captureSession?.stopRunning()
+            releaseAudioSession()
+            delegate?.didStopRecording()
+        }
+    }
+
+    func activateAudioSession(_ audioSession: AVAudioSession = .sharedInstance()) throws {
+        try audioSession.setActive(false)
+        try AssistRecordingAudioSession.setCategory(on: audioSession)
+        try audioSession.setPreferredSampleRate(16000.0)
+        try audioSession.setActive(true)
+        ownsAudioSession = true
+    }
+
+    private func releaseAudioSession() {
+        guard ownsAudioSession else { return }
+        ownsAudioSession = false
+        DispatchQueue.main.sync {
+            AssistRecordingAudioSession.deactivateIfRecording()
         }
     }
 
@@ -107,19 +126,12 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
     private func setupAudioRecorder() {
         captureSession = nil
         audioSampleRate = nil
-        let audioSession = AVAudioSession.sharedInstance()
-        guard let captureDevice = captureDevice() else {
-            Current.Log.error("Failed to get capture device to record audio for Assist")
-            delegate?.didFailToRecord(error: AudioRecorderError.captureDeviceUnavailable)
-            return
-        }
-
         do {
             if managesAudioSession {
-                try audioSession.setActive(false)
-                try audioSession.setCategory(.record, mode: .default)
-                try audioSession.setPreferredSampleRate(16000.0)
-                try audioSession.setActive(true)
+                try activateAudioSession()
+            }
+            guard let captureDevice = captureDevice() else {
+                throw AudioRecorderError.captureDeviceUnavailable
             }
             let audioInput = try AVCaptureDeviceInput(device: captureDevice)
 
@@ -128,6 +140,7 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
             captureSession?.addInput(audioInput)
             captureSession?.addOutput(makeAudioOutput())
         } catch {
+            releaseAudioSession()
             Current.Log.error("Error starting audio streaming: \(error.localizedDescription)")
             delegate?.didFailToRecord(error: error)
         }

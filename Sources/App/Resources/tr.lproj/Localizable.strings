@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "Ayarlar bölümünden uçuş karşılama mesajlarını yapılandırın";
 "flight_greetings.empty_state.title" = "İyi uçuşlar";
 "flight_greetings.greeting" = "İyi uçuşlar!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Ayarlar > Bu cihaza odaklan seçeneğini açın, bir Odak noktası belirleyin, Odak Filtreleri altına Home Assistant'ı ekleyin ve uygun adı seçin.";
 "focus.how_it_works.filter.title" = "Bunu bir Odak ile eşleştirin";
 "focus.how_it_works.intro" = "iOS, uygulamalara bir Odak noktasının açık olduğunu bildirir, ancak hangisinin açık olduğunu asla söylemez. Odak Filtresi, iOS'un bu detayı bir uygulamaya iletmenize izin verdiği tek yerdir; bu nedenle, adı bir kez söylersiniz ve uygulama bundan sonra bunu bildirir.";
@@ -1912,6 +1913,7 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.debugging.delete_saved_credentials.title" = "Kaydedilmiş kimlik bilgilerini sil";
 "settings.debugging.header.subtitle" = "Hadi bunu düzeltelim 🐞";
 "settings.debugging.header.title" = "Hata ayıklama";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Erişim grubu";
 "settings.debugging.keychain_explorer.accessibility_label" = "Erişilebilirlik";
 "settings.debugging.keychain_explorer.account_label" = "Hesap";
@@ -2030,6 +2032,7 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.debugging.reset_app.toast.title" = "Uygulama verilerini silme";
 "settings.debugging.shake_disclaimer.title" = "Artık uygulamayı salladığınızda hata ayıklama özelliklerine erişebileceksiniz.";
 "settings.debugging.shake_disclaimer_optional.title" = "Hata ayıklamayı açmak için uygulamayı sallayın";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulate a restore from another device?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulate Restore";
 "settings.debugging.simulate_restored_device.message" = "Marks every server as registered by another device, as if this app's data had been restored from a backup of another phone. The next time the app comes to the foreground, it asks whether to keep those registrations or set this device up as a new one. Nothing is sent to your servers until you choose.";

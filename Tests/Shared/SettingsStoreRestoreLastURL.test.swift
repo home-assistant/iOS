@@ -1,4 +1,5 @@
 @testable import Shared
+import SharedTesting
 import XCTest
 
 final class SettingsStoreRestoreLastURLTests: XCTestCase {
@@ -54,5 +55,39 @@ final class SettingsStoreRestoreLastURLTests: XCTestCase {
         Current.settingsStore.migrateRestoreLastURLToOptInIfNeeded(hasExistingServers: false)
         Current.settingsStore.migrateRestoreLastURLToOptInIfNeeded(hasExistingServers: true)
         XCTAssertFalse(Current.settingsStore.restoreLastURL)
+    }
+
+    // MARK: - Saved page
+
+    /// Older builds could save a path with its query joined on by "&", which loads a blank page on every
+    /// launch. Those values are left behind, so the app opens the default dashboard once instead.
+    func testPageSavedByOlderBuildsIsNotRestored() {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        settings.prefs.set("/config/dashboard&more-info-entity-id=update.core", forKey: "lastActiveURLPath")
+
+        XCTAssertNil(Current.settingsStore.lastActiveURLPath)
+    }
+
+    func testSavingAPageRemovesTheOlderBuildsValue() {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        settings.prefs.set("/config/dashboard&more-info-entity-id=update.core", forKey: "lastActiveURLPath")
+
+        Current.settingsStore.lastActiveURLPath = "/media-browser/browser/Tom%20&%20Jerry"
+
+        XCTAssertEqual(Current.settingsStore.lastActiveURLPath, "/media-browser/browser/Tom%20&%20Jerry")
+        XCTAssertNil(settings.prefs.object(forKey: "lastActiveURLPath"))
+    }
+
+    func testClearingThePageRemovesTheOlderBuildsValueToo() {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        settings.prefs.set("/config/dashboard&more-info-entity-id=update.core", forKey: "lastActiveURLPath")
+
+        // Quitting the app clears the page without saving one first.
+        Current.settingsStore.lastActiveURLPath = nil
+
+        XCTAssertNil(settings.prefs.object(forKey: "lastActiveURLPath"))
     }
 }

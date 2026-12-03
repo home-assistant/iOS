@@ -933,6 +933,7 @@
 				"Widgets/LiveActivity/EnvironmentValues+DynamicIslandLimitedWidth.swift",
 				Widgets/LiveActivity/HAActivityProgressBar.swift,
 				Widgets/LiveActivity/HAActivityTimerProgressBar.swift,
+				Widgets/LiveActivity/HACompactTrailingLimitedWidthContent.swift,
 				Widgets/LiveActivity/HACompactTrailingView.swift,
 				Widgets/LiveActivity/HADynamicIslandIconContainerView.swift,
 				Widgets/LiveActivity/HADynamicIslandIconView.swift,
@@ -1332,6 +1333,7 @@
 				"AssistView+Build.swift",
 				AssistViewModel.swift,
 				Audio/AssistAudioConverter.swift,
+				Audio/AssistRecordingAudioSession.swift,
 				Audio/AudioRecorder.swift,
 				Local/OnDeviceVoice.swift,
 				Local/OnDeviceVoiceCatalog.swift,
@@ -1347,11 +1349,15 @@
 		42FD0000000200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CameraPlayer/CameraHLSPlaybackRecovery.swift,
+				CameraPlayer/CameraHLSPlayerSurface.swift,
 				CameraPlayer/CameraMJPEGPlayerView.swift,
 				CameraPlayer/CameraOverlayHostingController.swift,
 				CameraPlayer/CameraOverlayPresenter.swift,
 				CameraPlayer/CameraPlayerView.swift,
 				CameraPlayer/CameraStreamHLSView.swift,
+				CameraPlayer/CameraStreamTypeBadge.swift,
+				CameraPlayer/CameraZoomableView.swift,
 				CameraPlayer/WebRTC/CameraZoomGestureOverlay.swift,
 				CameraPlayer/WebRTC/WebRTCVideoPlayerView.swift,
 			);
@@ -1392,6 +1398,7 @@
 				API/Steps/OnboardingAuthStepRegister.swift,
 				API/Steps/OnboardingAuthStepSensors.swift,
 				API/Steps/OnboardingAuthStepServerIdentity.swift,
+				API/Steps/OnboardingAuthStepServerURLsClientCertificate.swift,
 				Container/OnboardingNavigationView.swift,
 				Container/OnboardingNavigationViewModel.swift,
 				Steps/DeviceName/DeviceNameView.swift,
@@ -1467,6 +1474,7 @@
 				AppleWatch/Complications/Preview/RectangularComplicationPreview.swift,
 				AppleWatch/Complications/Preview/WatchComplicationLivePreview.swift,
 				AppleWatch/Complications/TemplatePreviewSection.swift,
+				AppleWatch/Complications/TemplateRendererGroup.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditView.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditViewModel.swift,
 				AppleWatch/Complications/WatchComplicationConfigurationSheet.swift,
@@ -1708,6 +1716,7 @@
 				AppleWatch/Complications/Preview/RectangularComplicationPreview.swift,
 				AppleWatch/Complications/Preview/WatchComplicationLivePreview.swift,
 				AppleWatch/Complications/TemplatePreviewSection.swift,
+				AppleWatch/Complications/TemplateRendererGroup.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditView.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditViewModel.swift,
 				AppleWatch/Complications/WatchComplicationConfigurationSheet.swift,
@@ -6279,7 +6288,7 @@
 			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.9.19;
+				minimumVersion = 0.9.21;
 			};
 		};
 		425E94862FFD4A8B0067FA73 /* XCRemoteSwiftPackageReference "ObjectMapper" */ = {
@@ -6303,7 +6312,7 @@
 			repositoryURL = "https://github.com/jedisct1/swift-sodium";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.11.0;
+				minimumVersion = 0.12.0;
 			};
 		};
 		42886D292FFE839A004EB33B /* XCRemoteSwiftPackageReference "PromiseKit" */ = {
@@ -6343,7 +6352,7 @@
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 13.1.1;
+				minimumVersion = 13.2.0;
 			};
 		};
 		42B89EA62E05CC54000224A2 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
@@ -6351,7 +6360,7 @@
 			repositoryURL = "https://github.com/stasel/WebRTC.git";
 			requirement = {
 				kind = exactVersion;
-				version = 157.0.0;
+				version = 158.0.0;
 			};
 		};
 		42E1C80E2FFE4B8C008DAEE5 /* XCRemoteSwiftPackageReference "XCGLogger" */ = {
@@ -6367,7 +6376,7 @@
 			repositoryURL = "https://github.com/pointfreeco/swift-dependencies";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.14.1;
+				minimumVersion = 1.17.2;
 			};
 		};
 		5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */ = {

@@ -66,7 +66,10 @@ struct WatchDeviceReporterTests {
             cloudhookURL: nil,
             registeredAt: now,
             deviceName: identity.deviceName,
-            registeredAppVersion: AppConstants.version
+            registeredAppVersion: AppConstants.version,
+            appVersion: identity.appVersion,
+            model: identity.model,
+            osVersion: identity.osVersion
         )
     }
 
@@ -414,6 +417,7 @@ struct WatchDeviceReporterTests {
         #expect(update["device_name"] as? String == "My iPhone Apple Watch")
         #expect(update["app_version"] as? String == "2026.1 (1)")
         #expect(update["model"] as? String == "Watch7,1")
+        #expect(update["os_version"] as? String == "26.0")
         let stored = try #require(store.registration(for: server.identifier))
         #expect(stored.deviceName == "My iPhone Apple Watch")
         #expect(stored.webhookID == "watch-hook")
@@ -457,6 +461,81 @@ struct WatchDeviceReporterTests {
 
         #expect(reports.first?.outcome == .nothingEnabled)
         #expect(log.sends.isEmpty)
+    }
+
+    @Test func updatesARegistrationWhoseOSVersionMoved() async throws {
+        var known = registration
+        known.osVersion = "25.6"
+        known.registeredSensorEnablement = ["battery_level": false, "battery_state": false]
+        try store.set(known, for: server.identifier)
+        let reporter = reporter(responses: [["device_name": identity.deviceName]])
+
+        let reports = await reporter.report(trigger: .backgroundRefresh)
+
+        #expect(reports.first?.outcome == .nothingEnabled)
+        #expect(log.registerCount == 0)
+        let sends = log.sends
+        #expect(sends.map(\.type) == ["update_registration"])
+        let update = try #require(sends.first?.data as? [String: Any])
+        #expect(update["os_version"] as? String == "26.0")
+        #expect(update["device_name"] as? String == "My iPhone Apple Watch")
+        let stored = try #require(store.registration(for: server.identifier))
+        #expect(stored.osVersion == "26.0")
+        #expect(stored.registeredSensorEnablement == ["battery_level": false, "battery_state": false])
+    }
+
+    @Test func updatesARegistrationWhoseAppVersionOrModelMoved() async throws {
+        var known = registration
+        known.appVersion = "2025.12 (9)"
+        known.model = "Watch6,6"
+        known.registeredSensorEnablement = ["battery_level": false, "battery_state": false]
+        try store.set(known, for: server.identifier)
+        let reporter = reporter(responses: [["device_name": identity.deviceName]])
+
+        _ = await reporter.report(trigger: .settingsChange)
+
+        let update = try #require(log.sends.first?.data as? [String: Any])
+        #expect(log.sends.map(\.type) == ["update_registration"])
+        #expect(update["app_version"] as? String == "2026.1 (1)")
+        #expect(update["model"] as? String == "Watch7,1")
+        let stored = try #require(store.registration(for: server.identifier))
+        #expect(stored.appVersion == "2026.1 (1)")
+        #expect(stored.model == "Watch7,1")
+    }
+
+    @Test func updatingANumberedRegistrationKeepsItsNumber() async throws {
+        var known = registration
+        known.deviceName = "My iPhone Apple Watch 2"
+        known.osVersion = "25.6"
+        known.registeredSensorEnablement = ["battery_level": false, "battery_state": false]
+        try store.set(known, for: server.identifier)
+        let reporter = reporter(responses: [["device_name": "My iPhone Apple Watch 2"]])
+
+        _ = await reporter.report(trigger: .settingsChange)
+
+        let update = try #require(log.sends.first?.data as? [String: Any])
+        #expect(update["device_name"] as? String == "My iPhone Apple Watch 2")
+        #expect(update["os_version"] as? String == "26.0")
+        let stored = try #require(store.registration(for: server.identifier))
+        #expect(stored.deviceName == "My iPhone Apple Watch 2")
+        #expect(stored.osVersion == "26.0")
+    }
+
+    @Test func updatesARegistrationMadeBeforeTheDeviceWasTrackedOnlyOnce() async throws {
+        var known = registration
+        known.appVersion = nil
+        known.model = nil
+        known.osVersion = nil
+        known.registeredSensorEnablement = ["battery_level": false, "battery_state": false]
+        try store.set(known, for: server.identifier)
+        let reporter = reporter(responses: [["device_name": identity.deviceName]])
+
+        _ = await reporter.report(trigger: .settingsChange)
+        _ = await reporter.report(trigger: .settingsChange)
+
+        #expect(log.sends.map(\.type) == ["update_registration"])
+        let stored = try #require(store.registration(for: server.identifier))
+        #expect(stored.describesDevice(of: identity))
     }
 
     @Test func registersAgainWhenTheRenameFindsTheDeviceGone() async throws {

@@ -40,6 +40,27 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertEqual(style, .unauthenticated)
     }
 
+    func testEmptyStateStyleExplainsATokenAcceptedAgainAfterARefusal() throws {
+        let server = Server.fake()
+        let serverID = server.identifier.rawValue
+        let refreshToken = server.info.token.refreshToken
+        let previousPrefs = HANetworkingEnvironment.current.prefs
+        let suiteName = "WebViewControllerTests-\(UUID().uuidString)"
+        HANetworkingEnvironment.current.prefs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer {
+            HANetworkingEnvironment.current.prefs.removePersistentDomain(forName: suiteName)
+            HANetworkingEnvironment.current.prefs = previousPrefs
+        }
+        let history = RefreshTokenHistory()
+        history.recordRefusal(of: refreshToken, for: serverID)
+        history.recordAcceptance(of: refreshToken, storing: refreshToken, for: serverID)
+        let sut = makeSUT(server: server)
+
+        let style = sut.emptyStateStyle(for: .authInvalid)
+
+        XCTAssertEqual(style, .answeredByAnotherServer)
+    }
+
     func testEmptyStateStyleUsesDisconnectedVariantForDisconnectedConnectionState() {
         let sut = makeSUT()
 
@@ -576,54 +597,22 @@ final class WebViewControllerTests: XCTestCase {
 
     func testFrontendAssetCacheCleanDecisionCleansWhenNeverCleaned() {
         XCTAssertTrue(WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: nil,
-            lastCleanVersion: "2026.9.3",
-            currentVersion: "2026.9.3",
-            now: Date(timeIntervalSince1970: 100)
+            lastCleanVersion: nil,
+            currentVersion: "2026.9.3"
         ))
     }
 
-    func testFrontendAssetCacheCleanDecisionSkipsWhenRecentlyCleaned() {
-        let now = Date(timeIntervalSince1970: 1000)
-
+    func testFrontendAssetCacheCleanDecisionSkipsWhenCleanedByTheSameVersion() {
         XCTAssertFalse(WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: now.addingTimeInterval(-WebsiteDataStoreHandlerImpl.frontendAssetCacheCleanInterval),
             lastCleanVersion: "2026.9.3",
-            currentVersion: "2026.9.3",
-            now: now
-        ))
-    }
-
-    func testFrontendAssetCacheCleanDecisionCleansWhenOlderThanThreeDays() {
-        let now = Date(timeIntervalSince1970: 1000)
-
-        XCTAssertTrue(WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: now.addingTimeInterval(-WebsiteDataStoreHandlerImpl.frontendAssetCacheCleanInterval - 1),
-            lastCleanVersion: "2026.9.3",
-            currentVersion: "2026.9.3",
-            now: now
+            currentVersion: "2026.9.3"
         ))
     }
 
     func testFrontendAssetCacheCleanDecisionCleansAfterAnAppUpdate() {
-        let now = Date(timeIntervalSince1970: 1000)
-
         XCTAssertTrue(WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: now,
             lastCleanVersion: "2026.9.3",
-            currentVersion: "2026.9.4",
-            now: now
-        ))
-    }
-
-    func testFrontendAssetCacheCleanDecisionCleansWhenTheCleaningVersionIsUnknown() {
-        let now = Date(timeIntervalSince1970: 1000)
-
-        XCTAssertTrue(WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: now,
-            lastCleanVersion: nil,
-            currentVersion: "2026.9.4",
-            now: now
+            currentVersion: "2026.9.4"
         ))
     }
 
