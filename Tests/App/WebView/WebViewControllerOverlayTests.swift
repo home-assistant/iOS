@@ -176,4 +176,16 @@ struct WebViewControllerOverlayTests {
         #expect(loaded)
         #expect(webView.loadedRequests.first?.url?.host == "127.0.0.1")
     }
+
+    /// A navigation that starts while the root is being looked up wins over the redirect.
+    @Test func aRedirectToTheRootGivesWayToANewerNavigation() async {
+        let (sut, webView) = makeSUT()
+        webView.currentURL = URL(string: "http://127.0.0.1:9/missing")
+
+        sut.redirectToActiveURLRoot(failedURL: webView.currentURL)
+        webView.currentURL = URL(string: "http://127.0.0.1:9/lovelace/1")
+        await sut.redirectToRootTask?.value
+
+        #expect(webView.loadedRequests.isEmpty)
+    }
 }

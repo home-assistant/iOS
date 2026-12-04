@@ -156,8 +156,11 @@ struct ConnectionSecurityLevelBlockViewTests {
 
             let presented = await driver.waitUntil { driver.presented != nil }
             #expect(presented)
-            await driver.dismissPresented()
-            #expect(driver.presented == nil)
+
+            // Navigating somewhere else in the app takes the preferences down with everything else.
+            AppPresentationDismisser.shared.dismissAll()
+            let dismissed = await driver.waitUntil { driver.presented == nil }
+            #expect(dismissed)
         }
     }
 
