@@ -28,7 +28,7 @@ enum LiveActivityPayloadFieldGroup: CaseIterable, Identifiable {
         switch self {
         case .basics: [.tag, .liveUpdate]
         case .content: [.title, .message, .criticalText]
-        case .timer: [.chronometer, .when, .whenRelative]
+        case .timer: [.chronometer, .when, .whenRelative, .timerStart]
         case .progress: [.progress, .progressMax, .progressBarColor, .progressBarDirection]
         case .appearance: [.notificationIcon, .notificationIconColor, .backgroundColor, .textColor]
         case .behavior: [.url, .silent, .relevanceScore]

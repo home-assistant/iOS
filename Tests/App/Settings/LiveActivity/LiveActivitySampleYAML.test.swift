@@ -30,6 +30,10 @@ struct LiveActivitySampleYAMLTests {
                 #expect(fromYAML.textColor == fromStart.textColor, "\(sample.id)")
                 #expect(fromYAML.progressBarColor == fromStart.progressBarColor, "\(sample.id)")
                 #expect(fromYAML.progressBarDirection == fromStart.progressBarDirection, "\(sample.id)")
+                #expect((fromYAML.timerStart == nil) == (fromStart.timerStart == nil), "\(sample.id)")
+                if let yamlStart = fromYAML.timerStart, let startStart = fromStart.timerStart {
+                    #expect(abs(yamlStart.timeIntervalSince(startStart)) < 2, "\(sample.id)")
+                }
                 #expect((fromYAML.countdownEnd == nil) == (fromStart.countdownEnd == nil), "\(sample.id)")
                 if let yamlEnd = fromYAML.countdownEnd, let startEnd = fromStart.countdownEnd {
                     #expect(abs(yamlEnd.timeIntervalSince(startEnd)) < 2, "\(sample.id)")
@@ -49,6 +53,8 @@ struct LiveActivitySampleYAMLTests {
         #expect(state.chronometer == true)
         #expect(state.chronometerStart == nil)
         #expect(state.resolvedProgressBarDirection == .increasing)
+        let start = try #require(state.timerStart)
+        #expect(abs(start.timeIntervalSinceNow) < 2)
     }
 
     /// Reads the `notify` payloads out of a sample's YAML, in order, skipping the
@@ -94,6 +100,9 @@ struct LiveActivitySampleYAMLTests {
     }
 
     private static func value(_ raw: String) -> Any {
+        if raw == "\"{{ now().timestamp() | int }}\"" {
+            return NSNumber(value: Int(Date().timeIntervalSince1970))
+        }
         if raw.hasPrefix("\""), raw.hasSuffix("\""), raw.count >= 2 {
             return String(raw.dropFirst().dropLast())
         }

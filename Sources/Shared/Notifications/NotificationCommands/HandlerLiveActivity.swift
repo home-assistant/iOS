@@ -169,6 +169,7 @@ struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
             let whenRelative = payload["when_relative"] as? Bool ?? false
             countdownEnd = whenRelative ? Date().addingTimeInterval(when) : Date(timeIntervalSince1970: when)
         }
+        let timerStart = (payload["timer_start"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
 
         return HALiveActivityAttributes.ContentState(
             message: message,
@@ -178,6 +179,7 @@ struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
             progressMax: progressMax,
             chronometer: chronometer,
             countdownEnd: countdownEnd,
+            timerStart: timerStart,
             icon: icon,
             color: color,
             url: url,

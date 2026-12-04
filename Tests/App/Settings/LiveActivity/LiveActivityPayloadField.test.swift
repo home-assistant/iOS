@@ -9,7 +9,7 @@ struct LiveActivityPayloadFieldTests {
     @Test func everyFieldAppearsOnce() {
         let names = fields.map(\.name)
         #expect(Set(names).count == names.count)
-        #expect(names.count == 20)
+        #expect(names.count == 21)
     }
 
     @Test func everyGroupHasATitleAndFields() {

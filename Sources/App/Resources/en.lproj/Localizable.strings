@@ -1122,6 +1122,8 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.reference.field.tag.summary" = "Identifies the Live Activity, so later notifications update it instead of starting another one.";
 "live_activity.reference.field.text_color.discussion" = "A hex color such as #FFFFFF. When it is left out, the text uses a color that contrasts with the background.";
 "live_activity.reference.field.text_color.summary" = "The text color on the Lock Screen.";
+"live_activity.reference.field.timer_start.discussion" = "A Unix timestamp, usually the moment the countdown began. The bar fills or drains between timer_start and when, and keeps its place across updates and redraws. Send the same value with every update to keep the bar where it is, or a new one to start the bar over. Without it, the bar starts from the moment it is drawn. Only iOS reads it, and older app versions ignore it.";
+"live_activity.reference.field.timer_start.summary" = "Where a countdown's progress bar starts.";
 "live_activity.reference.field.title.discussion" = "Set it at the top level of the action's data, next to message. It names the activity when it starts, and an update can change it.";
 "live_activity.reference.field.title.summary" = "The heading shown above the message.";
 "live_activity.reference.field.url.discussion" = "A Home Assistant path such as /lovelace/home opens in the app, and a full https:// address opens in the browser. It applies to the notification it arrives with, so include it in every update that needs it.";
@@ -1190,6 +1192,7 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.sample.washing.title" = "Washing Machine · Stage Labels";
 "live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
 "live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
 "live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start drives the activity through several updates. Lock the screen to watch them live.";
 "live_activity.samples.animated_title" = "Sample · Animated";

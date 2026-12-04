@@ -155,6 +155,28 @@ extension LiveActivityPayloadField {
         """
     )
 
+    static let timerStart = LiveActivityPayloadField(
+        name: "timer_start",
+        key: "timer_start",
+        valueType: "number",
+        placement: .data,
+        summary: L10n.LiveActivity.Reference.Field.TimerStart.summary,
+        discussion: L10n.LiveActivity.Reference.Field.TimerStart.discussion,
+        example: """
+        action: notify.mobile_app_<your_device>
+        data:
+          title: "Workout"
+          message: "Halfway there"
+          data:
+            tag: workout
+            live_update: true
+            chronometer: true
+            when: 1796408400
+            timer_start: 1796407200
+            progress_bar_direction: increasing
+        """
+    )
+
     static let progress = LiveActivityPayloadField(
         name: "progress",
         key: "progress",

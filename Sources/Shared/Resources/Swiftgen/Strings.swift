@@ -3812,6 +3812,12 @@ public enum L10n {
           /// The text color on the Lock Screen.
           public static var summary: String { return L10n.tr("Localizable", "live_activity.reference.field.text_color.summary") }
         }
+        public enum TimerStart {
+          /// A Unix timestamp, usually the moment the countdown began. The bar fills or drains between timer_start and when, and keeps its place across updates and redraws. Send the same value with every update to keep the bar where it is, or a new one to start the bar over. Without it, the bar starts from the moment it is drawn. Only iOS reads it, and older app versions ignore it.
+          public static var discussion: String { return L10n.tr("Localizable", "live_activity.reference.field.timer_start.discussion") }
+          /// Where a countdown's progress bar starts.
+          public static var summary: String { return L10n.tr("Localizable", "live_activity.reference.field.timer_start.summary") }
+        }
         public enum Title {
           /// Set it at the top level of the action's data, next to message. It names the activity when it starts, and an update can change it.
           public static var discussion: String { return L10n.tr("Localizable", "live_activity.reference.field.title.discussion") }
@@ -3990,6 +3996,8 @@ public enum L10n {
         public static var note: String { return L10n.tr("Localizable", "live_activity.sample.workout.note") }
         /// A 20-minute session whose bar fills as time passes.
         public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.workout.summary") }
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.
+        public static var timerNote: String { return L10n.tr("Localizable", "live_activity.sample.workout.timer_note") }
         /// Workout · 20 min Session
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.workout.title") }
       }

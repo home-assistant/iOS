@@ -84,6 +84,8 @@ public struct HALiveActivityAttributes: ActivityAttributes {
         /// and freezes on reaching `countdownEnd`. Nil for countdowns and unbounded count-ups.
         public var chronometerStart: Date?
 
+        public var timerStart: Date?
+
         /// MDI icon slug for display. Maps to `notification_icon`.
         public var icon: String?
 
@@ -158,6 +160,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             case chronometer
             case countdownEnd = "countdown_end"
             case chronometerStart = "chronometer_start"
+            case timerStart = "timer_start"
             case icon
             case color
             case url
@@ -178,6 +181,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             chronometer: Bool? = nil,
             countdownEnd: Date? = nil,
             chronometerStart: Date? = nil,
+            timerStart: Date? = nil,
             icon: String? = nil,
             color: String? = nil,
             url: String? = nil,
@@ -194,6 +198,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             self.chronometer = chronometer
             self.countdownEnd = countdownEnd
             self.chronometerStart = chronometerStart
+            self.timerStart = timerStart
             self.icon = icon
             self.color = color
             self.url = url
@@ -231,6 +236,11 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             } else {
                 self.chronometerStart = nil
             }
+            if let timestamp = try? container.decodeIfPresent(Double.self, forKey: .timerStart) {
+                self.timerStart = Date(timeIntervalSince1970: timestamp)
+            } else {
+                self.timerStart = nil
+            }
             self.icon = try container.decodeIfPresent(String.self, forKey: .icon)
             self.color = try container.decodeIfPresent(String.self, forKey: .color)
             self.url = try container.decodeIfPresent(String.self, forKey: .url)
@@ -253,6 +263,9 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             }
             if let chronometerStart {
                 try container.encode(chronometerStart.timeIntervalSince1970, forKey: .chronometerStart)
+            }
+            if let timerStart {
+                try container.encode(timerStart.timeIntervalSince1970, forKey: .timerStart)
             }
             try container.encodeIfPresent(icon, forKey: .icon)
             try container.encodeIfPresent(color, forKey: .color)
