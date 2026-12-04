@@ -1,6 +1,6 @@
 ---
 name: ha-ios-testing
-description: Unit and snapshot testing conventions. Use when writing tests, mocking dependencies by overriding Current, running the Tests-Unit scheme, or adding snapshot tests for new SwiftUI views.
+description: Unit and snapshot testing conventions. Use when writing tests, mocking dependencies by overriding Current, running the Tests-Unit scheme, adding snapshot tests for new SwiftUI views, or changing a view that existing snapshot tests render.
 ---
 
 # Testing
@@ -19,6 +19,19 @@ Or in Xcode: use the `Tests-Unit` scheme with ⌘U.
 - Mock dependencies by overriding `Current.*` properties in test setup; a Swift Testing suite that does so carries `.isolatedEnvironment` or `.sharedState` (see below)
 - Use `Sources/SharedTesting/` for shared test utilities
 - Tests are excluded from SwiftLint enforcement
+- A new test file must be a member of a test target. Check that its tests show up in the test log; a file outside every target compiles nothing and runs nothing
+- The one-type-per-file rule in `AGENTS.md` applies to tests and test helpers too
+
+## A Test Must Fail Without the Change
+
+For every test you add, name the line of production code whose removal makes it fail, and
+check it: revert that line and run the test. A test that still passes proves nothing.
+
+- Assert the effect the change is about (the reload ran, the value was stored), not a
+  condition that already held before the call.
+- Don't pass `nil` or a no-op for the dependency that performs the effect; inject a spy.
+- Never discard an error the code under test returns or throws (`_ = try?`), and never let a
+  failed lookup skip the assertion (`if let x { #expect(...) }`); use `#require`.
 
 ## Parallel Tests and Shared State
 
@@ -79,6 +92,12 @@ main thread, whenever anything signals the container, and keeps retrying the upd
 fake server. A few hundred of them once stretched the app's Swift Testing phase from six minutes to
 over twenty.
 
+Work the code under test starts is the test's too: an observer it registers, a debounced save,
+a `DispatchQueue.asyncAfter`, a watch mirror push. Wait for it to finish or cancel it before the
+test returns, or it lands in the next test. The key window is process-wide too: make a window key
+(`makeKeyAndVisible`) only in an XCTest class or a `.sharedState` test, and hide it
+(`isHidden = true`) before the test returns, or snapshot tests running at the same time draw into it.
+
 A test that turns sensors on or off gives itself a container (`Current.sensors = SensorContainer()`
 under `.sharedState`) instead of signaling the app's. `.sharedState` names any test that signals the
 app's container, and any test that holds the shared-state lock for more than five seconds, in the
@@ -134,3 +153,8 @@ func testMyView() {
     assertLightDarkSnapshots(of: MyView()) // tests both light and dark mode
 }
 ```
+
+When a change alters what a view shows (text, a badge, layout), find every snapshot test that
+renders it (search `Tests/` for the view's type name), re-record the references, look at the new
+images, and commit the light and dark PNGs with the change. A new snapshot test ships with its
+reference images.

@@ -29,3 +29,10 @@ There are multiple string tables:
 All string lookup flows through `Current.localized.string` which handles locale fallback.
 
 > **Important**: Translations for other languages are managed externally via [Lokalise](https://app.lokalise.com/public/834452985a05254348aee2.46389241/). Only add/modify strings in the `en.lproj` files.
+
+## Changing a String
+
+- **Give the string a new key when you change its meaning or its format arguments.** The daily Lokalise PR rewrites existing keys with what Lokalise holds, so an English string edited in place gets reverted, and its snapshots fail. Changing `%@` arguments under the same key breaks every translation's format.
+- **Error messages, alerts and watch or Assist text shown to the user are user-facing**, and go through `L10n` like any label.
+- **Re-read the copy next to behavior you change.** A setting's footer, an alert or an explanation that described the old behavior is now wrong.
+- Delete strings your change leaves unused.
