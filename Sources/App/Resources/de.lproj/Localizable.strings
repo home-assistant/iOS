@@ -598,8 +598,8 @@
 "climate.control.humidity.increase" = "Luftfeuchtigkeit erhöhen";
 "climate.control.humidity.title" = "Luftfeuchtigkeit";
 "climate.control.increase" = "Erhöhen";
-"climate.control.mode.title" = "Betriebsart";
-"climate.control.modes.title" = "Betriebsarten";
+"climate.control.mode.title" = "Modus";
+"climate.control.modes.title" = "Modi";
 "climate.control.preset_mode.title" = "Voreinstellung";
 "climate.control.swing_horizontal_mode.title" = "Horizontale Oszillation";
 "climate.control.swing_mode.title" = "Oszillationsart";
@@ -1314,6 +1314,9 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "nfc.write.start_message" = "Halte dein/deine %@ nahe an ein beschreibbares NFC-Tag";
 "nfc.write.success_message" = "Tag beschrieben!";
 "no_label" = "Nein";
+"notification_action_failed.body" = "Deine Auswahl wurde möglicherweise nicht an Home Assistant übermittelt. Überprüfe deine Verbindung und versuche es erneut.";
+"notification_action_failed.body_with_action" = "„%@“ wurde möglicherweise nicht an Home Assistant übermittelt. Überprüfe deine Verbindung und versuche es erneut.";
+"notification_action_failed.title" = "Benachrichtigungsaktion fehlgeschlagen";
 "notification_service.failed_to_load" = "Fehler beim Laden des Anhangs";
 "notification_service.loading_dynamic_actions" = "Aktionen werden geladen …";
 "notification_service.parser.camera.invalid_entity" = "Gegebene entity_id ist ungültig.";
@@ -1382,7 +1385,7 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "onboarding.invitation.screen_title" = "Du wurdest eingeladen";
 "onboarding.invitation.security_warning" = "Nimm diese Einladung nur an, wenn du der Person vertraust, die sie dir geschickt hat. Die Verbindung zu einem unbekannten Server könnte diesem Zugriff auf Daten gewähren, die du in der App eingibst oder die von ihr gesendet werden, wie z. B. deinen Standort und Geräteinformationen.";
 "onboarding.invitation.title" = "Home Assistant-Einladung";
-"onboarding.local_access.description" = "Wenn diese App weiß, wann du nicht zuhause bist, kann sie eine sicherere Verbindung zu deinem Home Assistant-System herstellen. Dazu müssen die Ortungsdienste aktiviert sein.";
+"onboarding.local_access.description" = "Wenn diese App weiß, wann du nicht zuhause bist, kann sie eine sicherere Verbindung zu deinem Home-Assistant-System herstellen. Dazu müssen die Ortungsdienste aktiviert sein.";
 "onboarding.local_access.less_secure_option.title" = "Weniger sicher: Erlaube dieser App nicht, zu wissen, wann du zuhause bist";
 "onboarding.local_access.next_button" = "Weiter";
 "onboarding.local_access.privacy_disclaimer" = "Diese Daten werden niemals an das Home Assistant-Projekt oder Dritte weitergegeben.";
@@ -1394,7 +1397,7 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "onboarding.local_only_disclaimer.title" = "Standardmäßig lokal. \
 Mit Fernzugriff, wenn du bereit bist.";
 "onboarding.location_access.primary_action.title" = "Meinen Standort teilen";
-"onboarding.location_access.primary_description" = "Die Standortfreigabe ermöglicht leistungsstarke Automationen, wie z. B. das Ausschalten der Heizung, wenn du das Haus verlässt. Diese Option teilt den Standort des Geräts nur mit deinem Home Assistant-System.";
+"onboarding.location_access.primary_description" = "Die Standortfreigabe ermöglicht leistungsstarke Automationen, wie z. B. das Ausschalten der Heizung, wenn du das Haus verlässt. Diese Option teilt den Standort des Geräts nur mit deinem Home-Assistant-System.";
 "onboarding.location_access.secondary_action.title" = "Meinen Standort nicht teilen";
 "onboarding.location_access.secondary_description" = "Diese Daten bleiben in deinem Zuhause und werden niemals an Dritte weitergegeben. Sie tragen außerdem dazu bei, die Sicherheit deiner Verbindung zu Home Assistant zu erhöhen.";
 "onboarding.location_access.title" = "Standort dieses Geräts für Automationen verwenden";
@@ -2488,8 +2491,10 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings_sensors.loading_error.title" = "Fehler beim Laden der Sensoren";
 "settings_sensors.periodic_update.description" = "Wenn diese Option aktiviert ist, werden diese Sensoren mit dieser Frequenz aktualisiert, während die App im Vordergrund geöffnet ist.";
 "settings_sensors.periodic_update.description_foreground" = "Diese Frequenz gilt nur, solange die App auf dem Bildschirm geöffnet ist. Läuft die App im Hintergrund, entscheidet iOS, wann die Sensoren aktualisiert werden können.";
+"settings_sensors.periodic_update.description_local_push" = "Diese Frequenz gilt, solange die App auf dem Bildschirm geöffnet ist und Local Push verbunden ist. Ansonsten entscheidet iOS, wann die App Sensoren im Hintergrund aktualisieren kann.";
 "settings_sensors.periodic_update.description_mac" = "Aktivieren, damit sich diese Sensoren mit dieser Aktualisierungsfrequenz aktualisieren während die App geöffnet ist. Manche Sensoren aktualisieren automatisch öfter.";
 "settings_sensors.periodic_update.foreground_header" = "Wenn die App geöffnet ist";
+"settings_sensors.periodic_update.local_push_warning" = "Während Local Push verbunden ist, aktualisieren sich die Sensoren auch im Hintergrund mit dieser Frequenz, was den Akku schnell entladen kann.";
 "settings_sensors.periodic_update.off" = "Aus";
 "settings_sensors.periodic_update.title" = "Regelmäßige Aktualisierung";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3161,6 +3166,8 @@ Solange keine URL als sicher gilt, werden die Daten dieses Servers nicht mit der
 "web_view.add_to.option.NfcTag.title" = "NFC-Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch-Komplikation";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Diese Adresse hat ein Home-Assistant-System erreicht, das dieses Gerät nicht kennt. Dies tritt in der Regel auf, wenn zwei Systeme – beispielsweise ein älteres System oder ein wiederhergestelltes Backup – mit demselben Home Assistant Link verbunden sind. Trenne das andere System von Home Assistant Link und melde dich anschließend erneut an.";
+"web_view.empty_state.answered_by_another_server.title" = "Zwei Home-Assistant-Systeme teilen sich diese Adresse";
 "web_view.empty_state.body" = "Bitte überprüfe deine Verbindung oder versuche es später erneut. Wenn Home Assistant neu gestartet wird, wird die Verbindung wiederhergestellt, sobald er wieder online ist.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Cache leeren und neu laden";
 "web_view.empty_state.client_certificate.import_button" = "Zertifikat importieren";
