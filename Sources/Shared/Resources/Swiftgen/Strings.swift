@@ -3831,7 +3831,7 @@ public enum L10n {
           public static var summary: String { return L10n.tr("Localizable", "live_activity.reference.field.when.summary") }
         }
         public enum WhenRelative {
-          /// Each notification is measured from the moment it arrives, so sending the same when again restarts the timer. To keep a timer running across updates, send an absolute timestamp instead, or leave when out of the updates.
+          /// Each notification is measured from the moment it arrives, so sending the same when again restarts the timer. To keep a timer running across updates, send an absolute timestamp instead, and send the same one with every update.
           public static var discussion: String { return L10n.tr("Localizable", "live_activity.reference.field.when_relative.discussion") }
           /// Reads when as seconds from now instead of a timestamp.
           public static var summary: String { return L10n.tr("Localizable", "live_activity.reference.field.when_relative.summary") }

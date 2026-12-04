@@ -1128,7 +1128,7 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.reference.field.url.summary" = "What opens when the Live Activity is tapped.";
 "live_activity.reference.field.when.discussion" = "A Unix timestamp, or a number of seconds from now when when_relative is true. A time in the future counts down to it, with a bar that drains. A time in the past counts up from it with no bar: when: -600 shows a timer that started 10 minutes ago and reads 10:00. Android reads it the same way.";
 "live_activity.reference.field.when.summary" = "The moment the timer counts toward or from.";
-"live_activity.reference.field.when_relative.discussion" = "Each notification is measured from the moment it arrives, so sending the same when again restarts the timer. To keep a timer running across updates, send an absolute timestamp instead, or leave when out of the updates.";
+"live_activity.reference.field.when_relative.discussion" = "Each notification is measured from the moment it arrives, so sending the same when again restarts the timer. To keep a timer running across updates, send an absolute timestamp instead, and send the same one with every update.";
 "live_activity.reference.field.when_relative.summary" = "Reads when as seconds from now instead of a timestamp.";
 "live_activity.reference.section.appearance" = "Appearance";
 "live_activity.reference.section.basics" = "Start and Update";
