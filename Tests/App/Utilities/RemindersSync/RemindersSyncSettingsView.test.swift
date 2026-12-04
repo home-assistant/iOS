@@ -83,6 +83,47 @@ struct RemindersSyncSettingsViewTests {
         #expect(RemindersSyncDirection.allCases.map(\.symbol) == [.arrowLeftArrowRight, .arrowRight, .arrowLeft])
     }
 
+    /// On screen, flipping the completed-items toggle saves the settings, and "Sync now" starts a
+    /// sync. Both refresh intervals stay off, so neither a background request nor a periodic sync
+    /// starts. `.sharedState`: the screen reads `Current.database`, saves the app-group settings
+    /// and drives the app's shared sync manager, which syncs nothing without Reminders access or a
+    /// matching server.
+    @MainActor
+    @Test(.sharedState) func theScreenSavesItsSettingsAndSyncs() async throws {
+        let previousSettings = RemindersSyncSettings.current
+        defer { previousSettings.save() }
+        RemindersSyncSettings().save()
+
+        try await SettingsTestDatabase.with({ db in
+            try RemindersSyncConfig(
+                id: "config",
+                serverId: "no-such-server",
+                todoEntityId: "todo.list",
+                todoEntityName: "Shopping",
+                reminderListId: "list",
+                reminderListName: "Groceries",
+                direction: .bothWays
+            ).insert(db)
+        }) { _ in
+            let viewModel = RemindersSyncSettingsViewModel(
+                authorizationState: { .authorized },
+                settings: { RemindersSyncSettings() }
+            )
+            let driver = await SwiftUIScreenDriver.show(RemindersSyncSettingsView(viewModel: viewModel))
+            defer { driver.close() }
+            await #expect(driver.waitUntil { viewModel.configs.count == 1 })
+
+            await driver.toggleSwitches()
+            await #expect(driver.waitUntil { RemindersSyncSettings.current.includeCompletedItems })
+
+            await #expect(driver.tapButton(titled: L10n.RemindersSync.Settings.syncNow))
+            if let pending = RemindersSyncManager.shared.pendingSyncTask {
+                await pending.value
+            }
+            #expect(!RemindersSyncManager.shared.isSyncing)
+        }
+    }
+
     /// The new toggle is reachable from settings search.
     @Test func searchIndexesTheCompletedItemsToggle() {
         let titles = RemindersSyncSettingsView.settingsSearchEntries.map(\.title)

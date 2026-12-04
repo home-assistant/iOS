@@ -97,4 +97,49 @@ struct RemindersSyncAddViewTests {
             layout: .fixed(width: 390, height: 600)
         )
     }
+
+    /// On screen, picking another server swaps the list for one of that server's, and Save stores
+    /// the pairing. Background refresh stays off so saving submits nothing to the test host.
+    @Test func savingFromTheSheetStoresThePairing() async throws {
+        let previousServers = Current.servers
+        let previousSettings = RemindersSyncSettings.current
+        let servers = FakeServerManager()
+        let home = server("home", "Home", in: servers)
+        let cabin = server("cabin", "Cabin", in: servers)
+        Current.servers = servers
+        var settings = RemindersSyncSettings()
+        settings.backgroundRefreshInterval = 0
+        settings.save()
+        defer {
+            Current.servers = previousServers
+            previousSettings.save()
+        }
+        let store = FakeRemindersEventStore()
+        store.addList("Groceries")
+        let manager = RemindersSyncManager(eventStore: store, authorizationStatus: { .denied })
+        let viewModel = RemindersSyncAddViewModel(manager: manager)
+
+        try await SettingsTestDatabase.with({ db in
+            try todo("todo.shopping", "Shopping", server: home).insert(db)
+            try todo("todo.firewood", "Firewood", server: cabin).insert(db)
+        }) { database in
+            let driver = await SwiftUIScreenDriver.show(
+                RemindersSyncAddView(viewModel: viewModel),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { viewModel.hasLoaded })
+            let other = try #require(viewModel.servers.first { $0.identifier.rawValue != viewModel.selectedServerId })
+            let otherList = other.identifier == home.identifier ? "todo.shopping" : "todo.firewood"
+
+            viewModel.selectedServerId = other.identifier.rawValue
+            await #expect(driver.waitUntil { viewModel.selectedTodoEntityId == otherList })
+            await #expect(driver.tapButton(titled: L10n.saveLabel))
+
+            let saved = try await database.read { db in try RemindersSyncConfig.fetchAll(db) }
+            #expect(saved.map(\.todoEntityId) == [otherList])
+            #expect(saved.map(\.serverId) == [other.identifier.rawValue])
+            await manager.stopForTesting()
+        }
+    }
 }
