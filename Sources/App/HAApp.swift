@@ -34,6 +34,17 @@ struct HAApp: App {
         }
         .handlesExternalEvents(matching: [SceneActivity.settings.activityIdentifier])
 
+        // Mac Kiosk Settings
+        WindowGroup {
+            NavigationView {
+                KioskSettingsView()
+                    .navigationTitle(L10n.Kiosk.title)
+            }
+            .navigationViewStyle(.stack)
+            .toggleStyle(.haStyle)
+        }
+        .handlesExternalEvents(matching: [SceneActivity.kioskSettings.activityIdentifier])
+
         // Mac About
         WindowGroup {
             NavigationView {

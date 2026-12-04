@@ -52,9 +52,20 @@ struct KioskView: View {
         }
     }
 
+    static func shouldOpenSettingsInSeparateWindow(
+        isCatalyst: Bool = Current.isCatalyst,
+        supportsMultipleScenes: Bool = Current.sceneManager.supportsMultipleScenes
+    ) -> Bool {
+        isCatalyst && supportsMultipleScenes
+    }
+
     private var settingsEntryButton: some View {
         Button {
-            showSettings = true
+            if Self.shouldOpenSettingsInSeparateWindow() {
+                Current.sceneManager.activateAnyScene(for: .kioskSettings)
+            } else {
+                showSettings = true
+            }
         } label: {
             KioskSettingsEntryIcon(
                 backgroundColor: Color(
