@@ -128,6 +128,28 @@ final class CameraOverlayPresenterTests: XCTestCase {
         XCTAssertNotNil(pending)
     }
 
+    func testLatestShowForThePresentingCameraClearsADifferentQueuedCamera() throws {
+        func showPreservingUI(_ camera: CameraOverlayPresenter.Camera) {
+            presenter.show(
+                entityId: camera.entityId,
+                server: server,
+                on: webViewController,
+                preservingPresentedUI: true
+            )
+        }
+
+        showPreservingUI(frontDoor)
+        let overlay = try XCTUnwrap(webViewController.overlayedController)
+        showPreservingUI(backyard)
+        showPreservingUI(frontDoor)
+        webViewController.presentOverlayControllerCalled = false
+        presenter.overlayDidAppear(overlay)
+
+        XCTAssertFalse(webViewController.presentOverlayControllerCalled)
+        XCTAssertIdentical(webViewController.overlayedController, overlay)
+        XCTAssertTrue(presenter.isDisplaying(frontDoor))
+    }
+
     func testShowingTheDisplayedCameraAgainWhenTheWebViewReportsAnotherOverlayDoesNothing() throws {
         // Held like UIKit holds a presented controller: the camera is still on screen, but the web view
         // no longer reports it as its presented controller (its web view controller was rebuilt

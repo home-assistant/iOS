@@ -16,6 +16,8 @@ final class MockWebViewController: WebViewControllerProtocol, WebFrontend {
     lazy var cameraOverlayPresenter = CameraOverlayPresenter(kiosk: nil)
     var unrelatedDashboardModal: UIViewController?
     var dashboardModal: UIViewController? { unrelatedDashboardModal ?? overlayedController }
+    var defersDashboardCameraReplacement = false
+    private(set) var finishDashboardCameraReplacement: (() -> Void)?
     var assistZoomAnchorView: UIView?
     var pendingAssistZoomSourceView: UIView?
     var presentsNextAssistAsSheet = false
@@ -97,12 +99,25 @@ final class MockWebViewController: WebViewControllerProtocol, WebFrontend {
     func presentDashboardCamera(
         _ controller: UIViewController,
         replacing previous: UIViewController?,
+        shouldPresent: @escaping () -> Bool,
         onRejected: @escaping () -> Void
     ) {
-        if unrelatedDashboardModal != nil {
-            onRejected()
+        let show = { [weak self] in
+            guard let self else { return }
+            if unrelatedDashboardModal == nil, shouldPresent() {
+                presentOverlayController(controller: controller, animated: true)
+            } else {
+                onRejected()
+            }
+        }
+        if defersDashboardCameraReplacement, let previous, overlayedController === previous {
+            finishDashboardCameraReplacement = { [weak self] in
+                self?.finishDashboardCameraReplacement = nil
+                self?.overlayedController = nil
+                show()
+            }
         } else {
-            presentOverlayController(controller: controller, animated: true)
+            show()
         }
     }
 

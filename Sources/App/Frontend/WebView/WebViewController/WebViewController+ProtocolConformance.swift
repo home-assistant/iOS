@@ -40,10 +40,11 @@ extension WebViewController: WebViewControllerProtocol {
     func presentDashboardCamera(
         _ controller: UIViewController,
         replacing previous: UIViewController?,
+        shouldPresent: @escaping () -> Bool,
         onRejected: @escaping () -> Void
     ) {
         func presentIfAvailable() {
-            guard !isRetired, let window = viewIfLoaded?.window, window.isKeyWindow,
+            guard shouldPresent(), !isRetired, let window = viewIfLoaded?.window, window.isKeyWindow,
                   window.windowScene?.activationState == .foregroundActive, dashboardModal == nil else {
                 onRejected()
                 return

@@ -525,6 +525,45 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    @Test(arguments: [KioskPushCommand.hideCamera, .defaultDashboard])
+    func macDashboardDismissalCancelsAnInFlightCameraReplacement(_ command: KioskPushCommand) async throws {
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        let frontend = MockWebViewController()
+        frontend.server = server
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
+        Current.settingsStore.macDashboardCommandsEnabled = true
+
+        try await withWorld(servers: servers) { world in
+            let webhookId = server.info.connection.webhookID
+            func send(_ command: KioskPushCommand, entityId: String? = nil) {
+                var userInfo = ["webhook_id": webhookId]
+                userInfo["entity_id"] = entityId
+                world.manager.handleMacDashboardCommand(command, content: content(userInfo: userInfo), on: frontend)
+            }
+
+            send(.showCamera, entityId: "camera.doorbell")
+            let outgoing = try #require(frontend.overlayedController)
+            frontend.cameraOverlayPresenter.overlayDidAppear(outgoing)
+            frontend.defersDashboardCameraReplacement = true
+            send(.showCamera, entityId: "camera.backyard")
+            let finishReplacing = try #require(frontend.finishDashboardCameraReplacement)
+            #expect(frontend.dashboardModal === outgoing)
+            #expect(frontend.cameraOverlayPresenter.owns(outgoing))
+
+            frontend.presentOverlayControllerCalled = false
+            send(command)
+            #expect(frontend.navigateToRootCalled == (command == .defaultDashboard))
+            frontend.cameraOverlayPresenter.overlayDidDisappear(outgoing)
+            finishReplacing()
+            #expect(!frontend.presentOverlayControllerCalled)
+            #expect(frontend.dashboardModal == nil)
+            #expect(frontend.cameraOverlayPresenter.displayedCamera == nil)
+            #expect(!frontend.cameraOverlayPresenter.owns(outgoing))
+        }
+    }
+
     @Test func missingWebhookOnlyFallsBackWithOneServer() async throws {
         let servers = FakeServerManager()
         let server = servers.addFake()

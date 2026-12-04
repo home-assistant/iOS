@@ -9,6 +9,7 @@ import UIKit
 /// `WebFrontendView`) and routes server/onboarding changes through `OnboardingStateObservable` via hooks.
 final class AppContainerCoordinator: AppCoordinator {
     weak var frontend: (any WebFrontend)?
+    private lazy var windowCameraOverlayPresenter = CameraOverlayPresenter(kiosk: nil)
 
     /// One coordinator per frontend scene, so this is where a scene learns which server it is showing.
     private let themeModeApplier: FrontendThemeModeApplier
@@ -43,6 +44,9 @@ final class AppContainerCoordinator: AppCoordinator {
         self.frontend = frontend
         // The coordinator is not isolated, but every presentation duty it has already runs on the main queue.
         MainActor.assumeIsolated {
+            if Current.isCatalyst, let controller = frontend as? WebViewController {
+                controller.windowCameraOverlayPresenter = windowCameraOverlayPresenter
+            }
             themeModeApplier.frontend(for: frontend.server.identifier, showingIn: { [weak self] in
                 self?.window?.windowScene
             })

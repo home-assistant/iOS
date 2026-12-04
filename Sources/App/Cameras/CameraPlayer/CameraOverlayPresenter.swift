@@ -12,6 +12,7 @@ final class CameraOverlayPresenter {
 
     private(set) var displayedCamera: Camera?
     private weak var overlayController: UIViewController?
+    private weak var outgoingOverlayController: UIViewController?
     /// Set from `show` until the overlay has appeared: the web view presents on a later turn of the main
     /// queue, so for a moment the overlay exists without being on screen.
     private var isPresenting = false
@@ -35,7 +36,7 @@ final class CameraOverlayPresenter {
     }
 
     func owns(_ controller: UIViewController) -> Bool {
-        overlayController === controller
+        overlayController === controller || outgoingOverlayController === controller
     }
 
     func show(
@@ -62,6 +63,7 @@ final class CameraOverlayPresenter {
         dismissingOverlay = nil
 
         guard !isDisplaying(camera) else {
+            pendingShow = nil
             Current.Log.info("Camera \(entityId) is already on display, ignoring show request")
             return
         }
@@ -96,15 +98,25 @@ final class CameraOverlayPresenter {
         hideWhenPresented = false
         kiosk?.setCameraOverlayVisible(true)
         if preservingPresentedUI {
-            webViewController.presentDashboardCamera(controller, replacing: previousOverlay) {
-                [weak self, weak controller, weak previousOverlay, weak webViewController] in
-                guard let self, let controller, owns(controller) else { return }
+            // Until dismissal finishes, the window may still report this as its presented modal.
+            outgoingOverlayController = previousOverlay
+            webViewController.presentDashboardCamera(
+                controller,
+                replacing: previousOverlay,
+                shouldPresent: { [weak self, weak controller] in
+                    guard let self, let controller, overlayController === controller else { return false }
+                    return !hideWhenPresented
+                }
+            ) { [weak self, weak controller, weak previousOverlay, weak webViewController] in
+                guard let self, let controller, overlayController === controller else { return }
                 clearState()
-                if let previousOverlay, webViewController?.dashboardModal === previousOverlay {
+                if let previousOverlay,
+                   previousOverlay.presentingViewController != nil || webViewController?
+                   .dashboardModal === previousOverlay {
                     overlayController = previousOverlay
                     displayedCamera = previousCamera
                 }
-                pendingShow = nil
+                showPendingCamera()
             }
         } else {
             webViewController.presentOverlayController(controller: controller, animated: true)
@@ -154,6 +166,7 @@ final class CameraOverlayPresenter {
     /// Called by the hosting controller once the overlay is on screen.
     func overlayDidAppear(_ controller: UIViewController) {
         guard controller === overlayController else { return }
+        outgoingOverlayController = nil
         isPresenting = false
         if hideWhenPresented {
             hideWhenPresented = false
@@ -200,6 +213,7 @@ final class CameraOverlayPresenter {
 
     private func clearState() {
         overlayController = nil
+        outgoingOverlayController = nil
         displayedCamera = nil
         isPresenting = false
         hideWhenPresented = false

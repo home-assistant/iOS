@@ -27,6 +27,7 @@ protocol WebViewControllerProtocol: AnyObject {
     func presentDashboardCamera(
         _ controller: UIViewController,
         replacing previous: UIViewController?,
+        shouldPresent: @escaping () -> Bool,
         onRejected: @escaping () -> Void
     )
     func presentAlertController(controller: UIViewController, animated: Bool)

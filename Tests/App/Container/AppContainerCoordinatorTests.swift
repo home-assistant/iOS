@@ -31,6 +31,29 @@ final class AppContainerCoordinatorTests: XCTestCase {
         super.tearDown()
     }
 
+    func testMacFrontendReplacementKeepsOwnershipOfTheWindowsCamera() throws {
+        let previousPlatform = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousPlatform }
+
+        let original = WebViewController(server: server)
+        coordinator.setFrontend(original)
+        let presentation = MockWebViewController()
+        original.cameraOverlayPresenter.show(entityId: "camera.doorbell", server: server, on: presentation)
+        let existingCamera = try XCTUnwrap(presentation.overlayedController)
+        original.cameraOverlayPresenter.overlayDidAppear(existingCamera)
+
+        let replacement = WebViewController(server: server)
+        coordinator.setFrontend(replacement)
+        XCTAssertIdentical(replacement.cameraOverlayPresenter, original.cameraOverlayPresenter)
+        XCTAssertTrue(replacement.cameraOverlayPresenter.owns(existingCamera))
+
+        let otherWindow = AppContainerCoordinator(themeModeApplier: themeModeApplier)
+        let otherFrontend = WebViewController(server: server)
+        otherWindow.setFrontend(otherFrontend)
+        XCTAssertFalse(otherFrontend.cameraOverlayPresenter.owns(existingCamera))
+    }
+
     func testDismissPresentedContentClearsSwiftUIPresentationStateAndCallsCompletion() {
         presenter.isSheetPresented = true
         var completed = false
