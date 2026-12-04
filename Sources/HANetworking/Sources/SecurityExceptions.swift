@@ -64,8 +64,8 @@ public struct SecurityExceptions: Codable, Equatable {
               CFGetTypeID(value as CFTypeRef) == SecTrustGetTypeID() else {
             return nil
         }
-        // swiftlint:disable:next force_cast
-        return (value as! SecTrust)
+        // The type ID check above is what makes this cast safe.
+        return unsafeBitCast(value as CFTypeRef, to: SecTrust.self)
     }
 
     public func evaluate(_ challenge: URLAuthenticationChallenge)
