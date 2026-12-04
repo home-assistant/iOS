@@ -47,6 +47,16 @@ class ConnectivityWrapperTests: XCTestCase {
         super.tearDown()
     }
 
+    func testWiFiIPAddressesDefaultReadTheSystem() {
+        // Simulators share the host's network and CI machines may have no Wi-Fi interface, so there can be no
+        // addresses; an IPv4 address has to be a dotted one.
+        let addresses = ConnectivityWrapper().wifiIPAddresses()
+        if let ipv4 = addresses.ipv4 {
+            XCTAssertEqual(ipv4.split(separator: ".").count, 4)
+        }
+        XCTAssertFalse(addresses.ipv6.contains { $0.lowercased().hasPrefix("fe80") })
+    }
+
     func testNetworkStateDefaultsAreNil() {
         let state = NetworkState()
         XCTAssertNil(state.ssid)

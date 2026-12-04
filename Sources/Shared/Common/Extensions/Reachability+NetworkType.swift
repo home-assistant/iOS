@@ -156,6 +156,11 @@ public final class NetworkReachability {
         }
     }
 
+    /// The name of the Wi-Fi interface the system reports, for example `en0`; `nil` when Wi-Fi isn't connected.
+    public func getWiFiInterfaceName() -> String? {
+        monitor.currentPath.availableInterfaces.first { $0.type == .wifi }?.name
+    }
+
     public func getNetworkType() -> NetworkType {
         Self.networkType(for: connection)
     }

@@ -141,6 +141,19 @@ public class ConnectivitySensor: SensorProvider {
                         sensor.State = "Not Connected"
                         sensor.Icon = "mdi:wifi-off"
                     }
+
+                    // Left out when the device has no such address, so Home Assistant drops a stale one.
+                    let addresses = Current.connectivity.wifiIPAddresses()
+                    var attributes = [String: Any]()
+                    if let ipv4 = addresses.ipv4 {
+                        attributes["IPv4 Address"] = ipv4
+                    }
+                    if !addresses.ipv6.isEmpty {
+                        attributes["IPv6 Addresses"] = addresses.ipv6
+                    }
+                    if !attributes.isEmpty {
+                        sensor.Attributes = attributes
+                    }
                 },
                 with(WebhookSensor(name: "BSSID", uniqueID: WebhookSensorId.connectivityBSID.rawValue)) { sensor in
                     if let bssid = networkState.bssid {
