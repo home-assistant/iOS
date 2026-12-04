@@ -71,6 +71,47 @@ class SecurityExceptionsTests: XCTestCase {
         XCTAssertThrowsError(try decodedEmpty.evaluate(unitTestDotExampleDotCom3))
     }
 
+    /// The trust a request turned down is what the user is asked to trust, so it is only found for the failures
+    /// that mean "this device doesn't trust the certificate", and only when the error carries it.
+    func testUntrustedServerTrustComesFromUntrustedCertificateFailures() throws {
+        let trust = try XCTUnwrap(unitTestDotExampleDotCom1)
+        for code in [
+            URLError.Code.serverCertificateUntrusted,
+            .serverCertificateHasUnknownRoot,
+            .serverCertificateHasBadDate,
+            .serverCertificateNotYetValid,
+        ] {
+            let error = NSError(domain: NSURLErrorDomain, code: code.rawValue, userInfo: [
+                NSURLErrorFailingURLPeerTrustErrorKey: trust,
+            ])
+            XCTAssertIdentical(
+                SecurityExceptions.untrustedServerTrust(in: error),
+                trust,
+                "expected the trust for \(code)"
+            )
+        }
+    }
+
+    func testUntrustedServerTrustIgnoresOtherFailures() {
+        let trust: SecTrust = unitTestDotExampleDotCom1
+        XCTAssertNil(SecurityExceptions.untrustedServerTrust(in: URLError(.serverCertificateUntrusted)))
+        XCTAssertNil(SecurityExceptions.untrustedServerTrust(in: NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.Code.clientCertificateRequired.rawValue,
+            userInfo: [NSURLErrorFailingURLPeerTrustErrorKey: trust]
+        )))
+        XCTAssertNil(SecurityExceptions.untrustedServerTrust(in: NSError(
+            domain: NSCocoaErrorDomain,
+            code: URLError.Code.serverCertificateUntrusted.rawValue,
+            userInfo: [NSURLErrorFailingURLPeerTrustErrorKey: trust]
+        )))
+        XCTAssertNil(SecurityExceptions.untrustedServerTrust(in: NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.Code.serverCertificateUntrusted.rawValue,
+            userInfo: [NSURLErrorFailingURLPeerTrustErrorKey: "not a trust"]
+        )))
+    }
+
     func testChallengeEvaluation() throws {
         var exceptions = SecurityExceptions()
         exceptions.add(for: unitTestDotExampleDotCom1)

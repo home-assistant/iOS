@@ -58,6 +58,36 @@ struct ConnectionURLView: View {
         } message: {
             Text(viewModel.errorMessage)
         }
+        .alert(
+            L10n.Onboarding.ConnectionTestResult.CertificateError.title,
+            isPresented: $viewModel.showServerTrustPrompt
+        ) {
+            Button(L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust, role: .destructive) {
+                viewModel.trustServerCertificate(onSuccess: {
+                    dismiss()
+                })
+            }
+            Button(L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust, role: .cancel) {
+                viewModel.declineServerCertificate()
+            }
+        } message: {
+            Text(viewModel.serverTrustMessage)
+        }
+        .sheet(isPresented: $viewModel.showClientCertificateImport) {
+            NavigationView {
+                ClientCertificateOnboardingView(
+                    onImport: { certificate in
+                        viewModel.applyClientCertificate(certificate, onSuccess: {
+                            dismiss()
+                        })
+                    },
+                    onCancel: {
+                        viewModel.showClientCertificateImport = false
+                    }
+                )
+            }
+            .navigationViewStyle(.stack)
+        }
     }
 
     // MARK: - Cloud Toggle Section

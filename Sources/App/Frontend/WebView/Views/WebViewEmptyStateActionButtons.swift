@@ -20,8 +20,9 @@ struct WebViewEmptyStateActionButtons: View {
         ConnectionInfo.URLType,
         @escaping (Swift.Result<Void, Error>) -> Void
     ) -> Void)?
-    /// Primary action of the client certificate styles: opens the certificate import flow.
-    let clientCertificateAction: () -> Void
+    /// Primary action of the certificate styles: trusts the server certificate or opens the client certificate
+    /// import, whichever the style is about.
+    let certificateAction: () -> Void
 
     @State private var selectedReauthURLType: ConnectionInfo.URLType
     @State private var showURLPicker = false
@@ -40,7 +41,7 @@ struct WebViewEmptyStateActionButtons: View {
             ConnectionInfo.URLType,
             @escaping (Swift.Result<Void, Error>) -> Void
         ) -> Void)? = nil,
-        clientCertificateAction: @escaping () -> Void = {}
+        certificateAction: @escaping () -> Void = {}
     ) {
         self.style = style
         self.availableReauthURLTypes = availableReauthURLTypes
@@ -50,7 +51,7 @@ struct WebViewEmptyStateActionButtons: View {
         self.errorDetailsAction = errorDetailsAction
         self.reauthAction = reauthAction
         self.recoveredServerReauthAction = recoveredServerReauthAction
-        self.clientCertificateAction = clientCertificateAction
+        self.certificateAction = certificateAction
         self._selectedReauthURLType = State(initialValue: availableReauthURLTypes.first ?? .external)
     }
 
@@ -96,6 +97,8 @@ struct WebViewEmptyStateActionButtons: View {
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding(.horizontal, DesignSystem.Spaces.two)
         .padding(.top)
+        // The Mac window has no bottom safe area to lift the buttons off its edge.
+        .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : .zero)
         .onChange(of: availableReauthURLTypes) { newValue in
             selectedReauthURLType = newValue.first ?? .external
         }
@@ -160,8 +163,8 @@ struct WebViewEmptyStateActionButtons: View {
             } else {
                 beginRecoveredServerReauthentication()
             }
-        case .clientCertificateRequired, .clientCertificateRejected:
-            clientCertificateAction()
+        case .serverCertificateUntrusted, .clientCertificateRequired, .clientCertificateRejected:
+            certificateAction()
         }
     }
 
@@ -226,7 +229,7 @@ struct WebViewEmptyStateActionButtons: View {
         settingsAction: {},
         errorDetailsAction: {},
         reauthAction: { _ in },
-        clientCertificateAction: {}
+        certificateAction: {}
     )
 }
 

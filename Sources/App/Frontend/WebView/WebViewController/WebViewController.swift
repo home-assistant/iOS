@@ -79,6 +79,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// certificate import instead. Cleared once the frontend loads or the empty state goes away.
     var clientCertificateIssue: ClientCertificateIssue?
 
+    /// Set when a load failed because the server's certificate isn't trusted on this device (self-signed, or
+    /// from a private certificate authority). It is the certificate the user is offered to trust; until they
+    /// do, the handshake never gets as far as a client certificate challenge. Cleared once the frontend
+    /// loads or the empty state goes away.
+    var untrustedServerTrust: SecTrust?
+
     /// Whether the navigation in flight received a client certificate challenge from the server. A TLS
     /// failure after one is a certificate problem, not a connectivity one; reset when a navigation starts.
     var didReceiveClientCertificateChallenge = false

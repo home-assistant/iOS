@@ -217,6 +217,15 @@ extension WebViewController {
 
         hideNoActiveURLError()
 
+        if Self.isHeldByCertificateIssue(
+            loading: webviewURL,
+            hasCertificateIssue: untrustedServerTrust != nil || clientCertificateIssue != nil,
+            latestLoadError: latestLoadError
+        ) {
+            Current.Log.info("not loading, waiting on the certificate the last load of \(webviewURL) failed over")
+            return
+        }
+
         guard webView.url == nil || webView.url?.baseIsEqual(to: webviewURL) == false else {
             // we also tell the webview -- maybe it failed to connect itself? -- to refresh if needed
             webView.evaluateJavaScript("checkForMissingHassConnectionAndReload()", completionHandler: nil)
@@ -230,6 +239,20 @@ extension WebViewController {
         // never loaded (which would defeat the empty-web-view checks above and the fallback).
         guard !Task.isCancelled, !isAppInBackground() else { return }
         load(request: request)
+    }
+
+    /// Whether an automatic load of `url` should wait for the user: the last load of the same server address
+    /// failed over a certificate (an untrusted server certificate, or a missing or refused client one), which
+    /// fails every attempt the same way until they trust or import one. Without this, the app becoming
+    /// active and every server update start another attempt that puts the loader back over the empty state
+    /// asking for it. Trusting or importing reloads through `refresh()`, which this doesn't hold, and a
+    /// different address (the user edited the server's URLs) loads as usual.
+    static func isHeldByCertificateIssue(loading url: URL, hasCertificateIssue: Bool, latestLoadError: Error?) -> Bool {
+        guard hasCertificateIssue, let latestLoadError,
+              let failedURL = (latestLoadError as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL else {
+            return false
+        }
+        return failedURL.baseIsEqual(to: url)
     }
 
     /// Determines which URL to load for the active server: the kiosk dashboard (when applicable), the

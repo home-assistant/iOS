@@ -920,7 +920,7 @@ final class WebViewControllerTests: XCTestCase {
     /// A dropped handshake or a cancelled challenge is only a certificate problem when the server actually
     /// asked for a certificate on this navigation; otherwise it stays the connectivity failure it looks like.
     func testClientCertificateIssueForHandshakeFailuresRequiresAChallenge() {
-        for code in [URLError.Code.secureConnectionFailed, .userCancelledAuthentication] {
+        for code in [URLError.Code.secureConnectionFailed, .networkConnectionLost, .userCancelledAuthentication] {
             XCTAssertEqual(
                 WebViewController.clientCertificateIssue(
                     for: URLError(code),
@@ -994,6 +994,98 @@ final class WebViewControllerTests: XCTestCase {
 
         XCTAssertEqual(sut.clientCertificateIssue, .required)
         XCTAssertEqual(overlayState.emptyState?.style, .clientCertificateRequired)
+    }
+
+    // MARK: - Untrusted server certificate
+
+    /// Until the server's certificate is trusted the handshake never gets as far as a client certificate
+    /// challenge, so trusting it comes before any client certificate problem; a log out still wins.
+    func testEmptyStateStylePrefersTheUntrustedServerCertificate() {
+        let sut = makeSUT()
+
+        sut.untrustedServerTrust = UntrustedServerCertificateFixture.makeTrust()
+        XCTAssertEqual(sut.emptyStateStyle(for: .disconnected), .serverCertificateUntrusted)
+
+        sut.clientCertificateIssue = .required
+        XCTAssertEqual(sut.emptyStateStyle(for: .disconnected), .serverCertificateUntrusted)
+
+        sut.didLogOut = true
+        XCTAssertEqual(sut.emptyStateStyle(for: .disconnected), .loggedOut)
+    }
+
+    func testProvisionalNavigationFailureOverAnUntrustedCertificateOffersToTrustIt() {
+        let sut = makeSUT()
+        let overlayState = WebFrontendOverlayState()
+        sut.overlayState = overlayState
+
+        sut.webView(
+            WKWebView(),
+            didFailProvisionalNavigation: nil,
+            withError: UntrustedServerCertificateFixture.makeError()
+        )
+
+        XCTAssertNotNil(sut.untrustedServerTrust)
+        XCTAssertNil(sut.clientCertificateIssue)
+        XCTAssertEqual(overlayState.emptyState?.style, .serverCertificateUntrusted)
+    }
+
+    func testTrustingTheServerCertificateStoresAnExceptionAndClearsTheEmptyState() {
+        let server = Server.fake()
+        let sut = makeSUT(server: server)
+        let overlayState = WebFrontendOverlayState()
+        sut.overlayState = overlayState
+        sut.webView(
+            WKWebView(),
+            didFailProvisionalNavigation: nil,
+            withError: UntrustedServerCertificateFixture.makeError()
+        )
+        XCTAssertFalse(server.info.connection.securityExceptions.hasExceptions)
+
+        sut.trustUntrustedServerCertificate()
+
+        XCTAssertTrue(server.info.connection.securityExceptions.hasExceptions)
+        XCTAssertNil(sut.untrustedServerTrust)
+        XCTAssertNil(overlayState.emptyState)
+    }
+
+    /// Every automatic load of the same address would fail over the certificate again and put the loader
+    /// back over the empty state, so they wait for the user; another address, or no certificate problem,
+    /// loads as usual.
+    func testAutomaticLoadsWaitOnACertificateIssueForTheSameAddress() throws {
+        let error = UntrustedServerCertificateFixture.makeError()
+        let sameServer = try XCTUnwrap(URL(string: "https://untrusted.example.com:8123/lovelace/0"))
+        let otherServer = try XCTUnwrap(URL(string: "https://other.example.com:8123/"))
+
+        XCTAssertTrue(WebViewController.isHeldByCertificateIssue(
+            loading: sameServer,
+            hasCertificateIssue: true,
+            latestLoadError: error
+        ))
+        XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
+            loading: otherServer,
+            hasCertificateIssue: true,
+            latestLoadError: error
+        ))
+        XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
+            loading: sameServer,
+            hasCertificateIssue: false,
+            latestLoadError: error
+        ))
+        XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
+            loading: sameServer,
+            hasCertificateIssue: true,
+            latestLoadError: URLError(.clientCertificateRequired)
+        ))
+    }
+
+    /// Other failures never ask to trust anything, so no certificate can be trusted by accident.
+    func testUnrelatedFailuresDoNotOfferToTrustACertificate() {
+        let sut = makeSUT()
+
+        sut.webView(WKWebView(), didFailProvisionalNavigation: nil, withError: URLError(.serverCertificateUntrusted))
+        sut.webView(WKWebView(), didFailProvisionalNavigation: nil, withError: URLError(.timedOut))
+
+        XCTAssertNil(sut.untrustedServerTrust)
     }
 
     func testProvisionalNavigationFailureWithAConfiguredCertificateShowsRejectedEmptyState() {

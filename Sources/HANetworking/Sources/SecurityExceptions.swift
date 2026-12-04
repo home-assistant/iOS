@@ -48,6 +48,26 @@ public struct SecurityExceptions: Codable, Equatable {
         throw baseThrowable
     }
 
+    /// The server certificate a failed request turned down for not being trusted, which the user can be asked
+    /// to trust with `add(for:)`. `nil` for any other failure, and when the error doesn't carry the certificate.
+    public static func untrustedServerTrust(in error: Error) -> SecTrust? {
+        let nsError = error as NSError
+        let untrustedCodes: Set<URLError.Code> = [
+            .serverCertificateUntrusted,
+            .serverCertificateHasUnknownRoot,
+            .serverCertificateHasBadDate,
+            .serverCertificateNotYetValid,
+        ]
+        guard nsError.domain == NSURLErrorDomain,
+              untrustedCodes.contains(URLError.Code(rawValue: nsError.code)),
+              let value = nsError.userInfo[NSURLErrorFailingURLPeerTrustErrorKey],
+              CFGetTypeID(value as CFTypeRef) == SecTrustGetTypeID() else {
+            return nil
+        }
+        // swiftlint:disable:next force_cast
+        return (value as! SecTrust)
+    }
+
     public func evaluate(_ challenge: URLAuthenticationChallenge)
         -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         guard let secTrust = challenge.protectionSpace.serverTrust else {
