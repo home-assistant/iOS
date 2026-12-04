@@ -195,7 +195,7 @@ struct MenuManagerTests {
     @Test func aFailedRESTFallbackLeavesTheTitleAlone() throws {
         let connection = HAMockConnection()
         connection.automaticallyTransitionToConnecting = false
-        let api = HomeAssistantAPI(server: .fake())
+        let api = HomeAssistantAPI(server: .loopback())
         api.connection = connection
         var updates: [String] = []
         let token = StatusItemTitleRenderer.subscribe(api: api, template: "{{ x }}") { updates.append($0) }
@@ -316,7 +316,7 @@ struct MenuManagerTests {
         try await preservingPreferences {
             let opener = MockURLOpener()
             URLOpener.shared = opener
-            Current.servers = FakeServerManager(initial: 1)
+            Current.servers = FakeServerManager.loopback(1)
             Current.settingsStore.menuItemTemplate = nil
             Current.settingsStore.macNativeFeaturesOnly = true
             try withSceneSpy { spy in

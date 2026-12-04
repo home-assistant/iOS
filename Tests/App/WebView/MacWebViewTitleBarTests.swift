@@ -10,7 +10,7 @@ import UIKit
 struct MacWebViewTitleBarTests {
     @Test func theTitleBarHostIsInvisibleAndLetsTouchesThrough() async throws {
         let driver = await SwiftUIScreenDriver.show(
-            MacWebViewTitleBar(server: .fake(), webViewController: nil)
+            MacWebViewTitleBar(server: .loopback(), webViewController: nil)
                 .frame(width: 100, height: 100),
             size: CGSize(width: 390, height: 844),
             inNavigationStack: false

@@ -12,7 +12,7 @@ import UIKit
 @MainActor
 struct WebViewControllerRestorationTests {
     @Test func aSavedWindowReopensItsServerAndPage() throws {
-        let servers = FakeServerManager(initial: 2)
+        let servers = FakeServerManager.loopback(2)
         Current.servers = servers
         let saved = servers.all[1]
         let lastURL = try #require(URL(string: "http://homeassistant.local:8123/lovelace/2"))
@@ -29,7 +29,7 @@ struct WebViewControllerRestorationTests {
     }
 
     @Test func withoutASavedWindowTheFirstServerIsShown() throws {
-        let servers = FakeServerManager(initial: 2)
+        let servers = FakeServerManager.loopback(2)
         Current.servers = servers
 
         let sut = try #require(WebViewController(restoring: nil))
@@ -39,7 +39,7 @@ struct WebViewControllerRestorationTests {
     }
 
     @Test func withoutAnyServerThereIsNothingToShow() {
-        Current.servers = FakeServerManager(initial: 0)
+        Current.servers = FakeServerManager.loopback(0)
 
         #expect(WebViewController(restoring: nil) == nil)
     }

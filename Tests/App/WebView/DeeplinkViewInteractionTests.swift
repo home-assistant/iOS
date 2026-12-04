@@ -19,7 +19,7 @@ struct DeeplinkViewInteractionTests {
             Current.servers = previousServers
             UIPasteboard.general.string = previousPasteboard
         }
-        Current.servers = FakeServerManager(initial: 2)
+        Current.servers = FakeServerManager.loopback(2)
         let viewModel = DeeplinkViewModel(target: .entity(id: "light.kitchen"), serverName: "Cabin")
         let driver = await SwiftUIScreenDriver.show(
             DeeplinkView(viewModel: viewModel),

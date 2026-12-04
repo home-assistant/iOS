@@ -57,7 +57,7 @@ struct MainWindowGroupCommandsMenuTests {
     @Test func eachServersFloorsAreListedOnceLoaded() async throws {
         let database = try SettingsTestDatabase.make()
         Current.database = { database }
-        let servers = FakeServerManager(initial: 1)
+        let servers = FakeServerManager.loopback(1)
         Current.servers = servers
         let dataSource = Commands.DataSource(notificationCenter: NotificationCenter(), showsEntitiesMenu: true)
         let commands = Commands(dataSource: dataSource)
@@ -73,7 +73,7 @@ struct MainWindowGroupCommandsMenuTests {
         let single = await labels(of: commands.areasCommandMenu)
         #expect(single.contains(L10n.MainWindowGroupCommands.Areas.empty))
 
-        servers.addFake()
+        servers.addLoopback()
         let reloaded = Commands.DataSource(notificationCenter: NotificationCenter(), showsEntitiesMenu: true)
         while reloaded.servers.count < 2, Date() < deadline {
             try await Task.sleep(for: .milliseconds(10))
@@ -127,7 +127,7 @@ struct MainWindowGroupCommandsMenuTests {
     }
 
     @Test func choosingAnEntityOpensIt() async throws {
-        let servers = FakeServerManager(initial: 1)
+        let servers = FakeServerManager.loopback(1)
         Current.servers = servers
         let coordinator = MockAppCoordinator()
         Current.sceneManager.registerAppCoordinator(coordinator)

@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+import SFSafeSymbols
 @testable import Shared
 import SharedTesting
 import SwiftUI
@@ -15,7 +16,7 @@ import UIKit
 struct HomeAssistantStandByViewInteractionTests {
     private func withServers(_ count: Int, _ body: () async throws -> Void) async rethrows {
         let previousServers = Current.servers
-        Current.servers = FakeServerManager(initial: count)
+        Current.servers = FakeServerManager.loopback(count)
         defer { Current.servers = previousServers }
         try await body()
     }
@@ -109,6 +110,32 @@ struct HomeAssistantStandByViewInteractionTests {
             #expect(tapped)
             if #available(iOS 18, *) {
                 #expect(ToastPresenter.shared.toast?.message == L10n.Connection.ActiveUrlType.Toast.external)
+                ToastPresenter.shared.hide(id: ToastPresenter.shared.toast?.id ?? "")
+            }
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func theIndicatorShowsHowTheHomeNetworkIsReached(wired: Bool) async {
+        let networkType: NetworkType = wired ? .ethernet : .cellular
+        let symbol: SFSymbol = wired ? .cableConnector : .houseFill
+        let previousNetworkType = Current.connectivity.simpleNetworkType
+        Current.connectivity.simpleNetworkType = { networkType }
+        defer { Current.connectivity.simpleNetworkType = previousNetworkType }
+        await withServers(2) {
+            let driver = await SwiftUIScreenDriver.show(
+                HomeAssistantStandByView(server: server(activeURLType: .internal), emptyState: nil),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+
+            let tapped = await driver.tapButton(titled: L10n.Connection.ActiveUrlType.Toast.title)
+
+            #expect(tapped)
+            if #available(iOS 18, *) {
+                #expect(ToastPresenter.shared.toast?.symbol == symbol)
+                #expect(ToastPresenter.shared.toast?.message == L10n.Connection.ActiveUrlType.Toast.internal)
                 ToastPresenter.shared.hide(id: ToastPresenter.shared.toast?.id ?? "")
             }
         }

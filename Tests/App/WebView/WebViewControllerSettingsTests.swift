@@ -9,7 +9,7 @@ import WebKit
 struct WebViewControllerSettingsTests {
     private func makeSUT() -> (WebViewController, WebFrontendOverlayState) {
         // Server.fake() runs a core too old to draw edge to edge, so the strip is always painted.
-        let sut = WebViewController(server: .fake())
+        let sut = WebViewController(server: .loopback())
         sut.isSceneActive = { _ in true }
         sut.setValue(UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 640)), forKey: "view")
         sut.webView = WKWebView()

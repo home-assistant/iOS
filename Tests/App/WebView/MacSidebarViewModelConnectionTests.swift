@@ -148,7 +148,7 @@ struct MacSidebarViewModelConnectionTests {
         let userDefaults = try #require(UserDefaults(suiteName: suiteName))
         userDefaults.removePersistentDomain(forName: suiteName)
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
-        let server = Server.fake()
+        let server = Server.loopback()
         try await SettingsTestDatabase.with({ db in
             try AppPanel(
                 serverId: server.identifier.rawValue,

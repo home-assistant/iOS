@@ -22,7 +22,7 @@ struct MainWindowGroupCommandsDataSourceLoadingTests {
     @Test func theMenuLoadsOnCreationAndAfterEachDatabaseRefresh() async throws {
         let database = try SettingsTestDatabase.make()
         Current.database = { database }
-        let servers = FakeServerManager(initial: 1)
+        let servers = FakeServerManager.loopback(1)
         Current.servers = servers
         let center = NotificationCenter()
 
@@ -33,7 +33,7 @@ struct MainWindowGroupCommandsDataSourceLoadingTests {
         #expect(sut.servers.first?.id == servers.all[0].identifier.rawValue)
         #expect(sut.servers.first?.floors.isEmpty == true)
 
-        servers.addFake()
+        servers.addLoopback()
         center.post(name: .appDatabaseUpdaterDidFinishRoutine, object: nil)
 
         let reloaded = await waitUntil { sut.servers.count == 2 }
