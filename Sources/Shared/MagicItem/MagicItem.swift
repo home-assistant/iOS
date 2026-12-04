@@ -367,9 +367,14 @@ public struct MagicItem: Codable, Equatable, Hashable {
     }
 
     /// An app-wide widget default, when it replaces this item's own: it was changed from
-    /// `.default`, the item stands for an entity, and the entity can do it.
+    /// `.default`, the item stands for an entity, and the entity can do it. A widget never knows an
+    /// entity's `supported_features`, so "Toggle" is left out for the domains that only toggle when
+    /// they support turning on and off — a camera or media player without it keeps its own behavior.
     private func widgetDefault(_ action: ItemAction) -> ItemAction? {
         guard action != .default, hasMoreInfoDialog, interactionType(for: action) != nil else {
+            return nil
+        }
+        if action == .toggle, domain?.toggleRequiredFeatures != nil {
             return nil
         }
         return action

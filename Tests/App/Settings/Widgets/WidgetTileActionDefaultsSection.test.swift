@@ -8,23 +8,43 @@ import Testing
 @Suite(.sharedState)
 @MainActor
 struct WidgetTileActionDefaultsSectionTests {
-    @Test func changingTheDefaultsStoresThemAndReloadsWidgets() throws {
+    private static func withStore(_ body: (SettingsStore) async throws -> Void) async throws {
         let suiteName = "io.home-assistant.tests.\(UUID().uuidString)"
         let prefs = try #require(UserDefaults(suiteName: suiteName))
         defer { prefs.removePersistentDomain(forName: suiteName) }
-        let store = SettingsStore(prefs: prefs)
-        store.widgetTileActionDefaults = .init(iconAction: .toggle)
-        var reloads = 0
+        try await body(SettingsStore(prefs: prefs))
+    }
 
-        let viewModel = WidgetTileActionDefaultsViewModel(store: store, reloadWidgets: { reloads += 1 })
-        #expect(viewModel.defaults == .init(iconAction: .toggle))
+    @Test func changingABehaviorStoresItAndReloadsWidgets() async throws {
+        try await Self.withStore { store in
+            store.widgetTileActionDefaults = .init(iconAction: .toggle)
+            var reloads = 0
+            let viewModel = WidgetTileActionDefaultsViewModel(store: store, reloadWidgets: { reloads += 1 })
+            #expect(viewModel.defaults == .init(iconAction: .toggle))
 
-        viewModel.defaults.tapAction = .nothing
-        #expect(store.widgetTileActionDefaults == .init(iconAction: .toggle, tapAction: .nothing))
-        #expect(reloads == 1)
+            viewModel.set(\.tapAction, to: .nothing)
+            #expect(store.widgetTileActionDefaults == .init(iconAction: .toggle, tapAction: .nothing))
+            #expect(viewModel.defaults == store.widgetTileActionDefaults)
+            #expect(reloads == 1)
 
-        viewModel.defaults.tapAction = .nothing
-        #expect(reloads == 1)
+            viewModel.set(\.tapAction, to: .nothing)
+            #expect(reloads == 1)
+        }
+    }
+
+    /// Two settings windows: a change made in one survives a change made in the other.
+    @Test func twoWindowsKeepEachOthersChanges() async throws {
+        try await Self.withStore { store in
+            let first = WidgetTileActionDefaultsViewModel(store: store, reloadWidgets: {})
+            let second = WidgetTileActionDefaultsViewModel(store: store, reloadWidgets: {})
+
+            first.set(\.iconAction, to: .moreInfoDialog)
+            second.set(\.tapAction, to: .toggle)
+            #expect(store.widgetTileActionDefaults == .init(iconAction: .moreInfoDialog, tapAction: .toggle))
+
+            first.refresh()
+            #expect(first.defaults == store.widgetTileActionDefaults)
+        }
     }
 
     @Test func offersTheBehaviorsEveryEntityShares() {
@@ -32,17 +52,42 @@ struct WidgetTileActionDefaultsSectionTests {
     }
 
     @Test func pickingABehaviorFromTheMenuSelectsIt() async {
-        final class Box {
-            var action: ItemAction = .default
-        }
-        let box = Box()
+        var picked: ItemAction?
         let driver = await SwiftUIScreenDriver.show(List {
-            WidgetTileActionMenuItems(selection: Binding(get: { box.action }, set: { box.action = $0 }))
+            WidgetTileActionMenuItems(selection: .default) { picked = $0 }
         })
         defer { driver.close() }
 
         let tapped = await driver.tapButton(titled: ItemAction.toggle.name)
         #expect(tapped)
-        #expect(box.action == .toggle)
+        #expect(picked == .toggle)
+    }
+
+    @Test func pickersAreNamedAfterTheirRow() async throws {
+        try await Self.withStore { store in
+            store.widgetTileActionDefaults = .init(iconAction: .moreInfoDialog, tapAction: .toggle)
+            let driver = await SwiftUIScreenDriver.show(List {
+                WidgetTileActionDefaultsSection(viewModel: { .init(store: store, reloadWidgets: {}) })
+            })
+            defer { driver.close() }
+
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains(L10n.MagicItem.Action.tapBehavior))
+            #expect(labels.contains(L10n.MagicItem.Action.iconTapBehavior))
+        }
+    }
+
+    @Test func sectionWithChangedBehaviors() async throws {
+        try await Self.withStore { store in
+            store.widgetTileActionDefaults = .init(iconAction: .moreInfoDialog, tapAction: .toggle)
+            assertLightDarkSnapshots(
+                of: NavigationView {
+                    List {
+                        WidgetTileActionDefaultsSection(viewModel: { .init(store: store, reloadWidgets: {}) })
+                    }
+                },
+                drawHierarchyInKeyWindow: true
+            )
+        }
     }
 }

@@ -51,6 +51,16 @@ struct MagicItemWidgetTileDefaultsTests {
         #expect(Self.sensor.widgetTapInteractionType(defaults: defaults) == Self.sensor.widgetTapInteractionType)
     }
 
+    /// A widget never knows `supported_features`, so a toggle that depends on them is not applied.
+    @Test func toggleIsNotAppliedWhereItNeedsSupportedFeatures() {
+        let defaults = WidgetTileActionDefaults(iconAction: .toggle, tapAction: .toggle)
+        for id in ["camera.door", "media_player.tv", "climate.office", "cover.garage", "siren.alarm"] {
+            let item = MagicItem(id: id, serverId: "1", type: .entity)
+            #expect(item.defaultIconAction(widgetDefaults: defaults) == item.defaultIconAction, "\(id)")
+            #expect(item.defaultTapAction(widgetDefaults: defaults) == .moreInfoDialog, "\(id)")
+        }
+    }
+
     @Test func anItemsOwnChoiceWinsOverTheDefaults() {
         var light = Self.light
         light.action = .toggle
