@@ -214,9 +214,8 @@ public struct HealthKitService {
         }
     }
 
-    /// The read types behind the metrics the user turned on. Internal for the tests. Enablement is an allowlist, so a
-    /// metric
-    /// nobody switched on is simply absent and never gets asked for.
+    /// The read types behind the metrics the user turned on. Enablement is an allowlist, so a metric
+    /// nobody switched on is simply absent and never gets asked for. Internal for the tests.
     static func enabledReadTypes() -> Set<HKObjectType> {
         readTypes(for: HealthKitMetric.offered.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
     }
