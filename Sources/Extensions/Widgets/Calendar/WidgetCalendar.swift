@@ -11,20 +11,22 @@ struct WidgetCalendar: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.calendar.rawValue,
             provider: WidgetCalendarAppIntentTimelineProvider()
-        ) { timelineEntry in
-            WidgetCalendarView(
-                referenceDate: timelineEntry.date,
-                events: timelineEntry.events,
-                calendarCount: timelineEntry.calendarCount,
-                showsCalendarName: timelineEntry.showsCalendarName,
-                calendar: Current.calendar(),
-                serverId: timelineEntry.serverId
-            )
-            .widgetBackground(.primaryBackground)
-        }
-        .configurationDisplayName(L10n.Widgets.Calendar.title)
-        .description(L10n.Widgets.Calendar.description)
-        .supportedFamilies(supportedFamilies)
+        ) { content(for: $0) }
+            .configurationDisplayName(L10n.Widgets.Calendar.title)
+            .description(L10n.Widgets.Calendar.description)
+            .supportedFamilies(supportedFamilies)
+    }
+
+    func content(for timelineEntry: WidgetCalendarEntry) -> some View {
+        WidgetCalendarView(
+            referenceDate: timelineEntry.date,
+            events: timelineEntry.events,
+            calendarCount: timelineEntry.calendarCount,
+            showsCalendarName: timelineEntry.showsCalendarName,
+            calendar: Current.calendar(),
+            serverId: timelineEntry.serverId
+        )
+        .widgetBackground(.primaryBackground)
     }
 
     var supportedFamilies: [WidgetFamily] {
