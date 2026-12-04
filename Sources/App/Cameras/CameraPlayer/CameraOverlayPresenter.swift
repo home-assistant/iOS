@@ -16,12 +16,16 @@ final class CameraOverlayPresenter {
     /// queue, so for a moment the overlay exists without being on screen.
     private var isPresenting = false
     private var hideWhenPresented = false
-    private var isDismissing = false
+    private var dismissingOverlay: ObjectIdentifier?
     private var pendingShow: (() -> Void)?
     private let kiosk: KioskModeManager
 
     init(kiosk: KioskModeManager = Current.kiosk) {
         self.kiosk = kiosk
+    }
+
+    deinit {
+        kiosk.setCameraOverlayVisible(false, source: ObjectIdentifier(self))
     }
 
     /// Whether `camera` is on display, or about to be while its presentation is still in flight.
@@ -31,7 +35,7 @@ final class CameraOverlayPresenter {
     /// controller has been replaced underneath the overlay, which made a repeated show command tear the
     /// camera down and present it again.
     func isDisplaying(_ camera: Camera) -> Bool {
-        displayedCamera == camera && overlayController != nil && !isDismissing
+        displayedCamera == camera && overlayController != nil && dismissingOverlay == nil
     }
 
     func show(
@@ -43,7 +47,7 @@ final class CameraOverlayPresenter {
         precondition(Thread.isMainThread)
         let camera = Camera(entityId: entityId, serverIdentifier: server.identifier)
 
-        if isDismissing {
+        if dismissingOverlay != nil {
             if webViewController.overlayedController != nil {
                 Current.Log.info("Camera \(entityId) requested while another overlay is dismissing, deferring")
                 pendingShow = { [weak self, weak webViewController] in
@@ -52,10 +56,11 @@ final class CameraOverlayPresenter {
                 }
                 return
             }
-            isDismissing = false
+            dismissingOverlay = nil
         }
 
         guard !isDisplaying(camera) else {
+            pendingShow = nil
             Current.Log.info("Camera \(entityId) is already on display, ignoring show request")
             return
         }
@@ -86,7 +91,7 @@ final class CameraOverlayPresenter {
         displayedCamera = camera
         isPresenting = true
         hideWhenPresented = false
-        kiosk.setCameraOverlayVisible(true)
+        kiosk.setCameraOverlayVisible(true, source: ObjectIdentifier(self))
         webViewController.presentOverlayController(controller: controller, animated: true)
     }
 
@@ -100,6 +105,7 @@ final class CameraOverlayPresenter {
 
     func hide(on webViewController: WebViewControllerProtocol) {
         precondition(Thread.isMainThread)
+        pendingShow = nil
         guard let overlayController else {
             Current.Log.info("No camera is on display, ignoring hide request")
             clearState()
@@ -113,10 +119,12 @@ final class CameraOverlayPresenter {
             return
         }
 
-        isDismissing = true
+        let identifier = ObjectIdentifier(overlayController)
+        guard dismissingOverlay != identifier else { return }
+        dismissingOverlay = identifier
         if webViewController.overlayedController === overlayController {
             webViewController.dismissOverlayController(animated: true) { [weak self] in
-                self?.dismissalDidFinish()
+                self?.dismissalDidFinish(identifier)
             }
         } else {
             // The web view no longer counts the overlay as its own (it was replaced underneath, or something
@@ -133,7 +141,7 @@ final class CameraOverlayPresenter {
         isPresenting = false
         guard hideWhenPresented else { return }
         hideWhenPresented = false
-        isDismissing = true
+        dismissingOverlay = ObjectIdentifier(controller)
         dismissDirectly(controller)
     }
 
@@ -152,13 +160,15 @@ final class CameraOverlayPresenter {
     }
 
     private func dismissDirectly(_ controller: UIViewController) {
+        let identifier = ObjectIdentifier(controller)
         (controller.presentingViewController ?? controller).dismiss(animated: true) { [weak self] in
-            self?.dismissalDidFinish()
+            self?.dismissalDidFinish(identifier)
         }
     }
 
-    private func dismissalDidFinish() {
-        isDismissing = false
+    private func dismissalDidFinish(_ identifier: ObjectIdentifier) {
+        guard dismissingOverlay == identifier else { return }
+        dismissingOverlay = nil
         clearState()
         let deferredShow = pendingShow
         pendingShow = nil
@@ -170,6 +180,6 @@ final class CameraOverlayPresenter {
         displayedCamera = nil
         isPresenting = false
         hideWhenPresented = false
-        kiosk.setCameraOverlayVisible(false)
+        kiosk.setCameraOverlayVisible(false, source: ObjectIdentifier(self))
     }
 }

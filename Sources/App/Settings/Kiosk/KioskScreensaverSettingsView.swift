@@ -49,10 +49,12 @@ struct KioskScreensaverSettingsView: View {
                     }
                 }
 
-                NavigationLink {
-                    KioskScreensaverDimmingSettingsView(viewModel: viewModel)
-                } label: {
-                    KioskRow.label(L10n.Kiosk.Screensaver.Dimming.title, icon: .brightness6Icon)
+                if !Current.isCatalyst || screensaver.wrappedValue.mode == .dim {
+                    NavigationLink {
+                        KioskScreensaverDimmingSettingsView(viewModel: viewModel)
+                    } label: {
+                        KioskRow.label(L10n.Kiosk.Screensaver.Dimming.title, icon: .brightness6Icon)
+                    }
                 }
 
                 if Current.motionDetection.canDetectMotion {
@@ -146,15 +148,23 @@ struct KioskScreensaverDimmingSettingsView: View {
     var body: some View {
         List {
             Section {
-                Toggle(isOn: screensaver.dimEnabled) {
-                    KioskRow.label(L10n.Kiosk.Screensaver.dim, icon: .brightness6Icon)
-                }
-                if screensaver.wrappedValue.dimEnabled {
+                if Current.isCatalyst {
                     KioskRow.slider(
                         L10n.Kiosk.Screensaver.dimmingLevel,
                         icon: .brightness6Icon,
                         value: screensaver.dimLevel
                     )
+                } else {
+                    Toggle(isOn: screensaver.dimEnabled) {
+                        KioskRow.label(L10n.Kiosk.Screensaver.dim, icon: .brightness6Icon)
+                    }
+                    if screensaver.wrappedValue.dimEnabled {
+                        KioskRow.slider(
+                            L10n.Kiosk.Screensaver.dimmingLevel,
+                            icon: .brightness6Icon,
+                            value: screensaver.dimLevel
+                        )
+                    }
                 }
             }
         }

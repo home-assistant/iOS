@@ -190,11 +190,9 @@ enum SettingsItem: String, Hashable, CaseIterable {
     var isVisible: Bool {
         // Filter based on platform
         #if targetEnvironment(macCatalyst)
-        // Kiosk mode is unsupported on macOS.
         let hiddenItems: [SettingsItem] = [
             .servers,
             .gestures,
-            .kiosk,
             .watch,
             .carPlay,
             .appIconShortcuts,

@@ -81,8 +81,15 @@ final class OnboardingStateObservable: ObservableObject {
             // Different server: rebuild the web view, which loads its kiosk dashboard on creation.
             showWebView(for: server)
         } else {
-            // Same server: just navigate the existing web view to the configured dashboard.
-            Current.sceneManager.webViewControllerPromise.done { $0.applyKioskDashboard() }
+            // Same server: navigate every open window showing this server to the configured dashboard.
+            let controllers = Current.sceneManager.activeWebViewControllers.filter {
+                $0.server.identifier == server.identifier
+            }
+            if !controllers.isEmpty {
+                controllers.forEach { $0.applyKioskDashboard() }
+            } else {
+                Current.sceneManager.webViewControllerPromise.done { $0.applyKioskDashboard() }
+            }
         }
     }
 

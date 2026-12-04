@@ -71,17 +71,36 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
         #endif
     }
 
+    private func resolveKioskWebViewController() -> Guarantee<WebViewController> {
+        guard Current.isCatalyst else {
+            return Current.sceneManager.webViewControllerPromise
+        }
+        return Guarantee { seal in
+            Task { @MainActor in
+                if let preferred = Current.sceneManager.preferredWebViewController {
+                    seal(preferred)
+                } else {
+                    Current.sceneManager.webViewControllerPromise.done(seal)
+                }
+            }
+        }
+    }
+
     private func openCamera(from userInfo: [AnyHashable: Any]?) {
         guard let entityId = cameraEntityId(from: userInfo) else {
             Current.Log.error("Received kiosk_show_camera command without a valid camera entity_id")
             return
         }
 
-        Current.sceneManager.webViewControllerPromise
+        resolveKioskWebViewController()
             .done(on: .main) { [weak self] webViewController in
                 guard let self else { return }
                 let server = cameraServer(from: userInfo, fallback: webViewController.server)
-                CameraOverlayPresenter.shared.show(entityId: entityId, server: server, on: webViewController)
+                webViewController.cameraOverlayPresenter.show(
+                    entityId: entityId,
+                    server: server,
+                    on: webViewController
+                )
             }.catch { error in
                 Current.Log.error("Failed to show camera from push command: \(error)")
             }
@@ -137,9 +156,9 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     }
 
     private func hideCamera() {
-        Current.sceneManager.webViewControllerPromise
+        resolveKioskWebViewController()
             .done(on: .main) { webViewController in
-                CameraOverlayPresenter.shared.hide(on: webViewController)
+                webViewController.cameraOverlayPresenter.hide(on: webViewController)
             }.catch { error in
                 Current.Log.error("Failed to hide camera from push command: \(error)")
             }
@@ -536,6 +555,11 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return nil
         }
 
+        guard command.isSupported() else {
+            Current.Log.info("Ignoring unsupported kiosk command on this platform: \(command.rawValue)")
+            return []
+        }
+
         performKioskCommand(command, userInfo: content.userInfo)
 
         // The command already ran above; the toast is only its visual confirmation, which the user can
@@ -585,22 +609,28 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid level in payload")
             }
         case .reload:
-            Current.sceneManager.webViewControllerPromise.done { $0.refresh() }
+            resolveKioskWebViewController().done(on: .main) { $0.refresh() }
         case .defaultDashboard:
             returnToKioskDefault()
         }
     }
 
-    /// Returns the kiosk to its configured server and dashboard. If the kiosk is pinned to a server
-    /// other than the one on screen, switching to it rebuilds the web view (which loads the kiosk
-    /// dashboard on creation); otherwise the current web view navigates to the configured dashboard.
-    /// Mirrors `OnboardingStateObservable.applyKioskTarget(_:)`.
+    /// Returns the kiosk to its configured server and dashboard (or the server root when remote
+    /// commands are enabled without full kiosk mode). Dismisses any camera overlay first so the
+    /// dashboard is visible immediately.
     private func returnToKioskDefault() {
-        let serverId = Current.kioskSettings.serverId
-        Current.sceneManager.webViewControllerPromise.done { webViewController in
-            if let serverId, serverId != webViewController.server.identifier.rawValue,
+        let kioskSettings = Current.kioskSettings
+        resolveKioskWebViewController().done(on: .main) { webViewController in
+            webViewController.cameraOverlayPresenter.hide(on: webViewController)
+            guard kioskSettings.enabled else {
+                webViewController.navigateToRoot()
+                return
+            }
+            if let serverId = kioskSettings.serverId,
+               serverId != webViewController.server.identifier.rawValue,
                let server = Current.servers.server(forServerIdentifier: serverId) {
-                Current.sceneManager.appCoordinator.done { $0.open(server: server) }
+                Current.sceneManager.appCoordinator(for: webViewController.presentationWindow?.windowScene)
+                    .done { $0.open(server: server) }
             } else {
                 webViewController.applyKioskDashboard()
             }

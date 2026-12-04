@@ -360,4 +360,30 @@ final class CameraOverlayPresenterTests: XCTestCase {
         XCTAssertTrue(presenter.isDisplaying(frontDoor))
         XCTAssertTrue(kiosk.isCameraOverlayVisible)
     }
+
+    func testIndependentWindowPresentersKeepKioskOverlayVisibleUntilBothHide() throws {
+        let secondPresenter = CameraOverlayPresenter(kiosk: kiosk)
+        let secondWebView = MockWebViewController()
+
+        let firstController = try showAndPresent(frontDoor)
+        secondPresenter.show(entityId: backyard.entityId, server: server, on: secondWebView)
+        let secondController = try XCTUnwrap(secondWebView.overlayedController)
+        secondPresenter.overlayDidAppear(secondController)
+
+        XCTAssertTrue(kiosk.isCameraOverlayVisible)
+
+        presenter.hide(on: webViewController)
+        webViewController.overlayedController = nil
+        presenter.overlayDidDisappear(firstController)
+        webViewController.dismissOverlayControllerLastCompletion?()
+
+        XCTAssertTrue(kiosk.isCameraOverlayVisible)
+
+        secondPresenter.hide(on: secondWebView)
+        secondWebView.overlayedController = nil
+        secondPresenter.overlayDidDisappear(secondController)
+        secondWebView.dismissOverlayControllerLastCompletion?()
+
+        XCTAssertFalse(kiosk.isCameraOverlayVisible)
+    }
 }

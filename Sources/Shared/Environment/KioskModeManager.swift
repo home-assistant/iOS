@@ -69,18 +69,51 @@ public final class KioskModeManager: ObservableObject {
     }
 
     public func setCameraOverlayVisible(_ visible: Bool) {
-        isCameraOverlayVisible = visible
+        if visible {
+            visibleCameraOverlaySources.insert(defaultVisibilitySource)
+        } else {
+            visibleCameraOverlaySources.removeAll()
+        }
+        isCameraOverlayVisible = !visibleCameraOverlaySources.isEmpty
+    }
+
+    public func setCameraOverlayVisible(_ visible: Bool, source: ObjectIdentifier) {
+        if visible {
+            visibleCameraOverlaySources.insert(source)
+        } else {
+            visibleCameraOverlaySources.remove(source)
+            visibleCameraOverlaySources.remove(defaultVisibilitySource)
+        }
+        isCameraOverlayVisible = !visibleCameraOverlaySources.isEmpty
     }
 
     /// Called by the screensaver controller whenever the screensaver is shown or dismissed.
     public func setScreensaverVisible(_ visible: Bool) {
-        isScreensaverVisible = visible
+        if visible {
+            visibleScreensaverSources.insert(defaultVisibilitySource)
+        } else {
+            visibleScreensaverSources.removeAll()
+        }
+        isScreensaverVisible = !visibleScreensaverSources.isEmpty
+    }
+
+    public func setScreensaverVisible(_ visible: Bool, source: ObjectIdentifier) {
+        if visible {
+            visibleScreensaverSources.insert(source)
+        } else {
+            visibleScreensaverSources.remove(source)
+            visibleScreensaverSources.remove(defaultVisibilitySource)
+        }
+        isScreensaverVisible = !visibleScreensaverSources.isEmpty
     }
 
     private let screensaverCommandSubject = PassthroughSubject<KioskScreensaverCommand, Never>()
     private var observation: AnyDatabaseCancellable?
     /// The kiosk `enabled` flag the sensor sync last saw, used to detect actual transitions.
     private var lastSyncedKioskEnabled: Bool
+    private var visibleCameraOverlaySources = Set<ObjectIdentifier>()
+    private var visibleScreensaverSources = Set<ObjectIdentifier>()
+    private var defaultVisibilitySource: ObjectIdentifier { ObjectIdentifier(self) }
 
     public init() {
         let settings = (try? KioskSettings.current()) ?? KioskSettings()
@@ -117,7 +150,10 @@ public final class KioskModeManager: ObservableObject {
         lastSyncedKioskEnabled = settings.enabled
 
         let servers = Current.servers.all
-        for sensorId in [WebhookSensorId.kioskBrightness, .kioskVolume, .kioskScreensaver] {
+        let sensorIds: [WebhookSensorId] = Current.isCatalyst
+            ? [.kioskScreensaver]
+            : [.kioskBrightness, .kioskVolume, .kioskScreensaver]
+        for sensorId in sensorIds {
             // Every server is checked rather than any one of them: a selection that differs between
             // servers already satisfies "any", and skipping on that would leave behind the servers
             // that disagree.

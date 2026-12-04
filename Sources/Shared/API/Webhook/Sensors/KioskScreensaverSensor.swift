@@ -36,7 +36,7 @@ final class KioskScreensaverSensorUpdateSignaler: BaseSensorUpdateSignaler, Sens
 }
 
 /// Reports whether the kiosk screensaver is currently visible: on while the screensaver is on screen,
-/// off otherwise. Enabled only while kiosk mode is enabled, iOS/iPadOS only.
+/// off otherwise. Enabled only while kiosk mode is enabled, iOS/iPadOS/macOS.
 final class KioskScreensaverSensor: SensorProvider {
     let request: SensorProviderRequest
     init(request: SensorProviderRequest) {
@@ -45,7 +45,7 @@ final class KioskScreensaverSensor: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         var sensors: [WebhookSensor] = []
-        #if os(iOS) && !targetEnvironment(macCatalyst)
+        #if os(iOS)
         let isVisible = Current.kiosk.isScreensaverVisible
         let sensor = WebhookSensor(
             name: "Kiosk Screensaver",

@@ -142,6 +142,50 @@ final class KioskModeManagerSensorSyncTests: XCTestCase {
         }
     }
 
+    func testEnablingKioskModeOnMacOnlySyncsScreensaverSensor() throws {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        for sensorId in kioskSensorIds {
+            Current.sensors.setEnabledForAllServers(false, forUniqueID: sensorId.rawValue)
+        }
+
+        let manager = KioskModeManager()
+        try persistKioskSettings(enabled: true)
+        waitFor(manager, kioskEnabled: true)
+
+        XCTAssertTrue(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskScreensaver.rawValue))
+        XCTAssertFalse(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskBrightness.rawValue))
+        XCTAssertFalse(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskVolume.rawValue))
+    }
+
+    func testMultiWindowCameraAndScreensaverVisibilityRequiresAllSourcesToClear() {
+        let manager = KioskModeManager()
+        let firstWindow = NSObject()
+        let secondWindow = NSObject()
+
+        manager.setCameraOverlayVisible(true, source: ObjectIdentifier(firstWindow))
+        manager.setCameraOverlayVisible(true, source: ObjectIdentifier(secondWindow))
+        XCTAssertTrue(manager.isCameraOverlayVisible)
+
+        manager.setCameraOverlayVisible(false, source: ObjectIdentifier(firstWindow))
+        XCTAssertTrue(manager.isCameraOverlayVisible)
+
+        manager.setCameraOverlayVisible(false, source: ObjectIdentifier(secondWindow))
+        XCTAssertFalse(manager.isCameraOverlayVisible)
+
+        manager.setScreensaverVisible(true, source: ObjectIdentifier(firstWindow))
+        manager.setScreensaverVisible(true, source: ObjectIdentifier(secondWindow))
+        XCTAssertTrue(manager.isScreensaverVisible)
+
+        manager.setScreensaverVisible(false, source: ObjectIdentifier(firstWindow))
+        XCTAssertTrue(manager.isScreensaverVisible)
+
+        manager.setScreensaverVisible(false, source: ObjectIdentifier(secondWindow))
+        XCTAssertFalse(manager.isScreensaverVisible)
+    }
+
     // MARK: - Helpers
 
     private func persistKioskSettings(enabled: Bool) throws {

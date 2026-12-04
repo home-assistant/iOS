@@ -16,10 +16,12 @@ final class KioskSettingsViewModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
     private var isInitialLoad = true
+    private var isApplyingExternalUpdate = false
 
     init() {
         load()
         setupAutoSave()
+        observeExternalUpdates()
     }
 
     private func setupAutoSave() {
@@ -27,8 +29,32 @@ final class KioskSettingsViewModel: ObservableObject {
             .dropFirst() // Skip the value emitted for the current state
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                guard let self, !self.isInitialLoad else { return }
+                guard let self, !self.isInitialLoad, !self.isApplyingExternalUpdate else { return }
                 save()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Keeps multiple open kiosk settings screens (e.g. macOS Settings window + corner sheet) in sync
+    /// so editing in one never overwrites changes saved from the other.
+    private func observeExternalUpdates() {
+        Current.kiosk.settingsPublisher
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] incoming in
+                guard let self else { return }
+                var resolved = incoming
+                if resolved.serverId == nil {
+                    resolved.serverId = servers.first?.identifier.rawValue
+                }
+                guard resolved != settings else { return }
+                isApplyingExternalUpdate = true
+                let serverChanged = resolved.serverId != settings.serverId
+                settings = resolved
+                isApplyingExternalUpdate = false
+                if serverChanged {
+                    reloadPanels()
+                }
             }
             .store(in: &cancellables)
     }

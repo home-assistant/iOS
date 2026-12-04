@@ -192,6 +192,39 @@ final class SceneManager {
     /// `appCoordinator(for:)` so it stays in that window.
     var appCoordinator: Guarantee<AppCoordinator> { appCoordinatorPromise }
 
+    /// All live, non-retired frontend controllers across open windows, newest first.
+    @MainActor
+    var activeWebViewControllers: [WebViewController] {
+        var seen = Set<ObjectIdentifier>()
+        return registeredAppCoordinators.reversed().compactMap { entry -> WebViewController? in
+            guard let controller = entry.value?.frontend as? WebViewController, !controller.isRetired else {
+                return nil
+            }
+            guard seen.insert(ObjectIdentifier(controller)).inserted else { return nil }
+            return controller
+        }
+    }
+
+    /// The best dashboard window to handle an incoming remote command on multi-window platforms:
+    /// prefers the key foreground-active window, then any foreground window, then any live window.
+    @MainActor
+    var preferredWebViewController: WebViewController? {
+        let live = activeWebViewControllers
+        if let keyActive = live.first(where: {
+            guard let window = $0.presentationWindow else { return false }
+            return window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
+        }) {
+            return keyActive
+        }
+        if let foreground = live.first(where: {
+            let state = $0.presentationWindow?.windowScene?.activationState
+            return state == .foregroundActive || state == .foregroundInactive
+        }) {
+            return foreground
+        }
+        return live.first
+    }
+
     /// Called by `HomeAssistantView` once its coordinator exists.
     func registerAppCoordinator(_ coordinator: AppCoordinator) {
         registeredAppCoordinators.removeAll { $0.value == nil || $0.value === coordinator }
