@@ -1314,6 +1314,9 @@ Aktuálně je mTLS podporováno jen v systému iOS 17+. Může způsobovat probl
 "nfc.write.start_message" = "Podržte %@ poblíž zapisovatelného NFC štítku";
 "nfc.write.success_message" = "Štítek zapsán!";
 "no_label" = "Ne";
+"notification_action_failed.body" = "Vaše volba možná nedorazila do Home Assistanta. Zkontrolujte připojení a zkuste to znovu.";
+"notification_action_failed.body_with_action" = "\"%@\" možná nedorazila do Home Assistanta. Zkontrolujte připojení a zkuste to znovu.";
+"notification_action_failed.title" = "Akce oznámení selhala";
 "notification_service.failed_to_load" = "Načtení přílohy se nezdařilo";
 "notification_service.loading_dynamic_actions" = "Načítání akcí…";
 "notification_service.parser.camera.invalid_entity" = "Poskytnuté entiy_id bylo neplatné.";
@@ -2488,8 +2491,10 @@ Server odpovídá jen tehdy, když je aplikace otevřená, a přestane reagovat,
 "settings_sensors.loading_error.title" = "Načtení senzorů se nezdařilo";
 "settings_sensors.periodic_update.description" = "Pokud je tato funkce povolena a aplikace je otevřená v popředí, budou se tyto senzory aktualizovat s touto frekvencí.";
 "settings_sensors.periodic_update.description_foreground" = "Tato frekvence platí jen tehdy, když je aplikace otevřená na obrazovce. Když je aplikace na pozadí, systém iOS rozhoduje, kdy může aktualizovat senzory.";
+"settings_sensors.periodic_update.description_local_push" = "Tato frekvence platí, když je aplikace otevřená na obrazovce a vždy, když je připojena funkce Local Push. Jinak systém iOS rozhoduje, kdy může aplikace aktualizovat senzory na pozadí.";
 "settings_sensors.periodic_update.description_mac" = "Pokud je tato funkce povolena a aplikace je otevřená, budou se tyto senzory aktualizovat s touto frekvencí. Některé senzory se budou automaticky aktualizovat častěji.";
 "settings_sensors.periodic_update.foreground_header" = "Když je aplikace otevřená";
+"settings_sensors.periodic_update.local_push_warning" = "I když je připojena funkce Local Push, senzory se na pozadí aktualizují s touto frekvencí, což může vybíjet baterii.";
 "settings_sensors.periodic_update.off" = "Vypnuto";
 "settings_sensors.periodic_update.title" = "Pravidelná aktualizace";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3160,6 +3165,8 @@ I když žádná URL adresa není považována za bezpečnou, data tohoto server
 "web_view.add_to.option.NfcTag.title" = "NFC štítek";
 "web_view.add_to.option.WatchComplication.title" = "Komplikace hodinek";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Tato adresa dorazila do Home Assistanta, který toto zařízení nezná. K tomu obvykle dochází, když jsou ke stejnému zařízení Home Assistant Link připojeny dva systémy, například starý systém nebo systém z obnovené zálohy. Odpojte druhý systém od zařízení Home Assistant Link a poté se znovu přihlaste.";
+"web_view.empty_state.answered_by_another_server.title" = "Tuto adresu sdílejí dva systémy Home Assistanta";
 "web_view.empty_state.body" = "Zkontrolujte připojení nebo to zkuste znovu později. Pokud se Home Assistant restartuje, znovu se připojí po opětovném připojení k internetu.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Vymazat  mezipaměť a znovu načíst";
 "web_view.empty_state.client_certificate.import_button" = "Importovat certifikát";
