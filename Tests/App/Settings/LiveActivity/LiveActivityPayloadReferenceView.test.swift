@@ -1,5 +1,6 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 @testable import HomeAssistant
+import Shared
 import SharedTesting
 import SwiftUI
 import Testing
@@ -21,6 +22,12 @@ struct LiveActivityPayloadReferenceViewTests {
             of: NavigationStack { LiveActivityPayloadFieldView(field: .when) },
             drawHierarchyInKeyWindow: true
         )
+    }
+
+    @available(iOS 17.2, *)
+    @Test func settingsSearchFindsThePayloadReference() {
+        let titles = LiveActivitySettingsView.settingsSearchEntries.map(\.title)
+        #expect(titles.contains(L10n.LiveActivity.Reference.title))
     }
 }
 #endif
