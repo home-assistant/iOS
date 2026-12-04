@@ -405,6 +405,98 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    @Test func macOnlyConsumesTheThreeDashboardCommands() async throws {
+        let wasCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = wasCatalyst }
+
+        try await withWorld { world in
+            for command in KioskPushCommand.allCases {
+                let expected = [KioskPushCommand.showCamera, .hideCamera, .defaultDashboard].contains(command)
+                #expect(runKioskCommand(world, command.rawValue) == expected)
+            }
+            #expect(!runKioskCommand(world, "kiosk_unknown"))
+        }
+    }
+
+    @Test func macDashboardCommandsWorkOnTheActiveServerWithoutKioskMode() async throws {
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        let frontend = MockWebViewController()
+        frontend.server = server
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
+        Current.settingsStore.macDashboardCommandsEnabled = true
+
+        try await withWorld(
+            kiosk: KioskSettings(enabled: false, acceptRemoteCommands: false),
+            servers: servers
+        ) { world in
+            let presenter = CameraOverlayPresenter(kiosk: Current.kiosk)
+            let webhookId = server.info.connection.webhookID
+            let show = content(userInfo: ["webhook_id": webhookId, "entity_id": "camera.doorbell"])
+            let command = content(userInfo: ["webhook_id": webhookId])
+            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend, presenter: presenter)
+            #expect(presenter.displayedCamera?.entityId == "camera.doorbell")
+            let overlay = try #require(frontend.overlayedController)
+            presenter.overlayDidAppear(overlay)
+
+            world.manager.handleMacDashboardCommand(.hideCamera, content: command, on: frontend, presenter: presenter)
+            #expect(frontend.dismissOverlayControllerCalled)
+            #expect(!frontend.navigateToRootCalled)
+            presenter.overlayDidDisappear(overlay)
+            frontend.dismissOverlayControllerLastCompletion?()
+            frontend.overlayedController = nil
+
+            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend, presenter: presenter)
+            try presenter.overlayDidAppear(#require(frontend.overlayedController))
+            frontend.dismissOverlayControllerCalled = false
+            world.manager.handleMacDashboardCommand(
+                .defaultDashboard,
+                content: command,
+                on: frontend,
+                presenter: presenter
+            )
+            #expect(frontend.navigateToRootCalled)
+            #expect(frontend.dismissOverlayControllerCalled)
+        }
+    }
+
+    @Test func macDashboardCommandsIgnoreDisabledAndMismatchedDestinations() async throws {
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        let frontend = MockWebViewController()
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
+
+        try await withWorld(servers: servers) { world in
+            let presenter = CameraOverlayPresenter(kiosk: Current.kiosk)
+            let request = content(userInfo: ["webhook_id": server.info.connection.webhookID])
+            Current.settingsStore.macDashboardCommandsEnabled = true
+            world.manager.handleMacDashboardCommand(
+                .defaultDashboard,
+                content: request,
+                on: frontend,
+                presenter: presenter
+            )
+            #expect(!frontend.navigateToRootCalled)
+
+            frontend.server = server
+            let invalid = content(userInfo: ["webhook_id": server.info.connection.webhookID, "entity_id": "light.hall"])
+            world.manager.handleMacDashboardCommand(.showCamera, content: invalid, on: frontend, presenter: presenter)
+            #expect(!frontend.presentOverlayControllerCalled)
+
+            Current.settingsStore.macDashboardCommandsEnabled = false
+            world.manager.handleMacDashboardCommand(
+                .defaultDashboard,
+                content: request,
+                on: frontend,
+                presenter: presenter
+            )
+            #expect(!frontend.navigateToRootCalled)
+        }
+    }
+
     // MARK: - Remote notification registration
 
     @Test func registrationCallbacksDoNotRequireFirebase() async throws {

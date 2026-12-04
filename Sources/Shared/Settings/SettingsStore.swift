@@ -709,6 +709,15 @@ public class SettingsStore {
         }
     }
 
+    public var macDashboardCommandsEnabled: Bool {
+        get {
+            prefs.bool(forKey: "macDashboardCommandsEnabled")
+        }
+        set {
+            prefs.set(newValue, forKey: "macDashboardCommandsEnabled")
+        }
+    }
+
     /// Whether tapping a notification offers the actions it carries, which iOS otherwise only reveals
     /// once the notification is pressed and held. Opt-in: a tap normally just opens the app, and
     /// turning a tap into a question is a change of habit the user asks for.

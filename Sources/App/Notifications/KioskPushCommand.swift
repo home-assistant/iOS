@@ -29,6 +29,15 @@ enum KioskPushCommand: String, CaseIterable {
         message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    var isMacDashboardCommand: Bool {
+        switch self {
+        case .showCamera, .hideCamera, .defaultDashboard:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// The payload key holding this command's numeric level, for commands that take one.
     var levelKey: String? {
         switch self {

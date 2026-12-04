@@ -174,6 +174,18 @@ final class CameraOverlayPresenterTests: XCTestCase {
         XCTAssertFalse(kiosk.isCameraOverlayVisible)
     }
 
+    func testWindowScopedHideLeavesTheCameraInAnotherWindow() throws {
+        let overlay = try showAndPresent(frontDoor)
+        let otherWindow = MockWebViewController()
+
+        presenter.hide(on: otherWindow, onlyInPresentingWebView: true)
+
+        XCTAssertFalse(otherWindow.dismissOverlayControllerCalled)
+        XCTAssertFalse(webViewController.dismissOverlayControllerCalled)
+        XCTAssertIdentical(webViewController.overlayedController, overlay)
+        XCTAssertTrue(presenter.isDisplaying(frontDoor))
+    }
+
     func testHideWhileTheCameraIsStillBeingPresentedWaitsForItToAppear() throws {
         show(frontDoor)
         let controller = try XCTUnwrap(webViewController.overlayedController)

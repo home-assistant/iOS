@@ -192,6 +192,16 @@ final class SceneManager {
     /// `appCoordinator(for:)` so it stays in that window.
     var appCoordinator: Guarantee<AppCoordinator> { appCoordinatorPromise }
 
+    /// The active Mac dashboard window. A push should not open a window or run in a dashboard behind Settings.
+    @MainActor
+    var keyWebViewController: WebViewController? {
+        guard UIApplication.shared.applicationState == .active else { return nil }
+        return registeredAppCoordinators.reversed().compactMap(\.value).first { coordinator in
+            guard let window = coordinator.window else { return false }
+            return window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
+        }?.frontend as? WebViewController
+    }
+
     /// Called by `HomeAssistantView` once its coordinator exists.
     func registerAppCoordinator(_ coordinator: AppCoordinator) {
         registeredAppCoordinators.removeAll { $0.value == nil || $0.value === coordinator }

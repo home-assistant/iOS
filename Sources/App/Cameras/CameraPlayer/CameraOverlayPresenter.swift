@@ -12,6 +12,7 @@ final class CameraOverlayPresenter {
 
     private(set) var displayedCamera: Camera?
     private weak var overlayController: UIViewController?
+    private weak var presentingWebView: (any WebViewControllerProtocol)?
     /// Set from `show` until the overlay has appeared: the web view presents on a later turn of the main
     /// queue, so for a moment the overlay exists without being on screen.
     private var isPresenting = false
@@ -83,6 +84,7 @@ final class CameraOverlayPresenter {
         controller.modalPresentationCapturesStatusBarAppearance = true
 
         overlayController = controller
+        presentingWebView = webViewController
         displayedCamera = camera
         isPresenting = true
         hideWhenPresented = false
@@ -98,8 +100,10 @@ final class CameraOverlayPresenter {
         show(entityId: entityId, server: server, on: webViewController)
     }
 
-    func hide(on webViewController: WebViewControllerProtocol) {
+    /// App-wide kiosk commands can dismiss a detached overlay. Mac dashboard commands only affect their window.
+    func hide(on webViewController: WebViewControllerProtocol, onlyInPresentingWebView: Bool = false) {
         precondition(Thread.isMainThread)
+        guard !onlyInPresentingWebView || presentingWebView === webViewController else { return }
         guard let overlayController else {
             Current.Log.info("No camera is on display, ignoring hide request")
             clearState()
@@ -167,6 +171,7 @@ final class CameraOverlayPresenter {
 
     private func clearState() {
         overlayController = nil
+        presentingWebView = nil
         displayedCamera = nil
         isPresenting = false
         hideWhenPresented = false

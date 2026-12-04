@@ -7701,6 +7701,12 @@ public enum L10n {
         /// Synced Categories
         public static var header: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.header") }
       }
+      public enum DashboardCommands {
+        /// Allows Home Assistant automations to show or hide a camera and return to the default dashboard while this app is in the foreground.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.notifications.dashboard_commands.footer") }
+        /// Allow dashboard commands
+        public static var title: String { return L10n.tr("Localizable", "settings_details.notifications.dashboard_commands.title") }
+      }
       public enum ForceCloseWarning {
         /// Shows a notification when the app is closed, since closing stops location and sensor updates until you reopen it. Requires notifications permission and location access set to 'Always'.
         public static var footer: String { return L10n.tr("Localizable", "settings_details.notifications.force_close_warning.footer") }

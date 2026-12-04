@@ -28,6 +28,7 @@ struct NotificationSettingsViewTests {
         withCatalyst(false) {
             let titles = NotificationSettingsView.settingsSearchEntries.map(\.title)
             #expect(titles.contains(L10n.SettingsDetails.Notifications.ForceCloseWarning.title))
+            #expect(!titles.contains(L10n.SettingsDetails.Notifications.DashboardCommands.title))
         }
     }
 
@@ -35,6 +36,7 @@ struct NotificationSettingsViewTests {
         withCatalyst(true) {
             let titles = NotificationSettingsView.settingsSearchEntries.map(\.title)
             #expect(!titles.contains(L10n.SettingsDetails.Notifications.ForceCloseWarning.title))
+            #expect(titles.contains(L10n.SettingsDetails.Notifications.DashboardCommands.title))
             #expect(titles.contains(L10n.SettingsDetails.Notifications.Sounds.title))
         }
     }
@@ -92,6 +94,19 @@ struct NotificationSettingsViewTests {
         #expect(Current.settingsStore.clearBadgeAutomatically == !previousClear)
         viewModel.forceCloseWarningEnabled = false
         #expect(!Current.settingsStore.forceCloseWarningEnabled)
+    }
+
+    @MainActor
+    @Test func dashboardCommandsToggleWritesThroughToSettings() {
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
+        Current.settingsStore.macDashboardCommandsEnabled = false
+
+        let viewModel = NotificationSettingsViewModel()
+        #expect(!viewModel.macDashboardCommandsEnabled)
+
+        viewModel.macDashboardCommandsEnabled = true
+        #expect(Current.settingsStore.macDashboardCommandsEnabled)
     }
 
     /// Presented from a notification, the screen offers Done; clearing the badge resets the count.

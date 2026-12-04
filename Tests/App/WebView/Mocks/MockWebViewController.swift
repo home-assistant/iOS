@@ -4,7 +4,7 @@ import Shared
 import UIKit
 import XCTest
 
-final class MockWebViewController: WebViewControllerProtocol {
+final class MockWebViewController: WebViewControllerProtocol, WebFrontend {
     var webViewExternalMessageHandler: WebViewExternalMessageHandlerProtocol
     var canGoBack: Bool = false
     var canGoForward: Bool = false
@@ -35,6 +35,7 @@ final class MockWebViewController: WebViewControllerProtocol {
     var updateImprovEntryViewCalled = false
     var lastUpdateImprovEntryViewState = false
     var refreshCalled = false
+    var navigateToRootCalled = false
     var presentAlertControllerCalled = false
     var shownBannerRequests = [BannerRequest]()
     var hiddenBannerIDs = [String]()
@@ -158,6 +159,16 @@ final class MockWebViewController: WebViewControllerProtocol {
     func refresh() {
         refreshCalled = true
     }
+
+    func navigateToRoot() {
+        navigateToRootCalled = true
+    }
+
+    func show(alert: ServerAlert) {}
+
+    func open(inline url: URL, avoidUnnecessaryReload: Bool) {}
+
+    func openPanel(_ url: URL) {}
 
     func handleOverlayDismissed() {
         handleOverlayDismissedCallCount += 1

@@ -21,7 +21,16 @@ struct NotificationSettingsView: View {
             historySnoozeSoundsSection
             tapActionsSection
             badgeSection
-            if !Current.isCatalyst {
+            if Current.isCatalyst {
+                Section {
+                    Toggle(
+                        L10n.SettingsDetails.Notifications.DashboardCommands.title,
+                        isOn: $viewModel.macDashboardCommandsEnabled
+                    )
+                } footer: {
+                    Text(L10n.SettingsDetails.Notifications.DashboardCommands.footer)
+                }
+            } else {
                 forceCloseWarningSection
             }
         }
@@ -180,6 +189,12 @@ final class NotificationSettingsViewModel: ObservableObject {
         }
     }
 
+    @Published var macDashboardCommandsEnabled: Bool = Current.settingsStore.macDashboardCommandsEnabled {
+        didSet {
+            Current.settingsStore.macDashboardCommandsEnabled = macDashboardCommandsEnabled
+        }
+    }
+
     @Published var forceCloseWarningEnabled: Bool = Current.settingsStore.forceCloseWarningEnabled {
         didSet {
             Current.settingsStore.forceCloseWarningEnabled = forceCloseWarningEnabled
@@ -226,7 +241,7 @@ final class NotificationSettingsViewModel: ObservableObject {
 }
 
 extension NotificationSettingsView: SettingsScreenSearchable {
-    /// Only index rows the screen can actually present: the force-close toggle is absent on Catalyst.
+    /// Only index rows the screen can actually present on the current platform.
     static var settingsSearchEntries: [SettingsSearchEntry] {
         var entries = [
             SettingsSearchEntry(L10n.SettingsDetails.Notifications.Permission.title),
@@ -237,7 +252,9 @@ extension NotificationSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.SettingsDetails.Notifications.BadgeSection.Button.title),
             SettingsSearchEntry(L10n.SettingsDetails.Notifications.BadgeSection.AutomaticSetting.title),
         ]
-        if !Current.isCatalyst {
+        if Current.isCatalyst {
+            entries.append(SettingsSearchEntry(L10n.SettingsDetails.Notifications.DashboardCommands.title))
+        } else {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.Notifications.ForceCloseWarning.title))
         }
         return entries

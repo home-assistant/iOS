@@ -525,6 +525,20 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return nil
         }
 
+        if Current.isCatalyst {
+            guard let command = KioskPushCommand(message: message), command.isMacDashboardCommand else {
+                return nil
+            }
+            DispatchQueue.main.async { [weak self] in
+                self?.handleMacDashboardCommand(
+                    command,
+                    content: content,
+                    on: Current.sceneManager.keyWebViewController
+                )
+            }
+            return []
+        }
+
         let kioskSettings = Current.kiosk.settings
         guard kioskSettings.acceptRemoteCommands else {
             Current.Log.info("Ignoring kiosk remote command (disabled in settings): \(message)")
@@ -548,6 +562,39 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         }
 
         return []
+    }
+
+    @MainActor
+    func handleMacDashboardCommand(
+        _ command: KioskPushCommand,
+        content: UNNotificationContent,
+        on frontend: (any WebFrontend & WebViewControllerProtocol)?,
+        presenter: CameraOverlayPresenter? = nil
+    ) {
+        guard Current.settingsStore.macDashboardCommandsEnabled,
+              let webhookId = webhookId(from: content.userInfo),
+              let server = Current.servers.server(forWebhookID: webhookId),
+              let frontend,
+              frontend.server.identifier == server.identifier else {
+            return
+        }
+
+        let presenter = presenter ?? .shared
+        switch command {
+        case .showCamera:
+            guard let entityId = cameraEntityId(from: content.userInfo) else {
+                Current.Log.error("Received kiosk_show_camera command without a valid camera entity_id")
+                return
+            }
+            presenter.show(entityId: entityId, server: server, on: frontend)
+        case .hideCamera:
+            presenter.hide(on: frontend, onlyInPresentingWebView: true)
+        case .defaultDashboard:
+            presenter.hide(on: frontend, onlyInPresentingWebView: true)
+            frontend.navigateToRoot()
+        default:
+            return
+        }
     }
 
     private func performKioskCommand(_ command: KioskPushCommand, userInfo: [AnyHashable: Any]) {
