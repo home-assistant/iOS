@@ -20,9 +20,7 @@ struct CustomWidgetsListView: View {
                 Text(verbatim: L10n.SettingsDetails.Widgets.ReloadAll.description)
             }
 
-            DebugDatabaseTransferSection(part: .customWidgets) {
-                viewModel.loadWidgets()
-            }
+            DebugDatabaseTransferSection(part: .customWidgets, onImportComplete: viewModel.loadWidgets)
 
             if #available(iOS 17, *) {
                 Section {

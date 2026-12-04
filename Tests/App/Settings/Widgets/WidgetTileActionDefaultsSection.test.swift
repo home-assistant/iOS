@@ -51,16 +51,27 @@ struct WidgetTileActionDefaultsSectionTests {
         #expect(WidgetTileActionDefaults.offeredActions == [.default, .moreInfoDialog, .toggle, .nothing])
     }
 
-    @Test func pickingABehaviorFromTheMenuSelectsIt() async {
-        var picked: ItemAction?
-        let driver = await SwiftUIScreenDriver.show(List {
-            WidgetTileActionMenuItems(selection: .default) { picked = $0 }
-        })
-        defer { driver.close() }
+    @Test func pickingABehaviorFromTheMenuSelectsIt() async throws {
+        try await Self.withStore { store in
+            let viewModel = WidgetTileActionDefaultsViewModel(store: store, reloadWidgets: {})
+            let driver = await SwiftUIScreenDriver.show(List {
+                WidgetTileActionMenuItems(viewModel: viewModel, field: \.tapAction)
+            })
+            defer { driver.close() }
 
-        let tapped = await driver.tapButton(titled: ItemAction.toggle.name)
-        #expect(tapped)
-        #expect(picked == .toggle)
+            let tapped = await driver.tapButton(titled: ItemAction.toggle.name)
+            #expect(tapped)
+            #expect(store.widgetTileActionDefaults == .init(tapAction: .toggle))
+        }
+    }
+
+    /// Without a reload of its own, a change redraws every widget.
+    @Test func changesReloadEveryWidgetByDefault() async throws {
+        try await Self.withStore { store in
+            let viewModel = WidgetTileActionDefaultsViewModel(store: store)
+            viewModel.set(\.iconAction, to: .nothing)
+            #expect(store.widgetTileActionDefaults == .init(iconAction: .nothing))
+        }
     }
 
     @Test func pickersAreNamedAfterTheirRow() async throws {

@@ -35,9 +35,7 @@ struct WidgetTileActionDefaultsSection: View {
             Text(verbatim: title)
             Spacer()
             Menu {
-                WidgetTileActionMenuItems(selection: selection) { action in
-                    viewModel.set(field, to: action)
-                }
+                WidgetTileActionMenuItems(viewModel: viewModel, field: field)
             } label: {
                 Text(selection.name)
             }

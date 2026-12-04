@@ -3,15 +3,15 @@ import SwiftUI
 
 /// One entry per behavior that can be picked for every entity tile, the picked one checked.
 struct WidgetTileActionMenuItems: View {
-    let selection: ItemAction
-    let select: (ItemAction) -> Void
+    @ObservedObject var viewModel: WidgetTileActionDefaultsViewModel
+    let field: WritableKeyPath<WidgetTileActionDefaults, ItemAction>
 
     var body: some View {
         ForEach(WidgetTileActionDefaults.offeredActions, id: \.id) { action in
             Button {
-                select(action)
+                viewModel.set(field, to: action)
             } label: {
-                if action == selection {
+                if action == viewModel.defaults[keyPath: field] {
                     Label(action.name, systemSymbol: .checkmark)
                 } else {
                     Text(action.name)
@@ -23,6 +23,6 @@ struct WidgetTileActionMenuItems: View {
 
 #Preview {
     List {
-        WidgetTileActionMenuItems(selection: .toggle) { _ in }
+        WidgetTileActionMenuItems(viewModel: .init(), field: \.tapAction)
     }
 }
