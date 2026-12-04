@@ -191,11 +191,14 @@ public extension HomeAssistantAPI {
     }
     #endif
 
-    func updateComplications(passively: Bool) -> Promise<Void> {
+    func updateComplications(
+        passively: Bool,
+        using communicator: WatchConnectivityManager = Communicator.shared
+    ) -> Promise<Void> {
         #if os(iOS)
         // The cached state: this runs once per server on every connect, and the live getters block
         // on WCSession's operation queue.
-        guard case .paired = Communicator.shared.lastKnownWatchState else {
+        guard case .paired = communicator.lastKnownWatchState else {
             Current.Log.verbose("skipping complication updates; no paired watch")
             return .value(())
         }
@@ -262,14 +265,14 @@ public enum WatchMirrorPushCoordinator {
     /// Window over which repeated triggers coalesce into a single push.
     public static let debounceInterval: TimeInterval = 3
     /// Serial queue guarding the de-dup cache and debounce work item.
-    private static let queue = DispatchQueue(label: AppConstants.BundleID + ".watchMirrorPush")
+    static let queue = DispatchQueue(label: AppConstants.BundleID + ".watchMirrorPush")
     private static var pendingWork: DispatchWorkItem?
     private static var lastPushedData: Data?
     /// Whether any trigger coalesced into the pending push was a complication change, so the watch is
     /// told to re-render once it has the new rows. Tracked separately from the push's `reason`, which
     /// is only the newest trigger: a complication save followed by an unrelated trigger within the
     /// debounce window would otherwise silently lose its refresh.
-    private static var pendingComplicationRefresh = false
+    static var pendingComplicationRefresh = false
 
     private static let peerMirrorVersionKey = "watchMirrorPeerVersion"
 
@@ -337,12 +340,12 @@ public enum WatchMirrorPushCoordinator {
         }.cauterize()
     }
 
-    private static func performPush(reason: Reason) {
+    static func performPush(reason: Reason, using communicator: WatchConnectivityManager = Communicator.shared) {
         // Consumed up front: whether the watch gets asked to re-render is decided per push, and a
         // failed one leaves the ask to the next push rather than firing against data that never landed.
         let refreshesComplications = pendingComplicationRefresh
         pendingComplicationRefresh = false
-        guard case .paired(.installed) = Communicator.shared.currentWatchState else {
+        guard case .paired(.installed) = communicator.currentWatchState else {
             Current.Log.verbose("Skip watch mirror push (\(reason.logDescription)): watch unavailable")
             return
         }
@@ -365,7 +368,7 @@ public enum WatchMirrorPushCoordinator {
             guard !carriedKeys.isEmpty else {
                 Current.Log.verbose("Skip watch mirror push (\(reason.logDescription)): no table changed")
                 // Nothing to send, but the watch already holds the complications — let it re-render now.
-                if refreshesComplications { WatchComplicationRefreshRequest.send() }
+                if refreshesComplications { WatchComplicationRefreshRequest.send(using: communicator) }
                 return
             }
             let encoded = try payload.encodeForWatch()
@@ -382,7 +385,7 @@ public enum WatchMirrorPushCoordinator {
         }
         if data == lastPushedData {
             Current.Log.verbose("Skip watch mirror push (\(reason.logDescription)): unchanged")
-            if refreshesComplications { WatchComplicationRefreshRequest.send() }
+            if refreshesComplications { WatchComplicationRefreshRequest.send(using: communicator) }
             return
         }
         lastPushedData = data
@@ -395,7 +398,7 @@ public enum WatchMirrorPushCoordinator {
         if compressed {
             metadata[WatchDatabaseMirror.compressedKey] = true
         }
-        Communicator.shared.transfer(HAWatchConnectivity.Blob(
+        communicator.transfer(HAWatchConnectivity.Blob(
             identifier: WatchDatabaseMirror.blobIdentifier,
             content: data,
             metadata: metadata
@@ -405,7 +408,7 @@ public enum WatchMirrorPushCoordinator {
                 // The transfer completes on delivery, so the watch now holds the new complication
                 // rows: this is the moment it can be told to fetch their values and re-render, rather
                 // than waiting for its next periodic refresh.
-                if refreshesComplications { WatchComplicationRefreshRequest.send() }
+                if refreshesComplications { WatchComplicationRefreshRequest.send(using: communicator) }
             case let .failure(error):
                 Current.Log.error("Watch mirror push transfer failed (\(reason.logDescription)): \(error)")
                 // The watch got nothing, so drop both beliefs: the next push rebuilds in full.
