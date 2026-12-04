@@ -51,9 +51,9 @@ final class SensorPermissionRequester {
              .localNetwork:
             return true
         case .calendar, .mediaLibrary:
-            // Only Labs sensors need these, and both are iPhone and iPad only: the Mac app's sandbox
-            // has no calendar entitlement, and the Music app's player doesn't exist there.
-            return SensorLabs.isAvailable && !Current.isCatalyst
+            // Both are iPhone and iPad only: the Mac app's sandbox has no calendar entitlement, and the
+            // Music app's player doesn't exist there.
+            return !Current.isCatalyst
         }
     }
 

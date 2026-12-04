@@ -67,18 +67,9 @@ struct SensorPermissionTests {
         #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.phoneCall.rawValue) == nil)
     }
 
-    @Test func calendarAndMediaLibraryAreOnlyOfferedWithTheLabsSensors() {
-        let previous = Current.isTestFlight
-        defer { Current.isTestFlight = previous }
+    @Test func calendarAndMediaLibraryCanBeAskedForOnIPhoneAndIPad() {
         let requester = SensorPermissionRequester.shared
-
-        Current.isTestFlight = false
-        #expect(!requester.isAvailable(.calendar))
-        #expect(!requester.isAvailable(.mediaLibrary))
-        #expect(!SensorPermissionsViewModel().availablePermissions.contains(.calendar))
-
-        Current.isTestFlight = true
-        #expect(requester.isAvailable(.calendar))
+        #expect(requester.isAvailable(.calendar) == !Current.isCatalyst)
         #expect(requester.isAvailable(.mediaLibrary) == !Current.isCatalyst)
         #expect(SensorPermissionsViewModel().settingsDestination(for: .calendar) == .calendar)
         #expect(SensorPermissionsViewModel().settingsDestination(for: .mediaLibrary) == .mediaLibrary)

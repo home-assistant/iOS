@@ -34,16 +34,4 @@ public enum SensorLabs {
         guard let uniqueID else { return false }
         return sensorIDs.contains(uniqueID)
     }
-
-    /// Whether this build offers the Labs sensors at all.
-    public static var isAvailable: Bool {
-        // Labs sensors, limited to TestFlight builds while they mature.
-        Current.isTestFlight
-    }
-
-    /// Whether this build lists, registers and reports the sensor: every sensor outside Labs, and the
-    /// Labs ones only where `isAvailable` lets them through.
-    public static func isOffered(uniqueID: String?) -> Bool {
-        isAvailable || !isLabs(uniqueID: uniqueID)
-    }
 }

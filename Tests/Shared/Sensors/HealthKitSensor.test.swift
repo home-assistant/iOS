@@ -448,9 +448,6 @@ class HealthKitSensorTests: XCTestCase {
     }
 
     func testMindfulMinutesReadTodayAndStateOfMindLooksBack() throws {
-        let previousTestFlight = Current.isTestFlight
-        defer { Current.isTestFlight = previousTestFlight }
-        Current.isTestFlight = true
         let mindful = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
         let stateOfMind = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_state_of_mind"))
         Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [mindful.uniqueID, stateOfMind.uniqueID])
@@ -470,20 +467,6 @@ class HealthKitSensorTests: XCTestCase {
         )
         XCTAssertEqual(sensor(mindful, in: sensors)?.State as? Int, 12)
         XCTAssertEqual(sensor(stateOfMind, in: sensors)?.State as? Double, -0.35)
-    }
-
-    func testLabsMetricsChosenOnTestFlightAreNeitherReadNorReportedElsewhere() throws {
-        let previousTestFlight = Current.isTestFlight
-        defer { Current.isTestFlight = previousTestFlight }
-        let mindful = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
-        Current.sensors.setEnabledForAllServers(true, forUniqueID: mindful.uniqueID)
-        Current.isTestFlight = false
-
-        let sensors = try generateSensors()
-
-        XCTAssertNil(sensor(mindful, in: sensors))
-        XCTAssertEqual(queryCount(mindful.uniqueID), 0)
-        XCTAssertNotNil(sensor(activeEnergy, in: sensors))
     }
 
     func testEnablingASecondRingMetricObservesItDespiteTheSharedIdentifier() throws {
