@@ -113,6 +113,57 @@ class WebhookResponseUpdateComplicationsTests: XCTestCase {
         let rendered = stored?.renderedValues()
         XCTAssertEqual(rendered?[.textArea("Row1Column1")] as? String, "rendered_value")
     }
+
+    func testANewerRequestAlwaysReplacesAnOlderOne() {
+        let older = WebhookRequest(type: "render_template", data: ["a": 1])
+        let newer = WebhookRequest(type: "render_template", data: ["b": 2])
+        XCTAssertTrue(WebhookResponseUpdateComplications.shouldReplace(request: older, with: newer))
+    }
+
+    func testUnmatchedRenderResultsLeaveTheStoredComplicationsAlone() throws {
+        let complication = makeComplication(
+            identifier: "c1",
+            serverIdentifier: api.server.identifier.rawValue,
+            textAreas: ["Row1Column1": "{{ states('sensor.one') }}"]
+        )
+        try complication.save()
+
+        let handler = WebhookResponseUpdateComplications(api: api)
+        let request = WebhookResponseUpdateComplications.request(for: [complication])!
+        let result: [String: Any] = [
+            "without-a-separator": "ignored",
+            "missing|textArea,Row1Column1": "ignored too",
+        ]
+
+        let expectation = expectation(description: "result")
+        handler.handle(request: .value(request), result: .value(result)).done { handlerResult in
+            XCTAssertNil(handlerResult.notification)
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: 30)
+
+        let stored = try Current.database().read { db in
+            try WatchComplication.fetchOne(db, key: "c1")
+        }
+        XCTAssertNil(stored?.renderedValues()[.textArea("Row1Column1")])
+    }
+
+    func testAFailedWriteStillCompletesTheResponse() throws {
+        let previousDatabase = Current.database
+        defer { Current.database = previousDatabase }
+        let empty = try DatabaseQueue()
+        Current.database = { empty }
+
+        let handler = WebhookResponseUpdateComplications(api: api)
+        let request = WebhookRequest(type: "render_template", data: [:])
+
+        let expectation = expectation(description: "result")
+        handler.handle(request: .value(request), result: .value(["c1|key": "value"])).done { handlerResult in
+            XCTAssertNil(handlerResult.notification)
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: 30)
+    }
 }
 
 private class FakeHomeAssistantAPI: HomeAssistantAPI {}

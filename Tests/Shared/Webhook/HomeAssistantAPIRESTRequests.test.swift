@@ -67,6 +67,61 @@ struct HomeAssistantAPIRESTRequestsTests {
         }
     }
 
+    @Test func logbookEntriesAreDecoded() async throws {
+        let api = makeAPI()
+        try await withStub(path: "/api/logbook", { _ in
+            json([
+                [
+                    "entity_id": "light.kitchen",
+                    "when": "2026-04-23T10:00:00.123+0000",
+                    "domain": "light",
+                    "message": "turned on",
+                    "state": "on",
+                    "name": "Kitchen",
+                    "icon": "mdi:lightbulb",
+                ],
+                ["entity_id": "sun.sun", "when": "2026-04-23T11:00:00.000+0000"],
+            ])
+        }) {
+            let entries = try await api.GetLogbook().asyncValue()
+            #expect(entries.map(\.entityId) == ["light.kitchen", "sun.sun"])
+            let kitchen = try #require(entries.first)
+            #expect(abs(kitchen.when.timeIntervalSince1970 - 1_776_938_400.123) < 0.001)
+            #expect(kitchen.domain == "light")
+            #expect(kitchen.message == "turned on")
+            #expect(kitchen.state == "on")
+            #expect(kitchen.name == "Kitchen")
+            #expect(kitchen.iconName == "mdi:lightbulb")
+            #expect(entries.last?.domain == nil)
+        }
+    }
+
+    @Test func requestsWithoutAURLToReachTheServerFail() async throws {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+        }
+        let api = HomeAssistantAPI(server: server)
+
+        let string: Promise<String> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await string.asyncValue() }
+        let object: Promise<StreamCameraResponse> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await object.asyncValue() }
+        let array: Promise<[StreamCameraResponse]> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await array.asyncValue() }
+        let explicit: Promise<HomeAssistantAPI.PushActionInfo> = api.requestImmutable(
+            path: "a",
+            callingFunctionName: "t"
+        )
+        await #expect(throws: ServerConnectionError.self) { try await explicit.asyncValue() }
+        await #expect(throws: ServerConnectionError.self) {
+            try await api.getCameraSnapshot(cameraEntityID: "camera.door").asyncValue()
+        }
+        await #expect(throws: ServerConnectionError.self) {
+            try await api.DownloadDataAt(url: URL(string: "/local/a.png")!, needsAuth: true).asyncValue()
+        }
+    }
+
     @Test func immutableMappableRequestsDecodeOrReject() async throws {
         let api = makeAPI()
         try await withStub(path: "/api/action", { _ in json(["identifier": "OK", "category": "ALARM"]) }) {

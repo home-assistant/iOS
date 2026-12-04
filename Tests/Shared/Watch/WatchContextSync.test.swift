@@ -114,6 +114,15 @@ struct WatchContextSync_test {
         #expect(error != nil)
     }
 
+    @Test func anOversizedContextIsHandedToTheMirrorInstead() async {
+        // Well past the ~262 KB application context ceiling, so no session is ever asked.
+        let context = HAWatchConnectivity.Context(content: ["complications": Data(count: 300_000)])
+
+        let error = await HomeAssistantAPI.watchContextSyncQueue.sync(context, timeout: 10)
+
+        #expect(error == nil)
+    }
+
     @Test func entryPointsDoNothingWithoutAPairedWatch() async {
         let error = await HomeAssistantAPI.SyncWatchContext()
         #expect(error == nil)

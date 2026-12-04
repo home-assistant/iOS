@@ -53,6 +53,33 @@ final class HomeAssistantAPIRegisterTests: XCTestCase {
         return { registration }
     }
 
+    func testRegistrationWithoutTheMobileAppIntegrationFails() async throws {
+        _ = stubRegistration(statusCode: 404)
+
+        do {
+            try await HomeAssistantAPI(server: Server.fake()).register().asyncValue()
+            XCTFail("registered without the integration")
+        } catch {
+            XCTAssertEqual(error as? HomeAssistantAPI.APIError, .mobileAppComponentNotLoaded)
+        }
+    }
+
+    func testRegistrationCarriesThePushTokenAndLeavesTheDeviceIDOutForOldServers() async throws {
+        let previousPushID = Current.settingsStore.pushID
+        defer { Current.settingsStore.pushID = previousPushID }
+        Current.settingsStore.pushID = "push-token"
+        let body = stubRegistrationBody()
+        let server = Server.fake { $0.version = Version(major: 0, minor: 103, patch: 0) }
+
+        try await HomeAssistantAPI(server: server).register().asyncValue()
+
+        let registration = try XCTUnwrap(body())
+        XCTAssertNil(registration["device_id"])
+        let appData = try XCTUnwrap(registration["app_data"] as? [String: Any])
+        XCTAssertEqual(appData["push_token"] as? String, "push-token")
+        XCTAssertEqual(appData["push_url"] as? String, AppConstants.Firebase.pushURLString)
+    }
+
     func testRegistrationBelongsToTheOwnerOfTheIdentifierItWasMadeWith() async throws {
         Current.settingsStore.prefs.set("other-device", forKey: SettingsStore.integrationDeviceIDKey)
         let registeredDeviceID = stubRegistration()

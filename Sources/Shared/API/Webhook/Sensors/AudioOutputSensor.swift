@@ -71,43 +71,45 @@ final class AudioOutputSensor: SensorProvider {
         let _: iOSAudioOutputSensorUpdateSignaler = request.dependencies.updateSignaler(for: self)
 
         return outputs.map { output in
-            let type = output.portType
             var audioOutput = AudioOutput(identifier: nil, display: "\(output.portName)")
-
-            switch type {
-            case .airPlay:
-                audioOutput.type = "AirPlay"
-            case .bluetoothA2DP:
-                audioOutput.type = "Bluetooth A2DP"
-            case .bluetoothHFP:
-                audioOutput.type = "Bluetooth HFP"
-            case .bluetoothLE:
-                audioOutput.type = "Bluetooth LE"
-            case .builtInMic:
-                audioOutput.type = "Built-in Mic"
-            case .builtInReceiver:
-                audioOutput.type = "Built-in Receiver"
-            case .builtInSpeaker:
-                audioOutput.type = "Built-in Speaker"
-            case .carAudio:
-                // Car Audio is always CarPlay https://bignerdranch.com/blog/detecting-caraudio/
-                audioOutput.type = "CarPlay"
-            case .HDMI:
-                audioOutput.type = "HDMI"
-            case .headphones:
-                audioOutput.type = "Headphones"
-            case .headsetMic:
-                audioOutput.type = "Headset Mic"
-            case .lineIn:
-                audioOutput.type = "Line In"
-            case .lineOut:
-                audioOutput.type = "Line Out"
-            case .usbAudio:
-                audioOutput.type = "Usb Audio"
-            default:
-                audioOutput.type = "Unknown"
-            }
+            audioOutput.type = Self.typeName(for: output.portType)
             return audioOutput
+        }
+    }
+
+    static func typeName(for port: AVAudioSession.Port) -> String {
+        switch port {
+        case .airPlay:
+            return "AirPlay"
+        case .bluetoothA2DP:
+            return "Bluetooth A2DP"
+        case .bluetoothHFP:
+            return "Bluetooth HFP"
+        case .bluetoothLE:
+            return "Bluetooth LE"
+        case .builtInMic:
+            return "Built-in Mic"
+        case .builtInReceiver:
+            return "Built-in Receiver"
+        case .builtInSpeaker:
+            return "Built-in Speaker"
+        case .carAudio:
+            // Car Audio is always CarPlay https://bignerdranch.com/blog/detecting-caraudio/
+            return "CarPlay"
+        case .HDMI:
+            return "HDMI"
+        case .headphones:
+            return "Headphones"
+        case .headsetMic:
+            return "Headset Mic"
+        case .lineIn:
+            return "Line In"
+        case .lineOut:
+            return "Line Out"
+        case .usbAudio:
+            return "Usb Audio"
+        default:
+            return "Unknown"
         }
     }
     #endif
