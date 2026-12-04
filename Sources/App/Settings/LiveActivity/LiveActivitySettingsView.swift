@@ -259,12 +259,13 @@ struct LiveActivitySettingsView: View {
                 id: "workout",
                 name: L10n.LiveActivity.Sample.Workout.title,
                 summary: L10n.LiveActivity.Sample.Workout.summary,
-                note: L10n.LiveActivity.Sample.Workout.note,
+                note: L10n.LiveActivity.Sample.Workout.timerNote,
                 tag: "debug-workout",
                 title: "Workout",
                 stages: [.init(
                     message: "Session in progress",
                     countdownSeconds: 20 * 60,
+                    timerStartsNow: true,
                     icon: "mdi:run",
                     color: "#4CAF50",
                     progressBarColor: "#4CAF50",
@@ -757,6 +758,7 @@ struct LiveActivitySample: Identifiable {
         /// Seconds remaining at the moment the stage is applied (maps to `when` + `when_relative: true`).
         /// `0` or a negative value lies at or before "now", which renders as a count-up timer. `nil` = no timer.
         var countdownSeconds: Double?
+        var timerStartsNow = false
         var icon: String?
         var color: String?
         var backgroundColor: String?
@@ -767,13 +769,15 @@ struct LiveActivitySample: Identifiable {
         func contentState() -> HALiveActivityAttributes.ContentState {
             // countdownEnd is relative to now so the local demo matches `when_relative: true`,
             // where each update means "seconds remaining" from the moment it is received.
-            HALiveActivityAttributes.ContentState(
+            let now = Date()
+            return HALiveActivityAttributes.ContentState(
                 message: message,
                 criticalText: criticalText,
                 progress: progress,
                 progressMax: progressMax,
                 chronometer: countdownSeconds == nil ? nil : true,
-                countdownEnd: countdownSeconds.map { Date().addingTimeInterval($0) },
+                countdownEnd: countdownSeconds.map { now.addingTimeInterval($0) },
+                timerStart: timerStartsNow ? now : nil,
                 icon: icon,
                 color: color,
                 backgroundColor: backgroundColor,
@@ -821,6 +825,7 @@ struct LiveActivitySample: Identifiable {
                 lines.append("\(sub)when: \(Int(countdownSeconds))")
                 lines.append("\(sub)when_relative: true")
             }
+            lines += stage.timerStartsNow ? ["\(sub)timer_start: \"{{ now().timestamp() | int }}\""] : []
             if let icon = stage.icon { lines.append("\(sub)notification_icon: \"\(icon)\"") }
             if let color = stage.color { lines.append("\(sub)notification_icon_color: \"\(color)\"") }
             if let backgroundColor = stage.backgroundColor {
