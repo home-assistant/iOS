@@ -77,13 +77,26 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// Set when a load failed because of the client certificate (mTLS): the server asked for one the
     /// device does not have, or refused the one it has. No retry fixes that, so the empty state asks for a
     /// certificate import instead. Cleared once the frontend loads or the empty state goes away.
-    var clientCertificateIssue: ClientCertificateIssue?
+    var clientCertificateIssue: ClientCertificateIssue? {
+        didSet {
+            if clientCertificateIssue != nil { rememberCertificateSettingsForIssue() }
+        }
+    }
 
     /// Set when a load failed because the server's certificate isn't trusted on this device (self-signed, or
     /// from a private certificate authority). It is the certificate the user is offered to trust; until they
     /// do, the handshake never gets as far as a client certificate challenge. Cleared once the frontend
     /// loads or the empty state goes away.
-    var untrustedServerTrust: SecTrust?
+    var untrustedServerTrust: SecTrust? {
+        didSet {
+            if untrustedServerTrust != nil { rememberCertificateSettingsForIssue() }
+        }
+    }
+
+    /// The server's client certificate and trusted certificates when the certificate problem above was
+    /// recorded. Changing either (an import or a trust from Settings, say) may fix it, so automatic loads
+    /// stop waiting on the problem once they differ.
+    var certificateSettingsForIssue: (clientCertificate: ClientCertificate?, securityExceptions: SecurityExceptions)?
 
     /// Whether the navigation in flight received a client certificate challenge from the server. A TLS
     /// failure after one is a certificate problem, not a connectivity one; reset when a navigation starts.
@@ -174,7 +187,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private var kioskCancellables = Set<AnyCancellable>()
 
     /// Periodically reloads the page while kiosk mode's "Auto reload" is set to an interval.
-    private var autoReloadTimer: Timer?
+    private(set) var autoReloadTimer: Timer?
 
     /// Handler for gestures over the webview
     let webViewGestureHandler = WebViewGestureHandler()
@@ -528,24 +541,31 @@ extension WebViewController {
             .store(in: &kioskCancellables)
     }
 
-    private func applyAutoReload(_ interval: KioskAutoReloadInterval) {
+    func applyAutoReload(_ interval: KioskAutoReloadInterval) {
         autoReloadTimer?.invalidate()
         autoReloadTimer = nil
         guard let seconds = interval.timeInterval else { return }
         autoReloadTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self else { return }
-                switch connectionState {
-                case .connected, .loaded:
-                    reload()
-                case .disconnected, .unknown:
-                    if overlayState?.emptyState != nil {
-                        recoverDisconnectedFrontend()
-                    }
-                case .authInvalid:
-                    break
-                }
+                self?.performKioskAutoReload()
             }
+        }
+    }
+
+    /// One tick of the kiosk auto-reload timer.
+    func performKioskAutoReload() {
+        // A certificate problem fails every reload the same way until the user acts on it, and each one would
+        // put the loader back over the screen asking them to.
+        guard untrustedServerTrust == nil, clientCertificateIssue == nil else { return }
+        switch connectionState {
+        case .connected, .loaded:
+            reload()
+        case .disconnected, .unknown:
+            if overlayState?.emptyState != nil {
+                recoverDisconnectedFrontend()
+            }
+        case .authInvalid:
+            break
         }
     }
 

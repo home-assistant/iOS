@@ -116,6 +116,12 @@ extension WebViewController {
         handleContentProcessTermination()
     }
 
+    /// The page's response arrived, so the handshake is over: a connection lost from here on is not the server
+    /// turning down the certificate, whatever it asked for.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        didReceiveClientCertificateChallenge = false
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         overlayState?.isLoading = false
         latestLoadError = nil

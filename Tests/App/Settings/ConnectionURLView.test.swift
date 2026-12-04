@@ -233,6 +233,87 @@ struct ConnectionURLViewTests {
         #expect(driver.sectionCount > 1)
         _ = ConnectionURLView_Previews.previews
     }
+
+    // MARK: - Certificate prompts
+
+    /// Hosts the editor in a window, as Settings shows it, so the alert and sheet it presents come up. The
+    /// snapshots above draw in the key window, so `close` hands the key status back to the window that had it.
+    private func host(_ viewModel: ConnectionURLViewModel) throws -> (close: () -> Void, controller: UIViewController) {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previousKeyWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        let controller = UIHostingController(rootView: NavigationView { ConnectionURLView(viewModel: viewModel) })
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        let close = {
+            controller.presentedViewController?.dismiss(animated: false)
+            window.isHidden = true
+            previousKeyWindow?.makeKey()
+        }
+        return (close, controller)
+    }
+
+    private func waitForPresentation(on controller: UIViewController) async throws {
+        for _ in 0 ..< 3000 where controller.presentedViewController == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @Test func untrustedServerCertificatePromptAsksToTrustIt() async throws {
+        let viewModel = ConnectionURLViewModel(
+            server: server(internalURL: "https://internal.example.com"),
+            urlType: .internal
+        )
+        let (close, controller) = try host(viewModel)
+        defer { close() }
+
+        viewModel.serverTrustMessage = "Untrusted"
+        viewModel.showServerTrustPrompt = true
+        try await waitForPresentation(on: controller)
+
+        let alert = try #require(controller.presentedViewController as? UIAlertController)
+        #expect(alert.title == L10n.Onboarding.ConnectionTestResult.CertificateError.title)
+        #expect(alert.actions.map(\.title) == [
+            L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust,
+            L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust,
+        ])
+    }
+
+    /// On Mac Catalyst SwiftUI sheets don't receive mouse events reliably, so the editor hands the import to
+    /// the UIKit form sheet host it only renders there, rather than to its SwiftUI sheet.
+    @Test func macCatalystEditorHandsTheImportToTheFormSheet() throws {
+        let previousIsCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousIsCatalyst }
+        let viewModel = ConnectionURLViewModel(
+            server: server(internalURL: "https://internal.example.com"),
+            urlType: .internal
+        )
+        let (close, controller) = try host(viewModel)
+        defer { close() }
+
+        viewModel.clientCertificateRequest = OnboardingClientCertificateRequest(onImport: { _ in }, onCancel: {})
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+
+        #expect(viewModel.clientCertificateFormSheetRequest != nil)
+        #expect(viewModel.clientCertificateSheetRequest == nil)
+    }
+
+    @Test func clientCertificateRequestPresentsTheImport() async throws {
+        let viewModel = ConnectionURLViewModel(
+            server: server(internalURL: "https://internal.example.com"),
+            urlType: .internal
+        )
+        let (close, controller) = try host(viewModel)
+        defer { close() }
+
+        viewModel.clientCertificateRequest = OnboardingClientCertificateRequest(onImport: { _ in }, onCancel: {})
+        try await waitForPresentation(on: controller)
+
+        #expect(controller.presentedViewController != nil)
+        #expect(!(controller.presentedViewController is UIAlertController))
+    }
 }
 
 /// Holds the URL check open until the test answers it.

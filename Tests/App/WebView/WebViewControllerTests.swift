@@ -1029,7 +1029,7 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertEqual(overlayState.emptyState?.style, .serverCertificateUntrusted)
     }
 
-    func testTrustingTheServerCertificateStoresAnExceptionAndClearsTheEmptyState() {
+    func testTrustingTheServerCertificateStoresAnExceptionAndClearsTheEmptyState() throws {
         let server = Server.fake()
         let sut = makeSUT(server: server)
         let overlayState = WebFrontendOverlayState()
@@ -1041,7 +1041,7 @@ final class WebViewControllerTests: XCTestCase {
         )
         XCTAssertFalse(server.info.connection.securityExceptions.hasExceptions)
 
-        sut.trustUntrustedServerCertificate()
+        try sut.trustServerCertificate(XCTUnwrap(sut.untrustedServerTrust))
 
         XCTAssertTrue(server.info.connection.securityExceptions.hasExceptions)
         XCTAssertNil(sut.untrustedServerTrust)
@@ -1059,23 +1059,170 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertTrue(WebViewController.isHeldByCertificateIssue(
             loading: sameServer,
             hasCertificateIssue: true,
+            certificateSettingsChanged: false,
             latestLoadError: error
         ))
         XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
             loading: otherServer,
             hasCertificateIssue: true,
+            certificateSettingsChanged: false,
             latestLoadError: error
         ))
         XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
             loading: sameServer,
             hasCertificateIssue: false,
+            certificateSettingsChanged: false,
             latestLoadError: error
         ))
         XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
             loading: sameServer,
             hasCertificateIssue: true,
+            certificateSettingsChanged: false,
             latestLoadError: URLError(.clientCertificateRequired)
         ))
+        XCTAssertFalse(WebViewController.isHeldByCertificateIssue(
+            loading: sameServer,
+            hasCertificateIssue: true,
+            certificateSettingsChanged: true,
+            latestLoadError: error
+        ))
+    }
+
+    /// A certificate trusted or imported elsewhere (Settings, another window) may fix the problem, so loads
+    /// stop waiting on it once the server's certificates changed.
+    func testCertificateSettingsChangesAreNoticed() throws {
+        let server = Server.fake()
+        let sut = makeSUT(server: server)
+        XCTAssertFalse(sut.certificateSettingsChangedSinceIssue)
+
+        sut.untrustedServerTrust = UntrustedServerCertificateFixture.makeTrust()
+        XCTAssertFalse(sut.certificateSettingsChangedSinceIssue)
+
+        server.update { $0.connection.clientCertificate = ClientCertificate(
+            keychainIdentifier: "id",
+            displayName: "Test"
+        ) }
+        XCTAssertTrue(sut.certificateSettingsChangedSinceIssue)
+
+        sut.clientCertificateIssue = .required
+        XCTAssertFalse(sut.certificateSettingsChangedSinceIssue)
+        server.update { $0.connection.securityExceptions.add(for: UntrustedServerCertificateFixture.makeTrust()) }
+        XCTAssertTrue(sut.certificateSettingsChangedSinceIssue)
+    }
+
+    /// Once the page's response arrived the handshake is over, so a connection lost later is not the server
+    /// turning down a certificate.
+    func testCommittedNavigationForgetsTheClientCertificateChallenge() {
+        let sut = makeSUT()
+        sut.didReceiveClientCertificateChallenge = true
+
+        sut.webView(WKWebView(), didCommit: nil)
+
+        XCTAssertFalse(sut.didReceiveClientCertificateChallenge)
+    }
+
+    func testKioskAutoReloadWaitsOnACertificateIssue() {
+        let sut = makeSUT()
+        let overlayState = WebFrontendOverlayState()
+        sut.overlayState = overlayState
+        sut.untrustedServerTrust = UntrustedServerCertificateFixture.makeTrust()
+        sut.connectionState = .disconnected
+        sut.showEmptyState()
+
+        sut.performKioskAutoReload()
+
+        XCTAssertEqual(overlayState.emptyState?.style, .serverCertificateUntrusted)
+    }
+
+    /// The alert's Trust trusts the certificate it showed; one that replaced it while the alert was open was
+    /// never shown to the user, so it is left alone.
+    func testTrustingACertificateThatIsNoLongerPendingIsIgnored() {
+        let server = Server.fake()
+        let sut = makeSUT(server: server)
+        let shownTrust = UntrustedServerCertificateFixture.makeTrust()
+        sut.untrustedServerTrust = UntrustedServerCertificateFixture.makeTrust()
+
+        sut.trustServerCertificate(shownTrust)
+
+        XCTAssertFalse(server.info.connection.securityExceptions.hasExceptions)
+        XCTAssertNotNil(sut.untrustedServerTrust)
+    }
+
+    /// A later failure for another reason replaces the pending certificate, so the screen never offers to trust
+    /// a certificate from an earlier load.
+    func testALaterFailureForAnotherReasonClearsThePendingCertificate() {
+        let sut = makeSUT()
+        sut.webView(
+            WKWebView(),
+            didFailProvisionalNavigation: nil,
+            withError: UntrustedServerCertificateFixture.makeError()
+        )
+        XCTAssertNotNil(sut.untrustedServerTrust)
+
+        sut.webView(WKWebView(), didFailProvisionalNavigation: nil, withError: URLError(.timedOut))
+
+        XCTAssertNil(sut.untrustedServerTrust)
+    }
+
+    func testTrustAlertShowsTheCertificateAndBothChoices() throws {
+        let sut = makeSUT()
+        XCTAssertNil(sut.makeServerCertificateTrustAlert())
+        let trust = UntrustedServerCertificateFixture.makeTrust()
+        sut.latestLoadError = UntrustedServerCertificateFixture.makeError(trust: trust)
+        sut.untrustedServerTrust = trust
+
+        let alert = try XCTUnwrap(sut.makeServerCertificateTrustAlert())
+
+        XCTAssertEqual(alert.title, L10n.Onboarding.ConnectionTestResult.CertificateError.title)
+        XCTAssertEqual(
+            alert.message,
+            try ServerCertificateTrustMessage.make(reasons: [XCTUnwrap(sut.latestLoadError)], trust: trust)
+        )
+        XCTAssertEqual(alert.actions.map(\.title), [
+            L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust,
+            L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust,
+        ])
+        XCTAssertEqual(alert.actions.map(\.style), [.destructive, .cancel])
+    }
+
+    /// Trusting the server's certificate comes first: until it is trusted, the server never gets to ask for a
+    /// client certificate.
+    func testCertificateActionAsksToTrustTheServerCertificateFirst() async throws {
+        let sut = makeSUT()
+        sut.webView = WKWebView(frame: .zero)
+        let window = try hostInWindow(sut)
+        defer { window.isHidden = true }
+        sut.clientCertificateIssue = .required
+        sut.untrustedServerTrust = UntrustedServerCertificateFixture.makeTrust()
+
+        sut.resolveCertificateIssue()
+
+        await waitUntil { sut.presentedViewController != nil }
+        XCTAssertTrue(sut.presentedViewController is UIAlertController)
+        sut.presentedViewController?.dismiss(animated: false)
+    }
+
+    func testCertificateActionImportsAClientCertificateOnceTheServerIsTrusted() async throws {
+        let sut = makeSUT()
+        sut.webView = WKWebView(frame: .zero)
+        let window = try hostInWindow(sut)
+        defer { window.isHidden = true }
+        sut.clientCertificateIssue = .required
+
+        sut.resolveCertificateIssue()
+
+        await waitUntil { sut.presentedViewController != nil }
+        XCTAssertNotNil(sut.presentedViewController)
+        XCTAssertFalse(sut.presentedViewController is UIAlertController)
+        sut.presentedViewController?.dismiss(animated: false)
+    }
+
+    private func hostInWindow(_ sut: WebViewController) throws -> UIWindow {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = sut
+        window.makeKeyAndVisible()
+        return window
     }
 
     /// Other failures never ask to trust anything, so no certificate can be trusted by accident.

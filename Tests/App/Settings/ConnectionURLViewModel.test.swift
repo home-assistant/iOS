@@ -170,7 +170,7 @@ struct ConnectionURLViewModelTests {
         #expect(!probed)
         #expect(!server.info.connection.securityExceptions.hasExceptions)
 
-        viewModel.trustServerCertificate(onSuccess: { didSave = true })
+        viewModel.trustServerCertificate()
 
         #expect(server.info.connection.securityExceptions.hasExceptions)
         #expect(webhooks.checkCount == 2)
@@ -196,7 +196,7 @@ struct ConnectionURLViewModelTests {
         try await waitFor { viewModel.showServerTrustPrompt }
 
         viewModel.declineServerCertificate()
-        viewModel.trustServerCertificate(onSuccess: {})
+        viewModel.trustServerCertificate()
 
         #expect(!server.info.connection.securityExceptions.hasExceptions)
         #expect(webhooks.checkCount == 1)
@@ -223,16 +223,16 @@ struct ConnectionURLViewModelTests {
         var didSave = false
         viewModel.save(onSuccess: { didSave = true })
         webhooks.pendingCheck?.reject(URLError(.secureConnectionFailed))
-        try await waitFor { viewModel.showClientCertificateImport }
+        try await waitFor { viewModel.clientCertificateRequest != nil }
 
-        #expect(viewModel.showClientCertificateImport)
+        let request = try #require(viewModel.clientCertificateRequest)
         #expect(!viewModel.showError)
         #expect(probedURL == URL(string: "https://mtls.example.com:8123"))
 
         let certificate = ClientCertificate(keychainIdentifier: "test-identity", displayName: "Test client")
-        viewModel.applyClientCertificate(certificate, onSuccess: { didSave = true })
+        request.complete(with: certificate)
 
-        #expect(!viewModel.showClientCertificateImport)
+        #expect(viewModel.clientCertificateRequest == nil)
         #expect(server.info.connection.clientCertificate == certificate)
         #expect(webhooks.checkCount == 2)
         webhooks.pendingCheck?.fulfill(())
@@ -257,7 +257,7 @@ struct ConnectionURLViewModelTests {
 
         #expect(viewModel.showError)
         #expect(viewModel.canCommitAnyway)
-        #expect(!viewModel.showClientCertificateImport)
+        #expect(viewModel.clientCertificateRequest == nil)
         #expect(!viewModel.isChecking)
     }
 
@@ -283,6 +283,100 @@ struct ConnectionURLViewModelTests {
 
         #expect(viewModel.showError)
         #expect(!probed)
+    }
+
+    @Test func cancellingTheClientCertificateImportLeavesTheServerUntouched() async throws {
+        let previousWebhooks = Current.webhooks
+        let webhooks = PendingSendTestWebhookManager()
+        Current.webhooks = webhooks
+        defer { Current.webhooks = previousWebhooks }
+
+        let server = makeServer(internalURL: "http://internal.example.com:8123")
+        let viewModel = ConnectionURLViewModel(server: server, urlType: .internal)
+        viewModel.url = "https://mtls.example.com:8123"
+        viewModel.clientCertificateProbe = { _ in .value(true) }
+
+        viewModel.save(onSuccess: {})
+        webhooks.pendingCheck?.reject(URLError(.networkConnectionLost))
+        try await waitFor { viewModel.clientCertificateRequest != nil }
+
+        try #require(viewModel.clientCertificateRequest).cancel()
+
+        #expect(viewModel.clientCertificateRequest == nil)
+        #expect(server.info.connection.clientCertificate == nil)
+        #expect(webhooks.checkCount == 1)
+    }
+
+    /// Failures that can't be a server turning down a missing certificate are reported as they are, without
+    /// asking the server whether it wants one.
+    @Test func saveOnlyProbesFailuresThatCouldBeACertificateRefusal() async throws {
+        let previousWebhooks = Current.webhooks
+        let webhooks = PendingSendTestWebhookManager()
+        Current.webhooks = webhooks
+        defer { Current.webhooks = previousWebhooks }
+
+        let server = makeServer(internalURL: "http://internal.example.com:8123")
+        let viewModel = ConnectionURLViewModel(server: server, urlType: .internal)
+        viewModel.url = "https://down.example.com:8123"
+        var probed = false
+        viewModel.clientCertificateProbe = { _ in
+            probed = true
+            return .value(true)
+        }
+
+        viewModel.save(onSuccess: {})
+        webhooks.pendingCheck?.reject(WebhookError.unacceptableStatusCode(503))
+        try await waitFor { viewModel.showError }
+
+        #expect(viewModel.showError)
+        #expect(!probed)
+        #expect(viewModel.clientCertificateRequest == nil)
+    }
+
+    @Test func certificateRefusalsAreTheHandshakeFailuresAndAProxy400() {
+        for code in [
+            URLError.Code.clientCertificateRequired,
+            .clientCertificateRejected,
+            .secureConnectionFailed,
+            .networkConnectionLost,
+            .userCancelledAuthentication,
+        ] {
+            #expect(ConnectionURLViewModel.mightBeClientCertificateRefusal(URLError(code)))
+        }
+        #expect(ConnectionURLViewModel.mightBeClientCertificateRefusal(WebhookError.unacceptableStatusCode(400)))
+        #expect(!ConnectionURLViewModel.mightBeClientCertificateRefusal(WebhookError.unacceptableStatusCode(503)))
+        #expect(!ConnectionURLViewModel.mightBeClientCertificateRefusal(URLError(.timedOut)))
+        #expect(!ConnectionURLViewModel.mightBeClientCertificateRefusal(
+            ConnectionURLViewModel.SaveError.validation("Bad address")
+        ))
+    }
+
+    /// Outside Mac Catalyst the import is a SwiftUI sheet, and dismissing it cancels the import.
+    @Test func clientCertificateImportIsASheetOutsideMacCatalyst() {
+        let server = makeServer(internalURL: "https://internal.example.com:8123")
+        let viewModel = ConnectionURLViewModel(server: server, urlType: .internal)
+        var cancelled = false
+        let request = OnboardingClientCertificateRequest(onImport: { _ in }, onCancel: { cancelled = true })
+        viewModel.clientCertificateRequest = request
+
+        #expect(viewModel.clientCertificateSheetRequest === request)
+        #expect(viewModel.clientCertificateFormSheetRequest == nil)
+
+        viewModel.clientCertificateSheetRequest = nil
+
+        #expect(cancelled)
+    }
+
+    @Test func clientCertificateImportIsAFormSheetOnMacCatalyst() {
+        let previousIsCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousIsCatalyst }
+        let viewModel = ConnectionURLViewModel(server: makeServer(internalURL: nil), urlType: .internal)
+        let request = OnboardingClientCertificateRequest(onImport: { _ in }, onCancel: {})
+        viewModel.clientCertificateRequest = request
+
+        #expect(viewModel.clientCertificateSheetRequest == nil)
+        #expect(viewModel.clientCertificateFormSheetRequest === request)
     }
 
     // MARK: - Errors, networks and saving

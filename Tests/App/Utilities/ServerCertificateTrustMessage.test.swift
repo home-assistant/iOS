@@ -33,4 +33,21 @@ final class ServerCertificateTrustMessageTests: XCTestCase {
             ].joined(separator: "\n"),
         ].joined(separator: "\n\n"))
     }
+
+    func testMessageNamesTheIssuerWhenTheServerSentItsChain() throws {
+        let trust = UntrustedServerCertificateFixture.makeChainedTrust()
+        let summary = try XCTUnwrap(ServerCertificateSummary(trust: trust))
+
+        XCTAssertEqual(summary.subject, UntrustedServerCertificateFixture.host)
+        XCTAssertEqual(summary.issuer, UntrustedServerCertificateFixture.issuer)
+        XCTAssertEqual(
+            summary.sha256Fingerprint,
+            "B5:F0:9C:DC:55:6F:6E:49:ED:8F:23:E8:56:5B:75:93:32:20:F4:E0:29:6E:8A:13:BA:7E:51:66:62:2B:0A:C7"
+        )
+        XCTAssertEqual(ServerCertificateTrustMessage.make(reasons: [], trust: trust), [
+            L10n.ServerCertificate.Summary.subject(UntrustedServerCertificateFixture.host),
+            L10n.ServerCertificate.Summary.issuer(UntrustedServerCertificateFixture.issuer),
+            L10n.ServerCertificate.Summary.fingerprint(summary.sha256Fingerprint),
+        ].joined(separator: "\n"))
+    }
 }
