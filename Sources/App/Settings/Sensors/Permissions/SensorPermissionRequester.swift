@@ -38,13 +38,11 @@ final class SensorPermissionRequester {
             return Current.motion.isActivityAvailable()
         case .focus:
             return Current.focusStatus.isAvailable()
-        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork:
+        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork, .calendar:
             return true
-        case .calendar:
-            // Only the Labs sensors need these.
-            return SensorLabs.isAvailable
         case .mediaLibrary:
-            return SensorLabs.isAvailable && !Current.isCatalyst
+            // The Music app's player only exists on iPhone and iPad.
+            return !Current.isCatalyst
         }
     }
 

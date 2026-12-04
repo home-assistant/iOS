@@ -513,21 +513,21 @@ public class AppEnvironment {
         $0.register(provider: HealthKitSensor.self)
         #endif
         #if os(iOS)
-        $0.register(labsProvider: ThermalStateSensor.self)
-        $0.register(labsProvider: NetworkStatusSensor.self)
-        $0.register(labsProvider: RegionSensor.self)
-        $0.register(labsProvider: AppearanceSensor.self)
-        $0.register(labsProvider: NextCalendarEventSensor.self)
+        $0.register(provider: ThermalStateSensor.self)
+        $0.register(provider: NetworkStatusSensor.self)
+        $0.register(provider: RegionSensor.self)
+        $0.register(provider: AppearanceSensor.self)
+        $0.register(provider: NextCalendarEventSensor.self)
         #endif
         #if os(iOS) && !targetEnvironment(macCatalyst)
         // CallKit, the audio route, the paired watch, the lock and the Music app are iPhone and iPad
         // matters, and a Mac window has no orientation.
-        $0.register(labsProvider: PhoneCallSensor.self)
-        $0.register(labsProvider: AudioRouteSensor.self)
-        $0.register(labsProvider: AppleWatchSensor.self)
-        $0.register(labsProvider: DeviceLockSensor.self)
-        $0.register(labsProvider: NowPlayingSensor.self)
-        $0.register(labsProvider: ScreenOrientationSensor.self)
+        $0.register(provider: PhoneCallSensor.self)
+        $0.register(provider: AudioRouteSensor.self)
+        $0.register(provider: AppleWatchSensor.self)
+        $0.register(provider: DeviceLockSensor.self)
+        $0.register(provider: NowPlayingSensor.self)
+        $0.register(provider: ScreenOrientationSensor.self)
         #endif
     }
 
