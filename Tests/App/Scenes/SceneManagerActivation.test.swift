@@ -127,4 +127,34 @@ struct SceneManagerActivationTests {
 
         #expect(!promise.isFulfilled)
     }
+
+    /// The test host's own window stands in for an open main window.
+    private func makeSUTWithAnOpenMainWindow() throws -> (SceneManager, SpySceneSessionActivator, UIWindowScene) {
+        let (sut, spy) = makeSUT()
+        let hostScene = try #require(spy.connectedScenes.compactMap { $0 as? UIWindowScene }.first {
+            $0.activationState == .foregroundActive
+        })
+        spy.connectedScenes = [hostScene]
+        sut.activityOfScene = { $0 === hostScene ? .webView : nil }
+        return (sut, spy, hostScene)
+    }
+
+    @Test func activatingAKindOfSceneThatIsOpenBringsThatSceneForward() throws {
+        let (sut, spy, hostScene) = try makeSUTWithAnOpenMainWindow()
+
+        sut.activateAnyScene(for: .webView)
+        sut.activateAnyScene(for: .settings)
+
+        #expect(spy.requests.map(\.session) == [hostScene.session, nil])
+    }
+
+    @Test func aSceneThatIsAlreadyActiveIsHandedOverAsItIs() async throws {
+        let (sut, spy, hostScene) = try makeSUTWithAnOpenMainWindow()
+
+        let delegate = await sut.scene(for: SceneQuery<any UIWindowSceneDelegate>(activity: .webView)).async()
+
+        #expect(delegate === hostScene.delegate)
+        #expect(spy.requests.isEmpty)
+        #expect(spy.activatedSessions.isEmpty)
+    }
 }
