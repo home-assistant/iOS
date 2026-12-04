@@ -18,7 +18,12 @@ public extension SensorEntityCategory {
              .appVersion,
              .locationPermission,
              .watchBattery,
-             .watchBatteryState:
+             .watchBatteryState,
+             .thermalState,
+             .lowDataMode,
+             .expensiveNetwork,
+             .localIPAddress,
+             .locale:
             return .diagnostic
         case .activity,
              .geocodedLocation,
@@ -42,7 +47,18 @@ public extension SensorEntityCategory {
              .cameraStream,
              .hingeAngle,
              .hingeStatus,
-             .devicePose:
+             .devicePose,
+             .phoneCall,
+             .vpn,
+             .timeZone,
+             .appearance,
+             .screenOrientation,
+             .carPlay,
+             .audioOutputDevice,
+             .appleWatch,
+             .deviceLocked,
+             .nowPlaying,
+             .nextCalendarEvent:
             return nil
         }
     }

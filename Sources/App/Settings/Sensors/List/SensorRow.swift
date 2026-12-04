@@ -16,8 +16,13 @@ struct SensorRow: View {
                     .foregroundColor(isEnabled ? .accentColor : .secondary)
             }
             VStack(alignment: .leading) {
-                Text(sensor.Name ?? L10n.unknownLabel)
-                    .foregroundColor(isEnabled ? .primary : .secondary)
+                HStack(spacing: DesignSystem.Spaces.one) {
+                    Text(sensor.Name ?? L10n.unknownLabel)
+                        .foregroundColor(isEnabled ? .primary : .secondary)
+                    if SensorLabs.isLabs(uniqueID: sensor.UniqueID) {
+                        LabsLabel()
+                    }
+                }
                 // The badge sits under the state rather than beside it, so neither a long name nor
                 // a long translated state has to share its width with the badge.
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {

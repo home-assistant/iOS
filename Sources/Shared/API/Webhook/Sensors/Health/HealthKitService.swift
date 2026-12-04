@@ -90,6 +90,18 @@ public struct HealthKitService {
             }
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.sleepMinutes(in: stages, of: categoryType, predicate: predicate)
+        case .categoryDuration:
+            guard let categoryType = HealthKitService.sampleType(for: metric) as? HKCategoryType else {
+                return nil
+            }
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+            return try await HealthKitService.minutes(of: categoryType, predicate: predicate, start: start, end: end)
+        case .stateOfMindValence:
+            guard #available(iOS 18.0, *) else {
+                return nil
+            }
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+            return try await HealthKitService.mostRecentValence(predicate: predicate)
         case .cumulativeSum, .mostRecent:
             guard let quantityType = HealthKitService.sampleType(for: metric) as? HKQuantityType,
                   let unit = metric.queryUnit.hkUnit,
@@ -153,6 +165,12 @@ public struct HealthKitService {
         }
         if identifier.hasPrefix("HKQuantityTypeIdentifier") {
             return HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: identifier))
+        }
+        if identifier == HealthKitMetric.stateOfMindIdentifier {
+            if #available(iOS 18.0, *) {
+                return HKSampleType.stateOfMindType()
+            }
+            return nil
         }
         // The activity summary type, which is read but isn't a sample type: nothing observes or delivers
         // it. Anything else is a catalog typo, which the tests catch.
@@ -247,6 +265,63 @@ public struct HealthKitService {
                 } else {
                     let sample = samples?.first as? HKQuantitySample
                     continuation.resume(returning: sample?.quantity.doubleValue(for: unit))
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    /// Minutes the samples within `predicate`'s window last, counting only the part of each that falls
+    /// between `start` and `end`, so a session begun before midnight doesn't count yesterday's part.
+    private static func minutes(
+        of categoryType: HKCategoryType,
+        predicate: NSPredicate,
+        start: Date,
+        end: Date
+    ) async throws -> Double? {
+        let samples = try await samples(of: categoryType, predicate: predicate, limit: HKObjectQueryNoLimit)
+        return minutes(of: samples.map { ($0.startDate, $0.endDate) }, start: start, end: end)
+    }
+
+    /// Minutes the spans last between `start` and `end`, or `nil` when there are none. Internal for
+    /// the tests.
+    static func minutes(of spans: [(start: Date, end: Date)], start: Date, end: Date) -> Double? {
+        guard !spans.isEmpty else { return nil }
+        return spans.reduce(0) { total, span in
+            let overlap = min(span.end, end).timeIntervalSince(max(span.start, start))
+            return total + max(overlap, 0) / 60
+        }
+    }
+
+    @available(iOS 18.0, *)
+    private static func mostRecentValence(predicate: NSPredicate) async throws -> Double? {
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
+        let samples = try await samples(
+            of: HKSampleType.stateOfMindType(),
+            predicate: predicate,
+            limit: 1,
+            sortDescriptors: [sort]
+        )
+        return (samples.first as? HKStateOfMind)?.valence
+    }
+
+    private static func samples(
+        of sampleType: HKSampleType,
+        predicate: NSPredicate,
+        limit: Int,
+        sortDescriptors: [NSSortDescriptor]? = nil
+    ) async throws -> [HKSample] {
+        try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: sampleType,
+                predicate: predicate,
+                limit: limit,
+                sortDescriptors: sortDescriptors
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: samples ?? [])
                 }
             }
             healthStore.execute(query)

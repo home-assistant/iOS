@@ -3,12 +3,12 @@ import Foundation
 
 // TODO: Grow the catalog in follow-up PRs. Deliberately left out of the first release, roughly in
 // the order they've been asked for:
-//   - Mobility: walking speed, step length, asymmetry, double support, stair speeds, walking
-//     steadiness, six-minute walk distance.
-//   - Hearing: environmental and headphone audio exposure, environmental sound reduction.
+//   - Mobility: walking speed, step length, asymmetry, double support, stair speeds, six-minute
+//     walk distance.
+//   - Hearing: environmental sound reduction.
 //   - The rest of Nutrition: the macro and micronutrient breakdown, caffeine, dietary energy.
 //   - Sport-specific activity: cycling power and cadence, running form, swimming, rowing, skiing,
-//     paddle sports, workout effort scores, time in daylight.
+//     paddle sports, workout effort scores.
 //   - Other: underwater depth, water temperature, UV exposure, insulin delivery, blood alcohol.
 // Adding one back is a catalog entry plus, if its category is gone, a `HealthKitMetricCategory`
 // case and its localized name.
@@ -28,11 +28,22 @@ public extension HealthKitMetric {
         respiratoryMetrics,
         sleepMetrics,
         vitalsMetrics,
+        labsMetrics,
     ].flatMap { $0 }
 
     /// The metrics of one category, in the order they should be displayed.
     static func metrics(in category: HealthKitMetricCategory) -> [HealthKitMetric] {
         all.filter { $0.category == category }
+    }
+
+    /// The metrics this build lists, which leaves out the Labs ones where they aren't offered.
+    static var offered: [HealthKitMetric] {
+        all.filter { SensorLabs.isOffered(uniqueID: $0.uniqueID) }
+    }
+
+    /// The metrics of one category this build lists, in the order they should be displayed.
+    static func offeredMetrics(in category: HealthKitMetricCategory) -> [HealthKitMetric] {
+        metrics(in: category).filter { SensorLabs.isOffered(uniqueID: $0.uniqueID) }
     }
 
     static func metric(uniqueID: String) -> HealthKitMetric? {

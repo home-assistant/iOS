@@ -447,6 +447,28 @@ class HealthKitSensorTests: XCTestCase {
         XCTAssertEqual(sleepWindow.end, now)
     }
 
+    func testMindfulMinutesReadTodayAndStateOfMindLooksBack() throws {
+        let mindful = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
+        let stateOfMind = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_state_of_mind"))
+        Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [mindful.uniqueID, stateOfMind.uniqueID])
+        Current.healthKitService.queryValue = { [weak self] metric, start, end in
+            self?.recordWindow(start: start, end: end, for: metric.uniqueID)
+            return metric == mindful ? 12.4 : -0.35
+        }
+
+        let sensors = try generateSensors()
+
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        XCTAssertEqual(try XCTUnwrap(window(mindful.uniqueID)).start, calendar.startOfDay(for: now))
+        XCTAssertEqual(
+            try XCTUnwrap(window(stateOfMind.uniqueID)).start,
+            calendar.date(byAdding: .day, value: -stateOfMind.lookbackDays, to: now)
+        )
+        XCTAssertEqual(sensor(mindful, in: sensors)?.State as? Int, 12)
+        XCTAssertEqual(sensor(stateOfMind, in: sensors)?.State as? Double, -0.35)
+    }
+
     func testEnablingASecondRingMetricObservesItDespiteTheSharedIdentifier() throws {
         // Every ring metric reads the one activity summary type, but each is observed through sample
         // types of its own, so the observation has to follow the enabled metrics, not their identifier.

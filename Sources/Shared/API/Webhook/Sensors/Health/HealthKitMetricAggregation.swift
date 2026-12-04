@@ -14,6 +14,11 @@ public enum HealthKitMetricAggregation: Equatable, Hashable, Sendable {
     /// Reads one field of the current day's activity summary: a Fitness ring's progress or its goal.
     /// Only valid for the activity summary type; see `HealthKitActivitySummaryField`.
     case activitySummary(HealthKitActivitySummaryField)
+    /// Adds up how long the samples recorded since the start of the current day last, e.g. today's
+    /// mindful minutes. Only valid for category types whose samples are spans of time.
+    case categoryDuration
+    /// Uses the valence of the newest State of Mind entry within the metric's lookback window.
+    case stateOfMindValence
 
     /// The field read from the activity summary, `nil` for the sample-based aggregations.
     public var activitySummaryField: HealthKitActivitySummaryField? {

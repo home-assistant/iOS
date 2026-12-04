@@ -64,6 +64,36 @@ struct HealthKitServiceStoreTests {
         #expect(settled)
     }
 
+    @Test func categoryDurationQueryCompletes() async throws {
+        let metric = try metric { $0 == .categoryDuration }
+        let settled = await settle(metric)
+        #expect(settled)
+    }
+
+    @Test func categoryDurationCountsOnlyTheWindow() {
+        let start = Date(timeIntervalSince1970: 0)
+        let end = start.addingTimeInterval(3600)
+        #expect(HealthKitService.minutes(of: [], start: start, end: end) == nil)
+        let minutes = HealthKitService.minutes(
+            of: [
+                // Begun ten minutes before the window: only its last five count.
+                (start.addingTimeInterval(-600), start.addingTimeInterval(300)),
+                (start.addingTimeInterval(1200), start.addingTimeInterval(1800)),
+                // Entirely after the window.
+                (end.addingTimeInterval(60), end.addingTimeInterval(120)),
+            ],
+            start: start,
+            end: end
+        )
+        #expect(minutes == 15)
+    }
+
+    @Test func stateOfMindQueryCompletes() async throws {
+        let metric = try metric { $0 == .stateOfMindValence }
+        let settled = await settle(metric)
+        #expect(settled)
+    }
+
     @Test func activitySummaryReadsThroughTheInjectedSummaries() async throws {
         let metric = try metric {
             if case .activitySummary = $0 { return true }

@@ -107,7 +107,7 @@ public final class HealthKitSensor: SensorProvider {
         let calendar = Current.calendar()
         let start: Date
         switch metric.aggregation {
-        case .cumulativeSum:
+        case .cumulativeSum, .categoryDuration:
             start = calendar.startOfDay(for: now)
         case let .activitySummary(field):
             // Progress is today's or nothing. A goal is worth carrying over from the latest summary, so
@@ -118,7 +118,7 @@ public final class HealthKitSensor: SensorProvider {
             } else {
                 start = today
             }
-        case .mostRecent:
+        case .mostRecent, .stateOfMindValence:
             start = calendar.date(byAdding: .day, value: -metric.lookbackDays, to: now)
                 ?? calendar.startOfDay(for: now)
         case .sleep:

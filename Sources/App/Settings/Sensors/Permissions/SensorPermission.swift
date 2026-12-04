@@ -12,6 +12,8 @@ enum SensorPermission: String, CaseIterable, Identifiable {
     case speech
     case bluetooth
     case localNetwork
+    case calendar
+    case mediaLibrary
 
     var id: String { rawValue }
 
@@ -36,6 +38,8 @@ enum SensorPermission: String, CaseIterable, Identifiable {
             WebhookSensorId.connectivityBSID.rawValue: .location,
             WebhookSensorId.cameraMotion.rawValue: .camera,
             WebhookSensorId.cameraStream.rawValue: .camera,
+            WebhookSensorId.nextCalendarEvent.rawValue: .calendar,
+            WebhookSensorId.nowPlaying.rawValue: .mediaLibrary,
         ]
         for uniqueID in PedometerSensor.allSensorIDs {
             requirements[uniqueID] = .motion
@@ -63,6 +67,10 @@ enum SensorPermission: String, CaseIterable, Identifiable {
             return L10n.SettingsSensors.Permissions.Bluetooth.title
         case .localNetwork:
             return L10n.SettingsSensors.Permissions.LocalNetwork.title
+        case .calendar:
+            return L10n.SettingsSensors.Permissions.Calendar.title
+        case .mediaLibrary:
+            return L10n.SettingsSensors.Permissions.MediaLibrary.title
         }
     }
 
@@ -86,6 +94,10 @@ enum SensorPermission: String, CaseIterable, Identifiable {
             return L10n.SettingsSensors.Permissions.Bluetooth.usage
         case .localNetwork:
             return L10n.SettingsSensors.Permissions.LocalNetwork.usage
+        case .calendar:
+            return L10n.SettingsSensors.Permissions.Calendar.usage
+        case .mediaLibrary:
+            return L10n.SettingsSensors.Permissions.MediaLibrary.usage
         }
     }
 
@@ -109,6 +121,10 @@ enum SensorPermission: String, CaseIterable, Identifiable {
             return .bluetoothIcon
         case .localNetwork:
             return .lanIcon
+        case .calendar:
+            return .calendarIcon
+        case .mediaLibrary:
+            return .musicIcon
         }
     }
 }

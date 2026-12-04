@@ -1,5 +1,7 @@
 import AVFoundation
+import EventKit
 @testable import HomeAssistant
+import MediaPlayer
 import PromiseKit
 @testable import Shared
 import SharedTesting
@@ -41,6 +43,45 @@ struct SensorPermissionTests {
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.undetermined) == .notDetermined)
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.denied) == .denied)
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.granted) == .granted)
+    }
+
+    @Test func calendarAndMediaLibraryPermissionsMap() {
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.notDetermined) == .notDetermined)
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.restricted) == .restricted)
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.denied) == .denied)
+        if #available(iOS 17.0, *) {
+            #expect(SensorPermissionStatus(EKAuthorizationStatus.writeOnly) == .denied)
+            #expect(SensorPermissionStatus(EKAuthorizationStatus.fullAccess) == .granted)
+        }
+
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.notDetermined) == .notDetermined)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.restricted) == .restricted)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.denied) == .denied)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.authorized) == .granted)
+    }
+
+    @Test func labsSensorsAskForTheirOwnPermission() {
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.nextCalendarEvent.rawValue) == .calendar)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.nowPlaying.rawValue) == .mediaLibrary)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.thermalState.rawValue) == nil)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.phoneCall.rawValue) == nil)
+    }
+
+    @Test func calendarAndMediaLibraryAreOnlyOfferedWithTheLabsSensors() {
+        let previous = Current.isTestFlight
+        defer { Current.isTestFlight = previous }
+        let requester = SensorPermissionRequester.shared
+
+        Current.isTestFlight = false
+        #expect(!requester.isAvailable(.calendar))
+        #expect(!requester.isAvailable(.mediaLibrary))
+        #expect(!SensorPermissionsViewModel().availablePermissions.contains(.calendar))
+
+        Current.isTestFlight = true
+        #expect(requester.isAvailable(.calendar))
+        #expect(requester.isAvailable(.mediaLibrary) == !Current.isCatalyst)
+        #expect(SensorPermissionsViewModel().settingsDestination(for: .calendar) == .calendar)
+        #expect(SensorPermissionsViewModel().settingsDestination(for: .mediaLibrary) == .mediaLibrary)
     }
 
     @Test func requesterReportsAvailabilityAndStatusForEveryPermission() {

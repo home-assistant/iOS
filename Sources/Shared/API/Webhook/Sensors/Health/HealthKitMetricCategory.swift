@@ -6,6 +6,8 @@ public enum HealthKitMetricCategory: String, CaseIterable, Sendable {
     case activity
     case body
     case heart
+    case hearing
+    case mindfulness
     case nutrition
     case respiratory
     case sleep
@@ -16,6 +18,8 @@ public enum HealthKitMetricCategory: String, CaseIterable, Sendable {
         case .activity: return L10n.SettingsSensors.Health.Category.activity
         case .body: return L10n.SettingsSensors.Health.Category.body
         case .heart: return L10n.SettingsSensors.Health.Category.heart
+        case .hearing: return L10n.SettingsSensors.Health.Category.hearing
+        case .mindfulness: return L10n.SettingsSensors.Health.Category.mindfulness
         case .nutrition: return L10n.SettingsSensors.Health.Category.nutrition
         case .respiratory: return L10n.SettingsSensors.Health.Category.respiratory
         case .sleep: return L10n.SettingsSensors.Health.Category.sleep

@@ -30,6 +30,11 @@ class HealthKitMetricCatalogTests: XCTestCase {
         metric.aggregation.activitySummaryField != nil
     }
 
+    /// Metrics read from a category or State of Mind sample type rather than a quantity type.
+    private func isNonQuantityMetric(_ metric: HealthKitMetric) -> Bool {
+        [.categoryDuration, .stateOfMindValence].contains(metric.aggregation)
+    }
+
     func testCatalogIsNotEmptyAndCoversEveryCategory() {
         XCTAssertGreaterThan(HealthKitMetric.all.count, 20)
         for category in HealthKitMetricCategory.allCases {
@@ -48,7 +53,8 @@ class HealthKitMetricCatalogTests: XCTestCase {
 
     func testHealthKitIdentifiersAreUniqueAndResolveOnThisOS() {
         var seen = Set<String>()
-        for metric in HealthKitMetric.all where !isSleepMetric(metric) && !isActivityRingMetric(metric) {
+        for metric in HealthKitMetric.all
+            where !isSleepMetric(metric) && !isActivityRingMetric(metric) && !isNonQuantityMetric(metric) {
             XCTAssertTrue(
                 metric.identifier.hasPrefix("HKQuantityTypeIdentifier"),
                 metric.identifier
@@ -106,14 +112,23 @@ class HealthKitMetricCatalogTests: XCTestCase {
         }
     }
 
-    func testOnlyTheExerciseAndStandRingSensorsRequireAnAppleWatch() {
+    func testOnlyTheMetricsAWatchRecordsRequireAnAppleWatch() {
         // Only an Apple Watch tracks those rings, so their rows carry the badge; the Move goal exists
         // on an iPhone alone.
         let watchOnly = HealthKitMetric.all.filter(\.requiresAppleWatch).map(\.uniqueID)
 
         XCTAssertEqual(
             Set(watchOnly),
-            ["health_apple_exercise_time_goal", "health_apple_stand_hours", "health_apple_stand_hours_goal"]
+            [
+                "health_apple_exercise_time_goal",
+                "health_apple_stand_hours",
+                "health_apple_stand_hours_goal",
+                // Recorded by the watch's sensors alone.
+                "health_environmental_audio_exposure",
+                "health_time_in_daylight",
+                "health_number_of_times_fallen",
+                "health_sleeping_wrist_temperature",
+            ]
         )
     }
 
@@ -174,7 +189,8 @@ class HealthKitMetricCatalogTests: XCTestCase {
 
     func testUnitsAreCompatibleWithTheirQuantityType() {
         for metric in HealthKitMetric.all
-            where isAvailableOnThisOS(metric) && !isSleepMetric(metric) && !isActivityRingMetric(metric) {
+            where isAvailableOnThisOS(metric) && !isSleepMetric(metric) && !isActivityRingMetric(metric)
+            && !isNonQuantityMetric(metric) {
             guard let type = quantityType(for: metric), let unit = metric.queryUnit.hkUnit else { continue }
             XCTAssertTrue(type.is(compatibleWith: unit), "\(metric.identifier) / \(unit)")
         }
@@ -213,5 +229,42 @@ class HealthKitMetricCatalogTests: XCTestCase {
 
         let bodyFat = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_body_fat_percentage"))
         XCTAssertEqual(bodyFat.state(for: 0.1234) as? Double, 12.3)
+    }
+
+    func testLabsMetricsAreListedInTheirCategories() {
+        for metric in HealthKitMetric.labsMetrics {
+            XCTAssertTrue(HealthKitMetric.metrics(in: metric.category).contains(metric), metric.uniqueID)
+        }
+        XCTAssertEqual(
+            HealthKitMetric.metrics(in: .hearing).map(\.uniqueID),
+            ["health_environmental_audio_exposure", "health_headphone_audio_exposure"]
+        )
+        XCTAssertEqual(
+            HealthKitMetric.metrics(in: .mindfulness).map(\.uniqueID),
+            ["health_mindful_minutes", "health_state_of_mind"]
+        )
+        XCTAssertFalse(HealthKitMetricCategory.hearing.name.isEmpty)
+        XCTAssertFalse(HealthKitMetricCategory.mindfulness.name.isEmpty)
+    }
+
+    func testMindfulMinutesAndStateOfMindResolveOnThisOS() throws {
+        let mindful = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
+        XCTAssertEqual(mindful.aggregation, .categoryDuration)
+        XCTAssertNotNil(
+            HKObjectType
+                .categoryType(forIdentifier: HKCategoryTypeIdentifier(rawValue: mindful.identifier))
+        )
+        XCTAssertEqual(HealthKitService.observableTypes(for: [mindful]).map(\.identifier), [mindful.identifier])
+
+        let stateOfMind = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_state_of_mind"))
+        XCTAssertEqual(stateOfMind.aggregation, .stateOfMindValence)
+        XCTAssertEqual(stateOfMind.identifier, HealthKitMetric.stateOfMindIdentifier)
+        XCTAssertNil(stateOfMind.unit)
+        if #available(iOS 18.0, *) {
+            XCTAssertEqual(
+                HealthKitService.observableTypes(for: [stateOfMind]),
+                [HKSampleType.stateOfMindType()]
+            )
+        }
     }
 }

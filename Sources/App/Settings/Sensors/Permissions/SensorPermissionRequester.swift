@@ -2,7 +2,9 @@ import AVFoundation
 import Combine
 import CoreBluetooth
 import CoreMotion
+import EventKit
 import Foundation
+import MediaPlayer
 import PromiseKit
 import Shared
 import Speech
@@ -38,6 +40,11 @@ final class SensorPermissionRequester {
             return Current.focusStatus.isAvailable()
         case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork:
             return true
+        case .calendar:
+            // Only the Labs sensors need these.
+            return SensorLabs.isAvailable
+        case .mediaLibrary:
+            return SensorLabs.isAvailable && !Current.isCatalyst
         }
     }
 
@@ -62,6 +69,10 @@ final class SensorPermissionRequester {
             return .init(SFSpeechRecognizer.authorizationStatus())
         case .bluetooth:
             return .init(CBCentralManager.authorization)
+        case .calendar:
+            return .init(EKEventStore.authorizationStatus(for: .event))
+        case .mediaLibrary:
+            return .init(MPMediaLibrary.authorizationStatus())
         case .notification, .localNetwork:
             return .unknown
         }
@@ -161,6 +172,21 @@ final class SensorPermissionRequester {
                 Task { @MainActor in completion() }
             }
             bluetoothRequester?.request()
+        case .calendar:
+            let store = Current.systemStatus.eventStore
+            if #available(iOS 17.0, *) {
+                store.requestFullAccessToEvents { _, _ in
+                    Task { @MainActor in completion() }
+                }
+            } else {
+                store.requestAccess(to: .event) { _, _ in
+                    Task { @MainActor in completion() }
+                }
+            }
+        case .mediaLibrary:
+            MPMediaLibrary.requestAuthorization { _ in
+                Task { @MainActor in completion() }
+            }
         case .localNetwork:
             completion()
         }
@@ -172,7 +198,7 @@ final class SensorPermissionRequester {
         case .notification: return .notification
         case .motion: return .motion
         case .focus: return .focus
-        case .camera, .microphone, .speech, .bluetooth, .localNetwork: return nil
+        case .camera, .microphone, .speech, .bluetooth, .localNetwork, .calendar, .mediaLibrary: return nil
         }
     }
 }

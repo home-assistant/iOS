@@ -27,8 +27,13 @@ struct HealthSensorRow: View {
                         .renderingMode(.template)
                         .foregroundColor(isEnabled ? .accentColor : .secondary)
                     VStack(alignment: .leading) {
-                        Text(metric.name)
-                            .foregroundColor(isEnabled ? .primary : .secondary)
+                        HStack(spacing: DesignSystem.Spaces.one) {
+                            Text(metric.name)
+                                .foregroundColor(isEnabled ? .primary : .secondary)
+                            if SensorLabs.isLabs(uniqueID: metric.uniqueID) {
+                                LabsLabel()
+                            }
+                        }
                         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                             if let subtitle {
                                 Text(subtitle)
@@ -64,6 +69,9 @@ struct HealthSensorRow: View {
         }
         if let standHours = HealthKitMetric.metric(uniqueID: "health_apple_stand_hours") {
             HealthSensorRow(metric: standHours, stateDescription: "10 hours", isEnabled: .constant(true))
+        }
+        if let mindful = HealthKitMetric.metric(uniqueID: "health_mindful_minutes") {
+            HealthSensorRow(metric: mindful, stateDescription: "12 min", isEnabled: .constant(true))
         }
     }
 }
