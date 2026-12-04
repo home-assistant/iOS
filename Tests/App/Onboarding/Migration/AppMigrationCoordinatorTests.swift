@@ -33,7 +33,8 @@ struct AppMigrationCoordinatorTests {
         canOpen: Bool = true,
         pacing: TimeInterval = 0,
         releasedPush: (() -> Void)? = nil,
-        restoredPush: (() -> Void)? = nil
+        restoredPush: (() -> Void)? = nil,
+        dismissedPresentedContent: (() -> Void)? = nil
     ) -> AppMigrationCoordinator {
         var dependencies = AppMigrationCoordinatorDependencies()
         dependencies.role = role
@@ -45,6 +46,7 @@ struct AppMigrationCoordinatorTests {
         dependencies.releasePushRegistration = { releasedPush?() }
         dependencies.restorePushRegistration = { restoredPush?() }
         dependencies.refreshLocalPushManagers = {}
+        dependencies.dismissPresentedContent = { dismissedPresentedContent?() }
         return AppMigrationCoordinator(dependencies: dependencies)
     }
 
@@ -198,6 +200,16 @@ struct AppMigrationCoordinatorTests {
         }
         #expect(AppMigrationPasteboard.take() == nil)
         newApp.cancelImport()
+    }
+
+    @Test func startingTheTransferClearsWhatThePreviousAppPresents() {
+        reset()
+        defer { reset() }
+        var dismissals = 0
+        let previousApp = Self.make(role: .previousApp, opener: Opener(), dismissedPresentedContent: { dismissals += 1 })
+        #expect(previousApp.beginTransferFromThisApp())
+        #expect(dismissals == 1)
+        previousApp.declineExport()
     }
 
     @Test func anIdentityThatCannotBeExportedFailsTheTransfer() async {
