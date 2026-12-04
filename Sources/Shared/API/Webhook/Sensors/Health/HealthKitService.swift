@@ -68,7 +68,9 @@ public struct HealthKitService {
     /// day for a ring's progress, and a few days for a goal, so a goal doesn't drop out every night
     /// before the first sample creates the new day's summary.
     public var queryValue: (HealthKitMetric, Date, Date) async throws -> Double? = { metric, start, end in
-        guard HKHealthStore.isHealthDataAvailable(), !Current.isAppExtension else {
+        // The same check as `isAvailable`, read through it so the tests can stand in for a device that
+        // has Apple Health.
+        guard Current.healthKitService.isAvailable() else {
             return nil
         }
 
@@ -151,6 +153,27 @@ public struct HealthKitService {
         }
     }
 
+    /// The samples of one type within `predicate`, newest first when sorted so. Internal so the tests
+    /// can answer it without a HealthKit store.
+    var samples: (HKSampleType, NSPredicate, Int, [NSSortDescriptor]?) async throws -> [HKSample] = {
+        sampleType, predicate, limit, sortDescriptors in
+        try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: sampleType,
+                predicate: predicate,
+                limit: limit,
+                sortDescriptors: sortDescriptors
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: samples ?? [])
+                }
+            }
+            HealthKitService.healthStore.execute(query)
+        }
+    }
+
     public init() {}
 
     private static let observations = Observations()
@@ -191,9 +214,10 @@ public struct HealthKitService {
         }
     }
 
-    /// The read types behind the metrics the user turned on. Enablement is an allowlist, so a metric
+    /// The read types behind the metrics the user turned on. Internal for the tests. Enablement is an allowlist, so a
+    /// metric
     /// nobody switched on is simply absent and never gets asked for.
-    private static func enabledReadTypes() -> Set<HKObjectType> {
+    static func enabledReadTypes() -> Set<HKObjectType> {
         readTypes(for: HealthKitMetric.all.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
     }
 
@@ -279,7 +303,7 @@ public struct HealthKitService {
         start: Date,
         end: Date
     ) async throws -> Double? {
-        let samples = try await samples(of: categoryType, predicate: predicate, limit: HKObjectQueryNoLimit)
+        let samples = try await Current.healthKitService.samples(categoryType, predicate, HKObjectQueryNoLimit, nil)
         return minutes(of: samples.map { ($0.startDate, $0.endDate) }, start: start, end: end)
     }
 
@@ -312,36 +336,13 @@ public struct HealthKitService {
     @available(iOS 18.0, *)
     private static func mostRecentValence(predicate: NSPredicate) async throws -> Double? {
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-        let samples = try await samples(
-            of: HKSampleType.stateOfMindType(),
-            predicate: predicate,
-            limit: 1,
-            sortDescriptors: [sort]
+        let samples = try await Current.healthKitService.samples(
+            HKSampleType.stateOfMindType(),
+            predicate,
+            1,
+            [sort]
         )
         return (samples.first as? HKStateOfMind)?.valence
-    }
-
-    private static func samples(
-        of sampleType: HKSampleType,
-        predicate: NSPredicate,
-        limit: Int,
-        sortDescriptors: [NSSortDescriptor]? = nil
-    ) async throws -> [HKSample] {
-        try await withCheckedThrowingContinuation { continuation in
-            let query = HKSampleQuery(
-                sampleType: sampleType,
-                predicate: predicate,
-                limit: limit,
-                sortDescriptors: sortDescriptors
-            ) { _, samples, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: samples ?? [])
-                }
-            }
-            healthStore.execute(query)
-        }
     }
 
     /// Minutes spent in `stages` during the most recent night within `predicate`'s window.

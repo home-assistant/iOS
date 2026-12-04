@@ -51,12 +51,22 @@ public class SystemStatusWrapper {
         }
     }
 
-    public var isCalendarAuthorized: () -> Bool = {
-        let status = EKEventStore.authorizationStatus(for: .event)
+    public var calendarAuthorizationStatus: () -> EKAuthorizationStatus = {
+        EKEventStore.authorizationStatus(for: .event)
+    }
+
+    public lazy var isCalendarAuthorized: () -> Bool = { [weak self] in
+        // `.fullAccess` from iOS 17 has the value `.authorized` had before, so one comparison covers both.
+        self?.calendarAuthorizationStatus().rawValue == EKAuthorizationStatus.authorized.rawValue
+    }
+
+    /// Asks for full access to the calendars, calling back once the user answered.
+    public lazy var requestCalendarAccess: (@escaping () -> Void) -> Void = { [eventStore] completion in
         if #available(iOS 17.0, *) {
-            return status == .fullAccess
+            eventStore.requestFullAccessToEvents { _, _ in completion() }
+        } else {
+            eventStore.requestAccess(to: .event) { _, _ in completion() }
         }
-        return status == .authorized
     }
 
     /// The next timed event across every calendar, starting no later than `before`, including one
@@ -66,7 +76,12 @@ public class SystemStatusWrapper {
         [weak self] now, before in
         guard let self else { return nil }
         let predicate = eventStore.predicateForEvents(withStart: now, end: before, calendars: nil)
-        return eventStore.events(matching: predicate)
+        return Self.nextEvent(in: eventStore.events(matching: predicate), now: now)
+    }
+
+    /// The first event that hasn't ended and isn't all-day. Internal for the tests.
+    static func nextEvent(in events: [EKEvent], now: Date) -> CalendarEventSummary? {
+        events
             .filter { !$0.isAllDay && $0.endDate > now }
             .min { $0.startDate < $1.startDate }
             .map {
@@ -108,8 +123,17 @@ public class SystemStatusWrapper {
         WatchConnectivityManager.shared.currentReachability == .immediatelyReachable
     }
 
-    public var isMediaLibraryAuthorized: () -> Bool = {
-        MPMediaLibrary.authorizationStatus() == .authorized
+    public var mediaLibraryAuthorizationStatus: () -> MPMediaLibraryAuthorizationStatus = {
+        MPMediaLibrary.authorizationStatus()
+    }
+
+    public lazy var isMediaLibraryAuthorized: () -> Bool = { [weak self] in
+        self?.mediaLibraryAuthorizationStatus() == .authorized
+    }
+
+    /// Asks for access to the media library, calling back once the user answered.
+    public var requestMediaLibraryAccess: (@escaping () -> Void) -> Void = { completion in
+        MPMediaLibrary.requestAuthorization { _ in completion() }
     }
 
     /// Read on the main thread, where the Music player has to be used.
@@ -142,10 +166,8 @@ public class SystemStatusWrapper {
     /// A VPN shows up as an interface with its own proxy settings, which is the only trace of one an
     /// app can see. Interfaces that are always there, such as the `utun` ones iCloud uses, have none.
     static func readIsVPNActive() -> Bool {
-        guard let settings = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any],
-              let scoped = settings["__SCOPED__"] as? [String: Any] else {
-            return false
-        }
+        let settings = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any]
+        let scoped = settings?["__SCOPED__"] as? [String: Any] ?? [:]
         return scoped.keys.contains(where: isVPNInterface(named:))
     }
 

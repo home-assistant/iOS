@@ -2,9 +2,7 @@ import AVFoundation
 import Combine
 import CoreBluetooth
 import CoreMotion
-import EventKit
 import Foundation
-import MediaPlayer
 import PromiseKit
 import Shared
 import Speech
@@ -79,9 +77,9 @@ final class SensorPermissionRequester {
         case .bluetooth:
             return .init(CBCentralManager.authorization)
         case .calendar:
-            return .init(EKEventStore.authorizationStatus(for: .event))
+            return .init(Current.systemStatus.calendarAuthorizationStatus())
         case .mediaLibrary:
-            return .init(MPMediaLibrary.authorizationStatus())
+            return .init(Current.systemStatus.mediaLibraryAuthorizationStatus())
         case .notification, .localNetwork:
             return .unknown
         }
@@ -182,18 +180,11 @@ final class SensorPermissionRequester {
             }
             bluetoothRequester?.request()
         case .calendar:
-            let store = Current.systemStatus.eventStore
-            if #available(iOS 17.0, *) {
-                store.requestFullAccessToEvents { _, _ in
-                    Task { @MainActor in completion() }
-                }
-            } else {
-                store.requestAccess(to: .event) { _, _ in
-                    Task { @MainActor in completion() }
-                }
+            Current.systemStatus.requestCalendarAccess {
+                Task { @MainActor in completion() }
             }
         case .mediaLibrary:
-            MPMediaLibrary.requestAuthorization { _ in
+            Current.systemStatus.requestMediaLibraryAccess {
                 Task { @MainActor in completion() }
             }
         case .localNetwork:
