@@ -5,15 +5,6 @@ name: Dead code
 # fail on what it finds, only when it cannot scan.
 on:
   pull_request:
-    paths:
-      - '**.swift'
-      - 'HomeAssistant.xcodeproj/**'
-      - '.periphery.yml'
-      - 'BuildTools/Package.swift'
-      - 'Tools/build_tool'
-      - 'Tools/dead_code_report.py'
-      - 'Tools/diff_coverage.py'
-      - '.github/workflows/dead_code.yml'
 
 permissions:
   contents: read
@@ -28,12 +19,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  scan:
-    runs-on: xcode-27
-    timeout-minutes: 120
+  # Runs on every pull request update rather than through a `paths` filter, so a pull request
+  # that drops its Swift changes still gets an earlier comment removed by the `cleanup` job.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.diff.outputs.relevant }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          fetch-depth: 0  # Fetch all history to diff against the merge base
+
+      - name: Check for Swift or project changes
+        id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "+$BASE_REF:refs/remotes/origin/$BASE_REF"
+          pattern='\.swift$|^HomeAssistant\.xcodeproj/|^\.periphery\.yml$|^BuildTools/Package\.swift$'
+          pattern="$pattern|^Tools/(build_tool|dead_code_report\.py|diff_coverage\.py)$"
+          pattern="$pattern|^\.github/workflows/dead_code\.yml$"
+          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE "$pattern"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  cleanup:
+    needs: changes
+    if: >-
+      needs.changes.outputs.relevant == 'false' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove an earlier comment
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88  # v3.0.5
+        with:
+          header: dead-code-check
+          delete: true
+
+  scan:
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      # The pull request's own head rather than the merge commit, so the line numbers Periphery
+      # reports match the files the comment links to.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0  # Fetch all history to diff against the merge base
 
       # SwiftGen, SwiftLint and Periphery come from Tools/build_tool; caching them saves building
