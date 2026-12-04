@@ -398,6 +398,7 @@ final class AppMigrationCoordinator: ObservableObject {
         exportState = .idle
         suspendConnections()
         closeOtherWindows()
+        dependencies.dismissPresentedContent()
         setHandoffPhase(.requested(request, startedHere: startedHere))
     }
 

@@ -12,6 +12,11 @@ struct AppMigrationCoordinatorDependencies {
 
     var canOpen: @MainActor (URL) -> Bool = { UIApplication.shared.canOpenURL($0) }
 
+    /// The export screen takes over the root of every scene the moment a transfer starts, so whatever
+    /// the user had presented over the frontend (Settings and the announcement sheet it opened, launch
+    /// messages) has to go, or the export screen appears behind it.
+    var dismissPresentedContent: @MainActor () -> Void = { AppPresentationDismisser.shared.dismissAll() }
+
     var open: @MainActor (URL) async -> Bool = { url in
         await withCheckedContinuation { continuation in
             UIApplication.shared.open(url, options: [:]) { continuation.resume(returning: $0) }
