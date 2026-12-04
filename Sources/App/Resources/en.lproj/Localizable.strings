@@ -2212,7 +2212,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings.widgets.select.footer.title" = "Select a widget to add this entity to.";
 "settings.widgets.select.item_count.title" = "%li items";
 "settings.widgets.select.title" = "Add to Widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Your widgets";
 "settings_details.actions.actions_synced.empty" = "No Synced Actions";
 "settings_details.actions.actions_synced.footer" = "Actions defined in .yaml are not editable on device.";
@@ -3364,7 +3367,6 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.custom.show_states.param.title_no_beta" = "Show states";
 "widgets.custom.show_update_time.title" = "Last update:";
 "widgets.custom.subtitle" = "Create widgets with your own style";
-"widgets.custom.title" = "Custom widgets";
 "widgets.details.description" = "Display states using from Home Assistant in text";
 "widgets.details.gallery_description" = "Display an entity, a watch complication, or a template from Home Assistant as text";
 "widgets.details.parameters.action" = "Action";
