@@ -47,6 +47,39 @@ struct NativeTabBarContainerViewRenderTests {
         #expect(Self.isTabBarOnScreen(in: window))
     }
 
+    @available(iOS 26, *)
+    @Test("Customizing the bar opens its sheet over the tabs and closing it takes it down")
+    func customizingOpensTheCustomizeSheet() async throws {
+        let viewModel = NativeTabBarViewModel.preview(
+            overlayState: WebFrontendOverlayState(),
+            suiteName: "NativeTabBarContainerViewRenderTests.customize"
+        )
+        let controller = UIHostingController(rootView: NativeTabBarContainerView(
+            viewModel: viewModel,
+            webViewController: nil,
+            frontendOpacity: 1,
+            frontendIgnoredSafeAreaEdges: .all,
+            onNeedsWebViewController: {}
+        ))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            controller.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        controller.view.layoutIfNeeded()
+
+        viewModel.showsCustomize = true
+        try await settle(window, until: { _ in controller.presentedViewController != nil })
+        #expect(controller.presentedViewController != nil)
+
+        viewModel.showsCustomize = false
+        try await settle(window, until: { _ in controller.presentedViewController == nil })
+        #expect(controller.presentedViewController == nil)
+    }
+
     /// Whether the bar is somewhere the user could see it: in the window, drawn, and not slid off its bottom.
     private static func isTabBarOnScreen(in window: UIWindow) -> Bool {
         guard let tabBar = NativeTabBarButtonLocator.tabBar(in: window), tabBar.window === window,

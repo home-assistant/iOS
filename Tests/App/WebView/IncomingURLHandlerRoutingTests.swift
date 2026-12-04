@@ -982,4 +982,165 @@ struct IncomingURLHandlerRoutingTests {
             #expect(expectation37)
         }
     }
+
+    // MARK: - More home screen shortcuts
+
+    @Test func theSettingsShortcutOpensTheSettingsWindow() async throws {
+        try await withHarness { harness in
+            let spy = SpySceneSessionActivator()
+            spy.connectedScenes = []
+            let previousApplication = Current.sceneManager.application
+            Current.sceneManager.application = { spy }
+            defer { Current.sceneManager.application = previousApplication }
+            let item = UIApplicationShortcutItem(
+                type: HAApplicationShortcutItem.openSettings.rawValue,
+                localizedTitle: "Settings"
+            )
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: item))
+
+            #expect(outcome == .fulfilled)
+            #expect(spy.requests.map(\.userActivity?.activityType) == [SceneActivity.settings.activityIdentifier])
+        }
+    }
+
+    @Test func anAssistAppIconShortcutTakesOverTheScreenForAssist() async throws {
+        try await withHarness { harness in
+            // Stop at clearing the screen: Assist itself would present over the scene's web view.
+            harness.coordinator.completesPresentedContentDismissal = false
+            let item = MagicItem(
+                id: "light.kitchen",
+                serverId: harness.serverId,
+                type: .entity,
+                action: .assist(harness.serverId, "pipeline", false)
+            )
+            try store([item])
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: shortcutItem(for: item)))
+
+            #expect(outcome == .fulfilled)
+            let cleared = await waitUntil { harness.coordinator.dismissPresentedContentCallCount == 1 }
+            #expect(cleared)
+        }
+    }
+
+    @Test func anEntityAppIconShortcutWithoutAnActionOpensTheEntity() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(id: "sensor.temperature", serverId: harness.serverId, type: .entity)
+            try store([item])
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: shortcutItem(for: item)))
+
+            #expect(outcome == .fulfilled)
+            let opened = try #require(harness.coordinator.openedDeeplinks.first)
+            #expect(opened.urlString.contains("sensor.temperature"))
+        }
+    }
+
+    @Test func anAreaAppIconShortcutOnlyRefreshes() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(id: "kitchen", serverId: harness.serverId, type: .area)
+            try store([item])
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: shortcutItem(for: item)))
+
+            #expect(outcome == .fulfilled)
+            #expect(harness.coordinator.openedDeeplinks.isEmpty)
+            #expect(harness.connection.pendingRequests.isEmpty)
+        }
+    }
+
+    @Test func anAppIconShortcutTurningALightOnCallsTheService() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(id: "light.kitchen", serverId: harness.serverId, type: .entity, action: .turnOn)
+            try store([item])
+            let promise = harness.handler.handle(shortcutItem: shortcutItem(for: item))
+
+            let sent = await waitUntil { !harness.connection.pendingRequests.isEmpty }
+            #expect(sent)
+            let request = try #require(harness.connection.pendingRequests.first)
+            #expect(request.request.data["domain"] as? String == "light")
+            #expect(request.request.data["service"] as? String == "turn_on")
+            request.completion(.success(.empty))
+            let outcome = await settle(promise)
+            #expect(outcome == .fulfilled)
+        }
+    }
+
+    @Test func aConfirmedAppIconShortcutThatFailsIsRejected() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(
+                id: "light.kitchen",
+                serverId: harness.serverId,
+                type: .entity,
+                customization: .init(requiresConfirmation: true),
+                action: .runScript("unknown", "script.morning"),
+                displayText: "Kitchen"
+            )
+            try store([item])
+            let promise = harness.handler.handle(shortcutItem: shortcutItem(for: item))
+
+            let confirm = try await alert(harness, at: 0)
+            try tap(L10n.yesLabel, in: confirm)
+
+            let outcome = await settle(promise)
+            #expect(outcome == .rejected)
+        }
+    }
+
+    @Test func aToggleAppIconShortcutThatFailsIsRejected() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(id: "light.kitchen", serverId: harness.serverId, type: .entity, action: .toggle)
+            try store([item])
+            let promise = harness.handler.handle(shortcutItem: shortcutItem(for: item))
+
+            var answered = 0
+            let deadline = Date().addingTimeInterval(10)
+            while promise.isPending, Date() < deadline {
+                let pending = harness.connection.pendingRequests
+                if pending.count > answered {
+                    for request in pending[answered...] {
+                        request.completion(.failure(.internal(debugDescription: "offline")))
+                    }
+                    answered = pending.count
+                }
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+
+            let outcome = await settle(promise)
+            #expect(outcome == .rejected)
+            #expect(answered >= 1)
+        }
+    }
+
+    @Test func aKnownScriptAppIconShortcutConfirmsOnTheWindow() async throws {
+        try await withHarness { harness in
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 640))
+            harness.coordinator.window = window
+            let serverId = harness.serverId
+            let item = MagicItem(id: "script.morning", serverId: serverId, type: .script)
+            try await Current.database().write { db in
+                try HAAppEntity(
+                    id: ServerEntity.uniqueId(serverId: serverId, entityId: "script.morning"),
+                    entityId: "script.morning",
+                    serverId: serverId,
+                    domain: "script",
+                    name: "Morning",
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            try store([item])
+            let promise = harness.handler.handle(shortcutItem: shortcutItem(for: item))
+
+            let sent = await waitUntil { !harness.connection.pendingRequests.isEmpty }
+            #expect(sent)
+            let confirmed = await waitUntil { !window.subviews.isEmpty }
+            #expect(confirmed)
+            try #require(harness.connection.pendingRequests.first).completion(.success(.empty))
+            let outcome = await settle(promise)
+            #expect(outcome == .fulfilled)
+            window.subviews.forEach { $0.removeFromSuperview() }
+        }
+    }
 }

@@ -38,6 +38,19 @@ struct ConnectionSecurityLevelBlockViewTests {
         try await body()
     }
 
+    /// Shows the screen in a window of its own, with a presenter of its own for Settings.
+    private func show(
+        server: Server,
+        presenter: AppSettingsPresenter = AppSettingsPresenter()
+    ) async -> SwiftUIScreenDriver {
+        await SwiftUIScreenDriver.show(
+            ConnectionSecurityLevelBlockView(server: server)
+                .environment(\.appSettingsPresenter, presenter),
+            size: CGSize(width: 390, height: 1000),
+            inNavigationStack: false
+        )
+    }
+
     private func server(ssids: [String]?, hardwareAddresses: [String]? = nil) -> Server {
         Server.fake { info in
             info.connection.internalSSIDs = ssids
@@ -116,6 +129,53 @@ struct ConnectionSecurityLevelBlockViewTests {
 
             window.isHidden = true
             window.rootViewController = nil
+        }
+    }
+
+    @Test func openSettingsPresentsSettingsInThisWindow() async {
+        await withLocationPermission(.authorizedAlways) {
+            let presenter = AppSettingsPresenter()
+            let driver = await show(server: server(ssids: ["Home"]), presenter: presenter)
+            defer { driver.close() }
+
+            let tapped = await driver.tapButton(titled: L10n.ConnectionSecurityLevelBlock.OpenSettings.title)
+
+            #expect(tapped)
+            #expect(presenter.isSheetPresented)
+            #expect(presenter.mode == .full)
+        }
+    }
+
+    @Test func changingThePreferenceOpensTheConnectionPreferences() async {
+        await withLocationPermission(.authorizedAlways) {
+            let driver = await show(server: server(ssids: ["Home"]))
+            defer { driver.close() }
+
+            let tapped = await driver.tapButton(titled: L10n.ConnectionSecurityLevelBlock.ChangePreference.title)
+            #expect(tapped)
+
+            let presented = await driver.waitUntil { driver.presented != nil }
+            #expect(presented)
+            await driver.dismissPresented()
+            #expect(driver.presented == nil)
+        }
+    }
+
+    @Test func aDeniedLocationPermissionOpensTheSystemSettings() async throws {
+        try await RecordingURLOpener.with { opener in
+            await withLocationPermission(.denied) {
+                let driver = await show(server: server(ssids: nil))
+                defer { driver.close() }
+
+                NotificationCenter.default.post(
+                    name: .locationPermissionDidChange,
+                    object: nil,
+                    userInfo: ["permissionState": LocationPermissionState.denied]
+                )
+                await driver.settle()
+
+                #expect(opener.openedURLs.map(\.url.absoluteString) == [UIApplication.openSettingsURLString])
+            }
         }
     }
 }

@@ -202,10 +202,13 @@ struct MainWindowGroupCommands: Commands {
         private let notificationCenter: NotificationCenter
         private var observer: NSObjectProtocol?
 
-        init(notificationCenter: NotificationCenter = .default) {
+        init(
+            notificationCenter: NotificationCenter = .default,
+            showsEntitiesMenu: Bool = MainWindowGroupCommands.showsEntitiesMenu
+        ) {
             self.notificationCenter = notificationCenter
 
-            guard MainWindowGroupCommands.showsEntitiesMenu else { return }
+            guard showsEntitiesMenu else { return }
 
             self.observer = notificationCenter.addObserver(
                 forName: .appDatabaseUpdaterDidFinishRoutine,

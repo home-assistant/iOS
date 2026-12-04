@@ -106,6 +106,19 @@ struct ConnectivityCheckerTests {
         #expect(!state.isRunning)
     }
 
+    @Test func aHostThatDoesNotResolveSkipsEveryOtherCheck() async throws {
+        let state = ConnectivityCheckState()
+
+        // `.invalid` is reserved never to resolve.
+        try await ConnectivityChecker(state: state).runChecks(for: #require(URL(string: "http://ha.invalid:8123")))
+
+        #expect(isFailure(result(state, .dns)))
+        #expect(result(state, .port) == .skipped)
+        #expect(result(state, .tls) == .skipped)
+        #expect(result(state, .server) == .skipped)
+        #expect(!state.isRunning)
+    }
+
     @Test func aClosedPortSkipsTheChecksThatDependOnIt() async throws {
         // Grab a free port, then close it again so nothing is listening there.
         let server = try LoopbackHTTPServer()

@@ -156,6 +156,9 @@ final class SceneManager {
 
     private var pendingResolvers: [String: PendingResolver] = [:]
 
+    /// The application scenes are requested from. Replaced by tests, which must not open real windows.
+    var application: () -> SceneSessionActivating = { UIApplication.shared }
+
     /// The current foreground `WebViewController`, published by `HomeAssistantView` (the SwiftUI web-frontend
     /// host) as the web view migrates off `WebViewWindowController`. Consumers that only need the web view
     /// read this instead of `webViewWindowControllerPromise.then(\.webViewControllerPromise)`.
@@ -224,7 +227,7 @@ final class SceneManager {
         (self.appCoordinatorPromise, self.appCoordinatorSeal) = Guarantee<AppCoordinator>.pending()
     }
 
-    fileprivate func pendingResolver<T>(from activities: Set<NSUserActivity>) -> (T) -> Void {
+    func pendingResolver<T>(from activities: Set<NSUserActivity>) -> (T) -> Void {
         let (promise, outerResolver) = Guarantee<T>.pending()
 
         if supportsMultipleScenes {
@@ -245,7 +248,7 @@ final class SceneManager {
     }
 
     private func existingScenes(for activity: SceneActivity) -> [UIScene] {
-        UIApplication.shared.connectedScenes.filter { scene in
+        application().connectedScenes.filter { scene in
             // Filter out scenes that are in the background or unattached state
             // as they may be in the process of being destroyed
             guard scene.activationState != .unattached else {
@@ -267,11 +270,11 @@ final class SceneManager {
     }
 
     public var supportsMultipleScenes: Bool {
-        UIApplication.shared.supportsMultipleScenes
+        application().supportsMultipleScenes
     }
 
     public func activateAnyScene(for activity: SceneActivity) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity,
             options: nil
@@ -282,7 +285,7 @@ final class SceneManager {
     }
 
     public func activateAnyScene(for activity: SceneActivity, with userInfo: [AnyHashable: Any]) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity(with: userInfo),
             options: nil
@@ -318,7 +321,7 @@ final class SceneManager {
             // Only activate scene if the app is already in foreground or transitioning to foreground
             // This prevents widgets, notifications, or background tasks from unexpectedly bringing the app to
             // foreground
-            let shouldActivate = UIApplication.shared.applicationState == .active ||
+            let shouldActivate = application().applicationState == .active ||
                 active.activationState == .foregroundInactive
 
             if shouldActivate {
@@ -327,9 +330,12 @@ final class SceneManager {
                 // Guarantee it runs on main thread when coming from widgets
                 DispatchQueue.main.async {
                     if #available(iOS 17.0, *) {
-                        UIApplication.shared.activateSceneSession(for: .init(session: active.session, options: options))
+                        self.application().activateSceneSession(
+                            for: .init(session: active.session, options: options),
+                            errorHandler: nil
+                        )
                     } else {
-                        UIApplication.shared.requestSceneSessionActivation(
+                        self.application().requestSceneSessionActivation(
                             active.session,
                             userActivity: nil,
                             options: options,
@@ -365,7 +371,7 @@ final class SceneManager {
                 Self.activityUserInfoKeyResolver: token,
             ]
 
-            UIApplication.shared.requestSceneSessionActivation(
+            application().requestSceneSessionActivation(
                 nil,
                 userActivity: activity,
                 options: nil,

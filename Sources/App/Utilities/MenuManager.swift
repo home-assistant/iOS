@@ -163,7 +163,7 @@ class MenuManager {
         return URL(string: urlString)
     }
 
-    private static func propertyList(for url: URL) -> Any {
+    static func propertyList(for url: URL) -> Any {
         ["url": url.absoluteString]
     }
 
@@ -222,7 +222,7 @@ class MenuManager {
         configureStatusItem()
     }
 
-    private func aboutMenu() -> [AppMacBridgeStatusItemMenuItem] {
+    func aboutMenu() -> [AppMacBridgeStatusItemMenuItem] {
         [
             .init(name: L10n.About.title) { callbackInfo in
                 Current.sceneManager.activateAnyScene(for: .about)
@@ -244,7 +244,7 @@ class MenuManager {
         ]
     }
 
-    private func preferencesMenu() -> AppMacBridgeStatusItemMenuItem {
+    func preferencesMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(
             name: L10n.Menu.Application.preferences,
             keyEquivalentModifier: [.command],
@@ -309,7 +309,7 @@ class MenuManager {
         )
     }
 
-    private func toggleMenu() -> AppMacBridgeStatusItemMenuItem {
+    func toggleMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(name: L10n.Menu.StatusItem.toggle(appName)) { callbackInfo in
             if StatusItemPrimaryAction.openInBrowserIfNeeded() { return }
             if callbackInfo.isActive {
@@ -321,7 +321,7 @@ class MenuManager {
         }
     }
 
-    private func quitMenu() -> AppMacBridgeStatusItemMenuItem {
+    func quitMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(
             name: L10n.Menu.StatusItem.quit,
             keyEquivalentModifier: [.command],
@@ -450,7 +450,7 @@ final class StatusItemManager {
         )
     }
 
-    private func aboutMenu() -> [AppMacBridgeStatusItemMenuItem] {
+    func aboutMenu() -> [AppMacBridgeStatusItemMenuItem] {
         [
             .init(name: L10n.About.title) { callbackInfo in
                 Current.sceneManager.activateAnyScene(for: .about)
@@ -470,7 +470,7 @@ final class StatusItemManager {
         ]
     }
 
-    private func preferencesMenu() -> AppMacBridgeStatusItemMenuItem {
+    func preferencesMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(
             name: L10n.Menu.Application.preferences,
             keyEquivalentModifier: [.command],
@@ -481,7 +481,7 @@ final class StatusItemManager {
         }
     }
 
-    private func toggleMenu() -> AppMacBridgeStatusItemMenuItem {
+    func toggleMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(name: L10n.Menu.StatusItem.toggle(appName)) { callbackInfo in
             if StatusItemPrimaryAction.openInBrowserIfNeeded() { return }
             if callbackInfo.isActive {
@@ -493,7 +493,7 @@ final class StatusItemManager {
         }
     }
 
-    private func quitMenu() -> AppMacBridgeStatusItemMenuItem {
+    func quitMenu() -> AppMacBridgeStatusItemMenuItem {
         .init(
             name: L10n.Menu.StatusItem.quit,
             keyEquivalentModifier: [.command],
