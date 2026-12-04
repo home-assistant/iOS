@@ -3189,30 +3189,9 @@ Zolang geen enkele URL als veilig wordt beschouwd, worden de gegevens van deze s
 "web_view.server_selection.title" = "Server kiezen";
 "web_view.unique_server_selection.title" = "Kies één server";
 "webrtc_player.known_issues.title" = "Bekende problemen";
-"whats_new.app_support_update.item_body" = "Dit is de laatste update voor iOS 15, watchOS 8 en macOS 11 en eerdere versies. Tik hier om meer te lezen.";
-"whats_new.app_support_update.item_title" = "De ondersteuning voor iOS 15, watchOS 8 en macOS 11 wordt beëindigd";
 "whats_new.app_support_update.title" = "Update over app-ondersteuning";
-"whats_new.energy_widget.article_body" = "Met de nieuwe **Energie-widget** verschijnt je energiedashboard op je startscherm en toegangsscherm.\
-\
-**Wat je te zien krijgt**\
-Netstroom, zonne-energie, batterij en gas voor de periode die je kiest: vandaag, gisteren, deze week of deze maand. Kies zelf welke bron bovenaan staat, of laat de widget dat bepalen. De kleine en toegangsschermformaten tonen het actuele stroomverbruik als je stroomsensoren hebt ingesteld, en de bredere formaten geven de totalen van de periode weer voor elke bron.\
-\
-**Hoe voeg je het toe**\
-Houd je startscherm ingedrukt, tik op de knop ‘Voeg toe’ in de bovenhoek, zoek naar Home Assistant en kies ‘Energie’. Voor het toegangsscherm houd je dit ingedrukt, tik je op ‘Pas aan’ en voeg je de widget daar toe. Hiervoor moet er een energiedashboard zijn geconfigureerd in Home Assistant.";
-"whats_new.energy_widget.item_body" = "Zie in één oogopslag op je startscherm en toegangsscherm hoeveel energie je huis verbruikt, opwekt en opslaat. Tik voor meer informatie.";
-"whats_new.energy_widget.item_title" = "Energie-widget";
-"whats_new.energy_widget.mac.article_body" = "De nieuwe **Energie**-widget zet je energiedashboard op je bureaublad.\
-\
-**Wat hij toont**\
-Net, zonne-energie, batterij en gas voor de periode die je kiest: vandaag, gisteren, deze week of deze maand. Kies de bron die voorop staat, of laat de widget kiezen. Het kleine formaat toont live vermogen als je vermogenssensoren hebt ingesteld, en de bredere formaten tonen de totalen van de periode voor elke bron.\
-\
-**Zo voeg je hem toe**\
-Open met de rechtermuisknop het menu van je bureaublad, kies Wijzig widgets, zoek naar Home Assistant en kies Energie. Er moet een energiedashboard zijn ingesteld in Home Assistant.";
-"whats_new.energy_widget.mac.item_body" = "Zie in één oogopslag op je bureaublad hoeveel energie je huis verbruikt, opwekt en opslaat. Tik voor meer informatie.";
 "whats_new.item.opens_article_hint" = "Opent een artikel";
 "whats_new.item.opens_link_hint" = "Opent een link";
-"whats_new.live_activities.item_body" = "Volg een timer, een apparaat dat draait of iets anders dat bezig is vanaf je toegangsscherm en het Dynamic Island. Tik om te zien hoe een notificatie er een start.";
-"whats_new.live_activities.item_title" = "Live Activities";
 "whats_new.title" = "Nieuw in de Companion-app";
 "whats_new.version_format" = "Versie %@";
 "widgets.action.name.activate" = "Activeren";
