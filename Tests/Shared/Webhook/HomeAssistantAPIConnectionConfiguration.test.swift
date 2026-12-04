@@ -56,6 +56,35 @@ struct HomeAssistantAPIConnectionConfigurationTests {
         #expect(info.userAgent == HomeAssistantAPI.userAgent)
     }
 
+    @Test func aURLWithoutAHostCannotBeConnectedTo() {
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "file:///tmp/home-assistant"), for: .external)
+        }
+        let api = HomeAssistantAPI(server: server)
+
+        #expect(api.connection.configuration.connectionInfo() == nil)
+    }
+
+    @Test func aPlainHTTPURLConnectsWithoutAClientCertificate() throws {
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "http://configuration.example.com:8123"), for: .external)
+        }
+        let api = HomeAssistantAPI(server: server)
+
+        let info = try #require(api.connection.configuration.connectionInfo())
+        #expect(info.url == URL(string: "http://configuration.example.com:8123"))
+    }
+
+    @Test func aValidTokenIsHandedToTheWebsocket() async throws {
+        let api = HomeAssistantAPI(server: .fake())
+
+        let result: Swift.Result<String, Error> = await withCheckedContinuation { continuation in
+            api.connection.configuration.fetchAuthToken { continuation.resume(returning: $0) }
+        }
+
+        try #expect(result.get() == "FakeAccessToken")
+    }
+
     @Test func aTokenThatCannotBeRefreshedFailsTheFetch() async throws {
         let host = "token-refresh.example.com"
         let server = Server.fake { info in

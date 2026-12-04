@@ -1357,6 +1357,28 @@ class WebhookManagerTests: XCTestCase {
         wait(for: [networkExpectation], timeout: 10.0)
     }
 
+    func testSendingPassivelyToAServerWithoutAURLFails() throws {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+            info.connection.cloudhookURL = nil
+        }
+        var reachedTheNetwork = false
+        stub(condition: { _ in true }, response: { _ in
+            reachedTheNetwork = true
+            return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
+        })
+
+        // Without a URL nothing is sent, and without an API there is nothing to handle the failure.
+        XCTAssertThrowsError(try hang(manager.sendPassive(
+            server: server,
+            request: WebhookRequest(type: "webhook_name", data: ["json": true])
+        ))) { error in
+            XCTAssertEqual(error as? HomeAssistantAPI.APIError, .noAPIAvailable)
+        }
+        XCTAssertFalse(reachedTheNetwork)
+    }
+
     func testSendPersistentProtectionSpace() throws {
         // we want to fail through both regular & background, when failing
         Current.isBackgroundRequestsImmediate = { false }

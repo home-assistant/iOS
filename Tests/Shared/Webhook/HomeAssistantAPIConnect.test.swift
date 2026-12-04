@@ -83,7 +83,8 @@ struct HomeAssistantAPIConnectTests {
 
     private func connect(
         reason: HomeAssistantAPI.ConnectReason = .warm,
-        updateRegistrationError: Error?
+        updateRegistrationError: Error?,
+        prepare: (Server) -> Void = { _ in }
     ) async -> (api: ConnectingAPI, models: FetchingModelManager, events: Events, result: Swift.Result<Void, Error>) {
         let events = Events()
         let models = FetchingModelManager()
@@ -94,6 +95,7 @@ struct HomeAssistantAPIConnectTests {
         Current.modelManager = models
 
         let api = ConnectingAPI(server: .fake())
+        prepare(api.server)
         api.connection = HAMockConnection()
         api.updateRegistrationError = updateRegistrationError
 
@@ -144,6 +146,32 @@ struct HomeAssistantAPIConnectTests {
         #expect(outcome.api.steps.contains("register") == false)
         #expect(outcome.api.steps.last == "updateSensors(\(LocationUpdateTrigger.Periodic.rawValue))")
         #expect(outcome.events.all.isEmpty)
+    }
+
+    @Test func anotherDevicesRegistrationIsLeftAlone() async throws {
+        let suiteName = "HomeAssistantAPIConnectTests.\(UUID().uuidString)"
+        let prefs = try #require(UserDefaults(suiteName: suiteName))
+        defer { prefs.removePersistentDomain(forName: suiteName) }
+
+        let outcome = await connect(updateRegistrationError: nil) { server in
+            Current.settingsStore = SettingsStore(prefs: prefs)
+            prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
+            Current.isCatalyst = false
+            Current.device.identifierForVendor = { "this-device" }
+            let settings = Current.settingsStore
+            settings.setRegistrationRecord(
+                RegistrationRecord(current: RegistrationIdentity(
+                    deviceID: settings.integrationDeviceID,
+                    ownerVendorID: "other-device"
+                )),
+                for: server.identifier
+            )
+        }
+
+        try outcome.result.get()
+        #expect(outcome.api.steps.contains("updateRegistration") == false)
+        #expect(outcome.api.steps.contains("register") == false)
+        #expect(outcome.api.steps.first == "getConfig")
     }
 
     @Test func otherFailuresStopTheConnectWithoutRegistering() async {
