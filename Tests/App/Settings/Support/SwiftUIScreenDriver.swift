@@ -311,6 +311,46 @@ final class SwiftUIScreenDriver {
         return found
     }
 
+    // MARK: - Menus
+
+    /// Every SwiftUI `Menu` button on the screen on top, its items loaded the way opening it loads them.
+    func menuButtons() async -> [UIButton] {
+        let buttons = views(of: UIButton.self, in: topView).filter { $0.menu != nil }
+        for button in buttons {
+            button.sendActions(for: .menuActionTriggered)
+        }
+        await settle(1)
+        return buttons
+    }
+
+    /// The titles of the items every menu on the screen on top offers, nested menus flattened.
+    func menuItemTitles() async -> [String] {
+        await menuButtons().flatMap { Self.actions(in: $0.menu) }.map(\.title)
+    }
+
+    /// Picks the item titled `title` from the menus on the screen on top, nested menus included. Returns
+    /// whether there was one.
+    @discardableResult
+    func selectMenuItem(_ title: String) async -> Bool {
+        for button in await menuButtons() {
+            if let action = Self.actions(in: button.menu).first(where: { $0.title == title }) {
+                action.perform(NSSelectorFromString("performWithSender:target:"), with: button, with: nil)
+                await settle()
+                return true
+            }
+        }
+        await print("SwiftUIScreenDriver: no menu item \(title) in \(menuItemTitles())")
+        return false
+    }
+
+    private static func actions(in menu: UIMenu?) -> [UIAction] {
+        (menu?.children ?? []).flatMap { element -> [UIAction] in
+            if let action = element as? UIAction { return [action] }
+            if let submenu = element as? UIMenu { return actions(in: submenu) }
+            return []
+        }
+    }
+
     // MARK: - Navigation bar
 
     /// The navigation bar buttons of the screen on top, trailing ones first.
