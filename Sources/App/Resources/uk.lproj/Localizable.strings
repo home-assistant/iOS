@@ -812,6 +812,7 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "flight_greetings.empty_state.configure_hint" = "Configure flight greetings in Settings";
 "flight_greetings.empty_state.title" = "Have a nice flight";
 "flight_greetings.greeting" = "Have a nice flight!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Open Settings > Focus on this device, pick a Focus, add Home Assistant under Focus Filters and choose the matching name.";
 "focus.how_it_works.filter.title" = "Pair it with a Focus";
 "focus.how_it_works.intro" = "iOS tells apps that a Focus is on, but never which one. A Focus Filter is the one place iOS lets you hand that detail to an app, so you tell it the name once and it reports it from then on.";
@@ -1313,6 +1314,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "nfc.write.start_message" = "Утримання %@ біля тегу NFC для записування";
 "nfc.write.success_message" = "Тег записаний!";
 "no_label" = "Ні";
+"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.title" = "Notification action failed";
 "notification_service.failed_to_load" = "Не вдалося завантажити вкладення";
 "notification_service.loading_dynamic_actions" = "Loading Actions…";
 "notification_service.parser.camera.invalid_entity" = "Вказаний entity_id недійсний.";
@@ -1912,6 +1916,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.delete_saved_credentials.title" = "Delete saved credentials";
 "settings.debugging.header.subtitle" = "Let's fix that 🐞";
 "settings.debugging.header.title" = "Debug";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
 "settings.debugging.keychain_explorer.access_group_label" = "Access group";
 "settings.debugging.keychain_explorer.accessibility_label" = "Accessibility";
 "settings.debugging.keychain_explorer.account_label" = "Account";
@@ -2030,6 +2035,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.reset_app.toast.title" = "Deleting app data";
 "settings.debugging.shake_disclaimer.title" = "Now when you shake the app you can access debug features.";
 "settings.debugging.shake_disclaimer_optional.title" = "Shake the App to open debug";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulate a restore from another device?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulate Restore";
 "settings.debugging.simulate_restored_device.message" = "Marks every server as registered by another device, as if this app's data had been restored from a backup of another phone. The next time the app comes to the foreground, it asks whether to keep those registrations or set this device up as a new one. Nothing is sent to your servers until you choose.";
@@ -2485,8 +2491,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings_sensors.loading_error.title" = "Не вдалося завантажити сенсори";
 "settings_sensors.periodic_update.description" = "Коли увімкнено, ці сенсори будуть оновлюватись поки застосунок відкритий на передньому плані.";
 "settings_sensors.periodic_update.description_foreground" = "This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.";
+"settings_sensors.periodic_update.description_local_push" = "This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.";
 "settings_sensors.periodic_update.description_mac" = "Якщо увімкнено, ці датчики оновлюватимуться з такою частотою під час роботи програми. Деякі датчики оновлюються автоматично частіше.";
 "settings_sensors.periodic_update.foreground_header" = "When app is open";
+"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
 "settings_sensors.periodic_update.off" = "Вимкнено";
 "settings_sensors.periodic_update.title" = "Періодичне оновлення";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3157,6 +3165,8 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.add_to.option.NfcTag.title" = "NFC Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch Complication";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.";
+"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
 "web_view.empty_state.body" = "Please check your connection or try again later. If Home Assistant is restarting it will reconnect after it is back online.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Clean cache and reload";
 "web_view.empty_state.client_certificate.import_button" = "Import certificate";

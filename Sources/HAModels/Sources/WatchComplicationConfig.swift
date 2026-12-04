@@ -360,6 +360,17 @@ public struct WatchComplicationConfig: Codable, FetchableRecord, PersistableReco
         )
     }
 
+    /// Templates carried by customized slot formulas, deduplicated across sizes. Template
+    /// complications only; this can include the main text template when a slot uses it.
+    public var slotTemplates: Set<String> {
+        guard kind == .customTemplate else { return [] }
+        return Set(
+            (families ?? [:]).values.flatMap { ($0.slots ?? [:]).values }
+                .flatMap { $0.formula?.templates ?? [] }
+                .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        )
+    }
+
     /// Labels are independent of the gauge's numeric range, just like ClockKit's leading/trailing
     /// text areas. Missing or failed template renders leave that label empty; entity gauges retain
     /// their existing rounded numeric bounds.

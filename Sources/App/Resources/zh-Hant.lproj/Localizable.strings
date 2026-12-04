@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "於設定中設定飛行問候語";
 "flight_greetings.empty_state.title" = "祝您飛行旅途愉快";
 "flight_greetings.greeting" = "祝您飛行旅途愉快！";
+"flight_greetings.greeting_subtitle" = "降落後見。";
 "focus.how_it_works.filter.body" = "開啟設定 > 專注於此裝置，選擇專注模式，在專注模式過濾下新增 Home Assistant，然後選擇對應的名稱。";
 "focus.how_it_works.filter.title" = "搭配使用專注模式";
 "focus.how_it_works.intro" = "iOS 會告知 App 目前已開啟專注模式，但不會透露是哪一個。專注模式過濾是 iOS 唯一讓你將這項細節傳遞給 App 的途徑，只需設定一次名稱，App 便會從此持續回報該資訊。";
@@ -1313,6 +1314,9 @@
 "nfc.write.start_message" = "將 %@ 靠近 NFC 標籤";
 "nfc.write.success_message" = "標籤已寫入！";
 "no_label" = "否";
+"notification_action_failed.body" = "您的選擇可能無法連線至 Home Assistant。請檢查連線並重試。";
+"notification_action_failed.body_with_action" = "“%@”  可能無法連線至 Home Assistant。請檢查連線並重試。";
+"notification_action_failed.title" = "通知操作失敗";
 "notification_service.failed_to_load" = "載入附帶檔案失敗";
 "notification_service.loading_dynamic_actions" = "載入操作...";
 "notification_service.parser.camera.invalid_entity" = "所提供的 entity_id 無效。";
@@ -1912,6 +1916,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.debugging.delete_saved_credentials.title" = "刪除儲存憑證";
 "settings.debugging.header.subtitle" = "讓我們來修正此問題 🐞";
 "settings.debugging.header.title" = "除錯";
+"settings.debugging.hold_private_webrtc_candidates.title" = "遠端連線時隱藏私人 WebRTC 候選位址";
 "settings.debugging.keychain_explorer.access_group_label" = "存取群組";
 "settings.debugging.keychain_explorer.accessibility_label" = "輔助功能";
 "settings.debugging.keychain_explorer.account_label" = "帳號";
@@ -2030,6 +2035,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.debugging.reset_app.toast.title" = "刪除應用資料";
 "settings.debugging.shake_disclaimer.title" = "現在只要搖動 App 時、即可以訪問除錯功能。";
 "settings.debugging.shake_disclaimer_optional.title" = "搖動 App 以開啟除錯";
+"settings.debugging.show_camera_stream_type_badge.title" = "顯示攝影機串流類型實體章";
 "settings.debugging.simulate_restored_device.alert_title" = "模擬從其他裝置回復？";
 "settings.debugging.simulate_restored_device.confirm_button" = "模擬回復";
 "settings.debugging.simulate_restored_device.message" = "將每個伺服器標記為已由其他裝置註冊，就像此應用程式的資料是從另一支手機的備份回復一樣。下次應用程式回到前景時，會詢問是否保留這些註冊，或將此裝置設定為新裝置。在做出選擇之前，不會有任何資料傳送至伺服器。";
@@ -2485,8 +2491,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_sensors.loading_error.title" = "感測器載入失敗";
 "settings_sensors.periodic_update.description" = "啟用後、感測器將會依設定於 App 於背景開啟時持續更新。";
 "settings_sensors.periodic_update.description_foreground" = "此頻率僅在應用程式於螢幕上開啟時適用。當應用程式在背景執行時，iOS 會決定何時可以更新感測器。";
+"settings_sensors.periodic_update.description_local_push" = "此頻率適用於應用程式在螢幕上開啟時，以及本機推播連線期間。否則，iOS 將決定應用程式何時可在背景更新感測器。";
 "settings_sensors.periodic_update.description_mac" = "啟用後、感測器將會依設定於 App 開啟時持續更新，部分感測器更新頻率將更密集。";
 "settings_sensors.periodic_update.foreground_header" = "應用程式開啟時";
+"settings_sensors.periodic_update.local_push_warning" = "當本機推播連線時，感應器也會在背景以此頻率更新，這可能會消耗您的電池電量。";
 "settings_sensors.periodic_update.off" = "關閉";
 "settings_sensors.periodic_update.title" = "週期更新";
 "settings_sensors.permissions.bluetooth.title" = "藍牙";
@@ -3157,6 +3165,8 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "web_view.add_to.option.NfcTag.title" = "NFC 標籤";
 "web_view.add_to.option.WatchComplication.title" = "錶盤複雜功能";
 "web_view.add_to.option.Widget.title" = "小工具";
+"web_view.empty_state.answered_by_another_server.body" = "此位址連線到的 Home Assistant 系統無法識別此裝置。這通常發生在兩個系統（例如舊系統或還原的備份）連接到同一個 Home Assistant Link 時。請將另一個系統從 Home Assistant Link 中斷連線，然後重新登入。";
+"web_view.empty_state.answered_by_another_server.title" = "兩個 Home Assistant 系統共用此地址";
 "web_view.empty_state.body" = "請檢查連線或稍後再試。如果 Home Assistant 正在重新啟動，恢復線上後將重新連線。";
 "web_view.empty_state.clean_cache_and_reload_button" = "清除暫存並重新載入";
 "web_view.empty_state.client_certificate.import_button" = "匯入憑證";
