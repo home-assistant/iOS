@@ -69,6 +69,22 @@ struct AudioPlayerTests {
         #expect(delegate.finished == 0)
     }
 
+    /// By default the system output volume decides: muted output is reported, anything else plays
+    /// the audio to its end.
+    @Test func theSystemVolumeDecidesByDefault() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        try Data(Self.wav.utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let player = AudioPlayer()
+        let delegate = AudioPlayerDelegateSpy()
+        player.delegate = delegate
+
+        player.play(url: file, server: nil)
+
+        await #expect(LoadTolerantDeadline.waitUntil { delegate.volumeWasZero + delegate.finished == 1 })
+        #expect((delegate.volumeWasZero == 1) == (AVAudioSession.sharedInstance().outputVolume == 0))
+    }
+
     /// Without a server to look at, the audio is streamed.
     @Test func audioIsStreamedWithoutAServer() async throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")

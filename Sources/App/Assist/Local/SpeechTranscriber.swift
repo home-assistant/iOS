@@ -174,20 +174,12 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
     var makeAudioEngine: @MainActor () -> AVAudioEngine = { AVAudioEngine() }
 
     /// Asks for microphone access. Replaced by tests, which can't answer the system prompt.
-    var requestMicrophoneAccess: @MainActor () async -> Bool = {
-        await withCheckedContinuation { continuation in
-            AVAudioApplication.requestRecordPermission { granted in
-                continuation.resume(returning: granted)
-            }
-        }
-    }
+    var requestMicrophoneAccess: @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() }
 
     /// Asks for speech recognition access. Replaced by tests, which can't answer the system prompt.
     var requestSpeechRecognitionAccess: @MainActor () async -> Bool = {
         await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
-                continuation.resume(returning: status == .authorized)
-            }
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0 == .authorized) }
         }
     }
 
