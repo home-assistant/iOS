@@ -31,6 +31,7 @@ struct GeneralSettingsView: View {
             }
             Section {
                 macNativeFeaturesOnly
+                macOpenInBrowserOnLaunch
             } footer: {
                 Text(L10n.SettingsDetails.MacOpenInBrowser.footer)
             }
@@ -260,6 +261,20 @@ struct GeneralSettingsView: View {
                 Text(L10n.SettingsDetails.MacOpenInBrowser.title)
                 Spacer()
                 LabsLabel()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var macOpenInBrowserOnLaunch: some View {
+        if Current.settingsStore.macNativeFeaturesOnly {
+            Toggle(isOn: .init(get: {
+                Current.settingsStore.macOpenInBrowserOnLaunch
+            }, set: { newValue in
+                Current.settingsStore.macOpenInBrowserOnLaunch = newValue
+                redrawView()
+            })) {
+                Text(L10n.SettingsDetails.MacOpenInBrowser.openOnLaunch)
             }
         }
     }

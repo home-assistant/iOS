@@ -453,6 +453,21 @@ public class SettingsStore {
         }
     }
 
+    /// Whether the Mac app opens Home Assistant in the browser when it starts, under `macNativeFeaturesOnly`.
+    /// Off, starting the app (for example at login) opens nothing; the Dock icon and the menu bar still do.
+    public var macOpenInBrowserOnLaunch: Bool {
+        get {
+            if let value = prefs.object(forKey: "macOpenInBrowserOnLaunch") as? NSNumber {
+                return value.boolValue
+            } else {
+                return true // Default to ON, as the browser always opened at launch before this setting
+            }
+        }
+        set {
+            prefs.set(newValue, forKey: "macOpenInBrowserOnLaunch")
+        }
+    }
+
     /// Whether the one-time Live Activity lock screen privacy disclosure has been shown.
     /// Set to true after the first Live Activity is started; never reset.
     public var hasSeenLiveActivityDisclosure: Bool {
