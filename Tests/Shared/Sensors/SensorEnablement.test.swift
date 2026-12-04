@@ -426,6 +426,23 @@ class SensorEnablementTests: XCTestCase {
         XCTAssertTrue(container.isEnabled(uniqueID: WebhookSensorId.storage.rawValue, for: server))
     }
 
+    func testMacUpgradeKeepsNewlyAvailableKioskSensorsOffUntilOptIn() {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        SensorEnablementStore.seedLegacyStateForTesting(disabledSensorIDs: [])
+
+        XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.storage.rawValue))
+        XCTAssertFalse(isEnabledEverywhere(WebhookSensorId.kioskMode.rawValue))
+        XCTAssertFalse(isEnabledEverywhere(WebhookSensorId.kioskScreensaver.rawValue))
+
+        // Explicit opt-in after the one-time Mac migration must stick.
+        container.setEnabled(true, forUniqueID: WebhookSensorId.kioskMode.rawValue, on: server)
+        XCTAssertTrue(container.isEnabled(uniqueID: WebhookSensorId.kioskMode.rawValue, for: server))
+        XCTAssertFalse(container.isEnabled(uniqueID: WebhookSensorId.kioskMode.rawValue, for: secondServer))
+    }
+
     // MARK: - Helpers
 
     /// Asserting per server would say the same thing twice in every migration test, where what is

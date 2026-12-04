@@ -84,6 +84,41 @@ struct KioskSettingsViewTests {
     }
 
     @MainActor
+    @Test func externalUpdateDoesNotScheduleStaleSaveOverNewerDatabaseState() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: false, keepScreenOn: false)) {
+            let viewModel = KioskSettingsViewModel()
+
+            try await Current.database().write { db in
+                var updated = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                updated.keepScreenOn = true
+                try updated.insert(db, onConflict: .replace)
+            }
+            for _ in 0 ..< 100 where !viewModel.settings.keepScreenOn {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(viewModel.settings.keepScreenOn)
+
+            // Write a second external change immediately after: if the first external delivery had
+            // queued an async save on the main queue, it would overwrite this newer flag back to false.
+            try await Current.database().write { db in
+                var newer = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                newer.removeHeaderAndSidebar = true
+                try newer.insert(db, onConflict: .replace)
+            }
+            for _ in 0 ..< 100 where !viewModel.settings.removeHeaderAndSidebar {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try await Task.sleep(for: .milliseconds(100))
+
+            let persisted = try await Current.database().read { db in
+                try KioskSettings.fetchOne(db)
+            }
+            #expect(persisted?.keepScreenOn == true)
+            #expect(persisted?.removeHeaderAndSidebar == true)
+        }
+    }
+
+    @MainActor
     private func withKioskAsync(settings: KioskSettings, _ body: () async throws -> Void) async throws {
         let previousDatabase = Current.database
         let previousKiosk = Current.kiosk

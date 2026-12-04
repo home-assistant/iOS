@@ -27,10 +27,13 @@ final class KioskSettingsViewModel: ObservableObject {
     private func setupAutoSave() {
         $settings
             .dropFirst() // Skip the value emitted for the current state
+            .filter { [weak self] _ in
+                guard let self else { return false }
+                return !isInitialLoad && !isApplyingExternalUpdate
+            }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                guard let self, !self.isInitialLoad, !self.isApplyingExternalUpdate else { return }
-                save()
+                self?.save()
             }
             .store(in: &cancellables)
     }

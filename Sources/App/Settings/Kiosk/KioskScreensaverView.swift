@@ -465,6 +465,17 @@ private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
     private weak var scrollRecognizer: UIPanGestureRecognizer?
     private weak var recognizer: AnyTouchRecognizer?
     private var lastHoverPoint: CGPoint?
+    #if targetEnvironment(macCatalyst)
+    private nonisolated(unsafe) var keyDownMonitor: AnyObject?
+    #endif
+
+    deinit {
+        #if targetEnvironment(macCatalyst)
+        if let keyDownMonitor {
+            Current.macBridge.removeEventMonitor(keyDownMonitor)
+        }
+        #endif
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -482,6 +493,12 @@ private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
             recognizer.view?.removeGestureRecognizer(recognizer)
             self.recognizer = nil
         }
+        #if targetEnvironment(macCatalyst)
+        if let keyDownMonitor {
+            Current.macBridge.removeEventMonitor(keyDownMonitor)
+            self.keyDownMonitor = nil
+        }
+        #endif
 
         guard let window else { return }
         if Current.isCatalyst {
@@ -500,6 +517,13 @@ private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
             scroll.delegate = self
             window.addGestureRecognizer(scroll)
             scrollRecognizer = scroll
+
+            #if targetEnvironment(macCatalyst)
+            keyDownMonitor = Current.macBridge.addLocalKeyDownMonitor { [weak self] in
+                guard let self, self.window?.isKeyWindow == true else { return }
+                onActivity?()
+            }
+            #endif
         }
         let recognizer = AnyTouchRecognizer()
         recognizer.onTouch = { [weak self] in self?.onActivity?() }
