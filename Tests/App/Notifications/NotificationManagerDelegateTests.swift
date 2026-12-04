@@ -537,6 +537,7 @@ struct NotificationManagerDelegateTests {
 
         try await withWorld(servers: servers) { world in
             let webhookId = server.info.connection.webhookID
+            @MainActor
             func send(_ command: KioskPushCommand, entityId: String? = nil) {
                 var userInfo = ["webhook_id": webhookId]
                 userInfo["entity_id"] = entityId
