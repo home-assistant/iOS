@@ -38,12 +38,21 @@ final class SensorPermissionRequester {
             return Current.motion.isActivityAvailable()
         case .focus:
             return Current.focusStatus.isAvailable()
-        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork:
+        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork,
+             .calendar, .mediaLibrary:
+            return Self.isOffered(permission)
+        }
+    }
+
+    /// Whether this build lists the permission at all, before asking whether the device supports it.
+    static func isOffered(_ permission: SensorPermission) -> Bool {
+        switch permission {
+        case .location, .notification, .motion, .focus, .camera, .microphone, .speech, .bluetooth,
+             .localNetwork:
             return true
-        case .calendar:
-            // Only the Labs sensors need these.
-            return SensorLabs.isAvailable
-        case .mediaLibrary:
+        case .calendar, .mediaLibrary:
+            // Only Labs sensors need these, and both are iPhone and iPad only: the Mac app's sandbox
+            // has no calendar entitlement, and the Music app's player doesn't exist there.
             return SensorLabs.isAvailable && !Current.isCatalyst
         }
     }

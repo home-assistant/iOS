@@ -7,8 +7,10 @@ import PromiseKit
 import UIKit
 import XCTest
 
-class NotificationSensorUpdateSignalerTests: XCTestCase {
+class NotificationSensorUpdateSignalerTests: LabsSensorTestCase {
     func testEverySignalerFollowsItsNotificationsOnlyWhileObserving() {
+        // No path known yet, so the network signaler has nothing to replay as it starts.
+        Current.systemStatus.networkPath = { nil }
         let cases: [(String, (@escaping () -> Void) -> BaseSensorUpdateSignaler, Notification.Name)] = [
             (
                 "thermal",

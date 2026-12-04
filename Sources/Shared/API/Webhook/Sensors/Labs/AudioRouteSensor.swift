@@ -13,9 +13,12 @@ final class AudioRouteSensor: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         let _: AudioRouteSensorUpdateSignaler = request.dependencies.updateSignaler(for: self)
-        let outputs = Current.systemStatus.audioOutputs()
-        // A car's audio port is only ever CarPlay.
-        let isCarPlay = outputs.contains { $0.portType == .carAudio }
+        let status = Current.systemStatus
+        let outputs = status.audioOutputs()
+        // The app's own CarPlay scene is the surest sign, but only exists once the app was opened on
+        // the car's screen. A car's audio port is only ever CarPlay, though a call routed to the phone
+        // or headphones takes it away while the car stays connected.
+        let isCarPlay = status.isCarPlaySceneConnected() || outputs.contains { $0.portType == .carAudio }
 
         return .value([
             with(WebhookSensor(

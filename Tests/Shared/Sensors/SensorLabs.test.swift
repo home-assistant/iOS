@@ -7,6 +7,7 @@ import XCTest
 class SensorLabsTests: XCTestCase {
     private var privateSettings: PrivateSettingsStore!
     private var previousTestFlight: Bool!
+    private var previousServers: ServerManager!
     private var container: SensorContainer!
     private var server: Server!
 
@@ -14,6 +15,7 @@ class SensorLabsTests: XCTestCase {
         super.setUp()
         privateSettings = PrivateSettingsStore()
         previousTestFlight = Current.isTestFlight
+        previousServers = Current.servers
         let servers = FakeServerManager()
         server = servers.addFake()
         Current.servers = servers
@@ -25,6 +27,7 @@ class SensorLabsTests: XCTestCase {
 
     override func tearDown() {
         Current.isTestFlight = previousTestFlight
+        Current.servers = previousServers
         SensorEnablementStore.resetForTesting()
         privateSettings.restore()
         privateSettings = nil
@@ -94,30 +97,30 @@ class SensorLabsTests: XCTestCase {
         XCTAssertEqual(HealthKitMetric.offered, HealthKitMetric.all)
         XCTAssertEqual(HealthKitMetric.offeredMetrics(in: .mindfulness), HealthKitMetric.metrics(in: .mindfulness))
     }
-}
 
-private final class LabsMockProvider: SensorProvider {
-    static var created = 0
-    init(request: SensorProviderRequest) {
-        Self.created += 1
+    private final class LabsMockProvider: SensorProvider {
+        static var created = 0
+        init(request: SensorProviderRequest) {
+            Self.created += 1
+        }
+
+        func sensors() -> Promise<[WebhookSensor]> {
+            .value([WebhookSensor(name: "Thermal State", uniqueID: "thermal_state")])
+        }
     }
 
-    func sensors() -> Promise<[WebhookSensor]> {
-        .value([WebhookSensor(name: "Thermal State", uniqueID: "thermal_state")])
-    }
-}
+    /// A provider outside Labs that still reports a Labs sensor, as `HealthKitSensor` does.
+    private final class PlainMockProvider: SensorProvider {
+        static var created = 0
+        init(request: SensorProviderRequest) {
+            Self.created += 1
+        }
 
-/// A provider outside Labs that still reports a Labs sensor, as `HealthKitSensor` does.
-private final class PlainMockProvider: SensorProvider {
-    static var created = 0
-    init(request: SensorProviderRequest) {
-        Self.created += 1
-    }
-
-    func sensors() -> Promise<[WebhookSensor]> {
-        .value([
-            WebhookSensor(name: "Focus", uniqueID: "focus"),
-            WebhookSensor(name: "Mindful Minutes", uniqueID: "health_mindful_minutes"),
-        ])
+        func sensors() -> Promise<[WebhookSensor]> {
+            .value([
+                WebhookSensor(name: "Focus", uniqueID: "focus"),
+                WebhookSensor(name: "Mindful Minutes", uniqueID: "health_mindful_minutes"),
+            ])
+        }
     }
 }

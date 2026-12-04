@@ -338,6 +338,14 @@ extension CarPlaySceneDelegate: CPTemplateApplicationSceneDelegate {
     ) {
         self.interfaceController = interfaceController
         self.interfaceController?.delegate = self
+        Current.systemStatus.setCarPlaySceneConnected(true)
+    }
+
+    func templateApplicationScene(
+        _ templateApplicationScene: CPTemplateApplicationScene,
+        didDisconnectInterfaceController interfaceController: CPInterfaceController
+    ) {
+        Current.systemStatus.setCarPlaySceneConnected(false)
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {

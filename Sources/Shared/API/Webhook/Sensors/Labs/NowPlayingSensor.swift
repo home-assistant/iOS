@@ -13,7 +13,8 @@ final class NowPlayingSensor: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         let status = Current.systemStatus
-        guard status.isMediaLibraryAuthorized() else {
+        guard Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.nowPlaying.rawValue),
+              status.isMediaLibraryAuthorized() else {
             return .value([WebhookSensor(
                 awaitingPermissionNamed: Self.name,
                 uniqueID: WebhookSensorId.nowPlaying.rawValue

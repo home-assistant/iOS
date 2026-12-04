@@ -7,7 +7,10 @@ final class AudioRouteSensorUpdateSignaler: NotificationSensorUpdateSignaler, Se
         super.init(
             signal: signal,
             relatedSensorsIds: [.carPlay, .audioOutputDevice],
-            notificationNames: [AVAudioSession.routeChangeNotification]
+            notificationNames: [
+                AVAudioSession.routeChangeNotification,
+                SystemStatusWrapper.carPlaySceneDidChangeNotification,
+            ]
         )
     }
 }

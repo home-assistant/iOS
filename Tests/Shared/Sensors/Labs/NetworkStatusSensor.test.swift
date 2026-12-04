@@ -118,6 +118,23 @@ class NetworkStatusSensorTests: LabsSensorTestCase {
         XCTAssertNotNil(monitor.status)
     }
 
+    func testTheSignalerReplaysAPathAlreadyKnown() {
+        var signals = 0
+        Current.systemStatus.networkPath = {
+            NetworkPathStatus(isSatisfied: true, isConstrained: false, isExpensive: false)
+        }
+        let signaler = NetworkStatusSensorUpdateSignaler(signal: { signals += 1 })
+
+        signaler.observe()
+        XCTAssertEqual(signals, 1)
+
+        signaler.stopObserving()
+        Current.systemStatus.networkPath = { nil }
+        signaler.observe()
+        XCTAssertEqual(signals, 1)
+        signaler.stopObserving()
+    }
+
     func testTheRealVPNCheckAnswers() {
         _ = SystemStatusWrapper.readIsVPNActive()
     }

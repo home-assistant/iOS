@@ -66,7 +66,9 @@ public final class HealthKitSensor: SensorProvider {
         let prefs = Current.settingsStore.prefs
         var reported = Set(prefs.object(forKey: reportedMetricsKey) as? [String] ?? [])
 
-        let enabled = HealthKitMetric.all
+        // `offered` rather than `all`: a Labs metric picked on TestFlight stays chosen after the switch to
+        // an App Store build, which must neither read nor observe it.
+        let enabled = HealthKitMetric.offered
             .filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) }
             .map(\.uniqueID)
 
@@ -75,7 +77,7 @@ public final class HealthKitSensor: SensorProvider {
             prefs.set(Array(reported), forKey: reportedMetricsKey)
         }
 
-        return HealthKitMetric.all.filter { reported.contains($0.uniqueID) }
+        return HealthKitMetric.offered.filter { reported.contains($0.uniqueID) }
     }
 
     private static func values(for metrics: [HealthKitMetric], now: Date) async -> [HealthSensorValue] {

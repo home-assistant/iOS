@@ -517,11 +517,11 @@ public class AppEnvironment {
         $0.register(labsProvider: NetworkStatusSensor.self)
         $0.register(labsProvider: RegionSensor.self)
         $0.register(labsProvider: AppearanceSensor.self)
-        $0.register(labsProvider: NextCalendarEventSensor.self)
         #endif
         #if os(iOS) && !targetEnvironment(macCatalyst)
         // CallKit, the audio route, the paired watch, the lock and the Music app are iPhone and iPad
-        // matters, and a Mac window has no orientation.
+        // matters, a Mac window has no orientation, and the Mac app's sandbox has no calendar access.
+        $0.register(labsProvider: NextCalendarEventSensor.self)
         $0.register(labsProvider: PhoneCallSensor.self)
         $0.register(labsProvider: AudioRouteSensor.self)
         $0.register(labsProvider: AppleWatchSensor.self)

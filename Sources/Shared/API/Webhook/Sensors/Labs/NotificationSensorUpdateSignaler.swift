@@ -3,7 +3,7 @@ import Foundation
 /// Signals an update whenever one of a set of notifications is posted, for the sensors whose source
 /// announces its changes through `NotificationCenter`.
 class NotificationSensorUpdateSignaler: BaseSensorUpdateSignaler {
-    private let signal: () -> Void
+    let signal: () -> Void
     private let notificationNames: [Notification.Name]
     private var tokens: [NSObjectProtocol] = []
 
@@ -20,6 +20,9 @@ class NotificationSensorUpdateSignaler: BaseSensorUpdateSignaler {
     /// Runs before the notifications are observed, for a source that only posts once told to.
     func willStartObserving() {}
 
+    /// Runs once the notifications are observed, for a source to start posting without one being missed.
+    func didStartObserving() {}
+
     /// Runs once the notifications are no longer observed.
     func didStopObserving() {}
 
@@ -35,6 +38,7 @@ class NotificationSensorUpdateSignaler: BaseSensorUpdateSignaler {
             tokens.append(token)
         }
         isObserving = true
+        didStartObserving()
 
         #if DEBUG
         notifyObservation?()
