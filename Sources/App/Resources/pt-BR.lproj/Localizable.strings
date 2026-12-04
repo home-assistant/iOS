@@ -1314,6 +1314,9 @@ As tags funcionarão em qualquer dispositivo com o Home Assistant instalado que 
 "nfc.write.start_message" = "Segure seu %@ perto de uma tag NFC gravável";
 "nfc.write.success_message" = "Tag gravada!";
 "no_label" = "Não";
+"notification_action_failed.body" = "Sua escolha pode não ter chegado ao Home Assistant. Verifique sua conexão e tente novamente.";
+"notification_action_failed.body_with_action" = "“%@” pode não ter chegado ao Home Assistant. Verifique sua conexão e tente novamente.";
+"notification_action_failed.title" = "Falha na ação da notificação";
 "notification_service.failed_to_load" = "Falha ao carregar o anexo";
 "notification_service.loading_dynamic_actions" = "Carregando ações…";
 "notification_service.parser.camera.invalid_entity" = "entity_id fornecido era inválido.";
@@ -2488,8 +2491,10 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "settings_sensors.loading_error.title" = "Falha ao carregar os sensores";
 "settings_sensors.periodic_update.description" = "Quando habilitados, esses sensores serão atualizados com essa frequência enquanto o aplicativo estiver aberto em primeiro plano.";
 "settings_sensors.periodic_update.description_foreground" = "Essa frequência só se aplica enquanto o aplicativo está aberto na tela. Enquanto o aplicativo está em segundo plano, o iOS decide quando pode atualizar os sensores.";
+"settings_sensors.periodic_update.description_local_push" = "Esta frequência se aplica enquanto o app está aberto na tela e sempre que o Local Push está conectado. Caso contrário, o iOS decide quando o app pode atualizar os sensores em segundo plano.";
 "settings_sensors.periodic_update.description_mac" = "Quando habilitados, esses sensores serão atualizados com essa frequência enquanto o aplicativo estiver aberto. Alguns sensores serão atualizados automaticamente com mais frequência.";
 "settings_sensors.periodic_update.foreground_header" = "Quando o app estiver aberto";
+"settings_sensors.periodic_update.local_push_warning" = "Enquanto o Local Push está conectado, os sensores também são atualizados nessa frequência em segundo plano, o que pode consumir sua bateria.";
 "settings_sensors.periodic_update.off" = "Desligado";
 "settings_sensors.periodic_update.title" = "Atualização periódica";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3160,6 +3165,8 @@ Enquanto nenhuma URL for considerada segura, os dados deste servidor não serão
 "web_view.add_to.option.NfcTag.title" = "Tag NFC";
 "web_view.add_to.option.WatchComplication.title" = "Complicação do relógio";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Este endereço chegou a um sistema Home Assistant que não reconhece este dispositivo. Isso geralmente acontece quando dois sistemas, como um antigo ou um backup restaurado, estão conectados ao mesmo Home Assistant Link. Desconecte o outro do Home Assistant Link e faça login novamente.";
+"web_view.empty_state.answered_by_another_server.title" = "Dois sistemas Home Assistant compartilham este endereço";
 "web_view.empty_state.body" = "Verifique sua conexão ou tente novamente mais tarde. Se o Home Assistant estiver reiniciando, ele se reconectará após ficar online novamente.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Limpar cache e recarregar";
 "web_view.empty_state.client_certificate.import_button" = "Importar certificado";
