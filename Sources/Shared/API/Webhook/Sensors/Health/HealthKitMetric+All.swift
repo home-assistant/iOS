@@ -36,6 +36,16 @@ public extension HealthKitMetric {
         all.filter { $0.category == category }
     }
 
+    /// The metrics this build lists, which leaves out the Labs ones where they aren't offered.
+    static var offered: [HealthKitMetric] {
+        all.filter { SensorLabs.isOffered(uniqueID: $0.uniqueID) }
+    }
+
+    /// The metrics of one category this build lists, in the order they should be displayed.
+    static func offeredMetrics(in category: HealthKitMetricCategory) -> [HealthKitMetric] {
+        metrics(in: category).filter { SensorLabs.isOffered(uniqueID: $0.uniqueID) }
+    }
+
     static func metric(uniqueID: String) -> HealthKitMetric? {
         allByUniqueID[uniqueID]
     }

@@ -47,6 +47,7 @@ public struct SensorResponse {
 
 public class SensorContainer {
     private let providers = HAProtected<[SensorProvider.Type]>(value: [])
+    private let labsProviders = HAProtected<Set<ObjectIdentifier>>(value: [])
     private let observers = HAProtected<NSHashTable<AnyObject>>(value: .init(options: .weakMemory))
     private let providerDependencies: SensorProviderDependencies
     private let enablement = SensorEnablementStore()
@@ -60,6 +61,13 @@ public class SensorContainer {
 
     public func register(provider: SensorProvider.Type) {
         providers.mutate { $0.append(provider) }
+    }
+
+    /// Registers a provider whose sensors are all in Labs, see `SensorLabs`. A build without the Labs
+    /// sensors doesn't run it at all.
+    public func register(labsProvider provider: SensorProvider.Type) {
+        labsProviders.mutate { $0.insert(ObjectIdentifier(provider)) }
+        register(provider: provider)
     }
 
     public func register(observer: SensorObserver) {
@@ -257,7 +265,11 @@ public class SensorContainer {
         )
 
         let generatedBatches = firstly {
+            let labsProviders = labsProviders.read { $0 }
             let promises = providers.read { $0 }
+                .filter { providerType in
+                    SensorLabs.isAvailable || !labsProviders.contains(ObjectIdentifier(providerType))
+                }
                 .filter { providerType in
                     if let limitedTo {
                         return limitedTo.contains(where: { ObjectIdentifier($0) == ObjectIdentifier(providerType) })
@@ -268,6 +280,8 @@ public class SensorContainer {
                 .map { providerType in providerType.init(request: request) }
                 .map { [readOrdering] provider in
                     provider.sensors().map { sensors in
+                        // A build without the Labs sensors neither lists nor sends them.
+                        let sensors = sensors.filter { SensorLabs.isOffered(uniqueID: $0.UniqueID) }
                         // Numbered as this provider resolves rather than when the run started: a
                         // provider that reads late in a slow run really did read the newer value,
                         // and one that read early in it really didn't.

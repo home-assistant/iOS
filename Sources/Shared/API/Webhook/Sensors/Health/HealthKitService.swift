@@ -194,7 +194,7 @@ public struct HealthKitService {
     /// The read types behind the metrics the user turned on. Enablement is an allowlist, so a metric
     /// nobody switched on is simply absent and never gets asked for.
     private static func enabledReadTypes() -> Set<HKObjectType> {
-        readTypes(for: HealthKitMetric.all.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
+        readTypes(for: HealthKitMetric.offered.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
     }
 
     /// Internal for the tests: an unauthorized activity summary query answers with no summaries rather
@@ -283,14 +283,30 @@ public struct HealthKitService {
         return minutes(of: samples.map { ($0.startDate, $0.endDate) }, start: start, end: end)
     }
 
-    /// Minutes the spans last between `start` and `end`, or `nil` when there are none. Internal for
-    /// the tests.
+    /// Minutes the spans cover between `start` and `end`, or `nil` when there are none. Time two
+    /// spans share counts once: sessions overlap when more than one app records the same one.
+    /// Internal for the tests.
     static func minutes(of spans: [(start: Date, end: Date)], start: Date, end: Date) -> Double? {
         guard !spans.isEmpty else { return nil }
-        return spans.reduce(0) { total, span in
-            let overlap = min(span.end, end).timeIntervalSince(max(span.start, start))
-            return total + max(overlap, 0) / 60
+        var total: TimeInterval = 0
+        var open: (start: Date, end: Date)?
+
+        let clipped = spans
+            .map { (start: max($0.start, start), end: min($0.end, end)) }
+            .filter { $0.end > $0.start }
+            .sorted { $0.start < $1.start }
+
+        for span in clipped {
+            guard let current = open, current.end >= span.start else {
+                total += open.map { $0.end.timeIntervalSince($0.start) } ?? 0
+                open = span
+                continue
+            }
+            open = (current.start, max(current.end, span.end))
         }
+
+        total += open.map { $0.end.timeIntervalSince($0.start) } ?? 0
+        return total / 60
     }
 
     @available(iOS 18.0, *)

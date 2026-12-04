@@ -88,6 +88,22 @@ struct HealthKitServiceStoreTests {
         #expect(minutes == 15)
     }
 
+    @Test func overlappingSessionsCountOnce() {
+        let start = Date(timeIntervalSince1970: 0)
+        let end = start.addingTimeInterval(3600)
+        // Two 20-minute sessions sharing ten minutes, and one inside the first.
+        let minutes = HealthKitService.minutes(
+            of: [
+                (start.addingTimeInterval(600), start.addingTimeInterval(1800)),
+                (start, start.addingTimeInterval(1200)),
+                (start.addingTimeInterval(60), start.addingTimeInterval(120)),
+            ],
+            start: start,
+            end: end
+        )
+        #expect(minutes == 30)
+    }
+
     @Test func stateOfMindQueryCompletes() async throws {
         let metric = try metric { $0 == .stateOfMindValence }
         let settled = await settle(metric)

@@ -18,6 +18,19 @@ class NowPlayingSensorTests: LabsSensorTestCase {
         XCTAssertEqual(nowPlaying.State as? String, "unavailable")
     }
 
+    func testNothingIsReadWhileTheSensorIsOff() throws {
+        disable(.nowPlaying)
+        Current.systemStatus.isMediaLibraryAuthorized = { true }
+        Current.systemStatus.nowPlaying = {
+            XCTFail("read while off")
+            return NowPlayingItem(playbackState: "playing")
+        }
+
+        let nowPlaying = try hang(NowPlayingSensor(request: request).sensors())[0]
+
+        XCTAssertEqual(nowPlaying.State as? String, "unavailable")
+    }
+
     func testReportsWhatIsPlaying() throws {
         Current.systemStatus.isMediaLibraryAuthorized = { true }
         Current.systemStatus.nowPlaying = {

@@ -3,6 +3,7 @@ import AVFoundation
 import CFNetwork
 import EventKit
 import Foundation
+import HAKit
 #if !targetEnvironment(macCatalyst)
 import MediaPlayer
 #endif
@@ -25,6 +26,23 @@ public class SystemStatusWrapper {
         guard let application = Current.application?() else { return nil }
         let scene = application.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         return scene?.traitCollection.userInterfaceStyle
+    }
+
+    /// Posted when the app's CarPlay scene connects or disconnects.
+    public static let carPlaySceneDidChangeNotification = Notification.Name("HACarPlaySceneDidChange")
+
+    private let carPlaySceneConnected = HAProtected<Bool>(value: false)
+
+    /// Whether the app's CarPlay scene is connected, which is only the case once the app has been
+    /// opened on the car's screen during this drive.
+    public lazy var isCarPlaySceneConnected: () -> Bool = { [weak self] in
+        self?.carPlaySceneConnected.read { $0 } ?? false
+    }
+
+    /// Called by the CarPlay scene as it connects and disconnects.
+    public func setCarPlaySceneConnected(_ isConnected: Bool) {
+        carPlaySceneConnected.mutate { $0 = isConnected }
+        NotificationCenter.default.post(name: Self.carPlaySceneDidChangeNotification, object: self)
     }
 
     public var audioOutputs: () -> [AudioRouteOutput] = {

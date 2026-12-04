@@ -19,7 +19,10 @@ final class NextCalendarEventSensor: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         let status = Current.systemStatus
-        guard status.isCalendarAuthorized() else {
+        // Reading the calendars is the expensive part, and access stays granted after the sensor is
+        // switched off, so nothing is read unless a server wants it.
+        guard Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.nextCalendarEvent.rawValue),
+              status.isCalendarAuthorized() else {
             return .value([WebhookSensor(
                 awaitingPermissionNamed: Self.name,
                 uniqueID: WebhookSensorId.nextCalendarEvent.rawValue,

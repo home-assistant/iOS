@@ -133,6 +133,43 @@ struct SensorRowTests {
         assertLightDarkSnapshots(of: view)
     }
 
+    /// Labs sensors carry the Labs label beside their name, whether switched on or off.
+    @MainActor
+    @Test func testLabsRowViews() async throws {
+        let view = List {
+            SensorRow(sensor: Self.thermalStateSensor(), isEnabled: true)
+            SensorRow(sensor: Self.thermalStateSensor(), isEnabled: false)
+        }
+        assertLightDarkSnapshots(of: view)
+    }
+
+    /// A long name wraps beside the label rather than pushing it off the row, and a Labs sensor that
+    /// only reports in the foreground carries both.
+    @MainActor
+    @Test func testLabsRowViewWithLongNameAndForegroundBadge() async throws {
+        let sensor = WebhookSensor(
+            name: "Screen Orientation Of The App On This Device",
+            uniqueID: WebhookSensorId.screenOrientation.rawValue,
+            icon: "mdi:phone-rotate-portrait",
+            state: "portrait"
+        )
+        let view = List {
+            Toggle(isOn: .constant(true)) {
+                SensorRow(sensor: sensor, isEnabled: true)
+            }
+        }
+        assertLightDarkSnapshots(of: view)
+    }
+
+    private static func thermalStateSensor() -> WebhookSensor {
+        WebhookSensor(
+            name: "Thermal State",
+            uniqueID: WebhookSensorId.thermalState.rawValue,
+            icon: "mdi:thermometer",
+            state: "nominal"
+        )
+    }
+
     private static func kioskSensor(
         name: String,
         id: WebhookSensorId,

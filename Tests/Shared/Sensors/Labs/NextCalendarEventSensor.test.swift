@@ -26,6 +26,20 @@ class NextCalendarEventSensorTests: LabsSensorTestCase {
         XCTAssertEqual(event.State as? String, "unavailable")
     }
 
+    func testNothingIsReadWhileTheSensorIsOff() throws {
+        disable(.nextCalendarEvent)
+        Current.systemStatus.isCalendarAuthorized = { true }
+        Current.systemStatus.nextCalendarEvent = { _, _ in
+            XCTFail("read while off")
+            return nil
+        }
+
+        let event = try hang(NextCalendarEventSensor(request: request).sensors())[0]
+
+        XCTAssertEqual(event.UniqueID, "next_calendar_event")
+        XCTAssertEqual(event.State as? String, "unavailable")
+    }
+
     func testReportsTheNextEventOverTheComingWeek() throws {
         var window: (Date, Date)?
         Current.systemStatus.isCalendarAuthorized = { true }

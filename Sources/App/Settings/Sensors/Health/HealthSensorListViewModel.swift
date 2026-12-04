@@ -39,15 +39,15 @@ class HealthSensorListViewModel: ObservableObject {
     }
 
     var areAllEnabled: Bool {
-        enabledUniqueIDs.count == HealthKitMetric.all.count
+        enabledUniqueIDs.count == HealthKitMetric.offered.count
     }
 
     var totalSensorCount: Int {
-        HealthKitMetric.all.count
+        HealthKitMetric.offered.count
     }
 
     func metrics(in category: HealthKitMetricCategory) -> [HealthKitMetric] {
-        let metrics = HealthKitMetric.metrics(in: category)
+        let metrics = HealthKitMetric.offeredMetrics(in: category)
         let term = searchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return metrics }
         return metrics.filter { $0.name.localizedStandardContains(term) }
@@ -69,7 +69,7 @@ class HealthSensorListViewModel: ObservableObject {
     }
 
     func setAllEnabled(_ isEnabled: Bool) {
-        Current.sensors.setEnabled(isEnabled, forUniqueIDs: HealthKitMetric.all.map(\.uniqueID), on: server)
+        Current.sensors.setEnabled(isEnabled, forUniqueIDs: HealthKitMetric.offered.map(\.uniqueID), on: server)
         enabledUniqueIDs = Self.currentlyEnabledUniqueIDs(for: server)
     }
 
@@ -108,7 +108,7 @@ class HealthSensorListViewModel: ObservableObject {
 
     private static func currentlyEnabledUniqueIDs(for server: Server) -> Set<String> {
         Current.sensors.enabledUniqueIDs(for: server)
-            .intersection(HealthKitMetric.all.map(\.uniqueID))
+            .intersection(HealthKitMetric.offered.map(\.uniqueID))
     }
 
     private nonisolated static func healthStateDescriptions(from sensors: [WebhookSensor]) -> [String: String] {

@@ -57,6 +57,28 @@ class AudioRouteSensorTests: LabsSensorTestCase {
         XCTAssertEqual(silent.Icon, "mdi:speaker")
     }
 
+    func testTheCarPlaySceneCountsWhileACallTakesTheAudioAway() throws {
+        Current.systemStatus.audioOutputs = { [AudioRouteOutput(portType: .builtInReceiver, name: "Receiver")] }
+        let changed = expectation(
+            forNotification: SystemStatusWrapper.carPlaySceneDidChangeNotification,
+            object: Current.systemStatus
+        )
+
+        Current.systemStatus.setCarPlaySceneConnected(true)
+        wait(for: [changed], timeout: 1)
+        XCTAssertTrue(Current.systemStatus.isCarPlaySceneConnected())
+        XCTAssertEqual(
+            try sensor(.carPlay, in: hang(AudioRouteSensor(request: request).sensors())).State as? Bool,
+            true
+        )
+
+        Current.systemStatus.setCarPlaySceneConnected(false)
+        XCTAssertEqual(
+            try sensor(.carPlay, in: hang(AudioRouteSensor(request: request).sensors())).State as? Bool,
+            false
+        )
+    }
+
     func testTheRealRouteCanBeRead() {
         _ = SystemStatusWrapper().audioOutputs()
     }
