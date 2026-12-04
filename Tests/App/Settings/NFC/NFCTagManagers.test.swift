@@ -78,6 +78,25 @@ struct NFCTagManagersTests {
     @Test func theRealManagerReportsNoReaderOnTheSimulator() {
         #expect(!iOSTagManager().isNFCAvailable)
     }
+
+    /// Reading and writing through the real manager start a real NFC session, which the simulator
+    /// ends straight away as unsupported; the manager passes that error on.
+    @Test func theRealManagerPassesTheSessionsErrorOn() async throws {
+        let manager = iOSTagManager()
+
+        await #expect(throws: CoreNFC.NFCReaderError.self) {
+            _ = try await Self.value(manager.readNFC())
+        }
+        await #expect(throws: CoreNFC.NFCReaderError.self) {
+            _ = try await Self.value(manager.writeNFC(value: "garage"))
+        }
+        await #expect(throws: CoreNFC.NFCReaderError.self) {
+            try await Self.value(manager.writeNFC(
+                deeplink: URL(string: "homeassistant://navigate/lovelace")!,
+                alertMessage: "Hold near the tag"
+            ))
+        }
+    }
     #endif
 
     private static func value<T>(_ promise: Promise<T>) async throws -> T {
