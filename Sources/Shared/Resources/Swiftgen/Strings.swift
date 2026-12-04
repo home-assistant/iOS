@@ -5399,6 +5399,23 @@ public enum L10n {
     }
   }
 
+  public enum ServerCertificate {
+    public enum Summary {
+      /// SHA-256 fingerprint: %@
+      public static func fingerprint(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.fingerprint", String(describing: p1))
+      }
+      /// Issued by: %@
+      public static func issuer(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.issuer", String(describing: p1))
+      }
+      /// Issued to: %@
+      public static func subject(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.subject", String(describing: p1))
+      }
+    }
+  }
+
   public enum ServerIdentity {
     public enum About {
       /// About server identity
@@ -10228,6 +10245,18 @@ public enum L10n {
         public static var loginButton: String { return L10n.tr("Localizable", "web_view.empty_state.logged_out.login_button") }
         /// You're logged out
         public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.logged_out.title") }
+      }
+      public enum ServerCertificate {
+        public enum Untrusted {
+          /// %@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.
+          public static func body(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.body", String(describing: p1))
+          }
+          /// Certificate not trusted
+          public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.title") }
+          /// Trust certificate
+          public static var trustButton: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.trust_button") }
+        }
       }
     }
     public enum NoUrlAvailable {

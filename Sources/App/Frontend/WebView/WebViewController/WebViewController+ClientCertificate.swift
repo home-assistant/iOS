@@ -11,8 +11,10 @@ extension WebViewController {
     /// `-1206` (`clientCertificateRequired`) and `-1205` (`clientCertificateRejected`) are the codes
     /// CFNetwork reports when the server closes the handshake over the certificate. Some servers don't
     /// close it that cleanly: they answer the challenge and then drop the connection, which surfaces as a
-    /// generic secure-connection failure, or as the challenge being cancelled when this device could not
-    /// produce a credential. Those are only a certificate problem when the navigation actually received a
+    /// generic secure-connection failure, as a lost connection (Home Assistant's own TLS 1.3 server closing
+    /// the socket once the handshake ends without a certificate), or as the challenge being cancelled when
+    /// this device could not produce a credential. Those are only a certificate problem when the navigation actually
+    /// received a
     /// client certificate challenge; without one they stay the connectivity failures they look like.
     ///
     /// Which problem it is depends on this device: a server that requires a certificate the device does
@@ -31,7 +33,7 @@ extension WebViewController {
         switch URLError.Code(rawValue: nsError.code) {
         case .clientCertificateRequired, .clientCertificateRejected:
             return issueForThisDevice
-        case .secureConnectionFailed, .userCancelledAuthentication:
+        case .secureConnectionFailed, .networkConnectionLost, .userCancelledAuthentication:
             return receivedClientCertificateChallenge ? issueForThisDevice : nil
         default:
             return nil
