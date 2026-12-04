@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+import Shared
 import SharedTesting
 import SwiftUI
 import Testing
@@ -78,6 +79,42 @@ struct NativeTabBarContainerViewRenderTests {
         viewModel.showsCustomize = false
         try await settle(window, until: { _ in controller.presentedViewController == nil })
         #expect(controller.presentedViewController == nil)
+    }
+
+    @available(iOS 26, *)
+    @Test("An Assist tab in the last slot takes the bar's search position")
+    func anAssistTabInTheLastSlotTakesTheSearchPosition() async throws {
+        let viewModel = NativeTabBarViewModel.preview(
+            overlayState: WebFrontendOverlayState(),
+            suiteName: "NativeTabBarContainerViewRenderTests.assistTab"
+        )
+        let allItems = { viewModel.tabItems + viewModel.moreItems + viewModel.hiddenItems }
+        for _ in 0 ..< 100 where !allItems().contains(where: { $0.kind == .assist }) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        if let hidden = viewModel.hiddenItems.first(where: { $0.kind == .assist }) {
+            viewModel.show(hidden)
+        }
+        let added = try #require((viewModel.tabItems + viewModel.moreItems).firstIndex { $0.kind == .assist })
+        viewModel.moveItems(fromOffsets: IndexSet(integer: added), toOffset: NativeTabBarViewModel.maximumTabs - 1)
+        try #require(viewModel.searchRoleItem?.kind == .assist)
+        let driver = await SwiftUIScreenDriver.show(
+            NativeTabBarContainerView(
+                viewModel: viewModel,
+                webViewController: nil,
+                frontendOpacity: 1,
+                frontendIgnoredSafeAreaEdges: .all,
+                onNeedsWebViewController: {}
+            ),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let shown = await driver.waitUntil { NativeTabBarButtonLocator.tabBar(in: driver.window) != nil }
+        #expect(shown)
+        let labels = await driver.accessibilityLabels()
+        #expect(labels.contains(L10n.TabBar.Item.assist))
     }
 
     /// Whether the bar is somewhere the user could see it: in the window, drawn, and not slid off its bottom.
