@@ -1314,6 +1314,9 @@
 "nfc.write.start_message" = "書き込み可能なNFCタグの近くに %@ をかざす";
 "nfc.write.success_message" = "タグに書きこみ！";
 "no_label" = "いいえ";
+"notification_action_failed.body" = "選択内容が Home Assistant に届いていない可能性があります。接続を確認してから、もう一度お試しください。";
+"notification_action_failed.body_with_action" = "「%@」が Home Assistant に届いていない可能性があります。接続を確認してから、もう一度お試しください。";
+"notification_action_failed.title" = "通知アクションに失敗しました";
 "notification_service.failed_to_load" = "添付品の読み込みに失敗しました";
 "notification_service.loading_dynamic_actions" = "アクションの読み込み中…";
 "notification_service.parser.camera.invalid_entity" = "指定されたentity_idは無効でした。";
@@ -2487,8 +2490,10 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings_sensors.loading_error.title" = "センサーの読み込みに失敗しました";
 "settings_sensors.periodic_update.description" = "有効にすると、アプリがフォアグラウンドで開いている間、これらのセンサーはこの頻度で更新されます。";
 "settings_sensors.periodic_update.description_foreground" = "この更新頻度は、アプリが画面上に表示されている間のみ適用されます。アプリがバックグラウンドにある間は、センサーの更新タイミングをiOSが自動的に決定します。";
+"settings_sensors.periodic_update.description_local_push" = "この頻度は、アプリが画面上で開かれている間と、ローカルプッシュが接続されているときに適用されます。それ以外の場合は、アプリがバックグラウンドでセンサーを更新できるタイミングを iOS が決定します。";
 "settings_sensors.periodic_update.description_mac" = "有効にすると、これらのセンサーは、アプリが開いている間、この頻度で更新されます。一部のセンサーは、より頻繁に自動的に更新されます。";
 "settings_sensors.periodic_update.foreground_header" = "アプリが開いているとき";
+"settings_sensors.periodic_update.local_push_warning" = "ローカルプッシュが接続されている間も、センサーはこの頻度でバックグラウンド更新されるため、バッテリーを消耗する可能性があります。";
 "settings_sensors.periodic_update.off" = "オフ";
 "settings_sensors.periodic_update.title" = "定期的な更新";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3159,6 +3164,8 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "web_view.add_to.option.NfcTag.title" = "NFCタグ";
 "web_view.add_to.option.WatchComplication.title" = "Watch コンプリケーション";
 "web_view.add_to.option.Widget.title" = "ウィジェット";
+"web_view.empty_state.answered_by_another_server.body" = "このアドレスは、このデバイスを認識していない Home Assistant システムに到達しました。通常これは、古いシステムや復元されたバックアップなど、2 つのシステムが同じ Home Assistant Link に接続されている場合に発生します。もう一方のシステムを Home Assistant Link から切断してから、再度ログインしてください。";
+"web_view.empty_state.answered_by_another_server.title" = "2 つの Home Assistant システムがこのアドレスを共有しています";
 "web_view.empty_state.body" = "接続を確認するか、しばらくしてからもう一度お試しください。Home Assistantが再起動している場合は、オンラインに戻った後に再接続されます。";
 "web_view.empty_state.clean_cache_and_reload_button" = "キャッシュを消去して再読み込み";
 "web_view.empty_state.client_certificate.import_button" = "証明書のインポート";
