@@ -327,6 +327,16 @@ struct WidgetGaugeTimelineEntriesTests {
         }
     }
 
+    /// A database the complications can't be read from offers none, rather than failing.
+    @available(iOS 17, *)
+    @Test func complicationsThatCannotBeReadAreNotOffered() async throws {
+        let database = try DatabaseQueue()
+        Current.database = { database }
+        #expect(WidgetComplicationResolver.configs(family: .circular).isEmpty)
+        let circular = try await WidgetCircularComplicationAppEntityQuery().suggestedEntities()
+        #expect(circular.sections.flatMap(\.items).isEmpty)
+    }
+
     // MARK: - Pickers
 
     @available(iOS 17, *)
@@ -348,6 +358,22 @@ struct WidgetGaugeTimelineEntriesTests {
         let rectangularById = try await WidgetRectangularComplicationAppEntityQuery().entities(for: ["r1"])
         #expect(rectangularById.map(\.name) == ["Card"])
         #expect(rectangularById.first.map { String(describing: $0.displayRepresentation.title) }?.isEmpty == false)
+    }
+
+    /// A picked entity's attributes are offered in alphabetical order; without one there are none.
+    @available(iOS 17, *)
+    @Test func theAttributeKeysOfAPickedEntityAreSorted() async throws {
+        let (server, _) = try install { request in
+            request.type.command == "states/sensor.phone"
+                ? .success(HAData(value: ["state": "on", "attributes": ["zeta": 1, "alpha": 2]]))
+                : .failure(widgetStubUnexpected)
+        }
+        let keys = await WidgetEntityAttributes.keys(
+            for: Self.entity(serverId: server.identifier.rawValue, entityId: "sensor.phone")
+        )
+        #expect(keys == ["alpha", "zeta"])
+        let none = await WidgetEntityAttributes.keys(for: nil)
+        #expect(none.isEmpty)
     }
 
     /// Without a configured entity there are no attributes to offer, and a picked one round-trips.

@@ -38,6 +38,20 @@ struct WidgetCustomTimelineProviderTests {
         _ = try await WidgetCustomAppIntent().perform()
     }
 
+    /// A database without the widgets table offers nothing to pick rather than failing the picker.
+    @available(iOS 17, *)
+    @Test func thePickerOffersNothingWhenTheWidgetsCannotBeRead() async throws {
+        try install(widgets: [])
+        let database = try DatabaseQueue()
+        Current.database = { database }
+        let query = CustomWidgetAppEntityQuery()
+
+        let suggested = try await query.suggestedEntities()
+        #expect(suggested.sections.flatMap(\.items).isEmpty)
+        let byId = try await query.entities(for: ["a"])
+        #expect(byId.isEmpty)
+    }
+
     // MARK: - Gallery
 
     /// The gallery draws a sample widget with states, sized for the family, and reads nothing.
