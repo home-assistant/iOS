@@ -87,4 +87,30 @@ struct WebViewControllerGesturesTests {
             withExtendedLifetime(coordinator) {}
         }
     }
+
+    @Test func shakingRunsTheShakeAction() async {
+        await withGestures([.shake: .showSettings]) {
+            let coordinator = MockAppCoordinator()
+            Current.sceneManager.registerAppCoordinator(coordinator)
+            let sut = makeSUT()
+
+            sut.motionEnded(.remoteControlBeginSeekingForward, with: nil)
+            #expect(!coordinator.showSettingsCalled)
+
+            sut.motionEnded(.motionShake, with: nil)
+
+            let shown = await waitUntil { coordinator.showSettingsCalled }
+            #expect(shown)
+            withExtendedLifetime(coordinator) {}
+        }
+    }
+
+    @Test func aRotationLaysTheWebViewOutAgainAlongsideIt() {
+        let sut = makeSUT()
+        let coordinator = StubTransitionCoordinator()
+
+        sut.viewWillTransition(to: CGSize(width: 640, height: 320), with: coordinator)
+
+        #expect(coordinator.alongsideAnimations == 1)
+    }
 }

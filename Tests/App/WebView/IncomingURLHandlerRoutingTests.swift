@@ -1005,6 +1005,61 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    /// With the Mac set to open Home Assistant in the browser, the empty main window is closed as Settings
+    /// opens on its own.
+    @Test func onAMacUsingTheBrowserTheSettingsShortcutClosesTheEmptyWindow() async throws {
+        try await withHarness { harness in
+            let spy = SpySceneSessionActivator()
+            let previousApplication = Current.sceneManager.application
+            let previousIsCatalyst = Current.isCatalyst
+            let previousNativeOnly = Current.settingsStore.macNativeFeaturesOnly
+            Current.sceneManager.application = { spy }
+            Current.isCatalyst = true
+            Current.settingsStore.macNativeFeaturesOnly = true
+            defer {
+                Current.sceneManager.application = previousApplication
+                Current.isCatalyst = previousIsCatalyst
+                Current.settingsStore.macNativeFeaturesOnly = previousNativeOnly
+            }
+            let windowScenes = spy.connectedScenes.filter { $0 is UIWindowScene }
+            try #require(!windowScenes.isEmpty)
+            let item = UIApplicationShortcutItem(
+                type: HAApplicationShortcutItem.openSettings.rawValue,
+                localizedTitle: "Settings"
+            )
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: item))
+
+            #expect(outcome == .fulfilled)
+            #expect(
+                Set(spy.destroyedSessions.map(\.persistentIdentifier))
+                    == Set(windowScenes.map(\.session.persistentIdentifier))
+            )
+            #expect(spy.requests.map(\.userActivity?.activityType) == [SceneActivity.settings.activityIdentifier])
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func anAppIconShortcutForAServerWithoutAnAddressIsRejected(runsMainAction: Bool) async throws {
+        try await withHarness { harness in
+            var info = ServerInfo.fake()
+            info.connection.set(address: nil, for: .external)
+            let offline = harness.servers.add(identifier: .init(rawValue: "offline"), serverInfo: info)
+            let item = MagicItem(
+                id: runsMainAction ? "button.doorbell" : "light.kitchen",
+                serverId: offline.identifier.rawValue,
+                type: .entity,
+                action: runsMainAction ? .mainAction : .toggle
+            )
+            try store([item])
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: shortcutItem(for: item)))
+
+            #expect(outcome == .rejected)
+            #expect(harness.connection.pendingRequests.isEmpty)
+        }
+    }
+
     @Test func anAssistAppIconShortcutTakesOverTheScreenForAssist() async throws {
         try await withHarness { harness in
             // Stop at clearing the screen: Assist itself would present over the scene's web view.

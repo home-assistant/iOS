@@ -137,4 +137,43 @@ struct WebViewControllerOverlayTests {
         let asked = await waitUntil { sut.overlayState?.showsNoActiveURL == true }
         #expect(asked)
     }
+
+    @Test func aDisconnectedFrontendRecoversWhenTheReconnectTimerFires() {
+        let (sut, _) = makeSUT()
+        var scheduled: [@MainActor () -> Void] = []
+        sut.reconnectManager = WebViewReconnectManager(
+            configuration: .init(delays: [1]),
+            isAppActive: { true },
+            scheduleTimer: { _, fire in
+                scheduled.append(fire)
+                return {}
+            }
+        )
+        var resets = 0
+        sut.resetFrontendAction = { resets += 1 }
+        sut.connectionState = .disconnected
+
+        sut.showEmptyState()
+        #expect(sut.overlayState?.emptyState != nil)
+        #expect(scheduled.count == 1)
+
+        scheduled.first?()
+
+        #expect(resets == 1)
+        sut.reconnectManager?.stop()
+    }
+
+    @Test func pullingToRefreshReloadsTheServer() async {
+        let previousServers = Current.servers
+        // No servers to update sensors for, so the refresh is all there is to it.
+        Current.servers = FakeServerManager(initial: 0)
+        defer { Current.servers = previousServers }
+        let (sut, webView) = makeSUT()
+
+        sut.pullToRefreshActions()
+
+        let loaded = await waitUntil { !webView.loadedRequests.isEmpty }
+        #expect(loaded)
+        #expect(webView.loadedRequests.first?.url?.host == "127.0.0.1")
+    }
 }

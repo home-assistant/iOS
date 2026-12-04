@@ -1,8 +1,8 @@
 @testable import HomeAssistant
 import UIKit
 
-/// Records the scene requests `SceneManager` makes instead of passing them to the application, which
-/// would open real windows in the test host. Reports the host's real scenes unless told otherwise.
+/// Records the scene requests the app makes instead of passing them to the application, which would open
+/// or close real windows in the test host. Reports the host's real scenes unless told otherwise.
 final class SpySceneSessionActivator: SceneSessionActivating {
     struct Request {
         let session: UISceneSession?
@@ -15,6 +15,7 @@ final class SpySceneSessionActivator: SceneSessionActivating {
     var applicationState: UIApplication.State = .active
     private(set) var requests: [Request] = []
     private(set) var activatedSessions: [UISceneSession?] = []
+    private(set) var destroyedSessions: [UISceneSession] = []
 
     func requestSceneSessionActivation(
         _ sceneSession: UISceneSession?,
@@ -28,5 +29,13 @@ final class SpySceneSessionActivator: SceneSessionActivating {
     @available(iOS 17.0, *)
     func activateSceneSession(for request: UISceneSessionActivationRequest, errorHandler: ((any Error) -> Void)?) {
         activatedSessions.append(request.session)
+    }
+
+    func requestSceneSessionDestruction(
+        _ sceneSession: UISceneSession,
+        options: UISceneDestructionRequestOptions?,
+        errorHandler: ((any Error) -> Void)?
+    ) {
+        destroyedSessions.append(sceneSession)
     }
 }
