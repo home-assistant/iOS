@@ -206,7 +206,11 @@ struct AppMigrationCoordinatorTests {
         reset()
         defer { reset() }
         var dismissals = 0
-        let previousApp = Self.make(role: .previousApp, opener: Opener(), dismissedPresentedContent: { dismissals += 1 })
+        let previousApp = Self.make(
+            role: .previousApp,
+            opener: Opener(),
+            dismissedPresentedContent: { dismissals += 1 }
+        )
         #expect(previousApp.beginTransferFromThisApp())
         #expect(dismissals == 1)
         previousApp.declineExport()
