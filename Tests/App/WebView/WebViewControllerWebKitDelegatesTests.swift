@@ -100,6 +100,28 @@ struct WebViewControllerWebKitDelegatesTests {
         }
     }
 
+    // MARK: - Downloads
+
+    @Test func aDownloadIsHandedToTheDownloadManager() async throws {
+        let coordinator = MockAppCoordinator()
+        Current.sceneManager.registerAppCoordinator(coordinator)
+        let sut = makeSUT()
+        // A closed loopback port: the download fails without reaching anything.
+        let url = try #require(URL(string: "http://127.0.0.1:9/backup.tar"))
+        let download = await sut.webView.startDownload(using: URLRequest(url: url))
+
+        sut.webView(
+            sut.webView,
+            navigationAction: StubNewWindowNavigationAction(request: URLRequest(url: url)),
+            didBecome: download
+        )
+
+        let shown = await waitUntil { !coordinator.shownDownloadManagers.isEmpty }
+        #expect(shown)
+        #expect(download.delegate === coordinator.shownDownloadManagers.first)
+        download.cancel { _ in }
+    }
+
     // MARK: - Response policy
 
     @Test func aSubFrameResponseIsAllowedEvenWhenItFailed() throws {

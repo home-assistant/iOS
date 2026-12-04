@@ -1,3 +1,4 @@
+import GRDB
 import HAKit
 import HAKit_Mocks
 @testable import HomeAssistant
@@ -115,6 +116,67 @@ struct MacSidebarViewModelConnectionTests {
                     && context.viewModel.mainItems.contains { $0.id == "energy" }
             }
             #expect(expectation1)
+        }
+    }
+
+    @Test("The user's sidebar preferences arriving over the subscription hide and order the panels")
+    func subscribedUserDataReordersThePanels() async throws {
+        try await withViewModel { context in
+            context.viewModel.start()
+            var answered = 0
+            let loaded = await waitUntil {
+                answerRequests(on: context.connection, from: &answered)
+                return context.viewModel.mainItems.contains { $0.id == "lovelace" }
+            }
+            #expect(loaded)
+            let subscription = try #require(context.connection.pendingSubscriptions.first {
+                $0.request.type.command == "frontend/subscribe_user_data"
+            })
+
+            subscription.handler(subscription.cancellable, .dictionary([
+                "value": ["panelOrder": ["energy"], "hiddenPanels": ["lovelace"]],
+            ]))
+
+            let hidden = await waitUntil { !context.viewModel.mainItems.contains { $0.id == "lovelace" } }
+            #expect(hidden)
+        }
+    }
+
+    @Test("Without a saved snapshot the sidebar starts from the panels stored for the server")
+    func startsFromTheStoredPanels() async throws {
+        let suiteName = "MacSidebarViewModelConnectionTests.storedPanels"
+        let userDefaults = try #require(UserDefaults(suiteName: suiteName))
+        userDefaults.removePersistentDomain(forName: suiteName)
+        defer { userDefaults.removePersistentDomain(forName: suiteName) }
+        let server = Server.fake()
+        try await SettingsTestDatabase.with({ db in
+            try AppPanel(
+                serverId: server.identifier.rawValue,
+                title: "Wall",
+                path: "wall",
+                component: "lovelace",
+                showInSidebar: true
+            ).insert(db)
+        }) { _ in
+            let viewModel = MacSidebarViewModel(
+                server: server,
+                overlayState: WebFrontendOverlayState(),
+                snapshotStore: MacSidebarSnapshotStore(userDefaults: userDefaults)
+            )
+
+            #expect(viewModel.mainItems.contains { $0.id == "wall" })
+        }
+
+        // Nothing stored to read leaves the sidebar empty until the server answers.
+        userDefaults.removePersistentDomain(forName: suiteName)
+        try await SettingsTestDatabase.withoutTables { _ in
+            let viewModel = MacSidebarViewModel(
+                server: server,
+                overlayState: WebFrontendOverlayState(),
+                snapshotStore: MacSidebarSnapshotStore(userDefaults: userDefaults)
+            )
+
+            #expect(!viewModel.mainItems.contains { $0.id == "wall" })
         }
     }
 

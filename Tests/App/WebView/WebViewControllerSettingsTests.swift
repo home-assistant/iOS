@@ -4,10 +4,10 @@ import Testing
 import UIKit
 import WebKit
 
-/// A changed web view setting restyles the themed status-bar strip.
+/// A changed web view setting, or a window that changes width class, restyles the themed status-bar strip.
 @MainActor
 struct WebViewControllerSettingsTests {
-    @Test func aSettingChangeRepaintsTheStatusBarStripOnAnOlderCore() async {
+    private func makeSUT() -> (WebViewController, WebFrontendOverlayState) {
         // Server.fake() runs a core too old to draw edge to edge, so the strip is always painted.
         let sut = WebViewController(server: .fake())
         sut.isSceneActive = { _ in true }
@@ -15,14 +15,32 @@ struct WebViewControllerSettingsTests {
         sut.webView = WKWebView()
         let overlayState = WebFrontendOverlayState()
         sut.overlayState = overlayState
-        #expect(overlayState.statusBarColor == nil)
+        return (sut, overlayState)
+    }
 
-        sut.updateWebViewSettingsForNotification()
-
+    private func waitForStrip(_ overlayState: WebFrontendOverlayState) async {
         let deadline = Date().addingTimeInterval(30)
         while overlayState.statusBarColor == nil, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(10))
         }
+    }
+
+    @Test func aSettingChangeRepaintsTheStatusBarStripOnAnOlderCore() async {
+        let (sut, overlayState) = makeSUT()
+        #expect(overlayState.statusBarColor == nil)
+
+        sut.updateWebViewSettingsForNotification()
+
+        await waitForStrip(overlayState)
+        #expect(overlayState.statusBarColor == sut.themedStatusBarColor())
+    }
+
+    @Test func aChangedWidthClassRepaintsTheStatusBarStrip() async {
+        let (sut, overlayState) = makeSUT()
+
+        sut.traitCollectionDidChange(UITraitCollection(horizontalSizeClass: .regular))
+
+        await waitForStrip(overlayState)
         #expect(overlayState.statusBarColor == sut.themedStatusBarColor())
     }
 }

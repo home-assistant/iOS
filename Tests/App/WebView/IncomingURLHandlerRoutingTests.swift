@@ -9,6 +9,7 @@ import PromiseKit
 import SafariServices
 @testable import Shared
 import SharedTesting
+import SwiftUI
 import Testing
 import UIKit
 import WebKit
@@ -1141,6 +1142,131 @@ struct IncomingURLHandlerRoutingTests {
             let outcome = await settle(promise)
             #expect(outcome == .fulfilled)
             window.subviews.forEach { $0.removeFromSuperview() }
+        }
+    }
+
+    // MARK: - Sending the location to the servers
+
+    @Test func theSendLocationShortcutSubmitsTheLocationToTheServer() async throws {
+        try await withHarness { harness in
+            Current.location.oneShotLocation = { _, _ in .value(CLLocation(latitude: 1, longitude: 2)) }
+            let item = UIApplicationShortcutItem(
+                type: HAApplicationShortcutItem.sendLocation.rawValue,
+                localizedTitle: "Send location"
+            )
+
+            let outcome = await settle(harness.handler.handle(shortcutItem: item))
+
+            #expect(outcome == .fulfilled)
+            #expect(harness.webhooks.sentTypes.first == "update_location")
+        }
+    }
+
+    @Test func aConfirmedSendLocationLinkSubmitsTheLocationToTheServer() async throws {
+        try await withHarness { harness in
+            Current.location.oneShotLocation = { _, _ in .value(CLLocation(latitude: 1, longitude: 2)) }
+            let handled = try harness.handler.handle(url: url("send_location/"))
+            #expect(handled)
+
+            let confirm = try await alert(harness, at: 0)
+            try tap(L10n.yesLabel, in: confirm)
+
+            let result = try await alert(harness, at: 1)
+            #expect(result.title == L10n.UrlHandler.SendLocation.Success.title)
+            #expect(harness.webhooks.sentTypes.first == "update_location")
+        }
+    }
+
+    @Test func aConfirmedXCallbackSendLocationSubmitsTheLocationToTheServer() async throws {
+        try await withHarness { harness in
+            Current.location.oneShotLocation = { _, _ in .value(CLLocation(latitude: 1, longitude: 2)) }
+            let recorder = CallbackRecorder()
+            try perform("send_location", parameters: [:], recorder: recorder)
+            let confirm = try await alert(harness, at: 0)
+            try tap(L10n.yesLabel, in: confirm)
+
+            let answered = await waitUntil { recorder.result.successes.count == 1 }
+            #expect(answered)
+            #expect(harness.webhooks.sentTypes.first == "update_location")
+        }
+    }
+
+    @Test func anAppIconShortcutWhoseActionFailsIsRejected() async throws {
+        try await withHarness { harness in
+            let item = MagicItem(
+                id: "light.kitchen",
+                serverId: harness.serverId,
+                type: .entity,
+                action: .performAction(harness.serverId, "light.turn_on", "{}")
+            )
+            try store([item])
+            let promise = harness.handler.handle(shortcutItem: shortcutItem(for: item))
+
+            let sent = await waitUntil { !harness.connection.pendingRequests.isEmpty }
+            #expect(sent)
+            try #require(harness.connection.pendingRequests.first)
+                .completion(.failure(.internal(debugDescription: "failed")))
+
+            let outcome = await settle(promise)
+            #expect(outcome == .rejected)
+        }
+    }
+
+    // MARK: - Tag approval
+
+    @Test(arguments: [false, true])
+    func approvingATagFiresIt(always: Bool) async throws {
+        try await withHarness { harness in
+            harness.tags.result = .requiresApproval(tag: "front-door", type: .generic)
+            #expect(harness.handler.handle(userActivity: NSUserActivity(activityType: "tag")))
+            let shown = await waitUntil { !harness.coordinator.presentedViewControllers.isEmpty }
+            #expect(shown)
+            let approval = try #require(harness.coordinator.presentedViewControllers.first)
+            let driver = SwiftUIScreenDriver(controller: approval)
+            defer { driver.close() }
+            let asked = await driver.waitUntil { driver.presented != nil }
+            #expect(asked)
+
+            let tapped = await driver.tapButton(
+                titled: always ? L10n.Nfc.TagApproval.allowAlways : L10n.Nfc.TagApproval.allowOnce
+            )
+
+            #expect(tapped)
+            #expect(harness.tags.firedTags == ["front-door"])
+            #expect(AllowedTag.contains("front-door") == always)
+        }
+    }
+
+    // MARK: - Custom widgets
+
+    @Test func theCreateWidgetLinkOpensTheWidgetListOverTheFrontend() async throws {
+        try await withHarness { harness in
+            // A frontend of the test's own, on screen, for the list to be presented over.
+            let previous = try #require(Current.sceneManager.webViewControllerPromise.value)
+            let server = Server.fake { info in
+                info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+            }
+            let frontend = WebViewController(server: server)
+            frontend.setValue(UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 844)), forKey: "view")
+            frontend.webView = LoadRecordingWebView()
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = frontend
+            window.isHidden = false
+            Current.sceneManager.setWebViewController(frontend)
+            defer {
+                frontend.dismiss(animated: false)
+                window.isHidden = true
+                window.rootViewController = nil
+                Current.sceneManager.setWebViewController(previous)
+            }
+
+            let handled = try harness.handler.handle(url: url("createcustomwidget"))
+
+            #expect(handled)
+            let presented = await waitUntil { frontend.presentedViewController != nil }
+            #expect(presented)
+            #expect(harness.coordinator.dismissPresentedContentCallCount == 1)
+            #expect(frontend.presentedViewController is UIHostingController<AnyView>)
         }
     }
 }
