@@ -59,6 +59,21 @@ struct HAActivityTimerProgressBarTests {
     }
 
     @available(iOS 17.2, *)
+    @Test func timerStartSurvivesTheContentStateRoundTrip() throws {
+        let state = HALiveActivityAttributes.ContentState(
+            message: "Workout",
+            chronometer: true,
+            countdownEnd: Date(timeIntervalSince1970: 1_796_408_400),
+            timerStart: Date(timeIntervalSince1970: 1_796_407_200)
+        )
+        let decoded = try JSONDecoder().decode(
+            HALiveActivityAttributes.ContentState.self,
+            from: JSONEncoder().encode(state)
+        )
+        #expect(decoded.timerStart == state.timerStart)
+    }
+
+    @available(iOS 17.2, *)
     @Test func compactRingUsesTimerStart() {
         let start = Date().addingTimeInterval(-300)
         let end = Date().addingTimeInterval(900)
