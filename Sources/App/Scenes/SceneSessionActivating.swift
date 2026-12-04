@@ -5,7 +5,6 @@ import UIKit
 protocol SceneSessionActivating: AnyObject {
     var connectedScenes: Set<UIScene> { get }
     var supportsMultipleScenes: Bool { get }
-    var applicationState: UIApplication.State { get }
 
     func requestSceneSessionActivation(
         _ sceneSession: UISceneSession?,
@@ -13,9 +12,6 @@ protocol SceneSessionActivating: AnyObject {
         options: UIScene.ActivationRequestOptions?,
         errorHandler: ((any Error) -> Void)?
     )
-
-    @available(iOS 17.0, *)
-    func activateSceneSession(for request: UISceneSessionActivationRequest, errorHandler: ((any Error) -> Void)?)
 
     func requestSceneSessionDestruction(
         _ sceneSession: UISceneSession,

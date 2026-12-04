@@ -12,9 +12,7 @@ final class SpySceneSessionActivator: SceneSessionActivating {
 
     var connectedScenes: Set<UIScene> = UIApplication.shared.connectedScenes
     var supportsMultipleScenes = true
-    var applicationState: UIApplication.State = .active
     private(set) var requests: [Request] = []
-    private(set) var activatedSessions: [UISceneSession?] = []
     private(set) var destroyedSessions: [UISceneSession] = []
 
     func requestSceneSessionActivation(
@@ -24,11 +22,6 @@ final class SpySceneSessionActivator: SceneSessionActivating {
         errorHandler: ((any Error) -> Void)?
     ) {
         requests.append(Request(session: sceneSession, userActivity: userActivity, errorHandler: errorHandler))
-    }
-
-    @available(iOS 17.0, *)
-    func activateSceneSession(for request: UISceneSessionActivationRequest, errorHandler: ((any Error) -> Void)?) {
-        activatedSessions.append(request.session)
     }
 
     func requestSceneSessionDestruction(

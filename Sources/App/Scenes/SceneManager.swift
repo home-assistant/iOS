@@ -326,7 +326,7 @@ final class SceneManager {
             // Only activate scene if the app is already in foreground or transitioning to foreground
             // This prevents widgets, notifications, or background tasks from unexpectedly bringing the app to
             // foreground
-            let shouldActivate = application().applicationState == .active ||
+            let shouldActivate = UIApplication.shared.applicationState == .active ||
                 active.activationState == .foregroundInactive
 
             if shouldActivate {
@@ -335,12 +335,9 @@ final class SceneManager {
                 // Guarantee it runs on main thread when coming from widgets
                 DispatchQueue.main.async {
                     if #available(iOS 17.0, *) {
-                        self.application().activateSceneSession(
-                            for: .init(session: active.session, options: options),
-                            errorHandler: nil
-                        )
+                        UIApplication.shared.activateSceneSession(for: .init(session: active.session, options: options))
                     } else {
-                        self.application().requestSceneSessionActivation(
+                        UIApplication.shared.requestSceneSessionActivation(
                             active.session,
                             userActivity: nil,
                             options: options,

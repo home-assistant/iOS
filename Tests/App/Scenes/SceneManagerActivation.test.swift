@@ -155,6 +155,5 @@ struct SceneManagerActivationTests {
 
         #expect(delegate === hostScene.delegate)
         #expect(spy.requests.isEmpty)
-        #expect(spy.activatedSessions.isEmpty)
     }
 }
