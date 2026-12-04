@@ -81,7 +81,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
             .done(on: .main) { [weak self] webViewController in
                 guard let self else { return }
                 let server = cameraServer(from: userInfo, fallback: webViewController.server)
-                CameraOverlayPresenter.shared.show(entityId: entityId, server: server, on: webViewController)
+                webViewController.cameraOverlayPresenter.show(entityId: entityId, server: server, on: webViewController)
             }.catch { error in
                 Current.Log.error("Failed to show camera from push command: \(error)")
             }
@@ -397,6 +397,12 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
 
         let userInfo = response.notification.request.content.userInfo
 
+        if Current.isCatalyst,
+           KioskPushCommand(message: response.notification.request.content.body)?.isMacDashboardCommand == true {
+            completionHandler()
+            return
+        }
+
         Current.Log.verbose("User info in incoming notification \(userInfo) with response \(response)")
 
         // A tap must still run any HA command the notification carries. willPresent covers the
@@ -526,7 +532,8 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         }
 
         if Current.isCatalyst {
-            guard let command = KioskPushCommand(message: message), command.isMacDashboardCommand else {
+            guard Current.settingsStore.macDashboardCommandsEnabled,
+                  let command = KioskPushCommand(message: message), command.isMacDashboardCommand else {
                 return nil
             }
             DispatchQueue.main.async { [weak self] in
@@ -568,33 +575,42 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     func handleMacDashboardCommand(
         _ command: KioskPushCommand,
         content: UNNotificationContent,
-        on frontend: (any WebFrontend & WebViewControllerProtocol)?,
-        presenter: CameraOverlayPresenter? = nil
+        on frontend: (any WebFrontend & WebViewControllerProtocol)?
     ) {
-        guard Current.settingsStore.macDashboardCommandsEnabled,
-              let webhookId = webhookId(from: content.userInfo),
-              let server = Current.servers.server(forWebhookID: webhookId),
-              let frontend,
+        guard Current.settingsStore.macDashboardCommandsEnabled, let frontend,
+              let server = macDashboardServer(for: content.userInfo),
               frontend.server.identifier == server.identifier else {
             return
         }
 
-        let presenter = presenter ?? .shared
+        let presenter = frontend.cameraOverlayPresenter
+        if let modal = frontend.dashboardModal, !presenter.owns(modal) || modal.presentedViewController != nil {
+            return
+        }
         switch command {
         case .showCamera:
             guard let entityId = cameraEntityId(from: content.userInfo) else {
                 Current.Log.error("Received kiosk_show_camera command without a valid camera entity_id")
                 return
             }
-            presenter.show(entityId: entityId, server: server, on: frontend)
+            presenter.show(entityId: entityId, server: server, on: frontend, preservingPresentedUI: true)
         case .hideCamera:
-            presenter.hide(on: frontend, onlyInPresentingWebView: true)
+            presenter.hide(on: frontend)
         case .defaultDashboard:
-            presenter.hide(on: frontend, onlyInPresentingWebView: true)
+            presenter.hide(on: frontend)
             frontend.navigateToRoot()
         default:
             return
         }
+    }
+
+    private func macDashboardServer(for userInfo: [AnyHashable: Any]) -> Server? {
+        if let webhookId = webhookId(from: userInfo) {
+            return Current.servers.server(forWebhookID: webhookId)
+        }
+        // Older APNs payloads may omit the ID. Only infer the server when there is no ambiguity.
+        let servers = Current.servers.all
+        return servers.count == 1 ? servers.first : nil
     }
 
     private func performKioskCommand(_ command: KioskPushCommand, userInfo: [AnyHashable: Any]) {

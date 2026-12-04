@@ -13,6 +13,9 @@ final class MockWebViewController: WebViewControllerProtocol, WebFrontend {
     var server: Server = ServerFixture.standard
     var connectionState: FrontEndConnectionState = .connected
     var overlayedController: UIViewController?
+    lazy var cameraOverlayPresenter = CameraOverlayPresenter(kiosk: nil)
+    var unrelatedDashboardModal: UIViewController?
+    var dashboardModal: UIViewController? { unrelatedDashboardModal ?? overlayedController }
     var assistZoomAnchorView: UIView?
     var pendingAssistZoomSourceView: UIView?
     var presentsNextAssistAsSheet = false
@@ -89,6 +92,18 @@ final class MockWebViewController: WebViewControllerProtocol, WebFrontend {
     func presentOverlayController(controller: UIViewController, animated: Bool) {
         presentOverlayControllerCalled = true
         overlayedController = controller
+    }
+
+    func presentDashboardCamera(
+        _ controller: UIViewController,
+        replacing previous: UIViewController?,
+        onRejected: @escaping () -> Void
+    ) {
+        if unrelatedDashboardModal != nil {
+            onRejected()
+        } else {
+            presentOverlayController(controller: controller, animated: true)
+        }
     }
 
     private(set) var makeWebViewFirstResponderCalled = false

@@ -302,7 +302,7 @@ extension WebViewController {
     /// isn't the kiosk server, or no specific dashboard was chosen (in which case the server default loads).
     private func kioskDashboardURL(for webviewURL: URL) async -> URL? {
         let kiosk = Current.kioskSettings
-        guard kiosk.enabled,
+        guard !Current.isCatalyst, kiosk.enabled,
               kiosk.serverId == nil || kiosk.serverId == server.identifier.rawValue,
               let dashboard = kiosk.dashboard, !dashboard.isEmpty else {
             return nil

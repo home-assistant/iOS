@@ -174,16 +174,35 @@ final class CameraOverlayPresenterTests: XCTestCase {
         XCTAssertFalse(kiosk.isCameraOverlayVisible)
     }
 
-    func testWindowScopedHideLeavesTheCameraInAnotherWindow() throws {
+    func testAnotherWindowCanShowTheSameCameraWithoutLosingTheFirst() throws {
         let overlay = try showAndPresent(frontDoor)
         let otherWindow = MockWebViewController()
+        let otherPresenter = otherWindow.cameraOverlayPresenter
+        otherPresenter.show(entityId: frontDoor.entityId, server: server, on: otherWindow)
+        let otherOverlay = try XCTUnwrap(otherWindow.overlayedController)
+        otherPresenter.overlayDidAppear(otherOverlay)
 
-        presenter.hide(on: otherWindow, onlyInPresentingWebView: true)
+        presenter.hide(on: webViewController)
+        presenter.overlayDidDisappear(overlay)
+        webViewController.dismissOverlayControllerLastCompletion?()
 
         XCTAssertFalse(otherWindow.dismissOverlayControllerCalled)
-        XCTAssertFalse(webViewController.dismissOverlayControllerCalled)
-        XCTAssertIdentical(webViewController.overlayedController, overlay)
-        XCTAssertTrue(presenter.isDisplaying(frontDoor))
+        XCTAssertIdentical(otherWindow.overlayedController, otherOverlay)
+        XCTAssertTrue(otherPresenter.isDisplaying(frontDoor))
+    }
+
+    func testLateDismissalCompletionDoesNotForgetTheReplacement() throws {
+        let overlay = try showAndPresent(frontDoor)
+        presenter.hide(on: webViewController)
+        let completion = webViewController.dismissOverlayControllerLastCompletion
+        webViewController.overlayedController = nil
+        presenter.overlayDidDisappear(overlay)
+
+        let replacement = try showAndPresent(backyard)
+        completion?()
+
+        XCTAssertIdentical(webViewController.overlayedController, replacement)
+        XCTAssertTrue(presenter.isDisplaying(backyard))
     }
 
     func testHideWhileTheCameraIsStillBeingPresentedWaitsForItToAppear() throws {

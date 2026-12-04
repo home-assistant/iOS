@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+import Shared
 import UIKit
 import XCTest
 
@@ -47,5 +48,25 @@ final class SceneManagerAppCoordinatorTests: XCTestCase {
         sut.registerAppCoordinator(coordinator)
 
         XCTAssertIdentical(try XCTUnwrap(sut.appCoordinator(for: scene).value), coordinator)
+    }
+
+    func testRemoteCommandsResolveOnlyTheActiveDashboardWindow() throws {
+        let first = MockAppCoordinator()
+        let second = MockAppCoordinator()
+        let firstDashboard = WebViewController(server: ServerFixture.standard)
+        let secondDashboard = WebViewController(server: ServerFixture.standard)
+        first.frontend = firstDashboard
+        second.frontend = secondDashboard
+        first.window = UIWindow()
+        second.window = UIWindow()
+        sut.registerAppCoordinator(first)
+        sut.registerAppCoordinator(second)
+
+        XCTAssertIdentical(sut.keyWebViewController(appIsActive: true) { $0 === first.window }, firstDashboard)
+        XCTAssertIdentical(sut.keyWebViewController(appIsActive: true) { $0 === second.window }, secondDashboard)
+        XCTAssertNil(sut.keyWebViewController(appIsActive: false) { _ in true })
+        // Settings and Assist windows are not registered dashboard coordinators.
+        let settings = UIWindow()
+        XCTAssertNil(sut.keyWebViewController(appIsActive: true) { $0 === settings })
     }
 }

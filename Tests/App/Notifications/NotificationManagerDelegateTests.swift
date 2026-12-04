@@ -408,7 +408,12 @@ struct NotificationManagerDelegateTests {
     @Test func macOnlyConsumesTheThreeDashboardCommands() async throws {
         let wasCatalyst = Current.isCatalyst
         Current.isCatalyst = true
-        defer { Current.isCatalyst = wasCatalyst }
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer {
+            Current.isCatalyst = wasCatalyst
+            Current.settingsStore.macDashboardCommandsEnabled = previous
+        }
+        Current.settingsStore.macDashboardCommandsEnabled = true
 
         try await withWorld { world in
             for command in KioskPushCommand.allCases {
@@ -416,6 +421,21 @@ struct NotificationManagerDelegateTests {
                 #expect(runKioskCommand(world, command.rawValue) == expected)
             }
             #expect(!runKioskCommand(world, "kiosk_unknown"))
+            Current.settingsStore.macDashboardCommandsEnabled = false
+            for command in [KioskPushCommand.showCamera, .hideCamera, .defaultDashboard] {
+                let options = try await presentation(world, for: content(body: command.rawValue))
+                #expect(options?.contains(.banner) == true)
+            }
+            let tapped = try await respond(
+                world,
+                to: content(body: "kiosk_show_camera", userInfo: [
+                    "entity_id": "camera.doorbell",
+                    "homeassistant": ["command": "test_command"],
+                ]),
+                action: UNNotificationDefaultActionIdentifier
+            )
+            #expect(tapped)
+            #expect(world.handler.payloads.isEmpty)
         }
     }
 
@@ -432,30 +452,29 @@ struct NotificationManagerDelegateTests {
             kiosk: KioskSettings(enabled: false, acceptRemoteCommands: false),
             servers: servers
         ) { world in
-            let presenter = CameraOverlayPresenter(kiosk: Current.kiosk)
+            let presenter = frontend.cameraOverlayPresenter
             let webhookId = server.info.connection.webhookID
-            let show = content(userInfo: ["webhook_id": webhookId, "entity_id": "camera.doorbell"])
+            let show = content(userInfo: ["homeassistant": ["webhook_id": webhookId, "entity_id": "camera.doorbell"]])
             let command = content(userInfo: ["webhook_id": webhookId])
-            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend, presenter: presenter)
+            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend)
             #expect(presenter.displayedCamera?.entityId == "camera.doorbell")
             let overlay = try #require(frontend.overlayedController)
             presenter.overlayDidAppear(overlay)
 
-            world.manager.handleMacDashboardCommand(.hideCamera, content: command, on: frontend, presenter: presenter)
+            world.manager.handleMacDashboardCommand(.hideCamera, content: command, on: frontend)
             #expect(frontend.dismissOverlayControllerCalled)
             #expect(!frontend.navigateToRootCalled)
             presenter.overlayDidDisappear(overlay)
             frontend.dismissOverlayControllerLastCompletion?()
             frontend.overlayedController = nil
 
-            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend, presenter: presenter)
+            world.manager.handleMacDashboardCommand(.showCamera, content: show, on: frontend)
             try presenter.overlayDidAppear(#require(frontend.overlayedController))
             frontend.dismissOverlayControllerCalled = false
             world.manager.handleMacDashboardCommand(
                 .defaultDashboard,
                 content: command,
-                on: frontend,
-                presenter: presenter
+                on: frontend
             )
             #expect(frontend.navigateToRootCalled)
             #expect(frontend.dismissOverlayControllerCalled)
@@ -470,29 +489,61 @@ struct NotificationManagerDelegateTests {
         defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
 
         try await withWorld(servers: servers) { world in
-            let presenter = CameraOverlayPresenter(kiosk: Current.kiosk)
             let request = content(userInfo: ["webhook_id": server.info.connection.webhookID])
             Current.settingsStore.macDashboardCommandsEnabled = true
             world.manager.handleMacDashboardCommand(
                 .defaultDashboard,
                 content: request,
-                on: frontend,
-                presenter: presenter
+                on: frontend
             )
             #expect(!frontend.navigateToRootCalled)
 
             frontend.server = server
             let invalid = content(userInfo: ["webhook_id": server.info.connection.webhookID, "entity_id": "light.hall"])
-            world.manager.handleMacDashboardCommand(.showCamera, content: invalid, on: frontend, presenter: presenter)
+            world.manager.handleMacDashboardCommand(.showCamera, content: invalid, on: frontend)
             #expect(!frontend.presentOverlayControllerCalled)
+
+            frontend.unrelatedDashboardModal = UIViewController()
+            let valid = content(userInfo: [
+                "webhook_id": server.info.connection.webhookID,
+                "entity_id": "camera.doorbell",
+            ])
+            world.manager.handleMacDashboardCommand(.showCamera, content: valid, on: frontend)
+            world.manager.handleMacDashboardCommand(.defaultDashboard, content: request, on: frontend)
+            #expect(!frontend.presentOverlayControllerCalled)
+            #expect(!frontend.navigateToRootCalled)
+            #expect(frontend.dashboardModal === frontend.unrelatedDashboardModal)
+            frontend.unrelatedDashboardModal = nil
 
             Current.settingsStore.macDashboardCommandsEnabled = false
             world.manager.handleMacDashboardCommand(
                 .defaultDashboard,
                 content: request,
-                on: frontend,
-                presenter: presenter
+                on: frontend
             )
+            #expect(!frontend.navigateToRootCalled)
+        }
+    }
+
+    @Test func missingWebhookOnlyFallsBackWithOneServer() async throws {
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        let frontend = MockWebViewController()
+        frontend.server = server
+        let previous = Current.settingsStore.macDashboardCommandsEnabled
+        defer { Current.settingsStore.macDashboardCommandsEnabled = previous }
+        Current.settingsStore.macDashboardCommandsEnabled = true
+
+        try await withWorld(servers: servers) { world in
+            let noWebhook = content()
+            let unknownWebhook = content(userInfo: ["webhook_id": "unknown"])
+            world.manager.handleMacDashboardCommand(.defaultDashboard, content: unknownWebhook, on: frontend)
+            #expect(!frontend.navigateToRootCalled)
+            world.manager.handleMacDashboardCommand(.defaultDashboard, content: noWebhook, on: frontend)
+            #expect(frontend.navigateToRootCalled)
+            frontend.navigateToRootCalled = false
+            servers.addFake()
+            world.manager.handleMacDashboardCommand(.defaultDashboard, content: noWebhook, on: frontend)
             #expect(!frontend.navigateToRootCalled)
         }
     }

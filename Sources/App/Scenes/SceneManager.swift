@@ -195,10 +195,17 @@ final class SceneManager {
     /// The active Mac dashboard window. A push should not open a window or run in a dashboard behind Settings.
     @MainActor
     var keyWebViewController: WebViewController? {
-        guard UIApplication.shared.applicationState == .active else { return nil }
+        keyWebViewController(appIsActive: UIApplication.shared.applicationState == .active) { window in
+            window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
+        }
+    }
+
+    @MainActor
+    func keyWebViewController(appIsActive: Bool, isActiveWindow: (UIWindow) -> Bool) -> WebViewController? {
+        guard appIsActive else { return nil }
         return registeredAppCoordinators.reversed().compactMap(\.value).first { coordinator in
             guard let window = coordinator.window else { return false }
-            return window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
+            return isActiveWindow(window)
         }?.frontend as? WebViewController
     }
 

@@ -50,6 +50,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// Pins the bottom of `statusBarView`; on iOS it follows the web view's top edge.
     var statusBarBottomConstraint: NSLayoutConstraint?
     var bannerPresenter: any BannerPresenter = DefaultBannerPresenter()
+    private lazy var windowCameraOverlayPresenter = CameraOverlayPresenter(kiosk: nil)
+    var cameraOverlayPresenter: CameraOverlayPresenter {
+        Current.isCatalyst ? windowCameraOverlayPresenter : .shared
+    }
+
     var latestLoadError: Error?
 
     var initialURL: URL?

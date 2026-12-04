@@ -27,6 +27,41 @@ extension WebViewController: WebViewControllerProtocol {
         presentedViewController ?? detachedOverlayController
     }
 
+    var dashboardModal: UIViewController? {
+        if let detachedOverlayController { return detachedOverlayController }
+        var host: UIViewController? = self
+        while let current = host {
+            if let presented = current.presentedViewController { return presented }
+            host = current.parent
+        }
+        return viewIfLoaded?.window?.rootViewController?.presentedViewController
+    }
+
+    func presentDashboardCamera(
+        _ controller: UIViewController,
+        replacing previous: UIViewController?,
+        onRejected: @escaping () -> Void
+    ) {
+        func presentIfAvailable() {
+            guard !isRetired, let window = viewIfLoaded?.window, window.isKeyWindow,
+                  window.windowScene?.activationState == .foregroundActive, dashboardModal == nil else {
+                onRejected()
+                return
+            }
+            present(controller, animated: true)
+        }
+
+        if let modal = dashboardModal {
+            guard modal === previous, modal.presentedViewController == nil else {
+                onRejected()
+                return
+            }
+            modal.dismiss(animated: false, completion: presentIfAvailable)
+        } else {
+            presentIfAvailable()
+        }
+    }
+
     func presentOverlayController(controller: UIViewController, animated: Bool) {
         DispatchQueue.main.async { [weak self] in
             self?.dismissOverlayController(animated: false, completion: { [weak self] in
