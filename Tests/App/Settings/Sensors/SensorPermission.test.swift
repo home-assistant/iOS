@@ -84,6 +84,47 @@ struct SensorPermissionTests {
         #expect(SensorPermissionsViewModel().settingsDestination(for: .mediaLibrary) == .mediaLibrary)
     }
 
+    /// Calendar and media library access go through the injectable requests, so no system prompt shows.
+    @Test func calendarAndMediaLibraryAreAskedForWhenTheirSensorsAreSwitchedOn() async {
+        let previousStatus = Current.systemStatus
+        let previousTestFlight = Current.isTestFlight
+        let previousRunner = Current.backgroundTask
+        defer {
+            Current.systemStatus = previousStatus
+            Current.isTestFlight = previousTestFlight
+            Current.backgroundTask = previousRunner
+        }
+        Current.isTestFlight = true
+        Current.backgroundTask = NoTimeBackgroundTaskRunner()
+        let status = SystemStatusWrapper()
+        Current.systemStatus = status
+        var asked: [String] = []
+        status.calendarAuthorizationStatus = { .notDetermined }
+        status.mediaLibraryAuthorizationStatus = { .notDetermined }
+        status.requestCalendarAccess = { completion in
+            asked.append("calendar")
+            status.calendarAuthorizationStatus = { .denied }
+            completion()
+        }
+        status.requestMediaLibraryAccess = { completion in
+            asked.append("media")
+            status.mediaLibraryAuthorizationStatus = { .denied }
+            completion()
+        }
+
+        SensorPermissionRequester.shared.requestPermissionsIfNeeded(forSensorUniqueIDs: [
+            WebhookSensorId.nextCalendarEvent.rawValue,
+            WebhookSensorId.nowPlaying.rawValue,
+        ])
+        for _ in 0 ..< 1000 where asked.count < 2 {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        #expect(asked == ["calendar", "media"])
+        #expect(SensorPermissionRequester.shared.status(for: .calendar) == .denied)
+        #expect(SensorPermissionRequester.shared.status(for: .mediaLibrary) == .denied)
+    }
+
     @Test func requesterReportsAvailabilityAndStatusForEveryPermission() {
         let requester = SensorPermissionRequester.shared
         for permission in SensorPermission.allCases {

@@ -15,7 +15,12 @@ public final class PhoneCallObserver: NSObject, CXCallObserverDelegate {
     }
 
     public var calls: [PhoneCallState] {
-        observer.calls.map {
+        Self.states(of: observer.calls)
+    }
+
+    /// Internal for the tests.
+    static func states(of calls: [CXCall]) -> [PhoneCallState] {
+        calls.map {
             PhoneCallState(
                 hasEnded: $0.hasEnded,
                 hasConnected: $0.hasConnected,

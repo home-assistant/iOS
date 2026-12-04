@@ -31,11 +31,8 @@ enum OpenSettingsDestination {
             case .notification, .focus:
                 bundleIdentifier = "com.apple.preference.notifications"
                 query = nil
-            case .calendar:
-                bundleIdentifier = "com.apple.preference.security"
-                query = "Privacy_Calendars"
             case .backgroundRefresh, .health, .camera, .microphone, .speech, .bluetooth, .localNetwork,
-                 .mediaLibrary:
+                 .calendar, .mediaLibrary:
                 bundleIdentifier = nil
                 query = nil
             }

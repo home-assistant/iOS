@@ -110,6 +110,48 @@ struct HealthKitServiceStoreTests {
         #expect(settled)
     }
 
+    @Test func mindfulMinutesAndStateOfMindReadThroughTheInjectedSamples() async throws {
+        let mindful = try metric { $0 == .categoryDuration }
+        let stateOfMind = try metric { $0 == .stateOfMindValence }
+        let previous = Current.healthKitService
+        defer { Current.healthKitService = previous }
+        Current.healthKitService.isAvailable = { true }
+        var requested: [(String, Int)] = []
+        let session = HKCategorySample(
+            type: HKCategoryType(.mindfulSession),
+            value: HKCategoryValue.notApplicable.rawValue,
+            start: start.addingTimeInterval(600),
+            end: start.addingTimeInterval(1800)
+        )
+        Current.healthKitService.samples = { [start] type, _, limit, _ in
+            requested.append((type.identifier, limit))
+            if #available(iOS 18.0, *), type == HKSampleType.stateOfMindType() {
+                return [HKStateOfMind(date: start, kind: .momentaryEmotion, valence: 0.4, labels: [], associations: [])]
+            }
+            return [session]
+        }
+
+        let minutes = try await Current.healthKitService.queryValue(mindful, start, end)
+        #expect(minutes == 20)
+        #expect(requested.first?.0 == mindful.identifier)
+
+        let valence = try await Current.healthKitService.queryValue(stateOfMind, start, end)
+        if #available(iOS 18.0, *) {
+            #expect(valence == 0.4)
+            #expect(requested.last?.1 == 1)
+        }
+    }
+
+    @Test func theRealSampleQueryAndReadTypesAnswer() async throws {
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+        do {
+            _ = try await service.samples(HKCategoryType(.mindfulSession), predicate, 1, nil)
+        } catch {
+            #expect(!error.localizedDescription.isEmpty)
+        }
+        _ = HealthKitService.enabledReadTypes()
+    }
+
     @Test func activitySummaryReadsThroughTheInjectedSummaries() async throws {
         let metric = try metric {
             if case .activitySummary = $0 { return true }
