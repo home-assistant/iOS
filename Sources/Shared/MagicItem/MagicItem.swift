@@ -342,11 +342,37 @@ public struct MagicItem: Codable, Equatable, Hashable {
         return domain.explicitMainAction != nil ? .mainAction : .toggle
     }
 
+    /// What `.default` stands for on a widget tile's icon once the app-wide widget defaults are
+    /// taken into account: the behavior picked for every entity tile, where this item can do it,
+    /// and `defaultIconAction` otherwise. Items with no entity behind them keep their own.
+    public func defaultIconAction(widgetDefaults: WidgetTileActionDefaults) -> ItemAction {
+        widgetDefault(widgetDefaults.iconAction) ?? defaultIconAction
+    }
+
     /// What `.default` stands for on the rest of a widget tile: the entity's more-info dialog, the
     /// frontend tile card's `tap_action`. Items with no entity behind them — an Assist pipeline, a
     /// folder — have no dialog to open, so the whole tile keeps what the icon does.
     public var defaultTapAction: ItemAction {
-        hasMoreInfoDialog ? .moreInfoDialog : defaultIconAction
+        defaultTapAction(widgetDefaults: .builtIn)
+    }
+
+    /// What `.default` stands for on the rest of a widget tile once the app-wide widget defaults are
+    /// taken into account: the behavior picked for every entity tile, where this item can do it,
+    /// and the more-info dialog otherwise. Items with no entity behind them keep the icon's action.
+    public func defaultTapAction(widgetDefaults: WidgetTileActionDefaults) -> ItemAction {
+        guard hasMoreInfoDialog else {
+            return defaultIconAction(widgetDefaults: widgetDefaults)
+        }
+        return widgetDefault(widgetDefaults.tapAction) ?? .moreInfoDialog
+    }
+
+    /// An app-wide widget default, when it replaces this item's own: it was changed from
+    /// `.default`, the item stands for an entity, and the entity can do it.
+    private func widgetDefault(_ action: ItemAction) -> ItemAction? {
+        guard action != .default, hasMoreInfoDialog, interactionType(for: action) != nil else {
+            return nil
+        }
+        return action
     }
 
     /// What tapping a widget tile's icon — or the item's app icon shortcut — does.
@@ -356,10 +382,16 @@ public struct MagicItem: Codable, Equatable, Hashable {
     /// resolved through the same action the customization screen names as "Default", so what the
     /// picker says and what a tap does can't drift apart.
     public var widgetInteractionType: WidgetInteractionType {
+        widgetInteractionType(defaults: .builtIn)
+    }
+
+    /// What tapping a widget tile's icon does, where an item left on "Default" follows the app-wide
+    /// widget defaults.
+    public func widgetInteractionType(defaults: WidgetTileActionDefaults) -> WidgetInteractionType {
         if type != .assistPipeline, let action, let interaction = interactionType(for: action) {
             return interaction
         }
-        return interactionType(for: defaultIconAction) ?? .appIntent(.refresh)
+        return interactionType(for: defaultIconAction(widgetDefaults: defaults)) ?? .appIntent(.refresh)
     }
 
     /// What tapping a widget tile outside its icon does.
@@ -368,17 +400,32 @@ public struct MagicItem: Codable, Equatable, Hashable {
     /// card opens the entity. Items with no entity behind them — an Assist pipeline or prompt, a
     /// folder — have no more-info dialog to open, so the whole tile keeps the icon's action.
     public var widgetTapInteractionType: WidgetInteractionType {
+        widgetTapInteractionType(defaults: .builtIn)
+    }
+
+    /// What tapping a widget tile outside its icon does, where an item left on "Default" follows
+    /// the app-wide widget defaults.
+    public func widgetTapInteractionType(defaults: WidgetTileActionDefaults) -> WidgetInteractionType {
         if let tapAction, let interaction = interactionType(for: tapAction) {
             return interaction
         }
-        return hasMoreInfoDialog ? openEntityIntent() : widgetInteractionType
+        guard hasMoreInfoDialog else {
+            return widgetInteractionType(defaults: defaults)
+        }
+        return interactionType(for: defaultTapAction(widgetDefaults: defaults)) ?? openEntityIntent()
     }
 
     /// Whether tapping the item's icon on a widget controls the entity where it stands, rather than
     /// opening the app. Tiles that only open the app draw their icon without a background, the way
     /// the frontend leaves an uncontrollable entity's icon plain.
     public var controlsEntityFromWidget: Bool {
-        switch widgetInteractionType {
+        controlsEntityFromWidget(defaults: .builtIn)
+    }
+
+    /// Whether tapping the item's icon on a widget controls the entity where it stands, once an
+    /// item left on "Default" follows the app-wide widget defaults.
+    public func controlsEntityFromWidget(defaults: WidgetTileActionDefaults) -> Bool {
+        switch widgetInteractionType(defaults: defaults) {
         case .widgetURL:
             return false
         case let .appIntent(intentType):

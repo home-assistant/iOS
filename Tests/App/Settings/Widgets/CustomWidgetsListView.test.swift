@@ -57,7 +57,7 @@ struct CustomWidgetsListViewTests {
             }
             #expect(opened == 4)
             // The reload row runs its button.
-            await harness.tapRow(IndexPath(item: 0, section: 2))
+            await harness.tapRow(IndexPath(item: 0, section: 3))
             await harness.close()
         }
     }
@@ -67,7 +67,7 @@ struct CustomWidgetsListViewTests {
             let harness = await SettingsScreenHarness.show(CustomWidgetsListView())
             await #expect(harness.waitUntil { harness.rows.count >= 8 })
 
-            await harness.tapRow(IndexPath(item: 0, section: 3))
+            await harness.tapRow(IndexPath(item: 0, section: 5))
             await #expect(harness.waitUntil(timeout: 5) { harness.alert != nil })
             await harness.tapAlertButton(L10n.yesLabel)
             let remaining = try await database.read { db in try CustomWidget.fetchCount(db) }
