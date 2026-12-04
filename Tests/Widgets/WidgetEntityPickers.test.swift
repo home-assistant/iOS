@@ -3,6 +3,7 @@
 import AppIntents
 import Foundation
 import GRDB
+import HADesignSystem
 import SFSafeSymbols
 @testable import Shared
 import SharedTesting
@@ -286,5 +287,32 @@ struct WidgetEntityPickersTests {
             #expect(WidgetFamilySizes.compressedBreakpoint(for: family) >= 0)
             #expect(WidgetFamilySizes.calendarSize(for: family) >= 0)
         }
+    }
+
+    /// The tile grid's layout questions are answered by the design system's tile layout, so a
+    /// widget and the previews of it agree on columns, size and rows.
+    @available(iOS 17, *)
+    @Test func theTileGridFollowsTheDesignSystemLayout() {
+        let models = (0 ..< 5).map { index in
+            WidgetBasicViewModel(
+                id: "tile-\(index)",
+                title: "Tile \(index)",
+                subtitle: nil,
+                interactionType: .widgetURL(AppConstants.deeplinkURL),
+                icon: .lightbulbIcon
+            )
+        }
+        for family in [WidgetFamily.systemSmall, .systemMedium, .systemLarge] {
+            #expect(
+                WidgetFamilySizes.columns(family: family, modelCount: models.count)
+                    == WidgetTileLayout.columns(family: family, modelCount: models.count)
+            )
+            #expect(
+                WidgetFamilySizes.sizeStyle(family: family, modelsCount: models.count, rowsCount: 3)
+                    == WidgetTileLayout.sizeStyle(family: family, modelsCount: models.count, rowsCount: 3)
+            )
+        }
+        let rows = Array(WidgetFamilySizes.rows(count: 2, models: models)).map { $0.map(\.id) }
+        #expect(rows == [["tile-0", "tile-1"], ["tile-2", "tile-3"], ["tile-4"]])
     }
 }
