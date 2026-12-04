@@ -75,15 +75,13 @@ public struct HALiveActivityAttributes: ActivityAttributes {
 
         /// Absolute end date for the timer.
         /// Computed from `when` + `when_relative` in the notification payload:
-        ///   - `when_relative: true`  → `Date().addingTimeInterval(Double(when))`
-        ///   - `when_relative: true` with a negative `when` → `Date().addingTimeInterval(-Double(when))`
-        ///     (bounded count-up toward `|when|` seconds; see `chronometerStart`)
+        ///   - `when_relative: true`  → `Date().addingTimeInterval(Double(when))`, so a negative
+        ///     `when` is a count-up that started `|when|` seconds ago, matching Android
         ///   - `when_relative: false` → `Date(timeIntervalSince1970: Double(when))`
         public var countdownEnd: Date?
 
-        /// Start anchor for a bounded count-up timer, stamped when a negative relative `when`
-        /// is parsed: the timer shows elapsed time from this date and freezes on reaching
-        /// `countdownEnd`. Nil for countdowns and unbounded count-ups.
+        /// Start anchor for a bounded count-up timer: the timer shows elapsed time from this date
+        /// and freezes on reaching `countdownEnd`. Nil for countdowns and unbounded count-ups.
         public var chronometerStart: Date?
 
         /// MDI icon slug for display. Maps to `notification_icon`.

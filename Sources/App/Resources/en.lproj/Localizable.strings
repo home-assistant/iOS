@@ -1096,6 +1096,7 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.sample.count_down.note" = "chronometer with when: 2700 and when_relative: true — a 45-minute countdown. The tinted timer bar (progress_bar_color) drains as time runs out.";
 "live_activity.sample.count_down.summary" = "A 45-minute countdown, like a kitchen timer.";
 "live_activity.sample.count_down.title" = "Oven Timer · 45 min Countdown";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up — showing elapsed time since the activity started. No progress bar: an unbounded count-up has no end. To count up toward a target, use a negative when instead.";
 "live_activity.sample.count_up.summary" = "A timer that counts up from zero.";
 "live_activity.sample.count_up.title" = "Washing Machine · Count-Up Timer";
@@ -1135,6 +1136,9 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.sample.washing.note" = "Progress advances through five named stages; criticalText tracks the current stage. The icon swaps to a check on completion.";
 "live_activity.sample.washing.summary" = "A wash cycle moving through each of its stages.";
 "live_activity.sample.washing.title" = "Washing Machine · Stage Labels";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start drives the activity through several updates. Lock the screen to watch them live.";
 "live_activity.samples.animated_title" = "Sample · Animated";
 "live_activity.samples.copied" = "Copied";
