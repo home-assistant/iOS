@@ -82,6 +82,68 @@ struct WidgetTodoListTimelineTests {
         #expect(missing.entries.first?.loadFailed == true)
     }
 
+    /// The snapshot is an empty list outside the gallery and the mocked list inside it.
+    @available(iOS 17, *)
+    @Test func theSnapshotIsOnlyFilledInTheGallery() async throws {
+        let (_, connection) = try install(entities: [("todo-server", "todo.chores", "Chores")]) { _ in
+            .failure(widgetStubUnexpected)
+        }
+        let live = await provider.snapshot(for: .init(), in: TimelineContext(family: .systemLarge))
+        #expect(live.listId.isEmpty)
+        #expect(live.items.isEmpty)
+        #expect(live.family == .systemLarge)
+
+        let gallery = await provider.snapshot(for: .init(), in: TimelineContext(isPreview: true))
+        #expect(gallery.listId == "todo.preview")
+        #expect(gallery.items.map(\.summary) == ["Milk", "Bread", "Eggs"])
+        #expect(connection.sent.isEmpty)
+    }
+
+    /// A widget with a server but no list shows that server's first list, keeping only the items
+    /// still to do.
+    @available(iOS 17, *)
+    @Test func withoutAListTheServersFirstListIsShown() async throws {
+        let (server, connection) = try install(entities: [
+            ("other", "todo.misc", "Misc"),
+            ("todo-server", "todo.chores", "Chores"),
+        ]) { _ in
+            .success(HAData(value: [
+                "changed_states": [String](),
+                "service_response": ["todo.chores": ["items": [
+                    ["summary": "Sweep", "uid": "1", "status": "needs_action"],
+                    ["summary": "Dishes", "uid": "2", "status": "completed"],
+                ]]],
+            ]))
+        }
+        let configuration = WidgetTodoListAppIntent()
+        configuration.server = IntentServerAppEntity(from: server)
+
+        let timeline = await provider.timeline(for: configuration, in: TimelineContext())
+        let entry = try #require(timeline.entries.first)
+        #expect(entry.serverId == "todo-server")
+        #expect(entry.listId == "todo.chores")
+        #expect(entry.listTitle == "Chores")
+        #expect(entry.items.map(\.summary) == ["Sweep"])
+        #expect(!entry.loadFailed)
+        #expect(connection.sent.first?.data["entity_id"] as? String == "todo.chores")
+    }
+
+    /// Without a server or a list, any server's list is better than an empty widget.
+    @available(iOS 17, *)
+    @Test func withoutAServerAnyListIsShown() async throws {
+        _ = try install(entities: [("other", "todo.misc", "Misc")]) { _ in .failure(widgetStubUnexpected) }
+        let configuration = WidgetTodoListAppIntent()
+        configuration.server = IntentServerAppEntity(identifier: .init(rawValue: "todo-server"))
+
+        let timeline = await provider.timeline(for: configuration, in: TimelineContext())
+        let entry = try #require(timeline.entries.first)
+        #expect(entry.serverId == "other")
+        #expect(entry.listId == "todo.misc")
+        #expect(entry.loadFailed)
+        let value = try await WidgetTodoListAppIntent().perform().value
+        #expect(value == true)
+    }
+
     // MARK: - Completing an item
 
     @available(iOS 17, *)

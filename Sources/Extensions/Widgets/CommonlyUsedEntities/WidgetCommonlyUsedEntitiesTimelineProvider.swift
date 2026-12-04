@@ -30,7 +30,7 @@ struct WidgetCommonlyUsedEntitiesTimelineProvider: WidgetSingleEntryTimelineProv
     /// tiles once the filter drops some.
     static let filteredPredictionLimit = 100
 
-    func makePreviewEntry(in context: Context) -> WidgetCommonlyUsedEntitiesEntry {
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> WidgetCommonlyUsedEntitiesEntry {
         let items = WidgetPreviewSample.entities
             .prefix(WidgetFamilySizes.sizeForPreview(for: context.family))
             .map(\.magicItem)
@@ -47,7 +47,7 @@ struct WidgetCommonlyUsedEntitiesTimelineProvider: WidgetSingleEntryTimelineProv
 
     func makeSnapshotEntry(
         for configuration: WidgetCommonlyUsedEntitiesAppIntent,
-        in context: Context
+        in context: some WidgetTimelineContext
     ) async -> WidgetCommonlyUsedEntitiesEntry {
         let items = await fetchItems(family: context.family, configuration: configuration)
         return await .init(
@@ -63,7 +63,7 @@ struct WidgetCommonlyUsedEntitiesTimelineProvider: WidgetSingleEntryTimelineProv
 
     func makeTimelineEntry(
         for configuration: WidgetCommonlyUsedEntitiesAppIntent,
-        in context: Context
+        in context: some WidgetTimelineContext
     ) async -> WidgetCommonlyUsedEntitiesEntry {
         let items = await fetchItems(family: context.family, configuration: configuration)
         let entitiesState = await entitiesState(configuration: configuration, items: items)

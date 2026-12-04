@@ -20,11 +20,240 @@ struct WidgetGaugeTimelineEntriesTests {
 
     // MARK: - Gallery and failures
 
+    /// The gallery draws the sample arc in the configured style, without a request.
+    @available(iOS 17, *)
+    @Test func theGalleryDrawsTheSampleWithoutAskingTheServer() async throws {
+        let (server, connection) = try install { _ in .failure(widgetStubUnexpected) }
+        let configuration = Self.configuration(source: .template, serverId: server.identifier.rawValue)
+        configuration.gaugeType = .capacity
+        configuration.showConfirmationNotification = false
+        let context = WidgetTestTimelineContext(isPreview: true)
+
+        let timeline = await provider.timeline(for: configuration, in: context)
+        let entry = try #require(timeline.entries.first)
+        #expect(timeline.policy == .never)
+        #expect(entry.gaugeType == .capacity)
+        #expect(entry.value == 0.67)
+        #expect(entry.valueLabel == "67%")
+        #expect(!entry.showConfirmationNotification)
+
+        let snapshot = await provider.snapshot(for: configuration, in: context)
+        #expect(snapshot.gaugeType == .capacity)
+        #expect(snapshot.valueLabel == "67%")
+
+        let placeholder = provider.placeholder(in: context)
+        #expect(placeholder.gaugeType == .normal)
+        #expect(placeholder.min == "0")
+        #expect(placeholder.max == "100")
+        #expect(connection.sent.isEmpty)
+    }
+
+    /// A gauge that can't be built falls back to the sample rather than an empty arc, and still
+    /// asks to be reloaded.
+    @available(iOS 17, *)
+    @Test func aGaugeThatCannotBeBuiltFallsBackToTheSample() async throws {
+        let (server, _) = try install { _ in .failure(widgetStubUnexpected) }
+        Current.date = { Date(timeIntervalSince1970: 1_000_000) }
+        let configuration = Self.configuration(source: .entity, serverId: server.identifier.rawValue)
+        configuration.entity = nil
+
+        let timeline = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+        let entry = try #require(timeline.entries.first)
+        #expect(entry.valueLabel == "67%")
+        #expect(timeline.policy == .after(Date(timeIntervalSince1970: 1_000_000 + 15 * 60)))
+
+        let snapshot = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(snapshot.valueLabel == "67%")
+
+        configuration.source = .complication
+        configuration.complication = nil
+        let complication = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(complication.complicationModel == nil)
+        #expect(complication.valueLabel == "67%")
+    }
+
+    /// Without any server neither an entity nor a template can be read.
+    @available(iOS 17, *)
+    @Test func withoutAServerEverySourceFails() async throws {
+        Current.servers = FakeServerManager()
+        let configuration = Self.configuration(source: .template, serverId: "gone")
+        await #expect(throws: WidgetGaugeDataError.noServers) {
+            try await provider.entityEntry(for: {
+                configuration.entity = Self.entity(serverId: "gone", entityId: "sensor.power")
+                return configuration
+            }())
+        }
+        let snapshot = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(snapshot.valueLabel == "67%")
+    }
+
     // MARK: - Entity source
+
+    /// The fill maps the state across the configured range, clamped to it, and the labels follow the
+    /// gauge type.
+    @available(iOS 17, *)
+    @Test func anEntityGaugeFillsAcrossTheConfiguredRange() async throws {
+        let (server, connection) = try install { request in
+            request.type.command == "states/sensor.power"
+                ? .success(HAData(value: ["state": "750", "attributes": ["unit_of_measurement": "W"]]))
+                : .failure(widgetStubUnexpected)
+        }
+        let configuration = Self.configuration(source: .entity, serverId: server.identifier.rawValue)
+        configuration.entity = Self.entity(serverId: server.identifier.rawValue, entityId: "sensor.power")
+        configuration.minValue = 500
+        configuration.maxValue = 1000
+        configuration.runScript = true
+
+        let timeline = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+        let entry = try #require(timeline.entries.first)
+        #expect(entry.value == 0.5)
+        #expect(entry.valueLabel == "750 W")
+        #expect(entry.label == nil)
+        #expect(entry.min == "500")
+        #expect(entry.max == "1000")
+        #expect(entry.runScript)
+
+        configuration.gaugeType = .singleLabel
+        configuration.maxValue = 600.5
+        let single = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(single.value == 1)
+        #expect(single.label == "Power")
+        #expect(single.min == nil)
+        #expect(single.max == nil)
+
+        configuration.gaugeType = .normal
+        configuration.minValue = 1000
+        configuration.maxValue = 1000
+        let flat = try await provider.entityEntry(for: configuration)
+        #expect(flat.value == 0)
+
+        configuration.minValue = 0
+        configuration.maxValue = 0.5
+        let fractional = try await provider.entityEntry(for: configuration)
+        #expect(fractional.max == "0.5")
+        #expect(connection.sentCommands.allSatisfy { $0 == "states/sensor.power" })
+    }
+
+    /// A picked attribute is read instead of the state.
+    @available(iOS 17, *)
+    @Test func anEntityGaugeReadsThePickedAttribute() async throws {
+        let (server, _) = try install { request in
+            request.type.command == "states/sensor.phone"
+                ? .success(HAData(value: ["state": "on", "attributes": ["battery_level": 40]]))
+                : .failure(widgetStubUnexpected)
+        }
+        let configuration = Self.configuration(source: .entity, serverId: server.identifier.rawValue)
+        configuration.entity = Self.entity(serverId: server.identifier.rawValue, entityId: "sensor.phone")
+        configuration.attribute = WidgetGaugeAttributeAppEntity(id: "battery_level")
+
+        let entry = try await provider.entityEntry(for: configuration)
+        #expect(entry.value == 0.4)
+        #expect(entry.valueLabel?.hasPrefix("40") == true)
+    }
+
+    @available(iOS 17, *)
+    @Test func anEntityWhoseStateCannotBeReadFails() async throws {
+        let (server, _) = try install { _ in .failure(widgetStubUnexpected) }
+        let configuration = Self.configuration(source: .entity, serverId: server.identifier.rawValue)
+        configuration.entity = Self.entity(serverId: server.identifier.rawValue, entityId: "sensor.power")
+        await #expect(throws: WidgetGaugeDataError.apiError) {
+            try await provider.entityEntry(for: configuration)
+        }
+    }
 
     // MARK: - Template source
 
+    /// The five templates render in one request, and a "?" stands for a slot left empty.
+    @available(iOS 17, *)
+    @Test func theTemplatesRenderInOneRequest() async throws {
+        let responses = ResponseQueue([
+            .success(.primitive("0.42|42 %|100|0|Living room")),
+            .success(.primitive("0.1|?|?|?|?")),
+        ])
+        let (server, connection) = try install { _ in responses.next() }
+        let configuration = Self.configuration(source: .template, serverId: server.identifier.rawValue)
+        configuration.valueTemplate = "{{ v }}"
+        configuration.valueLabelTemplate = "{{ l }}"
+        configuration.maxTemplate = "{{ max }}"
+        configuration.minTemplate = "{{ min }}"
+        configuration.labelTemplate = "{{ name }}"
+
+        let entry = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(entry.value == 0.42)
+        #expect(entry.valueLabel == "42 %")
+        #expect(entry.max == "100")
+        #expect(entry.min == "0")
+        #expect(entry.label == "Living room")
+
+        configuration.gaugeType = .capacity
+        configuration.valueTemplate = ""
+        configuration.valueLabelTemplate = ""
+        configuration.labelTemplate = ""
+        let empty = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        #expect(empty.value == 0.1)
+        #expect(empty.valueLabel == nil)
+        #expect(empty.label == nil)
+        #expect(empty.min == nil)
+        #expect(empty.max == nil)
+
+        #expect(connection.sent.map { $0.data["template"] as? String } == [
+            "{{ v }}|{{ l }}|{{ max }}|{{ min }}|{{ name }}",
+            "0.0|?|?|?|?",
+        ])
+    }
+
+    /// A failed render, a response that isn't text and text that isn't five slots all fall back to
+    /// the sample.
+    @available(iOS 17, *)
+    @Test func aTemplateThatDoesNotRenderFallsBackToTheSample() async throws {
+        let responses = ResponseQueue([
+            .failure(widgetStubUnexpected),
+            .success(.dictionary(["unexpected": true])),
+            .success(.primitive("0.5|only two")),
+        ])
+        let (server, connection) = try install { _ in responses.next() }
+        let configuration = Self.configuration(source: .template, serverId: server.identifier.rawValue)
+        configuration.valueTemplate = "{{ v }}"
+
+        for _ in 0 ..< 3 {
+            let entry = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+            #expect(entry.valueLabel == "67%")
+            #expect(entry.value == 0.67)
+        }
+        #expect(connection.sentCommands == ["template", "template", "template"])
+    }
+
     // MARK: - Complication source
+
+    /// A complication gauge carries the complication's own render model and reading.
+    @available(iOS 17, *)
+    @Test func aComplicationGaugeMirrorsTheWatchComplication() async throws {
+        let (server, _) = try install { request in
+            request.type.command == "states/sensor.temperature"
+                ? .success(HAData(value: ["state": "21", "attributes": ["unit_of_measurement": "°C"]]))
+                : .failure(widgetStubUnexpected)
+        }
+        try insert([
+            WatchComplicationConfig(
+                id: "ring",
+                serverId: server.identifier.rawValue,
+                widgetFamily: .circular,
+                kind: .entity,
+                name: "Temperature",
+                entityId: "sensor.temperature"
+            ),
+        ])
+        let configuration = Self.configuration(source: .complication, serverId: server.identifier.rawValue)
+        configuration.complication = WidgetCircularComplicationAppEntity(id: "ring", name: "Temperature")
+        configuration.gaugeType = .singleLabel
+
+        let entry = await provider.snapshot(for: configuration, in: WidgetTestTimelineContext())
+        let model = try #require(entry.complicationModel)
+        #expect(entry.gaugeType == .singleLabel)
+        #expect(entry.valueLabel == model.valueText)
+        #expect(entry.valueLabel?.contains("21") == true)
+        #expect(entry.value == 0)
+    }
 
     @available(iOS 17, *)
     @Test func aTemplateComplicationRendersEachTemplateOnce() async throws {
