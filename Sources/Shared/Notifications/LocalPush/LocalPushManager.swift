@@ -8,6 +8,25 @@ public protocol LocalPushManagerDelegate: AnyObject {
         _ manager: LocalPushManager,
         didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     )
+
+    /// Return `true` when the delegate already handled this notification in-process (e.g. a kiosk
+    /// remote command) and `LocalPushManager` should confirm receipt without scheduling a local
+    /// notification banner (avoiding both background banners and duplicate execution in `willPresent`).
+    func localPushManager(
+        _ manager: LocalPushManager,
+        shouldSuppressNotification content: UNNotificationContent,
+        identifier: String
+    ) -> Bool
+}
+
+public extension LocalPushManagerDelegate {
+    func localPushManager(
+        _ manager: LocalPushManager,
+        shouldSuppressNotification content: UNNotificationContent,
+        identifier: String
+    ) -> Bool {
+        false
+    }
 }
 
 public class LocalPushManager {
@@ -366,6 +385,16 @@ public class LocalPushManager {
                 liveActivityConfirms.confirmSuperseded(tag: tag)
             }
             #endif
+            confirmReceipt().cauterize()
+            return
+        }
+
+        if delegate?.localPushManager(
+            self,
+            shouldSuppressNotification: baseContent,
+            identifier: event.identifier
+        ) == true {
+            Current.Log.info("local push: handled by delegate, suppressing banner")
             confirmReceipt().cauterize()
             return
         }

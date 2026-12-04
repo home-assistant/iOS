@@ -45,7 +45,7 @@ struct KioskSettingsView: View {
                 KioskRow.picker(
                     L10n.Kiosk.Display.server,
                     icon: .serverIcon,
-                    selection: $viewModel.settings.serverId
+                    selection: viewModel.serverSelection
                 ) {
                     ForEach(viewModel.servers, id: \.identifier) { server in
                         Text(server.info.name).tag(Optional(server.identifier.rawValue))
@@ -134,9 +134,6 @@ struct KioskSettingsView: View {
             } footer: {
                 Text(L10n.Kiosk.HideSettingsEntry.footer)
             }
-        }
-        .onChange(of: viewModel.settings.serverId) { _ in
-            viewModel.serverDidChange()
         }
         .overlay {
             if !viewModel.isUnlocked {

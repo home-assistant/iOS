@@ -10,7 +10,7 @@ import UIKit
 final class AppContainerCoordinator: AppCoordinator {
     weak var frontend: (any WebFrontend)?
     /// Per-window camera presenter on macOS so overlays in separate windows stay isolated across rebuilds.
-    private lazy var windowCameraOverlayPresenter = CameraOverlayPresenter()
+    lazy var windowCameraOverlayPresenter = CameraOverlayPresenter()
 
     /// One coordinator per frontend scene, so this is where a scene learns which server it is showing.
     private let themeModeApplier: FrontendThemeModeApplier

@@ -69,17 +69,89 @@ struct KioskSettingsViewTests {
             let cornerSheet = KioskSettingsViewModel()
 
             settingsWindow.settings.keepScreenOn = true
-            for _ in 0 ..< 100 where !cornerSheet.settings.keepScreenOn {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            #expect(cornerSheet.settings.keepScreenOn)
+            let syncedKeepScreenOn = await LoadTolerantDeadline.waitUntil { cornerSheet.settings.keepScreenOn }
+            #expect(syncedKeepScreenOn)
 
             cornerSheet.settings.removeHeaderAndSidebar = true
-            for _ in 0 ..< 100 where !settingsWindow.settings.removeHeaderAndSidebar {
-                try await Task.sleep(for: .milliseconds(10))
+            let syncedHeader = await LoadTolerantDeadline.waitUntil {
+                settingsWindow.settings.removeHeaderAndSidebar
             }
+            #expect(syncedHeader)
             #expect(settingsWindow.settings.keepScreenOn)
             #expect(settingsWindow.settings.removeHeaderAndSidebar)
+        }
+    }
+
+    @MainActor
+    @Test func concurrentEditsInTwoViewModelsMergeWithoutLosingEitherField() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: false, keepScreenOn: false)) {
+            let settingsWindow = KioskSettingsViewModel()
+            let cornerSheet = KioskSettingsViewModel()
+
+            // Edit different fields in both view models on the same tick before either queued save runs.
+            settingsWindow.settings.keepScreenOn = true
+            cornerSheet.settings.removeHeaderAndSidebar = true
+
+            let merged = await LoadTolerantDeadline.waitUntil {
+                settingsWindow.settings.keepScreenOn
+                    && settingsWindow.settings.removeHeaderAndSidebar
+                    && cornerSheet.settings.keepScreenOn
+                    && cornerSheet.settings.removeHeaderAndSidebar
+            }
+            #expect(merged)
+
+            let persisted = try await Current.database().read { db in
+                try KioskSettings.fetchOne(db)
+            }
+            #expect(persisted?.keepScreenOn == true)
+            #expect(persisted?.removeHeaderAndSidebar == true)
+        }
+    }
+
+    @MainActor
+    @Test func externalServerAndDashboardChangePreservesDashboard() async throws {
+        try await withKioskAsync(
+            settings: KioskSettings(enabled: true),
+            serverCount: 2
+        ) {
+            let viewModel = KioskSettingsViewModel()
+            let secondServerId = try #require(Current.servers.all.last?.identifier.rawValue)
+
+            try await Current.database().write { db in
+                var updated = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                updated.serverId = secondServerId
+                updated.dashboard = "lovelace-kiosk"
+                try updated.insert(db, onConflict: .replace)
+            }
+
+            let synced = await LoadTolerantDeadline.waitUntil {
+                viewModel.settings.serverId == secondServerId
+            }
+            #expect(synced)
+            #expect(viewModel.settings.dashboard == "lovelace-kiosk")
+
+            // Switching servers through the picker binding still clears the old server's dashboard.
+            let firstServerId = try #require(Current.servers.all.first?.identifier.rawValue)
+            viewModel.serverSelection.wrappedValue = firstServerId
+            #expect(viewModel.settings.serverId == firstServerId)
+            #expect(viewModel.settings.dashboard == nil)
+        }
+    }
+
+    @MainActor
+    @Test func externalUpdateDisablingAuthenticationUnlocksLockedViewModel() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: true, requireAuthentication: true)) {
+            let viewModel = KioskSettingsViewModel()
+            #expect(!viewModel.isUnlocked)
+
+            try await Current.database().write { db in
+                var updated = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                updated.requireAuthentication = false
+                try updated.insert(db, onConflict: .replace)
+            }
+
+            let unlocked = await LoadTolerantDeadline.waitUntil { viewModel.isUnlocked }
+            #expect(unlocked)
         }
     }
 
@@ -93,10 +165,8 @@ struct KioskSettingsViewTests {
                 updated.keepScreenOn = true
                 try updated.insert(db, onConflict: .replace)
             }
-            for _ in 0 ..< 100 where !viewModel.settings.keepScreenOn {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            #expect(viewModel.settings.keepScreenOn)
+            let sawFirst = await LoadTolerantDeadline.waitUntil { viewModel.settings.keepScreenOn }
+            #expect(sawFirst)
 
             // Write a second external change immediately after: if the first external delivery had
             // queued an async save on the main queue, it would overwrite this newer flag back to false.
@@ -105,10 +175,9 @@ struct KioskSettingsViewTests {
                 newer.removeHeaderAndSidebar = true
                 try newer.insert(db, onConflict: .replace)
             }
-            for _ in 0 ..< 100 where !viewModel.settings.removeHeaderAndSidebar {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try await Task.sleep(for: .milliseconds(100))
+            let sawSecond = await LoadTolerantDeadline.waitUntil { viewModel.settings.removeHeaderAndSidebar }
+            #expect(sawSecond)
+            await LoadTolerantDeadline.mainQueueTurn()
 
             let persisted = try await Current.database().read { db in
                 try KioskSettings.fetchOne(db)
@@ -119,7 +188,11 @@ struct KioskSettingsViewTests {
     }
 
     @MainActor
-    private func withKioskAsync(settings: KioskSettings, _ body: () async throws -> Void) async throws {
+    private func withKioskAsync(
+        settings: KioskSettings,
+        serverCount: Int = 1,
+        _ body: () async throws -> Void
+    ) async throws {
         let previousDatabase = Current.database
         let previousKiosk = Current.kiosk
         let previousSensors = Current.sensors
@@ -132,7 +205,7 @@ struct KioskSettingsViewTests {
         }
 
         Current.sensors = SensorContainer()
-        Current.servers = FakeServerManager(initial: 1)
+        Current.servers = FakeServerManager(initial: serverCount)
         let database = try DatabaseQueue()
         for table in DatabaseQueue.tables() {
             try table.createIfNeeded(database: database)

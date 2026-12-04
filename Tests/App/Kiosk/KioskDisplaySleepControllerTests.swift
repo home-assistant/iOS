@@ -106,8 +106,6 @@ struct KioskDisplaySleepControllerTests {
     }
 
     private func waitUntil(condition: @escaping @MainActor () -> Bool) async {
-        for _ in 0 ..< 100 where !condition() {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        _ = await LoadTolerantDeadline.waitUntil(condition)
     }
 }

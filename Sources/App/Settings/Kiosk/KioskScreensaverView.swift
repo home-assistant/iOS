@@ -245,6 +245,9 @@ final class KioskScreensaverController: ObservableObject {
     }
 
     private let kiosk: KioskModeManager
+    private let observeAggregateCameraOverlayWhenUnscoped: Bool
+    private var cameraOverlaySource: ObjectIdentifier?
+    private var cameraOverlayCancellable: AnyCancellable?
     private var isEnabled = false
     private var isCameraOverlayVisible = false
     private var brightnessBeforeDimming: CGFloat?
@@ -253,8 +256,13 @@ final class KioskScreensaverController: ObservableObject {
     private var isMotionObserving = false
     private var isMotionDetected = false
 
-    init(kiosk: KioskModeManager = Current.kiosk) {
+    init(
+        kiosk: KioskModeManager = Current.kiosk,
+        cameraOverlaySource: ObjectIdentifier? = nil,
+        observeAggregateCameraOverlayWhenUnscoped: Bool = true
+    ) {
         self.kiosk = kiosk
+        self.observeAggregateCameraOverlayWhenUnscoped = observeAggregateCameraOverlayWhenUnscoped
 
         kiosk.settingsPublisher
             .receive(on: DispatchQueue.main)
@@ -274,13 +282,7 @@ final class KioskScreensaverController: ObservableObject {
             }
             .store(in: &cancellables)
 
-        kiosk.cameraOverlayVisiblePublisher
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] visible in
-                self?.cameraOverlayVisibilityChanged(visible)
-            }
-            .store(in: &cancellables)
+        setCameraOverlaySource(cameraOverlaySource)
 
         kiosk.screensaverCommandPublisher
             .receive(on: DispatchQueue.main)
@@ -291,6 +293,33 @@ final class KioskScreensaverController: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+    }
+
+    /// Scopes camera overlay observation to a single window's presenter on multi-window platforms, or
+    /// falls back to the aggregate publisher when `source` is `nil` and aggregate observation is enabled.
+    func setCameraOverlaySource(_ source: ObjectIdentifier?) {
+        if cameraOverlayCancellable != nil, cameraOverlaySource == source {
+            return
+        }
+        cameraOverlaySource = source
+        cameraOverlayCancellable?.cancel()
+        cameraOverlayCancellable = nil
+
+        let publisher: AnyPublisher<Bool, Never>?
+        if let source {
+            publisher = kiosk.cameraOverlayVisiblePublisher(for: source)
+        } else if observeAggregateCameraOverlayWhenUnscoped {
+            publisher = kiosk.cameraOverlayVisiblePublisher
+        } else {
+            publisher = nil
+        }
+
+        cameraOverlayCancellable = publisher?
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] visible in
+                self?.cameraOverlayVisibilityChanged(visible)
+            }
     }
 
     deinit {

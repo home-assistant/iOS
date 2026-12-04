@@ -17,6 +17,8 @@ final class KioskSettingsViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var isInitialLoad = true
     private var isApplyingExternalUpdate = false
+    private var syncedSettings = KioskSettings()
+    private var pendingLocalSaveCount = 0
 
     init() {
         load()
@@ -31,9 +33,15 @@ final class KioskSettingsViewModel: ObservableObject {
                 guard let self else { return false }
                 return !isInitialLoad && !isApplyingExternalUpdate
             }
+            .handleEvents(receiveOutput: { [weak self] _ in
+                self?.pendingLocalSaveCount += 1
+            })
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.save()
+                guard let self else { return }
+                pendingLocalSaveCount = max(0, pendingLocalSaveCount - 1)
+                guard pendingLocalSaveCount == 0 else { return }
+                save()
             }
             .store(in: &cancellables)
     }
@@ -46,20 +54,31 @@ final class KioskSettingsViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] incoming in
                 guard let self else { return }
-                var resolved = incoming
-                if resolved.serverId == nil {
-                    resolved.serverId = servers.first?.identifier.rawValue
-                }
-                guard resolved != settings else { return }
-                isApplyingExternalUpdate = true
-                let serverChanged = resolved.serverId != settings.serverId
-                settings = resolved
-                isApplyingExternalUpdate = false
-                if serverChanged {
-                    reloadPanels()
-                }
+                // Wait for any queued local edit to merge against the latest DB row rather than
+                // clobbering in-flight local changes with a delayed observation.
+                guard pendingLocalSaveCount == 0 else { return }
+                applyExternalSettings(incoming)
             }
             .store(in: &cancellables)
+    }
+
+    private func applyExternalSettings(_ incoming: KioskSettings) {
+        var resolved = incoming
+        if resolved.serverId == nil {
+            resolved.serverId = servers.first?.identifier.rawValue
+        }
+        syncedSettings = resolved
+        if !resolved.requireAuthentication {
+            isUnlocked = true
+        }
+        guard resolved != settings else { return }
+        isApplyingExternalUpdate = true
+        let serverChanged = resolved.serverId != settings.serverId
+        settings = resolved
+        isApplyingExternalUpdate = false
+        if serverChanged {
+            reloadPanels()
+        }
     }
 
     func load() {
@@ -76,6 +95,7 @@ final class KioskSettingsViewModel: ObservableObject {
         if settings.serverId == nil {
             settings.serverId = servers.first?.identifier.rawValue
         }
+        syncedSettings = settings
         isUnlocked = !settings.requireAuthentication
         reloadPanels()
         isInitialLoad = false
@@ -142,6 +162,20 @@ final class KioskSettingsViewModel: ObservableObject {
         }
     }
 
+    /// Picker binding for the target server: clears the selected dashboard only when the user picks
+    /// a different server locally, leaving external settings sync free to update server and dashboard
+    /// together.
+    var serverSelection: Binding<String?> {
+        Binding(
+            get: { self.settings.serverId },
+            set: { newValue in
+                guard newValue != self.settings.serverId else { return }
+                self.settings.serverId = newValue
+                self.serverDidChange()
+            }
+        )
+    }
+
     func serverDidChange() {
         settings.dashboard = nil
         reloadPanels()
@@ -149,10 +183,19 @@ final class KioskSettingsViewModel: ObservableObject {
 
     @discardableResult
     func save() -> Bool {
+        let local = settings
+        let base = syncedSettings
         do {
-            try Current.database().write { db in
-                try settings.insert(db, onConflict: .replace)
+            let persisted = try Current.database().write { db -> KioskSettings in
+                let stored = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                var merged = Self.merge(local: local, onto: stored, base: base)
+                if merged.serverId == nil {
+                    merged.serverId = local.serverId
+                }
+                try merged.insert(db, onConflict: .replace)
+                return merged
             }
+            applyExternalSettings(persisted)
             return true
         } catch {
             Current.Log.error("Failed to save kiosk settings: \(error.localizedDescription)")
@@ -160,5 +203,51 @@ final class KioskSettingsViewModel: ObservableObject {
             showError = true
             return false
         }
+    }
+
+    private static func merge(
+        local: KioskSettings,
+        onto stored: KioskSettings,
+        base: KioskSettings
+    ) -> KioskSettings {
+        var merged = stored
+        func apply(_ keyPath: WritableKeyPath<KioskSettings, some Equatable>) {
+            if local[keyPath: keyPath] != base[keyPath: keyPath] {
+                merged[keyPath: keyPath] = local[keyPath: keyPath]
+            }
+        }
+
+        apply(\.enabled)
+        apply(\.requireAuthentication)
+        apply(\.acceptRemoteCommands)
+        apply(\.showRemoteCommandConfirmations)
+        apply(\.serverId)
+        apply(\.dashboard)
+        apply(\.keepScreenOn)
+        apply(\.removeHeaderAndSidebar)
+        apply(\.hideStatusBar)
+        apply(\.autoReload)
+        apply(\.settingsEntryPosition)
+        apply(\.settingsEntryHidden)
+        apply(\.settingsEntryBackgroundColor)
+        apply(\.settingsEntryIconColor)
+        apply(\.screensaver.enabled)
+        apply(\.screensaver.mode)
+        apply(\.screensaver.showDate)
+        apply(\.screensaver.showSeconds)
+        apply(\.screensaver.timeToStart)
+        apply(\.screensaver.dimEnabled)
+        apply(\.screensaver.dimLevel)
+        apply(\.screensaver.pixelShiftEnabled)
+        apply(\.screensaver.clockFontWeight)
+        apply(\.screensaver.dateFontWeight)
+        apply(\.screensaver.clockFontSize)
+        apply(\.screensaver.dateFontSize)
+        apply(\.screensaver.wakeOnCameraMotion)
+
+        if local.serverId != base.serverId {
+            merged.dashboard = local.dashboard
+        }
+        return merged
     }
 }

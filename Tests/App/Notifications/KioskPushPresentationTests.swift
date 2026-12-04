@@ -180,6 +180,62 @@ struct KioskPushPresentationTests {
         #expect(ToastPresenter.shared.toast?.id == "mac-screensaver")
     }
 
+    @available(iOS 18, *)
+    @MainActor
+    @Test func localPushSuppressionHandlesSupportedAndSuppressesUnsupportedCommandsOnMac() async throws {
+        ToastPresenter.shared.hideCurrent()
+        let previousCatalyst = Current.isCatalyst
+        let previousSetBrightness = Current.setScreenBrightness
+        defer {
+            Current.isCatalyst = previousCatalyst
+            Current.setScreenBrightness = previousSetBrightness
+            ToastPresenter.shared.hideCurrent()
+        }
+
+        Current.isCatalyst = true
+        var appliedBrightness: CGFloat?
+        Current.setScreenBrightness = { appliedBrightness = $0 }
+        let commands = ScreensaverCommandRecorder()
+        let localPush = LocalPushManager(server: Server.fake())
+
+        try withKiosk(settings: KioskSettings(acceptRemoteCommands: true)) { manager in
+            commands.record()
+
+            let screensaverContent = UNMutableNotificationContent()
+            screensaverContent.body = "kiosk_show_screensaver"
+            let suppressedSupported = manager.localPushManager(
+                localPush,
+                shouldSuppressNotification: screensaverContent,
+                identifier: "local-mac-screensaver"
+            )
+            #expect(suppressedSupported)
+            #expect(commands.received == [.show])
+
+            let brightnessContent = UNMutableNotificationContent()
+            brightnessContent.body = "kiosk_set_brightness"
+            brightnessContent.userInfo = ["level": 0.4]
+            let suppressedUnsupported = manager.localPushManager(
+                localPush,
+                shouldSuppressNotification: brightnessContent,
+                identifier: "local-mac-brightness"
+            )
+            #expect(suppressedUnsupported)
+
+            let alertContent = UNMutableNotificationContent()
+            alertContent.body = "Motion detected"
+            let suppressedAlert = manager.localPushManager(
+                localPush,
+                shouldSuppressNotification: alertContent,
+                identifier: "local-mac-alert"
+            )
+            #expect(!suppressedAlert)
+        }
+
+        try await waitForToast(id: "local-mac-screensaver")
+        #expect(ToastPresenter.shared.toast?.id == "local-mac-screensaver")
+        #expect(appliedBrightness == nil)
+    }
+
     /// Collects the screensaver commands the kiosk is asked to run, which is how these tests see
     /// whether a push command executed, confirmed on screen or not.
     private final class ScreensaverCommandRecorder {

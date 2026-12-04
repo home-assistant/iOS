@@ -443,6 +443,27 @@ class SensorEnablementTests: XCTestCase {
         XCTAssertFalse(container.isEnabled(uniqueID: WebhookSensorId.kioskMode.rawValue, for: secondServer))
     }
 
+    func testAlreadyMigratedMacAllowlistDropsInheritedKioskSensorsOnce() {
+        // Simulate a prior Mac build that already ran the legacy->allowlist migration before
+        // `macKioskSensorsOptInApplied` existed, leaving inherited kiosk IDs in per-server allowlists.
+        SensorEnablementStore.seedLegacyStateForTesting(disabledSensorIDs: [])
+        XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.kioskMode.rawValue))
+        XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.kioskScreensaver.rawValue))
+
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.storage.rawValue))
+        XCTAssertFalse(isEnabledEverywhere(WebhookSensorId.kioskMode.rawValue))
+        XCTAssertFalse(isEnabledEverywhere(WebhookSensorId.kioskScreensaver.rawValue))
+
+        // Explicit opt-in after stripping stays enabled across subsequent lookups.
+        container.setEnabled(true, forUniqueID: WebhookSensorId.kioskScreensaver.rawValue, on: server)
+        XCTAssertTrue(container.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: server))
+        XCTAssertFalse(container.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: secondServer))
+    }
+
     // MARK: - Helpers
 
     /// Asserting per server would say the same thing twice in every migration test, where what is

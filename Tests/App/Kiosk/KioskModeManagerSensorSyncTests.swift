@@ -142,22 +142,42 @@ final class KioskModeManagerSensorSyncTests: XCTestCase {
         }
     }
 
-    func testEnablingKioskModeOnMacOnlySyncsScreensaverSensor() throws {
+    func testTogglingKioskModeOnMacPreservesPerServerSensorSelections() throws {
         let previousCatalyst = Current.isCatalyst
         Current.isCatalyst = true
         defer { Current.isCatalyst = previousCatalyst }
 
+        let servers = try XCTUnwrap(Current.servers as? FakeServerManager)
+        let optedInServer = try XCTUnwrap(servers.all.first)
+        let optedOutServer = servers.addFake()
+
         for sensorId in kioskSensorIds {
             Current.sensors.setEnabledForAllServers(false, forUniqueID: sensorId.rawValue)
         }
+        Current.sensors.setEnabled(true, forUniqueID: WebhookSensorId.kioskScreensaver.rawValue, on: optedInServer)
 
         let manager = KioskModeManager()
         try persistKioskSettings(enabled: true)
         waitFor(manager, kioskEnabled: true)
 
-        XCTAssertTrue(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskScreensaver.rawValue))
+        XCTAssertTrue(
+            Current.sensors.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: optedInServer)
+        )
+        XCTAssertFalse(
+            Current.sensors.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: optedOutServer)
+        )
         XCTAssertFalse(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskBrightness.rawValue))
         XCTAssertFalse(Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.kioskVolume.rawValue))
+
+        try persistKioskSettings(enabled: false)
+        waitFor(manager, kioskEnabled: false)
+
+        XCTAssertTrue(
+            Current.sensors.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: optedInServer)
+        )
+        XCTAssertFalse(
+            Current.sensors.isEnabled(uniqueID: WebhookSensorId.kioskScreensaver.rawValue, for: optedOutServer)
+        )
     }
 
     func testMultiWindowCameraAndScreensaverVisibilityRequiresAllSourcesToClear() {
