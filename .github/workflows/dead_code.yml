@@ -1,0 +1,125 @@
+name: Dead code
+
+# Comments on a pull request when the lines it adds or changes declare something nothing uses,
+# as Periphery (https://github.com/peripheryapp/periphery) sees it. Advisory: the job does not
+# fail on what it finds, only when it cannot scan.
+on:
+  pull_request:
+    paths:
+      - '**.swift'
+      - 'HomeAssistant.xcodeproj/**'
+      - '.periphery.yml'
+      - 'BuildTools/Package.swift'
+      - 'Tools/build_tool'
+      - 'Tools/dead_code_report.py'
+      - 'Tools/diff_coverage.py'
+      - '.github/workflows/dead_code.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  DERIVED_DATA: build/DerivedData
+
+concurrency:
+  group: dead-code-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # Fetch all history to diff against the merge base
+
+      # SwiftGen, SwiftLint and Periphery come from Tools/build_tool; caching them saves building
+      # SwiftGen from source at the head of the first build.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        name: "Cache: Build tools"
+        with:
+          path: |
+            BuildTools/.build
+            .build/swiftpm-cache
+          key: >-
+            ${{ runner.os }}-buildtools-${{ env.DEVELOPER_DIR }}-${{
+            hashFiles('BuildTools/Package.swift', 'BuildTools/Package.resolved') }}
+
+      # Periphery needs an index of every file, so this builds from a fresh DerivedData rather
+      # than the cache the test job warms, which would leave files it does not recompile out of
+      # the index. The Catalyst build indexes the code behind `#if targetEnvironment(macCatalyst)`,
+      # which the simulator build skips, so the two builds share one index store.
+      - name: Build for iOS Simulator
+        run: >-
+          xcodebuild build -quiet
+          -project HomeAssistant.xcodeproj
+          -scheme App-Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath "$DERIVED_DATA"
+          COMPILER_INDEX_STORE_ENABLE=YES
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Build for Mac Catalyst
+        run: >-
+          xcodebuild build -quiet
+          -project HomeAssistant.xcodeproj
+          -scheme App-Debug
+          -destination 'generic/platform=macOS,variant=Mac Catalyst'
+          -derivedDataPath "$DERIVED_DATA"
+          COMPILER_INDEX_STORE_ENABLE=YES
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Scan for unused code
+        run: >-
+          Tools/build_tool periphery scan
+          --skip-build
+          --index-store-path "$DERIVED_DATA/Index.noindex/DataStore"
+          --format json
+          --quiet
+          --disable-update-check
+          --write-results build/periphery.json
+          > /dev/null
+
+      - name: Report unused code on changed lines
+        id: report
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BLOB_URL: ${{ github.event.pull_request.head.repo.html_url }}/blob/${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch origin "+$BASE_REF:refs/remotes/origin/$BASE_REF"
+          python3 Tools/dead_code_report.py build/periphery.json \
+            --base "origin/$BASE_REF" \
+            --blob-url "$BLOB_URL" \
+            --comment build/dead-code-comment.md \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --github-output "$GITHUB_OUTPUT"
+
+      # A pull request from a fork gets a read-only token, so it only sees the job summary.
+      - name: Comment on the pull request
+        if: >-
+          steps.report.outputs.count != '0' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88  # v3.0.5
+        with:
+          header: dead-code-check
+          path: build/dead-code-comment.md
+
+      - name: Remove the comment once the unused code is gone
+        if: >-
+          steps.report.outputs.count == '0' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88  # v3.0.5
+        with:
+          header: dead-code-check
+          delete: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Periphery results"
+        if: ${{ always() }}
+        with:
+          name: periphery-results
+          path: build/periphery.json
+          if-no-files-found: ignore
