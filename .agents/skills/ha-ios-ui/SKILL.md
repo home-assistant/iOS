@@ -29,7 +29,7 @@ Before opening a PR that adds or changes a screen or sheet, check it in each of 
 - **An accessibility text size.** A sheet limited to the medium detent must scroll, or its buttons end up out of reach.
 - **Right-to-left.** Use leading/trailing edges; `.offset(x:)` and physical left/right padding do not flip.
 
-Never apply `ignoresSafeArea` at the root of a screen; apply it to the background only.
+Don't apply `ignoresSafeArea` to a whole screen. Apply it to the background, or to content meant to run edge to edge (a camera preview, a video, a full-screen overlay), and keep that content's controls inside the safe area.
 
 ## Mac and iPad Are Platforms of Their Own
 

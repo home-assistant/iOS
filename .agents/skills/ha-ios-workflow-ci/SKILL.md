@@ -27,7 +27,7 @@ Each item below caught real review comments or follow-up PRs. Go through all of 
 - [ ] Snapshot references of every changed view are re-recorded and committed.
 - [ ] Screens and sheets are checked on iPhone Duo, iPad, Mac, at an accessibility text size and right-to-left (see the `ha-ios-ui` skill).
 - [ ] You know what happens on the first launch after updating (see the `ha-ios-architecture` skill).
-- [ ] No fixed waits in tests, and no `await` or `try` inside `#expect`.
+- [ ] No test waits a fixed time for asynchronous work to finish (a short wait for an inverted expectation is fine), and no `await` or `try` inside `#expect`.
 - [ ] One type per file, tests included. No new PromiseKit code.
 - [ ] User-facing text goes through `L10n`, error messages included, and copy next to the changed behavior still describes it.
 - [ ] Nothing secret reaches a log (see the `ha-ios-code-style` skill).
