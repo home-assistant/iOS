@@ -6,6 +6,11 @@ import SwiftUI
 /// is not on the device yet. The App Store step slides in instead of being pushed: a navigation bar,
 /// even hidden, would set this screen's icon lower than the other transfer screens.
 struct AppMigrationAnnouncementView: View {
+    private enum Constants {
+        static let macSheetMinWidth: CGFloat = 720
+        static let macSheetMinHeight: CGFloat = 600
+    }
+
     @ObservedObject var coordinator: AppMigrationCoordinator = .shared
     @Environment(\.dismiss) private var dismiss
     @State var showsGetNewApp = false
@@ -34,6 +39,7 @@ struct AppMigrationAnnouncementView: View {
             didRecordView = true
             onViewed()
         }
+        .macOnboardingSheetFrame(minWidth: Constants.macSheetMinWidth, minHeight: Constants.macSheetMinHeight)
     }
 
     private var announcement: some View {
