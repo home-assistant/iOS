@@ -183,6 +183,10 @@ struct LiveActivitySettingsView: View {
                 }
                 .navigationTitle(L10n.LiveActivity.Samples.title)
             }
+
+            NavigationLink(L10n.LiveActivity.Reference.title) {
+                LiveActivityPayloadReferenceView()
+            }
         }
     }
 
@@ -201,7 +205,7 @@ struct LiveActivitySettingsView: View {
 
     // MARK: - Sample catalog
 
-    private var staticSamples: [LiveActivitySample] {
+    var staticSamples: [LiveActivitySample] {
         [
             LiveActivitySample(
                 id: "plain",
@@ -339,7 +343,7 @@ struct LiveActivitySettingsView: View {
         ]
     }
 
-    private var animatedSamples: [LiveActivitySample] {
+    var animatedSamples: [LiveActivitySample] {
         [
             LiveActivitySample(
                 id: "washing",
@@ -745,7 +749,7 @@ struct LiveActivitySettingsView: View {
 // MARK: - Sample model
 
 @available(iOS 17.2, *)
-private struct LiveActivitySample: Identifiable {
+struct LiveActivitySample: Identifiable {
     /// One state in a sample's timeline. Single-stage samples have exactly one.
     struct Stage {
         /// Seconds to wait after the previous stage before applying this one. Ignored for the first stage.
@@ -1004,6 +1008,7 @@ extension LiveActivitySettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.LiveActivity.EndAll.button),
             SettingsSearchEntry(L10n.LiveActivity.Sync.button),
             SettingsSearchEntry(L10n.LiveActivity.Samples.title),
+            SettingsSearchEntry(L10n.LiveActivity.Reference.title),
         ]
     }
 }
