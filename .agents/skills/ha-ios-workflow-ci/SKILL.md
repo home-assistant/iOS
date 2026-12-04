@@ -20,8 +20,8 @@ description: The end-to-end change workflow, TestFlight feature gating, companio
 
 Each item below caught real review comments or follow-up PRs. Go through all of them before opening or updating a PR.
 
-- [ ] Every target that builds a touched file still builds, including **MacBridge / Mac Catalyst**, the widget and watch targets, and both test targets. The Mac archive uses an older SDK than the iPhone build, so an API new in this year's SDK may need `#if !targetEnvironment(macCatalyst)` or an availability check. New files are in the right targets.
-- [ ] Every API newer than the deployment target is behind `if #available`.
+- [ ] Every target that builds a touched file still builds: the app for iOS and for **Mac Catalyst**, the native macOS **MacBridge** bundle, the widget and watch targets, and every test target that covers the change (`Tests-App`, `Tests-Shared`, `Tests-UI`, `HomeAssistant-WatchAppTests`). The Mac archive uses an older SDK than the iPhone build, so an API new in this year's SDK may need `#if os(iOS) && !targetEnvironment(macCatalyst)` or an availability check. New files are in the right targets.
+- [ ] Every API newer than the deployment target, or missing on one of the target's platforms, is guarded with the right mechanism: `if #available` at the call, `@available` on the declaration, or `#if os(...)` / `canImport` for platform-only APIs.
 - [ ] Patch coverage is at least 90%, checked locally with `Tools/diff_coverage.py` (see below).
 - [ ] Every new test fails without the change (see the `ha-ios-testing` skill).
 - [ ] Snapshot references of every changed view are re-recorded and committed.
