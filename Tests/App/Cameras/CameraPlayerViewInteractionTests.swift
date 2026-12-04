@@ -115,6 +115,13 @@ struct CameraPlayerViewInteractionTests {
             capabilities.completion(.success(.init(value: ["frontend_stream_types": [String]()])))
 
             await #expect(driver.waitUntil(timeout: 30) { requestedMJPEGStream(world) })
+            // The listener refuses the stream, and the player says why in place of the picture.
+            let deadline = Date().addingTimeInterval(30)
+            var explained = false
+            while !explained, Date() < deadline {
+                explained = await driver.accessibilityLabels().contains { $0.contains("500") }
+            }
+            #expect(explained)
         }
     }
 
