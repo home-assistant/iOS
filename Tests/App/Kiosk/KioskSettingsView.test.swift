@@ -156,6 +156,56 @@ struct KioskSettingsViewTests {
     }
 
     @MainActor
+    @Test func externalUpdateEnablingAuthenticationRelocksUnauthenticatedViewModel() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: true, requireAuthentication: false)) {
+            let editorWindow = KioskSettingsViewModel()
+            let otherWindow = KioskSettingsViewModel()
+            #expect(editorWindow.isUnlocked)
+            #expect(otherWindow.isUnlocked)
+
+            // Enabling authentication in one window keeps the editing window unlocked while
+            // relocking any other open window that has not authenticated yet.
+            editorWindow.settings.requireAuthentication = true
+
+            let otherRelocked = await LoadTolerantDeadline.waitUntil { !otherWindow.isUnlocked }
+            #expect(otherRelocked)
+            #expect(editorWindow.isUnlocked)
+        }
+    }
+
+    @MainActor
+    @Test func concurrentServerSwitchAndDashboardEditKeepsNewServersDashboard() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: true), serverCount: 2) {
+            let firstServerId = try #require(Current.servers.all.first?.identifier.rawValue)
+            let secondServerId = try #require(Current.servers.all.last?.identifier.rawValue)
+
+            let serverSwitcher = KioskSettingsViewModel()
+            let dashboardEditor = KioskSettingsViewModel()
+            #expect(serverSwitcher.settings.serverId == firstServerId)
+            #expect(dashboardEditor.settings.serverId == firstServerId)
+
+            // One view switches to server B (with its own dashboard) while the other concurrently
+            // edits server A's dashboard before observing the server change.
+            try await Current.database().write { db in
+                var switched = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                switched.serverId = secondServerId
+                switched.dashboard = "server-b-dashboard"
+                try switched.insert(db, onConflict: .replace)
+            }
+            dashboardEditor.settings.dashboard = "server-a-dashboard"
+            #expect(dashboardEditor.save())
+
+            let persisted = try await Current.database().read { db in
+                try KioskSettings.fetchOne(db)
+            }
+            #expect(persisted?.serverId == secondServerId)
+            #expect(persisted?.dashboard == "server-b-dashboard")
+            #expect(dashboardEditor.settings.serverId == secondServerId)
+            #expect(dashboardEditor.settings.dashboard == "server-b-dashboard")
+        }
+    }
+
+    @MainActor
     @Test func externalUpdateDoesNotScheduleStaleSaveOverNewerDatabaseState() async throws {
         try await withKioskAsync(settings: KioskSettings(enabled: false, keepScreenOn: false)) {
             let viewModel = KioskSettingsViewModel()

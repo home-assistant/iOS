@@ -9,9 +9,11 @@ public protocol LocalPushManagerDelegate: AnyObject {
         didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     )
 
-    /// Return `true` when the delegate already handled this notification in-process (e.g. a kiosk
-    /// remote command) and `LocalPushManager` should confirm receipt without scheduling a local
-    /// notification banner (avoiding both background banners and duplicate execution in `willPresent`).
+    /// Return `true` when an in-process delegate (Mac Catalyst / Simulator direct local push) already
+    /// handled this notification (e.g. a kiosk remote command) and `LocalPushManager` should confirm
+    /// receipt without scheduling a local notification banner (avoiding both background banners and
+    /// duplicate execution in `willPresent`). Out-of-process extensions like `PushProvider` keep the
+    /// default `false` so local notifications still reach the foreground app's `willPresent` delegate.
     func localPushManager(
         _ manager: LocalPushManager,
         shouldSuppressNotification content: UNNotificationContent,

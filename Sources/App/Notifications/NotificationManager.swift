@@ -241,19 +241,6 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     ) {
         Messaging.messaging().appDidReceiveMessage(userInfo)
 
-        // When the app is backgrounded, `willPresent` will not run; handle any kiosk command carried
-        // by a background remote push here while leaving foreground remote pushes to `willPresent`.
-        if UIApplication.shared.applicationState == .background,
-           let body = kioskCommandBody(from: userInfo),
-           handleKioskPushCommand(
-               identifier: UUID().uuidString,
-               body: body,
-               userInfo: userInfo
-           ) != nil {
-            completionHandler(.newData)
-            return
-        }
-
         firstly {
             handleRemoteNotification(userInfo: userInfo)
         }.done(
@@ -278,17 +265,6 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
             body: content.body,
             userInfo: content.userInfo
         ) != nil
-    }
-
-    private func kioskCommandBody(from userInfo: [AnyHashable: Any]) -> String? {
-        guard let aps = userInfo["aps"] as? [AnyHashable: Any] else { return nil }
-        if let alert = aps["alert"] as? String {
-            return alert
-        }
-        if let alert = aps["alert"] as? [AnyHashable: Any], let body = alert["body"] as? String {
-            return body
-        }
-        return nil
     }
 
     private func handleRemoteNotification(userInfo: [AnyHashable: Any]) -> Guarantee<UIBackgroundFetchResult> {

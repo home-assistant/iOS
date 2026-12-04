@@ -186,17 +186,39 @@ struct KioskPushPresentationTests {
         ToastPresenter.shared.hideCurrent()
         let previousCatalyst = Current.isCatalyst
         let previousSetBrightness = Current.setScreenBrightness
+        let previousServers = Current.servers
         defer {
             Current.isCatalyst = previousCatalyst
             Current.setScreenBrightness = previousSetBrightness
+            Current.servers = previousServers
             ToastPresenter.shared.hideCurrent()
         }
 
         Current.isCatalyst = true
+        Current.servers = FakeServerManager()
         var appliedBrightness: CGFloat?
         Current.setScreenBrightness = { appliedBrightness = $0 }
         let commands = ScreensaverCommandRecorder()
-        let localPush = LocalPushManager(server: Server.fake())
+        // Unregistered fixture with no active URL or webhook ID so `LocalPushManager` never constructs
+        // or caches a real `HomeAssistantAPI` or starts a subscription.
+        let fakeServer = Server.fake { info in
+            info.connection = ConnectionInfo(
+                externalURL: nil,
+                internalURL: nil,
+                cloudhookURL: nil,
+                remoteUIURL: nil,
+                webhookID: "",
+                webhookSecret: nil,
+                internalSSIDs: nil,
+                internalHardwareAddresses: nil,
+                isLocalPushEnabled: false,
+                securityExceptions: .init(),
+                connectionAccessSecurityLevel: .undefined
+            )
+        }
+        let localPush = LocalPushManager(server: fakeServer)
+        defer { localPush.invalidate() }
+        #expect(Current.cachedApis[fakeServer.identifier] == nil)
 
         try withKiosk(settings: KioskSettings(acceptRemoteCommands: true)) { manager in
             commands.record()

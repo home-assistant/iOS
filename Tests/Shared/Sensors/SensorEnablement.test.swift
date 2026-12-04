@@ -444,15 +444,17 @@ class SensorEnablementTests: XCTestCase {
     }
 
     func testAlreadyMigratedMacAllowlistDropsInheritedKioskSensorsOnce() {
+        let previousCatalyst = Current.isCatalyst
+        defer { Current.isCatalyst = previousCatalyst }
+
         // Simulate a prior Mac build that already ran the legacy->allowlist migration before
         // `macKioskSensorsOptInApplied` existed, leaving inherited kiosk IDs in per-server allowlists.
+        Current.isCatalyst = false
         SensorEnablementStore.seedLegacyStateForTesting(disabledSensorIDs: [])
         XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.kioskMode.rawValue))
         XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.kioskScreensaver.rawValue))
 
-        let previousCatalyst = Current.isCatalyst
         Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
 
         XCTAssertTrue(isEnabledEverywhere(WebhookSensorId.storage.rawValue))
         XCTAssertFalse(isEnabledEverywhere(WebhookSensorId.kioskMode.rawValue))

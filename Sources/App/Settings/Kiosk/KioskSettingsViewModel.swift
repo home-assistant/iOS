@@ -19,6 +19,7 @@ final class KioskSettingsViewModel: ObservableObject {
     private var isApplyingExternalUpdate = false
     private var syncedSettings = KioskSettings()
     private var pendingLocalSaveCount = 0
+    private var hasAuthenticatedSession = false
 
     init() {
         load()
@@ -62,14 +63,17 @@ final class KioskSettingsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    private func applyExternalSettings(_ incoming: KioskSettings) {
+    private func applyExternalSettings(_ incoming: KioskSettings, isLocalSave: Bool = false) {
         var resolved = incoming
         if resolved.serverId == nil {
             resolved.serverId = servers.first?.identifier.rawValue
         }
+        let wasRequiringAuthentication = syncedSettings.requireAuthentication
         syncedSettings = resolved
         if !resolved.requireAuthentication {
             isUnlocked = true
+        } else if !isLocalSave, !wasRequiringAuthentication, !hasAuthenticatedSession {
+            isUnlocked = false
         }
         guard resolved != settings else { return }
         isApplyingExternalUpdate = true
@@ -111,6 +115,7 @@ final class KioskSettingsViewModel: ObservableObject {
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
             Current.Log.error("Kiosk authentication unavailable: \(error?.localizedDescription ?? "unknown")")
+            hasAuthenticatedSession = true
             isUnlocked = true
             return
         }
@@ -122,6 +127,9 @@ final class KioskSettingsViewModel: ObservableObject {
                 Current.Log.error("Kiosk authentication failed: \(error.localizedDescription)")
             }
             Task { @MainActor in
+                if success {
+                    self?.hasAuthenticatedSession = true
+                }
                 self?.isUnlocked = success
             }
         }
@@ -195,7 +203,12 @@ final class KioskSettingsViewModel: ObservableObject {
                 try merged.insert(db, onConflict: .replace)
                 return merged
             }
-            applyExternalSettings(persisted)
+            if local.requireAuthentication, !base.requireAuthentication {
+                // This window enabled authentication itself; keep its active session unlocked even if
+                // an earlier observation arrives before the echoed save.
+                hasAuthenticatedSession = true
+            }
+            applyExternalSettings(persisted, isLocalSave: true)
             return true
         } catch {
             Current.Log.error("Failed to save kiosk settings: \(error.localizedDescription)")
@@ -247,6 +260,10 @@ final class KioskSettingsViewModel: ObservableObject {
 
         if local.serverId != base.serverId {
             merged.dashboard = local.dashboard
+        } else if merged.serverId != base.serverId {
+            // Another view switched servers while this view edited the old server's dashboard; keep
+            // the new server's dashboard rather than pairing a stale path with the new server.
+            merged.dashboard = stored.dashboard
         }
         return merged
     }
