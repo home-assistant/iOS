@@ -190,6 +190,129 @@ struct WatchHomeCustomizationRenderTests {
         }
     }
 
+    // MARK: - Adding and resetting
+
+    /// The screen's world with loopback servers: an in-memory database holding the configuration, and
+    /// items described without loading anything.
+    private func withLoopbackWorld(_ body: (DatabaseQueue) async throws -> Void) async throws {
+        try await LoopbackServers.with { _, _ in
+            try await SettingsTestDatabase.with({ db in
+                try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+                try WatchComplicationConfig(serverId: "loopback-0", widgetFamily: .rectangular).insert(db)
+            }) { database in
+                let previousProvider = Current.magicItemProvider
+                Current.magicItemProvider = { StaticMagicItemProvider() }
+                defer { Current.magicItemProvider = previousProvider }
+                try await body(database)
+            }
+        }
+    }
+
+    /// Every entry of the add menu opens its picker in a sheet; with a rectangular complication set up,
+    /// that includes the complications.
+    @Test func theAddMenuOpensEachPicker() async throws {
+        try await withLoopbackWorld { _ in
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            for title in [
+                L10n.MagicItem.ItemType.Entity.List.title,
+                L10n.MagicItem.ItemType.Area.List.title,
+                L10n.Widgets.Action.Name.assist,
+                L10n.MagicItem.ItemType.AssistPrompt.title,
+                L10n.MagicItem.ItemType.Complication.List.title,
+            ] {
+                #expect(driver.presented == nil)
+                try await #require(driver.selectMenuItem(title))
+                await #expect(driver.waitUntil { driver.presented != nil }, "\(title)")
+                await driver.dismissPresented()
+            }
+            #expect(viewModel.watchConfig.items.count == Self.items.count)
+        }
+    }
+
+    /// "Add folder" asks for a name and adds an empty folder with it; cancelling adds nothing.
+    @Test func addingAFolderUsesTheTypedName() async throws {
+        try await withLoopbackWorld { _ in
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            try await #require(driver.selectMenuItem(L10n.Watch.Configuration.AddFolder.title))
+            try await #require(driver.waitUntil { driver.presented != nil })
+            try await #require(driver.tapBarButton(titled: L10n.cancelLabel))
+            await #expect(driver.waitUntil { driver.presented == nil })
+            #expect(viewModel.watchConfig.items.count == Self.items.count)
+
+            try await #require(driver.selectMenuItem(L10n.Watch.Configuration.AddFolder.title))
+            try await #require(driver.waitUntil { driver.presented != nil })
+            await driver.type("  Upstairs ")
+            try await #require(driver.tapBarButton(titled: L10n.Watch.Configuration.AddFolder.title))
+
+            await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count + 1 })
+            let added = try #require(viewModel.watchConfig.items.last)
+            #expect(added.type == .folder)
+            #expect(added.displayText == "Upstairs")
+            #expect(added.items?.isEmpty == true)
+        }
+    }
+
+    /// A folder added without a name is called by the default folder name.
+    @Test func aFolderWithoutANameGetsTheDefaultName() async throws {
+        try await withLoopbackWorld { _ in
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            try await #require(driver.selectMenuItem(L10n.Watch.Configuration.AddFolder.title))
+            try await #require(driver.waitUntil { driver.presented != nil })
+            await driver.type("   ")
+            try await #require(driver.tapBarButton(titled: L10n.Watch.Configuration.AddFolder.title))
+
+            await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count + 1 })
+            #expect(viewModel.watchConfig.items.last?.displayText == L10n.Watch.Configuration.Folder.defaultName)
+        }
+    }
+
+    /// Confirming the reset deletes the stored configuration.
+    @Test func confirmingTheResetDeletesTheConfiguration() async throws {
+        try await withLoopbackWorld { database in
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            await driver.tapRow(IndexPath(item: 0, section: 5))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.yesLabel)
+
+            let configs = try await database.read { db in try WatchConfig.fetchCount(db) }
+            #expect(configs == 0)
+        }
+    }
+
+    /// Inside a folder, the add menu opens its pickers too, and offers no folder of its own.
+    @Test func theFolderAddMenuOpensEachPicker() async throws {
+        try await withLoopbackWorld { _ in
+            let viewModel = WatchConfigurationViewModel()
+            viewModel.watchConfig = WatchConfig(items: Self.items)
+            let driver = await SwiftUIScreenDriver.show(FolderDetailView(folderId: "folder", viewModel: viewModel))
+            defer { driver.close() }
+
+            let offered = await driver.menuItemTitles()
+            #expect(!offered.contains(L10n.Watch.Configuration.AddFolder.title))
+            for title in [L10n.MagicItem.ItemType.Entity.List.title, L10n.MagicItem.ItemType.AssistPrompt.title] {
+                try await #require(driver.selectMenuItem(title))
+                await #expect(driver.waitUntil { driver.presented != nil }, "\(title)")
+                await driver.dismissPresented()
+            }
+        }
+    }
+
     private func withWorld(_ body: (DatabaseQueue) async throws -> Void) async throws {
         let database = try DatabaseQueue(path: ":memory:")
         for table in DatabaseQueue.tables() {
