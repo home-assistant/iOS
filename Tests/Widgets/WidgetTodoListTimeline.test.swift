@@ -194,6 +194,27 @@ struct WidgetTodoListTimelineTests {
         #expect(!String(describing: entity.displayRepresentation.title).isEmpty)
     }
 
+    /// Once a server is picked, its lists are offered, searchable by name.
+    @available(iOS 17, *)
+    @Test func thePickedServersListsAreOffered() throws {
+        _ = try install(entities: [
+            ("todo-server", "todo.chores", "Chores"),
+            ("todo-server", "todo.shopping", "Shopping"),
+            ("other", "todo.misc", "Misc"),
+        ]) { _ in .failure(widgetStubUnexpected) }
+
+        let lists = TodoListAppEntityQuery.todoListEntities(serverId: "todo-server")
+        #expect(Set(lists.map(\.entityId)) == ["todo.chores", "todo.shopping"])
+        #expect(lists.allSatisfy { $0.serverId == "todo-server" && $0.iconName == "checklist.checked" })
+        let chores = try #require(lists.first { $0.entityId == "todo.chores" })
+        #expect(chores.id == "todo-server-todo.chores")
+        #expect(chores.displayString == "Chores")
+
+        let matching = TodoListAppEntityQuery.todoListEntities(serverId: "todo-server", matching: "Shop")
+        #expect(matching.map(\.entityId) == ["todo.shopping"])
+        #expect(TodoListAppEntityQuery.todoListEntities(serverId: nil).isEmpty)
+    }
+
     // MARK: - Due dates
 
     @available(iOS 17, *)
