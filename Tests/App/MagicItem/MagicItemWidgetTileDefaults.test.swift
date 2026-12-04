@@ -1,9 +1,11 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// The behaviors picked in widget settings for every entity tile replace an item's "Default" on
 /// widgets only, where the entity can do them, and never an item's own choice.
+@Suite(.sharedState)
 struct MagicItemWidgetTileDefaultsTests {
     private static let light = MagicItem(id: "light.kitchen", serverId: "1", type: .entity)
     private static let sensor = MagicItem(id: "sensor.temperature", serverId: "1", type: .entity)

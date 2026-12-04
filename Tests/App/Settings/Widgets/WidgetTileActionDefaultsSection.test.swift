@@ -1,9 +1,11 @@
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import SwiftUI
 import Testing
 
+@Suite(.sharedState)
 @MainActor
 struct WidgetTileActionDefaultsSectionTests {
     @Test func changingTheDefaultsStoresThemAndReloadsWidgets() throws {
