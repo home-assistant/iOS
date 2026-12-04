@@ -703,7 +703,7 @@ final class HomeAssistantViewTests: XCTestCase {
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in },
-            clientCertificateAction: {},
+            certificateAction: {},
             dismissAction: {}
         )
     }

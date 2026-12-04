@@ -22,6 +22,17 @@ final class WebViewEmptyStateStyleTests: XCTestCase {
         assertClientCertificateLayout(of: style)
     }
 
+    func testUntrustedServerCertificateCopyAndLayout() {
+        let style = WebViewEmptyStateStyle.serverCertificateUntrusted
+
+        XCTAssertEqual(style.title, L10n.WebView.EmptyState.ServerCertificate.Untrusted.title)
+        XCTAssertEqual(style.body, "")
+        XCTAssertEqual(style.primaryButtonTitle, L10n.WebView.EmptyState.ServerCertificate.Untrusted.trustButton)
+        XCTAssertEqual(style.leadingHeaderAccessory, .settings)
+        XCTAssertFalse(style.showsSecondarySettingsButton)
+        XCTAssertTrue(style.primaryActionRequiresAttention)
+    }
+
     func testAnsweredByAnotherServerExplainsAndReauthenticates() {
         let style = WebViewEmptyStateStyle.answeredByAnotherServer
 
@@ -46,6 +57,7 @@ final class WebViewEmptyStateStyleTests: XCTestCase {
             .answeredByAnotherServer,
             .loggedOut,
             .recoveredServerNeedingReauthentication,
+            .serverCertificateUntrusted,
         ] {
             XCTAssertFalse(style.isClientCertificateIssue, "expected \(style) not to be a certificate issue")
         }
