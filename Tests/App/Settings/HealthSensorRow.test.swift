@@ -29,7 +29,7 @@ struct HealthSensorRowTests {
     /// Labs metrics carry the Labs label beside their name, next to the Apple Watch badge when they
     /// need one.
     @MainActor
-    @Test func testLabsRowViews() async throws {
+    @Test func testLabsMetricRowViews() async throws {
         let mindful = try #require(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
         let daylight = try #require(HealthKitMetric.metric(uniqueID: "health_time_in_daylight"))
         let view = List {
