@@ -6,15 +6,46 @@ import SharedPush
 
 // MARK: - HandlerStartOrUpdateLiveActivity
 
-/// Handles `live_update: true` notifications by starting or updating a Live Activity.
+/// Starts or updates a Live Activity from a Home Assistant notification.
 ///
-/// Triggered two ways:
-///   1. `homeassistant.command == "live_activity"` (message: live_activity in YAML)
-///   2. `homeassistant.live_update == true` (data.live_update: true in YAML)
+/// A notification becomes a Live Activity when its nested data sets `live_update: true`, the
+/// same key Android uses for Live Updates, so one automation can serve both platforms. The
+/// legacy `message: live_activity` command is handled the same way. A notification whose
+/// ``HALiveActivityAttributes/tag`` matches a running activity updates it instead of starting
+/// another.
 ///
-/// Notification payload fields mirror the Android companion app:
-///   tag, title, message, critical_text, progress, progress_max,
-///   chronometer, when, when_relative, notification_icon, notification_icon_color
+/// `title` and `message` sit at the top level of the action's data; every other key sits in the
+/// nested `data`. Each key is documented on the property it fills: see
+/// ``HALiveActivityAttributes`` and ``HALiveActivityAttributes/ContentState``. Keys the handler
+/// reads itself:
+///
+/// - `live_update`: set to `true` to start or update a Live Activity. Without it the
+///   notification is delivered as a regular notification.
+/// - `silent`: set to `true` to deliver an update without a sound, at a lower, power-saving
+///   priority that iOS may delay or group. It has no effect on the notification that starts the
+///   activity.
+/// - `relevance_score`: see ``relevanceScore(from:)``.
+///
+/// ```yaml
+/// action: notify.mobile_app_<your_device>
+/// data:
+///   title: "Washing Machine"
+///   message: "Spinning"
+///   data:
+///     tag: washing-machine
+///     live_update: true
+///     silent: true
+/// ```
+///
+/// To end the Live Activity, send `clear_notification` as the message with the same tag:
+///
+/// ```yaml
+/// action: notify.mobile_app_<your_device>
+/// data:
+///   message: clear_notification
+///   data:
+///     tag: washing-machine
+/// ```
 @available(iOS 17.2, *)
 struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
     private enum ValidationError: Error {
@@ -103,6 +134,25 @@ struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
         )
     }
 
+    /// Decides which Live Activity is shown first.
+    ///
+    /// A number from 0.0 to 1.0. When several Live Activities are running, the highest score gets
+    /// the Dynamic Island and the top of the Lock Screen. Values outside the range are clamped,
+    /// numeric strings are accepted, and anything else is ignored. An update without a score keeps
+    /// the current one, and an activity without one starts at 0.5.
+    ///
+    /// Payload key: `data.data.relevance_score`.
+    ///
+    /// ```yaml
+    /// action: notify.mobile_app_<your_device>
+    /// data:
+    ///   title: "Security Alarm"
+    ///   message: "Arming in 60 seconds"
+    ///   data:
+    ///     tag: alarm
+    ///     live_update: true
+    ///     relevance_score: 1.0
+    /// ```
     static func relevanceScore(from payload: [String: Any]) -> Double? {
         let raw: Double?
         switch payload["relevance_score"] {
@@ -164,23 +214,10 @@ struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
 
         // `when` + `when_relative` → absolute timer end date.
         // Parsed as Double to preserve sub-second Unix timestamps sent by HA.
-        // A negative relative `when` is a bounded count-up: the timer counts up from now
-        // toward `|when|` seconds and freezes there — the sign is the direction, the
-        // magnitude is the duration. (Negative values never rendered before this existed,
-        // so the encoding is backward-compatible; Android shows an unbounded count-up.)
         var countdownEnd: Date?
-        var chronometerStart: Date?
         if let when = (payload["when"] as? NSNumber).map(\.doubleValue) {
             let whenRelative = payload["when_relative"] as? Bool ?? false
-            if whenRelative, when < 0 {
-                let now = Date()
-                chronometerStart = now
-                countdownEnd = now.addingTimeInterval(-when)
-            } else if whenRelative {
-                countdownEnd = Date().addingTimeInterval(when)
-            } else {
-                countdownEnd = Date(timeIntervalSince1970: when)
-            }
+            countdownEnd = whenRelative ? Date().addingTimeInterval(when) : Date(timeIntervalSince1970: when)
         }
 
         return HALiveActivityAttributes.ContentState(
@@ -191,7 +228,6 @@ struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
             progressMax: progressMax,
             chronometer: chronometer,
             countdownEnd: countdownEnd,
-            chronometerStart: chronometerStart,
             icon: icon,
             color: color,
             url: url,
