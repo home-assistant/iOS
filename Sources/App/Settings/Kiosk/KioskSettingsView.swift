@@ -96,6 +96,7 @@ struct KioskSettingsView: View {
                 }
                 NavigationLink {
                     KioskSensorsView()
+                        .kioskLockOverlay(viewModel: viewModel)
                 } label: {
                     KioskRow.label(L10n.Kiosk.Sensors.title, icon: .motionSensorIcon)
                 }
@@ -135,11 +136,7 @@ struct KioskSettingsView: View {
                 Text(L10n.Kiosk.HideSettingsEntry.footer)
             }
         }
-        .overlay {
-            if !viewModel.isUnlocked {
-                lockOverlay
-            }
-        }
+        .kioskLockOverlay(viewModel: viewModel)
         .onAppear {
             viewModel.authenticateIfNeeded()
         }
@@ -154,7 +151,7 @@ struct KioskSettingsView: View {
         return acceptRemoteCommands
     }
 
-    private var lockOverlay: some View {
+    static func lockOverlay(viewModel: KioskSettingsViewModel) -> some View {
         ZStack {
             Color(uiColor: .systemGroupedBackground)
             VStack(spacing: DesignSystem.Spaces.two) {
@@ -172,6 +169,18 @@ struct KioskSettingsView: View {
                 .buttonStyle(.primaryButton)
             }
             .padding(DesignSystem.Spaces.two)
+        }
+    }
+}
+
+extension View {
+    /// Covers any kiosk settings screen (root or pushed sub-page) whenever the shared view model is
+    /// locked, so enabling authentication in another window immediately blocks edits everywhere.
+    func kioskLockOverlay(viewModel: KioskSettingsViewModel) -> some View {
+        overlay {
+            if !viewModel.isUnlocked {
+                KioskSettingsView.lockOverlay(viewModel: viewModel)
+            }
         }
     }
 }

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
@@ -103,6 +104,50 @@ struct KioskDisplaySleepControllerTests {
         #expect(beginCount == 0)
         #expect(!controller.isHoldingDisplaySleepActivity)
         #expect(idleTimerCalls == [true, false])
+    }
+
+    @Test func catalystObservesKioskSettingsPublisherWithoutDashboardCallbacks() async {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        let center = NotificationCenter()
+        let subject = CurrentValueSubject<KioskSettings, Never>(
+            KioskSettings(enabled: true, keepScreenOn: true)
+        )
+        var beginCount = 0
+        var endCount = 0
+
+        let controller = KioskDisplaySleepController(
+            beginActivity: { _, _ in
+                beginCount += 1
+                return NSObject()
+            },
+            endActivity: { _ in
+                endCount += 1
+            },
+            setIdleTimerDisabled: { _ in },
+            notificationCenter: center,
+            distributedNotificationCenter: NotificationCenter(),
+            initialIsAppActive: true,
+            kioskSettingsPublisher: subject.eraseToAnyPublisher()
+        )
+
+        await waitUntil { controller.isHoldingDisplaySleepActivity }
+        #expect(controller.isHoldingDisplaySleepActivity)
+        #expect(beginCount == 1)
+
+        // Disabling Keep screen on from a standalone Settings window after all dashboard windows close
+        // must release the assertion and keep it released across subsequent activation notifications.
+        subject.send(KioskSettings(enabled: true, keepScreenOn: false))
+        await waitUntil { !controller.isHoldingDisplaySleepActivity }
+        #expect(!controller.isHoldingDisplaySleepActivity)
+        #expect(endCount == 1)
+
+        center.post(name: KioskDisplaySleepController.appDidBecomeActiveNotification, object: nil)
+        await LoadTolerantDeadline.mainQueueTurn()
+        #expect(!controller.isHoldingDisplaySleepActivity)
+        #expect(beginCount == 1)
     }
 
     private func waitUntil(condition: @escaping @MainActor () -> Bool) async {

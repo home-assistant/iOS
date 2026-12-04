@@ -63,7 +63,7 @@ final class KioskSettingsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    private func applyExternalSettings(_ incoming: KioskSettings, isLocalSave: Bool = false) {
+    private func applyExternalSettings(_ incoming: KioskSettings) {
         var resolved = incoming
         if resolved.serverId == nil {
             resolved.serverId = servers.first?.identifier.rawValue
@@ -72,7 +72,7 @@ final class KioskSettingsViewModel: ObservableObject {
         syncedSettings = resolved
         if !resolved.requireAuthentication {
             isUnlocked = true
-        } else if !isLocalSave, !wasRequiringAuthentication, !hasAuthenticatedSession {
+        } else if !wasRequiringAuthentication, !hasAuthenticatedSession {
             isUnlocked = false
         }
         guard resolved != settings else { return }
@@ -191,25 +191,40 @@ final class KioskSettingsViewModel: ObservableObject {
 
     @discardableResult
     func save() -> Bool {
+        guard isUnlocked else {
+            applyExternalSettings(syncedSettings)
+            return false
+        }
         let local = settings
         let base = syncedSettings
+        let defaultServerId = servers.first?.identifier.rawValue
+        let sessionAuthenticated = hasAuthenticatedSession
         do {
-            let persisted = try Current.database().write { db -> KioskSettings in
-                let stored = try KioskSettings.fetchOne(db) ?? KioskSettings()
+            let outcome = try Current.database().write { db -> (settings: KioskSettings, saved: Bool) in
+                var stored = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                if stored.serverId == nil {
+                    stored.serverId = defaultServerId
+                }
+                if stored.requireAuthentication, !base.requireAuthentication,
+                   !local.requireAuthentication, !sessionAuthenticated {
+                    // Another window enabled authentication before this unauthenticated edit ran;
+                    // reject the write so this window relocks instead of persisting changes.
+                    return (stored, false)
+                }
                 var merged = Self.merge(local: local, onto: stored, base: base)
                 if merged.serverId == nil {
                     merged.serverId = local.serverId
                 }
                 try merged.insert(db, onConflict: .replace)
-                return merged
+                return (merged, true)
             }
-            if local.requireAuthentication, !base.requireAuthentication {
+            if outcome.saved, local.requireAuthentication, !base.requireAuthentication {
                 // This window enabled authentication itself; keep its active session unlocked even if
                 // an earlier observation arrives before the echoed save.
                 hasAuthenticatedSession = true
             }
-            applyExternalSettings(persisted, isLocalSave: true)
-            return true
+            applyExternalSettings(outcome.settings)
+            return outcome.saved
         } catch {
             Current.Log.error("Failed to save kiosk settings: \(error.localizedDescription)")
             errorMessage = error.localizedDescription

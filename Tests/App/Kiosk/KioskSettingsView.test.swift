@@ -206,6 +206,62 @@ struct KioskSettingsViewTests {
     }
 
     @MainActor
+    @Test func concurrentUnrelatedEditRelocksAndRejectsWriteWhenAnotherWindowEnablesAuthentication() async throws {
+        try await withKioskAsync(settings: KioskSettings(enabled: true, requireAuthentication: false)) {
+            let unauthenticatedWindow = KioskSettingsViewModel()
+            #expect(unauthenticatedWindow.isUnlocked)
+
+            // Another window enables authentication in GRDB before this window saves an unrelated edit.
+            try await Current.database().write { db in
+                var updated = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                updated.requireAuthentication = true
+                try updated.insert(db, onConflict: .replace)
+            }
+
+            unauthenticatedWindow.settings.keepScreenOn = true
+            let savedConcurrent = unauthenticatedWindow.save()
+            #expect(!savedConcurrent)
+            #expect(!unauthenticatedWindow.isUnlocked)
+            #expect(!unauthenticatedWindow.settings.keepScreenOn)
+
+            // Writes attempted after relocking (e.g. from pushed sub-pages) are also rejected and reverted.
+            unauthenticatedWindow.settings.screensaver.enabled = true
+            let savedWhileLocked = unauthenticatedWindow.save()
+            #expect(!savedWhileLocked)
+            #expect(!unauthenticatedWindow.settings.screensaver.enabled)
+
+            let persisted = try await Current.database().read { db in
+                try KioskSettings.fetchOne(db)
+            }
+            #expect(persisted?.requireAuthentication == true)
+            #expect(persisted?.keepScreenOn == false)
+            #expect(persisted?.screensaver.enabled == false)
+        }
+    }
+
+    @MainActor
+    @Test func selectingDashboardWhenStoredRowHasNoServerIdPersistsDashboard() async throws {
+        try await withKioskAsync(
+            settings: KioskSettings(enabled: true, serverId: nil, dashboard: nil),
+            preserveNilServerId: true
+        ) {
+            let viewModel = KioskSettingsViewModel()
+            let defaultServerId = try #require(Current.servers.all.first?.identifier.rawValue)
+            #expect(viewModel.settings.serverId == defaultServerId)
+
+            viewModel.settings.dashboard = "lovelace-home"
+            #expect(viewModel.save())
+
+            let persisted = try await Current.database().read { db in
+                try KioskSettings.fetchOne(db)
+            }
+            #expect(persisted?.serverId == defaultServerId)
+            #expect(persisted?.dashboard == "lovelace-home")
+            #expect(viewModel.settings.dashboard == "lovelace-home")
+        }
+    }
+
+    @MainActor
     @Test func externalUpdateDoesNotScheduleStaleSaveOverNewerDatabaseState() async throws {
         try await withKioskAsync(settings: KioskSettings(enabled: false, keepScreenOn: false)) {
             let viewModel = KioskSettingsViewModel()
@@ -241,6 +297,7 @@ struct KioskSettingsViewTests {
     private func withKioskAsync(
         settings: KioskSettings,
         serverCount: Int = 1,
+        preserveNilServerId: Bool = false,
         _ body: () async throws -> Void
     ) async throws {
         let previousDatabase = Current.database
@@ -263,7 +320,9 @@ struct KioskSettingsViewTests {
         Current.database = { database }
 
         var settings = settings
-        settings.serverId = Current.servers.all.first?.identifier.rawValue
+        if !preserveNilServerId {
+            settings.serverId = Current.servers.all.first?.identifier.rawValue
+        }
         try await database.write { db in
             try settings.insert(db, onConflict: .replace)
         }

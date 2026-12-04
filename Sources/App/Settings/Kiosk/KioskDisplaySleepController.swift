@@ -11,7 +11,9 @@ import UIKit
 /// the Mac screen locks, or kiosk mode stops requesting it.
 @MainActor
 final class KioskDisplaySleepController {
-    static let shared = KioskDisplaySleepController()
+    static let shared = KioskDisplaySleepController(
+        kioskSettingsPublisher: Current.kiosk.settingsPublisher
+    )
 
     static let appDidBecomeActiveNotification = Notification.Name("NSApplicationDidBecomeActiveNotification")
     static let appDidResignActiveNotification = Notification.Name("NSApplicationDidResignActiveNotification")
@@ -40,7 +42,8 @@ final class KioskDisplaySleepController {
         },
         notificationCenter: NotificationCenter = .default,
         distributedNotificationCenter: NotificationCenter? = nil,
-        initialIsAppActive: Bool? = nil
+        initialIsAppActive: Bool? = nil,
+        kioskSettingsPublisher: AnyPublisher<KioskSettings, Never>? = nil
     ) {
         self.beginActivity = beginActivity
         self.endActivity = endActivity
@@ -79,6 +82,19 @@ final class KioskDisplaySleepController {
                 .sink { [weak self] _ in
                     self?.isScreenLocked = false
                     self?.apply()
+                }
+                .store(in: &cancellables)
+        }
+
+        // Observe kiosk settings directly so disabling Kiosk Mode or Keep screen on from a
+        // standalone Settings window still releases the assertion after all dashboard windows close.
+        if let kioskSettingsPublisher {
+            kioskSettingsPublisher
+                .map { $0.enabled && $0.keepScreenOn }
+                .removeDuplicates()
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] shouldKeepScreenOn in
+                    self?.update(shouldKeepScreenOn: shouldKeepScreenOn)
                 }
                 .store(in: &cancellables)
         }

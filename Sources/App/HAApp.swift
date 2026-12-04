@@ -38,7 +38,6 @@ struct HAApp: App {
         WindowGroup {
             NavigationView {
                 KioskSettingsView()
-                    .navigationTitle(L10n.Kiosk.title)
             }
             .navigationViewStyle(.stack)
             .toggleStyle(.haStyle)

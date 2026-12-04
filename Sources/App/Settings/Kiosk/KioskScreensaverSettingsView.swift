@@ -81,6 +81,12 @@ struct KioskScreensaverSettingsView: View {
                 showPreview = false
             }
         }
+        .onChange(of: viewModel.isUnlocked) { unlocked in
+            if !unlocked {
+                showPreview = false
+            }
+        }
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
 
@@ -135,6 +141,7 @@ struct KioskScreensaverClockSettingsView: View {
             }
         }
         .navigationTitle(L10n.Kiosk.Screensaver.Clock.title)
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
 
@@ -169,5 +176,6 @@ struct KioskScreensaverDimmingSettingsView: View {
             }
         }
         .navigationTitle(L10n.Kiosk.Screensaver.Dimming.title)
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
