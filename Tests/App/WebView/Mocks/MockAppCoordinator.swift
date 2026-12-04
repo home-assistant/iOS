@@ -46,7 +46,11 @@ final class MockAppCoordinator: AppCoordinator {
         onShowAssistSettings?()
     }
 
-    func showDownloadManager(_ viewModel: DownloadManagerViewModel) {}
+    private(set) var shownDownloadManagers: [DownloadManagerViewModel] = []
+    func showDownloadManager(_ viewModel: DownloadManagerViewModel) {
+        shownDownloadManagers.append(viewModel)
+    }
+
     func showOnboardingPermissions(server: Server, steps: [OnboardingPermissionsNavigationViewModel.StepID]) {}
 
     func open(server: Server) -> Guarantee<any WebFrontend> {

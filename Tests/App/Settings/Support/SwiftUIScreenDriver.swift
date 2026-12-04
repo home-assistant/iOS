@@ -27,6 +27,15 @@ final class SwiftUIScreenDriver {
         settle()
     }
 
+    /// Hosts a controller that was built elsewhere (one a presenter handed over, say) instead of a view.
+    init(controller: UIViewController, size: CGSize = CGSize(width: 390, height: 2400)) {
+        self.host = controller
+        self.window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = controller
+        window.isHidden = false
+        settle()
+    }
+
     /// Hosts `view` and waits for its first layout pass, its `onAppear` and `task` work included.
     static func show(
         _ view: some View,
