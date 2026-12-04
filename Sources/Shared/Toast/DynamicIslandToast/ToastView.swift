@@ -20,8 +20,13 @@ private struct ToastOverlayModifier: ViewModifier {
     @ObservedObject private var presenter = ToastPresenter.shared
 
     func body(content: Content) -> some View {
+        #if targetEnvironment(macCatalyst)
+        content
+            .background(CatalystToastHostInstaller(isPresenting: presenter.toast != nil))
+        #else
         content
             .background(ToastWindowInstaller(isPresenting: presenter.toast != nil))
+        #endif
     }
 }
 
@@ -131,7 +136,7 @@ private final class ToastWindow: UIWindow {
 }
 
 @available(iOS 18, *)
-private struct ToastWindowContent: View {
+struct ToastWindowContent: View {
     @ObservedObject private var presenter = ToastPresenter.shared
 
     var body: some View {

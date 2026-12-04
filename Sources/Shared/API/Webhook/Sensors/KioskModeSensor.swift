@@ -36,7 +36,7 @@ final class KioskModeSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProvi
     }
 }
 
-/// Reports whether the app is currently running in kiosk mode. iOS/iPadOS only.
+/// Reports whether the app is currently running in kiosk mode. iOS/iPadOS/macOS.
 final class KioskModeSensor: SensorProvider {
     let request: SensorProviderRequest
     init(request: SensorProviderRequest) {
@@ -45,7 +45,7 @@ final class KioskModeSensor: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         var sensors: [WebhookSensor] = []
-        #if os(iOS) && !targetEnvironment(macCatalyst)
+        #if os(iOS)
         let isEnabled = Current.kioskSettings.enabled
         let sensor = WebhookSensor(
             name: "Kiosk Mode",

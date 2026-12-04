@@ -29,6 +29,19 @@ enum KioskPushCommand: String, CaseIterable {
         message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// Whether this command can run on the current platform. Hardware brightness and system volume
+    /// controls are unavailable in Mac Catalyst.
+    func isSupported(isCatalyst: Bool = Current.isCatalyst) -> Bool {
+        guard isCatalyst else { return true }
+        switch self {
+        case .setBrightness, .setVolume:
+            return false
+        case .showScreensaver, .hideScreensaver, .showCamera, .hideCamera, .setScreensaverMode,
+             .setScreensaverBrightness, .reload, .defaultDashboard:
+            return true
+        }
+    }
+
     /// The payload key holding this command's numeric level, for commands that take one.
     var levelKey: String? {
         switch self {

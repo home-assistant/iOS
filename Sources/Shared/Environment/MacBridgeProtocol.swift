@@ -39,6 +39,11 @@ import Foundation
     /// Relaunches the app after macOS replaces its bundle (TestFlight or App Store background update),
     /// restoring whether a window was visible. Returns `false` when the watcher could not be started.
     func startUpdateRelauncher() -> Bool
+
+    /// Installs a local in-process key-down monitor (no Accessibility permission required) and returns
+    /// an opaque token to remove with `removeEventMonitor(_:)`.
+    func addLocalKeyDownMonitor(_ handler: @escaping () -> Void) -> AnyObject?
+    func removeEventMonitor(_ monitor: AnyObject)
 }
 
 @objc(MacBridgeStatusItemCallbackInfo) public protocol MacBridgeStatusItemCallbackInfo {

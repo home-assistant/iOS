@@ -137,6 +137,44 @@ final class KioskScreensaverControllerTests: XCTestCase {
         XCTAssertEqual(brightness, 0.8, accuracy: 0.001)
     }
 
+    func testWindowScopedCameraOverlayOnlyAffectsItsOwnScreensaverController() throws {
+        try database.write { db in
+            var settings = KioskSettings()
+            settings.enabled = true
+            settings.screensaver.enabled = true
+            settings.screensaver.timeToStart = .seconds30
+            try settings.insert(db, onConflict: .replace)
+        }
+        kiosk = KioskModeManager()
+
+        let windowA = NSObject()
+        let windowB = NSObject()
+        let windowASource = ObjectIdentifier(windowA)
+        let windowBSource = ObjectIdentifier(windowB)
+        let controllerA = KioskScreensaverController(kiosk: kiosk, cameraOverlaySource: windowASource)
+        let controllerB = KioskScreensaverController(kiosk: kiosk, cameraOverlaySource: windowBSource)
+        waitUntil("both screensaver controllers loaded settings") {
+            controllerA.screensaver.enabled && controllerB.screensaver.enabled
+        }
+
+        controllerA.show()
+        controllerB.show()
+        XCTAssertTrue(controllerA.isActive)
+        XCTAssertTrue(controllerB.isActive)
+
+        kiosk.setCameraOverlayVisible(true, source: windowASource)
+        waitUntil("window A screensaver dismissed by its own camera") { !controllerA.isActive }
+
+        XCTAssertFalse(controllerA.isActive)
+        XCTAssertFalse(controllerA.isIdleTimerArmed)
+        XCTAssertTrue(controllerB.isActive)
+
+        kiosk.setCameraOverlayVisible(false, source: windowASource)
+        waitUntil("window A idle timer rearmed after camera dismissed") { controllerA.isIdleTimerArmed }
+        XCTAssertTrue(controllerB.isActive)
+        _ = (windowA, windowB)
+    }
+
     private func makeController(
         timeToStart: KioskScreensaverTimeout = .pushNotificationControlled,
         dimLevel: Double? = nil

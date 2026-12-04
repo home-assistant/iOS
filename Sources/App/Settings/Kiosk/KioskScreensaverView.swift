@@ -15,6 +15,10 @@ struct KioskScreensaverView: View {
             PixelShiftContainer(enabled: settings.pixelShiftEnabled && settings.mode == .clock) {
                 content
             }
+
+            if Current.isCatalyst {
+                MacInputWakeOverlay(onWake: onWake)
+            }
         }
         // The whole screensaver is edge to edge so the clock centers on the display, not on the
         // safe area a camera or vertical bar (iPhone Duo) leaves.
@@ -109,6 +113,72 @@ struct KioskScreensaverView: View {
         let index = Int((clamped * Double(weights.count - 1)).rounded())
         return weights[min(max(index, 0), weights.count - 1)]
     }
+
+    private struct MacInputWakeOverlay: UIViewRepresentable {
+        let onWake: () -> Void
+
+        func makeUIView(context: Context) -> UIView {
+            let view = MacInputWakeView()
+            view.onWake = onWake
+            return view
+        }
+
+        func updateUIView(_ uiView: UIView, context: Context) {
+            (uiView as? MacInputWakeView)?.onWake = onWake
+        }
+
+        private final class MacInputWakeView: UIView {
+            private static let wakeDistanceThreshold: CGFloat = 12
+            var onWake: (() -> Void)?
+            private var initialHoverPoint: CGPoint?
+
+            override var canBecomeFirstResponder: Bool { true }
+
+            override init(frame: CGRect) {
+                super.init(frame: frame)
+                backgroundColor = .clear
+                let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
+                addGestureRecognizer(hover)
+            }
+
+            @available(*, unavailable)
+            required init?(coder: NSCoder) {
+                fatalError("init(coder:) has not been implemented")
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                guard window != nil else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, window != nil else { return }
+                    becomeFirstResponder()
+                }
+            }
+
+            override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+                onWake?()
+            }
+
+            @objc private func handleHover(_ recognizer: UIHoverGestureRecognizer) {
+                let point = recognizer.location(in: self)
+                switch recognizer.state {
+                case .began:
+                    initialHoverPoint = point
+                case .changed:
+                    guard let anchor = initialHoverPoint else {
+                        initialHoverPoint = point
+                        return
+                    }
+                    if hypot(point.x - anchor.x, point.y - anchor.y) >= Self.wakeDistanceThreshold {
+                        initialHoverPoint = point
+                        onWake?()
+                    }
+                default:
+                    initialHoverPoint = nil
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Pixel shift
@@ -164,7 +234,7 @@ final class KioskScreensaverController: ObservableObject {
         didSet {
             guard oldValue != isActive else { return }
             // Mirror visibility into the shared kiosk manager so the kiosk screensaver sensor can report it.
-            kiosk.setScreensaverVisible(isActive)
+            kiosk.setScreensaverVisible(isActive, source: ObjectIdentifier(self))
         }
     }
 
@@ -175,6 +245,9 @@ final class KioskScreensaverController: ObservableObject {
     }
 
     private let kiosk: KioskModeManager
+    private let observeAggregateCameraOverlayWhenUnscoped: Bool
+    private var cameraOverlaySource: ObjectIdentifier?
+    private var cameraOverlayCancellable: AnyCancellable?
     private var isEnabled = false
     private var isCameraOverlayVisible = false
     private var brightnessBeforeDimming: CGFloat?
@@ -183,8 +256,13 @@ final class KioskScreensaverController: ObservableObject {
     private var isMotionObserving = false
     private var isMotionDetected = false
 
-    init(kiosk: KioskModeManager = Current.kiosk) {
+    init(
+        kiosk: KioskModeManager = Current.kiosk,
+        cameraOverlaySource: ObjectIdentifier? = nil,
+        observeAggregateCameraOverlayWhenUnscoped: Bool = true
+    ) {
         self.kiosk = kiosk
+        self.observeAggregateCameraOverlayWhenUnscoped = observeAggregateCameraOverlayWhenUnscoped
 
         kiosk.settingsPublisher
             .receive(on: DispatchQueue.main)
@@ -204,13 +282,7 @@ final class KioskScreensaverController: ObservableObject {
             }
             .store(in: &cancellables)
 
-        kiosk.cameraOverlayVisiblePublisher
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] visible in
-                self?.cameraOverlayVisibilityChanged(visible)
-            }
-            .store(in: &cancellables)
+        setCameraOverlaySource(cameraOverlaySource)
 
         kiosk.screensaverCommandPublisher
             .receive(on: DispatchQueue.main)
@@ -223,12 +295,39 @@ final class KioskScreensaverController: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// Scopes camera overlay observation to a single window's presenter on multi-window platforms, or
+    /// falls back to the aggregate publisher when `source` is `nil` and aggregate observation is enabled.
+    func setCameraOverlaySource(_ source: ObjectIdentifier?) {
+        if cameraOverlayCancellable != nil, cameraOverlaySource == source {
+            return
+        }
+        cameraOverlaySource = source
+        cameraOverlayCancellable?.cancel()
+        cameraOverlayCancellable = nil
+
+        let publisher: AnyPublisher<Bool, Never>?
+        if let source {
+            publisher = kiosk.cameraOverlayVisiblePublisher(for: source)
+        } else if observeAggregateCameraOverlayWhenUnscoped {
+            publisher = kiosk.cameraOverlayVisiblePublisher
+        } else {
+            publisher = nil
+        }
+
+        cameraOverlayCancellable = publisher?
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] visible in
+                self?.cameraOverlayVisibilityChanged(visible)
+            }
+    }
+
     deinit {
         idleTimer?.invalidate()
         restoreBrightness()
         Current.motionDetection.unregister(observer: self)
         // The screensaver is no longer on screen once this controller goes away (e.g. kiosk mode disabled).
-        kiosk.setScreensaverVisible(false)
+        kiosk.setScreensaverVisible(false, source: ObjectIdentifier(self))
     }
 
     func recordActivity() {
@@ -389,18 +488,72 @@ struct KioskActivityDetector: UIViewRepresentable {
 }
 
 private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
+    private static let hoverActivityThreshold: CGFloat = 4
     var onActivity: (() -> Void)?
+    private weak var hoverRecognizer: UIHoverGestureRecognizer?
+    private weak var scrollRecognizer: UIPanGestureRecognizer?
     private weak var recognizer: AnyTouchRecognizer?
+    private var lastHoverPoint: CGPoint?
+    #if targetEnvironment(macCatalyst)
+    private nonisolated(unsafe) var keyDownMonitor: AnyObject?
+    #endif
+
+    deinit {
+        #if targetEnvironment(macCatalyst)
+        if let keyDownMonitor {
+            Current.macBridge.removeEventMonitor(keyDownMonitor)
+        }
+        #endif
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
 
+        if let hoverRecognizer {
+            hoverRecognizer.view?.removeGestureRecognizer(hoverRecognizer)
+            self.hoverRecognizer = nil
+            lastHoverPoint = nil
+        }
+        if let scrollRecognizer {
+            scrollRecognizer.view?.removeGestureRecognizer(scrollRecognizer)
+            self.scrollRecognizer = nil
+        }
         if let recognizer {
             recognizer.view?.removeGestureRecognizer(recognizer)
             self.recognizer = nil
         }
+        #if targetEnvironment(macCatalyst)
+        if let keyDownMonitor {
+            Current.macBridge.removeEventMonitor(keyDownMonitor)
+            self.keyDownMonitor = nil
+        }
+        #endif
 
         guard let window else { return }
+        if Current.isCatalyst {
+            let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
+            hover.cancelsTouchesInView = false
+            hover.delegate = self
+            window.addGestureRecognizer(hover)
+            hoverRecognizer = hover
+
+            let scroll = UIPanGestureRecognizer(target: self, action: #selector(handleScroll(_:)))
+            scroll.allowedScrollTypesMask = .all
+            scroll.allowedTouchTypes = []
+            scroll.cancelsTouchesInView = false
+            scroll.delaysTouchesBegan = false
+            scroll.delaysTouchesEnded = false
+            scroll.delegate = self
+            window.addGestureRecognizer(scroll)
+            scrollRecognizer = scroll
+
+            #if targetEnvironment(macCatalyst)
+            keyDownMonitor = Current.macBridge.addLocalKeyDownMonitor { [weak self] in
+                guard let self, self.window?.isKeyWindow == true else { return }
+                onActivity?()
+            }
+            #endif
+        }
         let recognizer = AnyTouchRecognizer()
         recognizer.onTouch = { [weak self] in self?.onActivity?() }
         recognizer.cancelsTouchesInView = false
@@ -409,6 +562,32 @@ private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
         recognizer.delegate = self
         window.addGestureRecognizer(recognizer)
         self.recognizer = recognizer
+    }
+
+    @objc private func handleScroll(_ recognizer: UIPanGestureRecognizer) {
+        if recognizer.state == .began || recognizer.state == .changed {
+            onActivity?()
+        }
+    }
+
+    @objc private func handleHover(_ recognizer: UIHoverGestureRecognizer) {
+        guard let window else { return }
+        let point = recognizer.location(in: window)
+        switch recognizer.state {
+        case .began:
+            lastHoverPoint = point
+        case .changed:
+            guard let previous = lastHoverPoint else {
+                lastHoverPoint = point
+                return
+            }
+            if hypot(point.x - previous.x, point.y - previous.y) >= Self.hoverActivityThreshold {
+                lastHoverPoint = point
+                onActivity?()
+            }
+        default:
+            lastHoverPoint = nil
+        }
     }
 
     func gestureRecognizer(
