@@ -14,11 +14,41 @@ import SwiftUI
 public struct HALiveActivityAttributes: ActivityAttributes {
     // MARK: - Static Attributes (set once at creation, cannot change)
 
-    /// Unique identifier for this Live Activity. Maps to `tag` in the notification payload.
-    /// Same semantics as Android's `tag`: the same tag value updates in-place.
+    /// Identifies the Live Activity, so later notifications update it instead of starting another.
+    ///
+    /// Required. Use letters, numbers, hyphens and underscores, up to 64 characters. Every
+    /// notification with the same tag updates the same Live Activity, and `clear_notification`
+    /// with that tag ends it. Same meaning as Android's `tag`.
+    ///
+    /// Payload key: `data.data.tag`.
+    ///
+    /// ```yaml
+    /// action: notify.mobile_app_<your_device>
+    /// data:
+    ///   message: "Rinsing"
+    ///   title: "Washing Machine"
+    ///   data:
+    ///     tag: washing-machine
+    ///     live_update: true
+    /// ```
     public let tag: String
 
-    /// Display title for the activity. Maps to `title` in the notification payload.
+    /// The heading shown when the Live Activity starts.
+    ///
+    /// Set at the top level of the action's data, next to `message`. An update refreshes the
+    /// heading through ``ContentState/title``. Defaults to ``defaultTitle`` when empty.
+    ///
+    /// Payload key: `data.title`.
+    ///
+    /// ```yaml
+    /// action: notify.mobile_app_<your_device>
+    /// data:
+    ///   title: "Front Door"
+    ///   message: "Unlocked by Alex"
+    ///   data:
+    ///     tag: front-door
+    ///     live_update: true
+    /// ```
     public let title: String
 
     public static var defaultTitle: String { L10n.LiveActivity.defaultTitle }
@@ -50,70 +80,301 @@ public struct HALiveActivityAttributes: ActivityAttributes {
     /// Codable state that can be updated via push or local update.
     /// Field names map to Android companion app notification data fields.
     public struct ContentState: Codable, Hashable {
-        /// Dynamic display title. Mirrors top-level `title` so updates can refresh the header.
+        /// The heading shown above the message.
+        ///
+        /// Mirrors the top-level `title` so an update can change the heading. Empty or missing
+        /// keeps the heading the activity started with.
+        ///
+        /// Payload key: `data.title`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Dryer"
+        ///   message: "Cooling down"
+        ///   data:
+        ///     tag: laundry
+        ///     live_update: true
+        /// ```
         public var title: String?
 
-        /// Primary body text. Maps to `message` in the notification payload.
+        /// The main text of the Live Activity.
+        ///
+        /// Set at the top level of the action's data. Each update replaces it, so send the
+        /// current status every time.
+        ///
+        /// Payload key: `data.message`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Package Delivery"
+        ///   message: "Out for delivery, arriving by 5 PM"
+        ///   data:
+        ///     tag: package
+        ///     live_update: true
+        /// ```
         public var message: String
 
-        /// Short text for Dynamic Island compact trailing view.
-        /// Maps to `critical_text` in the notification payload (≤ ~10 chars recommended).
+        /// A short status shown in the compact Dynamic Island.
+        ///
+        /// Use it for a percentage, a stage name or a short value. Keep it to about 10
+        /// characters so it fits next to the camera.
+        ///
+        /// Payload key: `data.data.critical_text`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "EV Charging"
+        ///   message: "Charging at 11 kW"
+        ///   data:
+        ///     tag: ev-charging
+        ///     live_update: true
+        ///     critical_text: "62%"
+        /// ```
         public var criticalText: String?
 
-        /// Current progress value (raw integer). Maps to `progress`.
+        /// The current progress value.
+        ///
+        /// Drawn as a bar together with ``progressMax``. JSON decimals are rounded to the nearest
+        /// whole number, because a strict integer decode would drop the whole update.
+        ///
+        /// Payload key: `data.data.progress`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Backup"
+        ///   message: "Copying files"
+        ///   data:
+        ///     tag: backup
+        ///     live_update: true
+        ///     progress: 45
+        ///     progress_max: 100
+        /// ```
         public var progress: Int?
 
-        /// Maximum progress value (raw integer). Maps to `progress_max`.
+        /// The value at which the progress bar is full.
+        ///
+        /// A progress bar appears only when both ``progress`` and `progress_max` are set. The bar
+        /// shows `progress` divided by `progress_max`.
+        ///
+        /// Payload key: `data.data.progress_max`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "3D Printer"
+        ///   message: "Layer 120 of 480"
+        ///   data:
+        ///     tag: printer
+        ///     live_update: true
+        ///     progress: 120
+        ///     progress_max: 480
+        /// ```
         public var progressMax: Int?
 
-        /// If true, show a ticking timer instead of static text. Maps to `chronometer`.
-        /// Counts down while `countdownEnd` is in the future; counts up from it once it
-        /// has passed (so a `when` at or before now behaves as a count-up chronometer).
-        /// When `chronometerStart` is also set, counts up from it toward `countdownEnd`
-        /// and freezes there (bounded count-up).
+        /// Shows a live timer instead of static text.
+        ///
+        /// Requires `when`. The timer counts down while ``countdownEnd`` is in the future, and
+        /// counts up from it once it has passed. With ``chronometerStart`` set it counts up from
+        /// that anchor toward `countdownEnd` and stops there. It ticks on its own, so updates are
+        /// only needed when something else changes.
+        ///
+        /// Payload key: `data.data.chronometer`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Oven Timer"
+        ///   message: "Pizza in the oven"
+        ///   data:
+        ///     tag: oven-timer
+        ///     live_update: true
+        ///     chronometer: true
+        ///     when: 2700
+        ///     when_relative: true
+        /// ```
         public var chronometer: Bool?
 
-        /// Absolute end date for the timer.
-        /// Computed from `when` + `when_relative` in the notification payload:
-        ///   - `when_relative: true`  → `Date().addingTimeInterval(Double(when))`, so a negative
-        ///     `when` is a count-up that started `|when|` seconds ago, matching Android
-        ///   - `when_relative: false` → `Date(timeIntervalSince1970: Double(when))`
+        /// The moment the timer counts toward or from.
+        ///
+        /// Built from `when` and `when_relative`. With `when_relative: true`, `when` is seconds
+        /// from the moment the notification arrives; otherwise it is a Unix timestamp. A future
+        /// time counts down to it with a bar that drains. A past time counts up from it with no
+        /// bar, so `when: -600` with `when_relative: true` shows a timer that started 10 minutes
+        /// ago, as Android does. Resending the same relative `when` restarts the timer, so use a
+        /// timestamp to keep a timer running across updates.
+        ///
+        /// Payload keys: `data.data.when` and `data.data.when_relative`. Content-state key:
+        /// `countdown_end` (Unix epoch seconds).
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Garage Door"
+        ///   message: "Open"
+        ///   data:
+        ///     tag: garage-door
+        ///     live_update: true
+        ///     chronometer: true
+        ///     when: -600
+        ///     when_relative: true
+        /// ```
         public var countdownEnd: Date?
 
-        /// Start anchor for a bounded count-up timer: the timer shows elapsed time from this date
-        /// and freezes on reaching `countdownEnd`. Nil for countdowns and unbounded count-ups.
+        /// Start anchor for a count-up that stops at ``countdownEnd``.
+        ///
+        /// The timer shows the time elapsed since this date and stops on reaching `countdownEnd`.
+        /// Nil for countdowns and open-ended count-ups. Notification payloads do not set it.
+        ///
+        /// Content-state key: `chronometer_start` (Unix epoch seconds).
         public var chronometerStart: Date?
 
-        /// MDI icon slug for display. Maps to `notification_icon`.
+        /// The icon shown next to the title.
+        ///
+        /// Any Material Design Icons name with the `mdi:` prefix.
+        ///
+        /// Payload key: `data.data.notification_icon`. Content-state key: `icon`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Washing Machine"
+        ///   message: "Rinsing"
+        ///   data:
+        ///     tag: washing-machine
+        ///     live_update: true
+        ///     notification_icon: "mdi:washing-machine"
+        /// ```
         public var icon: String?
 
-        /// Hex color string for icon accent. Maps to `notification_icon_color`.
+        /// The color of the icon.
+        ///
+        /// A hex color such as `#2196F3`. It also colors the progress bar unless
+        /// ``progressBarColor`` is set.
+        ///
+        /// Payload key: `data.data.notification_icon_color`. Content-state key: `color`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Washing Machine"
+        ///   message: "Rinsing"
+        ///   data:
+        ///     tag: washing-machine
+        ///     live_update: true
+        ///     notification_icon: "mdi:washing-machine"
+        ///     notification_icon_color: "#2196F3"
+        /// ```
         public var color: String?
 
-        /// Path or URL opened when the activity is tapped, mirroring the `url` key from
-        /// actionable notifications. Resolved like a notification tap: a relative HA path
-        /// (e.g. `/lovelace/home`) opens in the frontend, an external URL opens in the
-        /// browser. Nil just opens the originating server.
+        /// What opens when the Live Activity is tapped.
+        ///
+        /// Resolved like a notification tap: a Home Assistant path such as `/lovelace/home` opens
+        /// in the app, and a full `https://` address opens in the browser. Nil opens the server
+        /// that started the activity. It applies to the notification it arrives with, so include
+        /// it in every update that needs it.
+        ///
+        /// Payload key: `data.data.url`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Front Door"
+        ///   message: "Someone is at the door"
+        ///   data:
+        ///     tag: front-door
+        ///     live_update: true
+        ///     url: "/lovelace/cameras"
+        /// ```
         public var url: String?
 
-        /// Lock Screen background color, parsed like `notification_icon_color`. When unset the
-        /// background is transparent, so the Lock Screen's own adaptive material shows through;
-        /// text auto-contrasts against an explicit color. Maps to `background_color`.
+        /// The background color on the Lock Screen.
+        ///
+        /// A hex color such as `#101820`. When unset, the background is transparent and the Lock
+        /// Screen's own material shows through. Text picks a contrasting color unless
+        /// ``textColor`` is set.
+        ///
+        /// Payload key: `data.data.background_color`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Security"
+        ///   message: "All doors locked"
+        ///   data:
+        ///     tag: security
+        ///     live_update: true
+        ///     background_color: "#101820"
+        /// ```
         public var backgroundColor: String?
 
-        /// Lock Screen text/foreground color, parsed like `notification_icon_color`. Overrides the
-        /// auto-contrast (explicit background) or adaptive (default background) default.
-        /// Maps to `text_color`.
+        /// The text color on the Lock Screen.
+        ///
+        /// A hex color such as `#FFFFFF`. Overrides the color picked to contrast with
+        /// ``backgroundColor`` or with the Lock Screen's own background.
+        ///
+        /// Payload key: `data.data.text_color`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Security"
+        ///   message: "Motion in the backyard"
+        ///   data:
+        ///     tag: security
+        ///     live_update: true
+        ///     background_color: "#FFF3E0"
+        ///     text_color: "#E65100"
+        /// ```
         public var textColor: String?
 
-        /// Hex tint for the progress bar, parsed like `notification_icon_color`. Falls back to
-        /// `notification_icon_color` when omitted. Maps to `progress_bar_color`.
+        /// The color of the progress or timer bar.
+        ///
+        /// A hex color such as `#FF9800`. Falls back to ``color`` when unset.
+        ///
+        /// Payload key: `data.data.progress_bar_color`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Oven Timer"
+        ///   message: "Pizza in the oven"
+        ///   data:
+        ///     tag: oven-timer
+        ///     live_update: true
+        ///     chronometer: true
+        ///     when: 2700
+        ///     when_relative: true
+        ///     progress_bar_color: "#F44336"
+        /// ```
         public var progressBarColor: String?
 
-        /// Direction the progress bar visually fills: `"increasing"` or `"decreasing"`.
-        /// Stored as the raw wire string so an unrecognised value degrades to the default
-        /// rendering instead of failing the strict OS-side content-state decode (which would
-        /// silently drop the whole update). Maps to `progress_bar_direction`.
+        /// Whether the bar fills up or drains.
+        ///
+        /// `increasing` fills the bar and `decreasing` drains it. It changes only the bar, never
+        /// the numbers next to it. When unset, a progress bar fills and a countdown timer's bar
+        /// drains. Stored as the raw wire string so an unrecognised value falls back to the
+        /// default instead of failing the strict content-state decode, which would drop the whole
+        /// update. Read it through ``resolvedProgressBarDirection``.
+        ///
+        /// Payload key: `data.data.progress_bar_direction`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Workout"
+        ///   message: "Session in progress"
+        ///   data:
+        ///     tag: workout
+        ///     live_update: true
+        ///     chronometer: true
+        ///     when: 1200
+        ///     when_relative: true
+        ///     progress_bar_direction: increasing
+        /// ```
         public var progressBarDirection: String?
 
         /// Recognised `progress_bar_direction` values.

@@ -183,10 +183,6 @@ struct LiveActivitySettingsView: View {
                 }
                 .navigationTitle(L10n.LiveActivity.Samples.title)
             }
-
-            NavigationLink(L10n.LiveActivity.Reference.title) {
-                LiveActivityPayloadReferenceView()
-            }
         }
     }
 
@@ -1008,7 +1004,6 @@ extension LiveActivitySettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.LiveActivity.EndAll.button),
             SettingsSearchEntry(L10n.LiveActivity.Sync.button),
             SettingsSearchEntry(L10n.LiveActivity.Samples.title),
-            SettingsSearchEntry(L10n.LiveActivity.Reference.title),
         ]
     }
 }
