@@ -35,8 +35,24 @@ struct WebhookSensorIdTests {
         assert(WebhookSensorId.hingeAngle.rawValue == "hinge_angle")
         assert(WebhookSensorId.hingeStatus.rawValue == "hinge_status")
         assert(WebhookSensorId.devicePose.rawValue == "device_pose")
+        assert(WebhookSensorId.thermalState.rawValue == "thermal_state")
+        assert(WebhookSensorId.phoneCall.rawValue == "phone_call")
+        assert(WebhookSensorId.lowDataMode.rawValue == "low_data_mode")
+        assert(WebhookSensorId.expensiveNetwork.rawValue == "expensive_network")
+        assert(WebhookSensorId.vpn.rawValue == "vpn")
+        assert(WebhookSensorId.localIPAddress.rawValue == "local_ip_address")
+        assert(WebhookSensorId.timeZone.rawValue == "time_zone")
+        assert(WebhookSensorId.locale.rawValue == "locale")
+        assert(WebhookSensorId.appearance.rawValue == "appearance")
+        assert(WebhookSensorId.screenOrientation.rawValue == "screen_orientation")
+        assert(WebhookSensorId.carPlay.rawValue == "carplay")
+        assert(WebhookSensorId.audioOutputDevice.rawValue == "audio_output_device")
+        assert(WebhookSensorId.appleWatch.rawValue == "apple_watch")
+        assert(WebhookSensorId.deviceLocked.rawValue == "device_locked")
+        assert(WebhookSensorId.nowPlaying.rawValue == "now_playing")
+        assert(WebhookSensorId.nextCalendarEvent.rawValue == "next_calendar_event")
         assert(
-            WebhookSensorId.allCases.count == 32,
+            WebhookSensorId.allCases.count == 48,
             "WebhookSensorId has different number of cases than defined in test, \(WebhookSensorId.allCases.count)"
         )
     }

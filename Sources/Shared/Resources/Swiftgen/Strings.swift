@@ -8048,8 +8048,12 @@ public enum L10n {
         public static var activity: String { return L10n.tr("Localizable", "settings_sensors.health.category.activity") }
         /// Body Measurements
         public static var body: String { return L10n.tr("Localizable", "settings_sensors.health.category.body") }
+        /// Hearing
+        public static var hearing: String { return L10n.tr("Localizable", "settings_sensors.health.category.hearing") }
         /// Heart
         public static var heart: String { return L10n.tr("Localizable", "settings_sensors.health.category.heart") }
+        /// Mindfulness
+        public static var mindfulness: String { return L10n.tr("Localizable", "settings_sensors.health.category.mindfulness") }
         /// Nutrition
         public static var nutrition: String { return L10n.tr("Localizable", "settings_sensors.health.category.nutrition") }
         /// Respiratory
@@ -8143,6 +8147,12 @@ public enum L10n {
         /// Sets up nearby devices.
         public static var usage: String { return L10n.tr("Localizable", "settings_sensors.permissions.bluetooth.usage") }
       }
+      public enum Calendar {
+        /// Calendars
+        public static var title: String { return L10n.tr("Localizable", "settings_sensors.permissions.calendar.title") }
+        /// Reports your next calendar event as a sensor.
+        public static var usage: String { return L10n.tr("Localizable", "settings_sensors.permissions.calendar.usage") }
+      }
       public enum Camera {
         /// Camera
         public static var title: String { return L10n.tr("Localizable", "settings_sensors.permissions.camera.title") }
@@ -8170,6 +8180,12 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings_sensors.permissions.location.title") }
         /// Runs location-based automations and reports where your device is.
         public static var usage: String { return L10n.tr("Localizable", "settings_sensors.permissions.location.usage") }
+      }
+      public enum MediaLibrary {
+        /// Media & Apple Music
+        public static var title: String { return L10n.tr("Localizable", "settings_sensors.permissions.media_library.title") }
+        /// Reports what the Music app is playing as a sensor.
+        public static var usage: String { return L10n.tr("Localizable", "settings_sensors.permissions.media_library.usage") }
       }
       public enum Microphone {
         /// Microphone

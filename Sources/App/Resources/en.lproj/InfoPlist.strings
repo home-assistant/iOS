@@ -1,4 +1,7 @@
 "NFCReaderUsageDescription" = "Reading and writing NFC tags allows you to trigger events.";
+"NSAppleMusicUsageDescription" = "Report what the Music app is playing as a sensor.";
+"NSCalendarsFullAccessUsageDescription" = "Report your next calendar event as a sensor.";
+"NSCalendarsUsageDescription" = "Report your next calendar event as a sensor.";
 "NSCameraUsageDescription" = "Take photos and send them to your Home Assistant server.";
 "NSCrossWebsiteTrackingUsageDescription" = "Optionally enable cross-website tracking if your configuration requires it.";
 "NSFocusStatusUsageDescription" = "Report your focus status as a sensor.";

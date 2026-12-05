@@ -26,6 +26,19 @@ struct HealthSensorRowTests {
         assertLightDarkSnapshots(of: view)
     }
 
+    /// Labs metrics carry the Labs label beside their name, next to the Apple Watch badge when they
+    /// need one.
+    @MainActor
+    @Test func testLabsMetricRowViews() async throws {
+        let mindful = try #require(HealthKitMetric.metric(uniqueID: "health_mindful_minutes"))
+        let daylight = try #require(HealthKitMetric.metric(uniqueID: "health_time_in_daylight"))
+        let view = List {
+            HealthSensorRow(metric: mindful, stateDescription: "12 min", isEnabled: .constant(true))
+            HealthSensorRow(metric: daylight, stateDescription: nil, isEnabled: .constant(false))
+        }
+        assertLightDarkSnapshots(of: view)
+    }
+
     /// A footer explains one sensor at length, under the whole row rather than inside it.
     @MainActor
     @Test func testFooterRowViews() async throws {

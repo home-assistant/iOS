@@ -1,5 +1,7 @@
 import AVFoundation
+import EventKit
 @testable import HomeAssistant
+import MediaPlayer
 import PromiseKit
 @testable import Shared
 import SharedTesting
@@ -41,6 +43,86 @@ struct SensorPermissionTests {
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.undetermined) == .notDetermined)
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.denied) == .denied)
         #expect(SensorPermissionStatus(AVAudioSession.RecordPermission.granted) == .granted)
+    }
+
+    @Test func calendarAndMediaLibraryPermissionsMap() {
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.notDetermined) == .notDetermined)
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.restricted) == .restricted)
+        #expect(SensorPermissionStatus(EKAuthorizationStatus.denied) == .denied)
+        if #available(iOS 17.0, *) {
+            #expect(SensorPermissionStatus(EKAuthorizationStatus.writeOnly) == .denied)
+            #expect(SensorPermissionStatus(EKAuthorizationStatus.fullAccess) == .granted)
+        }
+
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.notDetermined) == .notDetermined)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.restricted) == .restricted)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.denied) == .denied)
+        #expect(SensorPermissionStatus(MPMediaLibraryAuthorizationStatus.authorized) == .granted)
+    }
+
+    @Test func labsSensorsAskForTheirOwnPermission() {
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.nextCalendarEvent.rawValue) == .calendar)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.nowPlaying.rawValue) == .mediaLibrary)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.thermalState.rawValue) == nil)
+        #expect(SensorPermission.required(forSensorUniqueID: WebhookSensorId.phoneCall.rawValue) == nil)
+    }
+
+    @Test func calendarAndMediaLibraryAreOnlyOfferedWithTheLabsSensors() {
+        let previous = Current.isTestFlight
+        defer { Current.isTestFlight = previous }
+        let requester = SensorPermissionRequester.shared
+
+        Current.isTestFlight = false
+        #expect(!requester.isAvailable(.calendar))
+        #expect(!requester.isAvailable(.mediaLibrary))
+        #expect(!SensorPermissionsViewModel().availablePermissions.contains(.calendar))
+
+        Current.isTestFlight = true
+        #expect(requester.isAvailable(.calendar))
+        #expect(requester.isAvailable(.mediaLibrary) == !Current.isCatalyst)
+        #expect(SensorPermissionsViewModel().settingsDestination(for: .calendar) == .calendar)
+        #expect(SensorPermissionsViewModel().settingsDestination(for: .mediaLibrary) == .mediaLibrary)
+    }
+
+    /// Calendar and media library access go through the injectable requests, so no system prompt shows.
+    @Test func calendarAndMediaLibraryAreAskedForWhenTheirSensorsAreSwitchedOn() async {
+        let previousStatus = Current.systemStatus
+        let previousTestFlight = Current.isTestFlight
+        let previousRunner = Current.backgroundTask
+        defer {
+            Current.systemStatus = previousStatus
+            Current.isTestFlight = previousTestFlight
+            Current.backgroundTask = previousRunner
+        }
+        Current.isTestFlight = true
+        Current.backgroundTask = NoTimeBackgroundTaskRunner()
+        let status = SystemStatusWrapper()
+        Current.systemStatus = status
+        var asked: [String] = []
+        status.calendarAuthorizationStatus = { .notDetermined }
+        status.mediaLibraryAuthorizationStatus = { .notDetermined }
+        status.requestCalendarAccess = { completion in
+            asked.append("calendar")
+            status.calendarAuthorizationStatus = { .denied }
+            completion()
+        }
+        status.requestMediaLibraryAccess = { completion in
+            asked.append("media")
+            status.mediaLibraryAuthorizationStatus = { .denied }
+            completion()
+        }
+
+        SensorPermissionRequester.shared.requestPermissionsIfNeeded(forSensorUniqueIDs: [
+            WebhookSensorId.nextCalendarEvent.rawValue,
+            WebhookSensorId.nowPlaying.rawValue,
+        ])
+        for _ in 0 ..< 1000 where asked.count < 2 {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        #expect(asked == ["calendar", "media"])
+        #expect(SensorPermissionRequester.shared.status(for: .calendar) == .denied)
+        #expect(SensorPermissionRequester.shared.status(for: .mediaLibrary) == .denied)
     }
 
     @Test func requesterReportsAvailabilityAndStatusForEveryPermission() {

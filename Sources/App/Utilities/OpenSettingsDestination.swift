@@ -13,6 +13,8 @@ enum OpenSettingsDestination {
     case speech
     case bluetooth
     case localNetwork
+    case calendar
+    case mediaLibrary
 
     var url: URL? {
         if Current.isCatalyst {
@@ -29,7 +31,8 @@ enum OpenSettingsDestination {
             case .notification, .focus:
                 bundleIdentifier = "com.apple.preference.notifications"
                 query = nil
-            case .backgroundRefresh, .health, .camera, .microphone, .speech, .bluetooth, .localNetwork:
+            case .backgroundRefresh, .health, .camera, .microphone, .speech, .bluetooth, .localNetwork,
+                 .calendar, .mediaLibrary:
                 bundleIdentifier = nil
                 query = nil
             }

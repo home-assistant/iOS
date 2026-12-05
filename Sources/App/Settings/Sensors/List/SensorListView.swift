@@ -277,7 +277,7 @@ extension SensorListView: SettingsScreenSearchable {
         #if os(iOS) && !targetEnvironment(macCatalyst)
         entries.append(SettingsSearchEntry(L10n.SettingsSensors.Health.header))
         entries.append(SettingsSearchEntry(L10n.SettingsSensors.Health.Sensors.title))
-        entries.append(contentsOf: HealthKitMetric.all.map { SettingsSearchEntry($0.name) })
+        entries.append(contentsOf: HealthKitMetric.offered.map { SettingsSearchEntry($0.name) })
         #endif
         return entries
     }

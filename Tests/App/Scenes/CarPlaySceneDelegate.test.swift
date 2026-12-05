@@ -116,6 +116,26 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         ])
     }
 
+    /// The scene tells the CarPlay sensor when it connects and disconnects. The objects stand in for
+    /// the ones iOS passes: the delegate only keeps the interface controller.
+    func testConnectingAndDisconnectingReachTheCarPlaySensor() throws {
+        let previousStatus = Current.systemStatus
+        defer { Current.systemStatus = previousStatus }
+        Current.systemStatus = SystemStatusWrapper()
+        let scene = try XCTUnwrap(class_createInstance(
+            CPTemplateApplicationScene.self,
+            0
+        ) as? CPTemplateApplicationScene)
+        let controller = try XCTUnwrap(class_createInstance(CPInterfaceController.self, 0) as? CPInterfaceController)
+        sut = CarPlaySceneDelegate()
+
+        sut.templateApplicationScene(scene, didConnect: controller)
+        XCTAssertTrue(Current.systemStatus.isCarPlaySceneConnected())
+
+        sut.templateApplicationScene(scene, didDisconnectInterfaceController: controller)
+        XCTAssertFalse(Current.systemStatus.isCarPlaySceneConnected())
+    }
+
     func testWithoutAConfigurationQuickAccessAndSettingsAreShown() {
         sut = CarPlaySceneDelegate()
         sut.setup()

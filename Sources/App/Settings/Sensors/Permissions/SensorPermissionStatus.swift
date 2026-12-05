@@ -2,7 +2,9 @@ import AVFoundation
 import CoreBluetooth
 import CoreLocation
 import CoreMotion
+import EventKit
 import Foundation
+import MediaPlayer
 import Shared
 import Speech
 import SwiftUI
@@ -126,6 +128,28 @@ extension SensorPermissionStatus {
         case .restricted: self = .restricted
         case .denied: self = .denied
         case .allowedAlways: self = .granted
+        @unknown default: self = .notDetermined
+        }
+    }
+
+    init(_ status: EKAuthorizationStatus) {
+        switch status {
+        case .notDetermined: self = .notDetermined
+        case .restricted: self = .restricted
+        case .denied: self = .denied
+        // Same value as `.fullAccess`. Write-only access, the one other answer, can't read the events
+        // the sensor reports.
+        case .authorized: self = .granted
+        @unknown default: self = .denied
+        }
+    }
+
+    init(_ status: MPMediaLibraryAuthorizationStatus) {
+        switch status {
+        case .notDetermined: self = .notDetermined
+        case .restricted: self = .restricted
+        case .denied: self = .denied
+        case .authorized: self = .granted
         @unknown default: self = .notDetermined
         }
     }

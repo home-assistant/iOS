@@ -68,7 +68,9 @@ public struct HealthKitService {
     /// day for a ring's progress, and a few days for a goal, so a goal doesn't drop out every night
     /// before the first sample creates the new day's summary.
     public var queryValue: (HealthKitMetric, Date, Date) async throws -> Double? = { metric, start, end in
-        guard HKHealthStore.isHealthDataAvailable(), !Current.isAppExtension else {
+        // The same check as `isAvailable`, read through it so the tests can stand in for a device that
+        // has Apple Health.
+        guard Current.healthKitService.isAvailable() else {
             return nil
         }
 
@@ -90,6 +92,14 @@ public struct HealthKitService {
             }
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.sleepMinutes(in: stages, of: categoryType, predicate: predicate)
+        case .categoryDuration:
+            guard let categoryType = HealthKitService.sampleType(for: metric) as? HKCategoryType else { return nil }
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+            return try await HealthKitService.minutes(of: categoryType, predicate: predicate, start: start, end: end)
+        case .stateOfMindValence:
+            guard #available(iOS 18.0, *) else { return nil }
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+            return try await HealthKitService.mostRecentValence(predicate: predicate)
         case .cumulativeSum, .mostRecent:
             guard let quantityType = HealthKitService.sampleType(for: metric) as? HKQuantityType,
                   let unit = metric.queryUnit.hkUnit,
@@ -139,6 +149,23 @@ public struct HealthKitService {
         }
     }
 
+    /// The samples of one type within `predicate`, newest first when sorted so. Internal so the tests
+    /// can answer it without a HealthKit store.
+    var samples: (HKSampleType, NSPredicate, Int, [NSSortDescriptor]?) async throws -> [HKSample] = {
+        sampleType, predicate, limit, sortDescriptors in
+        try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: sampleType,
+                predicate: predicate,
+                limit: limit,
+                sortDescriptors: sortDescriptors
+            ) { _, samples, error in
+                continuation.resume(with: Result { if let error { throw error } else { return samples ?? [] } })
+            }
+            HealthKitService.healthStore.execute(query)
+        }
+    }
+
     public init() {}
 
     private static let observations = Observations()
@@ -153,6 +180,10 @@ public struct HealthKitService {
         }
         if identifier.hasPrefix("HKQuantityTypeIdentifier") {
             return HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: identifier))
+        }
+        if identifier == HealthKitMetric.stateOfMindIdentifier {
+            guard #available(iOS 18.0, *) else { return nil }
+            return HKSampleType.stateOfMindType()
         }
         // The activity summary type, which is read but isn't a sample type: nothing observes or delivers
         // it. Anything else is a catalog typo, which the tests catch.
@@ -174,9 +205,9 @@ public struct HealthKitService {
     }
 
     /// The read types behind the metrics the user turned on. Enablement is an allowlist, so a metric
-    /// nobody switched on is simply absent and never gets asked for.
-    private static func enabledReadTypes() -> Set<HKObjectType> {
-        readTypes(for: HealthKitMetric.all.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
+    /// nobody switched on is simply absent and never gets asked for. Internal for the tests.
+    static func enabledReadTypes() -> Set<HKObjectType> {
+        readTypes(for: HealthKitMetric.offered.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
     }
 
     /// Internal for the tests: an unauthorized activity summary query answers with no summaries rather
@@ -251,6 +282,56 @@ public struct HealthKitService {
             }
             healthStore.execute(query)
         }
+    }
+
+    /// Minutes the samples within `predicate`'s window last, counting only the part of each that falls
+    /// between `start` and `end`, so a session begun before midnight doesn't count yesterday's part.
+    private static func minutes(
+        of categoryType: HKCategoryType,
+        predicate: NSPredicate,
+        start: Date,
+        end: Date
+    ) async throws -> Double? {
+        let samples = try await Current.healthKitService.samples(categoryType, predicate, HKObjectQueryNoLimit, nil)
+        return minutes(of: samples.map { ($0.startDate, $0.endDate) }, start: start, end: end)
+    }
+
+    /// Minutes the spans cover between `start` and `end`, or `nil` when there are none. Time two
+    /// spans share counts once: sessions overlap when more than one app records the same one.
+    /// Internal for the tests.
+    static func minutes(of spans: [(start: Date, end: Date)], start: Date, end: Date) -> Double? {
+        guard !spans.isEmpty else { return nil }
+        var total: TimeInterval = 0
+        var open: (start: Date, end: Date)?
+
+        let clipped = spans
+            .map { (start: max($0.start, start), end: min($0.end, end)) }
+            .filter { $0.end > $0.start }
+            .sorted { $0.start < $1.start }
+
+        for span in clipped {
+            guard let current = open, current.end >= span.start else {
+                total += open.map { $0.end.timeIntervalSince($0.start) } ?? 0
+                open = span
+                continue
+            }
+            open = (current.start, max(current.end, span.end))
+        }
+
+        total += open.map { $0.end.timeIntervalSince($0.start) } ?? 0
+        return total / 60
+    }
+
+    @available(iOS 18.0, *)
+    private static func mostRecentValence(predicate: NSPredicate) async throws -> Double? {
+        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
+        let samples = try await Current.healthKitService.samples(
+            HKSampleType.stateOfMindType(),
+            predicate,
+            1,
+            [sort]
+        )
+        return (samples.first as? HKStateOfMind)?.valence
     }
 
     /// Minutes spent in `stages` during the most recent night within `predicate`'s window.

@@ -15,6 +15,11 @@ struct SensorEntityCategoryTests {
         .storage,
         .watchBattery,
         .watchBatteryState,
+        .thermalState,
+        .lowDataMode,
+        .expensiveNetwork,
+        .localIPAddress,
+        .locale,
     ]
 
     @Test("Home Assistant's own spellings")
