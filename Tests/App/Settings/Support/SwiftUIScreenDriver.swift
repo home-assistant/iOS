@@ -257,11 +257,13 @@ final class SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Activates the accessibility element labeled `title`, searching `root` (the whole window by
+    /// default; pass a presented sheet's view to skip the screen underneath it).
     @discardableResult
-    func tapButton(titled title: String) async -> Bool {
+    func tapButton(titled title: String, in root: UIView? = nil) async -> Bool {
         Self.enableAccessibility()
         await settle()
-        guard let element = accessibilityElements(in: window).first(where: {
+        guard let element = accessibilityElements(in: root ?? window).first(where: {
             $0.accessibilityLabel == title
         }) else {
             print("SwiftUIScreenDriver: no button \(title)")
