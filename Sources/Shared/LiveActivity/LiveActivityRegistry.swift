@@ -346,7 +346,13 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// tokens issued while the app is observing it, so a token rotated while the app was not
     /// running is picked up by `syncPushToStartToken()` instead.
     public func startObservingPushToStartToken() async {
-        for await tokenData in Activity<HALiveActivityAttributes>.pushToStartTokenUpdates {
+        await observePushToStartTokens(Activity<HALiveActivityAttributes>.pushToStartTokenUpdates)
+    }
+
+    /// The loop behind `startObservingPushToStartToken()`, over any sequence of tokens.
+    func observePushToStartTokens<Tokens: AsyncSequence>(_ tokens: Tokens) async where Tokens.Element == Data {
+        var updates = tokens.makeAsyncIterator()
+        while let tokenData = try? await updates.next() {
             Current.Log.verbose("LiveActivityRegistry: new push-to-start token")
             storeAndReportPushToStartToken(Self.hexString(tokenData))
         }
@@ -386,7 +392,14 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// handler, ActivityKit delivers the created activity through this stream. Attach our
     /// normal push-token and lifecycle observers so Core can receive the per-activity token.
     public func startObservingRemoteActivityStarts() async {
-        for await activity in Activity<HALiveActivityAttributes>.activityUpdates {
+        await observeRemoteActivityStarts(Activity<HALiveActivityAttributes>.activityUpdates)
+    }
+
+    /// The loop behind `startObservingRemoteActivityStarts()`, over any sequence of started activities.
+    func observeRemoteActivityStarts<Activities: AsyncSequence>(_ activities: Activities) async
+        where Activities.Element == Activity<HALiveActivityAttributes> {
+        var updates = activities.makeAsyncIterator()
+        while let activity = try? await updates.next() {
             let tag = activity.attributes.tag
 
             if let existing = entries[tag] {
@@ -554,7 +567,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// Report a new activity push token to the server that started the activity (or to all servers
     /// when its origin is unknown — see `tokenTargetServers`).
     /// The token is used by the relay server to send APNs updates directly to this activity.
-    private func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async {
+    func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async {
         let tag = activity.attributes.tag
         // Only report for the activity currently tracked for this tag. A duplicate that has been (or
         // is about to be) collapsed in favour of a newer start must not push its token: that would
