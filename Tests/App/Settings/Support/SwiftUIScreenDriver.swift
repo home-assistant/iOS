@@ -391,7 +391,10 @@ final class SwiftUIScreenDriver {
             let handler = unsafeBitCast(block as AnyObject, to: Handler.self)
             handler(action)
         }
-        await dismissPresented()
+        // Waits for this alert to go, not for nothing to be presented: what the button did may
+        // present something new (another alert, a sheet).
+        host.dismiss(animated: false)
+        await waitUntil { presented !== alert }
     }
 
     /// Dismisses whatever is presented on top of the screen.
