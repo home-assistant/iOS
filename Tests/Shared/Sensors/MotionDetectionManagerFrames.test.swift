@@ -170,6 +170,68 @@ struct MotionDetectionManagerFramesTests {
         }
     }
 
+    /// Capture stops in the background, so motion seen before it is cleared rather than left on.
+    @Test func backgroundingClearsDetectedMotion() async throws {
+        try await withRestoredSettings {
+            let manager = MotionDetectionManager()
+            manager.frameRate = 1_000_000
+            manager.areaThresholdPercent = 10
+            manager.clearDelay = 600
+
+            let observer = Observer()
+            manager.register(observer: observer)
+            defer { manager.unregister(observer: observer) }
+
+            let output = AVCaptureVideoDataOutput()
+            let dark = try frame(luma: 10)
+            let bright = try frame(luma: 240)
+            var luma = true
+            let deadline = Date().addingTimeInterval(10)
+            while !manager.isMotionDetected, Date() < deadline {
+                manager.captureOutput(output, didOutput: luma ? bright : dark, from: placeholderConnection)
+                luma.toggle()
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            try #require(manager.isMotionDetected)
+
+            await MainActor.run {
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+                NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            }
+            try await waitUntil { !manager.isMotionDetected }
+            // Observers hear about it on the main queue.
+            try await waitUntil { observer.changes.last == false }
+
+            // Leave every other listener in the process foregrounded again.
+            await MainActor.run {
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            }
+        }
+    }
+
+    /// The camera is used once authorized, asks the user while undecided, and is refused otherwise.
+    @Test func cameraAuthorizationDecidesWhetherCaptureMayStart() {
+        func decision(_ status: AVAuthorizationStatus, userAllows: Bool = false) -> (Bool?, asked: Bool) {
+            var answer: Bool?
+            var asked = false
+            MotionDetectionManager.checkAuthorization(
+                status: status,
+                requestAccess: { completion in
+                    asked = true
+                    completion(userAllows)
+                },
+                completion: { answer = $0 }
+            )
+            return (answer, asked)
+        }
+
+        #expect(decision(.authorized) == (true, false))
+        #expect(decision(.notDetermined, userAllows: true) == (true, true))
+        #expect(decision(.notDetermined, userAllows: false) == (false, true))
+        #expect(decision(.denied) == (false, false))
+        #expect(decision(.restricted) == (false, false))
+    }
+
     @Test func registrationLifecycleWithoutACamera() async throws {
         try await withRestoredSettings {
             let manager = MotionDetectionManager()

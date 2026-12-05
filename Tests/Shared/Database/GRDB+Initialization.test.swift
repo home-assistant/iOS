@@ -226,6 +226,76 @@ struct GRDBInitializationTests {
         #expect(existingTables.contains(table2.tableName))
         #expect(existingTables.contains(table3.tableName))
     }
+
+    @Test func theAppDatabaseOpensAtItsPathWithItsSchema() throws {
+        let path = makeTestDatabasePath()
+        defer { cleanupDatabase(at: path) }
+        let previous = Current.isAppExtension
+        Current.isAppExtension = false
+        defer { Current.isAppExtension = previous }
+
+        let database = DatabaseQueue.makeAppDatabase(path: path)
+
+        #expect(database.path == path)
+        #expect(try database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+    }
+
+    /// A file that can't be opened leaves the process with an in-memory database that still has the
+    /// schema, so an extension keeps working instead of crashing.
+    @Test func anAppDatabaseThatCannotBeOpenedFallsBackToMemory() throws {
+        let path = (NSTemporaryDirectory() as NSString)
+            .appendingPathComponent("missing-\(UUID().uuidString)/App.sqlite")
+
+        let database = DatabaseQueue.makeAppDatabase(path: path)
+
+        #expect(database.path != path)
+        #expect(!FileManager.default.fileExists(atPath: path))
+        #expect(try database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+    }
+
+    /// The process-wide suspension coordinator resumes the database for a resume and for each
+    /// protected access, and a balanced access leaves nothing behind to suspend.
+    @Test func theSharedSuspensionCoordinatorResumesTheDatabase() {
+        let resumes = ResumeCounter()
+        let token = NotificationCenter.default.addObserver(
+            forName: Database.resumeNotification,
+            object: nil,
+            queue: nil
+        ) { _ in resumes.increment() }
+        defer { NotificationCenter.default.removeObserver(token) }
+
+        AppDatabaseSuspension.resume()
+        AppDatabaseSuspension.beginProtectedAccess()
+        AppDatabaseSuspension.endProtectedAccess(suspend: false)
+
+        #expect(resumes.count >= 2)
+    }
+
+    /// A read-only database keeps its obsolete tables: the drop fails and is only logged.
+    @Test func obsoleteTablesThatCannotBeDroppedStay() throws {
+        let path = makeTestDatabasePath()
+        defer { cleanupDatabase(at: path) }
+        try DatabaseQueue(path: path).write { db in
+            try db.create(table: "entityRegistry") { $0.column("id", .text) }
+        }
+        var configuration = Configuration()
+        configuration.readonly = true
+        let readOnly = try DatabaseQueue(path: path, configuration: configuration)
+
+        DatabaseQueue.deleteOldTables(database: readOnly)
+
+        #expect(try readOnly.read { try $0.tableExists("entityRegistry") })
+    }
+
+    /// A database that can no longer be read is left alone instead of failing the launch.
+    @Test func aClosedDatabaseIsLeftAlone() throws {
+        let database = try DatabaseQueue()
+        try database.close()
+
+        DatabaseQueue.deleteOldTables(database: database)
+
+        #expect(throws: (any Error).self) { try database.read { try $0.tableExists("entityRegistry") } }
+    }
 }
 
 // MARK: - Mock Client Event Store

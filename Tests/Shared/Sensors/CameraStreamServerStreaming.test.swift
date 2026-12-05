@@ -186,6 +186,30 @@ struct CameraStreamServerStreamingTests {
         }
     }
 
+    /// A client that hangs up is dropped once the server notices, and the server keeps running.
+    @Test func aClientThatHangsUpIsDropped() async throws {
+        try await withServer { server, port in
+            server.username = ""
+            server.setActive(true)
+            try await waitUntil { server.isActive }
+
+            let client = Client(port: port)
+            client.send("GET /camera HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+            try await waitUntil { server.clientCount == 1 }
+            client.connection.cancel()
+
+            // Sending frames to the closed connection is what surfaces the hang-up.
+            let pixels = try frame()
+            let deadline = Date().addingTimeInterval(30)
+            while server.clientCount > 0, Date() < deadline {
+                server.handle(frame: pixels)
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            #expect(server.clientCount == 0)
+            #expect(server.isActive)
+        }
+    }
+
     @Test func rejectsClientsWithoutCredentials() async throws {
         try await withServer { server, port in
             server.username = "kiosk"

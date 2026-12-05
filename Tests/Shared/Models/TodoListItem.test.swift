@@ -20,6 +20,24 @@ struct TodoListItemTests {
         return try TodoListItem(data: HAData(value: value))
     }
 
+    @Test("Formats the due date with a time only when the item has one")
+    func formatsDueForDisplay() throws {
+        let timed = try decode(due: "2026-08-26T19:30:00-05:00")
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        #expect(timed.formattedDue == formatter.string(from: instant))
+
+        let allDay = try decode(due: "2026-08-26")
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .short
+        dateFormatter.timeStyle = .none
+        #expect(allDay.formattedDue == allDay.due.map { dateFormatter.string(from: $0) })
+        #expect(allDay.formattedDue != nil)
+
+        #expect(try decode(due: nil).formattedDue == nil)
+    }
+
     @Test("Honours the UTC offset the server sends instead of reading the time as UTC")
     func decodesOffsetDueDatetime() throws {
         let item = try decode(due: "2026-08-26T19:30:00-05:00")

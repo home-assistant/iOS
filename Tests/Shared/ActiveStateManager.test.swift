@@ -38,6 +38,23 @@ class ActiveStateManagerTests: XCTestCase {
         XCTAssertEqual(manager.idleTimer?.isValid, true)
     }
 
+    func testRepeatedNotificationIsIgnored() {
+        notificationCenter.post(name: .init(rawValue: "com.apple.screensaver.didstart"), object: nil)
+        observer.reset()
+
+        notificationCenter.post(name: .init(rawValue: "com.apple.screensaver.didstart"), object: nil)
+        XCTAssertFalse(observer.didUpdate)
+        XCTAssertTrue(manager.states.isScreensavering)
+
+        notificationCenter.post(name: .init(rawValue: "com.apple.screensaver.didstop"), object: nil)
+    }
+
+    func testUnknownNotificationChangesNothing() {
+        _ = (manager as AnyObject).perform(Selector(("notificationDidPost:")), with: Notification(name: .init("unknown")))
+        XCTAssertFalse(observer.didUpdate)
+        XCTAssertTrue(manager.isActive)
+    }
+
     func testObserverRemoval() {
         manager.unregister(observer: observer)
 

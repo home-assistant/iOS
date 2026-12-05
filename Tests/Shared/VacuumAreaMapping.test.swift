@@ -1,4 +1,5 @@
 import Foundation
+import HAKit
 @testable import Shared
 import Testing
 
@@ -45,5 +46,18 @@ struct VacuumAreaMappingTests {
     @Test func unexpectedMappingShapeIsIgnored() {
         // Defensive: a payload whose mapping isn't a dictionary must not crash the picker.
         #expect(VacuumAreaMapping(attributes: ["options": ["vacuum": ["area_mapping": "nope"]]]).areaIds.isEmpty)
+    }
+
+    @Test func registryDataThatIsNotAnEntryHasNoAreas() throws {
+        #expect(try VacuumAreaMapping(data: .array([])) == VacuumAreaMapping(areaIds: []))
+        #expect(try VacuumAreaMapping(data: .dictionary([
+            "options": ["vacuum": ["area_mapping": ["kitchen": ["1"]]]],
+        ])) == VacuumAreaMapping(areaIds: ["kitchen"]))
+    }
+
+    @Test func areasCrossTheWatchWireAsDictionaries() {
+        let area = VacuumAreaMapping.Area(id: "kitchen", name: "Kitchen")
+        #expect(VacuumAreaMapping.Area(wireFormat: area.wireFormat) == area)
+        #expect(VacuumAreaMapping.Area(wireFormat: ["id": "kitchen"]) == nil)
     }
 }
