@@ -41,7 +41,11 @@ struct AppDatabaseUpdaterPipelineTests {
         var areas: [String: [HAAreasRegistryResponse]] = [:]
         var floors: [String: [HAFloorRegistryResponse]] = [:]
         var areaEntities: [String: Set<String>] = [:]
-        func fetchAreasAndItsEntities(for server: Server) async -> [String: Set<String>] { areaEntities }
+        var onFetch: () -> Void = {}
+        func fetchAreasAndItsEntities(for server: Server) async -> [String: Set<String>] {
+            onFetch()
+            return areaEntities
+        }
         func area(for areaId: String, serverId: String) -> HAAreasRegistryResponse? { nil }
         func floor(for floorId: String, serverId: String) -> HAFloorRegistryResponse? { nil }
     }
@@ -62,10 +66,12 @@ struct AppDatabaseUpdaterPipelineTests {
         private let previousCalendars = Current.calendarsModel
 
         /// - Parameter failRequests: whether every request fails instead of returning its fixture.
-        init(failRequests: Bool = false) throws {
+        /// - Parameter onCommand: called with each request's command as it is sent, before it is answered.
+        init(failRequests: Bool = false, onCommand: @escaping (String) -> Void = { _ in }) throws {
             // Every request is answered the moment it is sent, so the pipeline never waits on one.
             self.connection = RespondingHAConnection { request in
-                failRequests
+                onCommand(request.type.command)
+                return failRequests
                     ? .failure(.internal(debugDescription: "offline"))
                     : .success(Fixture.response(for: request.type))
             }
@@ -291,6 +297,47 @@ struct AppDatabaseUpdaterPipelineTests {
         }
         _ = try await run(updater, fixture, expectedFinishes: 1)
         #expect(fixture.connection.sentCommands.isEmpty)
+
+        // Leave every other updater in the process foregrounded again.
+        await activate()
+    }
+
+    /// Backgrounding while a step is in flight lets that step's request finish but writes nothing
+    /// from it on: each later step checks for cancellation first.
+    @Test(arguments: ["states", "config/entity_registry/list_for_display", "config/device_registry/list", "areas"])
+    func backgroundingMidRunSkipsTheRemainingWrites(step: String) async throws {
+        let resignActive = {
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        }
+        let fixture = try Fixture { command in
+            if command == step { resignActive() }
+        }
+        defer { fixture.restore() }
+        if step == "areas" {
+            fixture.areas.areas[fixture.serverId] = [
+                HAAreasRegistryResponse(aliases: [], areaId: "kitchen", name: "Kitchen"),
+            ]
+            fixture.areas.onFetch = resignActive
+        }
+
+        let updater = AppDatabaseUpdater()
+        await activate()
+        _ = try await run(updater, fixture, showProgress: true, expectedFinishes: 1)
+
+        let (registry, devices, areas) = try await fixture.database.read { db in
+            try (
+                EntityRegistryListForDisplay.Entity.fetchCount(db),
+                AppDeviceRegistry.fetchCount(db),
+                AppArea.fetchCount(db)
+            )
+        }
+        #expect(areas == 0)
+        if step != "areas" {
+            #expect(devices == 0)
+        }
+        if step == "states" || step == "config/entity_registry/list_for_display" {
+            #expect(registry == 0)
+        }
 
         // Leave every other updater in the process foregrounded again.
         await activate()

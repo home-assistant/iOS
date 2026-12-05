@@ -43,4 +43,27 @@ struct ClientEventStoreFilesTests {
         #expect(store.getEvents().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
+
+    /// The file is trimmed back to the newest 1000 events once more have been appended.
+    @Test func aFullFileIsTrimmedToTheNewestEvents() throws {
+        let file = temporaryFile()
+        defer { try? FileManager.default.removeItem(at: file) }
+        let store = ClientEventStore(fileURL: file)
+        store.clearAllEvents()
+        let old = try line("old")
+        try Data(String(repeating: old + "\n", count: 1000).utf8).write(to: file)
+
+        // The trim runs every 100 appends counted across the process, so keep appending until it lands.
+        var appended = 0
+        repeat {
+            for _ in 0 ..< 25 {
+                store.addEvent(ClientEvent(text: "new \(appended)", type: .networkRequest))
+                appended += 1
+            }
+        } while store.getEvents().count == 1000 + appended && appended < 1000
+
+        let events = store.getEvents()
+        #expect(events.count < 1000 + appended)
+        #expect(events.last?.text == "new \(appended - 1)")
+    }
 }

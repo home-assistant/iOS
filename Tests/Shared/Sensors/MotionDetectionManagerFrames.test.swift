@@ -199,13 +199,37 @@ struct MotionDetectionManagerFramesTests {
                 NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
             }
             try await waitUntil { !manager.isMotionDetected }
-            #expect(observer.changes.last == false)
+            // Observers hear about it on the main queue.
+            try await waitUntil { observer.changes.last == false }
 
             // Leave every other listener in the process foregrounded again.
             await MainActor.run {
                 NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
             }
         }
+    }
+
+    /// The camera is used once authorized, asks the user while undecided, and is refused otherwise.
+    @Test func cameraAuthorizationDecidesWhetherCaptureMayStart() {
+        func decision(_ status: AVAuthorizationStatus, userAllows: Bool = false) -> (Bool?, asked: Bool) {
+            var answer: Bool?
+            var asked = false
+            MotionDetectionManager.checkAuthorization(
+                status: status,
+                requestAccess: { completion in
+                    asked = true
+                    completion(userAllows)
+                },
+                completion: { answer = $0 }
+            )
+            return (answer, asked)
+        }
+
+        #expect(decision(.authorized) == (true, false))
+        #expect(decision(.notDetermined, userAllows: true) == (true, true))
+        #expect(decision(.notDetermined, userAllows: false) == (false, true))
+        #expect(decision(.denied) == (false, false))
+        #expect(decision(.restricted) == (false, false))
     }
 
     @Test func registrationLifecycleWithoutACamera() async throws {

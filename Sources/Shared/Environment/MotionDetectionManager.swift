@@ -317,11 +317,24 @@ public class MotionDetectionManager: NSObject {
     }
 
     private func checkAuthorization(completion: @escaping (Bool) -> Void) {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        Self.checkAuthorization(
+            status: AVCaptureDevice.authorizationStatus(for: .video),
+            requestAccess: { AVCaptureDevice.requestAccess(for: .video, completionHandler: $0) },
+            completion: completion
+        )
+    }
+
+    /// Answers whether the camera may be used for `status`, asking the user when they haven't decided yet.
+    static func checkAuthorization(
+        status: AVAuthorizationStatus,
+        requestAccess: (@escaping (Bool) -> Void) -> Void,
+        completion: @escaping (Bool) -> Void
+    ) {
+        switch status {
         case .authorized:
             completion(true)
         case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video, completionHandler: completion)
+            requestAccess(completion)
         case .denied, .restricted:
             completion(false)
         @unknown default:
