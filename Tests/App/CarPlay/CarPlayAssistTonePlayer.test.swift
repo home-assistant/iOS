@@ -23,7 +23,7 @@ struct CarPlayAssistTonePlayerTests {
         let duration = CarPlayAssistTonePlayer.segments(for: tone).map(\.duration).reduce(0, +)
         #expect(uint32(data, at: 40) == UInt32(data.count - 44))
 
-        let player = try AVAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue)
+        let player = try CarPlayAssistTonePlayer.makeWAVPlayer(data: data)
         #expect(abs(player.duration - duration) < 0.01)
     }
 
@@ -61,5 +61,131 @@ struct CarPlayAssistTonePlayerTests {
         sut.stop()
         // The delegate hops onto the player's queue; a stop() after it drains that queue.
         sut.stop()
+    }
+
+    // MARK: - Playback bookkeeping
+
+    private final class Completions: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = 0
+
+        func increment() {
+            lock.lock(); defer { lock.unlock() }
+            value += 1
+        }
+
+        var count: Int {
+            lock.lock(); defer { lock.unlock() }
+            return value
+        }
+    }
+
+    private struct PlayerCreationFailed: Error {}
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(30)
+        while !condition(), Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    /// Builds a tone player whose players are stubs, recording each one it creates.
+    private func makeSUT(playResult: Bool = true) -> (CarPlayAssistTonePlayer, () -> [StubToneAudioPlayer]) {
+        let lock = NSLock()
+        var created: [StubToneAudioPlayer] = []
+        let sut = CarPlayAssistTonePlayer(makePlayer: { data in
+            let player = try StubToneAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue)
+            player.playResult = playResult
+            lock.lock(); created.append(player); lock.unlock()
+            return player
+        })
+        return (sut, { lock.lock(); defer { lock.unlock() }; return created })
+    }
+
+    @MainActor
+    @Test func playStartsThePlayerAndCompletesWhenItFinishes() async throws {
+        let (sut, players) = makeSUT()
+        let completions = Completions()
+
+        sut.play(.startRecording) { completions.increment() }
+        let player = try #require(players().first)
+        #expect(player.playCount == 1)
+        #expect(player.delegate === sut)
+        #expect(completions.count == 0)
+
+        sut.audioPlayerDidFinishPlaying(player, successfully: true)
+        try await waitUntil { completions.count == 1 }
+        #expect(completions.count == 1)
+
+        // The finished player is released, so a late callback from it does not complete twice.
+        sut.audioPlayerDidFinishPlaying(player, successfully: true)
+        sut.stop()
+        #expect(completions.count == 1)
+    }
+
+    @MainActor
+    @Test func aDecodeErrorCompletesThePlayback() async throws {
+        let (sut, players) = makeSUT()
+        let completions = Completions()
+
+        sut.play(.error) { completions.increment() }
+        let player = try #require(players().first)
+        sut.audioPlayerDecodeErrorDidOccur(player, error: NSError(domain: "test", code: 1))
+
+        try await waitUntil { completions.count == 1 }
+        #expect(completions.count == 1)
+    }
+
+    @Test func aPlayerThatDoesNotStartCompletesImmediately() throws {
+        let (sut, players) = makeSUT(playResult: false)
+        let completions = Completions()
+
+        sut.play(.processing) { completions.increment() }
+
+        let player = try #require(players().first)
+        #expect(player.playCount == 1)
+        #expect(completions.count == 1)
+    }
+
+    @Test func aPlayerThatCannotBeCreatedCompletesImmediately() {
+        let sut = CarPlayAssistTonePlayer(makePlayer: { _ in throw PlayerCreationFailed() })
+        let completions = Completions()
+
+        sut.play(.processing) { completions.increment() }
+
+        #expect(completions.count == 1)
+    }
+
+    @MainActor
+    @Test func playingAgainStopsThePreviousToneWithoutCompletingIt() async throws {
+        let (sut, players) = makeSUT()
+        let completions = Completions()
+
+        sut.play(.startRecording) { completions.increment() }
+        sut.play(.processing)
+        let created = players()
+        try #require(created.count == 2)
+        #expect(created[0].stopCount == 1)
+
+        // The replaced player's callback is ignored; the new one finishes without a completion.
+        sut.audioPlayerDidFinishPlaying(created[0], successfully: true)
+        sut.audioPlayerDidFinishPlaying(created[1], successfully: true)
+        sut.stop()
+        #expect(completions.count == 0)
+    }
+
+    @MainActor
+    @Test func stopHaltsThePlayerAndDropsItsCompletion() async throws {
+        let (sut, players) = makeSUT()
+        let completions = Completions()
+
+        sut.play(.startRecording) { completions.increment() }
+        let player = try #require(players().first)
+        sut.stop()
+
+        #expect(player.stopCount == 1)
+        sut.audioPlayerDidFinishPlaying(player, successfully: true)
+        sut.stop()
+        #expect(completions.count == 0)
     }
 }
