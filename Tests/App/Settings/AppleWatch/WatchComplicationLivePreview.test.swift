@@ -46,7 +46,7 @@ struct WatchComplicationLivePreviewTests {
     @Test func anUnrefreshableTokenGivesNoBearerToken() async {
         let server = Server.fake(update: { info in
             info.connection.set(address: LoopbackServers.url, for: .external)
-            info.token.expiration = Date(timeIntervalSinceNow: -3600)
+            info.token.expiration = .distantPast
         })
         await #expect(WatchComplicationLivePreview.bearerToken(for: server) == nil)
     }
