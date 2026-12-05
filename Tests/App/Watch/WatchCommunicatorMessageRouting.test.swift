@@ -803,6 +803,8 @@ struct WatchCommunicatorMessageRoutingTests {
     @Test func topViewControllerIsTheFrontmostPresentedController() {
         let top = WatchCommunicatorService.topViewController()
         #expect(top?.presentedViewController == nil)
+        // Unless a test replaces it, the import is presented over that controller.
+        #expect(WatchCommunicatorService().topViewController() === top)
     }
 
     private final class DismissRecordingViewController: UIViewController {
