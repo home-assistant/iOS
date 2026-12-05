@@ -103,9 +103,14 @@ final class SwiftUIScreenDriver {
         navigationController?.viewControllers.count ?? 0
     }
 
-    /// The view of the screen currently on top of the navigation stack.
+    /// The view of the screen currently on top of the navigation stack, or of a presented sheet that
+    /// has no navigation stack of its own.
     var topView: UIView {
-        navigationController?.topViewController?.view ?? host.view
+        if let presented, !(presented is UIAlertController),
+           (Self.firstDescendant(of: presented) as UINavigationController?) == nil {
+            return presented.view
+        }
+        return navigationController?.topViewController?.view ?? host.view
     }
 
     func pop() async {

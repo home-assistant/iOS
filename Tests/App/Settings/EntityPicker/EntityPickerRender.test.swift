@@ -4,6 +4,7 @@ import GRDB
 import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// Lays the entity picker out in each of its modes against entities seeded in the app database, and
 /// drives its rows so the single and multiple selection flows run.
@@ -41,7 +42,13 @@ struct EntityPickerRenderTests {
     ) async throws {
         let previous = Current.servers
         let manager = FakeServerManager(initial: 0)
-        let servers = (0 ..< serverCount).map { _ in manager.addFake() }
+        // Loopback addresses: nothing the picker starts may reach a real Home Assistant.
+        let servers = (0 ..< serverCount).map { index in
+            var info = ServerInfo.fake()
+            info.remoteName = "Server \(index + 1)"
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+            return manager.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
+        }
         Current.servers = manager
         let serverId = servers[0].identifier.rawValue
         defer {
@@ -240,6 +247,116 @@ struct EntityPickerRenderTests {
             #expect(box.entity?.name == "Kitchen Light")
             await harness.close()
         }
+    }
+
+    // MARK: - Section headers, confirmation and filters
+
+    /// A section's Select all picks each of its entities and then offers Remove all; confirming
+    /// several reports them all, confirming one hands it over as the selection.
+    @Test func selectAllAndConfirmingReportTheSelection() async throws {
+        try await withSeededServers(serverCount: 1) { serverId in
+            let box = SelectionBox()
+            let driver = await SwiftUIScreenDriver.show(
+                EntityPicker(
+                    selectedServerId: serverId,
+                    selectedEntity: box.binding,
+                    domainFilter: nil,
+                    mode: .list,
+                    allowMultipleSelection: true,
+                    onMultipleSelectionConfirmed: { box.confirmed = $0 }
+                ),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count >= 4 })
+
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.selectAll))
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.removeAll))
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.selectAll))
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.addSelected(2)))
+            #expect(Set(box.confirmed.map(\.entityId)) == ["light.kitchen", "light.bedroom"])
+            #expect(box.entity == nil)
+        }
+    }
+
+    @Test func confirmingASingleEntityHandsItOverAsTheSelection() async throws {
+        try await withSeededServers(serverCount: 1) { serverId in
+            let box = SelectionBox()
+            let driver = await SwiftUIScreenDriver.show(
+                EntityPicker(
+                    selectedServerId: serverId,
+                    selectedEntity: box.binding,
+                    domainFilter: nil,
+                    mode: .list,
+                    allowMultipleSelection: true,
+                    onMultipleSelectionConfirmed: { box.confirmed = $0 }
+                ),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count >= 4 })
+
+            let row = try #require(driver.rows.first { $0.section > 0 })
+            await driver.tapRow(row)
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.addSelected(1)))
+            #expect(box.entity?.serverId == serverId)
+            #expect(box.confirmed.isEmpty)
+        }
+    }
+
+    /// The filter capsules switch server, area, domain and grouping; the reset capsule clears them.
+    @Test func filterMenusNarrowTheListAndResetClearsThem() async throws {
+        try await withSeededServers { serverId in
+            let box = SelectionBox()
+            let driver = await SwiftUIScreenDriver.show(
+                EntityPicker(selectedServerId: serverId, selectedEntity: box.binding, domainFilter: nil, mode: .list),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            let entityRows = { driver.rows.filter { $0.section > 0 }.count }
+            await #expect(driver.waitUntil { entityRows() == 4 })
+
+            @MainActor func menu(offering title: String) async throws -> UIButton {
+                for button in driver.menuButtons {
+                    if await driver.menuItemTitles(of: button).contains(title) {
+                        return button
+                    }
+                }
+                throw MenuNotFound(title: title)
+            }
+
+            let labelsBefore = await Set(driver.accessibilityLabels())
+
+            try await #require(driver.chooseMenuItem("Kitchen", in: menu(offering: "Kitchen")))
+            await #expect(driver.waitUntil { entityRows() == 2 })
+
+            let switchName = Domain.switch.name
+            try await #require(driver.chooseMenuItem(switchName, in: menu(offering: switchName)))
+            await #expect(driver.waitUntil { entityRows() == 0 })
+            let allDomains = L10n.EntityPicker.Filter.Domain.All.title
+            try await #require(driver.chooseMenuItem(allDomains, in: menu(offering: allDomains)))
+
+            let byDomain = EntityGrouping.domain.displayName
+            try await #require(driver.chooseMenuItem(byDomain, in: menu(offering: byDomain)))
+
+            // The reset capsule only shows while a filter is set: the one new label that is not a
+            // capsule showing its choice.
+            let choices: Set<String> = Set(["Kitchen", "Server 2", Domain.light.name, Domain.sensor.name, switchName])
+                .union(EntityGrouping.allCases.map(\.displayName))
+            let newLabels = await Set(driver.accessibilityLabels()).subtracting(labelsBefore).subtracting(choices)
+            try #require(newLabels.count == 1)
+            let reset = try #require(newLabels.first)
+            try await #require(driver.tapButton(titled: reset))
+            await #expect(driver.waitUntil { entityRows() == 4 })
+
+            // The second server has no entities.
+            try await #require(driver.chooseMenuItem("Server 2", in: menu(offering: "Server 2")))
+            await #expect(driver.waitUntil { entityRows() == 0 })
+        }
+    }
+
+    private struct MenuNotFound: Error {
+        let title: String
     }
 }
 

@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 import SFSafeSymbols
+@testable import Shared
 import SwiftUI
 import Testing
 import UIKit
@@ -75,5 +76,54 @@ struct EntityFilterPickerViewTests {
         }
         controller.view.layoutIfNeeded()
         #expect(controller.view.bounds.width == 390)
+    }
+
+    /// Each style's menu lists the items and picking one stores its id; in the compact style the
+    /// empty id stands for no filter.
+    @MainActor
+    @Test func menusStoreThePickedItem() async throws {
+        final class Box {
+            var compact: String? = "1"
+            var description: String?
+        }
+        let box = Box()
+        let items: [EntityFilterPickerView.PickerItem] = [
+            .init(id: "", title: "All"),
+            .init(id: "1", title: "Home"),
+            .init(id: "2", title: "Office"),
+        ]
+        let driver = await SwiftUIScreenDriver.show(VStack {
+            EntityFilterPickerView(
+                title: "Server",
+                icon: .serverRack,
+                pickerItems: items,
+                selectedItemId: Binding(get: { box.compact }, set: { box.compact = $0 })
+            )
+            EntityFilterPickerView(
+                title: "Area",
+                icon: .houseFill,
+                pickerItems: items,
+                selectedItemId: Binding(get: { box.description }, set: { box.description = $0 }),
+                style: .descriptionContent
+            )
+        })
+        defer { driver.close() }
+        let menus = driver.menuButtons
+        try #require(menus.count == 2)
+
+        let compactTitles = await driver.menuItemTitles(of: menus[0])
+        #expect(compactTitles == ["All", "Home", "Office"])
+        try await #require(driver.chooseMenuItem("Office", in: menus[0]))
+        #expect(box.compact == "2")
+        try await #require(driver.chooseMenuItem("All", in: menus[0]))
+        #expect(box.compact == nil)
+
+        try await #require(driver.chooseMenuItem("Home", in: menus[1]))
+        #expect(box.description == "1")
+        // The picked item stays listed, marked as the current one.
+        let descriptionTitles = await driver.menuItemTitles(of: menus[1])
+        #expect(descriptionTitles == ["All", "Home", "Office"])
+        try await #require(driver.chooseMenuItem("All", in: menus[1]))
+        #expect(box.description == "")
     }
 }
