@@ -11,6 +11,10 @@ final class NetworkStatusSensorUpdateSignaler: NotificationSensorUpdateSignaler,
         )
     }
 
+    override func sender(of name: Notification.Name) -> AnyObject? {
+        Current.systemStatus.networkPathMonitor
+    }
+
     override func didStartObserving() {
         // The monitor only posts once it has been started, which the first read does, and only on a
         // change: a path it had already evaluated before anything listened is replayed here, since the
