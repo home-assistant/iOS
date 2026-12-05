@@ -50,6 +50,9 @@ struct DebugView: View {
     /// Starts a new push registration while resetting the app. Tests swap it to stay off Firebase.
     var resetPushRegistration: () async -> Void = DebugView.resetPushID
 
+    /// How long a reset waits, once a server's token is revoked, before disconnecting from it.
+    var serverDisconnectDelay = 13
+
     private static let deleteKeychainDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -711,7 +714,7 @@ struct DebugView: View {
             resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.revokingToken(api.server.info.name)
             await revokeToken(api: api)
             resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.disconnecting(api.server.info.name)
-            await wait(seconds: 13)
+            await wait(seconds: serverDisconnectDelay)
             api.connection.disconnect()
         }
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.removingServers

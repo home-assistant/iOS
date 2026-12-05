@@ -6,6 +6,7 @@ import HAKit_Mocks
 import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// Drives the watch home configuration screen, its folders and the folder editor.
 /// Shared state: the screens read `Current.database`, `Current.servers` and
@@ -159,6 +160,34 @@ struct WatchHomeCustomizationRenderTests {
                 viewModel.watchConfig.items.first { $0.id == "folder" }?.displayText == "Upstairs"
             })
             await driver.dismissPresented()
+        }
+    }
+
+    /// The folder editor's color pickers write the icon, background and text colors it saves.
+    @Test func folderEditorSavesThePickedColors() async throws {
+        var saved: [MagicItem] = []
+        let folder = MagicItem(
+            id: "folder",
+            serverId: "",
+            type: .folder,
+            customization: .init(iconColor: "#000000", textColor: "#FFFFFF", backgroundColor: "#000000"),
+            displayText: "Downstairs"
+        )
+        let driver = await SwiftUIScreenDriver.show(FolderEditView(folder: folder) { saved.append($0) })
+        defer { driver.close() }
+
+        let wells = driver.views(of: UIColorWell.self)
+        try #require(wells.count >= 3)
+        for well in wells {
+            well.selectedColor = .red
+            well.sendActions(for: .valueChanged)
+        }
+        await driver.settle()
+        try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+
+        let customization = try #require(saved.first?.customization)
+        for color in [customization.iconColor, customization.backgroundColor, customization.textColor] {
+            #expect(color?.uppercased() == "FF0000", "\(String(describing: color))")
         }
     }
 

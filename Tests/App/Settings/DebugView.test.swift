@@ -428,28 +428,30 @@ struct DebugViewTests {
         await #expect(driver.waitUntil { Current.settingsStore.carPlayAssistDebugSettings == .default })
     }
 
-    /// Resetting the app, once confirmed, wipes the local data, starts a new push registration and
-    /// sends the app back to onboarding. Without servers it skips the token revocation, whose fixed
-    /// wait per server would hold the shared state for a quarter of a minute.
+    /// Resetting the app, once confirmed, revokes each server's token, removes the servers, wipes the
+    /// local data, starts a new push registration and sends the app back to onboarding.
     @Test func confirmingTheResetWipesTheAppAndReturnsToOnboarding() async throws {
         let previousServers = Current.servers
         let previousObservation = Current.onboardingObservation
-        let servers = FakeServerManager(initial: 0)
+        let servers = LoopbackServers.manager()
         let observation = OnboardingStateObservation()
         let observer = RecordingOnboardingStateObserver()
         observation.register(observer: observer)
         Current.servers = servers
         Current.onboardingObservation = observation
         defer {
+            Current.resetAPICache(for: servers.all.map(\.identifier))
             Current.servers = previousServers
             Current.onboardingObservation = previousObservation
         }
+        #expect(servers.all.count == 1)
 
         var clearedLocalData = 0
         var resetPushRegistrations = 0
         var view = DebugView()
         view.clearLocalData = { clearedLocalData += 1 }
         view.resetPushRegistration = { resetPushRegistrations += 1 }
+        view.serverDisconnectDelay = 0
 
         let driver = await SwiftUIScreenDriver.show(view)
         defer { driver.close() }
@@ -462,5 +464,6 @@ struct DebugViewTests {
         await #expect(driver.waitUntil(timeout: 30) { observer.states == [.needed(.logout)] })
         #expect(clearedLocalData == 1)
         #expect(resetPushRegistrations == 1)
+        #expect(servers.all.isEmpty)
     }
 }

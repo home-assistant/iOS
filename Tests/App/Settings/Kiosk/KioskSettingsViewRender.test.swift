@@ -4,6 +4,7 @@ import GRDB
 import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// Walks the kiosk settings: the main screen, the screensaver settings with their clock and dimming
 /// pages, the sensors and the settings-entry customization, flipping every toggle on the way.
@@ -211,6 +212,26 @@ struct KioskSettingsViewRenderTests {
 
             await #expect(driver.waitUntil { viewModel.isUnlocked })
             #expect(context.evaluations == 2)
+        }
+    }
+
+    /// The settings entry's color pickers store the colors picked for it.
+    @Test func entryCustomizationStoresThePickedColors() async throws {
+        try await withLoopbackKiosk(KioskSettings(enabled: true)) {
+            let viewModel = KioskSettingsViewModel()
+            let driver = await SwiftUIScreenDriver.show(KioskSettingsEntryCustomizationView(viewModel: viewModel))
+            defer { driver.close() }
+
+            let wells = driver.views(of: UIColorWell.self)
+            try #require(wells.count == 2)
+            for well in wells {
+                well.selectedColor = .red
+                well.sendActions(for: .valueChanged)
+            }
+            await driver.settle()
+
+            #expect(viewModel.settings.settingsEntryBackgroundColor?.uppercased() == "FF0000")
+            #expect(viewModel.settings.settingsEntryIconColor?.uppercased() == "FF0000")
         }
     }
 
