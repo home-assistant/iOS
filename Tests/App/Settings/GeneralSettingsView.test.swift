@@ -69,4 +69,38 @@ struct GeneralSettingsViewTests {
         #expect(store.pinchToZoom != pinch)
         #expect(prefs.bool(forKey: keys.openInPrivateTab.rawValue))
     }
+
+    /// The browser and page zoom pickers store the choice made in their menus.
+    @Test func pickersStoreTheChoice() async throws {
+        let store = Current.settingsStore
+        let browserKey = GeneralSettingsUserDefaultKey.openInBrowser.rawValue
+        let savedBrowser = prefs.object(forKey: browserKey)
+        let savedZoom = store.pageZoom
+        let previousCatalyst = Current.isCatalyst
+        defer {
+            prefs.set(savedBrowser, forKey: browserKey)
+            store.pageZoom = savedZoom
+            Current.isCatalyst = previousCatalyst
+        }
+        Current.isCatalyst = false
+        prefs.set(OpenInBrowser.SafariInApp.rawValue, forKey: browserKey)
+        let zoom = try #require(SettingsStore.PageZoom.allCases.first { $0 != savedZoom })
+
+        // Each choice redraws the whole screen, so every pick gets a freshly shown screen.
+        @MainActor func choose(_ title: String) async throws {
+            let driver = await SwiftUIScreenDriver.show(GeneralSettingsView())
+            defer { driver.close() }
+            for button in driver.menuButtons {
+                if await driver.menuItemTitles(of: button).contains(title) {
+                    try await #require(driver.chooseMenuItem(title, in: button))
+                    return
+                }
+            }
+            Issue.record("No menu offers \(title)")
+        }
+        try await choose(OpenInBrowser.Safari.title)
+        #expect(prefs.string(forKey: browserKey) == OpenInBrowser.Safari.rawValue)
+        try await choose(zoom.description)
+        #expect(store.pageZoom == zoom)
+    }
 }

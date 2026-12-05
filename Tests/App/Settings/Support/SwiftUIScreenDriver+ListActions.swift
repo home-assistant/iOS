@@ -114,6 +114,10 @@ extension SwiftUIScreenDriver {
         }
         body(actions)
         interaction.dismissMenu()
+        // The next menu only opens once this one has finished closing.
+        await waitUntil(timeout: 5) {
+            (interaction.value(forKey: "_hasVisibleMenu") as? Bool) != true
+        }
         await settle()
     }
 
