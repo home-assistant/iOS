@@ -469,6 +469,24 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         XCTAssertEqual(navigator.pushedTemplates.count, 1)
     }
 
+    /// A configuration that cannot be read still leaves the tab usable: an empty grid offering to add.
+    func testAnUnreadableConfigurationShowsTheEmptyGrid() throws {
+        guard #available(iOS 26.0, *) else { return }
+        let broken = try DatabaseQueue()
+        Current.database = { broken }
+        let viewModel = CarPlayQuickAccessViewModel()
+        sut = CarPlayQuickAccessTemplate(viewModel: viewModel)
+        sut.navigatorOverride = navigator
+
+        viewModel.update()
+        drainMainQueue()
+
+        let addTile = try XCTUnwrap(imageRows().first)
+        XCTAssertEqual(addTile.elements.count, 1)
+        CarPlayTestRows.tapImageRow(addTile, index: 0)
+        XCTAssertEqual(navigator.pushedTemplates.count, 1)
+    }
+
     /// The list layout ends with Add and Edit rows; Edit lists the configured items with the
     /// same names and context the Quick Access rows show.
     func testListFooterRowsOpenTheAddAndEditFlows() throws {
