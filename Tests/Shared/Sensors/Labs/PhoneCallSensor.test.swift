@@ -53,10 +53,15 @@ class PhoneCallSensorTests: LabsSensorTestCase {
         var signals = 0
         let signaler = PhoneCallSensorUpdateSignaler(signal: { signals += 1 })
 
+        let center = NotificationCenter()
+        signaler.notificationCenter = center
+        let observer = Current.systemStatus.phoneCallObserver
+
         signaler.observe()
-        NotificationCenter.default.post(name: PhoneCallObserver.didChangeNotification, object: nil)
+        center.post(name: PhoneCallObserver.didChangeNotification, object: PhoneCallObserver())
+        center.post(name: PhoneCallObserver.didChangeNotification, object: observer)
         signaler.stopObserving()
-        NotificationCenter.default.post(name: PhoneCallObserver.didChangeNotification, object: nil)
+        center.post(name: PhoneCallObserver.didChangeNotification, object: observer)
 
         XCTAssertEqual(signals, 1)
     }

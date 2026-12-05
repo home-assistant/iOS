@@ -13,5 +13,9 @@ final class AudioRouteSensorUpdateSignaler: NotificationSensorUpdateSignaler, Se
             ]
         )
     }
+
+    override func sender(of name: Notification.Name) -> AnyObject? {
+        name == SystemStatusWrapper.carPlaySceneDidChangeNotification ? Current.systemStatus : nil
+    }
 }
 #endif

@@ -10,6 +10,10 @@ final class PhoneCallSensorUpdateSignaler: NotificationSensorUpdateSignaler, Sen
         )
     }
 
+    override func sender(of name: Notification.Name) -> AnyObject? {
+        Current.systemStatus.phoneCallObserver
+    }
+
     override func willStartObserving() {
         // iOS only reports calls to an observer that exists.
         _ = Current.systemStatus.phoneCalls()
