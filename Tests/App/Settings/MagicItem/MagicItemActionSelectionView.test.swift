@@ -365,4 +365,51 @@ struct MagicItemActionSelectionViewTests {
             await drain(connection, driver)
         }
     }
+
+    /// Without an action the picker offers to choose one; its list reloads on request, reports a
+    /// server that cannot list its actions only in the log, and closes without choosing.
+    @Test func theActionPickerReloadsAndClosesWithoutChoosing() async throws {
+        try await withWorld { serverId, connection in
+            var selected: String?
+            let driver = await SwiftUIScreenDriver.show(List {
+                ServerActionPicker(
+                    serverId: serverId,
+                    selectedActionId: Binding(get: { selected }, set: { selected = $0 })
+                )
+            })
+            defer { driver.close() }
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains(L10n.MagicItem.Action.PerformAction.Picker.placeholder))
+
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            // Every request fails, so the list stays empty.
+            await #expect(driver.waitUntil { !connection.pendingRequests.isEmpty })
+            // Fails every request until none has been pending for a few turns.
+            func failPending() async {
+                var quietTurns = 0
+                let deadline = Date().addingTimeInterval(10)
+                while quietTurns < 5, Date() < deadline {
+                    if connection.pendingRequests.isEmpty {
+                        quietTurns += 1
+                    } else {
+                        quietTurns = 0
+                        connection.pendingRequests.removeFirst()
+                            .completion(.failure(.internal(debugDescription: "unavailable")))
+                    }
+                    await driver.settle(1)
+                }
+            }
+            await failPending()
+
+            // Reload is the trailing bar button, Close the leading one.
+            try #require(driver.barButtons.count == 2)
+            await driver.tapBarButton(0)
+            await #expect(driver.waitUntil { !connection.pendingRequests.isEmpty })
+            await failPending()
+            await driver.tapBarButton(1)
+            await #expect(driver.waitUntil { driver.presented == nil })
+            #expect(selected == nil)
+        }
+    }
 }
