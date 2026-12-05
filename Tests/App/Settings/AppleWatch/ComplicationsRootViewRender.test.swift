@@ -232,6 +232,31 @@ struct ComplicationsRootViewRenderTests {
         }
     }
 
+    /// Tapping a complication opens it in the builder, in a sheet.
+    @Test func aComplicationOpensInTheBuilder() async throws {
+        try await LoopbackServers.with { servers, _ in
+            try await SettingsTestDatabase.with({ db in
+                try WatchComplicationConfig(
+                    serverId: servers.all[0].identifier.rawValue,
+                    kind: .entity,
+                    name: "Outside temperature",
+                    entityId: "sensor.outside"
+                ).insert(db)
+            }) { _ in
+                let driver = await SwiftUIScreenDriver.show(ComplicationsRootView())
+                defer { driver.close() }
+                #expect(driver.presented == nil)
+
+                let labels = await driver.accessibilityLabels()
+                let row = try #require(labels.first { $0.contains("Outside temperature") })
+                try await #require(driver.tapButton(titled: row))
+
+                await #expect(driver.waitUntil { driver.presented != nil })
+                await driver.dismissPresented()
+            }
+        }
+    }
+
     @Test func familyPickerExplainsTheOneComplicationLimit() async throws {
         try await withWorld { _ in
             try await familyPicker()
