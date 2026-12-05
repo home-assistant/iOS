@@ -299,4 +299,108 @@ struct ThreadCredentialFlowsTests {
         }
         #expect(empty.showAlert)
     }
+
+    // MARK: - Management screen interactions
+
+    /// Every view and accessibility node under `root`, with the elements SwiftUI exposes for its rows.
+    private func accessibilityNodes(in root: NSObject) -> [NSObject] {
+        var found: [NSObject] = []
+        var stack: [NSObject] = [root]
+        while let node = stack.popLast() {
+            found.append(node)
+            if let elements = node.accessibilityElements as? [NSObject] {
+                stack.append(contentsOf: elements)
+            } else {
+                let count = node.accessibilityElementCount()
+                if count > 0, count != NSNotFound {
+                    for index in 0 ..< count {
+                        if let element = node.accessibilityElement(at: index) as? NSObject {
+                            stack.append(element)
+                        }
+                    }
+                }
+            }
+            if let view = node as? UIView {
+                stack.append(contentsOf: view.subviews)
+            }
+        }
+        return found
+    }
+
+    /// Whether an element on screen is labelled `label`. Accessibility is switched on by
+    /// `accessibilityLabels()` when the screen is shown.
+    private func shows(_ label: String, in driver: SwiftUIScreenDriver) -> Bool {
+        driver.window.layoutIfNeeded()
+        return accessibilityNodes(in: driver.window)
+            .contains { $0.isAccessibilityElement && $0.accessibilityLabel == label }
+    }
+
+    @Test func theManagementScreenListsTheLoadedCredentials() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        environment.client.credentials = [Self.credential("home"), Self.credential("office")]
+        let driver = await SwiftUIScreenDriver.show(
+            ThreadCredentialsManagementView(),
+            size: CGSize(width: 390, height: 844)
+        )
+        defer { driver.close() }
+        _ = await driver.accessibilityLabels()
+
+        // Each credential is a collapsed panel in the Apple Keychain section.
+        try await requireEventually { shows("Apple Keychain", in: driver) }
+        #expect(shows("Expand", in: driver))
+    }
+
+    private func showDetails(_ environment: Environment) async -> (SwiftUIScreenDriver, String) {
+        let viewModel = ThreadCredentialsManagementViewModel()
+        let driver = await SwiftUIScreenDriver.show(
+            ThreadCredentialDetailsView(source: .Apple, credential: Self.credential("home"))
+                .environmentObject(viewModel),
+            size: CGSize(width: 390, height: 844)
+        )
+        _ = await driver.accessibilityLabels()
+        return (driver, L10n.Thread.TransterToHomeassistant.title)
+    }
+
+    @Test func aKeychainCredentialIsTransferredToHomeAssistant() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        let (driver, transfer) = await showDetails(environment)
+        defer { driver.close() }
+
+        await #expect(driver.tapButton(titled: transfer))
+        let connection = try #require(environment.connections.first)
+        try await requireEventually { !connection.pendingRequests.isEmpty }
+        let request = try #require(connection.pendingRequests.first)
+        #expect(request.request.type.command == "thread/add_dataset_tlv")
+        #expect(request.request.data["tlv"] as? String == "tlv-home")
+        request.completion(.success(.empty))
+
+        // The button shows the outcome, then offers the transfer again.
+        try await requireEventually { !shows(transfer, in: driver) }
+        let deadline = Date().addingTimeInterval(30)
+        while !shows(transfer, in: driver), Date() < deadline {
+            await driver.settle()
+        }
+        #expect(shows(transfer, in: driver))
+    }
+
+    @Test func aRejectedTransferShowsTheFailure() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        let (driver, transfer) = await showDetails(environment)
+        defer { driver.close() }
+
+        await #expect(driver.tapButton(titled: transfer))
+        let connection = try #require(environment.connections.first)
+        try await requireEventually { !connection.pendingRequests.isEmpty }
+        try #require(connection.pendingRequests.first).completion(.failure(.internal(debugDescription: "rejected")))
+
+        try await requireEventually { !shows(transfer, in: driver) }
+        let deadline = Date().addingTimeInterval(30)
+        while !shows(transfer, in: driver), Date() < deadline {
+            await driver.settle()
+        }
+        #expect(shows(transfer, in: driver))
+    }
 }
