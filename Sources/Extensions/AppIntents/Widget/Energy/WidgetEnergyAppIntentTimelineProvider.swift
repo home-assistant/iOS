@@ -10,7 +10,7 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     static let expiration: Measurement<UnitDuration> = .init(value: 15, unit: .minutes)
 
-    func placeholder(in context: Context) -> WidgetEnergyEntry {
+    func placeholder(in context: some WidgetTimelineContext) -> WidgetEnergyEntry {
         // The headline figures are the sample day's own totals, so the gallery card doesn't quote
         // numbers the chart beneath it contradicts.
         let points = WidgetEnergyChartSample.day(startingAt: Calendar.current.startOfDay(for: Current.date()))
@@ -28,7 +28,10 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
         )
     }
 
-    func snapshot(for configuration: WidgetEnergyAppIntent, in context: Context) async -> WidgetEnergyEntry {
+    func snapshot(
+        for configuration: WidgetEnergyAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetEnergyEntry {
         // The widget gallery/picker shows a snapshot with `isPreview` set — serve mocked data there
         // instead of hitting the server.
         if context.isPreview {
@@ -37,7 +40,10 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
         return await (try? entry(for: configuration, in: context)) ?? placeholder(in: context)
     }
 
-    func timeline(for configuration: WidgetEnergyAppIntent, in context: Context) async -> Timeline<Entry> {
+    func timeline(
+        for configuration: WidgetEnergyAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> Timeline<Entry> {
         if context.isPreview {
             return .init(entries: [placeholder(in: context)], policy: .never)
         }
@@ -56,7 +62,10 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     // MARK: - Entry building
 
-    private func entry(for configuration: WidgetEnergyAppIntent, in context: Context) async throws -> Entry {
+    private func entry(
+        for configuration: WidgetEnergyAppIntent,
+        in context: some WidgetTimelineContext
+    ) async throws -> Entry {
         guard let server = configuration.server.getServer() ?? Current.servers.all.first else {
             Current.Log.error("Energy widget: no server available (selected id: \(configuration.server.id))")
             return WidgetEnergyEntry(period: configuration.period, isConfigured: false, loadFailed: true)

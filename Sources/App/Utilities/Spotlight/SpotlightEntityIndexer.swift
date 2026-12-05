@@ -44,23 +44,35 @@ final class SpotlightEntityIndexer: ServerObserver {
         let signature: String
     }
 
-    private let index = CSSearchableIndex(name: Constants.indexName)
-    private let defaults = UserDefaults(suiteName: AppConstants.AppGroupID)
+    private let index: CSSearchableIndex
+    private let defaults: UserDefaults?
+    private let notificationCenter: NotificationCenter
     private var databaseObserver: NSObjectProtocol?
     private var backgroundObserver: NSObjectProtocol?
     private var foregroundObserver: NSObjectProtocol?
     private var exposureObserver: NSObjectProtocol?
-    private var reindexTask: Task<Void, Never>?
+    /// The scheduled or running pass. Readable by tests.
+    private(set) var reindexTask: Task<Void, Never>?
     /// Set when a pass was cancelled or deferred because the app left the foreground, so the next
     /// foreground redoes it instead of waiting for another database update.
     private var needsReindexOnForeground = false
 
-    private init() {}
+    /// The app uses `shared`; tests create their own instance with an index, defaults suite and
+    /// notification center of their own.
+    init(
+        indexName: String? = nil,
+        defaults: UserDefaults? = UserDefaults(suiteName: AppConstants.AppGroupID),
+        notificationCenter: NotificationCenter = .default
+    ) {
+        self.index = CSSearchableIndex(name: indexName ?? Constants.indexName)
+        self.defaults = defaults
+        self.notificationCenter = notificationCenter
+    }
 
     func start() {
         guard databaseObserver == nil else { return }
 
-        databaseObserver = NotificationCenter.default.addObserver(
+        databaseObserver = notificationCenter.addObserver(
             forName: .appDatabaseUpdaterDidFinishRoutine,
             object: nil,
             queue: .main
@@ -72,7 +84,7 @@ final class SpotlightEntityIndexer: ServerObserver {
         // Catalyst is excluded like the rest of its lifecycle handling: it can sit in .background
         // without a foreground transition ever following, which would defer the reindex forever.
         if !Current.isCatalyst {
-            backgroundObserver = NotificationCenter.default.addObserver(
+            backgroundObserver = notificationCenter.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification,
                 object: nil,
                 queue: .main
@@ -81,7 +93,7 @@ final class SpotlightEntityIndexer: ServerObserver {
                     self?.cancelPendingReindex()
                 }
             }
-            foregroundObserver = NotificationCenter.default.addObserver(
+            foregroundObserver = notificationCenter.addObserver(
                 forName: UIApplication.willEnterForegroundNotification,
                 object: nil,
                 queue: .main
@@ -93,7 +105,7 @@ final class SpotlightEntityIndexer: ServerObserver {
         }
         // Changing which servers Siri may use has to take effect now, not at the next database
         // update: the index and the App Shortcut parameters are what actually carry the change.
-        exposureObserver = NotificationCenter.default.addObserver(
+        exposureObserver = notificationCenter.addObserver(
             forName: .siriEntityExposureDidChange,
             object: nil,
             queue: .main

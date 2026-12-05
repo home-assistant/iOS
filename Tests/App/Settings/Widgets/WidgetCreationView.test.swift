@@ -60,6 +60,33 @@ struct WidgetCreationViewTests {
         }
     }
 
+    /// Items can be reordered and swiped away; saving without a name is refused with an alert, and
+    /// once named the widget is stored with the items in their new order.
+    @Test func itemsAreReorderedAndDeletedBeforeSaving() async throws {
+        try await withWorld { database in
+            var dismissed = 0
+            let driver = await SwiftUIScreenDriver.show(WidgetCreationView(
+                widget: CustomWidget(id: "w", name: "", items: Self.items(3))
+            ) { dismissed += 1 })
+            defer { driver.close() }
+
+            await driver.moveRow(from: IndexPath(item: 0, section: 2), to: IndexPath(item: 2, section: 2))
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: 2)))
+            #expect(driver.rowCount(inSection: 2) == 3)
+
+            try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.okLabel)
+            #expect(dismissed == 0)
+
+            await driver.type("Kitchen")
+            try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            await #expect(driver.waitUntil { dismissed == 1 })
+            let stored = try await database.read { db in try CustomWidget.fetchAll(db) }
+            #expect(stored.first?.items.map(\.id) == ["light.light_2", "light.light_0"])
+        }
+    }
+
     private func withWorld(_ body: (DatabaseQueue) async throws -> Void) async throws {
         let previousProvider = Current.magicItemProvider
         defer { Current.magicItemProvider = previousProvider }

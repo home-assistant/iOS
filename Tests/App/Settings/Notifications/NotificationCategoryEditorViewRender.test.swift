@@ -161,7 +161,11 @@ struct NotificationCategoryEditorViewRenderTests {
 
     private func withServer(_ body: () async throws -> Void) async throws {
         let previous = Current.servers
-        let servers = FakeServerManager(initial: 1)
+        let servers = FakeServerManager(initial: 0)
+        // A loopback address: nothing the editors start may reach a real Home Assistant.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         let api = HomeAssistantAPI(server: servers.all[0])
         api.connection = HAMockConnection()
         Current.setCachedApi(api, for: servers.all[0].identifier)
@@ -171,5 +175,45 @@ struct NotificationCategoryEditorViewRenderTests {
             Current.servers = previous
         }
         try await body()
+    }
+
+    // MARK: - Actions
+
+    private enum Sections {
+        static let actions = 3
+    }
+
+    /// Actions can be reordered and swiped away, and one edited in its sheet is saved back in place;
+    /// saving the category carries the result.
+    @Test func actionsCanBeReorderedDeletedAndEdited() async throws {
+        try await withServer {
+            var results: [NotificationCategory?] = []
+            let category = NotificationCategory(
+                identifier: "c2_actions",
+                name: "Actions",
+                actions: Self.actions + [NotificationAction(identifier: "SNOOZE", title: "Snooze")]
+            )
+            let driver = await show(category) { results.append($0) }
+            defer { driver.close() }
+            // Three actions and the add button.
+            try #require(driver.rowCount(inSection: Sections.actions) == 4)
+
+            await driver.moveRow(
+                from: IndexPath(item: 0, section: Sections.actions),
+                to: IndexPath(item: 1, section: Sections.actions)
+            )
+            try await #require(driver.swipeToDelete(IndexPath(item: 2, section: Sections.actions)))
+
+            // "Open" now comes second; it has the title the action editor needs to save.
+            await driver.tapRow(IndexPath(item: 1, section: Sections.actions))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            await #expect(driver.waitUntil { driver.presented == nil })
+
+            try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            await #expect(driver.waitUntil { !results.isEmpty })
+            let saved = try #require(results.first ?? nil)
+            #expect(saved.actions.map(\.identifier) == ["IGNORE", "OPEN"])
+        }
     }
 }

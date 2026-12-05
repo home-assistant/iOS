@@ -120,7 +120,7 @@ public class DeviceWrapper {
         #endif
     }
 
-    private static func sysctlModel() -> String {
+    static func sysctlModel() -> String {
         let name = "hw.model"
         var charCount = 0
         sysctlbyname(name, nil, &charCount, nil, 0)

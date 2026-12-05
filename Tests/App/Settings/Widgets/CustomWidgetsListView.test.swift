@@ -92,6 +92,26 @@ struct CustomWidgetsListViewTests {
         }
     }
 
+    /// A widget can be swiped away; cancelling Delete All keeps the rest.
+    @Test func swipingDeletesAWidgetAndCancelKeepsTheRest() async throws {
+        try await SettingsTestDatabase.with(Self.seed) { database in
+            let driver = await SwiftUIScreenDriver.show(CustomWidgetsListView())
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 4 })
+
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: 1)))
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 3 })
+            let names = try await database.read { db in try CustomWidget.fetchAll(db).map(\.name).sorted() }
+            #expect(names == ["Bedroom", "Cameras"])
+
+            await driver.tapRow(IndexPath(item: 0, section: 3))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.cancelLabel)
+            let remaining = try await database.read { db in try CustomWidget.fetchCount(db) }
+            #expect(remaining == 2)
+        }
+    }
+
     /// Without its table every database call fails; the view model logs it and keeps what it has.
     @Test func viewModelSurvivesADatabaseWithoutItsTable() async throws {
         let viewModel = WidgetBuilderViewModel()

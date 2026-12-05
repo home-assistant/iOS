@@ -67,7 +67,10 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
         return nil
     }
 
-    func snapshot(for configuration: WidgetTodoListAppIntent, in context: Context) async -> WidgetTodoListEntry {
+    func snapshot(
+        for configuration: WidgetTodoListAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetTodoListEntry {
         // `context.isPreview` is WidgetKit's hook for the gallery. The mocked list below shows what
         // the widget looks like in use, without asking a server for anyone's real to-dos.
         guard context.isPreview else {

@@ -10,33 +10,36 @@ struct WidgetCommonlyUsedEntities: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.commonlyUsedEntities.rawValue,
             provider: WidgetCommonlyUsedEntitiesTimelineProvider()
-        ) { timelineEntry in
-            if !timelineEntry.items.isEmpty {
-                WidgetBasicContainerView(
-                    emptyViewGenerator: {
-                        AnyView(emptyView)
-                    },
-                    contents: modelsForWidget(
-                        items: timelineEntry.items,
-                        infoProvider: timelineEntry.magicItemInfoProvider,
-                        states: timelineEntry.entitiesState,
-                        showStates: timelineEntry.showStates
-                    ),
-                    type: .custom,
-                    showLastUpdate: timelineEntry.showLastUpdateTime,
-                    showServerName: timelineEntry.serverName != nil,
-                    serverName: timelineEntry.serverName,
-                    widgetKind: .commonlyUsedEntities
-                )
-            } else {
-                emptyView
-                    .widgetBackground(Color.clear)
-            }
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.CommonlyUsedEntities.title)
+            .description(L10n.Widgets.CommonlyUsedEntities.description)
+            .supportedFamilies(WidgetCommonlyUsedEntitiesSupportedFamilies.families)
+    }
+
+    @ViewBuilder
+    func content(for timelineEntry: WidgetCommonlyUsedEntitiesEntry) -> some View {
+        if !timelineEntry.items.isEmpty {
+            WidgetBasicContainerView(
+                emptyViewGenerator: {
+                    AnyView(emptyView)
+                },
+                contents: modelsForWidget(
+                    items: timelineEntry.items,
+                    infoProvider: timelineEntry.magicItemInfoProvider,
+                    states: timelineEntry.entitiesState,
+                    showStates: timelineEntry.showStates
+                ),
+                type: .custom,
+                showLastUpdate: timelineEntry.showLastUpdateTime,
+                showServerName: timelineEntry.serverName != nil,
+                serverName: timelineEntry.serverName,
+                widgetKind: .commonlyUsedEntities
+            )
+        } else {
+            emptyView
+                .widgetBackground(Color.clear)
         }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.CommonlyUsedEntities.title)
-        .description(L10n.Widgets.CommonlyUsedEntities.description)
-        .supportedFamilies(WidgetCommonlyUsedEntitiesSupportedFamilies.families)
     }
 
     private var emptyView: some View {

@@ -85,6 +85,30 @@ struct SensorSettingsChangeRegistrationTests {
         }
     }
 
+    /// A refused registration must not hold back the state update that follows it.
+    @Test func aRefusedRegistrationStillUpdatesTheStates() async throws {
+        try await withServers(refusingRegistration: true) { servers, sent in
+            let mine = try #require(servers.all.first)
+            let api = HomeAssistantAPI(server: mine)
+
+            api.sensorContainer(
+                Current.sensors,
+                didSignalForUpdateBecause: .settingsChange(
+                    changedUniqueIDs: [WebhookSensorId.activity.rawValue],
+                    serverIDs: [mine.identifier]
+                ),
+                lastUpdate: nil
+            )
+            let deadline = Date().addingTimeInterval(30)
+            while !sent.types.contains("update_sensor_states"), Date() < deadline {
+                try? await Task.sleep(nanoseconds: 10 * NSEC_PER_MSEC)
+            }
+
+            #expect(sent.types.first == "register_sensor")
+            #expect(sent.types.contains("update_sensor_states"))
+        }
+    }
+
     // MARK: - Helpers
 
     /// Collected by reference, so the handler the webhook manager keeps writes where the test reads.
@@ -110,7 +134,12 @@ struct SensorSettingsChangeRegistrationTests {
         }
     }
 
-    private func withServers(_ body: (FakeServerManager, SentTypes) async throws -> Void) async throws {
+    private struct RegistrationRefused: Error {}
+
+    private func withServers(
+        refusingRegistration: Bool = false,
+        _ body: (FakeServerManager, SentTypes) async throws -> Void
+    ) async throws {
         let previousServers = Current.servers
         let previousSensors = Current.sensors
         let previousWebhooks = Current.webhooks
@@ -132,7 +161,11 @@ struct SensorSettingsChangeRegistrationTests {
         let webhooks = FakeWebhookManager()
         webhooks.sendRequestHandler = { _, _, request, seal in
             sent.types.append(request.type)
-            seal.fulfill(())
+            if refusingRegistration, request.type == "register_sensor" {
+                seal.reject(RegistrationRefused())
+            } else {
+                seal.fulfill(())
+            }
         }
         Current.webhooks = webhooks
         Current.backgroundTask = PassthroughBackgroundTaskRunner()

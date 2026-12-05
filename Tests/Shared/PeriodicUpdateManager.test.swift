@@ -20,6 +20,15 @@ class PeriodicUpdateManagerTests: XCTestCase {
         }
     }
 
+    private final class ConnectingAPI: HomeAssistantAPI {
+        private(set) var reasons = [ConnectReason]()
+
+        override func Connect(reason: ConnectReason) -> Promise<Void> {
+            reasons.append(reason)
+            return .value(())
+        }
+    }
+
     private var manager: PeriodicUpdateManager!
     private var runner: RecordingBackgroundTaskRunner!
     private var applicationState: UIApplication.State = .background
@@ -159,5 +168,59 @@ class PeriodicUpdateManagerTests: XCTestCase {
 
         XCTAssertEqual(connectCount, 1)
         XCTAssertTrue(manager.isPeriodicUpdateScheduled)
+    }
+
+    func testEveryServerIsConnected() {
+        let servers = FakeServerManager(initial: 0)
+        let server = servers.add(identifier: "periodic", serverInfo: .fake())
+        let api = ConnectingAPI(server: server)
+        Current.servers = servers
+        let previousAPIs = Current.cachedApis
+        addTeardownBlock { Current.cachedApis = previousAPIs }
+        Current.cachedApis = [server.identifier: api]
+
+        manager.connectAPI(reason: .cold)
+
+        XCTAssertEqual(api.reasons, [.cold])
+    }
+
+    func testNoPeriodicUpdateIsScheduledWhileTheyAreTurnedOff() {
+        applicationState = .active
+        Current.settingsStore.periodicUpdateInterval = nil
+
+        manager.connectAPI(reason: .periodic)
+        advance(by: 0.3)
+        manager.connectAPI(reason: .warm)
+
+        XCTAssertFalse(manager.isPeriodicUpdateScheduled)
+    }
+
+    func testAScheduledPeriodicUpdateIsKept() {
+        applicationState = .active
+        manager.connectAPI(reason: .periodic)
+        advance(by: 0.3)
+        manager.connectAPI(reason: .warm)
+        XCTAssertTrue(manager.isPeriodicUpdateScheduled)
+
+        advance(by: 0.3)
+        manager.connectAPI(reason: .warm)
+
+        XCTAssertTrue(manager.isPeriodicUpdateScheduled)
+        XCTAssertEqual(connectCount, 1)
+    }
+
+    func testThePeriodicUpdateConnectsWhenItFires() {
+        applicationState = .active
+        Current.settingsStore.periodicUpdateInterval = 0.05
+        manager.connectAPI(reason: .periodic)
+        advance(by: 0.3)
+        manager.connectAPI(reason: .warm)
+
+        let deadline = Date().addingTimeInterval(30)
+        while connectCount < 2, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+
+        XCTAssertGreaterThanOrEqual(connectCount, 2)
     }
 }

@@ -57,4 +57,42 @@ struct KeychainExplorerViewTests {
         #expect(harness.depth == 1)
         await harness.close()
     }
+
+    // MARK: - Keychain answers
+
+    private func labels(of copyMatching: @escaping KeychainExplorerView.CopyMatching) async -> [String] {
+        let driver = await SwiftUIScreenDriver.show(KeychainExplorerView(copyMatching: copyMatching))
+        defer { driver.close() }
+        return await driver.accessibilityLabels()
+    }
+
+    /// A keychain that cannot be read shows why instead of the list.
+    @Test func aFailedReadShowsTheError() async {
+        let labels = await labels { _, _ in errSecInteractionNotAllowed }
+        let message = SecCopyErrorMessageString(errSecInteractionNotAllowed, nil) as String? ?? ""
+        #expect(labels.contains(L10n.Settings.Debugging.KeychainExplorer.loadErrorFormat(message)))
+        #expect(!labels.contains(L10n.Settings.Debugging.KeychainExplorer.emptyState))
+    }
+
+    /// No items, an answer that is not a list, and items without a value all leave the list empty.
+    @Test func nothingReadableShowsTheEmptyState() async {
+        let answers: [KeychainExplorerView.CopyMatching] = [
+            { _, _ in errSecItemNotFound },
+            { _, result in
+                result?.pointee = "not a list" as CFString
+                return errSecSuccess
+            },
+            { _, result in
+                result?.pointee = [[
+                    kSecAttrService as String: "service",
+                    kSecAttrAccount as String: "account",
+                ]] as CFArray
+                return errSecSuccess
+            },
+        ]
+        for answer in answers {
+            let labels = await labels(of: answer)
+            #expect(labels.contains(L10n.Settings.Debugging.KeychainExplorer.emptyState))
+        }
+    }
 }

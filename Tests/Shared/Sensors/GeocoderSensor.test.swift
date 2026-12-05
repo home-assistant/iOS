@@ -4,6 +4,7 @@ import Foundation
 import GRDB
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import XCTest
 
 class GeocoderSensorTests: XCTestCase {
@@ -50,6 +51,26 @@ class GeocoderSensorTests: XCTestCase {
         XCTAssertEqual(sensors[0].Name, "Geocoded Location")
         XCTAssertEqual(sensors[0].State as? String, "Unknown")
         XCTAssertEqual(sensors[0].Icon, "mdi:map")
+    }
+
+    func testUseZoneSettingReadsAndWritesThePreference() throws {
+        let privateSettings = PrivateSettingsStore()
+        defer { privateSettings.restore() }
+        let sensors = try hang(GeocoderSensor(request: .init(
+            reason: .registration,
+            dependencies: .init(),
+            location: nil,
+            serverVersion: Version()
+        )).sensors())
+        guard case let .switch(getter, setter) = try XCTUnwrap(sensors.first?.Settings.first).type else {
+            return XCTFail("expected the use-zone switch")
+        }
+
+        setter(true)
+        XCTAssertTrue(getter())
+        XCTAssertTrue(privateSettings.prefs.bool(forKey: GeocoderSensor.UserDefaultsKeys.geocodeUseZone.rawValue))
+        setter(false)
+        XCTAssertFalse(getter())
     }
 
     func testLocationNoPlacemarks() throws {

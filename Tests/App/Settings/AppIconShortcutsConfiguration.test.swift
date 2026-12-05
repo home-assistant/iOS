@@ -2,6 +2,7 @@ import GRDB
 @testable import HomeAssistant
 @testable import Shared
 import SharedTesting
+import SwiftUI
 import Testing
 import UIKit
 
@@ -111,6 +112,35 @@ struct AppIconShortcutsConfigurationTests {
             await driver.tapRow(IndexPath(item: 0, section: 2))
             await driver.dismissPresented()
             #expect(viewModel.config.items.count == 1)
+        }
+    }
+
+    /// Items can be reordered and swiped away, and confirming Reset deletes the configuration and
+    /// closes the screen; each change is saved.
+    @Test func itemsAreReorderedDeletedAndReset() async throws {
+        try await withWorld { database, updates in
+            try await database.write { db in
+                try AppIconShortcutConfig(items: [kitchen, porch]).insert(db, onConflict: .replace)
+            }
+            let viewModel = AppIconShortcutsConfigurationViewModel(updateShortcutItems: updates.start)
+            let driver = await SwiftUIScreenDriver.show(List {
+                NavigationLink("Shortcuts") { AppIconShortcutsConfigurationView(viewModel: viewModel) }
+            })
+            defer { driver.close() }
+            try await #require(driver.push(IndexPath(item: 0, section: 0)))
+            await #expect(driver.waitUntil { viewModel.config.items.count == 2 })
+
+            await driver.moveRow(from: IndexPath(item: 0, section: 1), to: IndexPath(item: 1, section: 1))
+            #expect(viewModel.config.items.map(\.id) == ["light.porch", kitchen.id])
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: 1)))
+            #expect(viewModel.config.items.map(\.id) == [kitchen.id])
+
+            try await #require(driver.tapButton(titled: L10n.Settings.AppIconShortcuts.Reset.title))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.yesLabel)
+            await #expect(driver.waitUntil { driver.depth == 1 })
+            let stored = try await database.read { db in try AppIconShortcutConfig.fetchOne(db) }
+            #expect(stored == nil)
         }
     }
 

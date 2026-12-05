@@ -96,7 +96,7 @@ final class CarPlayAreasViewModel {
         }
     }
 
-    private func listItems(areas: [AppArea], server: Server) -> [any CPListTemplateItem] {
+    func listItems(areas: [AppArea], server: Server) -> [any CPListTemplateItem] {
         areas.map { area in
             let icon = MaterialDesignIcons(
                 serversideValueNamed: area.icon ?? "mdi:circle"

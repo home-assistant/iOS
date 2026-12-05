@@ -323,6 +323,45 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertNil(api.receivedInfo, "nothing is sent until there is something to send")
     }
 
+    /// Runs what tapping `title` in `alert` would run.
+    private func tap(_ title: String, in alert: UIAlertController) throws {
+        let action = try XCTUnwrap(alert.actions.first { $0.title == title })
+        typealias Handler = @convention(block) (UIAlertAction) -> Void
+        let block = try XCTUnwrap(action.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(action)
+    }
+
+    @MainActor
+    func testTappingAnActionInTheAlertRunsIt() throws {
+        let alert = sut.makeAlert(
+            for: [NotificationAction(identifier: "OPEN", title: "Open the gate")],
+            content: content(category: "GATE"),
+            server: server
+        )
+
+        try tap("Open the gate", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "OPEN")
+        XCTAssertEqual(api.receivedInfo?.category, "GATE")
+    }
+
+    @MainActor
+    func testTappingSendInTheReplyAlertSendsWhatWasTyped() throws {
+        let action = NotificationAction(
+            identifier: "REPLY",
+            title: "Reply",
+            textInput: true,
+            textInputButtonTitle: "Send"
+        )
+        let alert = sut.makeTextInputAlert(for: action, content: content(), server: server)
+        alert.textFields?.first?.text = "five minutes"
+
+        try tap("Send", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "REPLY")
+        XCTAssertEqual(api.receivedInfo?.textInput, "five minutes")
+    }
+
     /// The reply alert is where the text comes from, so sending reads it back out of that alert.
     @MainActor
     func testSendsWhatWasTypedIntoTheReplyAlert() {
