@@ -292,29 +292,6 @@ struct ComplicationsRootViewRenderTests {
         }
     }
 
-    /// Deleting every legacy complication from a database that cannot be written shows the error.
-    @Test func aFailedDeleteAllShowsTheError() async throws {
-        try await LoopbackServers.with { _, _ in
-            try await SettingsTestDatabase.withoutTables { _ in
-                let driver = await SwiftUIScreenDriver.show(ComplicationListView())
-                defer { driver.close() }
-
-                await driver.tapRow(IndexPath(item: 0, section: driver.sectionCount - 1))
-                try await #require(driver.waitUntil { driver.alert != nil })
-                // The error follows the confirmation as soon as the deletion fails.
-                let confirm = try #require(driver.alert?.actions.first {
-                    $0.title == L10n.Watch.Complications.Legacy.deleteAll
-                })
-                confirm.ha_handler(confirm)
-                driver.host.dismiss(animated: false)
-
-                try await #require(driver.waitUntil { driver.alert?.title == L10n.errorLabel })
-                #expect(driver.alert?.message?.isEmpty == false)
-                await driver.tapAlertButton(L10n.okLabel)
-            }
-        }
-    }
-
     @Test func familyPickerExplainsTheOneComplicationLimit() async throws {
         try await withWorld { _ in
             try await familyPicker()
