@@ -72,7 +72,11 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         Current.database = { database }
         let servers = FakeServerManager()
         Current.servers = servers
-        server = servers.addFake()
+        // A loopback address nothing listens on: a tap without a mock connection must not reach a
+        // real Home Assistant on the network.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        server = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         navigator = FakeCarPlayNavigator()
         sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel())
         sut.navigatorOverride = navigator
@@ -665,6 +669,26 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         drainMainQueue()
 
         XCTAssertTrue(navigator.pushedTemplates.isEmpty)
+    }
+
+    /// Assist tiles in the grid describe their pipeline, and one whose server is gone starts nothing.
+    func testAnAssistTileWhoseServerIsGoneStartsNothing() throws {
+        guard #available(iOS 26.0, *) else { return }
+        // Only the orphan is listed: tapping a reachable Assist tile would start a real session.
+        let orphan = MagicItem(id: "pipeline", serverId: "gone", type: .assistPipeline)
+        makeSut()
+        sut.updateList(for: [orphan], layout: .grid, showAddEditButtons: false)
+        drainMainQueue()
+
+        let tiles = try XCTUnwrap(imageRows().first)
+        let subtitles = tiles.elements.map { ($0 as? CPListImageRowItemCondensedElement)?.subtitle }
+        XCTAssertEqual(subtitles, [L10n.Widgets.Action.Name.assist])
+
+        CarPlayTestRows.tapImageRow(tiles, index: 0)
+        drainMainQueue()
+
+        XCTAssertTrue(navigator.pushedTemplates.isEmpty)
+        XCTAssertTrue(navigator.presentedTemplates.isEmpty)
     }
 
     func testAClimateRowOpensItsControlScreenAndForwardsEvents() throws {

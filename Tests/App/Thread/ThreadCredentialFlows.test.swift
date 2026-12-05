@@ -75,7 +75,11 @@ struct ThreadCredentialFlowsTests {
             Current.matter.threadClientService = client
             Current.servers = servers
             for _ in 0 ..< serverCount {
-                let server = servers.addFake()
+                // A loopback address nothing listens on, so nothing these APIs send reaches a real
+                // Home Assistant on the network.
+                var info = ServerInfo.fake()
+                info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+                let server = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
                 let api = HomeAssistantAPI(server: server)
                 let connection = HAMockConnection()
                 api.connection = connection

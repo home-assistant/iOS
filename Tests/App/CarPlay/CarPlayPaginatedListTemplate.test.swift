@@ -62,6 +62,27 @@ struct CarPlayPaginatedListTemplateTests {
         #expect(rows(sut).first?.text == "Item 0", "there is nothing before the first page")
     }
 
+    /// Runs a bar button's handler the way CarPlay does when the driver presses it.
+    private func press(_ button: CPBarButton?) throws {
+        let button = try #require(button)
+        typealias Handler = @convention(block) (CPBarButton) -> Void
+        let block = try #require(button.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(button)
+    }
+
+    @Test func theBarButtonsTurnThePages() async throws {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [])
+        sut.updateItems(items: items(pageSize + 1))
+        let applied = await applied(sut) { !rows(sut).isEmpty }
+        #expect(applied)
+
+        // Forward first, then back.
+        try press(sut.listTemplate?.trailingNavigationBarButtons.first)
+        #expect(rows(sut).first?.text == "Item \(pageSize)")
+        try press(sut.listTemplate?.trailingNavigationBarButtons.last)
+        #expect(rows(sut).first?.text == "Item 0")
+    }
+
     @Test func reapplyingTheSameRowsKeepsTheSections() async throws {
         let list = items(2)
         let sut = CarPlayPaginatedListTemplate(title: "List", templateItems: list)
