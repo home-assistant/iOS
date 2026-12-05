@@ -1617,6 +1617,9 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "sensors.camera_stream.setting.stream_port" = "Porta do stream";
 "sensors.camera_stream.setting.username" = "Usuário";
 "sensors.geocoded_location.setting.use_zones" = "Usar nome da zona";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servidores que compartilham um ID";
 "server_identity.about.fix.body" = "Atribua um novo ID a um dos servidores. Na mesma rede, o Home Assistant oferece isso em Configurações › Reparos. Caso contrário, remova o arquivo .storage/core.uuid de um dos servidores e reinicie-o. Os dados e a configuração não são afetados.";
 "server_identity.about.fix.title" = "Como corrigir";
@@ -3180,6 +3183,9 @@ Enquanto nenhuma URL for considerada segura, os dados deste servidor não serão
 "web_view.empty_state.open_settings_button" = "Abrir configurações do app";
 "web_view.empty_state.reauthenticate_button" = "Autenticar novamente";
 "web_view.empty_state.retry_button" = "Tentar novamente";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Você está desconectado";
 "web_view.no_url_available.body" = "🔐  Devido às suas escolhas de segurança, não há nenhuma URL que tenhamos permissão para usar. \
 \

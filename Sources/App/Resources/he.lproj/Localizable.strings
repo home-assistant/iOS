@@ -1617,6 +1617,9 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "sensors.camera_stream.setting.stream_port" = "Stream port";
 "sensors.camera_stream.setting.username" = "Username";
 "sensors.geocoded_location.setting.use_zones" = "Use Zone Name";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servers sharing an ID";
 "server_identity.about.fix.body" = "Give one of the servers a new ID. On the same network Home Assistant offers this in Settings › Repairs. Otherwise remove the file .storage/core.uuid on one server and restart it. Data and configuration are not affected.";
 "server_identity.about.fix.title" = "How to fix it";
@@ -3180,6 +3183,9 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.empty_state.open_settings_button" = "Open App settings";
 "web_view.empty_state.reauthenticate_button" = "Re-authenticate";
 "web_view.empty_state.retry_button" = "Retry";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "You're disconnected";
 "web_view.no_url_available.body" = "🔐  Due to your security choices, there's no URL that we are allowed to use. \
 \

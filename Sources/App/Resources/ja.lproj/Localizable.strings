@@ -1616,6 +1616,9 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "sensors.camera_stream.setting.stream_port" = "ストリームポート";
 "sensors.camera_stream.setting.username" = "ユーザー名";
 "sensors.geocoded_location.setting.use_zones" = "ゾーン名を使用";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "IDを共有するサーバー";
 "server_identity.about.fix.body" = "いずれかのサーバーに新しいIDを割り当ててください。同じネットワーク内であれば、Home Assistantの「設定」›「修復」からこの操作を行うことができます。それ以外の場合は、いずれかのサーバーからファイル「.storage/core.uuid」を削除し、そのサーバーを再起動してください。データや設定には影響ありません。";
 "server_identity.about.fix.title" = "修正方法";
@@ -3179,6 +3182,9 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "web_view.empty_state.open_settings_button" = "アプリの設定を開く";
 "web_view.empty_state.reauthenticate_button" = "再認証";
 "web_view.empty_state.retry_button" = "再試行";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "接続が切断されました";
 "web_view.no_url_available.body" = "🔐 セキュリティの選択により、使用できる URL がありません。 \
 \

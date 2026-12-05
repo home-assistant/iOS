@@ -1612,6 +1612,9 @@ Home Assistant är öppen källkod, förespråkar integritet och körs lokalt i 
 "sensors.camera_stream.setting.stream_port" = "Strömningsport";
 "sensors.camera_stream.setting.username" = "Användarnamn";
 "sensors.geocoded_location.setting.use_zones" = "Använd zonnamn";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servrar med samma ID";
 "server_identity.about.fix.body" = "Ge en av servrarna ett nytt ID. På samma nätverk erbjuder Home Assistant detta under Inställningar › Reparationer. Annars tar du bort filen .storage/core.uuid på en server och startar om den. Data och konfiguration påverkas inte.";
 "server_identity.about.fix.title" = "Så här åtgärdar du problemet";
@@ -3175,6 +3178,9 @@ Ingen URL anses vara säker, men data från den här servern synkroniseras inte 
 "web_view.empty_state.open_settings_button" = "Öppna appinställningar";
 "web_view.empty_state.reauthenticate_button" = "Autentisera på nytt";
 "web_view.empty_state.retry_button" = "Försök igen";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Du är frånkopplad";
 "web_view.no_url_available.body" = "🔐 På grund av dina säkerhetsval finns det ingen URL som vi får använda. \
 \
