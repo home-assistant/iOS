@@ -97,6 +97,60 @@ struct NFCTagManagersTests {
             ))
         }
     }
+
+    /// The real manager reads the identifier off the tag its reader finds.
+    @MainActor
+    @Test func theRealManagerReadsTheTagsIdentifier() async throws {
+        let manager = iOSTagManager()
+        let reader = NFCReader { _ in }
+        manager.makeReader = { reader }
+        let tag = FakeNFCMiFareTag()
+        tag.storedMessage = try NFCNDEFMessage(records: [#require(NFCNDEFPayload.wellKnownTypeURIPayload(
+            url: URL(string: "https://www.home-assistant.io/tag/front-door")!
+        ))])
+
+        let read = manager.readNFC()
+        reader.read([.miFare(tag)], in: FakeNFCReaderSession())
+
+        let identifier = try await Self.value(read)
+        #expect(identifier == "front-door")
+    }
+
+    /// The real manager writes a tag for an identifier, with the Android record when it fits, and
+    /// a deep link as the app's tag link.
+    @MainActor
+    @Test func theRealManagerWritesIdentifiersAndDeepLinks() async throws {
+        let manager = iOSTagManager()
+        var writers: [NFCWriter] = []
+        var alertMessages: [String] = []
+        manager.makeWriter = { required, optional, alertMessage in
+            alertMessages.append(alertMessage)
+            let writer = NFCWriter(
+                requiredPayload: required,
+                optionalPayload: optional,
+                alertMessage: alertMessage
+            ) { _, _ in }
+            writers.append(writer)
+            return writer
+        }
+        let tag = FakeNFCMiFareTag()
+
+        let written = manager.writeNFC(value: "garage")
+        try #require(writers.count == 1)
+        writers[0].write(to: [tag], in: FakeNFCWriterSession())
+        let identifier = try await Self.value(written)
+        #expect(identifier == "garage")
+        #expect(tag.writtenMessages.last?.records.count == 2)
+
+        let deeplink = try #require(URL(string: "homeassistant://navigate/lovelace"))
+        let linked = manager.writeNFC(deeplink: deeplink, alertMessage: "Hold near the tag")
+        try #require(writers.count == 2)
+        writers[1].write(to: [tag], in: FakeNFCWriterSession())
+        try await Self.value(linked)
+        let record = try #require(tag.writtenMessages.last?.records.first?.wellKnownTypeURIPayload())
+        #expect(record == AppConstants.nfcTagURL(deeplink: deeplink))
+        #expect(alertMessages.last == "Hold near the tag")
+    }
     #endif
 
     private static func value<T>(_ promise: Promise<T>) async throws -> T {
