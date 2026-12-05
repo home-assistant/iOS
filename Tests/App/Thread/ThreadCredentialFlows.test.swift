@@ -407,4 +407,50 @@ struct ThreadCredentialFlowsTests {
         }
         #expect(shows(transfer, in: driver))
     }
+
+    @Test func aFailedShareCanBeRetriedOrClosed() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        environment.client.saveError = TestError.failed
+        let viewModel = ThreadTransferCredentialToKeychainViewModel(
+            macExtendedAddress: "m",
+            activeOperationalDataset: "x"
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            ThreadCredentialsSharingView(viewModel: viewModel),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        try await requireEventually { driver.alert != nil }
+        #expect(driver.alert?.actions.map(\.title) == [L10n.doneLabel, L10n.retryLabel])
+
+        // Retrying runs the share again, which succeeds this time.
+        environment.client.saveError = nil
+        await driver.tapAlertButton(L10n.retryLabel)
+        try await requireEventually { viewModel.showOperationSuccess }
+        #expect(environment.client.saved == ["x"])
+    }
+
+    @Test func aFailedShareCanBeClosed() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        environment.client.saveError = TestError.failed
+        let viewModel = ThreadTransferCredentialToKeychainViewModel(
+            macExtendedAddress: "m",
+            activeOperationalDataset: "x"
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            ThreadCredentialsSharingView(viewModel: viewModel),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        try await requireEventually { driver.alert != nil }
+        await driver.tapAlertButton(L10n.doneLabel)
+        #expect(driver.alert == nil)
+        #expect(environment.client.saved.isEmpty)
+    }
 }
