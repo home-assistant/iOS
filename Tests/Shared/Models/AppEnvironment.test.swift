@@ -4,6 +4,7 @@ import Foundation
 @testable import Shared
 import SharedTesting
 import Testing
+import XCGLogger
 
 /// The parts of `AppEnvironment` that are wiring rather than behaviour of another type: the build
 /// configuration, the task-local override, the reauthentication hook it installs into HANetworking,
@@ -51,6 +52,19 @@ struct AppEnvironmentTests {
         #expect(event.type == .networkRequest)
         #expect(event.jsonPayload["error"]?.value as? String == "invalid_grant")
         #expect(observer.states == [.needed(.unauthenticated(server.identifier.rawValue, 401))])
+    }
+
+    /// Outside tests the app logs verbosely to the console (in debug builds) and to a rotating file
+    /// named after the process in the app group's logs directory.
+    @Test func theAppLoggerWritesToTheConsoleAndARotatingFile() throws {
+        let logger = AppEnvironment.makeAppLogger()
+        let file = try #require(
+            logger.destination(withIdentifier: "advancedLogger.fileDestination") as? AutoRotatingFileDestination
+        )
+        #expect(file.outputLevel == .verbose)
+        #expect(file.writeToFileURL?.lastPathComponent == ProcessInfo.processInfo.processName + ".txt")
+        #expect(file.writeToFileURL?.deletingLastPathComponent().lastPathComponent == "logs")
+        #expect(logger.destinations.contains { $0 is ConsoleDestination })
     }
 
     @Test func lazyServicesAreCreatedOnceAndKept() {

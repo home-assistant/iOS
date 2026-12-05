@@ -677,7 +677,12 @@ public class AppEnvironment {
             logger.outputLevel = .verbose
             return logger
         }
+        return AppEnvironment.makeAppLogger()
+    }()
 
+    /// The logger outside tests: the console in debug builds, plus a rotating file in the app group's
+    /// logs directory.
+    static func makeAppLogger() -> XCGLogger {
         // Create a logger object with no destinations
         let log = XCGLogger(identifier: "advancedLogger", includeDefaultDestinations: false)
 
@@ -737,7 +742,7 @@ public class AppEnvironment {
         log.logAppDetails()
 
         return log
-    }()
+    }
 
     /// Wrapper around CMMotionActivityManager
     public struct Motion {

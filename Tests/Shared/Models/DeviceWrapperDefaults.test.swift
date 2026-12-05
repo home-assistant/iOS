@@ -37,4 +37,26 @@ struct DeviceWrapperDefaultsTests {
         #expect(DeviceBattery.State(state: .unplugged) == .unplugged)
         #expect(DeviceBattery.State(state: .unknown) == .full)
     }
+
+    /// The hardware model string, which the Mac reports for its own model identifier.
+    @Test func theHardwareModelIsReadFromSysctl() {
+        #expect(!DeviceWrapper.sysctlModel().isEmpty)
+        #expect(!DeviceWrapper.sysctlModel().contains("\0"))
+    }
+
+    /// The center forwards a battery state change to its observers, and only while they are registered.
+    @Test func batteryStateChangesReachRegisteredObservers() {
+        let center = DeviceWrapperBatteryNotificationCenter()
+        let observer = RecordingBatteryObserver()
+        center.register(observer: observer)
+        let fire = Selector(("notificationDidFire:"))
+        let change = Notification(name: UIDevice.batteryStateDidChangeNotification)
+
+        _ = (center as AnyObject).perform(fire, with: change)
+        #expect(observer.changes == 1)
+
+        center.unregister(observer: observer)
+        _ = (center as AnyObject).perform(fire, with: change)
+        #expect(observer.changes == 1)
+    }
 }
