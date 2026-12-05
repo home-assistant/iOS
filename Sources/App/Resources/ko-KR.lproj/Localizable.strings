@@ -1314,9 +1314,9 @@
 "nfc.write.start_message" = "%@을(를) 작성 가능한 NFC 태그 근처에 두십시오.";
 "nfc.write.success_message" = "태그 작성됨!";
 "no_label" = "아니요";
-"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
-"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
-"notification_action_failed.title" = "Notification action failed";
+"notification_action_failed.body" = "선택한 내용이 Home Assistant에 전달되지 않았을 수 있습니다. 연결을 확인하고 다시 시도하세요.";
+"notification_action_failed.body_with_action" = "“%@” 선택이 Home Assistant에 전달되지 않았을 수 있습니다. 연결을 확인하고 다시 시도하세요.";
+"notification_action_failed.title" = "알림 액션 실패";
 "notification_service.failed_to_load" = "첨부파일을 로드하지 못했습니다.";
 "notification_service.loading_dynamic_actions" = "동작 로딩 중...";
 "notification_service.parser.camera.invalid_entity" = "제공된 entity_id가 잘못되었습니다.";
@@ -1617,6 +1617,9 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "sensors.camera_stream.setting.stream_port" = "스트림 포트";
 "sensors.camera_stream.setting.username" = "사용자 이름";
 "sensors.geocoded_location.setting.use_zones" = "지역 이름 사용";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "ID가 같은 서버";
 "server_identity.about.fix.body" = "서버 중 하나에 새 ID를 부여하세요. 같은 네트워크에 있는 경우 Home Assistant의 설정 › 복구에서 변경할 수 있습니다. 그렇지 않은 경우 서버 중 하나에서 .storage/core.uuid 파일을 삭제하고 해당 서버를 다시 시작하세요. 데이터와 설정에는 영향을 주지 않습니다.";
 "server_identity.about.fix.title" = "해결 방법";
@@ -2491,10 +2494,10 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings_sensors.loading_error.title" = "센서를 로드하지 못했습니다.";
 "settings_sensors.periodic_update.description" = "활성화하면 앱이 화면에서 열려 있는 동안 이러한 센서가 이 주기로 업데이트됩니다.";
 "settings_sensors.periodic_update.description_foreground" = "이 빈도는 앱이 화면에 열려 있을 때만 적용됩니다. 앱이 백그라운드에 있는 동안에는 iOS가 센서를 업데이트할 수 있는 시점을 결정합니다.";
-"settings_sensors.periodic_update.description_local_push" = "This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.";
+"settings_sensors.periodic_update.description_local_push" = "앱이 화면에 열려 있거나 로컬 푸시가 연결되어 있을 때 이 주기가 적용됩니다. 그 외에는 iOS가 앱에서 백그라운드로 센서를 업데이트할 시점을 결정합니다.";
 "settings_sensors.periodic_update.description_mac" = "활성화하면 앱이 열려 있는 동안 이러한 센서가 이 주기로 업데이트됩니다. 일부 센서는 더 자주 자동으로 업데이트됩니다.";
 "settings_sensors.periodic_update.foreground_header" = "앱이 열려 있을 때";
-"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
+"settings_sensors.periodic_update.local_push_warning" = "로컬 푸시가 연결되어 있으면 백그라운드에서도 이 주기로 센서를 업데이트하므로 배터리가 더 빨리 소모될 수 있습니다.";
 "settings_sensors.periodic_update.off" = "꺼짐";
 "settings_sensors.periodic_update.title" = "정기 업데이트";
 "settings_sensors.permissions.bluetooth.title" = "블루투스";
@@ -3163,8 +3166,8 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "web_view.add_to.option.NfcTag.title" = "NFC 태그";
 "web_view.add_to.option.WatchComplication.title" = "Apple Watch 컴플리케이션";
 "web_view.add_to.option.Widget.title" = "위젯";
-"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.";
-"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
+"web_view.empty_state.answered_by_another_server.body" = "이 주소로 접속한 Home Assistant 시스템에 이 기기가 등록되어 있지 않습니다. 기존 시스템과 백업에서 복원한 시스템처럼 두 시스템이 같은 Home Assistant Link에 연결되어 있으면 이런 문제가 발생할 수 있습니다. 다른 시스템에서 Home Assistant Link 연결을 해제한 뒤 다시 로그인하세요.";
+"web_view.empty_state.answered_by_another_server.title" = "두 Home Assistant 시스템이 이 주소를 공유합니다";
 "web_view.empty_state.body" = "연결 상태를 확인하거나 나중에 다시 시도해 주세요. Home Assistant가 다시 시작되는 경우, 온라인 상태가 되면 다시 연결됩니다.";
 "web_view.empty_state.clean_cache_and_reload_button" = "캐시 정리 후 다시 로드";
 "web_view.empty_state.client_certificate.import_button" = "인증서 가져오기";
@@ -3178,6 +3181,9 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "web_view.empty_state.open_settings_button" = "앱 설정 열기";
 "web_view.empty_state.reauthenticate_button" = "재인증";
 "web_view.empty_state.retry_button" = "재시도";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "연결이 끊어졌습니다";
 "web_view.no_url_available.body" = "🔐  선택한 보안 설정 때문에 사용할 수 있는 URL이 없습니다. \
 \
