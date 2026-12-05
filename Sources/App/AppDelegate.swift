@@ -59,6 +59,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     private var watchCommunicatorService: WatchCommunicatorService?
 
+    /// Where the delegate's alerts and menu links are shown. Injectable so tests hand them to a
+    /// coordinator of their own instead of the app's window.
+    lazy var appCoordinator: () -> Guarantee<AppCoordinator> = { [sceneManager] in sceneManager.appCoordinator }
+
     func application(
         _ application: UIApplication,
         willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -192,7 +196,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         // The primary window is SwiftUI-hosted now, so route through the coordinator (like the other
         // `webViewWindowControllerPromise` consumers) instead of looking up a UIKit scene delegate.
-        sceneManager.appCoordinator.done { coordinator in
+        appCoordinator().done { coordinator in
             IncomingURLHandler(coordinator: coordinator).handle(url: url)
         }
     }
@@ -276,7 +280,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         let dueToUserInteraction = sender != nil
 
-        Current.updater.check(dueToUserInteraction: dueToUserInteraction).done { [sceneManager] update in
+        Current.updater.check(dueToUserInteraction: dueToUserInteraction).done { [appCoordinator] update in
             let alert = UIAlertController(
                 title: L10n.Updater.UpdateAvailable.title,
                 message: nil,
@@ -291,10 +295,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ))
             alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: nil))
 
-            sceneManager.appCoordinator.done {
+            appCoordinator().done {
                 $0.present(alert, animated: true, completion: nil)
             }
-        }.catch { [sceneManager] error in
+        }.catch { [appCoordinator] error in
             Current.Log.error("check error: \(error)")
 
             if dueToUserInteraction {
@@ -305,18 +309,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 )
                 alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: nil))
 
-                sceneManager.appCoordinator.done {
+                appCoordinator().done {
                     $0.present(alert, animated: true, completion: nil)
                 }
             }
         }
     }
 
-    private func checkForAlerts() {
+    func checkForAlerts() {
         firstly {
             Current.serverAlerter.check(dueToUserInteraction: false)
-        }.done { [sceneManager] alert in
-            sceneManager.appCoordinator.done { controller in
+        }.done { [appCoordinator] alert in
+            appCoordinator().done { controller in
                 controller.show(alert: alert)
             }
         }.catch { error in
@@ -339,7 +343,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         when(fulfilled: Current.apis.compactMap { $0.connection.caches.user.once().promise })
-            .done { [sceneManager] users in
+            .done { [appCoordinator] users in
                 guard users.contains(where: \.isAdmin) else {
                     Current.Log.info("not showing because not an admin anywhere")
                     return
@@ -360,7 +364,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: { _ in
                     userDefaults.set(true, forKey: seenKey)
                 }))
-                sceneManager.appCoordinator.done {
+                appCoordinator().done {
                     $0.present(alert)
                 }
             }.catch { error in
@@ -488,7 +492,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         AppIconShortcutItemsUpdater.start()
     }
 
-    private func migrateIfNeeded() {
+    func migrateIfNeeded() {
         resetLocalPush()
         resetShakeGesture()
         migrateRestoreLastURL()

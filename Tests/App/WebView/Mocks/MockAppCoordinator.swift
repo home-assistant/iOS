@@ -15,6 +15,7 @@ final class MockAppCoordinator: AppCoordinator {
     private(set) var selectServerCallCount = 0
     private(set) var selectServerZoomedFromStandBy = false
     private(set) var presentedViewControllers: [UIViewController] = []
+    private(set) var shownAlerts: [ServerAlert] = []
     var onPresent: ((UIViewController) -> Void)?
     var onOpenDeeplink: ((String) -> Void)?
     var onSelectServer: (() -> Void)?
@@ -34,7 +35,9 @@ final class MockAppCoordinator: AppCoordinator {
         onPresent?(viewController)
     }
 
-    func show(alert: ServerAlert) {}
+    func show(alert: ServerAlert) {
+        shownAlerts.append(alert)
+    }
 
     func showSettings() {
         showSettingsCalled = true

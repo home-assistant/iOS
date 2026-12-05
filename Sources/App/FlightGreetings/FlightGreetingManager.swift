@@ -88,7 +88,7 @@ final class FlightGreetingManager {
         CabinPressureMonitor.shared.stop()
     }
 
-    private func appDidBecomeActive() {
+    func appDidBecomeActive() {
         startPressureMonitoringIfNeeded()
         greetIfFlying()
     }

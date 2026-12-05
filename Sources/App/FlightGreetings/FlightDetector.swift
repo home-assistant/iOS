@@ -60,6 +60,11 @@ enum FlightDetector {
             return false
         }
 
+        return motionIndicatesFlight(location)
+    }
+
+    /// Whether a fix moves like a plane: cruise speed, or fast and high together while climbing.
+    static func motionIndicatesFlight(_ location: CLLocation) -> Bool {
         if location.speed >= cruiseSpeed {
             Current.Log.info("Flight detected via ground speed \(location.speed) m/s")
             return true
