@@ -206,11 +206,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
-        if connectingSceneSession.role == UISceneSession.Role.carTemplateApplication {
+        Self.sceneConfiguration(
+            role: connectingSceneSession.role,
+            activityTypes: options.userActivities.map(\.activityType)
+        )
+    }
+
+    static func sceneConfiguration(role: UISceneSession.Role, activityTypes: [String]) -> UISceneConfiguration {
+        if role == UISceneSession.Role.carTemplateApplication {
             return SceneActivity.carPlay.configuration
         } else {
-            let activity = options.userActivities
-                .compactMap { SceneActivity(activityIdentifier: $0.activityType) }
+            let activity = activityTypes
+                .compactMap { SceneActivity(activityIdentifier: $0) }
                 .first ?? .webView
 
             if activity == .webView {
@@ -221,7 +228,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 // scene; it restores quick-action handling lost when `WebViewSceneDelegate` was removed.
                 let configuration = UISceneConfiguration(
                     name: "WebView",
-                    sessionRole: connectingSceneSession.role
+                    sessionRole: role
                 )
                 configuration.delegateClass = QuickActionWindowSceneDelegate.self
                 return configuration

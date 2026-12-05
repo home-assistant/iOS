@@ -146,6 +146,31 @@ struct AppDelegateTests {
         #expect(handler is FocusStatusIntentHandler)
     }
 
+    // MARK: - Scenes
+
+    @Test func carPlayGetsTheCarPlayScene() {
+        let configuration = AppDelegate.sceneConfiguration(role: .carTemplateApplication, activityTypes: [])
+
+        #expect(configuration.name == SceneActivity.carPlay.configurationName)
+    }
+
+    @Test func aSceneOpenedForAnActivityGetsThatActivitysScene() {
+        let configuration = AppDelegate.sceneConfiguration(
+            role: .windowApplication,
+            activityTypes: [SceneActivity.assist.activityIdentifier]
+        )
+
+        #expect(configuration.delegateClass == AssistWindowSceneDelegate.self)
+    }
+
+    /// The main window keeps its shipped configuration name, with the quick action forwarder.
+    @Test func theMainWindowKeepsTheWebViewConfiguration() {
+        let configuration = AppDelegate.sceneConfiguration(role: .windowApplication, activityTypes: [])
+
+        #expect(configuration.role == .windowApplication)
+        #expect(configuration.delegateClass == QuickActionWindowSceneDelegate.self)
+    }
+
     // MARK: - Updates
 
     @Test func updatesAreNotCheckedWhereUnsupported() throws {
