@@ -57,6 +57,11 @@ struct CameraStreamServerStreamingTests {
     /// stop to finish before restoring the settings and the keychain password the server shares with
     /// the app.
     private func withServer(_ body: (CameraStreamServer, Int) async throws -> Void) async throws {
+        // The server keeps its port and credentials in the settings, and a change there signals the
+        // sensors: on the app's container, that updates every API in the process on the main queue.
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        Current.sensors = SensorContainer()
         let prefs = Current.settingsStore.prefs
         let previous = Self.keys.map { prefs.object(forKey: $0) }
         let server = CameraStreamServer()
