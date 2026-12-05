@@ -103,14 +103,9 @@ final class SwiftUIScreenDriver {
         navigationController?.viewControllers.count ?? 0
     }
 
-    /// The view of the screen currently on top of the navigation stack, or of a presented sheet that
-    /// has no navigation stack of its own.
+    /// The view of the screen currently on top of the navigation stack.
     var topView: UIView {
-        if let presented, !(presented is UIAlertController),
-           (Self.firstDescendant(of: presented) as UINavigationController?) == nil {
-            return presented.view
-        }
-        return navigationController?.topViewController?.view ?? host.view
+        navigationController?.topViewController?.view ?? host.view
     }
 
     func pop() async {
@@ -161,9 +156,10 @@ final class SwiftUIScreenDriver {
         return true
     }
 
-    /// Taps a list row: runs its button action or follows its navigation link.
-    func tapRow(_ indexPath: IndexPath) async {
-        guard let list, indexPath.section < list.numberOfSections,
+    /// Taps a list row: runs its button action or follows its navigation link. `list` defaults to the
+    /// list of the screen on top.
+    func tapRow(_ indexPath: IndexPath, in list: UICollectionView? = nil) async {
+        guard let list = list ?? self.list, indexPath.section < list.numberOfSections,
               indexPath.item < list.numberOfItems(inSection: indexPath.section) else { return }
         list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
         await settle(1)

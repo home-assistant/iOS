@@ -37,6 +37,11 @@ extension SwiftUIScreenDriver {
         return chosen
     }
 
+    /// The list of the sheet presented on top, for a sheet that brings no navigation stack of its own.
+    var presentedList: UICollectionView? {
+        presented.flatMap { views(of: UICollectionView.self, in: $0.view).first }
+    }
+
     /// Runs the row's swipe-to-delete action (a list's `.onDelete`). Returns whether the row has one.
     @discardableResult
     func swipeToDelete(_ indexPath: IndexPath) async -> Bool {

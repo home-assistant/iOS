@@ -331,10 +331,10 @@ struct MagicItemActionSelectionViewTests {
 
             await driver.tapRow(IndexPath(item: 1, section: 0))
             await #expect(driver.waitUntil { driver.presented != nil })
-            // The filter capsules come first, then the scripts.
-            await #expect(driver.waitUntil { driver.rows.contains { $0.section > 0 } })
-            let row = try #require(driver.rows.first { $0.section > 0 })
-            await driver.tapRow(row)
+            // The picker's sheet has no navigation stack: the filter capsules come first, then the scripts.
+            await #expect(driver.waitUntil(timeout: 30) { (driver.presentedList?.numberOfSections ?? 0) > 1 })
+            let list = try #require(driver.presentedList)
+            await driver.tapRow(IndexPath(item: 0, section: 1), in: list)
             await #expect(driver.waitUntil { box.action == .runScript(serverId, "script.night") })
             await driver.dismissPresented()
         }
