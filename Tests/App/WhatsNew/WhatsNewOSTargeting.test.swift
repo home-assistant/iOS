@@ -31,6 +31,11 @@ struct WhatsNewOSTargetingTests {
         #expect(from.contains(v26))
     }
 
+    @Test func releaseIdsAreTheirRawValue() {
+        #expect(WhatsNewReleaseId(rawValue: "2026.6") == WhatsNewReleaseId("2026.6"))
+        #expect(WhatsNewReleaseId(rawValue: "2026.6").rawValue == "2026.6")
+    }
+
     @Test func requirementsApplyPerPlatform() {
         let iOSOnly = WhatsNewOSRequirements(iOS: WhatsNewOSVersionRange(minimum: v26))
         #expect(!iOSOnly.allows(platform: .iPhone, osVersion: v18))
