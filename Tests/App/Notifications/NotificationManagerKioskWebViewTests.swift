@@ -230,7 +230,13 @@ struct NotificationManagerKioskWebViewTests {
             return KioskSettings(showRemoteCommandConfirmations: false, serverId: pinned.identifier.rawValue)
         }) { world in
             let coordinator = MockAppCoordinator()
+            let previousCoordinator = Current.sceneManager.appCoordinator.value
             Current.sceneManager.registerAppCoordinator(coordinator)
+            defer {
+                if let previousCoordinator {
+                    Current.sceneManager.registerAppCoordinator(previousCoordinator)
+                }
+            }
 
             #expect(runKioskCommand(world, "kiosk_default") == [])
             await #expect(waitUntil { coordinator.openedServers.map(\.identifier) == [pinned.identifier] })
@@ -240,7 +246,13 @@ struct NotificationManagerKioskWebViewTests {
     @Test func defaultDashboardStaysOnTheServerOnScreen() async throws {
         try await withWorld { world in
             let coordinator = MockAppCoordinator()
+            let previousCoordinator = Current.sceneManager.appCoordinator.value
             Current.sceneManager.registerAppCoordinator(coordinator)
+            defer {
+                if let previousCoordinator {
+                    Current.sceneManager.registerAppCoordinator(previousCoordinator)
+                }
+            }
 
             #expect(runKioskCommand(world, "kiosk_default") == [])
             await drainMainQueue()

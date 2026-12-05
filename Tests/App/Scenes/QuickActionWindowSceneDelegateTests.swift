@@ -14,7 +14,13 @@ struct QuickActionWindowSceneDelegateTests {
     @Test func anUnknownQuickActionReportsThatItWasNotHandled() async throws {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let coordinator = MockAppCoordinator()
+        let previousCoordinator = Current.sceneManager.appCoordinator.value
         Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
         let sut = QuickActionWindowSceneDelegate()
         var handled: Bool?
 

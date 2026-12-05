@@ -32,6 +32,8 @@ struct KioskBrightnessSensorTests {
         return true
     }
 
+    /// Brightness notifications are only observed on iOS, as in the signaler itself.
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     @Test func aBrightnessChangeSignalsWhileObserving() async {
         let signals = Signals()
         let signaler = KioskBrightnessSensorUpdateSignaler(signal: signals.signal)
@@ -47,4 +49,5 @@ struct KioskBrightnessSensorTests {
         signaler.stopObserving()
         #expect(signaler.isObserving == false)
     }
+    #endif
 }

@@ -3,7 +3,9 @@ import Foundation
 import SharedTesting
 import Testing
 
-@Suite(.isolatedEnvironment)
+/// `.sharedState`: observing sets up and tears down the process-wide `AVAudioSession`, which the audio
+/// tests also use.
+@Suite(.sharedState)
 struct KioskVolumeSensorTests {
     @Test func observingStartsOnceAndStopsOnce() {
         let signaler = KioskVolumeSensorUpdateSignaler(signal: {})

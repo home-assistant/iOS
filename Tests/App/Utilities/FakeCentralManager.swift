@@ -11,7 +11,6 @@ final class FakeCentralManager: CBCentralManager {
     private nonisolated(unsafe) static var created: [CBCentralManager] = []
 
     static func make(state: CBManagerState) -> CBCentralManager {
-        // swiftlint:disable:next force_cast
         let manager = class_createInstance(FakeCentralManager.self, 0) as! FakeCentralManager
         objc_setAssociatedObject(manager, &stateKey, state.rawValue, .OBJC_ASSOCIATION_RETAIN)
         created.append(manager)

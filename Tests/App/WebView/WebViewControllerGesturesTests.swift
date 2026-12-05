@@ -50,7 +50,13 @@ struct WebViewControllerGesturesTests {
             let previousCachedApis = Current.cachedApis
             defer { Current.cachedApis = previousCachedApis }
             let coordinator = MockAppCoordinator()
+            let previousCoordinator = Current.sceneManager.appCoordinator.value
             Current.sceneManager.registerAppCoordinator(coordinator)
+            defer {
+                if let previousCoordinator {
+                    Current.sceneManager.registerAppCoordinator(previousCoordinator)
+                }
+            }
             let sut = makeSUT()
             let edgePan = ScriptedScreenEdgePan()
             edgePan.edges = .left
@@ -70,7 +76,13 @@ struct WebViewControllerGesturesTests {
     @Test func aSwipeWithoutAnActionDoesNothing() async {
         await withGestures([.swipeRight: .showSettings]) {
             let coordinator = MockAppCoordinator()
+            let previousCoordinator = Current.sceneManager.appCoordinator.value
             Current.sceneManager.registerAppCoordinator(coordinator)
+            defer {
+                if let previousCoordinator {
+                    Current.sceneManager.registerAppCoordinator(previousCoordinator)
+                }
+            }
             let sut = makeSUT()
             let swipe = ScriptedSwipe()
             swipe.direction = .down
@@ -91,7 +103,13 @@ struct WebViewControllerGesturesTests {
     @Test func shakingRunsTheShakeAction() async {
         await withGestures([.shake: .showSettings]) {
             let coordinator = MockAppCoordinator()
+            let previousCoordinator = Current.sceneManager.appCoordinator.value
             Current.sceneManager.registerAppCoordinator(coordinator)
+            defer {
+                if let previousCoordinator {
+                    Current.sceneManager.registerAppCoordinator(previousCoordinator)
+                }
+            }
             let sut = makeSUT()
 
             sut.motionEnded(.remoteControlBeginSeekingForward, with: nil)

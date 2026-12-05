@@ -12,7 +12,6 @@ final class FakeBluetoothPeripheral: CBPeripheral {
     private nonisolated(unsafe) static var created: [CBPeripheral] = []
 
     static func make(name: String?, identifier: UUID = UUID()) -> CBPeripheral {
-        // swiftlint:disable:next force_cast
         let peripheral = class_createInstance(FakeBluetoothPeripheral.self, 0) as! FakeBluetoothPeripheral
         objc_setAssociatedObject(peripheral, &nameKey, name, .OBJC_ASSOCIATION_COPY)
         objc_setAssociatedObject(peripheral, &identifierKey, identifier, .OBJC_ASSOCIATION_RETAIN)

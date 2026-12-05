@@ -130,7 +130,13 @@ struct MainWindowGroupCommandsMenuTests {
         let servers = FakeServerManager.loopback(1)
         Current.servers = servers
         let coordinator = MockAppCoordinator()
+        let previousCoordinator = Current.sceneManager.appCoordinator.value
         Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
         let commands = Commands(dataSource: Commands.DataSource(showsEntitiesMenu: false))
 
         commands.openEntity("light.arc", serverId: servers.all[0].identifier.rawValue)

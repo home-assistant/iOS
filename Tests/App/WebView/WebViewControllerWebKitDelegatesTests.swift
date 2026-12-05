@@ -104,7 +104,13 @@ struct WebViewControllerWebKitDelegatesTests {
 
     @Test func aDownloadIsHandedToTheDownloadManager() async throws {
         let coordinator = MockAppCoordinator()
+        let previousCoordinator = Current.sceneManager.appCoordinator.value
         Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
         let sut = makeSUT()
         // A closed loopback port: the download fails without reaching anything.
         let url = try #require(URL(string: "http://127.0.0.1:9/backup.tar"))

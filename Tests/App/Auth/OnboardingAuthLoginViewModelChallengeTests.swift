@@ -118,17 +118,23 @@ struct OnboardingAuthLoginViewModelChallengeTests {
         let viewModel = try makeViewModel()
         let url = try #require(URL(string: "https://www.home-assistant.io/docs/authentication/"))
 
+        var requestWithoutURL = URLRequest(url: url)
+        requestWithoutURL.url = nil
+        // WebKit objects made outside WebKit must never be released (see `StubNavigationResponse`).
+        let features = WKWindowFeatures()
+        _ = Unmanaged.passRetained(features)
+
         let created = viewModel.webView(
             viewModel.webView,
             createWebViewWith: WKWebViewConfiguration(),
-            for: NewWindowNavigationAction(url: url),
-            windowFeatures: WKWindowFeatures()
+            for: StubNewWindowNavigationAction(request: URLRequest(url: url)),
+            windowFeatures: features
         )
         let withoutURL = viewModel.webView(
             viewModel.webView,
             createWebViewWith: WKWebViewConfiguration(),
-            for: NewWindowNavigationAction(url: nil),
-            windowFeatures: WKWindowFeatures()
+            for: StubNewWindowNavigationAction(request: requestWithoutURL),
+            windowFeatures: features
         )
 
         #expect(created == nil)

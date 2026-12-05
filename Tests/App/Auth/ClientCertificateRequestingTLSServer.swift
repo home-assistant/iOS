@@ -43,7 +43,6 @@ final class ClientCertificateRequestingTLSServer {
               let identity = first[kSecImportItemIdentity as String] else {
             throw SetupError.identity(status)
         }
-        // swiftlint:disable:next force_cast
         return identity as! SecIdentity
     }
 

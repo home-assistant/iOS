@@ -19,8 +19,13 @@ struct PanelsUpdaterRefreshTests {
         private let previousServers = Current.servers
         private let previousDatabase = Current.database
         private let previousCachedApis = Current.cachedApis
+        private let previousIsAppExtension = Current.isAppExtension
 
         init(respond: @escaping RespondingHAConnection.Responder) throws {
+            // Without a host app the test process does not have the app's bundle identifier, which
+            // reads as an app extension, and extensions skip the update.
+            Current.isAppExtension = false
+
             var info = ServerInfo.fake()
             info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
             self.server = Server.fake(initial: info)
@@ -43,6 +48,7 @@ struct PanelsUpdaterRefreshTests {
             Current.servers = previousServers
             Current.database = previousDatabase
             Current.cachedApis = previousCachedApis
+            Current.isAppExtension = previousIsAppExtension
         }
 
         var storedPaths: [String] {

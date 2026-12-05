@@ -1,9 +1,12 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 import UIKit
 
-/// What the device wrapper reports by default, on the simulator the tests run on.
+/// What the device wrapper reports by default, on the simulator the tests run on. The system version
+/// reads `Current.isCatalyst`, which other suites flip on the global environment.
+@Suite(.isolatedEnvironment { $0.isCatalyst = false })
 struct DeviceWrapperDefaultsTests {
     @Test func identityComesFromTheCurrentDevice() {
         let device = DeviceWrapper()

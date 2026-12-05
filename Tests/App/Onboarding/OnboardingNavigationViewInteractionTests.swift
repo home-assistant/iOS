@@ -61,7 +61,13 @@ struct OnboardingNavigationViewInteractionTests {
         let recorder = StateRecorder()
         observation.register(observer: recorder)
         let coordinator = MockAppCoordinator()
+        let previousCoordinator = Current.sceneManager.appCoordinator.value
         Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
 
         let presenter = OnboardingAuthPresenter()
         let container = OnboardingNavigationView(onboardingStyle: style, presenter: presenter)

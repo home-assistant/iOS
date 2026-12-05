@@ -11,7 +11,7 @@ enum BackgroundRefreshManager {
 
     static func register(scheduler: BackgroundTaskScheduling = BGTaskScheduler.shared) {
         _ = scheduler.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
-            handleAppRefresh(task: task)
+            handleAppRefresh(task: task, scheduler: scheduler)
         }
     }
 

@@ -61,7 +61,7 @@ public extension HomeAssistantAPI {
     /// only keys are the complication tables, which the database mirror also carries — and
     /// `transferFile` has no size cap — so an oversized context is delivered through a mirror push
     /// instead of failing.
-    private static func syncRespectingSizeLimit(_ context: HAWatchConnectivity.Context) throws {
+    internal static func syncRespectingSizeLimit(_ context: HAWatchConnectivity.Context) throws {
         #if os(iOS)
         if let size = WatchConnectivityManager.estimatePayloadSize(of: context.content),
            size > WatchMessageSizeLimits.applicationContext {

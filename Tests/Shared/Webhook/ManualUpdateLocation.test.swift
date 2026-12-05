@@ -31,7 +31,21 @@ struct ManualUpdateLocationTests {
         }
     }
 
-    private func withAPI(oneShot: @escaping () -> Promise<CLLocation>) -> RecordingAPI {
+    /// Lets `manuallyUpdate` chains other suites started, and did not wait for, run out before this
+    /// test installs its servers: they hop to a global queue and back to the main queue, and would
+    /// otherwise report to the recording API too.
+    private func settlePendingUpdates() async {
+        for _ in 0 ..< 5 {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    DispatchQueue.main.async { continuation.resume() }
+                }
+            }
+        }
+    }
+
+    private func withAPI(oneShot: @escaping () -> Promise<CLLocation>) async -> RecordingAPI {
+        await settlePendingUpdates()
         let locationManager = MockLocationManager()
         locationManager.mockAccuracyAuthorization = .fullAccuracy
         Current.locationManager = locationManager
@@ -39,7 +53,9 @@ struct ManualUpdateLocationTests {
         Current.location.oneShotLocation = { _, _ in oneShot() }
 
         let servers = FakeServerManager(initial: 0)
-        let server = servers.add(identifier: "manual-update", serverInfo: .fake())
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let server = servers.add(identifier: "manual-update", serverInfo: info)
         let api = RecordingAPI(server: server)
         Current.servers = servers
         Current.cachedApis = [server.identifier: api]
@@ -47,7 +63,7 @@ struct ManualUpdateLocationTests {
     }
 
     @Test func aFreshFixIsSubmittedToEveryServer() async throws {
-        let api = withAPI { .value(CLLocation(latitude: 52.37, longitude: 4.89)) }
+        let api = await withAPI { .value(CLLocation(latitude: 52.37, longitude: 4.89)) }
 
         try await HomeAssistantAPI.manuallyUpdate(applicationState: .active, type: .userRequested).asyncValue()
 
@@ -56,7 +72,7 @@ struct ManualUpdateLocationTests {
     }
 
     @Test func withoutAFixOnlyTheSensorsAreSent() async throws {
-        let api = withAPI { Promise(error: CLError(.locationUnknown)) }
+        let api = await withAPI { Promise(error: CLError(.locationUnknown)) }
 
         try await HomeAssistantAPI.manuallyUpdate(applicationState: .active, type: .appOpened).asyncValue()
 
@@ -65,7 +81,7 @@ struct ManualUpdateLocationTests {
     }
 
     @Test func anyOtherFailureFailsTheUpdate() async {
-        let api = withAPI { Promise(error: Unexpected()) }
+        let api = await withAPI { Promise(error: Unexpected()) }
 
         await #expect(throws: Unexpected.self) {
             try await HomeAssistantAPI.manuallyUpdate(applicationState: .active, type: .programmatic).asyncValue()
