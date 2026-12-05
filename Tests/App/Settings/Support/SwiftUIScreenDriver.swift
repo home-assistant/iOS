@@ -165,9 +165,10 @@ final class SwiftUIScreenDriver {
         return true
     }
 
-    /// Taps a list row: runs its button action or follows its navigation link.
-    func tapRow(_ indexPath: IndexPath) async {
-        guard let list, indexPath.section < list.numberOfSections,
+    /// Taps a list row: runs its button action or follows its navigation link. `list` defaults to the
+    /// list of the screen on top.
+    func tapRow(_ indexPath: IndexPath, in list: UICollectionView? = nil) async {
+        guard let list = list ?? self.list, indexPath.section < list.numberOfSections,
               indexPath.item < list.numberOfItems(inSection: indexPath.section) else { return }
         list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
         await settle(1)
@@ -266,12 +267,13 @@ final class SwiftUIScreenDriver {
     }
 
     /// Activates the element labelled `title` (the `occurrence`-th one, counting from 0, when several
-    /// are), as VoiceOver does. Returns whether there was one.
+    /// are), as VoiceOver does, searching `root` (the whole window by default; pass a presented sheet's
+    /// view to skip the screen underneath it). Returns whether there was one.
     @discardableResult
-    func tapButton(titled title: String, occurrence: Int = 0) async -> Bool {
+    func tapButton(titled title: String, in root: UIView? = nil, occurrence: Int = 0) async -> Bool {
         Self.enableAccessibility()
         await settle()
-        let matches = accessibilityElements(in: window).filter { $0.accessibilityLabel == title }
+        let matches = accessibilityElements(in: root ?? window).filter { $0.accessibilityLabel == title }
         guard occurrence < matches.count else {
             print("SwiftUIScreenDriver: no button \(title)")
             return false
@@ -476,7 +478,10 @@ final class SwiftUIScreenDriver {
             let handler = unsafeBitCast(block as AnyObject, to: Handler.self)
             handler(action)
         }
-        await dismissPresented()
+        // Waits for this alert to go, not for nothing to be presented: what the button did may
+        // present something new (another alert, a sheet).
+        host.dismiss(animated: false)
+        await waitUntil { presented !== alert }
     }
 
     /// Answers the document picker on top with `urls`, as a person picking them would: the picker

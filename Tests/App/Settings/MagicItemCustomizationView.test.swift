@@ -5,6 +5,7 @@ import SharedTesting
 
 import SwiftUI
 import Testing
+import UIKit
 
 /// A widget tile is tapped in two places now, so its customization screen offers two behaviors: what
 /// a tap on the tile does, and what a tap on its icon does. Everywhere else a magic item is used
@@ -154,6 +155,39 @@ struct MagicItemCustomizationViewTests {
         await driver.toggleSwitches()
         await driver.tapBarButton(titled: L10n.MagicItem.add)
         #expect(saved.last?.customization?.backgroundColor == nil)
+    }
+
+    /// The background and text color wells write the picked colors into the item.
+    @Test func colorWellsWriteThePickedColors() async throws {
+        let previousProvider = Current.magicItemProvider
+        Current.magicItemProvider = { MagicItemCustomizationMagicItemProvider() }
+        defer { Current.magicItemProvider = previousProvider }
+
+        var saved: [MagicItem] = []
+        let item = MagicItem(
+            id: "light.kitchen",
+            serverId: "1",
+            type: .entity,
+            customization: .init(textColor: "#FFFFFF", backgroundColor: "#000000")
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            MagicItemCustomizationView(mode: .edit, context: .widget, item: item) { saved.append($0) }
+        )
+        defer { driver.close() }
+
+        // The custom colors switch is the only one that shows color wells: background, then text.
+        await driver.toggleSwitches()
+        let wells = driver.views(of: UIColorWell.self, in: driver.topView)
+        try #require(wells.count == 2)
+        for (well, color) in zip(wells, [UIColor.red, UIColor.blue]) {
+            well.selectedColor = color
+            well.sendActions(for: .valueChanged)
+            await driver.settle()
+        }
+        try await #require(driver.tapBarButton(titled: L10n.MagicItem.edit))
+        let edited = try #require(saved.last?.customization)
+        #expect(edited.backgroundColor == Color(uiColor: .red).hex())
+        #expect(edited.textColor == Color(uiColor: .blue).hex())
     }
 
     /// An Assist pipeline shows the microphone instead of an icon picker, and on the watch it never
