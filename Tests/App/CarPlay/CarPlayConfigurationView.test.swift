@@ -230,6 +230,60 @@ struct CarPlayConfigurationViewTests {
         }
     }
 
+    /// Runs `body` with one server on a closed loopback port whose two lights are in `database`.
+    private func withLoopbackLights(
+        in database: DatabaseQueue,
+        _ body: (String) async throws -> Void
+    ) async throws {
+        let previousServers = Current.servers
+        let servers = FakeServerManager(initial: 0)
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let serverId = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
+            .identifier.rawValue
+        Current.servers = servers
+        defer { Current.servers = previousServers }
+        try await database.write { db in
+            for (entityId, name) in [("light.porch", "Porch"), ("light.desk", "Desk")] {
+                try HAAppEntity(
+                    id: ServerEntity.uniqueId(serverId: serverId, entityId: entityId),
+                    entityId: entityId,
+                    serverId: serverId,
+                    domain: "light",
+                    name: name,
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+        }
+        try await body(serverId)
+    }
+
+    /// Lights picked together in the entity sheet are all added to Quick Access.
+    @Test func entitiesPickedTogetherAreAdded() async throws {
+        try await withConfiguration(CarPlayConfig(quickAccessItems: [items[0]], quickAccessLayout: .list)) { database in
+            try await withLoopbackLights(in: database) { serverId in
+                let viewModel = CarPlayConfigurationViewModel()
+                let driver = try await showPushed(viewModel)
+                defer { driver.close() }
+                await #expect(driver.waitUntil { viewModel.config.quickAccessItems.count == 1 })
+
+                let entities = L10n.MagicItem.ItemType.Entity.List.title
+                let found = await menu(containing: entities, in: driver)
+                let addMenu = try #require(found)
+                try await #require(driver.chooseMenuItem(entities, in: addMenu))
+                await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count == 2 })
+                for row in driver.rows.filter({ $0.section > 0 }) {
+                    await driver.tapRow(row)
+                }
+                let sheet = try #require(driver.presented?.view)
+                try await #require(driver.tapButton(titled: L10n.EntityPicker.addSelected(2), in: sheet))
+                await #expect(driver.waitUntil { viewModel.config.quickAccessItems.count == 3 })
+                #expect(viewModel.config.quickAccessItems.dropFirst().allSatisfy { $0.serverId == serverId })
+            }
+        }
+    }
+
     /// Assist opens the Assist settings, and confirming Reset deletes the configuration and closes
     /// the screen.
     @Test func resetDeletesTheConfigurationAndClosesTheScreen() async throws {

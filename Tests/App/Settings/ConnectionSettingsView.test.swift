@@ -363,6 +363,40 @@ struct ConnectionSettingsViewTests {
         }
     }
 
+    /// Records refresh requests instead of updating the app database.
+    private final class RecordingDatabaseUpdater: AppDatabaseUpdaterProtocol {
+        private(set) var updated: [Identifier<Server>] = []
+
+        func stop() {}
+
+        func update(server: Server, forceUpdate: Bool, showProgress: Bool) {
+            updated.append(server.identifier)
+        }
+    }
+
+    /// With a usable address, Sync asks for the server's entities, areas and the rest again.
+    @Test func syncRefreshesTheServer() async throws {
+        let previousServers = Current.servers
+        let previousUpdater = Current.appDatabaseUpdater
+        defer {
+            Current.servers = previousServers
+            Current.appDatabaseUpdater = previousUpdater
+        }
+        let updater = RecordingDatabaseUpdater()
+        Current.appDatabaseUpdater = updater
+        let servers = FakeServerManager(initial: 0)
+        Current.servers = servers
+        let server = loopbackServer(in: servers, internalURL: false, externalURL: true)
+
+        try await withMockConnection(for: server) {
+            let driver = await SwiftUIScreenDriver.show(ConnectionSettingsView(server: server))
+            defer { driver.close() }
+
+            try await #require(driver.tapButton(titled: L10n.Settings.ConnectionSection.syncServer))
+            #expect(updater.updated == [server.identifier])
+        }
+    }
+
     /// With addresses but none usable right now, Troubleshoot opens the explanation of how the
     /// server is reached.
     @Test func troubleshootingExplainsHowTheServerIsReached() async throws {

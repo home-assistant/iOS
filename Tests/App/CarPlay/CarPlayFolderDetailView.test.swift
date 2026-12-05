@@ -1,3 +1,4 @@
+import GRDB
 @testable import HomeAssistant
 @testable import Shared
 import SharedTesting
@@ -108,5 +109,50 @@ struct CarPlayFolderDetailViewTests {
         try await #require(driver.tapBarButton(titled: L10n.saveLabel))
         await #expect(driver.waitUntil { driver.presented == nil })
         #expect(viewModel.config.folder(withId: folderId)?.displayText == "Garage")
+    }
+
+    /// Lights picked together in the folder's entity sheet are all added to the folder.
+    @Test func entitiesPickedTogetherAreAddedToTheFolder() async throws {
+        let previousServers = Current.servers
+        let previousDatabase = Current.database
+        defer {
+            Current.servers = previousServers
+            Current.database = previousDatabase
+        }
+        let database = try CarPlayTestDatabase.make()
+        Current.database = { database }
+        let servers = FakeServerManager(initial: 0)
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let serverId = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
+            .identifier.rawValue
+        Current.servers = servers
+        try await database.write { db in
+            for entityId in ["light.porch", "light.desk"] {
+                try HAAppEntity(
+                    id: ServerEntity.uniqueId(serverId: serverId, entityId: entityId),
+                    entityId: entityId,
+                    serverId: serverId,
+                    domain: "light",
+                    name: entityId,
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+        }
+        let (viewModel, folderId) = try folderWithItems()
+        let driver = await SwiftUIScreenDriver.show(CarPlayFolderDetailView(folderId: folderId, viewModel: viewModel))
+        defer { driver.close() }
+
+        let addMenu = try #require(driver.menuButtons.last)
+        try await #require(driver.chooseMenuItem(L10n.MagicItem.ItemType.Entity.List.title, in: addMenu))
+        await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count == 2 })
+        for row in driver.rows.filter({ $0.section > 0 }) {
+            await driver.tapRow(row)
+        }
+        let sheet = try #require(driver.presented?.view)
+        try await #require(driver.tapButton(titled: L10n.EntityPicker.addSelected(2), in: sheet))
+        await #expect(driver.waitUntil { itemIds(viewModel, folderId).count == 5 })
+        #expect(itemIds(viewModel, folderId).suffix(2).sorted() == ["light.desk", "light.porch"])
     }
 }
