@@ -161,4 +161,26 @@ struct CameraPlayerViewInteractionTests {
             #expect(menuLabels.contains { $0.contains("Garden") })
         }
     }
+
+    @Test func theCloseButtonDismissesThePlayer() async throws {
+        try await withWorld(cameras: ["camera.front_door": "Front Door"]) { world in
+            let driver = await SwiftUIScreenDriver.show(Color.clear, size: CGSize(width: 390, height: 844))
+            defer {
+                driver.host.dismiss(animated: false)
+                driver.close()
+            }
+            driver.host.present(
+                UIHostingController(rootView: CameraPlayerView(
+                    server: world.server,
+                    cameraEntityId: "camera.front_door"
+                )),
+                animated: false
+            )
+            await #expect(driver.waitUntil { driver.presented != nil })
+
+            await #expect(driver.tapButton(titled: L10n.closeLabel))
+
+            await #expect(driver.waitUntil { driver.presented == nil })
+        }
+    }
 }
