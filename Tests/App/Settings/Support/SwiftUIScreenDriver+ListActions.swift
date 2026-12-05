@@ -1,7 +1,7 @@
 import UIKit
 
 /// Reaches the list and menu controls a person uses by swiping, dragging or opening a menu, which a
-/// hosted unit test cannot gesture at: SwiftUI `Menu`s, `.onDelete` and `.onMove`.
+/// hosted unit test cannot gesture at: SwiftUI `Menu`s, `.contextMenu`s, `.onDelete` and `.onMove`.
 extension SwiftUIScreenDriver {
     /// The buttons on screen that open a SwiftUI `Menu`, in view order.
     var menuButtons: [UIButton] {
@@ -65,13 +65,44 @@ extension SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Long-presses the row at `indexPath` of the list on top, picks the item titled `title` from its
+    /// context menu (a row's `.contextMenu`) and closes the menu. Returns whether there was one.
+    @discardableResult
+    func chooseContextMenuItem(_ title: String, at indexPath: IndexPath) async -> Bool {
+        guard let list,
+              let interaction = list.interactions.compactMap({ $0 as? UIContextMenuInteraction }).first else { return false }
+        list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        await settle(1)
+        guard let cell = list.cellForItem(at: indexPath) else { return false }
+        var chosen = false
+        await withOpenMenu(of: interaction, at: CGPoint(x: cell.frame.midX, y: cell.frame.midY)) { actions in
+            guard let action = actions.first(where: {
+                $0.title == title && !$0.attributes.contains(.disabled)
+            }) else {
+                print("SwiftUIScreenDriver: no context menu item \(title) in \(actions.map(\.title))")
+                return
+            }
+            action.perform(NSSelectorFromString("performWithSender:target:"), with: nil, with: nil)
+            chosen = true
+        }
+        await settle()
+        return chosen
+    }
+
     private func withOpenMenu(of button: UIButton, _ body: ([UIAction]) -> Void) async {
         guard let interaction = button.contextMenuInteraction else { return }
+        await withOpenMenu(of: interaction, at: CGPoint(x: button.bounds.midX, y: button.bounds.midY), body)
+    }
+
+    private func withOpenMenu(
+        of interaction: UIContextMenuInteraction,
+        at location: CGPoint,
+        _ body: ([UIAction]) -> Void
+    ) async {
         let selector = NSSelectorFromString("_presentMenuAtLocation:")
         guard let implementation = interaction.method(for: selector) else { return }
         typealias Present = @convention(c) (AnyObject, Selector, CGPoint) -> Void
-        let center = CGPoint(x: button.bounds.midX, y: button.bounds.midY)
-        unsafeBitCast(implementation, to: Present.self)(interaction, selector, center)
+        unsafeBitCast(implementation, to: Present.self)(interaction, selector, location)
 
         var actions: [UIAction] = []
         await waitUntil(timeout: 10) {
