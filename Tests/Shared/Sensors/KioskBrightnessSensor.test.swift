@@ -36,13 +36,16 @@ struct KioskBrightnessSensorTests {
     #if os(iOS) && !targetEnvironment(macCatalyst)
     @Test func aBrightnessChangeSignalsWhileObserving() async {
         let signals = Signals()
-        let signaler = KioskBrightnessSensorUpdateSignaler(signal: signals.signal)
+        // A center of its own: the app's sensors observe brightness changes on the default one, and a
+        // signal there updates every API in the process.
+        let center = NotificationCenter()
+        let signaler = KioskBrightnessSensorUpdateSignaler(signal: signals.signal, notificationCenter: center)
 
         signaler.observe()
         signaler.observe()
         #expect(signaler.isObserving)
 
-        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        center.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
         await #expect(waitUntil { signals.value >= 1 })
 
         signaler.stopObserving()

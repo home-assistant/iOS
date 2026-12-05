@@ -55,14 +55,17 @@ struct AudioOutputSensorTests {
 
     @Test func aRouteChangeSignalsOnceWhileObserving() async {
         let signals = Signals()
-        let signaler = iOSAudioOutputSensorUpdateSignaler(signal: signals.signal)
+        // A center of its own: the app's sensors observe route changes on the default one, and a signal
+        // there updates every API in the process.
+        let center = NotificationCenter()
+        let signaler = iOSAudioOutputSensorUpdateSignaler(signal: signals.signal, notificationCenter: center)
 
         signaler.observe()
         signaler.observe()
         #expect(signaler.isObserving)
 
-        NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: nil)
-        NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: nil)
+        center.post(name: AVAudioSession.routeChangeNotification, object: nil)
+        center.post(name: AVAudioSession.routeChangeNotification, object: nil)
         await #expect(waitUntil { signals.value >= 1 })
 
         signaler.stopObserving()

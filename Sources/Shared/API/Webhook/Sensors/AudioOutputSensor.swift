@@ -13,9 +13,15 @@ final class iOSAudioOutputSensorUpdateSignaler: BaseSensorUpdateSignaler, Sensor
 
     private var cancellables: Set<AnyCancellable> = []
     private let signal: () -> Void
+    private let notificationCenter: NotificationCenter
 
-    init(signal: @escaping () -> Void) {
+    convenience init(signal: @escaping () -> Void) {
+        self.init(signal: signal, notificationCenter: .default)
+    }
+
+    init(signal: @escaping () -> Void, notificationCenter: NotificationCenter) {
         self.signal = signal
+        self.notificationCenter = notificationCenter
         super.init(relatedSensorsIds: [
             .iPhoneAudioOutput,
         ])
@@ -24,7 +30,7 @@ final class iOSAudioOutputSensorUpdateSignaler: BaseSensorUpdateSignaler, Sensor
     override func observe() {
         super.observe()
         guard !isObserving else { return }
-        NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+        notificationCenter.publisher(for: AVAudioSession.routeChangeNotification)
             .debounce(for: Self.routeChangeDebounce, scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.signal()
