@@ -91,4 +91,48 @@ struct OnboardingAuthLoginViewModelChallengeTests {
         viewModel.webView(viewModel.webView, didFailProvisionalNavigation: nil, withError: URLError(.timedOut))
         #expect(!viewModel.isLoading)
     }
+
+    @Test func aClientCertificateFromTheKeychainIsUsed() throws {
+        let viewModel = try makeViewModel()
+        let certificate = try ClientCertificateManager.shared.importP12(
+            data: ClientCertificateFixture.data,
+            password: ClientCertificateFixture.password,
+            identifier: UUID().uuidString
+        )
+        defer { try? ClientCertificateManager.shared.delete(certificate: certificate) }
+        viewModel.authDetails.clientCertificate = certificate
+
+        #expect(
+            answer(challenge(method: NSURLAuthenticationMethodClientCertificate), on: viewModel)
+                == .useCredential
+        )
+    }
+
+    // MARK: - Links that open a new window
+
+    @Test func aLinkThatOpensANewWindowGoesToTheBrowser() throws {
+        let previousOpener = URLOpener.shared
+        let opener = MockURLOpener()
+        URLOpener.shared = opener
+        defer { URLOpener.shared = previousOpener }
+        let viewModel = try makeViewModel()
+        let url = try #require(URL(string: "https://www.home-assistant.io/docs/authentication/"))
+
+        let created = viewModel.webView(
+            viewModel.webView,
+            createWebViewWith: WKWebViewConfiguration(),
+            for: NewWindowNavigationAction(url: url),
+            windowFeatures: WKWindowFeatures()
+        )
+        let withoutURL = viewModel.webView(
+            viewModel.webView,
+            createWebViewWith: WKWebViewConfiguration(),
+            for: NewWindowNavigationAction(url: nil),
+            windowFeatures: WKWindowFeatures()
+        )
+
+        #expect(created == nil)
+        #expect(withoutURL == nil)
+        #expect(opener.openedURLs.map(\.url) == [url])
+    }
 }

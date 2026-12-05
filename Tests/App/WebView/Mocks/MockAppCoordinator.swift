@@ -13,6 +13,7 @@ final class MockAppCoordinator: AppCoordinator {
     private(set) var openedDeeplinks: [(server: Server, urlString: String)] = []
     private(set) var openedDeeplinksSelectingServer: [String] = []
     private(set) var selectServerCallCount = 0
+    private(set) var setupCallCount = 0
     private(set) var selectServerZoomedFromStandBy = false
     private(set) var presentedViewControllers: [UIViewController] = []
     var onPresent: ((UIViewController) -> Void)?
@@ -71,7 +72,9 @@ final class MockAppCoordinator: AppCoordinator {
     }
 
     func presentInvitation(url: URL?) {}
-    func setup() {}
+    func setup() {
+        setupCallCount += 1
+    }
 
     func open(
         from: OpenSource,
