@@ -14,6 +14,19 @@ import UIKit
 struct AppDatabaseUpdaterPipelineTests {
     // MARK: - Fixture
 
+    /// Armed once, then fires on the first `take()` after that.
+    private final class Trigger: @unchecked Sendable {
+        private let lock = NSLock()
+        private var armed = false
+        func arm() { lock.lock(); armed = true; lock.unlock() }
+        func take() -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            let fired = armed
+            armed = false
+            return fired
+        }
+    }
+
     private final class Flag: @unchecked Sendable {
         private let lock = NSLock()
         private var count = 0
@@ -46,6 +59,7 @@ struct AppDatabaseUpdaterPipelineTests {
             onFetch()
             return areaEntities
         }
+
         func area(for areaId: String, serverId: String) -> HAAreasRegistryResponse? { nil }
         func floor(for floorId: String, serverId: String) -> HAFloorRegistryResponse? { nil }
     }
@@ -67,7 +81,12 @@ struct AppDatabaseUpdaterPipelineTests {
 
         /// - Parameter failRequests: whether every request fails instead of returning its fixture.
         /// - Parameter onCommand: called with each request's command as it is sent, before it is answered.
-        init(failRequests: Bool = false, onCommand: @escaping (String) -> Void = { _ in }) throws {
+        /// - Parameter onDatabaseAccess: called each time the pipeline asks for the database.
+        init(
+            failRequests: Bool = false,
+            onCommand: @escaping (String) -> Void = { _ in },
+            onDatabaseAccess: @escaping () -> Void = {}
+        ) throws {
             // Every request is answered the moment it is sent, so the pipeline never waits on one.
             self.connection = RespondingHAConnection { request in
                 onCommand(request.type.command)
@@ -80,7 +99,10 @@ struct AppDatabaseUpdaterPipelineTests {
                 try table.createIfNeeded(database: database)
             }
             let database = database
-            Current.database = { database }
+            Current.database = {
+                onDatabaseAccess()
+                return database
+            }
             let api = HomeAssistantAPI(server: server)
             api.connection = connection
             Current.cachedApis[server.identifier] = api
@@ -304,14 +326,26 @@ struct AppDatabaseUpdaterPipelineTests {
 
     /// Backgrounding while a step is in flight lets that step's request finish but writes nothing
     /// from it on: each later step checks for cancellation first.
-    @Test(arguments: ["states", "config/entity_registry/list_for_display", "config/device_registry/list", "areas"])
+    /// A `write:` step backgrounds right after that request's answer, as its write is about to start.
+    @Test(arguments: [
+        "states",
+        "config/entity_registry/list_for_display",
+        "config/device_registry/list",
+        "areas",
+        "write:config/entity_registry/list_for_display",
+        "write:config/device_registry/list",
+    ])
     func backgroundingMidRunSkipsTheRemainingWrites(step: String) async throws {
         let resignActive = {
             NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
         }
-        let fixture = try Fixture { command in
+        let beforeWrite = Trigger()
+        let fixture = try Fixture(onCommand: { command in
             if command == step { resignActive() }
-        }
+            if "write:" + command == step { beforeWrite.arm() }
+        }, onDatabaseAccess: {
+            if beforeWrite.take() { resignActive() }
+        })
         defer { fixture.restore() }
         if step == "areas" {
             fixture.areas.areas[fixture.serverId] = [
@@ -335,7 +369,8 @@ struct AppDatabaseUpdaterPipelineTests {
         if step != "areas" {
             #expect(devices == 0)
         }
-        if step == "states" || step == "config/entity_registry/list_for_display" {
+        if ["states", "config/entity_registry/list_for_display", "write:config/entity_registry/list_for_display"]
+            .contains(step) {
             #expect(registry == 0)
         }
 

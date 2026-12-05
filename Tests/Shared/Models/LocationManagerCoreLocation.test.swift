@@ -42,4 +42,24 @@ struct LocationManagerCoreLocationTests {
         #expect(!received.isEmpty)
         #expect(received.last == manager.currentPermissionState)
     }
+
+    /// Asking while undecided shows the system prompt; once decided there is nothing to ask, so the
+    /// current state is broadcast instead.
+    @Test func askingForPermissionBroadcastsOnlyAnExistingDecision() {
+        let center = NotificationCenter()
+        let manager = LocationManager(notificationCenter: center)
+        var received: [LocationPermissionState] = []
+        let token = center.addObserver(forName: .locationPermissionDidChange, object: manager, queue: nil) {
+            received.append(LocationPermissionState(userInfo: $0.userInfo ?? [:]))
+        }
+        defer { center.removeObserver(token) }
+
+        manager.requestLocationPermission()
+
+        if manager.currentPermissionState == .notDetermined {
+            #expect(received.isEmpty)
+        } else {
+            #expect(received == [manager.currentPermissionState])
+        }
+    }
 }
