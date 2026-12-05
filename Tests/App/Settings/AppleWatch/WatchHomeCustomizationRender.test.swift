@@ -262,6 +262,75 @@ struct WatchHomeCustomizationRenderTests {
         }
     }
 
+    /// Seeds an area of the first loopback server, holding a light the watch can show.
+    private static func seedArea(_ db: Database) throws {
+        try HAAppEntity(
+            id: ServerEntity.uniqueId(serverId: "loopback-0", entityId: "light.kitchen"),
+            entityId: "light.kitchen",
+            serverId: "loopback-0",
+            domain: "light",
+            name: "Kitchen",
+            icon: nil,
+            rawDeviceClass: nil
+        ).insert(db)
+        try AppArea(
+            id: "loopback-0-kitchen",
+            serverId: "loopback-0",
+            areaId: "kitchen",
+            name: "Kitchen",
+            aliases: [],
+            picture: nil,
+            icon: "mdi:silverware",
+            sortOrder: nil,
+            entities: ["light.kitchen"],
+            floorId: nil,
+            floorName: nil
+        ).insert(db)
+    }
+
+    /// Picking an area in the add sheet adds it to the configuration.
+    @Test func pickingAnAreaAddsIt() async throws {
+        try await withLoopbackWorld { database in
+            try await database.write(Self.seedArea)
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            try await #require(driver.selectMenuItem(L10n.MagicItem.ItemType.Area.List.title))
+            try await #require(driver.waitUntil { driver.presented != nil && driver.rowCount(inSection: 0) == 1 })
+            await driver.search("kit")
+            try await #require(driver.waitUntil { driver.rowCount(inSection: 0) == 1 })
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+
+            await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count + 1 })
+            #expect(viewModel.watchConfig.items.last?.type == .area)
+            await driver.dismissPresented()
+        }
+    }
+
+    /// Picking an area in a folder's add sheet adds it to the folder.
+    @Test func pickingAnAreaInAFolderAddsItToTheFolder() async throws {
+        try await withLoopbackWorld { database in
+            try await database.write(Self.seedArea)
+            let viewModel = WatchConfigurationViewModel()
+            viewModel.watchConfig = WatchConfig(items: Self.items)
+            let driver = await SwiftUIScreenDriver.show(FolderDetailView(folderId: "folder", viewModel: viewModel))
+            defer { driver.close() }
+
+            try await #require(driver.selectMenuItem(L10n.MagicItem.ItemType.Area.List.title))
+            try await #require(driver.waitUntil { driver.presented != nil && driver.rowCount(inSection: 0) == 1 })
+            await driver.search("kit")
+            try await #require(driver.waitUntil { driver.rowCount(inSection: 0) == 1 })
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+
+            let folderItems = { viewModel.watchConfig.items.first { $0.id == "folder" }?.items ?? [] }
+            await #expect(driver.waitUntil { folderItems().count == Self.folderItems.count + 1 })
+            #expect(folderItems().last?.type == .area)
+            await driver.dismissPresented()
+        }
+    }
+
     /// "Add folder" asks for a name and adds an empty folder with it; cancelling adds nothing.
     @Test func addingAFolderUsesTheTypedName() async throws {
         try await withLoopbackWorld { _ in
