@@ -42,6 +42,15 @@ struct WatchComplicationLivePreviewTests {
         }
     }
 
+    /// A token that has expired and cannot be refreshed gives no bearer token, so nothing is fetched.
+    @Test func anUnrefreshableTokenGivesNoBearerToken() async {
+        let server = Server.fake(update: { info in
+            info.connection.set(address: LoopbackServers.url, for: .external)
+            info.token.expiration = Date(timeIntervalSinceNow: -3600)
+        })
+        await #expect(WatchComplicationLivePreview.bearerToken(for: server) == nil)
+    }
+
     @Test func serverWithoutAURLGivesNoState() async {
         let offline = Server.fake(update: { info in
             info.connection.set(address: nil, for: .external)
