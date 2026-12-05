@@ -50,7 +50,10 @@ class ActiveStateManagerTests: XCTestCase {
     }
 
     func testUnknownNotificationChangesNothing() {
-        _ = (manager as AnyObject).perform(Selector(("notificationDidPost:")), with: Notification(name: .init("unknown")))
+        _ = (manager as AnyObject).perform(
+            Selector(("notificationDidPost:")),
+            with: Notification(name: .init("unknown"))
+        )
         XCTAssertFalse(observer.didUpdate)
         XCTAssertTrue(manager.isActive)
     }

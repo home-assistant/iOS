@@ -41,19 +41,19 @@ struct AppDatabaseUpdaterTaskCoordinatorTests {
             runs.append("first")
             await blocker.wait()
         }
-        #expect(await !coordinator.effectiveForce(for: "server"))
-        #expect(await !coordinator.effectiveShowProgress(for: "server"))
+        await #expect(!coordinator.effectiveForce(for: "server"))
+        await #expect(!coordinator.effectiveShowProgress(for: "server"))
 
         await coordinator.enqueueUpdate(serverId: "server", forceUpdate: true, showProgress: true) {
             runs.append("second")
         }
-        #expect(await coordinator.effectiveForce(for: "server"))
-        #expect(await coordinator.effectiveShowProgress(for: "server"))
+        await #expect(coordinator.effectiveForce(for: "server"))
+        await #expect(coordinator.effectiveShowProgress(for: "server"))
 
         await coordinator.enqueueUpdate(serverId: "server", forceUpdate: true, showProgress: true) {
             runs.append("third")
         }
-        #expect(await coordinator.effectiveForce(for: "server"))
+        await #expect(coordinator.effectiveForce(for: "server"))
 
         await blocker.release()
         await coordinator.cancelAllTasks()

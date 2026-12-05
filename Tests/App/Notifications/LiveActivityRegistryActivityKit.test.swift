@@ -110,7 +110,13 @@ struct LiveActivityRegistryActivityKitTests {
             }
             #expect(reported)
             #expect(fixture.webhooks.sent.filter { $0.type == "live_activity_dismissed" && $0.tag == tag } == [
-                .init(passive: false, server: server.identifier, type: "live_activity_dismissed", tag: tag, pushToken: nil),
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_dismissed",
+                    tag: tag,
+                    pushToken: nil
+                ),
             ])
 
             let restarted = try await registry.startOrUpdate(
@@ -269,7 +275,13 @@ struct LiveActivityRegistryActivityKitTests {
             await registry.reportPushToken("feed", for: activity)
 
             #expect(fixture.webhooks.sent.filter { $0.pushToken == "feed" } == [
-                .init(passive: true, server: origin.identifier, type: "live_activity_token", tag: tag, pushToken: "feed"),
+                .init(
+                    passive: true,
+                    server: origin.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "feed"
+                ),
             ])
             #expect(LiveActivityRegistry.hasReportedToken(forTag: tag))
 

@@ -237,7 +237,7 @@ struct GRDBInitializationTests {
         let database = DatabaseQueue.makeAppDatabase(path: path)
 
         #expect(database.path == path)
-        #expect(try database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+        try #expect(database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
     }
 
     /// A file that can't be opened leaves the process with an in-memory database that still has the
@@ -250,7 +250,7 @@ struct GRDBInitializationTests {
 
         #expect(database.path != path)
         #expect(!FileManager.default.fileExists(atPath: path))
-        #expect(try database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+        try #expect(database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
     }
 
     /// The process-wide suspension coordinator resumes the database for a resume and for each
@@ -284,7 +284,7 @@ struct GRDBInitializationTests {
 
         DatabaseQueue.deleteOldTables(database: readOnly)
 
-        #expect(try readOnly.read { try $0.tableExists("entityRegistry") })
+        try #expect(readOnly.read { try $0.tableExists("entityRegistry") })
     }
 
     /// A database that can no longer be read is left alone instead of failing the launch.

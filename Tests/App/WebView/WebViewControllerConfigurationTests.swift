@@ -20,7 +20,10 @@ struct WebViewControllerConfigurationTests {
         #expect(WebViewController.makeWebViewConfiguration().mediaTypesRequiringUserActionForPlayback == .video)
 
         Current.settingsStore.mediaTypesRequiringUserActionForPlayback = [.audio, .video]
-        #expect(WebViewController.makeWebViewConfiguration().mediaTypesRequiringUserActionForPlayback == [.audio, .video])
+        #expect(WebViewController.makeWebViewConfiguration().mediaTypesRequiringUserActionForPlayback == [
+            .audio,
+            .video,
+        ])
     }
 
     @Test func aControllerAskedToLoadStraightAwayBuildsItsWebView() {

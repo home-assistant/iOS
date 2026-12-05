@@ -49,8 +49,8 @@ struct VacuumAreaMappingTests {
     }
 
     @Test func registryDataThatIsNotAnEntryHasNoAreas() throws {
-        #expect(try VacuumAreaMapping(data: .array([])) == VacuumAreaMapping(areaIds: []))
-        #expect(try VacuumAreaMapping(data: .dictionary([
+        try #expect(VacuumAreaMapping(data: .array([])) == VacuumAreaMapping(areaIds: []))
+        try #expect(VacuumAreaMapping(data: .dictionary([
             "options": ["vacuum": ["area_mapping": ["kitchen": ["1"]]]],
         ])) == VacuumAreaMapping(areaIds: ["kitchen"]))
     }

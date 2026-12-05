@@ -35,7 +35,10 @@ struct EntityColorAttributesParserTests {
     /// Values that are neither numbers nor numeric strings are dropped, which leaves too few components.
     @Test func componentsOfAnotherTypeAreDropped() {
         #expect(EntityColorAttributesParser.parseRGBColor(from: [NSNumber(value: 255), "128", NSNull()]) == nil)
-        #expect(EntityColorAttributesParser.parseRGBColor(from: [NSNumber(value: 255), "128", NSNumber(value: 0)]) == [255, 128, 0])
+        #expect(
+            EntityColorAttributesParser
+                .parseRGBColor(from: [NSNumber(value: 255), "128", NSNumber(value: 0)]) == [255, 128, 0]
+        )
         #expect(EntityColorAttributesParser.parseHSColor(from: [NSNumber(value: 30.5), NSNull()]) == nil)
         #expect(EntityColorAttributesParser.parseHSColor(from: [NSNumber(value: 30.5), "50"]) == [30.5, 50])
     }

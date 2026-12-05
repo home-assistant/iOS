@@ -19,13 +19,19 @@ struct DomainEntityCapabilitiesTests {
 
     @Test func capabilitiesFromAnEntityMatchItsAttributes() throws {
         let cover: [String: Any] = ["supported_features": 15, "current_position": 40]
-        #expect(try CoverCapabilities(entity: entity("cover.garage", attributes: cover)) == CoverCapabilities(attributes: cover))
+        try #expect(
+            CoverCapabilities(entity: entity("cover.garage", attributes: cover)) ==
+                CoverCapabilities(attributes: cover)
+        )
 
         let fan: [String: Any] = ["supported_features": 1, "percentage": 50, "percentage_step": 25]
-        #expect(try FanCapabilities(entity: entity("fan.ceiling", attributes: fan)) == FanCapabilities(attributes: fan))
+        try #expect(FanCapabilities(entity: entity("fan.ceiling", attributes: fan)) == FanCapabilities(attributes: fan))
 
         let light: [String: Any] = ["supported_color_modes": ["brightness"], "brightness": 128]
-        #expect(try LightCapabilities(entity: entity("light.desk", attributes: light)) == LightCapabilities(attributes: light))
+        try #expect(
+            LightCapabilities(entity: entity("light.desk", attributes: light)) ==
+                LightCapabilities(attributes: light)
+        )
 
         let lock: [String: Any] = ["supported_features": 1]
         let lockCapabilities = try LockCapabilities(entity: entity("lock.door", attributes: lock))

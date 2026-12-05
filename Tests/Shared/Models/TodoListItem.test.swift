@@ -35,7 +35,7 @@ struct TodoListItemTests {
         #expect(allDay.formattedDue == allDay.due.map { dateFormatter.string(from: $0) })
         #expect(allDay.formattedDue != nil)
 
-        #expect(try decode(due: nil).formattedDue == nil)
+        try #expect(decode(due: nil).formattedDue == nil)
     }
 
     @Test("Honours the UTC offset the server sends instead of reading the time as UTC")

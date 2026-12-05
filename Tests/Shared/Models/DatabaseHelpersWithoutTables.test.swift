@@ -66,7 +66,13 @@ struct DatabaseHelpersWithoutTablesTests {
     @Test func calendarEventsReadAsEmptyAndWritesAreDropped() async {
         let start = Date(timeIntervalSince1970: 0)
         let end = start.addingTimeInterval(86400)
-        await HACalendarEventRecord.replace([], serverId: "server", calendarEntityId: "calendar.work", start: start, end: end)
+        await HACalendarEventRecord.replace(
+            [],
+            serverId: "server",
+            calendarEntityId: "calendar.work",
+            start: start,
+            end: end
+        )
         let cached = await HACalendarEventRecord.events(
             serverId: "server",
             calendarEntityId: "calendar.work",
