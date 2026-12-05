@@ -61,12 +61,10 @@ public class SystemStatusWrapper {
     }
 
     /// Asks for full access to the calendars, calling back once the user answered.
-    public lazy var requestCalendarAccess: (@escaping () -> Void) -> Void = { [eventStore] completion in
-        if #available(iOS 17.0, *) {
-            eventStore.requestFullAccessToEvents { _, _ in completion() }
-        } else {
-            eventStore.requestAccess(to: .event) { _, _ in completion() }
-        }
+    public var requestCalendarAccess: (@escaping () -> Void) -> Void = { completion in
+        let store = Current.systemStatus.eventStore
+        guard #available(iOS 17.0, *) else { return store.requestAccess(to: .event) { _, _ in completion() } }
+        store.requestFullAccessToEvents { _, _ in completion() }
     }
 
     /// The next timed event across every calendar, starting no later than `before`, including one

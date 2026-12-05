@@ -93,15 +93,11 @@ public struct HealthKitService {
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.sleepMinutes(in: stages, of: categoryType, predicate: predicate)
         case .categoryDuration:
-            guard let categoryType = HealthKitService.sampleType(for: metric) as? HKCategoryType else {
-                return nil
-            }
+            guard let categoryType = HealthKitService.sampleType(for: metric) as? HKCategoryType else { return nil }
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.minutes(of: categoryType, predicate: predicate, start: start, end: end)
         case .stateOfMindValence:
-            guard #available(iOS 18.0, *) else {
-                return nil
-            }
+            guard #available(iOS 18.0, *) else { return nil }
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.mostRecentValence(predicate: predicate)
         case .cumulativeSum, .mostRecent:
@@ -164,11 +160,7 @@ public struct HealthKitService {
                 limit: limit,
                 sortDescriptors: sortDescriptors
             ) { _, samples, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: samples ?? [])
-                }
+                continuation.resume(with: Result { if let error { throw error } else { return samples ?? [] } })
             }
             HealthKitService.healthStore.execute(query)
         }
@@ -190,10 +182,8 @@ public struct HealthKitService {
             return HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: identifier))
         }
         if identifier == HealthKitMetric.stateOfMindIdentifier {
-            if #available(iOS 18.0, *) {
-                return HKSampleType.stateOfMindType()
-            }
-            return nil
+            guard #available(iOS 18.0, *) else { return nil }
+            return HKSampleType.stateOfMindType()
         }
         // The activity summary type, which is read but isn't a sample type: nothing observes or delivers
         // it. Anything else is a catalog typo, which the tests catch.
