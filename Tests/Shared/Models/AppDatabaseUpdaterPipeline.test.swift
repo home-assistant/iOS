@@ -277,6 +277,25 @@ struct AppDatabaseUpdaterPipelineTests {
         #expect(fixture.entities.received.isEmpty)
     }
 
+    @Test func enteringTheBackgroundStopsTheUpdater() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+
+        let updater = AppDatabaseUpdater()
+        await activate()
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+                continuation.resume()
+            }
+        }
+        _ = try await run(updater, fixture, expectedFinishes: 1)
+        #expect(fixture.connection.sentCommands.isEmpty)
+
+        // Leave every other updater in the process foregrounded again.
+        await activate()
+    }
+
     @Test func backgroundedUpdaterDropsQueuedWork() async throws {
         let fixture = try Fixture()
         defer { fixture.restore() }

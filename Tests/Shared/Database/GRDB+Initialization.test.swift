@@ -226,6 +226,32 @@ struct GRDBInitializationTests {
         #expect(existingTables.contains(table2.tableName))
         #expect(existingTables.contains(table3.tableName))
     }
+
+    /// A read-only database keeps its obsolete tables: the drop fails and is only logged.
+    @Test func obsoleteTablesThatCannotBeDroppedStay() throws {
+        let path = makeTestDatabasePath()
+        defer { cleanupDatabase(at: path) }
+        try DatabaseQueue(path: path).write { db in
+            try db.create(table: "entityRegistry") { $0.column("id", .text) }
+        }
+        var configuration = Configuration()
+        configuration.readonly = true
+        let readOnly = try DatabaseQueue(path: path, configuration: configuration)
+
+        DatabaseQueue.deleteOldTables(database: readOnly)
+
+        #expect(try readOnly.read { try $0.tableExists("entityRegistry") })
+    }
+
+    /// A database that can no longer be read is left alone instead of failing the launch.
+    @Test func aClosedDatabaseIsLeftAlone() throws {
+        let database = try DatabaseQueue()
+        try database.close()
+
+        DatabaseQueue.deleteOldTables(database: database)
+
+        #expect(throws: (any Error).self) { try database.read { try $0.tableExists("entityRegistry") } }
+    }
 }
 
 // MARK: - Mock Client Event Store

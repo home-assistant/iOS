@@ -170,6 +170,44 @@ struct MotionDetectionManagerFramesTests {
         }
     }
 
+    /// Capture stops in the background, so motion seen before it is cleared rather than left on.
+    @Test func backgroundingClearsDetectedMotion() async throws {
+        try await withRestoredSettings {
+            let manager = MotionDetectionManager()
+            manager.frameRate = 1_000_000
+            manager.areaThresholdPercent = 10
+            manager.clearDelay = 600
+
+            let observer = Observer()
+            manager.register(observer: observer)
+            defer { manager.unregister(observer: observer) }
+
+            let output = AVCaptureVideoDataOutput()
+            let dark = try frame(luma: 10)
+            let bright = try frame(luma: 240)
+            var luma = true
+            let deadline = Date().addingTimeInterval(10)
+            while !manager.isMotionDetected, Date() < deadline {
+                manager.captureOutput(output, didOutput: luma ? bright : dark, from: placeholderConnection)
+                luma.toggle()
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            try #require(manager.isMotionDetected)
+
+            await MainActor.run {
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+                NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            }
+            try await waitUntil { !manager.isMotionDetected }
+            #expect(observer.changes.last == false)
+
+            // Leave every other listener in the process foregrounded again.
+            await MainActor.run {
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            }
+        }
+    }
+
     @Test func registrationLifecycleWithoutACamera() async throws {
         try await withRestoredSettings {
             let manager = MotionDetectionManager()
