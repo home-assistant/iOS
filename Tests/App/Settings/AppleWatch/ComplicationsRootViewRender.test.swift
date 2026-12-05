@@ -257,6 +257,41 @@ struct ComplicationsRootViewRenderTests {
         }
     }
 
+    /// Importing complications from the debug section reloads the list with what was imported: here
+    /// a complication of a server this device does not have, so the list ends up empty.
+    @Test func importingComplicationsReloadsTheList() async throws {
+        let file = try await SettingsTestDatabase.with({ db in
+            try WatchComplicationConfig(serverId: "gone", kind: .entity, name: "Gone").insert(db)
+        }) { _ in
+            try DebugDatabaseTransfer.exportURL(part: .complications)
+        }
+        defer { try? FileManager.default.removeItem(at: file) }
+        let previousServers = Current.servers
+        let previousModelManager = Current.modelManager
+        Current.servers = FakeServerManager(initial: 0)
+        Current.modelManager = CountingLegacyModelManager()
+        defer {
+            Current.servers = previousServers
+            Current.modelManager = previousModelManager
+        }
+
+        try await SettingsTestDatabase.with({ db in
+            try WatchComplicationConfig(serverId: "here", kind: .entity, name: "Outside temperature").insert(db)
+        }) { _ in
+            let driver = await SwiftUIScreenDriver.show(ComplicationsRootView())
+            defer { driver.close() }
+            // The complication, then "New".
+            try await #require(driver.waitUntil { driver.rowCount(inSection: 1) == 2 })
+
+            try await #require(driver.tapButton(titled: L10n.Settings.Debugging.DatabaseTransfer.Import.title))
+            try await #require(driver.pickDocuments([file]))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Settings.Debugging.DatabaseTransfer.Import.Confirmation.button)
+
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 1 })
+        }
+    }
+
     /// Deleting every legacy complication from a database that cannot be written shows the error.
     @Test func aFailedDeleteAllShowsTheError() async throws {
         try await LoopbackServers.with { _, _ in

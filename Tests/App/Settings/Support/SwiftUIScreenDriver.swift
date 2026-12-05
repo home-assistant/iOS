@@ -470,6 +470,19 @@ final class SwiftUIScreenDriver {
         await dismissPresented()
     }
 
+    /// Answers the document picker on top with `urls`, as a person picking them would: the picker
+    /// closes first, then reports what was picked. Returns whether a picker was there.
+    @discardableResult
+    func pickDocuments(_ urls: [URL]) async -> Bool {
+        guard await waitUntil({ presented is UIDocumentPickerViewController }),
+              let picker = presented as? UIDocumentPickerViewController,
+              let delegate = picker.delegate else { return false }
+        await dismissPresented()
+        delegate.documentPicker?(picker, didPickDocumentsAt: urls)
+        await settle()
+        return true
+    }
+
     /// Dismisses whatever is presented on top of the screen.
     func dismissPresented() async {
         host.dismiss(animated: false)

@@ -67,13 +67,7 @@ struct DebugDatabaseTransferSectionTests {
     /// Picks `urls` in the file importer the import button opens.
     private func pick(_ urls: [URL], in driver: SwiftUIScreenDriver) async throws {
         await driver.tapButton(titled: L10n.Settings.Debugging.DatabaseTransfer.Import.title)
-        try await #require(driver.waitUntil { driver.presented is UIDocumentPickerViewController })
-        let picker = try #require(driver.presented as? UIDocumentPickerViewController)
-        let delegate = try #require(picker.delegate)
-        // The picker is gone by the time it reports what was picked, as when a person picks a file.
-        await driver.dismissPresented()
-        delegate.documentPicker?(picker, didPickDocumentsAt: urls)
-        await driver.settle()
+        try await #require(driver.pickDocuments(urls))
     }
 
     @Test func exportingSharesTheExportedFile() async throws {

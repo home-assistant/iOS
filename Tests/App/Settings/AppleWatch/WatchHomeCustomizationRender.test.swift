@@ -324,6 +324,45 @@ struct WatchHomeCustomizationRenderTests {
         }
     }
 
+    /// Importing a configuration from the debug section reloads the screen with what was imported:
+    /// here a configuration whose only item belongs to a server this device does not have, so
+    /// nothing is left of it.
+    @Test func importingAConfigurationReloadsTheScreen() async throws {
+        let file = try await SettingsTestDatabase.with({ db in
+            try WatchConfig(items: [MagicItem(id: "script.gone", serverId: "gone", type: .script)]).insert(db)
+        }) { _ in
+            try DebugDatabaseTransfer.exportURL(part: .watchConfiguration)
+        }
+        defer { try? FileManager.default.removeItem(at: file) }
+        let previousServers = Current.servers
+        let previousModelManager = Current.modelManager
+        let previousProvider = Current.magicItemProvider
+        Current.servers = FakeServerManager(initial: 0)
+        Current.modelManager = CountingLegacyModelManager()
+        Current.magicItemProvider = { StaticMagicItemProvider() }
+        defer {
+            Current.servers = previousServers
+            Current.modelManager = previousModelManager
+            Current.magicItemProvider = previousProvider
+        }
+
+        try await SettingsTestDatabase.with({ db in
+            try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+        }) { _ in
+            let viewModel = WatchConfigurationViewModel()
+            let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
+            defer { driver.close() }
+            try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
+
+            try await #require(driver.tapButton(titled: L10n.Settings.Debugging.DatabaseTransfer.Import.title))
+            try await #require(driver.pickDocuments([file]))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Settings.Debugging.DatabaseTransfer.Import.Confirmation.button)
+
+            await #expect(driver.waitUntil { viewModel.watchConfig.items.isEmpty })
+        }
+    }
+
     /// Inside a folder, the add menu opens its pickers too, and offers no folder of its own.
     @Test func theFolderAddMenuOpensEachPicker() async throws {
         try await withLoopbackWorld { _ in
