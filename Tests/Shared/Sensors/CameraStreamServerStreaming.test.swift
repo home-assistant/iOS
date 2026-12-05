@@ -62,6 +62,10 @@ struct CameraStreamServerStreamingTests {
         let settings = PrivateSettingsStore()
         defer { settings.restore() }
         Current.sensors = SensorContainer()
+        // An active server registers with the motion manager, whose sensor reports to the app's
+        // container: a manager of its own keeps that registration away from the app's sensors.
+        let previousMotionDetection = Current.motionDetection
+        Current.motionDetection = MotionDetectionManager()
         let prefs = Current.settingsStore.prefs
         let previous = Self.keys.map { prefs.object(forKey: $0) }
         let server = CameraStreamServer()
@@ -81,6 +85,8 @@ struct CameraStreamServerStreamingTests {
         }
 
         await shutDown(server)
+        // Only once the stop has unregistered the server from it.
+        Current.motionDetection = previousMotionDetection
         server.password = previousPassword
         for (key, value) in zip(Self.keys, previous) {
             prefs.set(value, forKey: key)
