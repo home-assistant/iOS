@@ -1,5 +1,6 @@
 import CoreTelephony
 import Foundation
+import Network
 @testable import Shared
 import Testing
 
@@ -51,11 +52,27 @@ struct NetworkTypeMappingTests {
         #expect(Self.radioTypes.contains(NetworkReachability.getWWANNetworkType()))
     }
 
-    @Test func liveReachabilityNamesTheWiFiInterfaceOnlyWhenThereIsOne() {
-        // Whether the machine running the tests has Wi-Fi is up to it; a name has to be a BSD interface name.
-        if let name = NetworkReachability().getWiFiInterfaceName() {
-            #expect(!name.isEmpty)
-        }
+    @Test func wiFiInterfaceNameIsTheNameOfTheWiFiInterface() throws {
+        let name = try #require(NetworkReachability.wifiInterfaceName(in: [
+            .init(name: "pdp_ip0", type: .cellular),
+            .init(name: "en0", type: .wifi),
+        ]))
+        #expect(name == "en0")
+    }
+
+    @Test func noWiFiInterfaceMeansNoName() {
+        #expect(NetworkReachability.wifiInterfaceName(in: []) == nil)
+        #expect(NetworkReachability.wifiInterfaceName(in: [
+            .init(name: "pdp_ip0", type: .cellular),
+            .init(name: "en1", type: .wiredEthernet),
+        ]) == nil)
+    }
+
+    @Test func firstWiFiInterfaceWins() {
+        #expect(NetworkReachability.wifiInterfaceName(in: [
+            .init(name: "en0", type: .wifi),
+            .init(name: "en2", type: .wifi),
+        ]) == "en0")
     }
 
     /// What `getWWANNetworkType()` can return: a radio generation, or `.unknown` without a known radio.

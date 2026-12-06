@@ -10,6 +10,7 @@ class ConnectivityWrapperTests: XCTestCase {
     private var previousSimpleNetworkType: (() -> NetworkType)!
     private var previousEmptyNetworkStateGrace: TimeInterval!
     private var previousDate: (() -> Date)!
+    private var previousWiFiIPAddresses: (() -> NetworkInterfaceAddresses)!
 
     /// Alternates between an unreadable read and a populated one so concurrent fetches interleave both.
     private actor FetchResults {
@@ -31,6 +32,7 @@ class ConnectivityWrapperTests: XCTestCase {
         previousSimpleNetworkType = Current.connectivity.simpleNetworkType
         previousEmptyNetworkStateGrace = Current.connectivity.emptyNetworkStateGrace
         previousDate = Current.date
+        previousWiFiIPAddresses = Current.connectivity.wifiIPAddresses
         Current.connectivity.updateLastKnownNetworkState(NetworkState())
     }
 
@@ -43,18 +45,51 @@ class ConnectivityWrapperTests: XCTestCase {
         Current.connectivity.simpleNetworkType = previousSimpleNetworkType
         Current.connectivity.emptyNetworkStateGrace = previousEmptyNetworkStateGrace
         Current.date = previousDate
+        Current.connectivity.wifiIPAddresses = previousWiFiIPAddresses
         Current.connectivity.updateLastKnownNetworkState(NetworkState())
         super.tearDown()
     }
 
-    func testWiFiIPAddressesDefaultReadTheSystem() {
-        // Simulators share the host's network and CI machines may have no Wi-Fi interface, so there can be no
-        // addresses; an IPv4 address has to be a dotted one.
-        let addresses = ConnectivityWrapper().wifiIPAddresses()
-        if let ipv4 = addresses.ipv4 {
-            XCTAssertEqual(ipv4.split(separator: ".").count, 4)
-        }
-        XCTAssertFalse(addresses.ipv6.contains { $0.lowercased().hasPrefix("fe80") })
+    func testWiFiIPAddressesReaderReadsTheInterfaceTheSystemNamedAsWiFi() {
+        var interfacesRead = [String]()
+        let reader = ConnectivityWrapper.wifiIPAddressesReader(
+            interfaceName: { "en0" },
+            readAddresses: { name in
+                interfacesRead.append(name)
+                return NetworkInterfaceAddresses(ipv4: "192.168.178.27", ipv6: ["2001:db8::1"])
+            }
+        )
+
+        XCTAssertEqual(reader(), NetworkInterfaceAddresses(ipv4: "192.168.178.27", ipv6: ["2001:db8::1"]))
+        XCTAssertEqual(interfacesRead, ["en0"])
+    }
+
+    func testWiFiIPAddressesReaderHasNoAddressesWithoutAWiFiInterface() {
+        var didRead = false
+        let reader = ConnectivityWrapper.wifiIPAddressesReader(
+            interfaceName: { nil },
+            readAddresses: { _ in
+                didRead = true
+                return NetworkInterfaceAddresses(ipv4: "192.168.178.27")
+            }
+        )
+
+        XCTAssertEqual(reader(), NetworkInterfaceAddresses())
+        XCTAssertFalse(didRead)
+    }
+
+    func testWiFiIPAddressesReaderLooksTheInterfaceUpOnEveryRead() {
+        var interfaceName: String? = "en0"
+        let reader = ConnectivityWrapper.wifiIPAddressesReader(
+            interfaceName: { interfaceName },
+            readAddresses: { name in NetworkInterfaceAddresses(ipv4: name == "en0" ? "10.0.0.2" : "10.0.1.2") }
+        )
+
+        XCTAssertEqual(reader().ipv4, "10.0.0.2")
+        interfaceName = "en1"
+        XCTAssertEqual(reader().ipv4, "10.0.1.2")
+        interfaceName = nil
+        XCTAssertNil(reader().ipv4)
     }
 
     func testNetworkStateDefaultsAreNil() {
@@ -184,6 +219,70 @@ class ConnectivityWrapperTests: XCTestCase {
         await Current.connectivity.handleNetworkPathUpdate()
 
         await fulfillment(of: [expectation], timeout: 0.5)
+    }
+
+    func testPathUpdateWithOnlyNewWiFiAddressesPostsAnAddressChangeAndNoConnectivityChange() async {
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        // The router hands out a new lease; the network itself stays the same.
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.28") }
+        let addressChange = expectation(
+            forNotification: Current.connectivity.wifiAddressesDidChangeNotification(),
+            object: nil
+        )
+        let connectivityChange = expectation(
+            forNotification: Current.connectivity.connectivityDidChangeNotification(),
+            object: nil
+        )
+        connectivityChange.isInverted = true
+
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        await fulfillment(of: [addressChange, connectivityChange], timeout: 0.5)
+    }
+
+    func testPathUpdateWithUnchangedWiFiAddressesPostsNoAddressChange() async {
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        let addressChange = expectation(
+            forNotification: Current.connectivity.wifiAddressesDidChangeNotification(),
+            object: nil
+        )
+        addressChange.isInverted = true
+
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        await fulfillment(of: [addressChange], timeout: 0.5)
+    }
+
+    func testPathUpdateMovingToAnotherNetworkPostsOnlyTheConnectivityChangeEvenWithNewAddresses() async {
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "hotspot", bssid: "hotspot-bssid") }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "172.20.10.2") }
+        let connectivityChange = expectation(
+            forNotification: Current.connectivity.connectivityDidChangeNotification(),
+            object: nil
+        )
+        let addressChange = expectation(
+            forNotification: Current.connectivity.wifiAddressesDidChangeNotification(),
+            object: nil
+        )
+        addressChange.isInverted = true
+
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        // One notification already makes the sensors refresh; a second one would refresh them twice.
+        await fulfillment(of: [connectivityChange, addressChange], timeout: 0.5)
     }
 
     func testPathUpdateNotifiesEvenWhenAnotherRefreshCachedTheNewNetworkFirst() async {

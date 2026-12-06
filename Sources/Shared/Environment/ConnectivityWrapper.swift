@@ -27,6 +27,16 @@ public class ConnectivityWrapper {
     /// notification), and an address that arrives or changes independently of the SSID must not take part.
     public var wifiIPAddresses: () -> NetworkInterfaceAddresses
 
+    /// Posted when the Wi-Fi addresses changed while the network type and the Wi-Fi network stayed the same,
+    /// for example when the router hands out a new lease. It is deliberately not the connectivity-changed
+    /// notification: that one decides which URL the app uses, and an address alone must not take part.
+    public static let wifiAddressesDidChangeNotificationName = Notification.Name("ConnectivityWiFiAddressesChanged")
+
+    /// The name of the notification above; replaceable in tests.
+    public var wifiAddressesDidChangeNotification: () -> Notification.Name = {
+        ConnectivityWrapper.wifiAddressesDidChangeNotificationName
+    }
+
     /// Fetches up-to-date network information (SSID, BSSID, hardware address); replaceable in tests.
     ///
     /// The default implementation always performs a fresh fetch — coalescing onto an in-flight
@@ -69,6 +79,20 @@ public class ConnectivityWrapper {
         await currentNetworkState().hardwareAddress
     }
 
+    /// Builds the reader behind `wifiIPAddresses`: the addresses of the interface the system names as Wi-Fi,
+    /// none while there is no such interface. The interface lookup runs on every read, so a device that moves
+    /// to another interface is read from that one. Both lookups are parameters so a test can show which
+    /// interface was read.
+    static func wifiIPAddressesReader(
+        interfaceName: @escaping () -> String?,
+        readAddresses: @escaping (String) -> NetworkInterfaceAddresses = NetworkInterfaceAddresses.read(ofInterface:)
+    ) -> () -> NetworkInterfaceAddresses {
+        {
+            guard let name = interfaceName() else { return NetworkInterfaceAddresses() }
+            return readAddresses(name)
+        }
+    }
+
     private let stateLock = NSLock()
     private var cachedNetworkState = NetworkState()
     private var lastPopulatedNetworkStateDate: Date?
@@ -76,6 +100,7 @@ public class ConnectivityWrapper {
     private let notificationLock = NSLock()
     private var lastNotifiedNetworkType: NetworkType?
     private var lastNotifiedNetworkState: NetworkState?
+    private var lastNotifiedWiFiAddresses: NetworkInterfaceAddresses?
 
     private var pathUpdateTask: Task<Void, Never>?
 
@@ -252,11 +277,10 @@ public class ConnectivityWrapper {
         self.simpleNetworkType = { reachability.getSimpleNetworkType() }
         self.cellularNetworkType = { reachability.getNetworkType() }
         self.networkAttributes = { [:] }
-        self.wifiIPAddresses = {
-            // The system knows which interface is Wi-Fi; no name means Wi-Fi isn't connected.
-            reachability.getWiFiInterfaceName().map(NetworkInterfaceAddresses.read(ofInterface:))
-                ?? NetworkInterfaceAddresses()
-        }
+        // The system knows which interface is Wi-Fi; no name means Wi-Fi isn't connected.
+        self.wifiIPAddresses = ConnectivityWrapper.wifiIPAddressesReader(
+            interfaceName: { reachability.getWiFiInterfaceName() }
+        )
 
         observeConnectivityChanges()
     }
@@ -346,7 +370,9 @@ public class ConnectivityWrapper {
     }
 
     /// Refreshes network information for a path update and posts the connectivity-changed notification
-    /// when the network type or the Wi-Fi network the device is on actually changed.
+    /// when the network type or the Wi-Fi network the device is on actually changed. When only the Wi-Fi
+    /// addresses changed, it posts `wifiAddressesDidChangeNotification` instead, so what reports addresses
+    /// refreshes without that counting as a change of network.
     ///
     /// Moving straight from one Wi-Fi network to another keeps the network type at `.wifi`, so the path
     /// update is the only signal that the cached SSID (and with it the internal/external URL decision)
@@ -355,21 +381,26 @@ public class ConnectivityWrapper {
         await refreshNetworkInformation()
         let networkState = lastKnownNetworkState()
         let networkType = simpleNetworkType()
+        let addresses = wifiIPAddresses()
 
         // Compared against what was last notified rather than against the cache as it was before the
         // refresh: any other caller refreshing in the meantime would otherwise make the two equal and
         // swallow the notification for a network that did change.
         notificationLock.lock()
         let didChange = networkState != lastNotifiedNetworkState || networkType != lastNotifiedNetworkType
+        let didAddressesChange = addresses != lastNotifiedWiFiAddresses
         lastNotifiedNetworkState = networkState
         lastNotifiedNetworkType = networkType
+        lastNotifiedWiFiAddresses = addresses
         notificationLock.unlock()
 
-        guard didChange else { return }
+        guard didChange || didAddressesChange else { return }
 
+        // A change of network already makes everything that reports addresses refresh, so the address
+        // notification is only for the case where it alone changed.
         // Observers update SwiftUI state directly in `onReceive`, so the notification has to arrive on
         // the main thread rather than on whichever thread the refresh finished on.
-        let notificationName = connectivityDidChangeNotification()
+        let notificationName = didChange ? connectivityDidChangeNotification() : wifiAddressesDidChangeNotification()
         await MainActor.run {
             NotificationCenter.default.post(name: notificationName, object: nil)
         }

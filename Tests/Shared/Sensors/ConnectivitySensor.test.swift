@@ -15,10 +15,16 @@ class ConnectivitySensorTests: XCTestCase {
     /// there is a server to report to.
     private var previousServers: ServerManager!
 
+    /// The notification names the signaler tests replace, put back in `tearDown()` so they don't outlive the test.
+    private var previousConnectivityDidChangeNotification: (() -> Notification.Name)!
+    private var previousWiFiAddressesDidChangeNotification: (() -> Notification.Name)!
+
     override func setUp() {
         super.setUp()
         privateSettings = PrivateSettingsStore()
 
+        previousConnectivityDidChangeNotification = Current.connectivity.connectivityDidChangeNotification
+        previousWiFiAddressesDidChangeNotification = Current.connectivity.wifiAddressesDidChangeNotification
         previousServers = Current.servers
         let servers = FakeServerManager()
         servers.addFake()
@@ -29,11 +35,16 @@ class ConnectivitySensorTests: XCTestCase {
         Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [
             WebhookSensorId.connectivitySSID.rawValue,
             WebhookSensorId.connectivityBSID.rawValue,
+            WebhookSensorId.connectivityIPAddress.rawValue,
             WebhookSensorId.connectivityConnectionType.rawValue,
         ])
     }
 
     override func tearDown() {
+        Current.connectivity.connectivityDidChangeNotification = previousConnectivityDidChangeNotification
+        Current.connectivity.wifiAddressesDidChangeNotification = previousWiFiAddressesDidChangeNotification
+        previousConnectivityDidChangeNotification = nil
+        previousWiFiAddressesDidChangeNotification = nil
         SensorEnablementStore.resetForTesting()
         Current.servers = previousServers
         privateSettings.restore()
@@ -51,7 +62,17 @@ class ConnectivitySensorTests: XCTestCase {
         hasWiFi: Bool = true,
         networkAttributes: [String: Any] = [:],
         wifiAddresses: NetworkInterfaceAddresses = NetworkInterfaceAddresses()
-    ) throws -> (ssid: WebhookSensor?, bssid: WebhookSensor?, connection: WebhookSensor?, sims: [WebhookSensor]) {
+    ) throws -> (
+        ssid: WebhookSensor?,
+        bssid: WebhookSensor?,
+        ip: WebhookSensor?,
+        connection: WebhookSensor?,
+        sims: [WebhookSensor]
+    ) {
+        // The reader is process-wide, so it goes back to what it was once the sensors are built.
+        let previousWiFiIPAddresses = Current.connectivity.wifiIPAddresses
+        defer { Current.connectivity.wifiIPAddresses = previousWiFiIPAddresses }
+
         Current.connectivity.hasWiFi = { hasWiFi }
         Current.connectivity.currentNetworkState = { NetworkState(ssid: ssid, bssid: bssid) }
         Current.connectivity.simpleNetworkType = { networkType }
@@ -72,6 +93,7 @@ class ConnectivitySensorTests: XCTestCase {
         return (
             ssid: sensors.first(where: { $0.UniqueID == "connectivity_ssid" }),
             bssid: sensors.first(where: { $0.UniqueID == "connectivity_bssid" }),
+            ip: sensors.first(where: { $0.UniqueID == "connectivity_ip_address" }),
             connection: sensors.first(where: { $0.UniqueID == "connectivity_connection_type" }),
             sims: sensors.filter {
                 $0.UniqueID?.contains("sim") == true || $0.UniqueID?.contains("cellular") == true
@@ -100,6 +122,54 @@ class ConnectivitySensorTests: XCTestCase {
         NotificationCenter.default.post(name: name, object: nil)
 
         await fulfillment(of: [expectation2], timeout: 2)
+    }
+
+    func testSignalerObservesTheIPAddressSensorAlone() async throws {
+        SensorEnablementStore.resetForTesting()
+        Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [WebhookSensorId.connectivityIPAddress.rawValue])
+        _ = Current.sensors.sensors(reason: .registration, server: ServerFixture.standard)
+
+        let name: Notification.Name = .init(rawValue: "testIPOnlySignalerNotification")
+        Current.connectivity.connectivityDidChangeNotification = { name }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signaled = expectation(description: "Connectivity sensor update signaled")
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signaled.fulfill()
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        NotificationCenter.default.post(name: name, object: nil)
+
+        await fulfillment(of: [signaled], timeout: 2)
+    }
+
+    func testSignalerSignalsWhenOnlyTheWiFiAddressesChange() async throws {
+        _ = Current.sensors.sensors(reason: .registration, server: ServerFixture.standard)
+
+        let connectivityName: Notification.Name = .init(rawValue: "testConnectivityNotification")
+        let addressesName: Notification.Name = .init(rawValue: "testWiFiAddressesNotification")
+        Current.connectivity.connectivityDidChangeNotification = { connectivityName }
+        Current.connectivity.wifiAddressesDidChangeNotification = { addressesName }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signaled = expectation(description: "Connectivity sensor update signaled")
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signaled.fulfill()
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        NotificationCenter.default.post(name: addressesName, object: nil)
+
+        await fulfillment(of: [signaled], timeout: 2)
     }
 
     func testUpdateSignalerCreated() throws {
@@ -190,7 +260,7 @@ class ConnectivitySensorTests: XCTestCase {
         XCTAssertEqual(s.sims.count, 0)
     }
 
-    func testWifiReportsIPv4AndIPv6Addresses() throws {
+    func testIPAddressSensorReportsIPv4AndIPv6Addresses() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
@@ -202,13 +272,15 @@ class ConnectivitySensorTests: XCTestCase {
             )
         )
 
-        XCTAssertEqual(s.ssid?.State as? String, "Bob's Burgers Guest Wi-Fi")
-        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
-        XCTAssertEqual(s.ssid?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1", "2001:db8::2"])
-        XCTAssertNil(s.bssid?.Attributes)
+        XCTAssertEqual(s.ip?.UniqueID, "connectivity_ip_address")
+        XCTAssertEqual(s.ip?.Name, "IP Address")
+        XCTAssertEqual(s.ip?.State as? String, "192.168.178.27")
+        XCTAssertEqual(s.ip?.Icon, "mdi:ip-network")
+        XCTAssertEqual(s.ip?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
+        XCTAssertEqual(s.ip?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1", "2001:db8::2"])
     }
 
-    func testWifiWithOnlyIPv4OmitsIPv6Attribute() throws {
+    func testIPAddressSensorWithOnlyIPv4OmitsIPv6Attribute() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
@@ -217,11 +289,12 @@ class ConnectivitySensorTests: XCTestCase {
             wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27")
         )
 
-        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
-        XCTAssertNil(s.ssid?.Attributes?["IPv6 Addresses"])
+        XCTAssertEqual(s.ip?.State as? String, "192.168.178.27")
+        XCTAssertEqual(s.ip?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
+        XCTAssertNil(s.ip?.Attributes?["IPv6 Addresses"])
     }
 
-    func testWifiWithOnlyIPv6OmitsIPv4Attribute() throws {
+    func testIPAddressSensorWithOnlyIPv6ReportsItAsState() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
@@ -230,11 +303,12 @@ class ConnectivitySensorTests: XCTestCase {
             wifiAddresses: NetworkInterfaceAddresses(ipv6: ["2001:db8::1"])
         )
 
-        XCTAssertNil(s.ssid?.Attributes?["IPv4 Address"])
-        XCTAssertEqual(s.ssid?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1"])
+        XCTAssertEqual(s.ip?.State as? String, "2001:db8::1")
+        XCTAssertNil(s.ip?.Attributes?["IPv4 Address"])
+        XCTAssertEqual(s.ip?.Attributes?["IPv6 Addresses"] as? [String], ["2001:db8::1"])
     }
 
-    func testWifiWithoutAddressesHasNoAttributes() throws {
+    func testIPAddressSensorWithoutAddressesIsNotConnectedAndClearsItsAttributes() throws {
         let s = try setUp(
             ssid: "Bob's Burgers Guest Wi-Fi",
             bssid: "ff:ee:dd:cc:bb:aa",
@@ -243,11 +317,13 @@ class ConnectivitySensorTests: XCTestCase {
             wifiAddresses: NetworkInterfaceAddresses()
         )
 
-        XCTAssertEqual(s.ssid?.State as? String, "Bob's Burgers Guest Wi-Fi")
-        XCTAssertNil(s.ssid?.Attributes)
+        XCTAssertEqual(s.ip?.State as? String, "Not Connected")
+        XCTAssertEqual(s.ip?.Icon, "mdi:wifi-off")
+        // Sent empty rather than left out, so Home Assistant doesn't keep the last address.
+        XCTAssertEqual(s.ip?.Attributes?.isEmpty, true)
     }
 
-    func testAddressesAreReportedWhenSSIDIsUnreadable() throws {
+    func testIPAddressIsReportedWhenSSIDIsUnreadable() throws {
         let s = try setUp(
             ssid: nil,
             bssid: nil,
@@ -257,7 +333,34 @@ class ConnectivitySensorTests: XCTestCase {
         )
 
         XCTAssertEqual(s.ssid?.State as? String, "Not Connected")
-        XCTAssertEqual(s.ssid?.Attributes?["IPv4 Address"] as? String, "192.168.178.27")
+        XCTAssertEqual(s.ip?.State as? String, "192.168.178.27")
+    }
+
+    func testSSIDSensorCarriesNoAddresses() throws {
+        let s = try setUp(
+            ssid: "Bob's Burgers Guest Wi-Fi",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27", ipv6: ["2001:db8::1"])
+        )
+
+        // The SSID sensor was enabled before addresses were reported; they must not ride along with it.
+        XCTAssertNil(s.ssid?.Attributes)
+        XCTAssertNil(s.bssid?.Attributes)
+    }
+
+    func testIPAddressSensorIsNotListedWithoutWiFiHardware() throws {
+        let s = try setUp(
+            ssid: nil,
+            bssid: nil,
+            networkType: .noConnection,
+            cellularNetworkType: nil,
+            hasWiFi: false,
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27")
+        )
+
+        XCTAssertNil(s.ip)
     }
 
     func testBSSIDFormattingWithSingleDigitHex() throws {

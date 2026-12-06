@@ -22,14 +22,24 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
         signal()
     }
 
+    /// A change of network, and a change of the Wi-Fi addresses on their own, which doesn't count as one.
+    private var observedNotificationNames: [Notification.Name] {
+        [
+            Current.connectivity.connectivityDidChangeNotification(),
+            Current.connectivity.wifiAddressesDidChangeNotification(),
+        ]
+    }
+
     private func observe() {
         guard !isObserving else { return }
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(connectivityDidChange(_:)),
-            name: Current.connectivity.connectivityDidChangeNotification(),
-            object: nil
-        )
+        for name in observedNotificationNames {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(connectivityDidChange(_:)),
+                name: name,
+                object: nil
+            )
+        }
         isObserving = true
 
         #if DEBUG
@@ -39,11 +49,9 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
 
     private func stopObserving() {
         guard isObserving else { return }
-        NotificationCenter.default.removeObserver(
-            self,
-            name: Current.connectivity.connectivityDidChangeNotification(),
-            object: nil
-        )
+        for name in observedNotificationNames {
+            NotificationCenter.default.removeObserver(self, name: name, object: nil)
+        }
         isObserving = false
     }
 
@@ -52,6 +60,7 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
             let activeRelatedSensors = sensors.filter({ sensor in
                 sensor.UniqueID == WebhookSensorId.connectivitySSID.rawValue ||
                     sensor.UniqueID == WebhookSensorId.connectivityBSID.rawValue ||
+                    sensor.UniqueID == WebhookSensorId.connectivityIPAddress.rawValue ||
                     sensor.UniqueID == WebhookSensorId.connectivityConnectionType.rawValue
             })
 
@@ -95,6 +104,7 @@ public class ConnectivitySensor: SensorProvider {
             var sensors = [Promise<[WebhookSensor]>]()
 
             sensors.append(ssid())
+            sensors.append(ipAddress())
             sensors.append(connectionType())
             #if !targetEnvironment(macCatalyst)
             sensors.append(cellularProviders())
@@ -141,19 +151,6 @@ public class ConnectivitySensor: SensorProvider {
                         sensor.State = "Not Connected"
                         sensor.Icon = "mdi:wifi-off"
                     }
-
-                    // Left out when the device has no such address, so Home Assistant drops a stale one.
-                    let addresses = Current.connectivity.wifiIPAddresses()
-                    var attributes = [String: Any]()
-                    if let ipv4 = addresses.ipv4 {
-                        attributes["IPv4 Address"] = ipv4
-                    }
-                    if !addresses.ipv6.isEmpty {
-                        attributes["IPv6 Addresses"] = addresses.ipv6
-                    }
-                    if !attributes.isEmpty {
-                        sensor.Attributes = attributes
-                    }
                 },
                 with(WebhookSensor(name: "BSSID", uniqueID: WebhookSensorId.connectivityBSID.rawValue)) { sensor in
                     if let bssid = networkState.bssid {
@@ -166,6 +163,47 @@ public class ConnectivitySensor: SensorProvider {
                 },
             ]
         }
+    }
+
+    /// The device's own Wi-Fi addresses. A sensor of its own rather than attributes of the SSID one, so each
+    /// server opts in to receiving them separately: the SSID sensor's opt-in predates this data.
+    private func ipAddress() -> Promise<[WebhookSensor]> {
+        guard Current.connectivity.hasWiFi() else {
+            return .init(error: ConnectivityError.unsupportedPlatform)
+        }
+
+        return .value([
+            with(WebhookSensor(
+                name: "IP Address",
+                uniqueID: WebhookSensorId.connectivityIPAddress.rawValue
+            )) { sensor in
+                #if targetEnvironment(macCatalyst)
+                // macBridge only names the interface for display, not by the BSD name that addresses are read
+                // under, so there is nothing to read. Listed anyway, as the switch that turns it on is the row.
+                sensor.State = "unavailable"
+                sensor.Icon = "mdi:wifi-off"
+                #else
+                let addresses = Current.connectivity.wifiIPAddresses()
+                if let primary = addresses.ipv4 ?? addresses.ipv6.first {
+                    sensor.State = primary
+                    sensor.Icon = "mdi:ip-network"
+                } else {
+                    sensor.State = "Not Connected"
+                    sensor.Icon = "mdi:wifi-off"
+                }
+
+                // Always sent, empty when there is no such address, so Home Assistant drops a stale one.
+                var attributes = [String: Any]()
+                if let ipv4 = addresses.ipv4 {
+                    attributes["IPv4 Address"] = ipv4
+                }
+                if !addresses.ipv6.isEmpty {
+                    attributes["IPv6 Addresses"] = addresses.ipv6
+                }
+                sensor.Attributes = attributes
+                #endif
+            },
+        ])
     }
 
     #endif
