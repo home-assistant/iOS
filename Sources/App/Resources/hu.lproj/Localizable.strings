@@ -689,7 +689,7 @@
 "connection.active_url_type.toast.internal" = "A belső URL használatban van.";
 "connection.active_url_type.toast.none" = "Ehhez a szerverhez jelenleg nem érhető el aktív URL.";
 "connection.active_url_type.toast.remote_ui" = "A Cloud Remote UI URL használatban van.";
-"connection.active_url_type.toast.remote_ui_link" = "Using %@ Remote UI URL.";
+"connection.active_url_type.toast.remote_ui_link" = "A(z) %@ távoli felület URL-címének használata.";
 "connection.active_url_type.toast.title" = "Kapcsolat típusa";
 "connection.error.details.button.clipboard" = "Másolás a vágólapra";
 "connection.error.details.button.discord" = "Kérdezzen a Discordon";
@@ -702,8 +702,8 @@
 "connection.error.details.title" = "Csatlakozási hiba";
 "connection.error.failed_connect.cloud.title" = "Győződjön meg róla, hogy a Home Assistant Cloud előfizetése aktív és csatlakozik a szerveréhez. Ezt ellenőrizheti a [Nabu Casa](https://account.nabucasa.com) oldalon.";
 "connection.error.failed_connect.cloud_inactive.title" = "A Home Assistant Cloud használata le van tiltva az alkalmazásban. Ha távoli eléréshez szüksége van rá, nyissa meg a mobilalkalmazás beállításait és engedélyezze.";
-"connection.error.failed_connect.cloud_inactive_link.title" = "You have disabled %@ use in the app, if you need it for remote access please open companion app settings and enable it.";
-"connection.error.failed_connect.cloud_link.title" = "Make sure your %@ subscription is active and connected to your server, you can verify that at [Nabu Casa](https://account.nabucasa.com)";
+"connection.error.failed_connect.cloud_inactive_link.title" = "Letiltotta a(z) %@ használatát az alkalmazásban. Ha szüksége van rá a távoli eléréshez, nyissa meg a Companion alkalmazás beállításait, és engedélyezze.";
+"connection.error.failed_connect.cloud_link.title" = "Győződjön meg arról, hogy a(z) %@ előfizetése aktív, és csatlakoztatva van a szerverhez. Ezt itt ellenőrizheti: [Nabu Casa](https://account.nabucasa.com)";
 "connection.error.failed_connect.subtitle" = "Ellenőrizze a kapcsolatot és próbálja meg újra. Ha nem otthon van, győződjön meg róla, hogy beállította a távoli hozzáférést.";
 "connection.error.failed_connect.title" = "Nem sikerült csatlakozni a Home Assistanthoz";
 "connection.error.failed_connect.url" = "Az alkalmazás jelenleg csatlakozik a következőhöz:";
@@ -812,6 +812,7 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "flight_greetings.empty_state.configure_hint" = "A repülős üdvözlések a Beállításokban adhatók meg";
 "flight_greetings.empty_state.title" = "Kellemes utat kívánunk";
 "flight_greetings.greeting" = "Kellemes utat!";
+"flight_greetings.greeting_subtitle" = "Találkozunk, ha leszállt.";
 "focus.how_it_works.filter.body" = "Nyissa meg a Beállítások > Fókusz menüpontot ezen az eszközön, válasszon egy fókuszt, adja hozzá a Home Assistantot a Fókuszszűrők alatt, majd válassza ki a megfelelő nevet.";
 "focus.how_it_works.filter.title" = "Párosítsa egy fókusszal";
 "focus.how_it_works.intro" = "Az iOS jelzi az alkalmazásoknak, hogy egy fókusz be van kapcsolva, de azt soha nem árulja el, hogy melyik. A fókuszszűrő az egyetlen hely, ahol az iOS lehetővé teszi, hogy ezt az információt átadja egy alkalmazásnak, így a nevet elég egyszer megadnia, és az alkalmazás onnantól jelenti azt.";
@@ -1313,6 +1314,9 @@ A címkék minden olyan eszközön működnek, amelyre telepítve van a Home Ass
 "nfc.write.start_message" = "Tartsa a(z) %@-t egy írható NFC-címke közelében.";
 "nfc.write.success_message" = "Címke megírva!";
 "no_label" = "Nem";
+"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.title" = "Notification action failed";
 "notification_service.failed_to_load" = "Nem sikerült betölteni a mellékletet";
 "notification_service.loading_dynamic_actions" = "Műveletek betöltése…";
 "notification_service.parser.camera.invalid_entity" = "A megadott entity_id érvénytelen.";
@@ -1545,9 +1549,9 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "reminders_sync.settings.access_denied.body" = "A listák szinkronizálásához engedélyezze az Emlékeztetők teljes elérését a rendszer Beállítások alkalmazásában.";
 "reminders_sync.settings.access_denied.title" = "Emlékeztetők-hozzáférés szükséges";
 "reminders_sync.settings.add_list" = "Hozzáadás";
-"reminders_sync.settings.completed.footer" = "Items that were already completed before syncing started normally stay where they are. Turn this on to copy them to the other list as completed, so checked-off items are known on both sides. A list with a long history can gain many completed items on the first sync.";
-"reminders_sync.settings.completed.header" = "Completed items";
-"reminders_sync.settings.completed.title" = "Include completed items";
+"reminders_sync.settings.completed.footer" = "Azok az elemek, amelyek a szinkronizálás megkezdése előtt már elkészültek, általában a helyükön maradnak. Kapcsolja be ezt, hogy a másik listára is átkerüljenek elvégzettként, így a kipipált elemek mindkét oldalon ismertek lesznek. A hosszú előzményekkel rendelkező lista az első szinkronizáláskor sok elvégzett elemmel bővülhet.";
+"reminders_sync.settings.completed.header" = "Elvégzett elemek";
+"reminders_sync.settings.completed.title" = "Elvégzett elemek is";
 "reminders_sync.settings.conflicts.footer" = "Ez csak a kétirányú szinkronizálásnál számít. Ha ugyanazt az elemet az utolsó szinkronizálás óta mindkét alkalmazásban szerkesztették, az Ön által itt kiválasztott oldal változata marad meg.";
 "reminders_sync.settings.conflicts.header" = "Ütközések";
 "reminders_sync.settings.conflicts.title" = "Módosítások megtartása innen:";
@@ -1662,7 +1666,7 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "settings.connection_section.client_certificate.remove_confirmation.message" = "A tanúsítvány el lesz távolítva az eszközről. Az mTLS hitelesítés használatához újra importálnia kell.";
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Eltávolítás";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Eltávolítja a tanúsítványt?";
-"settings.connection_section.cloud_link_overrides_external" = "When connecting via %@, the External URL will not be used. You do not need to configure one unless you want to disable it.";
+"settings.connection_section.cloud_link_overrides_external" = "A(z) %@ használatával történő csatlakozáskor a külső URL nem kerül felhasználásra. Nem szükséges megadnia, kivéve, ha le szeretné tiltani.";
 "settings.connection_section.cloud_overrides_external" = "Felhőn keresztüli csatlakozáskor a külső URL nem kerül felhasználásra. Nem kell konfigurálnia, hacsak nem szeretné letiltani a Cloud szolgáltatást.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Elérhető";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Elérhető (HTTP %li)";
@@ -1750,7 +1754,7 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "settings.connection_section.urls_how_it_works.active.header" = "Jelenleg használatban";
 "settings.connection_section.urls_how_it_works.active.none" = "A jelenlegi beállításokkal egyetlen URL sem használható";
 "settings.connection_section.urls_how_it_works.away.body" = "Ha a felsorolt hálózatok egyike sem egyezik, a rendszer a Home Assistant Cloud URL-t használja, ha a felhő be van kapcsolva, ellenkező esetben a külső URL-t.";
-"settings.connection_section.urls_how_it_works.away.body_link" = "When no listed network matches, the %@ URL is used if it is turned on, and the external URL otherwise.";
+"settings.connection_section.urls_how_it_works.away.body_link" = "Ha egyik felsorolt hálózat sem egyezik, a(z) %@ URL kerül felhasználásra, amennyiben be van kapcsolva, ellenkező esetben pedig a külső URL.";
 "settings.connection_section.urls_how_it_works.away.title" = "Bárhol máshol";
 "settings.connection_section.urls_how_it_works.background.body" = "Az érzékelőfrissítések, az értesítési műveletek és a helyi push az alkalmazás bezárása után is tovább működnek. A háttérben az iOS csak akkor osztja meg a hálózat nevét, ha a helyhozzáférés Mindig értékre van állítva, nem pedig Az alkalmazás használata közben értékre. Enélkül az otthoni hálózat felismeretlen marad, és ezek ugyanúgy csatlakoznak, mint amikor távol van.";
 "settings.connection_section.urls_how_it_works.background.title" = "Amíg az alkalmazás a háttérben van";
@@ -1778,7 +1782,7 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "settings.connection_section.webhook.active.unavailable" = "Nincs elérhető URL";
 "settings.connection_section.webhook.endpoints.footer" = "Kezelje ezeket az URL-eket bizalmasan. Bárki, aki rendelkezik velük, kéréseket küldhet ennek a mobilalkalmazás-WebHooknak.";
 "settings.connection_section.webhook.footer" = "Az alkalmazás ide küldi az érzékelők, a helyadatok és egyéb frissítések adatait. A Home Assistant Cloud biztosít egy cloudhookot, amelyet az alkalmazás akkor használ, ha Ön nincs otthon. Ennek hiányában az alkalmazás a WebHook URL-t a szerver belső, távoli vagy külső URL-jéből állítja össze.";
-"settings.connection_section.webhook.footer_link" = "The app sends sensor, location and other updates to this webhook. %@ provides a cloudhook, which is used whenever you are away from home. Without it, the app builds the webhook URL from the internal, remote or external URL of this server instead.";
+"settings.connection_section.webhook.footer_link" = "Az alkalmazás ide küldi az érzékelők, a helyadatok és más frissítések adatait. A(z) %@ egy cloudhookot biztosít, amelyet akkor használ a rendszer, amikor nem tartózkodik otthon. Ennek hiányában az alkalmazás a webhook URL-t a szerver belső, távoli vagy külső URL-címéből állítja össze.";
 "settings.connection_section.webhook.in_use" = "Használatban";
 "settings.connection_section.webhook.title" = "WebHook";
 "settings.connection_section.websocket.status.authenticating" = "Hitelesítés";
@@ -1911,6 +1915,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.delete_saved_credentials.title" = "Mentett hitelesítő adatok törlése";
 "settings.debugging.header.subtitle" = "Javítsuk ki ezt a hibát! 🐞";
 "settings.debugging.header.title" = "Hibakeresés";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Privát WebRTC-jelöltek visszatartása távoli elérés esetén";
 "settings.debugging.keychain_explorer.access_group_label" = "Hozzáférési csoport";
 "settings.debugging.keychain_explorer.accessibility_label" = "Akadálymentesség";
 "settings.debugging.keychain_explorer.account_label" = "Fiók";
@@ -2029,6 +2034,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.reset_app.toast.title" = "Alkalmazásadatok törlése";
 "settings.debugging.shake_disclaimer.title" = "Mostantól, ha megrázza az alkalmazást, elérheti a hibakeresési funkciókat.";
 "settings.debugging.shake_disclaimer_optional.title" = "Rázza meg az alkalmazást a hibakeresés megnyitásához";
+"settings.debugging.show_camera_stream_type_badge.title" = "Kamera adatfolyam típusjelvényének megjelenítése";
 "settings.debugging.simulate_restored_device.alert_title" = "Szimulálja a másik eszközről történő visszaállítást?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Visszaállítás szimulálása";
 "settings.debugging.simulate_restored_device.message" = "Minden szervert úgy jelöl meg, mintha egy másik eszköz regisztrálta volna, mintha az alkalmazás adatait egy másik telefon biztonsági mentéséből állították volna vissza. Amikor az alkalmazás legközelebb előtérbe kerül, megkérdezi, hogy megtartja-e ezeket a regisztrációkat, vagy ezt az eszközt újként állítja be. Amíg Ön nem dönt, semmi nem kerül elküldésre a szervereknek.";
@@ -2484,8 +2490,10 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "settings_sensors.loading_error.title" = "Nem sikerült betölteni az érzékelőket";
 "settings_sensors.periodic_update.description" = "Ha engedélyezve van, az érzékelők ezzel a gyakorisággal frissülnek, amíg az alkalmazás az előtérben van.";
 "settings_sensors.periodic_update.description_foreground" = "Ez a gyakoriság csak akkor érvényes, amikor az alkalmazás meg van nyitva a képernyőn. Amíg az alkalmazás a háttérben van, az iOS dönti el, mikor frissítheti az érzékelőket.";
+"settings_sensors.periodic_update.description_local_push" = "This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.";
 "settings_sensors.periodic_update.description_mac" = "Ha engedélyezve van, ezek az érzékelők ezzel a gyakorisággal frissülnek, amíg az alkalmazás nyitva van. Egyes érzékelők automatikusan gyakrabban frissülnek.";
 "settings_sensors.periodic_update.foreground_header" = "Amikor az alkalmazás meg van nyitva";
+"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
 "settings_sensors.periodic_update.off" = "Ki";
 "settings_sensors.periodic_update.title" = "Időszakos frissítés";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3074,7 +3082,7 @@ Amíg egyetlen URL sem minősül biztonságosnak, a szerver adatai nem szinkroni
 "watch.settings.client_events.title" = "Naplók";
 "watch.settings.complications.empty" = "Még nincs beállított komplikáció.";
 "watch.settings.complications.footer" = "Minden komplikáció aktuális értékét közvetlenül a Home Assistantból kéri le. Ehhez elérhető szerver-URL szükséges (helyi hálózat vagy távoli/Cloud URL).";
-"watch.settings.complications.footer_link" = "Fetches each complication's current value directly from Home Assistant. This needs a reachable server URL (local network or a remote/%@ URL).";
+"watch.settings.complications.footer_link" = "Az egyes komplikációk aktuális értékét közvetlenül a Home Assistantból kéri le. Ehhez elérhető szerver URL szükséges (helyi hálózat vagy távoli/%@ URL).";
 "watch.settings.complications.last_attempt" = "Utolsó próbálkozás: %@";
 "watch.settings.complications.list_footer" = "Koppintson egy komplikációra, hogy megtekintse, mikor frissült utoljára, vagy hogy újrapróbálja.";
 "watch.settings.complications.never" = "Még nem frissült";
@@ -3154,8 +3162,10 @@ Amíg egyetlen URL sem minősül biztonságosnak, a szerver adatai nem szinkroni
 "web_view.add_to.option.Deeplink.title" = "Mélyhivatkozás";
 "web_view.add_to.option.MacToolbar.title" = "Mac eszköztár";
 "web_view.add_to.option.NfcTag.title" = "NFC-címke";
-"web_view.add_to.option.WatchComplication.title" = "Watch Complication";
+"web_view.add_to.option.WatchComplication.title" = "Óra komplikáció";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.";
+"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
 "web_view.empty_state.body" = "Ellenőrizze a kapcsolatot vagy próbálja meg később újra. Ha a Home Assistant újraindul, a kapcsolat automatikusan helyreáll, amint ismét online lesz.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Gyorsítótár törlése és újratöltés";
 "web_view.empty_state.client_certificate.import_button" = "Tanúsítvány importálása";
@@ -3432,7 +3442,7 @@ Kattintson jobb gombbal az asztalra, válassza a Widgetek szerkesztése lehetős
 "widgets.todo_list.due_date.in_format" = "%@ múlva";
 "widgets.todo_list.due_date.now" = "Most";
 "widgets.todo_list.due_date.today" = "Ma";
-"widgets.todo_list.load_failed" = "Couldn't update. Tap refresh.";
+"widgets.todo_list.load_failed" = "A frissítés nem sikerült. Koppintson a frissítésre.";
 "widgets.todo_list.parameter.item_id" = "Elem azonosító";
 "widgets.todo_list.parameter.list" = "Lista";
 "widgets.todo_list.parameter.list_id" = "Lista azonosító";

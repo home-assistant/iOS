@@ -1,9 +1,9 @@
 name: Prepare an Xcode test job
 description: >-
-  Sets a macOS runner up for a fastlane test lane: trims the simulator runtimes, boots the
-  simulators the lane will use while the rest runs, restores the gem, build tool and DerivedData
-  caches, puts the source timestamps back so the restored build stays incremental, and resolves
-  the Swift packages.
+  Sets a macOS runner up for a fastlane test lane: trims the simulator runtimes, restores the gem,
+  build tool and DerivedData caches, puts the source timestamps back so the restored build stays
+  incremental, resolves the Swift packages, and boots the simulators the lane will use while it
+  builds.
 
 inputs:
   developer-dir:
@@ -66,22 +66,9 @@ runs:
           echo "derived-data=$RUNNER_OS-deriveddata-v2-$DEVELOPER_DIR-$PACKAGES_HASH"
         } >> "$GITHUB_OUTPUT"
 
-    - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199  # v1.338.0
+    - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7  # v1.348.0
       with:
         ruby-version: .ruby-version
-
-    # A simulator's first boot on the runner takes five minutes or more, during which the test
-    # action sits waiting. Started here, the boot overlaps the cache restores and the build. It is
-    # only a head start: the script warns instead of failing when the device cannot be found, and
-    # the test lane still resolves and boots the device on its own.
-    - name: Boot simulators
-      shell: bash
-      env:
-        SIMULATORS: ${{ inputs.simulators }}
-      run: |
-        while IFS='|' read -r platform model os; do
-          [ -n "$platform" ] && Tools/BootSimulator.sh "$platform" "$model" "$os"
-        done <<< "$SIMULATORS"
 
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       name: "Cache: Gems"
@@ -144,3 +131,17 @@ runs:
         xcodebuild -resolvePackageDependencies
         -project HomeAssistant.xcodeproj
         -scheme "$SCHEME"
+
+    # A simulator's first boot on the runner takes five minutes or more, during which the test
+    # action sits waiting. Started here, the boot overlaps the build without slowing the cache
+    # restores, whose extraction it stretches by several minutes when run beside them. It is only
+    # a head start: the script warns instead of failing when the device cannot be found, and the
+    # test lane still resolves and boots the device on its own.
+    - name: Boot simulators
+      shell: bash
+      env:
+        SIMULATORS: ${{ inputs.simulators }}
+      run: |
+        while IFS='|' read -r platform model os; do
+          [ -n "$platform" ] && Tools/BootSimulator.sh "$platform" "$model" "$os"
+        done <<< "$SIMULATORS"

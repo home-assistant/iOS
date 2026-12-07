@@ -20,7 +20,9 @@ final class OnboardingAuthStepClientCertificate: OnboardingAuthPreStep {
         return Self.requiresClientCertificate(at: authDetails.url).then { [self] requiresClientCert -> Promise<Void> in
             Current.Log.info("[mTLS] Test result: requiresClientCert = \(requiresClientCert)")
             if requiresClientCert {
-                return promptForCertificate()
+                return Self.promptForCertificate(presenter: presenter).done { [authDetails] certificate in
+                    authDetails.clientCertificate = certificate
+                }
             } else {
                 return .value(())
             }
@@ -99,21 +101,14 @@ final class OnboardingAuthStepClientCertificate: OnboardingAuthPreStep {
         }
     }
 
-    private func promptForCertificate() -> Promise<Void> {
+    static func promptForCertificate(presenter: OnboardingAuthPresenter) -> Promise<ClientCertificate> {
         Current.Log.info("[mTLS] Showing certificate import prompt")
-        return Promise { [weak self] seal in
-            guard let self else {
-                seal.reject(OnboardingAuthError(kind: .clientCertificateRequired))
-                return
-            }
-
-            let presenter = presenter
+        return Promise { seal in
             presenter.present(clientCertificateRequest: OnboardingClientCertificateRequest(
                 onImport: { certificate in
                     Current.Log.info("[mTLS] Certificate imported: \(certificate.displayName)")
-                    self.authDetails.clientCertificate = certificate
                     presenter.dismissClientCertificateRequest()
-                    seal.fulfill(())
+                    seal.fulfill(certificate)
                 },
                 onCancel: {
                     Current.Log.info("[mTLS] Certificate import cancelled")
