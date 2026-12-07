@@ -110,6 +110,21 @@ struct CustomWidgetsListViewTests {
         }
     }
 
+    /// No widgets keeps the screen deterministic: export stays disabled whether or not the transfer
+    /// section has looked at the database yet.
+    @Test func widgetsScreenWithChangedTileBehaviors() async throws {
+        let previous = Current.settingsStore.widgetTileActionDefaults
+        defer { Current.settingsStore.widgetTileActionDefaults = previous }
+        Current.settingsStore.widgetTileActionDefaults = .init(iconAction: .moreInfoDialog, tapAction: .toggle)
+
+        try await SettingsTestDatabase.with { _ in
+            assertLightDarkSnapshots(
+                of: NavigationView { CustomWidgetsListView() },
+                drawHierarchyInKeyWindow: true
+            )
+        }
+    }
+
     @Test func showsTheEmptyList() async throws {
         try await SettingsTestDatabase.with { _ in
             let harness = await SettingsScreenHarness.show(CustomWidgetsListView())
