@@ -164,10 +164,10 @@ final class E2EFlow {
     }
 
     func scrollTo(_ element: XCUIElement, _ description: String) {
-        for _ in 0 ..< 8 where !(element.exists && element.isHittable) {
+        for _ in 0 ..< 8 where !Self.canTap(element) {
             app.swipeUp()
         }
-        XCTAssertTrue(element.isHittable, "Could not scroll to the \(description)")
+        XCTAssertTrue(Self.canTap(element), "Could not scroll to the \(description)")
     }
 
     func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval, _ description: String) {
@@ -376,7 +376,7 @@ final class E2EFlow {
         wait(for: element, timeout: timeout, description)
 
         for _ in 0 ..< 3 {
-            if element.isHittable {
+            if Self.canTap(element) {
                 element.tap()
             }
             if isHittable(target, within: Timeout.optional) {
@@ -389,10 +389,17 @@ final class E2EFlow {
 
     func isHittable(_ element: XCUIElement, within timeout: TimeInterval) -> Bool {
         let hittable = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "isHittable == true"),
+            predicate: NSPredicate { object, _ in
+                guard let element = object as? XCUIElement else { return false }
+                return Self.canTap(element)
+            },
             object: element
         )
         return XCTWaiter().wait(for: [hittable], timeout: timeout) == .completed
+    }
+
+    static func canTap(_ element: XCUIElement) -> Bool {
+        element.exists && !element.frame.isEmpty && element.isHittable
     }
 
     func webElement(labelContaining text: String, in webView: XCUIElement? = nil) -> XCUIElement {
@@ -416,7 +423,7 @@ final class E2EFlow {
         wait(for: element, timeout: timeout, description)
 
         var scrolls = 0
-        while !element.isHittable, scrolls < 3 {
+        while !Self.canTap(element), scrolls < 3 {
             app.webViews.firstMatch.swipeUp()
             scrolls += 1
         }
@@ -429,7 +436,7 @@ final class E2EFlow {
     func dismiss(_ element: XCUIElement, _ description: String) {
         for _ in 0 ..< 3 {
             guard element.exists else { return }
-            if element.isHittable {
+            if Self.canTap(element) {
                 element.tap()
             }
             if element.waitForNonExistence(timeout: Timeout.optional) {
