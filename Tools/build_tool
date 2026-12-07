@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: Tools/build_tool <swiftformat|swiftgen|swiftlint> [arguments...]" >&2
+  echo "usage: Tools/build_tool <periphery|swiftformat|swiftgen|swiftlint> [arguments...]" >&2
   exit 64
 fi
 
@@ -53,6 +53,13 @@ swift_package_run() {
 }
 
 case "$tool" in
+  periphery)
+    periphery_path="$scratch_path/artifacts/buildtools/PeripheryBinary/periphery-3.8.0.artifactbundle/periphery-3.8.0-macos/bin/periphery"
+    if [ ! -x "$periphery_path" ]; then
+      swift_package_resolve
+    fi
+    "$periphery_path" "$@"
+    ;;
   swiftformat)
     swift_package_resolve
     swift_package_run swiftformat "$@"

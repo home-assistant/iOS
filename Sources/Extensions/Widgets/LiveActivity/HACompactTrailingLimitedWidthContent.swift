@@ -19,7 +19,8 @@ enum HACompactTrailingLimitedWidthContent: Equatable {
             } else if let interval = HAActivityTimerProgressBar.interval(
                 start: state.chronometerStart,
                 end: end,
-                direction: state.resolvedProgressBarDirection
+                direction: state.resolvedProgressBarDirection,
+                timerStart: state.timerStart
             ) {
                 self = .timerRing(range: interval.range, countsDown: interval.countsDown)
             } else {
