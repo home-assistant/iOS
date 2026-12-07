@@ -15,7 +15,7 @@ struct WebViewEmptyStateView: View {
     let errorDetailsAction: (() -> Void)?
     let reauthAction: ((ConnectionInfo.URLType) -> Void)?
     let recoveredServerReauthAction: ((ConnectionInfo.URLType, @escaping (Swift.Result<Void, Error>) -> Void) -> Void)?
-    let clientCertificateAction: (() -> Void)?
+    let certificateAction: (() -> Void)?
     let serverSelectionAction: ((Server) -> Void)?
     let dismissAction: (() -> Void)?
 
@@ -33,7 +33,7 @@ struct WebViewEmptyStateView: View {
             (ConnectionInfo.URLType, @escaping (Swift.Result<Void, Error>) -> Void) -> Void
         )? =
             nil,
-        clientCertificateAction: (() -> Void)? = nil,
+        certificateAction: (() -> Void)? = nil,
         serverSelectionAction: ((Server) -> Void)? = nil,
         dismissAction: (() -> Void)? = nil
     ) {
@@ -47,7 +47,7 @@ struct WebViewEmptyStateView: View {
         self.errorDetailsAction = errorDetailsAction
         self.reauthAction = reauthAction
         self.recoveredServerReauthAction = recoveredServerReauthAction
-        self.clientCertificateAction = clientCertificateAction
+        self.certificateAction = certificateAction
         self.serverSelectionAction = serverSelectionAction
         self.dismissAction = dismissAction
     }
@@ -88,7 +88,7 @@ struct WebViewEmptyStateView: View {
                 errorDetailsAction: { errorDetailsAction?() },
                 reauthAction: { reauthAction?($0) },
                 recoveredServerReauthAction: recoveredServerReauthAction,
-                clientCertificateAction: { clientCertificateAction?() }
+                certificateAction: { certificateAction?() }
             )
         }
     }
@@ -148,17 +148,24 @@ struct WebViewEmptyStateView: View {
     )
 }
 
+#Preview("Untrusted Server Certificate") {
+    WebViewEmptyStatePreview.view(
+        style: .serverCertificateUntrusted,
+        certificateAction: {}
+    )
+}
+
 #Preview("Client Certificate Required") {
     WebViewEmptyStatePreview.view(
         style: .clientCertificateRequired,
-        clientCertificateAction: {}
+        certificateAction: {}
     )
 }
 
 #Preview("Client Certificate Rejected") {
     WebViewEmptyStatePreview.view(
         style: .clientCertificateRejected,
-        clientCertificateAction: {}
+        certificateAction: {}
     )
 }
 
@@ -200,7 +207,7 @@ enum WebViewEmptyStatePreview {
             ConnectionInfo.URLType,
             @escaping (Swift.Result<Void, Error>) -> Void
         ) -> Void)? = nil,
-        clientCertificateAction: (() -> Void)? = nil
+        certificateAction: (() -> Void)? = nil
     ) -> some View {
         WebViewEmptyStateView(
             style: style,
@@ -213,7 +220,7 @@ enum WebViewEmptyStatePreview {
             errorDetailsAction: errorDetailsAction,
             reauthAction: reauthAction,
             recoveredServerReauthAction: recoveredServerReauthAction,
-            clientCertificateAction: clientCertificateAction,
+            certificateAction: certificateAction,
             serverSelectionAction: { _ in },
             dismissAction: {}
         )

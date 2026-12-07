@@ -82,6 +82,33 @@ python3 Tools/diff_coverage.py fastlane/test_output/coverage.lcov --base origin/
 - `0`: Coverage of the changed lines is at or above `--threshold` (default 90%)
 - `1`: Coverage is below the threshold, or the tracefile is missing
 
+### dead_code_report.py
+
+Tells a pull request about the unused code it adds. The `Dead code` workflow builds the app for
+the iOS Simulator and for Mac Catalyst into one index store, scans it with
+[Periphery](https://github.com/peripheryapp/periphery) (`Tools/build_tool periphery scan`, set
+up in `.periphery.yml`), and hands the JSON results to this script, which keeps the findings on
+lines the pull request adds or changes and posts them as a comment. It never fails the job over
+what it finds.
+
+**Usage:**
+```bash
+Tools/build_tool periphery scan --format json --write-results build/periphery.json
+python3 Tools/dead_code_report.py build/periphery.json --base origin/main
+```
+
+**What it does:**
+1. Reads Periphery's unused declarations, properties that are assigned but never read, and
+   protocols never used as a type
+2. Takes the lines the branch adds or changes from `git diff --unified=0 <base>...HEAD`, as
+   `diff_coverage.py` does, dropping generated code and tests
+3. Prints a Markdown table of the findings on those lines, and optionally writes it to
+   `--comment`, appends it to `--summary` and records `count=<n>` in `--github-output`
+
+**Exit codes:**
+- `0`: Report written, whatever it found
+- `1`: `git diff` against the base failed
+
 ### source_timestamps.py
 
 Keeps a restored DerivedData cache incremental in CI. Xcode rebuilds a file whose modification

@@ -21,6 +21,7 @@ class OnboardingAuth {
         OnboardingAuthStepDeviceNaming.self,
         OnboardingAuthStepConfig.self,
         OnboardingAuthStepServerIdentity.self,
+        OnboardingAuthStepServerURLsClientCertificate.self,
         OnboardingAuthStepSensors.self,
         OnboardingAuthStepModels.self,
         OnboardingAuthStepRegister.self,
@@ -431,8 +432,7 @@ class OnboardingAuth {
 
         guard let persisted else {
             // Nothing to roll back, so the flow doesn't wait for a revocation that can run until timeout.
-            api.tokenManager.revokeToken().ensure { withExtendedLifetime(api) {} }.cauterize()
-            api.connection.disconnect()
+            api.endSession().ensure { withExtendedLifetime(api) {} }.cauterize()
             // Webhooks sent during onboarding cache an API for the unsaved server; drop only that.
             let identifier = api.server.identifier
             if Current.cachedApis[identifier]?.server === api.server {
@@ -443,10 +443,8 @@ class OnboardingAuth {
 
         let identifier = persisted.identifier
         return firstly {
-            when(resolved: api.tokenManager.revokeToken()).asVoid()
+            when(resolved: api.endSession()).asVoid()
         }.done {
-            api.connection.disconnect()
-
             if let previousInfo = persisted.previousInfo {
                 // This onboarding overwrote a server the user already had, so put it back instead
                 // of deleting it along with everything keyed to its identifier.

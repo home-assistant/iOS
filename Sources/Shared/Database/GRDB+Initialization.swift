@@ -174,12 +174,14 @@ public final class AppDatabaseSuspension {
     /// Database is suspended") and roll back its transaction.
     private var protectedAccessCount = 0
 
+    private let suspendsDatabase: Bool
     private let performExpiringActivity: (String, @escaping (Bool) -> Void) -> Void
     private let postNotification: (Notification.Name) -> Void
 
     /// The defaults are the real system behaviors; tests inject recorders into a dedicated instance
     /// so parallel suites can't interfere through shared state.
     init(
+        suspendsDatabase: Bool = !Current.isCatalyst,
         performExpiringActivity: @escaping (String, @escaping (Bool) -> Void) -> Void = { reason, block in
             ProcessInfo.processInfo.performExpiringActivity(withReason: reason, using: block)
         },
@@ -187,6 +189,7 @@ public final class AppDatabaseSuspension {
             NotificationCenter.default.post(name: name, object: nil)
         }
     ) {
+        self.suspendsDatabase = suspendsDatabase
         self.performExpiringActivity = performExpiringActivity
         self.postNotification = postNotification
     }
@@ -306,6 +309,7 @@ public final class AppDatabaseSuspension {
     /// last reads it back through `endProtectedAccess(suspend:)` and suspends then. Dropping it
     /// would leave the database resumed across a backgrounding, which is what 0xdead10cc needs.
     func suspendIfIdle() {
+        guard suspendsDatabase else { return }
         lock.lock()
         wantsSuspension = true
         let isIdle = protectedAccessCount == 0
@@ -315,6 +319,7 @@ public final class AppDatabaseSuspension {
     }
 
     func suspend() {
+        guard suspendsDatabase else { return }
         lock.lock()
         wantsSuspension = true
         lock.unlock()

@@ -102,7 +102,10 @@ struct WatchDeviceReporterLocationTests {
             cloudhookURL: nil,
             registeredAt: now,
             deviceName: "My iPhone Apple Watch",
-            registeredAppVersion: AppConstants.version
+            registeredAppVersion: AppConstants.version,
+            appVersion: "2026.1 (1)",
+            model: "Watch7,1",
+            osVersion: "26.0"
         )
     }
 

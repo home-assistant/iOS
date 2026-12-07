@@ -22,10 +22,14 @@ final class NotificationTapActionPresenter {
     /// deliberately left out, because they are a convenience of ours that the system adds when a
     /// notification brings no actions of its own, not something the notification asked for.
     static func actions(for content: UNNotificationContent, server: Server) -> [NotificationAction] {
+        offerable(configuredActions(for: content, server: server))
+    }
+
+    static func configuredActions(for content: UNNotificationContent, server: Server) -> [NotificationAction] {
         let payloadActions = content.userInfoPayloadActions
 
         guard payloadActions.isEmpty else {
-            return offerable(payloadActions)
+            return payloadActions
         }
 
         let categoryIdentifier = content.categoryIdentifier.lowercased()
@@ -42,7 +46,7 @@ final class NotificationTapActionPresenter {
                 && ($0.serverIdentifier.isEmpty || $0.serverIdentifier == server.identifier.rawValue)
         }
 
-        return offerable(category?.actions ?? [])
+        return category?.actions ?? []
     }
 
     /// The actions the app may run itself. One that requires authentication is left to the system,
@@ -194,8 +198,9 @@ final class NotificationTapActionPresenter {
         Current.backgroundTask(withName: BackgroundTask.handlePushAction.rawValue) { _ in
             Current.api(for: server)?
                 .handlePushAction(for: info) ?? .init(error: HomeAssistantAPI.APIError.noAPIAvailable)
-        }.catch { error in
+        }.catch(policy: .allErrors) { error in
             Current.Log.error("Error when handling a notification action chosen from a tap: \(error)")
+            NotificationActionFailureNotifier.notify(actionTitle: action.title)
         }
     }
 
