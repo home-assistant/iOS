@@ -1096,6 +1096,7 @@ Ce serveur requiert un certificat client (mTLS), mais l'opération a été annul
 "live_activity.sample.count_down.note" = "chronometer avec when: 2700 et when_relative: true — un compte à rebours de 45 minutes. La barre de minuteur teintée (progress_bar_color) se vide à mesure que le temps s'écoule.";
 "live_activity.sample.count_down.summary" = "Un compte à rebours de 45 minutes, comme une minuterie de cuisine.";
 "live_activity.sample.count_down.title" = "Minuteur du four · Compte à rebours 45 min";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "chronometer avec when: 0 et when_relative: true correspond à « maintenant », donc le minuteur compte en avant — affichant le temps écoulé depuis le démarrage de l'activité. Pas de barre de progression : un décompte croissant non borné n'a pas de fin. Pour compter vers une cible, utilisez plutôt un when négatif.";
 "live_activity.sample.count_up.summary" = "Un minuteur qui compte à partir de zéro.";
 "live_activity.sample.count_up.title" = "Lave-linge · Minuteur croissant";
@@ -1135,6 +1136,10 @@ Ce serveur requiert un certificat client (mTLS), mais l'opération a été annul
 "live_activity.sample.washing.note" = "La progression avance à travers cinq étapes nommées ; criticalText suit l'étape en cours. L'icône devient une coche une fois terminé.";
 "live_activity.sample.washing.summary" = "Un cycle de lavage qui passe par chacune de ses étapes.";
 "live_activity.sample.washing.title" = "Lave-linge · Libellés d'étapes";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Démarrer fait passer l'activité par plusieurs mises à jour. Verrouillez l'écran pour les regarder en direct.";
 "live_activity.samples.animated_title" = "Exemple · Animé";
 "live_activity.samples.copied" = "Copié";
@@ -1617,6 +1622,9 @@ Home Assistant est open source, défend la confidentialité et fonctionne locale
 "sensors.camera_stream.setting.stream_port" = "Port du flux";
 "sensors.camera_stream.setting.username" = "Nom d'utilisateur";
 "sensors.geocoded_location.setting.use_zones" = "Utiliser le nom de la zone";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servers sharing an ID";
 "server_identity.about.fix.body" = "Give one of the servers a new ID. On the same network Home Assistant offers this in Settings › Repairs. Otherwise remove the file .storage/core.uuid on one server and restart it. Data and configuration are not affected.";
 "server_identity.about.fix.title" = "How to fix it";
@@ -3180,6 +3188,9 @@ Tant qu'aucune URL n'est considérée comme sûre, les données de ce serveur ne
 "web_view.empty_state.open_settings_button" = "Ouvrir les paramètres de l'app";
 "web_view.empty_state.reauthenticate_button" = "Se réauthentifier";
 "web_view.empty_state.retry_button" = "Réessayer";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Vous êtes déconnecté";
 "web_view.no_url_available.body" = "🔐  En raison de vos choix de sécurité, aucune URL ne peut être utilisée.\
 \
