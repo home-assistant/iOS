@@ -100,6 +100,16 @@ class SensorListViewModel: ObservableObject {
         return selectableServers.filter { $0.info.name.localizedStandardContains(term) }
     }
 
+    var showsLocalPushPeriodicUpdateWarning: Bool {
+        guard !Current.isCatalyst, periodicUpdateInterval != nil else { return false }
+        return servers.contains { server in
+            let connection = server.info.connection
+            return connection.isLocalPushEnabled
+                && connection.address(for: .internal) != nil
+                && connection.internalSSIDs?.isEmpty == false
+        }
+    }
+
     var allSensorsEnabled: Bool {
         !availableSensors.isEmpty && availableSensors.allSatisfy { isEnabled($0) }
     }

@@ -217,6 +217,16 @@ extension WebViewController {
 
         hideNoActiveURLError()
 
+        if Self.isHeldByCertificateIssue(
+            loading: webviewURL,
+            hasCertificateIssue: untrustedServerTrust != nil || clientCertificateIssue != nil,
+            certificateSettingsChanged: certificateSettingsChangedSinceIssue,
+            latestLoadError: latestLoadError
+        ) {
+            Current.Log.info("not loading, waiting on the certificate the last load of \(webviewURL) failed over")
+            return
+        }
+
         guard webView.url == nil || webView.url?.baseIsEqual(to: webviewURL) == false else {
             // we also tell the webview -- maybe it failed to connect itself? -- to refresh if needed
             webView.evaluateJavaScript("checkForMissingHassConnectionAndReload()", completionHandler: nil)
@@ -230,6 +240,26 @@ extension WebViewController {
         // never loaded (which would defeat the empty-web-view checks above and the fallback).
         guard !Task.isCancelled, !isAppInBackground() else { return }
         load(request: request)
+    }
+
+    /// Whether an automatic load of `url` should wait for the user: the last load of the same server address
+    /// failed over a certificate (an untrusted server certificate, or a missing or refused client one), which
+    /// fails every attempt the same way until they trust or import one. Without this, the app becoming
+    /// active and every server update start another attempt that puts the loader back over the empty state
+    /// asking for it. Trusting or importing reloads through `refresh()`, which this doesn't hold, and so does
+    /// a change to the server's certificates made elsewhere (Settings, another window) or a different address
+    /// (the user edited the server's URLs).
+    static func isHeldByCertificateIssue(
+        loading url: URL,
+        hasCertificateIssue: Bool,
+        certificateSettingsChanged: Bool,
+        latestLoadError: Error?
+    ) -> Bool {
+        guard hasCertificateIssue, !certificateSettingsChanged, let latestLoadError,
+              let failedURL = (latestLoadError as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL else {
+            return false
+        }
+        return failedURL.baseIsEqual(to: url)
     }
 
     /// Determines which URL to load for the active server: the kiosk dashboard (when applicable), the
@@ -277,10 +307,25 @@ extension WebViewController {
               let relative = URLComponents(string: relativePath) else {
             return nil
         }
-        components.path = relative.path
-        components.query = relative.query
+        // Percent encoding is kept as saved, so an encoded "&" or "+" means the same thing after a restore.
+        components.percentEncodedPath = relative.percentEncodedPath
+        components.percentEncodedQuery = relative.percentEncodedQuery
         components.fragment = relative.fragment
         return components.url
+    }
+
+    /// The relative reference (`path?query#fragment`) saved for "Remember Last Page". It keeps the percent
+    /// encoding, so an encoded "&" in a page name is not read back as a query separator by `restoredURL`.
+    /// Non-private for tests.
+    static func savedRelativePath(for components: URLComponents) -> String {
+        var relative = components.percentEncodedPath.isEmpty ? "/" : components.percentEncodedPath
+        if let query = components.percentEncodedQuery {
+            relative += "?\(query)"
+        }
+        if let fragment = components.percentEncodedFragment {
+            relative += "#\(fragment)"
+        }
+        return relative
     }
 
     /// The URL of the kiosk-configured dashboard for this server, or `nil` when kiosk mode is off, this

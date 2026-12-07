@@ -27,7 +27,10 @@ public enum LegacyWatchSensors {
             for sensor in sensors {
                 try await Current.webhooks.send(
                     server: server,
-                    request: .init(type: "register_sensor", data: sensor.toJSON())
+                    request: .init(
+                        type: "register_sensor",
+                        data: sensor.registrationPayload(serverVersion: server.info.version)
+                    )
                 ).asyncValue()
             }
             recordRetired(for: server.identifier)

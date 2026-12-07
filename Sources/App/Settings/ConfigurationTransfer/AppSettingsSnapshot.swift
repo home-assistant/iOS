@@ -57,6 +57,7 @@ struct AppSettingsSnapshot: Codable, Equatable {
     var gestures: [AppGesture: HAGestureAction]?
     var mediaTypesRequiringUserActionForPlayback: [String]?
     var carPlayAssistDebugSettings: CarPlayAssistDebugSettings?
+    var widgetTileActionDefaults: WidgetTileActionDefaults?
     /// `AppIcon.rawValue` of the selected alternate icon, or `AppIcon.Release.rawValue` for the
     /// default icon (which is `nil` in `UIApplication.alternateIconName`).
     var appIcon: String?
@@ -113,6 +114,7 @@ struct AppSettingsSnapshot: Codable, Equatable {
                 .map(\.rawValue)
                 .sorted(),
             carPlayAssistDebugSettings: store.carPlayAssistDebugSettings,
+            widgetTileActionDefaults: store.widgetTileActionDefaults,
             appIcon: UIApplication.shared.alternateIconName ?? AppIcon.Release.rawValue
         )
     }
@@ -124,6 +126,7 @@ struct AppSettingsSnapshot: Codable, Equatable {
         let store = Current.settingsStore
         applyWebViewSettings(store: store)
         applyGeneralSettings(store: store)
+        if let widgetTileActionDefaults { store.widgetTileActionDefaults = widgetTileActionDefaults }
         applyPrivacySettings(store: store)
         applyLocationSettings(store: store)
         applyMenuItemTemplate(store: store)
