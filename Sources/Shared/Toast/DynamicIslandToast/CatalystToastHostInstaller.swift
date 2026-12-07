@@ -37,7 +37,7 @@ struct CatalystToastHostInstaller: UIViewRepresentable {
     /// `kiosk_show_camera`), without relying on a second `UIWindow`.
     final class Coordinator {
         private static let hideDelay: TimeInterval = 0.6
-        private static let overlayZPosition: CGFloat = 10_000
+        private static let overlayZPosition: CGFloat = 10000
 
         private weak var window: UIWindow?
         private var hostingController: UIHostingController<ToastWindowContent>?
