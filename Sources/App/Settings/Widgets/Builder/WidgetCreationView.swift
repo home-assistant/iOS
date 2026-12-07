@@ -207,7 +207,9 @@ struct WidgetCreationView: View {
                 subtitle: nil,
                 interactionType: .appIntent(.refresh),
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(
+                    defaults: Current.settingsStore.widgetTileActionDefaults
+                ),
                 textColor: textColor,
                 iconColor: iconColor,
                 backgroundColor: backgroundColor,

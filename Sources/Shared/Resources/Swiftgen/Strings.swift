@@ -7590,7 +7590,17 @@ public enum L10n {
           }
         }
       }
+      public enum TileActions {
+        /// What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.
+        public static var footer: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.footer") }
+        /// Entity tiles
+        public static var title: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.title") }
+      }
       public enum YourWidgets {
+        /// Widgets created here are available in the "%@" widget when you add a widget from the widget gallery.
+        public static func footer(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.widgets.your_widgets.footer", String(describing: p1))
+        }
         /// Your widgets
         public static var title: String { return L10n.tr("Localizable", "settings.widgets.your_widgets.title") }
       }
@@ -11046,8 +11056,6 @@ public enum L10n {
     public enum Custom {
       /// Create widgets with your own style
       public static var subtitle: String { return L10n.tr("Localizable", "widgets.custom.subtitle") }
-      /// Custom widgets
-      public static var title: String { return L10n.tr("Localizable", "widgets.custom.title") }
       public enum IntentActivateFailed {
         /// Please try again
         public static var body: String { return L10n.tr("Localizable", "widgets.custom.intent_activate_failed.body") }
