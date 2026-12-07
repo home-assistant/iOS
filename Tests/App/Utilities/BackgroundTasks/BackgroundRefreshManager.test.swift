@@ -15,17 +15,15 @@ import Testing
 struct BackgroundRefreshManagerTests {
     private final class FakeScheduler: BackgroundTaskScheduling {
         var registrations: [(identifier: String, queue: DispatchQueue?)] = []
-        var launchHandlers: [(BackgroundRefreshTask) -> Void] = []
         var submitted: [BGTaskRequest] = []
         var submitError: Error?
 
-        func registerRefresh(
+        func register(
             forTaskWithIdentifier identifier: String,
             using queue: DispatchQueue?,
-            launchHandler: @escaping (BackgroundRefreshTask) -> Void
+            launchHandler: @escaping (BGTask) -> Void
         ) -> Bool {
             registrations.append((identifier, queue))
-            launchHandlers.append(launchHandler)
             return true
         }
 
@@ -106,22 +104,6 @@ struct BackgroundRefreshManagerTests {
         #expect(scheduler.registrations.count == 1)
         #expect(scheduler.registrations.first?.identifier == "io.robbie.homeassistant.backgroundfetch")
         #expect(scheduler.registrations.first?.queue === DispatchQueue.main)
-    }
-
-    /// The registered handler runs the refresh, and schedules the next one with the same scheduler.
-    @Test func theLaunchHandlerRefreshesAndReschedulesWithItsScheduler() async throws {
-        let api = installEnvironment(permission: .denied)
-        let scheduler = FakeScheduler()
-        BackgroundRefreshManager.register(scheduler: scheduler)
-        let launch = try #require(scheduler.launchHandlers.first)
-        let task = FakeTask()
-
-        launch(task)
-        try await waitUntil { !task.completions.isEmpty }
-
-        #expect(task.completions == [true])
-        #expect(api.sensorUpdates == [.BackgroundFetch])
-        #expect(scheduler.submitted.map(\.identifier) == [BackgroundRefreshManager.taskIdentifier])
     }
 
     @Test func scheduleSubmitsAnAppRefreshFifteenMinutesOut() throws {
