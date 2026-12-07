@@ -195,6 +195,21 @@ final class HandlerStartOrUpdateLiveActivityTests: XCTestCase {
         XCTAssertLessThanOrEqual(countdownEnd.timeIntervalSince(after), -1200 + 0.1)
     }
 
+    func testContentState_timerStart_isReadAsUnixTimestamp() {
+        let payload: [String: Any] = [
+            "when": NSNumber(value: 1_796_408_400),
+            "timer_start": NSNumber(value: 1_796_407_200),
+        ]
+        let state = HandlerStartOrUpdateLiveActivity.contentState(from: payload)
+        XCTAssertEqual(state.timerStart, Date(timeIntervalSince1970: 1_796_407_200))
+        XCTAssertNil(state.chronometerStart)
+    }
+
+    func testContentState_timerStartMissingOrNotANumber_isNil() {
+        XCTAssertNil(HandlerStartOrUpdateLiveActivity.contentState(from: ["when": NSNumber(value: 300)]).timerStart)
+        XCTAssertNil(HandlerStartOrUpdateLiveActivity.contentState(from: ["timer_start": "soon"]).timerStart)
+    }
+
     func testContentState_whenAbsolutePast_hasNoChronometerStart() {
         // An absolute past `when` stays an unbounded count-up — no anchor, no freeze point.
         let payload: [String: Any] = ["when": NSNumber(value: 1_700_000_000), "when_relative": false]

@@ -3840,6 +3840,8 @@ public enum L10n {
         public static var note: String { return L10n.tr("Localizable", "live_activity.sample.workout.note") }
         /// A 20-minute session whose bar fills as time passes.
         public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.workout.summary") }
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.
+        public static var timerNote: String { return L10n.tr("Localizable", "live_activity.sample.workout.timer_note") }
         /// Workout · 20 min Session
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.workout.title") }
       }

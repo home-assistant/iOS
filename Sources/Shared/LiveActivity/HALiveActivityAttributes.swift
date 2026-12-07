@@ -232,6 +232,32 @@ public struct HALiveActivityAttributes: ActivityAttributes {
         /// Content-state key: `chronometer_start` (Unix epoch seconds).
         public var chronometerStart: Date?
 
+        /// Where a countdown's progress bar starts.
+        ///
+        /// A Unix timestamp, usually the moment the countdown began. The bar fills or drains between
+        /// this date and ``countdownEnd`` and keeps its place across updates and redraws. Send the same
+        /// value with every update to keep the bar where it is, or a new one to start the bar over.
+        /// When unset, or not before `countdownEnd`, the bar starts from the moment it is drawn. Only
+        /// the bar uses it: the timer text still counts down. Decoded leniently, so a value that is not
+        /// a number is ignored instead of failing the whole update. Older app versions ignore it.
+        ///
+        /// Payload key: `data.data.timer_start`.
+        ///
+        /// ```yaml
+        /// action: notify.mobile_app_<your_device>
+        /// data:
+        ///   title: "Workout"
+        ///   message: "Halfway there"
+        ///   data:
+        ///     tag: workout
+        ///     live_update: true
+        ///     chronometer: true
+        ///     when: 1796408400
+        ///     timer_start: 1796407200
+        ///     progress_bar_direction: increasing
+        /// ```
+        public var timerStart: Date?
+
         /// The icon shown next to the title.
         ///
         /// Any Material Design Icons name with the `mdi:` prefix.
@@ -419,6 +445,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             case chronometer
             case countdownEnd = "countdown_end"
             case chronometerStart = "chronometer_start"
+            case timerStart = "timer_start"
             case icon
             case color
             case url
@@ -439,6 +466,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             chronometer: Bool? = nil,
             countdownEnd: Date? = nil,
             chronometerStart: Date? = nil,
+            timerStart: Date? = nil,
             icon: String? = nil,
             color: String? = nil,
             url: String? = nil,
@@ -455,6 +483,7 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             self.chronometer = chronometer
             self.countdownEnd = countdownEnd
             self.chronometerStart = chronometerStart
+            self.timerStart = timerStart
             self.icon = icon
             self.color = color
             self.url = url
@@ -492,6 +521,11 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             } else {
                 self.chronometerStart = nil
             }
+            if let timestamp = try? container.decodeIfPresent(Double.self, forKey: .timerStart) {
+                self.timerStart = Date(timeIntervalSince1970: timestamp)
+            } else {
+                self.timerStart = nil
+            }
             self.icon = try container.decodeIfPresent(String.self, forKey: .icon)
             self.color = try container.decodeIfPresent(String.self, forKey: .color)
             self.url = try container.decodeIfPresent(String.self, forKey: .url)
@@ -514,6 +548,9 @@ public struct HALiveActivityAttributes: ActivityAttributes {
             }
             if let chronometerStart {
                 try container.encode(chronometerStart.timeIntervalSince1970, forKey: .chronometerStart)
+            }
+            if let timerStart {
+                try container.encode(timerStart.timeIntervalSince1970, forKey: .timerStart)
             }
             try container.encodeIfPresent(icon, forKey: .icon)
             try container.encodeIfPresent(color, forKey: .color)
