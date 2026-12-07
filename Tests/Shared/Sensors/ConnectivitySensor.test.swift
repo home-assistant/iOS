@@ -15,16 +15,43 @@ class ConnectivitySensorTests: XCTestCase {
     /// there is a server to report to.
     private var previousServers: ServerManager!
 
-    /// The notification names the signaler tests replace, put back in `tearDown()` so they don't outlive the test.
-    private var previousConnectivityDidChangeNotification: (() -> Notification.Name)!
-    private var previousWiFiAddressesDidChangeNotification: (() -> Notification.Name)!
+    /// Signalers register with the container they find in `Current.sensors`, and the app's would keep every
+    /// one of them for the rest of the process. These tests get a container of their own.
+    private var previousSensors: SensorContainer!
+
+    /// Puts back every connectivity closure a test replaced, so none of them outlives the test.
+    private var restoreConnectivity: (() -> Void)!
 
     override func setUp() {
         super.setUp()
         privateSettings = PrivateSettingsStore()
 
-        previousConnectivityDidChangeNotification = Current.connectivity.connectivityDidChangeNotification
-        previousWiFiAddressesDidChangeNotification = Current.connectivity.wifiAddressesDidChangeNotification
+        let connectivity = Current.connectivity
+        let hasWiFi = connectivity.hasWiFi
+        let currentNetworkState = connectivity.currentNetworkState
+        let simpleNetworkType = connectivity.simpleNetworkType
+        let cellularNetworkType = connectivity.cellularNetworkType
+        let telephonyCarriers = connectivity.telephonyCarriers
+        let telephonyRadioAccessTechnology = connectivity.telephonyRadioAccessTechnology
+        let networkAttributes = connectivity.networkAttributes
+        let wifiIPAddresses = connectivity.wifiIPAddresses
+        let connectivityDidChangeNotification = connectivity.connectivityDidChangeNotification
+        let wifiAddressesDidChangeNotification = connectivity.wifiAddressesDidChangeNotification
+        let isWiFiAddressReportingEnabled = connectivity.isWiFiAddressReportingEnabled
+        restoreConnectivity = {
+            connectivity.hasWiFi = hasWiFi
+            connectivity.currentNetworkState = currentNetworkState
+            connectivity.simpleNetworkType = simpleNetworkType
+            connectivity.cellularNetworkType = cellularNetworkType
+            connectivity.telephonyCarriers = telephonyCarriers
+            connectivity.telephonyRadioAccessTechnology = telephonyRadioAccessTechnology
+            connectivity.networkAttributes = networkAttributes
+            connectivity.wifiIPAddresses = wifiIPAddresses
+            connectivity.connectivityDidChangeNotification = connectivityDidChangeNotification
+            connectivity.wifiAddressesDidChangeNotification = wifiAddressesDidChangeNotification
+            connectivity.isWiFiAddressReportingEnabled = isWiFiAddressReportingEnabled
+        }
+
         previousServers = Current.servers
         let servers = FakeServerManager()
         servers.addFake()
@@ -32,6 +59,10 @@ class ConnectivitySensorTests: XCTestCase {
         // Stated rather than inherited: the observation only runs while a server wants the sensor,
         // and what an earlier test left in the shared selection is not this test's premise.
         SensorEnablementStore.resetForTesting()
+        previousSensors = Current.sensors
+        let sensors = SensorContainer()
+        sensors.register(provider: ConnectivitySensor.self)
+        Current.sensors = sensors
         Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [
             WebhookSensorId.connectivitySSID.rawValue,
             WebhookSensorId.connectivityBSID.rawValue,
@@ -41,15 +72,25 @@ class ConnectivitySensorTests: XCTestCase {
     }
 
     override func tearDown() {
-        Current.connectivity.connectivityDidChangeNotification = previousConnectivityDidChangeNotification
-        Current.connectivity.wifiAddressesDidChangeNotification = previousWiFiAddressesDidChangeNotification
-        previousConnectivityDidChangeNotification = nil
-        previousWiFiAddressesDidChangeNotification = nil
+        restoreConnectivity()
+        restoreConnectivity = nil
+        Current.sensors = previousSensors
+        previousSensors = nil
         SensorEnablementStore.resetForTesting()
         Current.servers = previousServers
         privateSettings.restore()
         privateSettings = nil
         super.tearDown()
+    }
+
+    /// Registers the sensors and waits for the container to be done with it: its callbacks reach the signalers a
+    /// test creates, and one that arrives after `tearDown()` would observe the next test's environment.
+    private func registerSensors() async {
+        await withCheckedContinuation { continuation in
+            Current.sensors.sensors(reason: .registration, server: ServerFixture.standard).done { _ in
+                continuation.resume()
+            }
+        }
     }
 
     private func setUp(
@@ -61,7 +102,8 @@ class ConnectivitySensorTests: XCTestCase {
         radioTech: [String: String]? = nil,
         hasWiFi: Bool = true,
         networkAttributes: [String: Any] = [:],
-        wifiAddresses: NetworkInterfaceAddresses = NetworkInterfaceAddresses()
+        wifiAddresses: NetworkInterfaceAddresses = NetworkInterfaceAddresses(),
+        wifiAddressesAfterFetch: NetworkInterfaceAddresses? = nil
     ) throws -> (
         ssid: WebhookSensor?,
         bssid: WebhookSensor?,
@@ -69,18 +111,23 @@ class ConnectivitySensorTests: XCTestCase {
         connection: WebhookSensor?,
         sims: [WebhookSensor]
     ) {
-        // The reader is process-wide, so it goes back to what it was once the sensors are built.
-        let previousWiFiIPAddresses = Current.connectivity.wifiIPAddresses
-        defer { Current.connectivity.wifiIPAddresses = previousWiFiIPAddresses }
+        // What the interface has right now: `wifiAddressesAfterFetch` is what it has once the network
+        // information has been fetched, as when the device joined another network in the meantime.
+        var currentAddresses = wifiAddresses
 
         Current.connectivity.hasWiFi = { hasWiFi }
-        Current.connectivity.currentNetworkState = { NetworkState(ssid: ssid, bssid: bssid) }
+        Current.connectivity.currentNetworkState = {
+            if let wifiAddressesAfterFetch {
+                currentAddresses = wifiAddressesAfterFetch
+            }
+            return NetworkState(ssid: ssid, bssid: bssid)
+        }
         Current.connectivity.simpleNetworkType = { networkType }
         Current.connectivity.cellularNetworkType = { cellularNetworkType ?? networkType }
         Current.connectivity.telephonyCarriers = { cellular }
         Current.connectivity.telephonyRadioAccessTechnology = { radioTech }
         Current.connectivity.networkAttributes = { networkAttributes }
-        Current.connectivity.wifiIPAddresses = { wifiAddresses }
+        Current.connectivity.wifiIPAddresses = { currentAddresses }
 
         let promise = ConnectivitySensor(request: .init(
             reason: .trigger("unit-test"),
@@ -102,7 +149,7 @@ class ConnectivitySensorTests: XCTestCase {
     }
 
     func testSignaler() async throws {
-        _ = Current.sensors.sensors(reason: .registration, server: ServerFixture.standard)
+        await registerSensors()
 
         let name: Notification.Name = .init(rawValue: "testSignalerNotification")
         Current.connectivity.connectivityDidChangeNotification = { name }
@@ -127,7 +174,7 @@ class ConnectivitySensorTests: XCTestCase {
     func testSignalerObservesTheIPAddressSensorAlone() async throws {
         SensorEnablementStore.resetForTesting()
         Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [WebhookSensorId.connectivityIPAddress.rawValue])
-        _ = Current.sensors.sensors(reason: .registration, server: ServerFixture.standard)
+        await registerSensors()
 
         let name: Notification.Name = .init(rawValue: "testIPOnlySignalerNotification")
         Current.connectivity.connectivityDidChangeNotification = { name }
@@ -148,8 +195,69 @@ class ConnectivitySensorTests: XCTestCase {
         await fulfillment(of: [signaled], timeout: 2)
     }
 
+    func testSignalerIgnoresWiFiAddressChangesWhileTheIPAddressSensorIsOff() async throws {
+        SensorEnablementStore.resetForTesting()
+        Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [WebhookSensorId.connectivitySSID.rawValue])
+        await registerSensors()
+
+        let connectivityName: Notification.Name = .init(rawValue: "testSSIDOnlyConnectivityNotification")
+        let addressesName: Notification.Name = .init(rawValue: "testSSIDOnlyWiFiAddressesNotification")
+        Current.connectivity.connectivityDidChangeNotification = { connectivityName }
+        Current.connectivity.wifiAddressesDidChangeNotification = { addressesName }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signaled = expectation(description: "Connectivity sensor update signaled")
+        signaled.isInverted = true
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signaled.fulfill()
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        NotificationCenter.default.post(name: addressesName, object: nil)
+
+        await fulfillment(of: [signaled], timeout: 0.5)
+    }
+
+    func testSignalerIgnoresAnAddressChangeOnceTheIPAddressSensorWasSwitchedOff() async throws {
+        await registerSensors()
+
+        let connectivityName: Notification.Name = .init(rawValue: "testSwitchedOffConnectivityNotification")
+        let addressesName: Notification.Name = .init(rawValue: "testSwitchedOffWiFiAddressesNotification")
+        Current.connectivity.connectivityDidChangeNotification = { connectivityName }
+        Current.connectivity.wifiAddressesDidChangeNotification = { addressesName }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signaled = expectation(description: "Connectivity sensor update signaled")
+        signaled.isInverted = true
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signaled.fulfill()
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        // Straight into the store, which doesn't tell the signaler: what it was told when it started
+        // observing is out of date by the time the notification arrives.
+        for server in Current.servers.all {
+            SensorEnablementStore().setEnabled(
+                false,
+                forUniqueID: WebhookSensorId.connectivityIPAddress.rawValue,
+                forServer: server.identifier
+            )
+        }
+        NotificationCenter.default.post(name: addressesName, object: nil)
+
+        await fulfillment(of: [signaled], timeout: 0.5)
+    }
+
     func testSignalerSignalsWhenOnlyTheWiFiAddressesChange() async throws {
-        _ = Current.sensors.sensors(reason: .registration, server: ServerFixture.standard)
+        await registerSensors()
 
         let connectivityName: Notification.Name = .init(rawValue: "testConnectivityNotification")
         let addressesName: Notification.Name = .init(rawValue: "testWiFiAddressesNotification")
@@ -321,6 +429,80 @@ class ConnectivitySensorTests: XCTestCase {
         XCTAssertEqual(s.ip?.Icon, "mdi:wifi-off")
         // Sent empty rather than left out, so Home Assistant doesn't keep the last address.
         XCTAssertEqual(s.ip?.Attributes?.isEmpty, true)
+    }
+
+    func testIPAddressSensorWithOnlyLinkLocalAddressesIsStillConnected() throws {
+        // Link-local addresses are left out, which leaves a connected interface with nothing to report.
+        let s = try setUp(
+            ssid: "Bob's Burgers Guest Wi-Fi",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses(isConnected: true)
+        )
+
+        XCTAssertEqual(s.ip?.State as? String, "No Address")
+        XCTAssertEqual(s.ip?.Icon, "mdi:ip-network-outline")
+        XCTAssertEqual(s.ip?.Attributes?.isEmpty, true)
+    }
+
+    func testIPAddressSensorReadsTheAddressesOnceTheNetworkInformationIsFetched() throws {
+        let s = try setUp(
+            ssid: "hotspot",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27"),
+            wifiAddressesAfterFetch: NetworkInterfaceAddresses(ipv4: "172.20.10.2")
+        )
+
+        XCTAssertEqual(s.ip?.State as? String, "172.20.10.2")
+        XCTAssertEqual(s.ip?.Attributes?["IPv4 Address"] as? String, "172.20.10.2")
+    }
+
+    /// Runs overlap, and the container numbers each by when it began. An older run that finishes last has to
+    /// carry the address the device has by then, not the one it had when the run began.
+    func testIPAddressOfAnOlderRunThatFinishesLastIsNotStale() async throws {
+        // Everything but the two closures below is stubbed here.
+        _ = try setUp(ssid: "home", bssid: "home-bssid", networkType: .wifi, cellularNetworkType: nil)
+
+        var address = "192.168.178.27"
+        var releaseFirstFetch: CheckedContinuation<Void, Never>?
+        var fetches = 0
+        let firstFetchStarted = expectation(description: "The older run is waiting on its fetch")
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: address) }
+        Current.connectivity.currentNetworkState = {
+            fetches += 1
+            if fetches == 1 {
+                await withCheckedContinuation { continuation in
+                    releaseFirstFetch = continuation
+                    firstFetchStarted.fulfill()
+                }
+            }
+            return NetworkState(ssid: "home", bssid: "home-bssid")
+        }
+
+        func run() -> Promise<[WebhookSensor]> {
+            ConnectivitySensor(request: .init(
+                reason: .trigger("unit-test"),
+                dependencies: .init(),
+                location: nil,
+                serverVersion: Version()
+            )).sensors()
+        }
+
+        let older = run()
+        await fulfillment(of: [firstFetchStarted], timeout: 5)
+
+        // The device moves on while the older run waits, and a newer run finishes first.
+        address = "192.168.178.28"
+        let newerSensors = try await run().asyncValue()
+        releaseFirstFetch?.resume()
+        let olderSensors = try await older.asyncValue()
+
+        let uniqueID = WebhookSensorId.connectivityIPAddress.rawValue
+        XCTAssertEqual(newerSensors.first { $0.UniqueID == uniqueID }?.State as? String, "192.168.178.28")
+        XCTAssertEqual(olderSensors.first { $0.UniqueID == uniqueID }?.State as? String, "192.168.178.28")
     }
 
     func testIPAddressIsReportedWhenSSIDIsUnreadable() throws {

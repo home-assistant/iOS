@@ -8,10 +8,15 @@ public struct NetworkInterfaceAddresses: Equatable {
     /// The IPv6 addresses of the interface. Link-local ones (`fe80::/10`) are left out, they only work on the
     /// local link and are of no use in Home Assistant.
     public var ipv6: [String]
+    /// Whether the interface exists and is up, which it can be without any address worth reporting: one that
+    /// only has a link-local IPv6 address, or one still waiting for its lease, has none left after the
+    /// filtering above and is still connected.
+    public var isConnected: Bool
 
-    public init(ipv4: String? = nil, ipv6: [String] = []) {
+    public init(ipv4: String? = nil, ipv6: [String] = [], isConnected: Bool = false) {
         self.ipv4 = ipv4
         self.ipv6 = ipv6
+        self.isConnected = isConnected || ipv4 != nil || !ipv6.isEmpty
     }
 
     /// Reads the addresses of the named interface, such as `en0`. An interface that is down has none.
@@ -29,6 +34,7 @@ public struct NetworkInterfaceAddresses: Equatable {
                 continue
             }
 
+            result.isConnected = true
             switch Int32(address.pointee.sa_family) {
             case AF_INET:
                 if result.ipv4 == nil {

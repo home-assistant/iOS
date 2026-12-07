@@ -37,6 +37,13 @@ public class ConnectivityWrapper {
         ConnectivityWrapper.wifiAddressesDidChangeNotificationName
     }
 
+    /// Whether any server receives the IP address sensor. Addresses are only read and watched while one does,
+    /// so a device that nobody asked for them is not woken, and nothing is kept that could go stale;
+    /// replaceable in tests.
+    public var isWiFiAddressReportingEnabled: () -> Bool = {
+        Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.connectivityIPAddress.rawValue)
+    }
+
     /// Fetches up-to-date network information (SSID, BSSID, hardware address); replaceable in tests.
     ///
     /// The default implementation always performs a fresh fetch — coalescing onto an in-flight
@@ -381,14 +388,16 @@ public class ConnectivityWrapper {
         await refreshNetworkInformation()
         let networkState = lastKnownNetworkState()
         let networkType = simpleNetworkType()
-        let addresses = wifiIPAddresses()
+        // Left unread while no server wants them, which also forgets the last ones: whatever was noted when
+        // reporting was last on says nothing about the network the device is on by the time it is switched on.
+        let addresses = isWiFiAddressReportingEnabled() ? wifiIPAddresses() : nil
 
         // Compared against what was last notified rather than against the cache as it was before the
         // refresh: any other caller refreshing in the meantime would otherwise make the two equal and
         // swallow the notification for a network that did change.
         notificationLock.lock()
         let didChange = networkState != lastNotifiedNetworkState || networkType != lastNotifiedNetworkType
-        let didAddressesChange = addresses != lastNotifiedWiFiAddresses
+        let didAddressesChange = addresses != nil && addresses != lastNotifiedWiFiAddresses
         lastNotifiedNetworkState = networkState
         lastNotifiedNetworkType = networkType
         lastNotifiedWiFiAddresses = addresses

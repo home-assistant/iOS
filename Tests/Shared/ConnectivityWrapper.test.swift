@@ -11,6 +11,7 @@ class ConnectivityWrapperTests: XCTestCase {
     private var previousEmptyNetworkStateGrace: TimeInterval!
     private var previousDate: (() -> Date)!
     private var previousWiFiIPAddresses: (() -> NetworkInterfaceAddresses)!
+    private var previousIsWiFiAddressReportingEnabled: (() -> Bool)!
 
     /// Alternates between an unreadable read and a populated one so concurrent fetches interleave both.
     private actor FetchResults {
@@ -33,6 +34,9 @@ class ConnectivityWrapperTests: XCTestCase {
         previousEmptyNetworkStateGrace = Current.connectivity.emptyNetworkStateGrace
         previousDate = Current.date
         previousWiFiIPAddresses = Current.connectivity.wifiIPAddresses
+        previousIsWiFiAddressReportingEnabled = Current.connectivity.isWiFiAddressReportingEnabled
+        // Stated rather than read from the sensor enablement the app group defaults hold.
+        Current.connectivity.isWiFiAddressReportingEnabled = { false }
         Current.connectivity.updateLastKnownNetworkState(NetworkState())
     }
 
@@ -46,6 +50,7 @@ class ConnectivityWrapperTests: XCTestCase {
         Current.connectivity.emptyNetworkStateGrace = previousEmptyNetworkStateGrace
         Current.date = previousDate
         Current.connectivity.wifiIPAddresses = previousWiFiIPAddresses
+        Current.connectivity.isWiFiAddressReportingEnabled = previousIsWiFiAddressReportingEnabled
         Current.connectivity.updateLastKnownNetworkState(NetworkState())
         super.tearDown()
     }
@@ -222,6 +227,7 @@ class ConnectivityWrapperTests: XCTestCase {
     }
 
     func testPathUpdateWithOnlyNewWiFiAddressesPostsAnAddressChangeAndNoConnectivityChange() async {
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
         Current.connectivity.simpleNetworkType = { .wifi }
         Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
         Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
@@ -245,6 +251,7 @@ class ConnectivityWrapperTests: XCTestCase {
     }
 
     func testPathUpdateWithUnchangedWiFiAddressesPostsNoAddressChange() async {
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
         Current.connectivity.simpleNetworkType = { .wifi }
         Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
         Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
@@ -261,7 +268,57 @@ class ConnectivityWrapperTests: XCTestCase {
         await fulfillment(of: [addressChange], timeout: 0.5)
     }
 
+    func testPathUpdateReadsNoAddressesWhileTheIPAddressSensorIsOff() async {
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
+        var reads = 0
+        Current.connectivity.wifiIPAddresses = {
+            reads += 1
+            return NetworkInterfaceAddresses(ipv4: "192.168.178.27")
+        }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        Current.connectivity.wifiIPAddresses = {
+            reads += 1
+            return NetworkInterfaceAddresses(ipv4: "192.168.178.28")
+        }
+        let addressChange = expectation(
+            forNotification: Current.connectivity.wifiAddressesDidChangeNotification(),
+            object: nil
+        )
+        addressChange.isInverted = true
+
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        await fulfillment(of: [addressChange], timeout: 0.5)
+        XCTAssertEqual(reads, 0)
+    }
+
+    func testPathUpdateForgetsTheAddressesItNotedBeforeTheIPAddressSensorWasSwitchedOff() async {
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        Current.connectivity.isWiFiAddressReportingEnabled = { false }
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        // Whatever the device had when it was last watched says nothing about what it has now, so the first
+        // update after switching it back on reports addresses again, even if they happen to look the same.
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
+        let addressChange = expectation(
+            forNotification: Current.connectivity.wifiAddressesDidChangeNotification(),
+            object: nil
+        )
+
+        await Current.connectivity.handleNetworkPathUpdate()
+
+        await fulfillment(of: [addressChange], timeout: 1)
+    }
+
     func testPathUpdateMovingToAnotherNetworkPostsOnlyTheConnectivityChangeEvenWithNewAddresses() async {
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
         Current.connectivity.simpleNetworkType = { .wifi }
         Current.connectivity.currentNetworkState = { NetworkState(ssid: "home", bssid: "home-bssid") }
         Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: "192.168.178.27") }

@@ -6,6 +6,7 @@ import CoreTelephony
 
 final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, SensorObserver {
     private var isObserving = false
+    private var isObservingAddresses = false
     let signal: () -> Void
 
     #if DEBUG
@@ -22,24 +23,28 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
         signal()
     }
 
-    /// A change of network, and a change of the Wi-Fi addresses on their own, which doesn't count as one.
-    private var observedNotificationNames: [Notification.Name] {
-        [
-            Current.connectivity.connectivityDidChangeNotification(),
-            Current.connectivity.wifiAddressesDidChangeNotification(),
-        ]
+    /// An address on its own changing refreshes every sensor of every server, which is only worth it for the
+    /// one sensor that reports addresses. Checked when it arrives as well as when observing starts, because
+    /// the selection can change in between.
+    @objc private func wifiAddressesDidChange(_ note: Notification) {
+        guard Current.sensors.isEnabledForAnyServer(uniqueID: WebhookSensorId.connectivityIPAddress.rawValue) else {
+            return
+        }
+        signal()
     }
 
-    private func observe() {
+    /// Watches for a change of network while any of the connectivity sensors is wanted, and for a change of
+    /// the Wi-Fi addresses on their own, which doesn't count as one, only while the IP address sensor is.
+    private func observe(addresses: Bool) {
+        setObservingAddresses(addresses)
+
         guard !isObserving else { return }
-        for name in observedNotificationNames {
-            NotificationCenter.default.addObserver(
-                self,
-                selector: #selector(connectivityDidChange(_:)),
-                name: name,
-                object: nil
-            )
-        }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(connectivityDidChange(_:)),
+            name: Current.connectivity.connectivityDidChangeNotification(),
+            object: nil
+        )
         isObserving = true
 
         #if DEBUG
@@ -48,11 +53,34 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
     }
 
     private func stopObserving() {
+        setObservingAddresses(false)
+
         guard isObserving else { return }
-        for name in observedNotificationNames {
-            NotificationCenter.default.removeObserver(self, name: name, object: nil)
-        }
+        NotificationCenter.default.removeObserver(
+            self,
+            name: Current.connectivity.connectivityDidChangeNotification(),
+            object: nil
+        )
         isObserving = false
+    }
+
+    private func setObservingAddresses(_ value: Bool) {
+        guard value != isObservingAddresses else { return }
+        if value {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(wifiAddressesDidChange(_:)),
+                name: Current.connectivity.wifiAddressesDidChangeNotification(),
+                object: nil
+            )
+        } else {
+            NotificationCenter.default.removeObserver(
+                self,
+                name: Current.connectivity.wifiAddressesDidChangeNotification(),
+                object: nil
+            )
+        }
+        isObservingAddresses = value
     }
 
     func sensorContainer(_ container: SensorContainer, didUpdate update: SensorObserverUpdate) {
@@ -71,7 +99,10 @@ final class ConnectivitySensorUpdateSignaler: SensorProviderUpdateSignaler, Sens
             if activeSensors.isEmpty {
                 self?.stopObserving()
             } else {
-                self?.observe()
+                let wantsAddresses = activeSensors.contains {
+                    $0.UniqueID == WebhookSensorId.connectivityIPAddress.rawValue
+                }
+                self?.observe(addresses: wantsAddresses)
             }
         }
     }
@@ -104,21 +135,25 @@ public class ConnectivitySensor: SensorProvider {
             var sensors = [Promise<[WebhookSensor]>]()
 
             sensors.append(ssid())
-            sensors.append(ipAddress())
             sensors.append(connectionType())
             #if !targetEnvironment(macCatalyst)
             sensors.append(cellularProviders())
             #endif
 
             return when(resolved: sensors)
-        }.map { sensors -> [WebhookSensor] in
-            sensors.compactMap { (result: Result<[WebhookSensor]>) -> [WebhookSensor]? in
+        }.map { [self] sensors -> [WebhookSensor] in
+            let resolved = sensors.compactMap { (result: Result<[WebhookSensor]>) -> [WebhookSensor]? in
                 if case let .fulfilled(value) = result {
                     return value
                 } else {
                     return nil
                 }
             }.flatMap { $0 }
+
+            // Read here, once everything asynchronous above has finished, and not when the run started: runs
+            // overlap, the container numbers each by when it began, and an older run that finishes last would
+            // otherwise carry an address from before the newer one's and be sent over it.
+            return resolved + ipAddress()
         }
 
         // Set up our observer
@@ -167,26 +202,29 @@ public class ConnectivitySensor: SensorProvider {
 
     /// The device's own Wi-Fi addresses. A sensor of its own rather than attributes of the SSID one, so each
     /// server opts in to receiving them separately: the SSID sensor's opt-in predates this data.
-    private func ipAddress() -> Promise<[WebhookSensor]> {
-        guard Current.connectivity.hasWiFi() else {
-            return .init(error: ConnectivityError.unsupportedPlatform)
-        }
+    ///
+    /// Nothing at all where the device can never produce it: macBridge only names the interface for display, not
+    /// by the BSD name addresses are read under, so a Mac would be offered a switch for an entity that never
+    /// reports an address.
+    private func ipAddress() -> [WebhookSensor] {
+        #if targetEnvironment(macCatalyst)
+        return []
+        #else
+        guard Current.connectivity.hasWiFi() else { return [] }
 
-        return .value([
+        let addresses = Current.connectivity.wifiIPAddresses()
+        return [
             with(WebhookSensor(
                 name: "IP Address",
                 uniqueID: WebhookSensorId.connectivityIPAddress.rawValue
             )) { sensor in
-                #if targetEnvironment(macCatalyst)
-                // macBridge only names the interface for display, not by the BSD name that addresses are read
-                // under, so there is nothing to read. Listed anyway, as the switch that turns it on is the row.
-                sensor.State = "unavailable"
-                sensor.Icon = "mdi:wifi-off"
-                #else
-                let addresses = Current.connectivity.wifiIPAddresses()
                 if let primary = addresses.ipv4 ?? addresses.ipv6.first {
                     sensor.State = primary
                     sensor.Icon = "mdi:ip-network"
+                } else if addresses.isConnected {
+                    // Up, but with nothing to report yet or only a link-local address: still connected.
+                    sensor.State = "No Address"
+                    sensor.Icon = "mdi:ip-network-outline"
                 } else {
                     sensor.State = "Not Connected"
                     sensor.Icon = "mdi:wifi-off"
@@ -201,9 +239,9 @@ public class ConnectivitySensor: SensorProvider {
                     attributes["IPv6 Addresses"] = addresses.ipv6
                 }
                 sensor.Attributes = attributes
-                #endif
             },
-        ])
+        ]
+        #endif
     }
 
     #endif

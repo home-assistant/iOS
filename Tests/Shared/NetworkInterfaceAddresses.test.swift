@@ -37,6 +37,20 @@ class NetworkInterfaceAddressesTests: XCTestCase {
         XCTAssertFalse(addresses.ipv6.contains { $0.lowercased().hasPrefix("fe80") })
     }
 
+    func testAnInterfaceThatIsUpIsConnected() {
+        XCTAssertTrue(NetworkInterfaceAddresses.read(ofInterface: "lo0").isConnected)
+    }
+
+    func testAnInterfaceThatDoesNotExistIsNotConnected() {
+        XCTAssertFalse(NetworkInterfaceAddresses.read(ofInterface: "no-such-interface").isConnected)
+    }
+
+    func testHavingAnAddressMeansBeingConnected() {
+        XCTAssertTrue(NetworkInterfaceAddresses(ipv4: "192.168.178.27").isConnected)
+        XCTAssertTrue(NetworkInterfaceAddresses(ipv6: ["2001:db8::1"]).isConnected)
+        XCTAssertFalse(NetworkInterfaceAddresses().isConnected)
+    }
+
     func testUnknownInterfaceHasNoAddresses() {
         XCTAssertEqual(NetworkInterfaceAddresses.read(ofInterface: "no-such-interface"), NetworkInterfaceAddresses())
     }
