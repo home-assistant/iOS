@@ -46,7 +46,8 @@ struct WidgetEntities: Widget {
     func modelsForWidget(
         items: [MagicItem],
         infoProvider: MagicItemProviderProtocol,
-        states: [MagicItem: WidgetEntityState]
+        states: [MagicItem: WidgetEntityState],
+        tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         items.map { magicItem in
             let info = infoProvider.getInfo(for: magicItem)
@@ -79,8 +80,8 @@ struct WidgetEntities: Widget {
             // The icon controls the entity and the rest of the tile opens it, the way the
             // frontend's tile card behaves. An entity the widget can't act on has both halves
             // opening it, so there is nothing to split and the tile stays a single control.
-            let iconInteractionType = magicItem.widgetInteractionType
-            let tapInteractionType = magicItem.widgetTapInteractionType
+            let iconInteractionType = magicItem.widgetInteractionType(defaults: tileActionDefaults)
+            let tapInteractionType = magicItem.widgetTapInteractionType(defaults: tileActionDefaults)
             let isSplit = iconInteractionType != tapInteractionType
             return WidgetBasicViewModel(
                 id: magicItem.serverUniqueId,
@@ -90,7 +91,7 @@ struct WidgetEntities: Widget {
                 interactionType: isSplit ? tapInteractionType : iconInteractionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(defaults: tileActionDefaults),
                 textColor: Color(uiColor: .label),
                 iconColor: iconColor,
                 backgroundColor: Color.tileBackground,
