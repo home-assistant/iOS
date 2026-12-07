@@ -1096,6 +1096,7 @@
 "live_activity.sample.count_down.note" = "計時器設定 when: 2700 及 when_relative: true — 45 分鐘、倒數計時。著色的計時條（progress_bar_color）會隨時間流逝而逐漸縮短。";
 "live_activity.sample.count_down.summary" = "45 分鐘的倒數計時，就像廚房計時器一樣。";
 "live_activity.sample.count_down.title" = "烤箱定時器 · 45 分鐘倒數計時";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "當 when 為 0 且 when_relative 為 true 時，計時器會解析為 \"現在\"，因此計時器會向上計數 — 顯示自活動開始以來經過的時間。無進度條：無限制的向上計數沒有終點。若要向上計數至目標時間，請改用負數的 when 值。";
 "live_activity.sample.count_up.summary" = "從零開始向上計數的計時器。";
 "live_activity.sample.count_up.title" = "洗衣機 · 倒數計時器";
@@ -1135,6 +1136,10 @@
 "live_activity.sample.washing.note" = "進度分為五個階段；關鍵文字會顯示目前階段。完成階段後，圖示會變成勾號。";
 "live_activity.sample.washing.summary" = "洗滌循環逐步進行各個階段。";
 "live_activity.sample.washing.title" = "洗衣機 · 行程分類";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "啟動後，活動將透過多次更新來運行。鎖定螢幕即可即時觀看。";
 "live_activity.samples.animated_title" = "範例 · 動畫";
 "live_activity.samples.copied" = "已複製";
@@ -1617,6 +1622,9 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "sensors.camera_stream.setting.stream_port" = "串流通訊埠";
 "sensors.camera_stream.setting.username" = "使用者名稱";
 "sensors.geocoded_location.setting.use_zones" = "使用區域名稱";
+"server_certificate.summary.fingerprint" = "SHA-256 指紋：%@";
+"server_certificate.summary.issuer" = "簽發者：%@";
+"server_certificate.summary.subject" = "簽發對象：%@";
 "server_identity.about.conflicting.header" = "共用相同 ID 的伺服器";
 "server_identity.about.fix.body" = "為其中一台伺服器指定新的 ID。在同一網路上，Home Assistant 可在設定 > 修復中提供此功能。或者請在其中一台伺服器上刪除 .storage/core.uuid 檔案並重新啟動。資料和設定不受影響。";
 "server_identity.about.fix.title" = "如何修復";
@@ -3180,6 +3188,9 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "web_view.empty_state.open_settings_button" = "開啟 App 設定";
 "web_view.empty_state.reauthenticate_button" = "重新認證";
 "web_view.empty_state.retry_button" = "重試";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ 使用了裝置不信任的憑證，例如自我簽署憑證或自己的憑證授權單位所核發的憑證。只有在該憑證是由自行設定時，才建議信任此憑證。";
+"web_view.empty_state.server_certificate.untrusted.title" = "憑證不受信任";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "信任憑證";
 "web_view.empty_state.title" = "您已斷線";
 "web_view.no_url_available.body" = "🔐  由於您的安全設定，沒有所允許使用的網址。\
 \

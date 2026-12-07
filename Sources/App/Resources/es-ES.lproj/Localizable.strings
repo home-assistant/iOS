@@ -1096,6 +1096,7 @@ Este servidor requiere un certificado de cliente (mTLS), pero la operación se h
 "live_activity.sample.count_down.note" = "cronómetro con \"when: 2700\" y \"when_relative: true\": una cuenta atrás de 45 minutos. La barra de tiempo de color (progress_bar_color) se va vaciando a medida que se agota el tiempo.";
 "live_activity.sample.count_down.summary" = "Una cuenta atrás de 45 minutos, como un temporizador de cocina.";
 "live_activity.sample.count_down.title" = "Temporizador de horno · Cuenta atrás de 45 minutos";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "El cronómetro con \"when: 0\" y \"when_relative: true\" se interpreta como «ahora», por lo que el temporizador cuenta hacia arriba, mostrando el tiempo transcurrido desde que comenzó la actividad. No hay barra de progreso: un recuento hacia arriba sin límite no tiene fin. Para contar hacia arriba hasta un objetivo, utiliza en su lugar un valor negativo en «when».";
 "live_activity.sample.count_up.summary" = "Un temporizador que cuenta hacia arriba desde cero.";
 "live_activity.sample.count_up.title" = "Lavadora · Temporizador de cuenta ascendente";
@@ -1135,6 +1136,10 @@ Este servidor requiere un certificado de cliente (mTLS), pero la operación se h
 "live_activity.sample.washing.note" = "El progreso avanza a través de cinco etapas con nombre; «criticalText» indica la etapa actual. El icono cambia a una marca de verificación una vez completada la etapa.";
 "live_activity.sample.washing.summary" = "Un ciclo de lavado que recorre cada una de sus fases.";
 "live_activity.sample.washing.title" = "Lavadora · Etiquetas de etapas";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start impulsa la actividad con varias actualizaciones. Bloquea la pantalla para verlas en directo.";
 "live_activity.samples.animated_title" = "Ejemplo - Animado";
 "live_activity.samples.copied" = "Copiado";
@@ -1617,6 +1622,9 @@ Home Assistant es un software de código abierto, defiende la privacidad y se ej
 "sensors.camera_stream.setting.stream_port" = "Puerto de transmisión";
 "sensors.camera_stream.setting.username" = "Nombre de usuario";
 "sensors.geocoded_location.setting.use_zones" = "Utilizar el nombre de la zona";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servidores que comparten un ID";
 "server_identity.about.fix.body" = "Asigna un nuevo ID a uno de los servidores. Si estás en la misma red, Home Assistant te ofrece esta opción en Ajustes › Reparaciones. De lo contrario, elimina el archivo .storage/core.uuid de uno de los servidores y reinícialo. Los datos y la configuración no se verán afectados.";
 "server_identity.about.fix.title" = "Cómo solucionarlo";
@@ -3180,6 +3188,9 @@ Aunque ninguna URL se considera segura, los datos de este servidor no se sincron
 "web_view.empty_state.open_settings_button" = "Abrir ajustes de la aplicación";
 "web_view.empty_state.reauthenticate_button" = "Vuelve a iniciar sesión";
 "web_view.empty_state.retry_button" = "Reintentar";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Estás desconectado";
 "web_view.no_url_available.body" = "🔐  Debido a tus opciones de seguridad, no hay ninguna URL que podamos utilizar. \
 \
