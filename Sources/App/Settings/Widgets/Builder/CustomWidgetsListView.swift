@@ -12,6 +12,7 @@ struct CustomWidgetsListView: View {
             if #available(iOS 17, *) {
                 header
                 yourWidgetsSection
+                WidgetTileActionDefaultsSection()
             }
             Section {
                 reloadWidgetsView
@@ -19,36 +20,20 @@ struct CustomWidgetsListView: View {
                 Text(verbatim: L10n.SettingsDetails.Widgets.ReloadAll.description)
             }
 
+            DebugDatabaseTransferSection(part: .customWidgets, onImportComplete: viewModel.loadWidgets)
+
             if #available(iOS 17, *) {
-                Button {
-                    showDeleteConfirmation = true
-
-                } label: {
-                    Text(verbatim: L10n.Settings.Widgets.Custom.DeleteAll.title)
-                }
-                .tint(.red)
-                .confirmationDialog(
-                    L10n.Alert.Confirmation.Generic.title,
-                    isPresented: $showDeleteConfirmation,
-                    titleVisibility: .visible
-                ) {
-                    Button(role: .cancel, action: { /* no-op */ }) {
-                        Text(verbatim: L10n.cancelLabel)
-                    }
-
-                    Button(role: .destructive, action: {
-                        viewModel.deleteAllWidgets()
-                    }) {
-                        Text(verbatim: L10n.yesLabel)
-                    }
+                Section {
+                    resetAllWidgetsButton
                 }
             }
-            Section {
-                WidgetDocumentationLink()
-            }
-
-            DebugDatabaseTransferSection(part: .customWidgets) {
-                viewModel.loadWidgets()
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Link(destination: ExternalLink.customWidgetsDocumentation) {
+                    Image(systemSymbol: .questionmarkCircle)
+                }
+                .accessibilityLabel(L10n.About.Documentation.title)
             }
         }
         .onAppear {
@@ -65,31 +50,46 @@ struct CustomWidgetsListView: View {
         .listTopContentMargin()
     }
 
+    private var resetAllWidgetsButton: some View {
+        Button {
+            showDeleteConfirmation = true
+        } label: {
+            Text(verbatim: L10n.Settings.Widgets.Custom.DeleteAll.title)
+        }
+        .tint(.red)
+        .confirmationDialog(
+            L10n.Alert.Confirmation.Generic.title,
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(role: .cancel, action: { /* no-op */ }) {
+                Text(verbatim: L10n.cancelLabel)
+            }
+
+            Button(role: .destructive, action: {
+                viewModel.deleteAllWidgets()
+            }) {
+                Text(verbatim: L10n.yesLabel)
+            }
+        }
+    }
+
     private var header: some View {
         AppleLikeListTopRowHeader(
             image: nil,
             headerImageAlternativeView: AnyView(
-                ZStack(alignment: .topTrailing) {
-                    Image(uiImage: MaterialDesignIcons.widgetsIcon.image(
-                        ofSize: .init(width: 80, height: 80),
-                        color: .haPrimary
-                    ))
-                    Text("BETA")
-                        .font(.caption)
-                        .padding(.horizontal, DesignSystem.Spaces.one)
-                        .padding(.vertical, DesignSystem.Spaces.half)
-                        .background(.regularMaterial)
-                        .clipShape(Capsule())
-                        .offset(x: DesignSystem.Spaces.oneAndHalf, y: 0)
-                }
+                Image(uiImage: MaterialDesignIcons.widgetsIcon.image(
+                    ofSize: .init(width: 80, height: 80),
+                    color: .haPrimary
+                ))
             ),
-            title: L10n.Widgets.Custom.title,
+            title: L10n.Settings.Widgets.title,
             subtitle: L10n.Widgets.Custom.subtitle
         )
     }
 
     private var yourWidgetsSection: some View {
-        Section(L10n.Settings.Widgets.YourWidgets.title) {
+        Section {
             widgetsList
             #if targetEnvironment(macCatalyst)
             Button {
@@ -106,6 +106,10 @@ struct CustomWidgetsListView: View {
                 Label(L10n.Settings.Widgets.Create.title, systemSymbol: .plus)
             }
             #endif
+        } header: {
+            Text(verbatim: L10n.Settings.Widgets.YourWidgets.title)
+        } footer: {
+            Text(verbatim: L10n.Settings.Widgets.YourWidgets.footer(L10n.Widgets.Preview.Custom.title))
         }
     }
 
@@ -173,6 +177,7 @@ extension CustomWidgetsListView: SettingsScreenSearchable {
         [
             SettingsSearchEntry(L10n.Settings.Widgets.YourWidgets.title),
             SettingsSearchEntry(L10n.Settings.Widgets.Create.title),
+            SettingsSearchEntry(L10n.Settings.Widgets.TileActions.title),
             SettingsSearchEntry(L10n.SettingsDetails.Widgets.ReloadAll.title),
             SettingsSearchEntry(L10n.Settings.Widgets.Custom.DeleteAll.title),
         ]
