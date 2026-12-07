@@ -49,7 +49,8 @@ struct WidgetCustom: Widget {
         _ widget: CustomWidget?,
         infoProvider: MagicItemProviderProtocol,
         states: [MagicItem: WidgetEntityState],
-        showStates: Bool
+        showStates: Bool,
+        tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         guard let widget else { return [] }
 
@@ -110,8 +111,8 @@ struct WidgetCustom: Widget {
             // The icon is the entity's control and the rest of the tile opens it, the way the
             // frontend's tile card behaves. When both halves would run the same thing there is
             // nothing to split, and the tile stays a single control.
-            let iconInteractionType = magicItem.widgetInteractionType
-            let tapInteractionType = magicItem.widgetTapInteractionType
+            let iconInteractionType = magicItem.widgetInteractionType(defaults: tileActionDefaults)
+            let tapInteractionType = magicItem.widgetTapInteractionType(defaults: tileActionDefaults)
             let isSplit = iconInteractionType != tapInteractionType
             let interactionType = isSplit ? tapInteractionType : iconInteractionType
             Current.Log.verbose(
@@ -136,7 +137,7 @@ struct WidgetCustom: Widget {
                 interactionType: interactionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(defaults: tileActionDefaults),
                 textColor: textColor ?? Color(uiColor: .label),
                 iconColor: iconColor,
                 backgroundColor: backgroundColor ?? Color.tileBackground,

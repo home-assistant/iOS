@@ -64,7 +64,10 @@ struct WebhookResponseUpdateSensors: WebhookResponseHandler {
             }.thenMap { sensor in
                 Current.webhooks.send(
                     server: api.server,
-                    request: .init(type: "register_sensor", data: sensor.toJSON())
+                    request: .init(
+                        type: "register_sensor",
+                        data: sensor.registrationPayload(serverVersion: api.server.info.version)
+                    )
                 )
             }.asVoid()
         }

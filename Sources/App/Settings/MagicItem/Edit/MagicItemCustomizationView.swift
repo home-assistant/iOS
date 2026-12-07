@@ -161,6 +161,11 @@ struct MagicItemCustomizationView: View {
         }
     }
 
+    /// What "Default" stands for on a widget tile, as picked for every widget in widget settings.
+    private var widgetDefaults: WidgetTileActionDefaults {
+        Current.settingsStore.widgetTileActionDefaults
+    }
+
     @ViewBuilder
     private var actionView: some View {
         if [.widget, .appIconShortcut].contains(context) {
@@ -173,16 +178,19 @@ struct MagicItemCustomizationView: View {
                         title: L10n.MagicItem.Action.tapBehavior,
                         item: viewModel.item,
                         supportedFeatures: viewModel.supportedFeatures,
-                        defaultAction: viewModel.item.defaultTapAction,
+                        defaultAction: viewModel.item.defaultTapAction(widgetDefaults: widgetDefaults),
                         action: $viewModel.item.tapAction
                     )
                 }
-                // An app icon shortcut runs what the widget icon would, so both name the same default.
+                // An app icon shortcut runs the item's own default; only widget tiles follow the
+                // defaults picked for every widget in widget settings.
                 MagicItemActionSelectionView(
                     title: context == .widget ? L10n.MagicItem.Action.iconTapBehavior : L10n.MagicItem.Action.onTap,
                     item: viewModel.item,
                     supportedFeatures: viewModel.supportedFeatures,
-                    defaultAction: viewModel.item.defaultIconAction,
+                    defaultAction: context == .widget
+                        ? viewModel.item.defaultIconAction(widgetDefaults: widgetDefaults)
+                        : viewModel.item.defaultIconAction,
                     action: $viewModel.item.action
                 )
             } header: {

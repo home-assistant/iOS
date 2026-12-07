@@ -9,7 +9,7 @@ public extension Server {
     func deleteFromApp(minimumDuration: TimeInterval = 0) async {
         let waitAtLeast = after(seconds: minimumDuration)
 
-        let revocations = [Current.api(for: self)?.tokenManager.revokeToken()].compactMap { $0 }
+        let revocations = [Current.api(for: self)?.endSession()].compactMap { $0 }
         await race(
             when(resolved: revocations).asVoid(),
             after(seconds: 10.0)

@@ -79,6 +79,7 @@ final class FlightGreetingManager {
             symbol: .airplane,
             symbolForegroundStyle: (.white, .haPrimary),
             title: L10n.FlightGreetings.greeting,
+            message: L10n.FlightGreetings.greetingSubtitle,
             duration: Self.toastDuration
         )
         prefs.set(Current.date(), forKey: Self.lastGreetingDateKey)

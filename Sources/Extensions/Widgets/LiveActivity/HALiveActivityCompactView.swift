@@ -90,7 +90,8 @@ struct HALiveActivityCompactView: View {
                     start: state.chronometerStart,
                     end: end,
                     tint: barColor,
-                    direction: state.resolvedProgressBarDirection
+                    direction: state.resolvedProgressBarDirection,
+                    timerStart: state.timerStart
                 )
             }
         }
