@@ -184,6 +184,31 @@ struct FlightDetectorTests {
         #expect(!FlightDetector.motionIndicatesFlight(fix(speed: 80, altitude: 5000, verticalAccuracy: -1)))
     }
 
+    @Test func aFixIsOnlyTakenWithLocationAccess() async {
+        var probed = false
+        let flying = await FlightDetector.hasInFlightMotion(timeout: 1, authorizationStatus: .denied) { _ in
+            probed = true
+            return fix(speed: 230, altitude: 10000)
+        }
+        #expect(!flying)
+        #expect(!probed)
+    }
+
+    @Test func theFirstFixDecidesWhetherTheDeviceMovesLikeAPlane() async {
+        let cruising = await FlightDetector.hasInFlightMotion(timeout: 1, authorizationStatus: .authorizedWhenInUse) {
+            _ in fix(speed: 230, altitude: 10000)
+        }
+        let walking = await FlightDetector.hasInFlightMotion(timeout: 1, authorizationStatus: .authorizedAlways) {
+            _ in fix(speed: 1, altitude: 10)
+        }
+        let noFix = await FlightDetector.hasInFlightMotion(timeout: 1, authorizationStatus: .authorizedAlways) { _ in
+            nil
+        }
+        #expect(cruising)
+        #expect(!walking)
+        #expect(!noFix)
+    }
+
     // MARK: - App activation
 
     private func waitForToast() async {

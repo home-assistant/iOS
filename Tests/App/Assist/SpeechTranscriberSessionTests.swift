@@ -53,7 +53,7 @@ struct SpeechTranscriberSessionTests {
         let transcriber = Transcriber(localeIdentifier: "en-US")
         transcriber.managesAudioSession = managesAudioSession
         transcriber.requestMicrophoneAccess = { true }
-        transcriber.requestSpeechRecognitionAccess = { true }
+        transcriber.requestSpeechRecognitionAuthorization = { $0(.authorized) }
         transcriber.makeAudioEngine = { engine }
         transcriber.onTranscriptUpdate = { reports.transcripts.append(($0, $1)) }
         transcriber.onListeningStateChange = { reports.listening.append($0) }

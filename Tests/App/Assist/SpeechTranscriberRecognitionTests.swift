@@ -35,9 +35,9 @@ struct SpeechTranscriberRecognitionTests {
         let transcriber = transcriber(Reports())
         var askedForSpeech = false
         transcriber.requestMicrophoneAccess = { false }
-        transcriber.requestSpeechRecognitionAccess = {
+        transcriber.requestSpeechRecognitionAuthorization = { answer in
             askedForSpeech = true
-            return true
+            answer(.authorized)
         }
 
         let error = await #expect(throws: Transcriber.TranscriberError.self) {
@@ -52,7 +52,7 @@ struct SpeechTranscriberRecognitionTests {
         guard #available(iOS 17.0, *) else { return }
         let transcriber = transcriber(Reports())
         transcriber.requestMicrophoneAccess = { true }
-        transcriber.requestSpeechRecognitionAccess = { false }
+        transcriber.requestSpeechRecognitionAuthorization = { $0(.denied) }
 
         let error = await #expect(throws: Transcriber.TranscriberError.self) {
             try await transcriber.requestPermission()
@@ -67,7 +67,7 @@ struct SpeechTranscriberRecognitionTests {
         guard #available(iOS 17.0, *) else { return }
         let transcriber = transcriber(Reports())
         transcriber.requestMicrophoneAccess = { true }
-        transcriber.requestSpeechRecognitionAccess = { true }
+        transcriber.requestSpeechRecognitionAuthorization = { $0(.authorized) }
 
         try await transcriber.requestPermission()
 

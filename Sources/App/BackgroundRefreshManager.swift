@@ -10,7 +10,7 @@ enum BackgroundRefreshManager {
     private static let earliestBeginInterval: TimeInterval = 15 * 60
 
     static func register(scheduler: BackgroundTaskScheduling = BGTaskScheduler.shared) {
-        _ = scheduler.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
+        _ = scheduler.registerRefresh(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
             handleAppRefresh(task: task, scheduler: scheduler)
         }
     }

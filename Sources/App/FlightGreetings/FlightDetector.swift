@@ -48,15 +48,20 @@ enum FlightDetector {
         Current.connectivity.simpleNetworkType() == .noConnection
     }
 
-    private static func hasInFlightMotion(timeout: TimeInterval) async -> Bool {
-        let authorizationStatus = CLLocationManager.authorizationProbe.authorizationStatus
+    /// Whether a fresh location fix moves like a plane. The authorization and the probe are
+    /// parameters so tests can answer them; the app uses the system's.
+    static func hasInFlightMotion(
+        timeout: TimeInterval,
+        authorizationStatus: CLAuthorizationStatus = CLLocationManager.authorizationProbe.authorizationStatus,
+        firstFixWithSpeed: (TimeInterval) async -> CLLocation? = FlightSpeedProbe.firstFixWithSpeed(timeout:)
+    ) async -> Bool {
         guard authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse else {
             return false
         }
 
         // No usable fix (common inside a fuselage away from a window) means "unknown", not "not
         // flying"; the pressure signal above is what covers that case.
-        guard let location = await FlightSpeedProbe.firstFixWithSpeed(timeout: timeout) else {
+        guard let location = await firstFixWithSpeed(timeout) else {
             return false
         }
 

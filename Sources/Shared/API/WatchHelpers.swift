@@ -385,7 +385,7 @@ public enum WatchMirrorPushCoordinator {
         }
         if data == lastPushedData {
             Current.Log.verbose("Skip watch mirror push (\(reason.logDescription)): unchanged")
-            if refreshesComplications { WatchComplicationRefreshRequest.send(using: communicator) }
+            if refreshesComplications { WatchComplicationRefreshRequest.send() }
             return
         }
         lastPushedData = data

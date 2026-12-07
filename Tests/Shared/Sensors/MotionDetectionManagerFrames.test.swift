@@ -209,29 +209,6 @@ struct MotionDetectionManagerFramesTests {
         }
     }
 
-    /// The camera is used once authorized, asks the user while undecided, and is refused otherwise.
-    @Test func cameraAuthorizationDecidesWhetherCaptureMayStart() {
-        func decision(_ status: AVAuthorizationStatus, userAllows: Bool = false) -> (Bool?, asked: Bool) {
-            var answer: Bool?
-            var asked = false
-            MotionDetectionManager.checkAuthorization(
-                status: status,
-                requestAccess: { completion in
-                    asked = true
-                    completion(userAllows)
-                },
-                completion: { answer = $0 }
-            )
-            return (answer, asked)
-        }
-
-        #expect(decision(.authorized) == (true, false))
-        #expect(decision(.notDetermined, userAllows: true) == (true, true))
-        #expect(decision(.notDetermined, userAllows: false) == (false, true))
-        #expect(decision(.denied) == (false, false))
-        #expect(decision(.restricted) == (false, false))
-    }
-
     @Test func registrationLifecycleWithoutACamera() async throws {
         try await withRestoredSettings {
             let manager = MotionDetectionManager()

@@ -47,8 +47,9 @@ struct DebugView: View {
         setDefaults()
     }
 
-    /// Starts a new push registration while resetting the app. Tests swap it to stay off Firebase.
-    var resetPushRegistration: () async -> Void = DebugView.resetPushID
+    /// Starts a new push registration while resetting the app, in place of `resetPushID()`. Tests set
+    /// it to stay off Firebase.
+    var resetPushRegistration: (() async -> Void)?
 
     /// How long a reset waits, once a server's token is revoked, before disconnecting from it.
     var serverDisconnectDelay = 13
@@ -726,7 +727,7 @@ struct DebugView: View {
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.clearingDatabases
         clearLocalData()
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.resettingPushRegistration
-        await resetPushRegistration()
+        await (resetPushRegistration ?? resetPushID)()
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.finishing
         await minimumToastDuration
         toastProgressTask.cancel()
@@ -793,7 +794,7 @@ struct DebugView: View {
         }
     }
 
-    private static func resetPushID() async {
+    private func resetPushID() async {
         await withCheckedContinuation { continuation in
             Current.notificationManager.resetPushID().pipe { result in
                 switch result {

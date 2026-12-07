@@ -57,7 +57,7 @@ struct AppEnvironmentTests {
     /// Outside tests the app logs verbosely to the console (in debug builds) and to a rotating file
     /// named after the process in the app group's logs directory.
     @Test func theAppLoggerWritesToTheConsoleAndARotatingFile() throws {
-        let logger = AppEnvironment.makeAppLogger()
+        let logger = AppEnvironment.makeLogger(runningTests: false)
         let file = try #require(
             logger.destination(withIdentifier: "advancedLogger.fileDestination") as? AutoRotatingFileDestination
         )
@@ -65,6 +65,13 @@ struct AppEnvironmentTests {
         #expect(file.writeToFileURL?.lastPathComponent == ProcessInfo.processInfo.processName + ".txt")
         #expect(file.writeToFileURL?.deletingLastPathComponent().lastPathComponent == "logs")
         #expect(logger.destinations.contains { $0 is ConsoleDestination })
+    }
+
+    /// Tests get a verbose logger of their own, with no file to write.
+    @Test func testsLogVerboselyWithoutAFile() {
+        let logger = AppEnvironment.makeLogger(runningTests: true)
+        #expect(logger.outputLevel == .verbose)
+        #expect(logger.destination(withIdentifier: "advancedLogger.fileDestination") == nil)
     }
 
     @Test func lazyServicesAreCreatedOnceAndKept() {

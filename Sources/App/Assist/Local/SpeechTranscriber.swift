@@ -163,7 +163,14 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             throw TranscriberError.microphoneNotAuthorized
         }
 
-        if await !requestSpeechRecognitionAccess() {
+        // Request speech recognition permission
+        let speechStatus = await withCheckedContinuation { continuation in
+            requestSpeechRecognitionAuthorization { status in
+                continuation.resume(returning: status == .authorized)
+            }
+        }
+
+        if !speechStatus {
             errorMessage = "Speech recognition permission required"
             throw TranscriberError.speechRecognitionNotAuthorized
         }
@@ -177,11 +184,8 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
     var requestMicrophoneAccess: @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() }
 
     /// Asks for speech recognition access. Replaced by tests, which can't answer the system prompt.
-    var requestSpeechRecognitionAccess: @MainActor () async -> Bool = {
-        await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0 == .authorized) }
-        }
-    }
+    var requestSpeechRecognitionAuthorization: (@escaping @Sendable (SFSpeechRecognizerAuthorizationStatus) -> Void)
+        -> Void = SFSpeechRecognizer.requestAuthorization
 
     /// Start listening and transcribing speech
     /// - Throws: TranscriberError if unable to start

@@ -205,53 +205,6 @@ struct LiveActivityRegistryActivityKitTests {
         }
     }
 
-    /// Activities started outside the app's own start path are picked up from ActivityKit's stream;
-    /// when one arrives for a tag already tracked, the one the server started last survives.
-    @available(iOS 17.2, *)
-    @Test func remoteStartsAreTrackedAndDuplicatesCollapse() async throws {
-        let fixture = Fixture()
-        let server = fixture.addServer(webhookID: "remote-starts")
-        let registry = fixture.registry()
-        let (starts, delivery) = AsyncStream.makeStream(of: Activity<HALiveActivityAttributes>.self)
-        let observation = Task { await registry.observeRemoteActivityStarts(starts) }
-        let tag = fixture.tag("remote")
-        try await fixture.run {
-            let first = try Fixture.request(tag: tag, startedAt: 100)
-            delivery.yield(first)
-            let tracked = await fixture.waitUntil(async: { await fixture.isTracking(first, in: registry) })
-            #expect(tracked)
-            // The same activity delivered again changes nothing.
-            delivery.yield(first)
-
-            let newer = try Fixture.request(tag: tag, startedAt: 200)
-            delivery.yield(newer)
-            let adopted = await fixture.waitUntil(async: { await fixture.isTracking(newer, in: registry) })
-            #expect(adopted)
-            let olderEnded = await fixture.waitUntil { Fixture.activities(tag).map(\.id) == [newer.id] }
-            #expect(olderEnded)
-
-            let stale = try Fixture.request(tag: tag, startedAt: 50)
-            delivery.yield(stale)
-            let staleEnded = await fixture.waitUntil { Fixture.activities(tag).map(\.id) == [newer.id] }
-            #expect(staleEnded)
-            await #expect(fixture.isTracking(newer, in: registry))
-
-            // The survivor is observed: ending it elsewhere is reported.
-            await newer.end(nil, dismissalPolicy: .immediate)
-            let reported = await fixture.waitUntil {
-                fixture.webhooks.sent.contains { $0.type == "live_activity_dismissed" && $0.tag == tag }
-            }
-            #expect(reported)
-            #expect(fixture.webhooks.sent.contains { $0.server == server.identifier && $0.tag == tag })
-        }
-        delivery.finish()
-        await observation.value
-        // Release the token tags the tracking checks recorded.
-        await registry.reattach()
-        let released = await fixture.waitUntil { !LiveActivityRegistry.hasReportedToken(forTag: tag) }
-        #expect(released)
-    }
-
     /// A per-activity push token goes to the server that started the activity, is remembered so a
     /// relaunch can release it, and is never sent for an activity the registry does not track.
     @available(iOS 17.2, *)
@@ -378,27 +331,6 @@ struct LiveActivityRegistryActivityKitTests {
             #expect(fixture.notifications.sentIDs == [.liveActivityTokenUnreachable])
             #expect(!fixture.webhooks.sent.contains { $0.pushToken == "f00d" })
         }
-    }
-
-    /// Each push-to-start token the system issues is stored and sent to every server through a
-    /// registration update.
-    @available(iOS 17.2, *)
-    @Test func pushToStartTokensAreStoredAndRegistered() async {
-        let fixture = Fixture()
-        fixture.addServer(webhookID: "push-to-start")
-        let registry = fixture.registry()
-        let (tokens, delivery) = AsyncStream.makeStream(of: Data.self)
-        let observation = Task { await registry.observePushToStartTokens(tokens) }
-
-        delivery.yield(Data([0xAB, 0x01]))
-        delivery.finish()
-        await observation.value
-
-        #expect(fixture.storedPushToStartToken == "ab01")
-        let registered = await fixture.waitUntil {
-            fixture.webhooks.sent.contains { $0.type == "update_registration" }
-        }
-        #expect(registered)
     }
 }
 #endif

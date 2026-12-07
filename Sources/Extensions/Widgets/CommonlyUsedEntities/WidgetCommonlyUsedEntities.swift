@@ -21,9 +21,7 @@ struct WidgetCommonlyUsedEntities: Widget {
     func content(for timelineEntry: WidgetCommonlyUsedEntitiesEntry) -> some View {
         if !timelineEntry.items.isEmpty {
             WidgetBasicContainerView(
-                emptyViewGenerator: {
-                    AnyView(emptyView)
-                },
+                emptyViewGenerator: { AnyView(emptyView) },
                 contents: modelsForWidget(
                     items: timelineEntry.items,
                     infoProvider: timelineEntry.magicItemInfoProvider,

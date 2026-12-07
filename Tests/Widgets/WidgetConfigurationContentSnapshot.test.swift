@@ -85,6 +85,23 @@ struct WidgetConfigurationContentSnapshotTests {
         )
     }
 
+    /// A widget whose items were all removed shows its empty state inside the container.
+    @available(iOS 18, *)
+    @MainActor @Test func aCustomWidgetWithoutItemsShowsItsEmptyState() {
+        let entry = WidgetCustomEntry(
+            date: Date(timeIntervalSince1970: 0),
+            widget: CustomWidget(id: "custom", name: "Custom", items: []),
+            magicItemInfoProvider: WidgetPreviewMagicItemProvider(),
+            entitiesState: [:],
+            showLastUpdateTime: false,
+            showStates: true
+        )
+        assertLightDarkSnapshots(
+            of: WidgetCustom().content(for: entry).environment(\.widgetFamily, .systemSmall),
+            layout: .fixed(width: 160, height: 160)
+        )
+    }
+
     // MARK: - Common controls
 
     @available(iOS 18, *)
@@ -136,6 +153,22 @@ struct WidgetConfigurationContentSnapshotTests {
         assertLightDarkSnapshots(
             of: WidgetEntities().content(for: entry).environment(\.widgetFamily, .systemMedium),
             layout: .fixed(width: 350, height: 160)
+        )
+    }
+
+    @available(iOS 18, *)
+    @MainActor @Test func anEntitiesWidgetWithoutEntitiesExplainsItIsNotConfigured() {
+        let entry = WidgetEntitiesEntry(
+            date: Date(timeIntervalSince1970: 0),
+            items: [],
+            magicItemInfoProvider: WidgetPreviewMagicItemProvider(),
+            entitiesState: [:],
+            showLastUpdateTime: false,
+            serverName: nil
+        )
+        assertLightDarkSnapshots(
+            of: WidgetEntities().content(for: entry).environment(\.widgetFamily, .systemSmall),
+            layout: .fixed(width: 160, height: 160)
         )
     }
 

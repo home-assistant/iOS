@@ -201,7 +201,7 @@ public class MotionDetectionManager: NSObject {
     private func startSession() {
         guard canDetectMotion else { return }
 
-        Self.checkAuthorization { [weak self] authorized in
+        checkAuthorization { [weak self] authorized in
             guard let self, authorized else {
                 Current.Log.error("Motion detection: camera access not authorized")
                 return
@@ -316,19 +316,12 @@ public class MotionDetectionManager: NSObject {
         }
     }
 
-    /// Answers whether the camera may be used, asking the user when they haven't decided yet.
-    static func checkAuthorization(
-        status: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video),
-        requestAccess: (@escaping (Bool) -> Void) -> Void = {
-            AVCaptureDevice.requestAccess(for: .video, completionHandler: $0)
-        },
-        completion: @escaping (Bool) -> Void
-    ) {
-        switch status {
+    private func checkAuthorization(completion: @escaping (Bool) -> Void) {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             completion(true)
         case .notDetermined:
-            requestAccess(completion)
+            AVCaptureDevice.requestAccess(for: .video, completionHandler: completion)
         case .denied, .restricted:
             completion(false)
         @unknown default:
