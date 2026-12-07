@@ -162,6 +162,23 @@ struct HomeAssistantAPIRESTRequestsTests {
         #expect(api.temporaryDownloadFileURL()?.pathExtension == "")
     }
 
+    @Test func relativeDownloadsKeepTheirQuery() async throws {
+        let api = makeAPI()
+        let descriptor = stub(
+            condition: isHost(Self.host) && isPath("/media/local/snapshot.jpg")
+                && containsQueryParams(["t": "1765065600"]),
+            response: { _ in HTTPStubsResponse(data: Data([1, 2, 3]), statusCode: 200, headers: nil) }
+        )
+        defer { HTTPStubs.removeStub(descriptor) }
+
+        let relative = try #require(URL(string: "/media/local/snapshot.jpg?t=1765065600"))
+        let url = try await api.DownloadDataAt(url: relative, needsAuth: true).asyncValue()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let downloaded = try Data(contentsOf: url)
+        #expect(downloaded == Data([1, 2, 3]))
+        #expect(url.pathExtension == "jpg")
+    }
+
     @Test func unauthenticatedDownloadsFromTheServerPresentItsClientCertificate() throws {
         let api = makeAPI()
 
