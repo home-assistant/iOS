@@ -2,10 +2,11 @@ import Foundation
 import GRDB
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// Serialized because every test swaps the global `Current.backgroundTask`.
-@Suite("AppDatabaseSuspension protected work", .serialized)
+@Suite("AppDatabaseSuspension protected work", .sharedState)
 struct AppDatabaseSuspensionProtectedWorkTests {
     /// Records the notifications posted by the instance under test.
     private final class Recorder {
@@ -79,6 +80,7 @@ struct AppDatabaseSuspensionProtectedWorkTests {
     private func makeSuspension() -> (AppDatabaseSuspension, Recorder) {
         let recorder = Recorder()
         let suspension = AppDatabaseSuspension(
+            suspendsDatabase: true,
             performExpiringActivity: { _, _ in },
             postNotification: { recorder.recordPost($0) }
         )

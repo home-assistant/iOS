@@ -118,10 +118,9 @@ public final class TokenManager: @unchecked Sendable {
     /// remembering the rejection keeps the app from re-sending them while the user logs back in, which
     /// the server would log as invalid auth and eventually answer with an IP ban.
     ///
-    /// The expiration is pushed into the past on the same best-effort terms as
-    /// `handleAccessTokenRejected`, so the invalidation outlives this process where it can be written.
-    /// The token strings themselves stay put: clearing them is what `mirrorPlaceholderToken` is, which
-    /// would make the server look like one restored from the keychain mirror.
+    /// The stored refresh token is cleared so the revocation outlives this process, and the access token
+    /// stays: clearing both is what `mirrorPlaceholderToken` is, which would make the server look like
+    /// one restored from the keychain mirror.
     public func handleTokenRevoked() {
         let revokedToken = server.info.token
         HANetworkingEnvironment.current.log.info("Access token \(revokedToken.accessToken.hash) was revoked")
@@ -129,7 +128,20 @@ public final class TokenManager: @unchecked Sendable {
         // The refresh token is revoked with it, so refreshing is as dead as re-sending the access
         // token; leaving it out would turn every logout into a run of refusals at the server.
         rejectedRefreshTokens.mutate { $0.insert(revokedToken.refreshToken) }
-        server.update { $0.token.expiration = .distantPast }
+        missingRefreshTokenReported.mutate { $0 = true }
+        server.update {
+            $0.token = TokenInfo(
+                accessToken: revokedToken.accessToken,
+                refreshToken: "",
+                expiration: .distantPast
+            )
+        }
+    }
+
+    /// Whether the stored refresh token has been both accepted and refused by whatever answers this
+    /// server's address, meaning two Home Assistant systems answer it. See `RefreshTokenHistory`.
+    public var isAnsweredByAnotherServer: Bool {
+        RefreshTokenHistory().isAnsweredByAnotherServer(server.info.token.refreshToken, for: server.identifier.rawValue)
     }
 
     public var bearerToken: Promise<(String, Date)> {
@@ -280,7 +292,10 @@ public final class TokenManager: @unchecked Sendable {
 
             let promise: Promise<TokenInfo> = firstly {
                 authenticationAPI.refreshTokenWith(tokenInfo: tokenInfo)
-            }.get { [server, tokenInfo] refreshed in
+            }.get { [self, server, tokenInfo] refreshed in
+                if rejectedRefreshTokens.read({ $0.contains(tokenInfo.refreshToken) }) {
+                    throw TokenError.reauthenticationRequired
+                }
                 // Re-authenticating while this refresh was in flight stored a new session; writing this
                 // answer would put the previous one back.
                 guard server.info.token.refreshToken == tokenInfo.refreshToken else {
@@ -289,7 +304,12 @@ public final class TokenManager: @unchecked Sendable {
                 }
                 HANetworkingEnvironment.current.log.info("storing refresh token")
                 server.info.token = refreshed
-            }.tap(on: refreshPromiseCache.queue) { [self, tokenInfo] result in
+                RefreshTokenHistory().recordAcceptance(
+                    of: tokenInfo.refreshToken,
+                    storing: refreshed.refreshToken,
+                    for: server.identifier.rawValue
+                )
+            }.tap(on: refreshPromiseCache.queue) { [self, server, tokenInfo] result in
                 // On the cache's own queue, and ahead of the `ensure` that clears it, so the refusal is
                 // recorded before any caller can be handed a cleared cache: one that arrived in between
                 // would otherwise open a second request carrying the token the server just refused.
@@ -297,6 +317,9 @@ public final class TokenManager: @unchecked Sendable {
                       let underlying = error.authenticationAPIError,
                       underlying.shouldRequireReauthentication else { return }
                 rejectedRefreshTokens.mutate { $0.insert(tokenInfo.refreshToken) }
+                if case let .serverError(_, errorCode, _) = underlying, errorCode == "invalid_grant" {
+                    RefreshTokenHistory().recordRefusal(of: tokenInfo.refreshToken, for: server.identifier.rawValue)
+                }
             }.ensure(on: refreshPromiseCache.queue) { [self] in
                 HANetworkingEnvironment.current.log.info("reset cached refreshToken promise")
                 refreshPromiseCache.promise = nil

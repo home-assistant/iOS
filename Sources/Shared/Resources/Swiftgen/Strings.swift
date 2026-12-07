@@ -2449,6 +2449,10 @@ public enum L10n {
         public static var `none`: String { return L10n.tr("Localizable", "connection.active_url_type.toast.none") }
         /// Using Cloud Remote UI URL.
         public static var remoteUi: String { return L10n.tr("Localizable", "connection.active_url_type.toast.remote_ui") }
+        /// Using %@ Remote UI URL.
+        public static func remoteUiLink(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "connection.active_url_type.toast.remote_ui_link", String(describing: p1))
+        }
         /// Connection type
         public static var title: String { return L10n.tr("Localizable", "connection.active_url_type.toast.title") }
       }
@@ -2494,6 +2498,18 @@ public enum L10n {
         public enum CloudInactive {
           /// You have disabled Home Assistant Cloud use in the app, if you need it for remote access please open companion app settings and enable it.
           public static var title: String { return L10n.tr("Localizable", "connection.error.failed_connect.cloud_inactive.title") }
+        }
+        public enum CloudInactiveLink {
+          /// You have disabled %@ use in the app, if you need it for remote access please open companion app settings and enable it.
+          public static func title(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "connection.error.failed_connect.cloud_inactive_link.title", String(describing: p1))
+          }
+        }
+        public enum CloudLink {
+          /// Make sure your %@ subscription is active and connected to your server, you can verify that at [Nabu Casa](https://account.nabucasa.com)
+          public static func title(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "connection.error.failed_connect.cloud_link.title", String(describing: p1))
+          }
         }
       }
     }
@@ -2859,6 +2875,8 @@ public enum L10n {
   public enum FlightGreetings {
     /// Have a nice flight!
     public static var greeting: String { return L10n.tr("Localizable", "flight_greetings.greeting") }
+    /// See you when you land.
+    public static var greetingSubtitle: String { return L10n.tr("Localizable", "flight_greetings.greeting_subtitle") }
     public enum EmptyState {
       /// You're currently disconnected. Your home will be waiting when you land.
       public static var body: String { return L10n.tr("Localizable", "flight_greetings.empty_state.body") }
@@ -3712,6 +3730,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.count_down.title") }
       }
       public enum CountUp {
+        /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.
+        public static var elapsedNote: String { return L10n.tr("Localizable", "live_activity.sample.count_up.elapsed_note") }
         /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up — showing elapsed time since the activity started. No progress bar: an unbounded count-up has no end. To count up toward a target, use a negative when instead.
         public static var note: String { return L10n.tr("Localizable", "live_activity.sample.count_up.note") }
         /// A timer that counts up from zero.
@@ -3814,6 +3834,16 @@ public enum L10n {
         public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.washing.summary") }
         /// Washing Machine · Stage Labels
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.washing.title") }
+      }
+      public enum Workout {
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.
+        public static var note: String { return L10n.tr("Localizable", "live_activity.sample.workout.note") }
+        /// A 20-minute session whose bar fills as time passes.
+        public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.workout.summary") }
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.
+        public static var timerNote: String { return L10n.tr("Localizable", "live_activity.sample.workout.timer_note") }
+        /// Workout · 20 min Session
+        public static var title: String { return L10n.tr("Localizable", "live_activity.sample.workout.title") }
       }
     }
     public enum Samples {
@@ -4432,6 +4462,17 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "nfc.write.manual_input.title") }
       }
     }
+  }
+
+  public enum NotificationActionFailed {
+    /// Your choice may not have reached Home Assistant. Check your connection and try again.
+    public static var body: String { return L10n.tr("Localizable", "notification_action_failed.body") }
+    /// “%@” may not have reached Home Assistant. Check your connection and try again.
+    public static func bodyWithAction(_ p1: Any) -> String {
+      return L10n.tr("Localizable", "notification_action_failed.body_with_action", String(describing: p1))
+    }
+    /// Notification action failed
+    public static var title: String { return L10n.tr("Localizable", "notification_action_failed.title") }
   }
 
   public enum NotificationService {
@@ -5184,6 +5225,14 @@ public enum L10n {
         /// Reminders access needed
         public static var title: String { return L10n.tr("Localizable", "reminders_sync.settings.access_denied.title") }
       }
+      public enum Completed {
+        /// Items that were already completed before syncing started normally stay where they are. Turn this on to copy them to the other list as completed, so checked-off items are known on both sides. A list with a long history can gain many completed items on the first sync.
+        public static var footer: String { return L10n.tr("Localizable", "reminders_sync.settings.completed.footer") }
+        /// Completed items
+        public static var header: String { return L10n.tr("Localizable", "reminders_sync.settings.completed.header") }
+        /// Include completed items
+        public static var title: String { return L10n.tr("Localizable", "reminders_sync.settings.completed.title") }
+      }
       public enum Conflicts {
         /// This only matters for two-way syncs. If the same item was edited in both apps since the last sync, the version from the side you pick here is kept.
         public static var footer: String { return L10n.tr("Localizable", "reminders_sync.settings.conflicts.footer") }
@@ -5362,6 +5411,23 @@ public enum L10n {
     }
   }
 
+  public enum ServerCertificate {
+    public enum Summary {
+      /// SHA-256 fingerprint: %@
+      public static func fingerprint(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.fingerprint", String(describing: p1))
+      }
+      /// Issued by: %@
+      public static func issuer(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.issuer", String(describing: p1))
+      }
+      /// Issued to: %@
+      public static func subject(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.subject", String(describing: p1))
+      }
+    }
+  }
+
   public enum ServerIdentity {
     public enum About {
       /// About server identity
@@ -5464,6 +5530,10 @@ public enum L10n {
       public static var activateServer: String { return L10n.tr("Localizable", "settings.connection_section.activate_server") }
       /// Add Server
       public static var addServer: String { return L10n.tr("Localizable", "settings.connection_section.add_server") }
+      /// When connecting via %@, the External URL will not be used. You do not need to configure one unless you want to disable it.
+      public static func cloudLinkOverridesExternal(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "settings.connection_section.cloud_link_overrides_external", String(describing: p1))
+      }
       /// When connecting via Cloud, the External URL will not be used. You do not need to configure one unless you want to disable Cloud.
       public static var cloudOverridesExternal: String { return L10n.tr("Localizable", "settings.connection_section.cloud_overrides_external") }
       /// Details
@@ -5774,6 +5844,10 @@ public enum L10n {
         public enum Away {
           /// When no listed network matches, the Home Assistant Cloud URL is used if cloud is turned on, and the external URL otherwise.
           public static var body: String { return L10n.tr("Localizable", "settings.connection_section.urls_how_it_works.away.body") }
+          /// When no listed network matches, the %@ URL is used if it is turned on, and the external URL otherwise.
+          public static func bodyLink(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "settings.connection_section.urls_how_it_works.away.body_link", String(describing: p1))
+          }
           /// Anywhere else
           public static var title: String { return L10n.tr("Localizable", "settings.connection_section.urls_how_it_works.away.title") }
         }
@@ -5833,6 +5907,10 @@ public enum L10n {
       public enum Webhook {
         /// The app sends sensor, location and other updates to this webhook. Home Assistant Cloud provides a cloudhook, which is used whenever you are away from home. Without it, the app builds the webhook URL from the internal, remote or external URL of this server instead.
         public static var footer: String { return L10n.tr("Localizable", "settings.connection_section.webhook.footer") }
+        /// The app sends sensor, location and other updates to this webhook. %@ provides a cloudhook, which is used whenever you are away from home. Without it, the app builds the webhook URL from the internal, remote or external URL of this server instead.
+        public static func footerLink(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.connection_section.webhook.footer_link", String(describing: p1))
+        }
         /// In use
         public static var inUse: String { return L10n.tr("Localizable", "settings.connection_section.webhook.in_use") }
         /// Webhook
@@ -6257,6 +6335,10 @@ public enum L10n {
         /// Debug
         public static var title: String { return L10n.tr("Localizable", "settings.debugging.header.title") }
       }
+      public enum HoldPrivateWebrtcCandidates {
+        /// Hold back private WebRTC candidates when remote
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.hold_private_webrtc_candidates.title") }
+      }
       public enum KeychainExplorer {
         /// Access group
         public static var accessGroupLabel: String { return L10n.tr("Localizable", "settings.debugging.keychain_explorer.access_group_label") }
@@ -6612,6 +6694,20 @@ public enum L10n {
       public enum ShakeDisclaimerOptional {
         /// Shake the App to open debug
         public static var title: String { return L10n.tr("Localizable", "settings.debugging.shake_disclaimer_optional.title") }
+      }
+      public enum ShowCameraStreamTypeBadge {
+        /// Show camera stream type badge
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.show_camera_stream_type_badge.title") }
+      }
+      public enum SimulateRestoredDevice {
+        /// Simulate a restore from another device?
+        public static var alertTitle: String { return L10n.tr("Localizable", "settings.debugging.simulate_restored_device.alert_title") }
+        /// Simulate Restore
+        public static var confirmButton: String { return L10n.tr("Localizable", "settings.debugging.simulate_restored_device.confirm_button") }
+        /// Marks every server as registered by another device, as if this app's data had been restored from a backup of another phone. The next time the app comes to the foreground, it asks whether to keep those registrations or set this device up as a new one. Nothing is sent to your servers until you choose.
+        public static var message: String { return L10n.tr("Localizable", "settings.debugging.simulate_restored_device.message") }
+        /// Simulate restore from another device
+        public static var title: String { return L10n.tr("Localizable", "settings.debugging.simulate_restored_device.title") }
       }
       public enum Thread {
         /// Check what Thread credentials are inside Apple Keychain, you can also import in Home Assistant or delete from Keychain.
@@ -7161,7 +7257,17 @@ public enum L10n {
           }
         }
       }
+      public enum TileActions {
+        /// What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.
+        public static var footer: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.footer") }
+        /// Entity tiles
+        public static var title: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.title") }
+      }
       public enum YourWidgets {
+        /// Widgets created here are available in the "%@" widget when you add a widget from the widget gallery.
+        public static func footer(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.widgets.your_widgets.footer", String(describing: p1))
+        }
         /// Your widgets
         public static var title: String { return L10n.tr("Localizable", "settings.widgets.your_widgets.title") }
       }
@@ -8035,10 +8141,14 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description") }
       /// This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.
       public static var descriptionForeground: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_foreground") }
+      /// This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.
+      public static var descriptionLocalPush: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_local_push") }
       /// When enabled, these sensors will update with this frequency while the app is open. Some sensors will update automatically more often.
       public static var descriptionMac: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.description_mac") }
       /// When app is open
       public static var foregroundHeader: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.foreground_header") }
+      /// While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.
+      public static var localPushWarning: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.local_push_warning") }
       /// Off
       public static var off: String { return L10n.tr("Localizable", "settings_sensors.periodic_update.off") }
       /// Periodic Update
@@ -9872,6 +9982,10 @@ public enum L10n {
         public static var empty: String { return L10n.tr("Localizable", "watch.settings.complications.empty") }
         /// Fetches each complication's current value directly from Home Assistant. This needs a reachable server URL (local network or a remote/Cloud URL).
         public static var footer: String { return L10n.tr("Localizable", "watch.settings.complications.footer") }
+        /// Fetches each complication's current value directly from Home Assistant. This needs a reachable server URL (local network or a remote/%@ URL).
+        public static func footerLink(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.settings.complications.footer_link", String(describing: p1))
+        }
         /// Last attempt: %@
         public static func lastAttempt(_ p1: Any) -> String {
           return L10n.tr("Localizable", "watch.settings.complications.last_attempt", String(describing: p1))
@@ -10097,6 +10211,10 @@ public enum L10n {
           /// NFC Tag
           public static var title: String { return L10n.tr("Localizable", "web_view.add_to.option.NfcTag.title") }
         }
+        public enum WatchComplication {
+          /// Watch Complication
+          public static var title: String { return L10n.tr("Localizable", "web_view.add_to.option.WatchComplication.title") }
+        }
         public enum Widget {
           /// Widget
           public static var title: String { return L10n.tr("Localizable", "web_view.add_to.option.Widget.title") }
@@ -10116,6 +10234,12 @@ public enum L10n {
       public static var retryButton: String { return L10n.tr("Localizable", "web_view.empty_state.retry_button") }
       /// You're disconnected
       public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.title") }
+      public enum AnsweredByAnotherServer {
+        /// This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.
+        public static var body: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.body") }
+        /// Two Home Assistant systems share this address
+        public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.answered_by_another_server.title") }
+      }
       public enum ClientCertificate {
         /// Import certificate
         public static var importButton: String { return L10n.tr("Localizable", "web_view.empty_state.client_certificate.import_button") }
@@ -10143,6 +10267,18 @@ public enum L10n {
         public static var loginButton: String { return L10n.tr("Localizable", "web_view.empty_state.logged_out.login_button") }
         /// You're logged out
         public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.logged_out.title") }
+      }
+      public enum ServerCertificate {
+        public enum Untrusted {
+          /// %@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.
+          public static func body(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.body", String(describing: p1))
+          }
+          /// Certificate not trusted
+          public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.title") }
+          /// Trust certificate
+          public static var trustButton: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.trust_button") }
+        }
       }
     }
     public enum NoUrlAvailable {
@@ -10623,8 +10759,6 @@ public enum L10n {
     public enum Custom {
       /// Create widgets with your own style
       public static var subtitle: String { return L10n.tr("Localizable", "widgets.custom.subtitle") }
-      /// Custom widgets
-      public static var title: String { return L10n.tr("Localizable", "widgets.custom.title") }
       public enum IntentActivateFailed {
         /// Please try again
         public static var body: String { return L10n.tr("Localizable", "widgets.custom.intent_activate_failed.body") }
@@ -10899,6 +11033,8 @@ public enum L10n {
       public static var completeItemTitle: String { return L10n.tr("Localizable", "widgets.todo_list.complete_item_title") }
       /// Check your lists and add items
       public static var description: String { return L10n.tr("Localizable", "widgets.todo_list.description") }
+      /// Couldn't update. Tap refresh.
+      public static var loadFailed: String { return L10n.tr("Localizable", "widgets.todo_list.load_failed") }
       /// Refresh To-do List
       public static var refreshTitle: String { return L10n.tr("Localizable", "widgets.todo_list.refresh_title") }
       /// Edit widget to select list.

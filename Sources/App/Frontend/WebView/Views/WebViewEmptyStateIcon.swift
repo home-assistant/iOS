@@ -16,7 +16,7 @@ struct WebViewEmptyStateIcon: View {
             Image(systemSymbol: .key)
                 .font(.system(size: Self.reauthenticationIconSize))
                 .foregroundStyle(Color.haPrimary)
-        } else if style?.isClientCertificateIssue == true {
+        } else if style?.isClientCertificateIssue == true || style == .serverCertificateUntrusted {
             // The same symbol the onboarding certificate import uses, so the two screens read as one flow.
             Image(systemSymbol: .lockShield)
                 .font(.system(size: Self.reauthenticationIconSize))
@@ -36,6 +36,10 @@ struct WebViewEmptyStateIcon: View {
 
 #Preview("Re-authentication Key") {
     WebViewEmptyStateIcon(style: .recoveredServerNeedingReauthentication)
+}
+
+#Preview("Untrusted Server Certificate") {
+    WebViewEmptyStateIcon(style: .serverCertificateUntrusted)
 }
 
 #Preview("Client Certificate") {

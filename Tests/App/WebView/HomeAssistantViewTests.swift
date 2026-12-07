@@ -5,6 +5,22 @@ import XCTest
 
 @MainActor
 final class HomeAssistantViewTests: XCTestCase {
+    private var previousCachedApis: [Identifier<Server>: HomeAssistantAPI]!
+
+    override func setUp() {
+        super.setUp()
+        previousCachedApis = Current.cachedApis
+    }
+
+    override func tearDown() {
+        // The code under test caches an API for its server. XCTest keeps this test case alive for the
+        // whole run, and an API left in the cache stays registered with the app's sensor container,
+        // which every later sensor signal fans out to.
+        Current.cachedApis = previousCachedApis
+        previousCachedApis = nil
+        super.tearDown()
+    }
+
     func testMakeWebViewControllerUsesProvidedServerAndHasNoInitialURLWithoutRestoration() {
         let server = Server.fake()
         let representable = FrontendView(
@@ -468,6 +484,63 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertTrue(sut.isFullScreenLoaderMounted)
     }
 
+    func testPullToRefreshReloadsWithoutCleaningTheFrontendCache() {
+        let previousHandler = Current.websiteDataStoreHandler
+        let previousDate = Current.date
+        defer {
+            Current.websiteDataStoreHandler = previousHandler
+            Current.date = previousDate
+        }
+        let handler = FakeWebsiteDataStoreHandler()
+        Current.websiteDataStoreHandler = handler
+        var now = Date(timeIntervalSince1970: 1000)
+        Current.date = { now }
+        let sut = HomeAssistantViewModel(server: Server.fake())
+        var reloads = 0
+        sut.pullToRefreshReload = { _ in reloads += 1 }
+
+        sut.performPullToRefresh(using: nil)
+        now.addTimeInterval(10)
+        sut.performPullToRefresh(using: nil)
+
+        XCTAssertEqual(reloads, 2)
+        XCTAssertEqual(handler.cleanCacheCallCount, 0)
+    }
+
+    func testASecondPullToRefreshWithinTenSecondsCleansTheFrontendCacheOnceBeforeReloading() {
+        let previousHandler = Current.websiteDataStoreHandler
+        let previousDate = Current.date
+        defer {
+            Current.websiteDataStoreHandler = previousHandler
+            Current.date = previousDate
+        }
+        let handler = FakeWebsiteDataStoreHandler()
+        Current.websiteDataStoreHandler = handler
+        var now = Date(timeIntervalSince1970: 1000)
+        Current.date = { now }
+        let sut = HomeAssistantViewModel(server: Server.fake())
+        var reloads = 0
+        sut.pullToRefreshReload = { _ in reloads += 1 }
+
+        sut.performPullToRefresh(using: nil)
+        now.addTimeInterval(9)
+        sut.performPullToRefresh(using: nil)
+
+        XCTAssertEqual(reloads, 1)
+        XCTAssertEqual(handler.cleanCacheCallCount, 1)
+        XCTAssertEqual(handler.lastDataTypes, WebsiteDataStoreHandlerImpl.frontendAssetDataTypes)
+
+        handler.invokePendingCompletion()
+
+        XCTAssertEqual(reloads, 2)
+
+        now.addTimeInterval(1)
+        sut.performPullToRefresh(using: nil)
+
+        XCTAssertEqual(reloads, 3)
+        XCTAssertEqual(handler.cleanCacheCallCount, 1)
+    }
+
     func testWatchdogUncoversTheFrontendWhenItsPageHasRenderedSomething() async {
         let overlayState = WebFrontendOverlayState()
         let sut = HomeAssistantViewModel(
@@ -630,7 +703,7 @@ final class HomeAssistantViewTests: XCTestCase {
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in },
-            clientCertificateAction: {},
+            certificateAction: {},
             dismissAction: {}
         )
     }

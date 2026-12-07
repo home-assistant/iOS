@@ -21,6 +21,24 @@ struct SensorRowTests {
         assertLightDarkSnapshots(of: view)
     }
 
+    @MainActor
+    @Test func focusNameRowCarriesNoLabsLabel() async {
+        let sensor = WebhookSensor(
+            name: "Focus name",
+            uniqueID: WebhookSensorId.focusName.rawValue,
+            icon: .abTestingIcon,
+            state: "Work",
+            unit: nil
+        )
+        let driver = await SwiftUIScreenDriver.show(List { SensorRow(sensor: sensor, isEnabled: true) })
+        defer { driver.close() }
+        let labels = await driver.accessibilityLabels()
+        let showsName = labels.contains { $0.contains("Focus name") }
+        let showsLabsLabel = labels.contains { $0.contains("Labs") }
+        #expect(showsName)
+        #expect(!showsLabsLabel)
+    }
+
     /// The badge belongs to the sensor rather than to its state, so it stays on the row whether the
     /// sensor is switched on or off.
     @MainActor

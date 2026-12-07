@@ -2,9 +2,10 @@ import CoreMotion
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import Testing
 
-@Suite(.serialized)
+@Suite(.sharedState)
 @MainActor
 struct FlightDetectorTests {
     // MARK: - Airline Wi-Fi
@@ -102,6 +103,7 @@ struct FlightDetectorTests {
                 try? await Task.sleep(for: .milliseconds(10))
             }
             #expect(ToastPresenter.shared.toast?.title == L10n.FlightGreetings.greeting)
+            #expect(ToastPresenter.shared.toast?.message == L10n.FlightGreetings.greetingSubtitle)
         }
     }
 

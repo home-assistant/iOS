@@ -1,9 +1,10 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
 // Serialized: several tests swap `Current` dependencies.
-@Suite(.serialized)
+@Suite(.sharedState)
 struct WatchDeviceRegistrarTests {
     private let identity = WatchDeviceIdentity(
         appID: "io.robbie.HomeAssistant.watchkitapp",
@@ -174,6 +175,7 @@ struct WatchDeviceRegistrarTests {
         #expect(registration.registeredAt == registeredAt)
         #expect(registration.registeredSensorEnablement.isEmpty)
         #expect(registration.deviceName == "My Apple Watch")
+        #expect(registration.describesDevice(of: identity))
     }
 
     @Test func parsesRegistrationResponseWithoutCloudOrSecret() throws {

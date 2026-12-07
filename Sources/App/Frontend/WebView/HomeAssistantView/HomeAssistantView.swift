@@ -144,7 +144,6 @@ struct HomeAssistantView: View, WebFrontendView {
             switch message {
             case let .restoredRegistrations(servers):
                 RestoredRegistrationsView(viewModel: launchMessages.restoredRegistrationsViewModel(for: servers))
-                    .presentationDetents([.medium, .large])
             case let .whatsNew(release):
                 WhatsNewView(release: release) { WhatsNewEngine().markSeen(release) }
             case let .testFlight(message):
@@ -176,8 +175,6 @@ struct HomeAssistantView: View, WebFrontendView {
                 progress: viewModel.pullToRefreshProgress,
                 isRefreshing: viewModel.isPullToRefreshActive
             )
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.top, DesignSystem.Spaces.two)
             .allowsHitTesting(false)
             .transition(.opacity)
         }

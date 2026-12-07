@@ -1,0 +1,167 @@
+@testable import HomeAssistant
+@testable import Shared
+import SharedTesting
+import SwiftUI
+import Testing
+import UIKit
+
+/// Renders the Dynamic Island toast and drives the overlay that hosts it in its own window. The
+/// overlay follows `ToastPresenter.shared`, a process-wide singleton, so the suite serializes with
+/// other shared-state tests and always hides what it showed.
+@MainActor
+@Suite(.sharedState)
+struct ToastOverlayTests {
+    private var appScene: UIWindowScene? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+    }
+
+    private func host(_ view: some View, inScene: Bool) -> UIWindow {
+        let window: UIWindow
+        if inScene, let appScene {
+            window = UIWindow(windowScene: appScene)
+        } else {
+            window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        }
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = UIHostingController(rootView: view)
+        window.isHidden = false
+        settle(window)
+        return window
+    }
+
+    private func settle(_ window: UIWindow, turns: Int = 3) {
+        for _ in 0 ..< turns {
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        }
+    }
+
+    private func tearDown(_ window: UIWindow) {
+        window.isHidden = true
+        window.rootViewController = nil
+    }
+
+    /// Rows of one pixel column, well clear of the icon and text, split into the rows the toast covers
+    /// and the ones among them the rim lights up. The toast is black, so it is told apart from what is
+    /// behind it by rendering over red.
+    @available(iOS 18, *)
+    private func toastColumn(isExpanded: Bool, colorScheme: ColorScheme) throws -> (toast: [Int], rim: [Int]) {
+        let toast = Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: "")
+        let window = host(
+            ZStack {
+                Color(red: 1, green: 0, blue: 0).ignoresSafeArea()
+                ToastView(toast: toast, isExpanded: isExpanded)
+            }
+            .environment(\.colorScheme, colorScheme),
+            inScene: true
+        )
+        defer { tearDown(window) }
+
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: window.bounds.size, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        let cgImage = try #require(image.cgImage)
+        let context = try #require(CGContext(
+            data: nil,
+            width: cgImage.width,
+            height: cgImage.height,
+            bitsPerComponent: 8,
+            bytesPerRow: cgImage.width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+        let pixels = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+
+        let column = cgImage.width * 3 / 4
+        var toastRows: [Int] = []
+        var rimRows: [Int] = []
+        for row in 0 ..< cgImage.height {
+            let offset = (row * cgImage.width + column) * 4
+            let red = pixels[offset]
+            let green = pixels[offset + 1]
+            if red > 200, green < 60 { continue }
+            toastRows.append(row)
+            if green > 20 { rimRows.append(row) }
+        }
+        return (toastRows, rimRows)
+    }
+
+    @available(iOS 18, *)
+    @Test func toastViewRendersExpandedCollapsedAndEmpty() {
+        for inScene in [false, true] {
+            for (toast, expanded) in [(Toast.example1, true), (Toast.example2, false), (nil, false)] {
+                for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+                    let window = host(
+                        ToastView(toast: toast, isExpanded: expanded).environment(\.layoutDirection, direction),
+                        inScene: inScene
+                    )
+                    tearDown(window)
+                }
+            }
+        }
+        #expect(Toast.example1.title != Toast.example2.title)
+        #expect(Toast.example1.symbol != Toast.example2.symbol)
+    }
+
+    @available(iOS 18, *)
+    @Test(arguments: [ColorScheme.light, .dark])
+    func expandedToastDrawsItsRimOnTheBottomEdgeOnly(colorScheme: ColorScheme) throws {
+        let column = try toastColumn(isExpanded: true, colorScheme: colorScheme)
+        let top = try #require(column.toast.first)
+        let bottom = try #require(column.toast.last)
+        let firstRimRow = try #require(column.rim.first)
+
+        #expect(bottom - top > 40)
+        #expect(firstRimRow >= bottom - 2)
+    }
+
+    @available(iOS 18, *)
+    @Test(arguments: [ColorScheme.light, .dark])
+    func collapsedToastDrawsNoRim(colorScheme: ColorScheme) throws {
+        let column = try toastColumn(isExpanded: false, colorScheme: colorScheme)
+        #expect(column.rim.isEmpty)
+    }
+
+    @available(iOS 18, *)
+    @Test func overlayInstallsItsWindowAndFollowsThePresenter() {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+
+        let window = host(Color.clear.toastOverlay(), inScene: true)
+        defer { tearDown(window) }
+
+        presenter.show(
+            id: "overlay-test",
+            symbol: .applewatch,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Title",
+            message: "Message"
+        )
+        settle(window)
+        #expect(presenter.toast?.title == "Title")
+
+        presenter.hide(id: "another-toast")
+        #expect(presenter.toast != nil)
+        presenter.hide(id: "overlay-test")
+        settle(window)
+        #expect(presenter.toast == nil)
+
+        // Showing again before the hide delay elapses cancels the pending hide.
+        presenter.show(toast: .example1)
+        settle(window)
+        presenter.hideCurrent()
+        settle(window)
+        #expect(presenter.toast == nil)
+    }
+
+    @available(iOS 18, *)
+    @Test func overlayOutsideAWindowSceneStaysInert() {
+        let window = host(Color.clear.toastOverlay(), inScene: false)
+        defer { tearDown(window) }
+        #expect(window.rootViewController != nil)
+    }
+}

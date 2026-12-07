@@ -52,6 +52,7 @@ public class HomeAssistantAPI {
 
     public private(set) var manager: Alamofire.Session!
     public static let unauthenticatedManager: Alamofire.Session = configureSessionManager()
+    private let serverUnauthenticatedManager: Alamofire.Session
 
     public let tokenManager: TokenManager
     /// Fixed for the lifetime of the API: the token manager, the websocket's connection-info and
@@ -63,6 +64,17 @@ public class HomeAssistantAPI {
     private var rejectedReconnectAttempts = 0
     private var rejectedReconnectWorkItem: DispatchWorkItem?
     private var connectivityObserver: NSObjectProtocol?
+    /// When the websocket entered `.connecting`, so a connect that never completes can be told apart
+    /// from one that is simply slow.
+    private var webSocketConnectingSince: Date?
+
+    /// How long the websocket may sit in `.connecting` before it is torn down and started over.
+    ///
+    /// HAKit times out pings, not connects: a socket whose connect never calls back stays
+    /// `.connecting` for good, and asking it to `connect()` again is a no-op while that socket
+    /// exists. Device logs show one left that way for eight hours. Long enough to cover a slow
+    /// remote handshake plus HAKit's own backoff, and the periodic connect checks it every minute.
+    static let stuckWebSocketConnectTimeout: TimeInterval = 90
 
     /// Carries a sensor update that failed to reach this server to a later attempt.
     private(set) lazy var sensorUpdateRetry = SensorUpdateRetry { [weak self] providers in
@@ -108,6 +120,11 @@ public class HomeAssistantAPI {
         self.server = server
         let tokenManager = TokenManager(server: server)
         self.tokenManager = tokenManager
+        self.serverUnauthenticatedManager = HomeAssistantAPI.configureSessionManager(
+            urlConfig: urlConfig,
+            delegate: ClientCertificateSessionDelegate(server: server, presentsCertificateOnlyToServerHosts: true),
+            trustManager: CustomServerTrustManager(server: server)
+        )
 
         // Create URLSession for HAKit REST API calls with certificate handling
         Current.Log.info("[mTLS] Creating HAKit URLSession for server: \(server.info.name)")
@@ -338,6 +355,18 @@ public class HomeAssistantAPI {
     public func connectWebSocketIfNeeded() {
         let state = connection.state
 
+        if case .connecting = state, let since = webSocketConnectingSince,
+           Current.date().timeIntervalSince(since) >= Self.stuckWebSocketConnectTimeout {
+            Current.Log.error(
+                "websocket has been connecting for \(Int(Current.date().timeIntervalSince(since)))s; starting it over"
+            )
+            webSocketConnectingSince = nil
+            // Only a disconnect drops the socket HAKit is waiting on; a bare connect() would keep it.
+            connection.disconnect()
+            connection.connect()
+            return
+        }
+
         guard Self.shouldAttemptAutomaticWebSocketConnect(for: state) else {
             Current.Log.info("skipping automatic websocket connect while state is \(state)")
             return
@@ -446,12 +475,25 @@ public class HomeAssistantAPI {
         }
     }
 
+    func downloadSession(for url: URL, needsAuth: Bool) -> Alamofire.Session {
+        if needsAuth {
+            return manager
+        }
+
+        guard let identity = url.hostAndPortIdentity,
+              URL.hostAndPortIdentities(of: server.info.connection.configuredURLs).contains(identity) else {
+            return Self.unauthenticatedManager
+        }
+
+        return serverUnauthenticatedManager
+    }
+
     public func DownloadDataAt(url: URL, needsAuth: Bool) -> Promise<URL> {
         Promise { seal in
             Task { [self] in
                 var finalURL = url
 
-                let dataManager: Alamofire.Session = needsAuth ? manager : Self.unauthenticatedManager
+                let dataManager = downloadSession(for: url, needsAuth: needsAuth)
 
                 if needsAuth {
                     guard let activeURL = await server.activeURL() else {
@@ -599,6 +641,13 @@ public class HomeAssistantAPI {
                         }
                     }
             }
+        }
+    }
+
+    public func endSession() -> Promise<Void> {
+        connection.disconnect()
+        return tokenManager.revokeToken().done { [tokenManager] _ in
+            tokenManager.handleTokenRevoked()
         }
     }
 
@@ -757,12 +806,18 @@ public class HomeAssistantAPI {
         return Mapper().toJSON(ident)
     }
 
+    /// - Parameters:
+    ///   - location: the fix to report, after any zone-event fuzzing.
+    ///   - rawLocation: the fix as CoreLocation delivered it, when `location` was changed to agree with a
+    ///     region event; `nil` means `location` is unchanged.
     public func SubmitLocation(
         updateType: LocationUpdateTrigger,
-        location rawLocation: CLLocation?,
+        location reportedLocation: CLLocation?,
+        rawLocation: CLLocation? = nil,
         zone: AppZone?
     ) -> Promise<Void> {
         let supportsInZones = server.info.version >= .inZonesOnLocationUpdate
+        let supportsRawLocation = server.info.version >= .rawLocationOnLocationUpdate
         let localMetadata = WebhookResponseLocation.localMetdata(
             trigger: updateType,
             zone: zone
@@ -777,16 +832,18 @@ public class HomeAssistantAPI {
             let update = WebhookUpdateLocation(
                 privacy: privacy,
                 trigger: updateType,
-                location: rawLocation,
+                location: reportedLocation,
+                rawLocation: rawLocation,
                 zone: zone,
                 supportsInZones: supportsInZones,
+                supportsRawLocation: supportsRawLocation,
                 currentSSID: currentSSID,
                 zonesContaining: { [server] in AppZone.zones(of: $0, in: server) }
             )
-            let location = privacy == .exact ? rawLocation : nil
+            let location = privacy == .exact ? reportedLocation : nil
 
             return firstly { () -> Promise<Void> in
-                let accuracyAuthorization: CLAccuracyAuthorization = CLLocationManager().accuracyAuthorization
+                let accuracyAuthorization = Current.locationManager.accuracyAuthorization
 
                 LocationHistoryEntry(
                     updateType: updateType,
@@ -976,7 +1033,11 @@ public class HomeAssistantAPI {
         return when(resolved: actions.map { action -> Promise<Void> in
             Current.Log.verbose("Sending action: \(action.eventType) payload: \(action.eventData)")
             return CreateEvent(eventType: action.eventType, eventData: action.eventData)
-        }).asVoid()
+        }).map { results in
+            for case let .rejected(error) in results {
+                throw error
+            }
+        }
     }
 
     public func executeActionForDomainType(domain: Domain, entityId: String, state: String) -> Promise<Void> {
@@ -1020,7 +1081,13 @@ public class HomeAssistantAPI {
         }.get { sensors in
             Current.Log.verbose("Registering sensors \(sensors.map(\.UniqueID))")
         }.thenMap { [server] sensor in
-            Current.webhooks.send(server: server, request: .init(type: "register_sensor", data: sensor.toJSON()))
+            Current.webhooks.send(
+                server: server,
+                request: .init(
+                    type: "register_sensor",
+                    data: sensor.registrationPayload(serverVersion: server.info.version)
+                )
+            )
         }.tap { result in
             Current.Log.info("finished registering sensors: \(result)")
         }.asVoid().get { [server] _ in
@@ -1217,11 +1284,38 @@ public class HomeAssistantAPI {
         }
     }
 
+    var profileNameCacheKey: String {
+        "profile-name-\(server.identifier.rawValue)"
+    }
+
+    public func cachedProfileName(completion: @escaping (String?) -> Void) {
+        Current.diskCache.value(for: profileNameCacheKey)
+            .done { (name: String) in
+                completion(name)
+            }
+            .catch { _ in
+                completion(nil)
+            }
+    }
+
+    private func updateProfileNameCache(_ name: String?) {
+        guard let name, !name.isEmpty else {
+            Current.diskCache.delete(for: profileNameCacheKey).catch { error in
+                Current.Log.error("Failed to remove cached profile name: \(error)")
+            }
+            return
+        }
+        Current.diskCache.set(name, for: profileNameCacheKey).catch { error in
+            Current.Log.error("Failed to cache profile name: \(error)")
+        }
+    }
+
     @discardableResult
     public func currentUser(completion: @escaping (HAResponseCurrentUser?) -> Void) -> HACancellable {
-        connection.send(HATypedRequest<HAResponseCurrentUser>.fetchCurrentUser()) { result in
+        connection.send(HATypedRequest<HAResponseCurrentUser>.fetchCurrentUser()) { [weak self] result in
             switch result {
             case let .success(user):
+                self?.updateProfileNameCache(user.name)
                 completion(user)
             case let .failure(error):
                 Current.Log.error("Failed to retrieve current user: \(error)")
@@ -1319,6 +1413,7 @@ public class HomeAssistantAPI {
         for user: HAResponseCurrentUser,
         completion: @escaping (UIImage?) -> Void
     ) -> HACancellable {
+        updateProfileNameCache(user.name)
         let cancellable = ProfilePictureCancellable()
 
         cachedProfilePicture { [weak self] cached in
@@ -1745,6 +1840,14 @@ extension HomeAssistantAPI: SensorObserver {
 
 extension HomeAssistantAPI: HAConnectionDelegate {
     public func connection(_ connection: HAConnection, didTransitionTo state: HAConnectionState) {
+        if case .connecting = state {
+            if webSocketConnectingSince == nil {
+                webSocketConnectingSince = Current.date()
+            }
+        } else {
+            webSocketConnectingSince = nil
+        }
+
         switch state {
         case .ready:
             resetRejectedReconnectRecovery()

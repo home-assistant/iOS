@@ -32,8 +32,6 @@ struct HomeAssistantStandByView: View {
 
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
 
-    @Environment(\.layoutDirection) private var layoutDirection
-
     @State private var logoDismissTapCount = 0
     @State private var showsEmptyStateContent = false
     @State private var showsDelayedSettingsButton = false
@@ -79,15 +77,11 @@ struct HomeAssistantStandByView: View {
 
     static func contentOffset(
         safeAreaInsets: EdgeInsets,
-        layoutDirection: LayoutDirection,
         showsEmptyState: Bool
     ) -> CGSize {
         // Widened by the horizontal inset asymmetry (iPhone Duo camera or vertical bar), then shifted by
         // half of it, so it is centered on the whole display and keeps its usual side margins.
-        let horizontal = SafeAreaCenteringOffset.horizontal(
-            safeAreaInsets: safeAreaInsets,
-            layoutDirection: layoutDirection
-        )
+        let horizontal = SafeAreaCenteringOffset.horizontal(safeAreaInsets: safeAreaInsets)
         // The empty state is anchored to the top of the vertical safe area, under its header, so it
         // only takes the horizontal correction.
         guard !showsEmptyState else { return CGSize(width: horizontal, height: 0) }
@@ -138,7 +132,6 @@ struct HomeAssistantStandByView: View {
                 ohfBrandingFooter
                     .offset(x: Self.contentOffset(
                         safeAreaInsets: proxy.safeAreaInsets,
-                        layoutDirection: layoutDirection,
                         showsEmptyState: showsEmptyState
                     ).width)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -176,7 +169,6 @@ struct HomeAssistantStandByView: View {
     private func content(safeAreaInsets: EdgeInsets) -> some View {
         let contentOffset = Self.contentOffset(
             safeAreaInsets: safeAreaInsets,
-            layoutDirection: layoutDirection,
             showsEmptyState: showsEmptyState
         )
         return VStack(spacing: DesignSystem.Spaces.three) {
@@ -244,7 +236,9 @@ struct HomeAssistantStandByView: View {
                     dismissAction: emptyState.dismissAction,
                     // The accessories stay at the safe-area edges (shifting them would push one under
                     // the vertical bar); only the picker follows the display-centered logo below it.
-                    serverSelectionHorizontalOffset: contentOffset.width
+                    serverSelectionHorizontalOffset: contentOffset.width,
+                    serverSwitcherAction: onSelectServerTapped,
+                    serverSelectionNamespace: serverSelectionNamespace
                 )
                 .opacity(contentOpacity)
             }
@@ -260,7 +254,7 @@ struct HomeAssistantStandByView: View {
                     settingsAction: emptyState.settingsAction,
                     errorDetailsAction: emptyState.errorDetailsAction,
                     reauthAction: emptyState.reauthAction,
-                    clientCertificateAction: emptyState.clientCertificateAction
+                    certificateAction: emptyState.certificateAction
                 )
                 .padding(.horizontal, -abs(contentOffset.width))
                 .offset(x: contentOffset.width)
@@ -491,12 +485,12 @@ struct HomeAssistantStandByView: View {
         }
     }
 
-    private var connectionTypeToastMessage: String {
+    var connectionTypeToastMessage: String {
         switch server.info.connection.activeURLType {
         case .internal:
             L10n.Connection.ActiveUrlType.Toast.internal
         case .remoteUI:
-            L10n.Connection.ActiveUrlType.Toast.remoteUi
+            L10n.Connection.ActiveUrlType.Toast.remoteUiLink(AppConstants.homeAssistantLinkName)
         case .external:
             L10n.Connection.ActiveUrlType.Toast.external
         case .none:
@@ -642,7 +636,7 @@ extension HomeAssistantStandByView {
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in },
-            clientCertificateAction: {},
+            certificateAction: {},
             dismissAction: {}
         )
     }

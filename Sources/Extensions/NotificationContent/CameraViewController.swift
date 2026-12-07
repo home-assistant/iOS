@@ -48,7 +48,6 @@ class CameraViewController: UIViewController, NotificationCategory {
         return indicator
     }()
 
-    #if DEBUG
     private lazy var streamTypeLabel: UILabel = {
         let label = UILabel()
         label.textColor = .white
@@ -60,7 +59,6 @@ class CameraViewController: UIViewController, NotificationCategory {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-    #endif
 
     required init(api: HomeAssistantAPI, notification: UNNotification, attachmentURL: URL?) throws {
         guard let entityId = notification.request.content.userInfo["entity_id"] as? String,
@@ -101,14 +99,13 @@ class CameraViewController: UIViewController, NotificationCategory {
             muteButton.heightAnchor.constraint(equalToConstant: 36),
         ])
 
-        #if DEBUG
         view.addSubview(streamTypeLabel)
+        streamTypeLabel.isHidden = true
         NSLayoutConstraint.activate([
             streamTypeLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
             streamTypeLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             streamTypeLabel.heightAnchor.constraint(equalToConstant: 22),
         ])
-        #endif
     }
 
     var activeViewController: (UIViewController & CameraStreamHandler)? {
@@ -134,9 +131,7 @@ class CameraViewController: UIViewController, NotificationCategory {
 
                 view.bringSubviewToFront(loadingIndicator)
                 view.bringSubviewToFront(muteButton)
-                #if DEBUG
                 view.bringSubviewToFront(streamTypeLabel)
-                #endif
                 updateOverlays()
             }
         }
@@ -202,15 +197,16 @@ class CameraViewController: UIViewController, NotificationCategory {
     private func updateOverlays() {
         guard let active = activeViewController else {
             muteButton.isHidden = true
+            streamTypeLabel.isHidden = true
             return
         }
         active.setMuted(isMuted)
         muteButton.isHidden = !active.hasAudio
         updateMuteIcon()
 
-        #if DEBUG
-        streamTypeLabel.text = " \(debugStreamName(for: active)) "
-        #endif
+        let playerType = Current.settingsStore.showCameraStreamTypeBadge ? Self.playerType(of: active) : nil
+        streamTypeLabel.text = playerType.map { " \($0.displayName) " }
+        streamTypeLabel.isHidden = playerType == nil
     }
 
     private func updateMuteIcon() {
@@ -235,20 +231,18 @@ class CameraViewController: UIViewController, NotificationCategory {
         updateMuteIcon()
     }
 
-    #if DEBUG
-    private func debugStreamName(for controller: UIViewController & CameraStreamHandler) -> String {
+    private static func playerType(of controller: UIViewController & CameraStreamHandler) -> CameraPlayerType? {
         if controller is CameraStreamWebRTCViewController {
-            return "WebRTC"
+            return .webRTC
         }
         if controller is CameraStreamHLSViewController {
-            return "AVPlayer (HLS)"
+            return .hls
         }
         if controller is CameraStreamMJPEGViewController {
-            return "MJPEG"
+            return .mjpeg
         }
-        return String(describing: type(of: controller))
+        return nil
     }
-    #endif
 
     enum CameraViewControllerError: LocalizedError {
         case noControllers

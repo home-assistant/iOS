@@ -1,9 +1,10 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
 // Serialized: the tests override the shared `Current.device`, which concurrent tests would race on.
-@Suite(.serialized)
+@Suite(.sharedState)
 struct WatchDeviceSensorsTests {
     /// Runs `body` with the device reporting one battery at `level`, charging, restoring the shared
     /// environment afterwards so other suites see the defaults.
@@ -48,7 +49,11 @@ struct WatchDeviceSensorsTests {
     @Test func registrationPayloadCarriesEnablement() throws {
         let sensor = try #require(withChargingBattery { WatchDeviceSensors.current().first })
 
-        let enabled = WatchDeviceSensors.registrationPayload(sensor: sensor, enabled: true)
+        let enabled = WatchDeviceSensors.registrationPayload(
+            sensor: sensor,
+            enabled: true,
+            serverVersion: .registerSensorAcceptsNullMetadata
+        )
         #expect(enabled["unique_id"] as? String == "battery_level")
         #expect(enabled["name"] as? String == "Battery Level")
         #expect(enabled["disabled"] as? Bool == false)
@@ -58,11 +63,28 @@ struct WatchDeviceSensorsTests {
     @Test func registrationPayloadRedactsASensorThatIsOff() throws {
         let sensor = try #require(withChargingBattery { WatchDeviceSensors.current().first })
 
-        let disabled = WatchDeviceSensors.registrationPayload(sensor: sensor, enabled: false)
+        let disabled = WatchDeviceSensors.registrationPayload(
+            sensor: sensor,
+            enabled: false,
+            serverVersion: .registerSensorAcceptsNullMetadata
+        )
         #expect(disabled["unique_id"] as? String == "battery_level")
         #expect(disabled["name"] as? String == "Battery Level")
         #expect(disabled["disabled"] as? Bool == true)
         #expect(disabled["state"] as? String == "unavailable")
+    }
+
+    @Test func registrationPayloadKeepsMetadataOfASensorThatIsOff() throws {
+        let sensor = try #require(withChargingBattery { WatchDeviceSensors.current().first })
+
+        let disabled = WatchDeviceSensors.registrationPayload(
+            sensor: sensor,
+            enabled: false,
+            serverVersion: .registerSensorAcceptsNullMetadata
+        )
+        #expect(disabled["device_class"] as? String == "battery")
+        #expect(disabled["unit_of_measurement"] as? String == "%")
+        #expect(disabled["state_class"] is NSNull)
     }
 
     @Test func updatePayloadRedactsSensorsThatAreOff() throws {

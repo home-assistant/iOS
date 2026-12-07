@@ -65,6 +65,7 @@ struct ServerReauthenticator {
                     serverInfo.connection.set(address: correctedURL, for: urlType)
                 }
             }
+            RefreshTokenHistory().recordIssue(of: tokenInfo.refreshToken, for: server.identifier.rawValue)
         }
     }
 

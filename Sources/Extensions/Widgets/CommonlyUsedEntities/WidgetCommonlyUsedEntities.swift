@@ -56,7 +56,8 @@ struct WidgetCommonlyUsedEntities: Widget {
         items: [MagicItem],
         infoProvider: MagicItemProviderProtocol,
         states: [MagicItem: WidgetEntityState],
-        showStates: Bool
+        showStates: Bool,
+        tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         items.map { magicItem in
             let info = infoProvider.getInfo(for: magicItem)
@@ -89,8 +90,8 @@ struct WidgetCommonlyUsedEntities: Widget {
             // The icon controls the entity and the rest of the tile opens it, the way the
             // frontend's tile card behaves. An entity the widget can't act on has both halves
             // opening it, so there is nothing to split and the tile stays a single control.
-            let iconInteractionType = magicItem.widgetInteractionType
-            let tapInteractionType = magicItem.widgetTapInteractionType
+            let iconInteractionType = magicItem.widgetInteractionType(defaults: tileActionDefaults)
+            let tapInteractionType = magicItem.widgetTapInteractionType(defaults: tileActionDefaults)
             let isSplit = iconInteractionType != tapInteractionType
             // Area above the name and state below it, the way the Home app stacks a tile: one
             // line each, so a long area no longer pushes the state off the end of a shared line.
@@ -103,13 +104,14 @@ struct WidgetCommonlyUsedEntities: Widget {
                 interactionType: isSplit ? tapInteractionType : iconInteractionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(defaults: tileActionDefaults),
                 textColor: Color(uiColor: .label),
                 iconColor: iconColor,
                 backgroundColor: Color.tileBackground,
                 useCustomColors: false,
                 showConfirmation: false,
-                requiresConfirmation: false
+                requiresConfirmation: false,
+                optimisticToggle: .init(domain: magicItem.domain, state: showStates ? state : nil)
             )
         }
     }

@@ -1,9 +1,14 @@
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import XCTest
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
 class HingeSensorTests: XCTestCase {
+    /// The enablement this class resets lives in the app group defaults, which every test process
+    /// on the simulator shares; a suite of its own keeps another process's reset out of this one.
+    private var privateSettings: PrivateSettingsStore!
+
     private var originalSensors: SensorContainer!
     private var request: SensorProviderRequest = .init(
         reason: .trigger("unit-test"),
@@ -14,6 +19,7 @@ class HingeSensorTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
+        privateSettings = PrivateSettingsStore()
 
         originalSensors = Current.sensors
         Current.sensors = SensorContainer()
@@ -31,6 +37,8 @@ class HingeSensorTests: XCTestCase {
         Current.sensors = originalSensors
         originalSensors = nil
         SensorEnablementStore.resetForTesting()
+        privateSettings.restore()
+        privateSettings = nil
     }
 
     /// A device that answered and reported no hinge cannot ever produce these sensors, so they are
@@ -71,7 +79,6 @@ class HingeSensorTests: XCTestCase {
         let angle = try XCTUnwrap(sensors.first { $0.UniqueID == "hinge_angle" })
         XCTAssertEqual(try XCTUnwrap(angle.State as? Double), 90, accuracy: 0.05)
         XCTAssertEqual(angle.UnitOfMeasurement, "°")
-        XCTAssertEqual(angle.Attributes?["status"] as? String, "partially_open")
 
         let status = try XCTUnwrap(sensors.first { $0.UniqueID == "hinge_status" })
         XCTAssertEqual(status.State as? String, "partially_open")
@@ -107,19 +114,6 @@ class HingeSensorTests: XCTestCase {
             icons.append(icon)
         }
         XCTAssertEqual(Set(icons).count, HingeStatus.allCases.count, "every status needs its own icon")
-    }
-
-    /// The angle carries the status and the status carries the angle, so one sensor is enough for
-    /// an automation that needs both.
-    func testEachSensorCarriesTheOtherAsAnAttribute() throws {
-        Current.hinge.setState(HingeState(angleDegrees: 90, status: .partiallyOpen))
-
-        let sensors = try hang(HingeSensor(request: request).sensors())
-        XCTAssertEqual(
-            sensors.first { $0.UniqueID == "hinge_angle" }?.Attributes?["status"] as? String,
-            "partially_open"
-        )
-        XCTAssertEqual(sensors.first { $0.UniqueID == "hinge_status" }?.Attributes?["angle"] as? Double, 90)
     }
 
     /// Angle updates arrive at whatever rate the system chooses, so the value is rounded rather

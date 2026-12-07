@@ -29,7 +29,19 @@ struct WidgetTileInteraction {
                 } else {
                     return AnyView(legacyLinkContent(model: model, sizeStyle: sizeStyle, tile: tile))
                 }
+            } else if let toggle = model.optimisticToggle,
+                      let intent = optimisticIntent(for: model.interactionType, model: model) {
+                return AnyView(
+                    Toggle(isOn: toggle.isOn, intent: intent) { tile }
+                        .toggleStyle(WidgetEntityToggleStyle(
+                            initialIsOn: toggle.isOn,
+                            onColor: toggle.onColor,
+                            offColor: toggle.offColor
+                        ))
+                )
             } else if let intent = intent(for: model, isConfirmationDone: false) {
+                // No `invalidatableContent()` on the label of a tile's intent button, here or below:
+                // with it a tap on the tile opens the app and the intent never runs (#6257).
                 return AnyView(
                     Button(intent: intent) {
                         tile
@@ -97,6 +109,14 @@ struct WidgetTileInteraction {
             Link(destination: url.withWidgetAuthenticity()) {
                 content
             }
+        } else if let toggle = model.optimisticToggle,
+                  let intent = optimisticIntent(for: interactionType, model: model) {
+            Toggle(isOn: toggle.isOn, intent: intent) { content }
+                .toggleStyle(WidgetEntityToggleStyle(
+                    initialIsOn: toggle.isOn,
+                    onColor: toggle.onColor,
+                    offColor: toggle.offColor
+                ))
         } else if let intent = intent(for: interactionType, model: model) {
             Button(intent: intent) {
                 content
@@ -105,6 +125,26 @@ struct WidgetTileInteraction {
         } else {
             content
         }
+    }
+
+    @available(iOS 17.0, *)
+    func optimisticIntent(
+        for interactionType: WidgetInteractionType,
+        model: WidgetBasicViewModel
+    ) -> CustomWidgetToggleAppIntent? {
+        guard !family.isLockScreenAccessory, !model.requiresConfirmation, !model.showConfirmation, !model.disabled,
+              let toggle = model.optimisticToggle,
+              case let .appIntent(.toggle(entityId, domain, serverId)) = interactionType,
+              let entityDomain = Domain(rawValue: domain), WidgetOptimisticToggle.supports(entityDomain) else {
+            return nil
+        }
+        let intent = CustomWidgetToggleAppIntent()
+        intent.domain = domain
+        intent.entityId = entityId
+        intent.serverId = serverId
+        intent.widgetShowingStates = model.subtitle != nil
+        intent.targetValue = !toggle.isOn
+        return intent
     }
 
     /// The tile a link shows: as drawn, except on the versions of iOS that only tinted buttons and

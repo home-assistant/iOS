@@ -4,9 +4,11 @@ import Foundation
 /// Custom SessionDelegate that handles client certificate authentication (mTLS)
 open class ClientCertificateSessionDelegate: SessionDelegate, @unchecked Sendable {
     private let server: Server
+    private let presentsCertificateOnlyToServerHosts: Bool
 
-    public init(server: Server) {
+    public init(server: Server, presentsCertificateOnlyToServerHosts: Bool = false) {
         self.server = server
+        self.presentsCertificateOnlyToServerHosts = presentsCertificateOnlyToServerHosts
         super.init()
     }
 
@@ -18,12 +20,21 @@ open class ClientCertificateSessionDelegate: SessionDelegate, @unchecked Sendabl
     ) {
         // Handle client certificate challenge
         if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodClientCertificate {
+            guard !presentsCertificateOnlyToServerHosts || isServerHost(challenge.protectionSpace) else {
+                completionHandler(.performDefaultHandling, nil)
+                return
+            }
             handleClientCertificateChallenge(challenge, completionHandler: completionHandler)
             return
         }
 
         // Let parent handle other challenges (server trust, etc.)
         super.urlSession(session, task: task, didReceive: challenge, completionHandler: completionHandler)
+    }
+
+    private func isServerHost(_ protectionSpace: URLProtectionSpace) -> Bool {
+        let identity = "\(protectionSpace.host.lowercased()):\(protectionSpace.port)"
+        return URL.hostAndPortIdentities(of: server.info.connection.configuredURLs).contains(identity)
     }
 
     private func handleClientCertificateChallenge(

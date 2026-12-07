@@ -2,12 +2,13 @@ import Foundation
 @testable import HomeAssistant
 import PromiseKit
 @testable import Shared
+import SharedTesting
 import SwiftUI
 import Testing
 import UIKit
 
 // Serialized: the tests swap `Current` and the app group's stored registration identifier.
-@Suite(.serialized)
+@Suite(.sharedState)
 @MainActor
 struct RestoredRegistrationsViewModelTests {
     private struct RegisterFailure: Error {}
@@ -26,6 +27,7 @@ struct RestoredRegistrationsViewModelTests {
             SettingsStore.integrationDeviceIDKey,
             SettingsStore.integrationDeviceIDOwnerKey,
             SettingsStore.registrationRecordsKey,
+            RegistrationOwnership.earlierRegistrationsAdoptedKey,
         ]
         let previousValues = keys.map { prefs.object(forKey: $0) }
         defer {
@@ -42,6 +44,7 @@ struct RestoredRegistrationsViewModelTests {
         Current.device.identifierForVendor = { "this-device" }
         Current.isCatalyst = false
         keys.forEach(prefs.removeObject(forKey:))
+        prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
         prefs.set("other-device", forKey: SettingsStore.integrationDeviceIDKey)
         try await body(servers)
     }

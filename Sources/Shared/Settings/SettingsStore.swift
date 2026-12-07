@@ -6,9 +6,15 @@ import UIKit
 
 public class SettingsStore {
     let keychain = AppConstants.Keychain
-    let prefs = UserDefaults(suiteName: AppConstants.AppGroupID)!
+    let prefs: UserDefaults
     private let seenWhatsNewReleaseIDsKey = "seenWhatsNewReleaseIDs"
     private let seenTestFlightMessageIDsKey = "seenTestFlightMessageIDs"
+
+    /// - Parameter prefs: the app group defaults. Tests pass a suite of their own, because every
+    ///   process on a simulator shares the app group's, including test processes running at once.
+    init(prefs: UserDefaults = UserDefaults(suiteName: AppConstants.AppGroupID)!) {
+        self.prefs = prefs
+    }
 
     /// These will only be posted on the main thread
     public static let webViewRelatedSettingDidChange: Notification.Name = .init("webViewRelatedSettingDidChange")
@@ -185,12 +191,7 @@ public class SettingsStore {
     }
 
     public func isLocationEnabled(for state: UIApplication.State) -> Bool {
-        let authorizationStatus: CLAuthorizationStatus
-
-        let locationManager = CLLocationManager()
-        authorizationStatus = locationManager.authorizationStatus
-
-        switch authorizationStatus {
+        switch Current.location.permissionStatus() {
         case .authorizedAlways:
             return true
         case .authorizedWhenInUse:
@@ -363,12 +364,18 @@ public class SettingsStore {
         }
     }
 
+    /// The page "Remember Last Page" reopens, as a relative reference that keeps its percent encoding.
+    ///
+    /// It has its own key because older builds saved the decoded path under `lastActiveURLPath`, and
+    /// some of those values joined a query to the path with "&", which reopens a blank page on every
+    /// launch. That old value is never read, and the first save removes it.
     public var lastActiveURLPath: String? {
         get {
-            prefs.string(forKey: "lastActiveURLPath")
+            prefs.string(forKey: "lastActiveRelativeURL")
         }
         set {
-            prefs.set(newValue, forKey: "lastActiveURLPath")
+            prefs.set(newValue, forKey: "lastActiveRelativeURL")
+            prefs.removeObject(forKey: "lastActiveURLPath")
         }
     }
 
@@ -476,6 +483,8 @@ public class SettingsStore {
             prefs.set(newValue, forKey: "migratedShakeGestureToNone")
         }
     }
+
+    public static let newInstallPeriodicUpdateInterval: TimeInterval = 900
 
     public var periodicUpdateInterval: TimeInterval? {
         get {
@@ -712,6 +721,21 @@ public class SettingsStore {
         }
     }
 
+    /// What entity tiles on every widget do when their item is left on "Default". Kept in the app
+    /// group, where the widget extension reads it.
+    public var widgetTileActionDefaults: WidgetTileActionDefaults {
+        get {
+            guard let data = prefs.data(forKey: "widgetTileActionDefaults"),
+                  let decoded = try? JSONDecoder().decode(WidgetTileActionDefaults.self, from: data) else {
+                return .builtIn
+            }
+            return decoded
+        }
+        set {
+            prefs.set(try? JSONEncoder().encode(newValue), forKey: "widgetTileActionDefaults")
+        }
+    }
+
     public var widgetAuthenticityToken: String {
         let key = "widgetAuthenticityToken"
 
@@ -764,6 +788,24 @@ public class SettingsStore {
         }
         set {
             prefs.set(newValue, forKey: "notifyOnLocalPushStateChanges")
+        }
+    }
+
+    public var holdPrivateWebRTCCandidates: Bool {
+        get {
+            prefs.bool(forKey: "holdPrivateWebRTCCandidates")
+        }
+        set {
+            prefs.set(newValue, forKey: "holdPrivateWebRTCCandidates")
+        }
+    }
+
+    public var showCameraStreamTypeBadge: Bool {
+        get {
+            prefs.bool(forKey: "showCameraStreamTypeBadge")
+        }
+        set {
+            prefs.set(newValue, forKey: "showCameraStreamTypeBadge")
         }
     }
 

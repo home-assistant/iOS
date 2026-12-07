@@ -18,6 +18,7 @@ final class AssistEntryPointsTests: XCTestCase {
 
     private var delegate: SessionDelegate!
     private var previousServers: ServerManager!
+    private var previousCachedApis: [Identifier<Server>: HomeAssistantAPI]!
     private var servers: FakeServerManager!
     private var server: Server!
 
@@ -28,6 +29,7 @@ final class AssistEntryPointsTests: XCTestCase {
         AssistSession.shared.inProgress = true
 
         previousServers = Current.servers
+        previousCachedApis = Current.cachedApis
         servers = FakeServerManager(initial: 0)
         server = servers.addFake()
         Current.servers = servers
@@ -47,6 +49,11 @@ final class AssistEntryPointsTests: XCTestCase {
         AssistSession.shared.delegate = nil
         AssistSession.shared.inProgress = false
         Current.servers = previousServers
+        // The code under test caches an API for its server. XCTest keeps this test case alive for the
+        // whole run, and an API left in the cache stays registered with the app's sensor container,
+        // which every later sensor signal fans out to.
+        Current.cachedApis = previousCachedApis
+        previousCachedApis = nil
         previousServers = nil
         servers = nil
         server = nil
@@ -106,7 +113,8 @@ final class AssistEntryPointsTests: XCTestCase {
 
     @MainActor
     func testAssistDeeplinkOpensAssistWithItsQueryParameters() throws {
-        let handler = IncomingURLHandler(coordinator: MockAppCoordinator())
+        let coordinator = MockAppCoordinator()
+        let handler = IncomingURLHandler(coordinator: coordinator)
         Current.sceneManager.setWebViewController(makeWebViewController())
 
         let url = try XCTUnwrap(URL(
@@ -123,5 +131,27 @@ final class AssistEntryPointsTests: XCTestCase {
         XCTAssertEqual(delegate.contexts.first?.server.identifier, server.identifier)
         XCTAssertEqual(delegate.contexts.first?.pipelineId, "pipeline-2")
         XCTAssertEqual(delegate.contexts.first?.autoStartRecording, true)
+        XCTAssertEqual(coordinator.dismissPresentedContentCallCount, 0)
+    }
+
+    @MainActor
+    func testAssistDeeplinkWithoutARunningSessionDismissesPresentedContentFirst() throws {
+        AssistSession.shared.inProgress = false
+        let coordinator = MockAppCoordinator()
+        coordinator.completesPresentedContentDismissal = false
+        let handler = IncomingURLHandler(coordinator: coordinator)
+        Current.sceneManager.setWebViewController(makeWebViewController())
+
+        let url = try XCTUnwrap(URL(
+            string: "\(AppConstants.deeplinkURL.absoluteString)assist/?serverId=\(server.identifier.rawValue)"
+        ))
+
+        XCTAssertTrue(handler.handle(url: url))
+        let routed = expectation(description: "deeplink routed")
+        Current.sceneManager.webViewControllerPromise.done { _ in routed.fulfill() }
+        wait(for: [routed], timeout: 30)
+
+        XCTAssertEqual(coordinator.dismissPresentedContentCallCount, 1)
+        XCTAssertTrue(delegate.contexts.isEmpty)
     }
 }
