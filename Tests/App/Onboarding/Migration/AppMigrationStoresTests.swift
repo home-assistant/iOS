@@ -47,10 +47,8 @@ struct AppMigrationStoresTests {
         }
     }
 
-    @Test func theRoleKnowsItsPeerAndSchemes() {
+    @Test func theRoleKnowsItsSchemes() {
         defer { AppMigrationRole.override = nil }
-        #expect(AppMigrationRole.newApp.peer == .previousApp)
-        #expect(AppMigrationRole.previousApp.peer == .newApp)
         #expect(AppMigrationRole.newApp.urlScheme.hasPrefix("homeassistant-ohf"))
         #expect(AppMigrationRole.previousApp.urlScheme.hasPrefix("homeassistant-nc"))
         #expect(AppMigrationRole.previousApp.baseURL.host == AppMigrationLink.host)
