@@ -103,6 +103,8 @@ CI runs on GitHub Actions (`.github/workflows/ci.yml`):
 
 All lint checks and tests must pass before a PR can be merged.
 
+A separate, advisory `Dead code` workflow (`.github/workflows/dead_code.yml`) scans the iOS and Mac Catalyst builds with Periphery and comments when the lines a PR changes declare something nothing uses. It never blocks a merge: remove what it lists, or mark a declaration used in a way Periphery cannot see with `// periphery:ignore` and say why. Run it locally with `Tools/build_tool periphery scan` (see `Tools/README.md`).
+
 ### Changing a GitHub workflow
 
 - Run `yamllint` on the changed files.
