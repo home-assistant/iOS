@@ -63,13 +63,9 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         func content(
             after previous: ActivityContent<HALiveActivityAttributes.ContentState>?
         ) -> ActivityContent<HALiveActivityAttributes.ContentState> {
-            var carried = state
-            if let previous {
-                carried = LiveActivityRegistry.carryForwardChronometerAnchor(previous: previous.state, new: carried)
-            }
-            return ActivityContent(
-                state: carried,
-                staleDate: LiveActivityRegistry.staleDate(for: carried),
+            ActivityContent(
+                state: state,
+                staleDate: LiveActivityRegistry.staleDate(for: state),
                 relevanceScore: relevanceScore ?? previous?.relevanceScore ?? kLiveActivityDefaultRelevanceScore
             )
         }
@@ -469,34 +465,6 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
             return max(end.addingTimeInterval(2), Date().addingTimeInterval(2))
         }
         return Date().addingTimeInterval(kLiveActivityStaleInterval)
-    }
-
-    // MARK: - Bounded Count-Up Anchor
-
-    /// Preserve a bounded count-up's start anchor across updates.
-    ///
-    /// A bounded count-up is requested with a negative relative `when`, which the handler resolves
-    /// to `chronometerStart = now` and `countdownEnd = now + |when|`. An update that re-sends the
-    /// same `when` re-stamps both from its own receipt time, which would visually reset the elapsed
-    /// timer to 0:00. When the previous state is a bounded count-up of the same duration (within
-    /// 1 s, absorbing parse-time jitter), keep its anchor and end so the timer keeps running;
-    /// a different duration means a new timer and re-anchors as sent.
-    static func carryForwardChronometerAnchor(
-        previous: HALiveActivityAttributes.ContentState,
-        new: HALiveActivityAttributes.ContentState
-    ) -> HALiveActivityAttributes.ContentState {
-        guard new.chronometer == true,
-              let newStart = new.chronometerStart,
-              let newEnd = new.countdownEnd,
-              let previousStart = previous.chronometerStart,
-              let previousEnd = previous.countdownEnd else { return new }
-        let newDuration = newEnd.timeIntervalSince(newStart)
-        let previousDuration = previousEnd.timeIntervalSince(previousStart)
-        guard abs(newDuration - previousDuration) < 1 else { return new }
-        var carried = new
-        carried.chronometerStart = previousStart
-        carried.countdownEnd = previousEnd
-        return carried
     }
 
     // MARK: - Private — Duplicate Resolution
