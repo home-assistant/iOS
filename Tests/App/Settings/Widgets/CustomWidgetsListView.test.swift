@@ -104,7 +104,7 @@ struct CustomWidgetsListViewTests {
             let names = try await database.read { db in try CustomWidget.fetchAll(db).map(\.name).sorted() }
             #expect(names == ["Bedroom", "Cameras"])
 
-            await driver.tapRow(IndexPath(item: 0, section: 3))
+            await #expect(driver.tapButton(titled: L10n.Settings.Widgets.Custom.DeleteAll.title))
             await #expect(driver.waitUntil { driver.alert != nil })
             await driver.tapAlertButton(L10n.cancelLabel)
             let remaining = try await database.read { db in try CustomWidget.fetchCount(db) }
