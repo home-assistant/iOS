@@ -31,11 +31,13 @@ struct CatalystToastHostInstaller: UIViewRepresentable {
         Coordinator()
     }
 
-    /// Hosts the toast directly as a top-level subview of the Catalyst `UIWindow` and brings it to
-    /// front on presentation, so toasts remain visible above `.overFullScreen` camera overlays and sheets
-    /// without relying on a second `UIWindow`.
+    /// Hosts the toast directly as a top-level subview of the Catalyst `UIWindow` with an elevated
+    /// `layer.zPosition`, so toasts stay visible above `.overFullScreen` camera overlays and sheets
+    /// even when those views are presented right after `ToastPresenter.shared.show(...)` (e.g.
+    /// `kiosk_show_camera`), without relying on a second `UIWindow`.
     final class Coordinator {
         private static let hideDelay: TimeInterval = 0.6
+        private static let overlayZPosition: CGFloat = 10_000
 
         private weak var window: UIWindow?
         private var hostingController: UIHostingController<ToastWindowContent>?
@@ -53,6 +55,7 @@ struct CatalystToastHostInstaller: UIViewRepresentable {
                 hostingController.view.isUserInteractionEnabled = false
                 hostingController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
                 hostingController.view.frame = window.bounds
+                hostingController.view.layer.zPosition = Self.overlayZPosition
                 hostingController.view.isHidden = !isPresenting
                 window.addSubview(hostingController.view)
                 self.hostingController = hostingController
