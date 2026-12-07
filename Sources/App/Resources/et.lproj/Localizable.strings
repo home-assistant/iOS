@@ -1096,6 +1096,7 @@
 "live_activity.sample.count_down.note" = "kronomeeter, mille parameetrid on when: 2700 ja when_relative: true — 45-minutiline tagasilugemine. Värvitud ajariba (progress_bar_color) tühjeneb aja möödudes.";
 "live_activity.sample.count_down.summary" = "45-minutiline loendur, nagu köögitaimer.";
 "live_activity.sample.count_down.title" = "Ahju taimer · 45 min loendur";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "Kronomeeter, mille parameetrid `when: 0` ja `when_relative: true` on määratud, näitab „nüüd“, seega loendab taimer aega ülespoole — kuvades tegevuse algusest möödunud aega. Edasiliikumisriba puudub: piiramatu ülespoole loendamisel ei ole lõppu. Sihtmärgini ülespoole loendamiseks kasuta selle asemel negatiivset `when`-väärtust.";
 "live_activity.sample.count_up.summary" = "Taimer, mis loeb nullist ülespoole.";
 "live_activity.sample.count_up.title" = "Pesumasin · Loendur";
@@ -1135,6 +1136,10 @@
 "live_activity.sample.washing.note" = "Protsess kulgeb läbi viie nimetatud etapi; criticalText jälgib praegust etappi. Lõpetamisel muutub ikoon linnukeseks.";
 "live_activity.sample.washing.summary" = "Pesutsükkel läbib iga oma etapi.";
 "live_activity.sample.washing.title" = "Pesumasin · Etapimärgised";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start juhib tegevust mitme värskenduse kaudu. Lukusta ekraan, et neid otseülekandes vaadata.";
 "live_activity.samples.animated_title" = "Näidis · Animeeritud";
 "live_activity.samples.copied" = "Kopeeritud";
@@ -1617,6 +1622,9 @@ Sildid toimivad igas seadmes, kuhu on paigaldatud Home Assistant, millel on nend
 "sensors.camera_stream.setting.stream_port" = "Stream port";
 "sensors.camera_stream.setting.username" = "Username";
 "sensors.geocoded_location.setting.use_zones" = "Kasuta tsooni nime";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servers sharing an ID";
 "server_identity.about.fix.body" = "Give one of the servers a new ID. On the same network Home Assistant offers this in Settings › Repairs. Otherwise remove the file .storage/core.uuid on one server and restart it. Data and configuration are not affected.";
 "server_identity.about.fix.title" = "How to fix it";
@@ -3180,6 +3188,9 @@ Kuigi ühtegi URL-i ei peeta turvaliseks, ei sünkroniseerita selle serveri andm
 "web_view.empty_state.open_settings_button" = "Ava rakenduse seaded";
 "web_view.empty_state.reauthenticate_button" = "Taastuvasta";
 "web_view.empty_state.retry_button" = "Proovi uuesti";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Oled ühenduseta";
 "web_view.no_url_available.body" = "🔐 Turvavalikute tõttu pole meil lubatud ühtegi URL-i kasutada. \
  \
