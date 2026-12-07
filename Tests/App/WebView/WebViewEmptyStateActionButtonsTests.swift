@@ -4,8 +4,12 @@ import XCTest
 
 @MainActor
 final class WebViewEmptyStateActionButtonsTests: XCTestCase {
-    func testClientCertificateStylesRunTheImportAction() {
-        for style in [WebViewEmptyStateStyle.clientCertificateRequired, .clientCertificateRejected] {
+    func testCertificateStylesRunTheCertificateAction() {
+        for style in [
+            WebViewEmptyStateStyle.serverCertificateUntrusted,
+            .clientCertificateRequired,
+            .clientCertificateRejected,
+        ] {
             var imported = false
             var retried = false
             var reauthenticated = false
@@ -16,12 +20,12 @@ final class WebViewEmptyStateActionButtonsTests: XCTestCase {
                 settingsAction: {},
                 errorDetailsAction: {},
                 reauthAction: { _ in reauthenticated = true },
-                clientCertificateAction: { imported = true }
+                certificateAction: { imported = true }
             )
 
             sut.performPrimaryAction()
 
-            XCTAssertTrue(imported, "expected \(style) to open the certificate import")
+            XCTAssertTrue(imported, "expected \(style) to run the certificate action")
             XCTAssertFalse(retried)
             XCTAssertFalse(reauthenticated)
         }
@@ -36,7 +40,7 @@ final class WebViewEmptyStateActionButtonsTests: XCTestCase {
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in reauthenticated = true },
-            clientCertificateAction: {}
+            certificateAction: {}
         )
 
         sut.performPrimaryAction()

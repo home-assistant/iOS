@@ -34,6 +34,16 @@ enum WebhookError: LocalizedError, Equatable, CancellableError {
     }
 }
 
+public extension WebhookManager {
+    /// The HTTP status code a webhook request was turned down with, when that is why it failed.
+    static func unacceptableStatusCode(of error: Error) -> Int? {
+        if case let WebhookError.unacceptableStatusCode(statusCode) = error {
+            return statusCode
+        }
+        return nil
+    }
+}
+
 public class WebhookManager: NSObject {
     public static func isManager(forSessionIdentifier identifier: String) -> Bool {
         identifier.starts(with: baseURLSessionIdentifier)

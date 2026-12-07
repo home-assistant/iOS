@@ -99,6 +99,8 @@ Current.Log.error("Failed: \(error.localizedDescription)")
 Current.Log.verbose("Debug detail")
 ```
 
+Logs are attached to bug reports, so never log a secret: access or refresh tokens, push tokens, webhook IDs or URLs, cloudhook URLs, or URLs carrying credentials. This also covers client events and anything sent with diagnostics. Log that the value exists or changed, not the value.
+
 ## `with()` Helper
 
 `with(_:update:)` in `Sources/Shared/Common/With.swift` is used for fluent inline initialization:

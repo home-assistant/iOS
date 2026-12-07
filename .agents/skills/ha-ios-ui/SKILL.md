@@ -1,6 +1,6 @@
 ---
 name: ha-ios-ui
-description: "SwiftUI and UIKit UI conventions for Home Assistant iOS. Use when building views, choosing SwiftUI vs UIKit, bridging with embeddedInHostingController(), building reusable components in the HADesignSystem package, or following the one-struct-per-file, inline-body, and #Preview rules."
+description: "SwiftUI and UIKit UI conventions for Home Assistant iOS. Use when building views, choosing SwiftUI vs UIKit, bridging with embeddedInHostingController(), building reusable components in the HADesignSystem package, checking a screen on iPhone Duo, iPad, Mac, large text sizes or right-to-left, adding accessibility labels, or following the one-struct-per-file, inline-body, and #Preview rules."
 ---
 
 # UI Patterns
@@ -18,6 +18,30 @@ description: "SwiftUI and UIKit UI conventions for Home Assistant iOS. Use when 
 - **Always add a `#Preview`**: every SwiftUI view must ship with a preview so it can be checked quickly in Xcode.
 - **No navigation title under an Apple-like header**: when a screen's `List` opens with `AppleLikeListTopRowHeader`, that header is the screen's title, so do not also apply `.navigationTitle` — the two titles end up stacked once the header scrolls under the bar. Screens without the header (a "How it works?" explainer, say) still set `.navigationTitle` as usual.
 - **Snapshot tests for new features**: any new feature that adds UI must include snapshot tests (see the `ha-ios-testing` skill).
+
+## Check Every Layout
+
+Before opening a PR that adds or changes a screen or sheet, check it in each of these. Most layout follow-up PRs came from one of them being skipped.
+
+- **iPhone Duo**, closed and open. The open screen reserves an 84pt vertical bar strip on one side, so the horizontal insets are not symmetric.
+- **iPad**, full screen and in a window, with the status bar shown and hidden.
+- **Mac (Catalyst).**
+- **An accessibility text size.** A sheet limited to the medium detent must scroll, or its buttons end up out of reach.
+- **Right-to-left.** Use leading/trailing edges; `.offset(x:)` and physical left/right padding do not flip.
+
+On an ordinary screen, apply `ignoresSafeArea` to the background only, not to the content. Screens that are meant to fill the display (a camera or video player, kiosk mode, a full-screen overlay) may apply it to their content, and keep their controls inside the safe area.
+
+## Mac and iPad Are Platforms of Their Own
+
+- Present a screen the way the existing flow does on that platform. If a presenter pushes a page on Catalyst instead of showing a sheet, new screens in that flow do the same.
+- Don't offer what the platform hides or can't do: a settings search entry for a row hidden on Catalyst, an Apple Watch action on iPad.
+- Tests that depend on the platform set `Current.isCatalyst` explicitly instead of relying on the default.
+
+## Accessibility
+
+- An icon-only control has an `accessibilityLabel`.
+- A control whose state is shown only by its glyph or color (repeat, shuffle, mute, a toggle) exposes that state with `accessibilityValue`.
+- A slider the user can't change is not adjustable to VoiceOver.
 
 ## Design System & Reusable Components (`HADesignSystem`)
 

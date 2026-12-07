@@ -38,12 +38,22 @@ struct WebViewEmptyStateMessage: View {
             style.body
         case .recoveredServerNeedingReauthentication:
             L10n.Onboarding.ServerImport.Reauthenticate.message(server.info.name)
+        case .serverCertificateUntrusted:
+            L10n.WebView.EmptyState.ServerCertificate.Untrusted.body(server.info.name)
         case .clientCertificateRequired:
             L10n.WebView.EmptyState.ClientCertificate.Required.body(server.info.name)
         case .clientCertificateRejected:
             L10n.WebView.EmptyState.ClientCertificate.Rejected.body(server.info.name)
         }
     }
+}
+
+#Preview("Untrusted Server Certificate") {
+    WebViewEmptyStateMessage(
+        style: .serverCertificateUntrusted,
+        server: ServerFixture.standard,
+        complementaryMessageAction: {}
+    )
 }
 
 #Preview("Client Certificate Required") {

@@ -14,6 +14,25 @@ description: The end-to-end change workflow, TestFlight feature gating, companio
 5. **Run tests**: `bundle exec fastlane test` (see the `ha-ios-testing` skill); `bundle exec fastlane test_watch` covers the watchOS complication tests, which CI runs in a separate `test-watch` job
 6. **Commit** your changes
 7. **Open the documentation draft PR** if the change is user-facing (see [Documentation PRs](#documentation-prs))
+8. **Go through the [pre-PR checklist](#pre-pr-checklist)**
+
+## Pre-PR Checklist
+
+Each item below caught real review comments or follow-up PRs. Go through all of them before opening or updating a PR.
+
+- [ ] Every target that builds a touched file still builds: the app for iOS and for **Mac Catalyst**, the native macOS **MacBridge** bundle, the widget and watch targets, and every test target that covers the change (`Tests-App`, `Tests-Shared`, `Tests-UI`, `HomeAssistant-WatchAppTests`). The Mac archive uses an older SDK than the iPhone build, so an API new in this year's SDK may need `#if os(iOS) && !targetEnvironment(macCatalyst)` or an availability check. New files are in the right targets.
+- [ ] Every API newer than the deployment target, or missing on one of the target's platforms, is guarded with the right mechanism: `if #available` at the call, `@available` on the declaration, or `#if os(...)` / `canImport` for platform-only APIs.
+- [ ] Patch coverage is at least 90%, checked locally with `Tools/diff_coverage.py` (see below).
+- [ ] Every new test fails without the change (see the `ha-ios-testing` skill).
+- [ ] Snapshot references of every changed view are re-recorded and committed.
+- [ ] Screens and sheets are checked on iPhone Duo, iPad, Mac, at an accessibility text size and right-to-left (see the `ha-ios-ui` skill).
+- [ ] You know what happens on the first launch after updating (see the `ha-ios-architecture` skill).
+- [ ] No test waits a fixed time for asynchronous work to finish (a short wait for an inverted expectation is fine), and no `await` or `try` inside `#expect`.
+- [ ] One type per file, tests included. No new PromiseKit code.
+- [ ] User-facing text goes through `L10n`, error messages included, and copy next to the changed behavior still describes it.
+- [ ] Nothing secret reaches a log (see the `ha-ios-code-style` skill).
+- [ ] The PR's `Documentation:` line links a docs PR, or the PR says why none is needed.
+- [ ] The PR description matches the diff, and no temporary code, test or workflow is left in.
 
 ## TestFlight-Gated Features
 
@@ -83,6 +102,16 @@ CI runs on GitHub Actions (`.github/workflows/ci.yml`):
 - **Patch coverage**: At least 90% of the lines a PR changes must be covered by the unit tests
 
 All lint checks and tests must pass before a PR can be merged.
+
+A separate, advisory `Dead code` workflow (`.github/workflows/dead_code.yml`) scans the iOS and Mac Catalyst builds with Periphery and comments when the lines a PR changes declare something nothing uses. It never blocks a merge: remove what it lists, or mark a declaration used in a way Periphery cannot see with `// periphery:ignore` and say why. Run it locally with `Tools/build_tool periphery scan` (see `Tools/README.md`).
+
+### Changing a GitHub workflow
+
+- Run `yamllint` on the changed files.
+- Make an error path fail the job (`exit 1`, `core.setFailed`); `core.error` only logs.
+- Events created with `GITHUB_TOKEN` (a push, a PR) don't trigger other workflows.
+- A `pull_request` run from a fork has a read-only token and no secrets.
+- The GitHub API pages its lists; read every page instead of the first 100 items.
 
 ### The 90% patch coverage gate
 

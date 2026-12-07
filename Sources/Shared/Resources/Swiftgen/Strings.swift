@@ -3730,6 +3730,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.count_down.title") }
       }
       public enum CountUp {
+        /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.
+        public static var elapsedNote: String { return L10n.tr("Localizable", "live_activity.sample.count_up.elapsed_note") }
         /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up — showing elapsed time since the activity started. No progress bar: an unbounded count-up has no end. To count up toward a target, use a negative when instead.
         public static var note: String { return L10n.tr("Localizable", "live_activity.sample.count_up.note") }
         /// A timer that counts up from zero.
@@ -3832,6 +3834,16 @@ public enum L10n {
         public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.washing.summary") }
         /// Washing Machine · Stage Labels
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.washing.title") }
+      }
+      public enum Workout {
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.
+        public static var note: String { return L10n.tr("Localizable", "live_activity.sample.workout.note") }
+        /// A 20-minute session whose bar fills as time passes.
+        public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.workout.summary") }
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.
+        public static var timerNote: String { return L10n.tr("Localizable", "live_activity.sample.workout.timer_note") }
+        /// Workout · 20 min Session
+        public static var title: String { return L10n.tr("Localizable", "live_activity.sample.workout.title") }
       }
     }
     public enum Samples {
@@ -5395,6 +5407,23 @@ public enum L10n {
       public enum Setting {
         /// Use Zone Name
         public static var useZones: String { return L10n.tr("Localizable", "sensors.geocoded_location.setting.use_zones") }
+      }
+    }
+  }
+
+  public enum ServerCertificate {
+    public enum Summary {
+      /// SHA-256 fingerprint: %@
+      public static func fingerprint(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.fingerprint", String(describing: p1))
+      }
+      /// Issued by: %@
+      public static func issuer(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.issuer", String(describing: p1))
+      }
+      /// Issued to: %@
+      public static func subject(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "server_certificate.summary.subject", String(describing: p1))
       }
     }
   }
@@ -7228,7 +7257,17 @@ public enum L10n {
           }
         }
       }
+      public enum TileActions {
+        /// What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.
+        public static var footer: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.footer") }
+        /// Entity tiles
+        public static var title: String { return L10n.tr("Localizable", "settings.widgets.tile_actions.title") }
+      }
       public enum YourWidgets {
+        /// Widgets created here are available in the "%@" widget when you add a widget from the widget gallery.
+        public static func footer(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.widgets.your_widgets.footer", String(describing: p1))
+        }
         /// Your widgets
         public static var title: String { return L10n.tr("Localizable", "settings.widgets.your_widgets.title") }
       }
@@ -10229,6 +10268,18 @@ public enum L10n {
         /// You're logged out
         public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.logged_out.title") }
       }
+      public enum ServerCertificate {
+        public enum Untrusted {
+          /// %@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.
+          public static func body(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.body", String(describing: p1))
+          }
+          /// Certificate not trusted
+          public static var title: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.title") }
+          /// Trust certificate
+          public static var trustButton: String { return L10n.tr("Localizable", "web_view.empty_state.server_certificate.untrusted.trust_button") }
+        }
+      }
     }
     public enum NoUrlAvailable {
       /// 🔐  Due to your security choices, there's no URL that we are allowed to use. 
@@ -10708,8 +10759,6 @@ public enum L10n {
     public enum Custom {
       /// Create widgets with your own style
       public static var subtitle: String { return L10n.tr("Localizable", "widgets.custom.subtitle") }
-      /// Custom widgets
-      public static var title: String { return L10n.tr("Localizable", "widgets.custom.title") }
       public enum IntentActivateFailed {
         /// Please try again
         public static var body: String { return L10n.tr("Localizable", "widgets.custom.intent_activate_failed.body") }

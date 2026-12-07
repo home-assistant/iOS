@@ -17,6 +17,18 @@ struct WebViewEmptyStateViewSnapshotTests {
         )
     }
 
+    @MainActor @Test func serverCertificateUntrustedSnapshot() async throws {
+        guard #available(iOS 18.0, *) else {
+            assertionFailure("Snapshot tests should only run on iOS 18.0 and later")
+            return
+        }
+
+        assertLightDarkSnapshots(
+            of: makeView(style: .serverCertificateUntrusted),
+            named: "server-certificate-untrusted"
+        )
+    }
+
     @MainActor @Test func clientCertificateRejectedSnapshot() async throws {
         guard #available(iOS 18.0, *) else {
             assertionFailure("Snapshot tests should only run on iOS 18.0 and later")
@@ -32,6 +44,6 @@ struct WebViewEmptyStateViewSnapshotTests {
     @MainActor
     private func makeView(style: WebViewEmptyStateStyle) -> some View {
         // The same configuration the previews show.
-        WebViewEmptyStatePreview.view(style: style, clientCertificateAction: {})
+        WebViewEmptyStatePreview.view(style: style, certificateAction: {})
     }
 }
