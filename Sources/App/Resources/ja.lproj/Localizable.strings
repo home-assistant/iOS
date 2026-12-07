@@ -1096,6 +1096,7 @@
 "live_activity.sample.count_down.note" = "when: 2700 および when_relative: true を指定したクロノメーター — 45分間のカウントダウン。時間が経過するにつれて、色付きのタイマーバー (progress_bar_color) が消えていきます。";
 "live_activity.sample.count_down.summary" = "キッチンタイマーのような、45分間のカウントダウン。";
 "live_activity.sample.count_down.title" = "オーブンタイマー・45分のカウントダウン";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "`when: 0` かつ `when_relative: true` を指定したクロノメーターは「現在」と解釈されるため、タイマーはカウントアップし、アクティビティの開始からの経過時間を表示します。プログレスバーは表示されません。制限のないカウントアップには終了点がないためです。目標時間に向けてカウントアップするには、代わりに負の `when` 値を指定してください。";
 "live_activity.sample.count_up.summary" = "ゼロからカウントアップするタイマー。";
 "live_activity.sample.count_up.title" = "洗濯機・カウントアップタイマー";
@@ -1135,6 +1136,10 @@
 "live_activity.sample.washing.note" = "進行状況は5つの段階を経て進み、criticalTextは現在の段階を追跡します。完了すると、アイコンがチェックマークに切り替わります。";
 "live_activity.sample.washing.summary" = "各工程を順に実行中の洗濯サイクル。";
 "live_activity.sample.washing.title" = "洗濯機・段階表示ラベル";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Startは、いくつかのアップデートを通じてこの企画を推進しています。画面をロックして、その様子をライブでご覧ください。";
 "live_activity.samples.animated_title" = "サンプル・アニメーション";
 "live_activity.samples.copied" = "コピーしました";
@@ -1616,6 +1621,9 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "sensors.camera_stream.setting.stream_port" = "ストリームポート";
 "sensors.camera_stream.setting.username" = "ユーザー名";
 "sensors.geocoded_location.setting.use_zones" = "ゾーン名を使用";
+"server_certificate.summary.fingerprint" = "SHA-256 フィンガープリント：%@";
+"server_certificate.summary.issuer" = "発行元：%@";
+"server_certificate.summary.subject" = "発行先：%@";
 "server_identity.about.conflicting.header" = "IDを共有するサーバー";
 "server_identity.about.fix.body" = "いずれかのサーバーに新しいIDを割り当ててください。同じネットワーク内であれば、Home Assistantの「設定」›「修復」からこの操作を行うことができます。それ以外の場合は、いずれかのサーバーからファイル「.storage/core.uuid」を削除し、そのサーバーを再起動してください。データや設定には影響ありません。";
 "server_identity.about.fix.title" = "修正方法";
@@ -3179,6 +3187,9 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "web_view.empty_state.open_settings_button" = "アプリの設定を開く";
 "web_view.empty_state.reauthenticate_button" = "再認証";
 "web_view.empty_state.retry_button" = "再試行";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ では、自己署名証明書や独自の認証局が発行した証明書など、このデバイスが信頼していない証明書が使用されています。ご自身でこの証明書を設定した場合にのみ信頼してください。";
+"web_view.empty_state.server_certificate.untrusted.title" = "信頼されていない証明書";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "証明書を信頼";
 "web_view.empty_state.title" = "接続が切断されました";
 "web_view.no_url_available.body" = "🔐 セキュリティの選択により、使用できる URL がありません。 \
 \
