@@ -6,26 +6,21 @@ import XCTest
 @MainActor
 final class WebsiteDataStoreHandlerTests: XCTestCase {
     private enum Keys {
-        static let lastCleanDate = "lastFrontendAssetCacheCleanDate"
         static let lastCleanVersion = "lastFrontendAssetCacheCleanVersion"
     }
 
     private var previousClientVersion: (() -> Version)!
-    private var previousCleanDate: Any?
     private var previousCleanVersion: String?
 
     override func setUp() {
         super.setUp()
         previousClientVersion = Current.clientVersion
-        previousCleanDate = Current.settingsStore.prefs.object(forKey: Keys.lastCleanDate)
         previousCleanVersion = Current.settingsStore.prefs.string(forKey: Keys.lastCleanVersion)
-        Current.settingsStore.prefs.removeObject(forKey: Keys.lastCleanDate)
         Current.settingsStore.prefs.removeObject(forKey: Keys.lastCleanVersion)
     }
 
     override func tearDown() {
         Current.clientVersion = previousClientVersion
-        Current.settingsStore.prefs.set(previousCleanDate, forKey: Keys.lastCleanDate)
         Current.settingsStore.prefs.set(previousCleanVersion, forKey: Keys.lastCleanVersion)
         super.tearDown()
     }

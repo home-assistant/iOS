@@ -89,46 +89,51 @@ public final class HingeSensor: SensorProvider {
     /// sensors list shows for them on a device without one, which never reads a hinge at all.
     public static func unreadSensors() -> [WebhookSensor] {
         [
-            unreadSensor(named: "Hinge Angle", id: .hingeAngle),
+            unreadSensor(named: "Hinge Angle", id: .hingeAngle, unit: angleUnit, stateClass: .measurement),
             unreadSensor(named: "Hinge Status", id: .hingeStatus),
         ]
     }
 
     /// A sensor the app knows but has no reading for yet, reported as explicitly unavailable so
     /// the row that switches it on stays in the list.
-    static func unreadSensor(named name: String, id: WebhookSensorId) -> WebhookSensor {
+    static func unreadSensor(
+        named name: String,
+        id: WebhookSensorId,
+        unit: String? = nil,
+        stateClass: SensorStateClass? = nil
+    ) -> WebhookSensor {
         WebhookSensor(
             name: name,
             uniqueID: id.rawValue,
             icon: "mdi:dots-square",
-            state: "unavailable"
+            state: "unavailable",
+            unit: unit,
+            stateClass: stateClass
         )
     }
 
     static func angleSensor(for state: HingeState) -> WebhookSensor {
-        with(WebhookSensor(
+        WebhookSensor(
             name: "Hinge Angle",
             uniqueID: WebhookSensorId.hingeAngle.rawValue,
             icon: "mdi:angle-acute",
             // The rate and precision of angle updates are system policy, so the value is rounded
             // rather than sent at whatever precision a given update happens to carry.
             state: (state.angleDegrees * 10).rounded() / 10,
-            unit: "°",
+            unit: angleUnit,
             stateClass: .measurement
-        )) {
-            $0.Attributes = ["status": state.status.rawValue]
-        }
+        )
     }
 
+    private static let angleUnit = "°"
+
     static func statusSensor(for state: HingeState) -> WebhookSensor {
-        with(WebhookSensor(
+        WebhookSensor(
             name: "Hinge Status",
             uniqueID: WebhookSensorId.hingeStatus.rawValue,
             icon: state.status.icon,
             state: state.status.rawValue
-        )) {
-            $0.Attributes = ["angle": (state.angleDegrees * 10).rounded() / 10]
-        }
+        )
     }
 }
 

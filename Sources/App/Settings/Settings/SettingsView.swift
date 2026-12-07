@@ -454,7 +454,9 @@ struct SettingsView: View {
             VStack(alignment: .leading) {
                 HStack(spacing: DesignSystem.Spaces.one) {
                     Text(item.title)
-                        .fontWeight(macSidebarSelection == .item(item) ? .semibold : .regular)
+                        .fontWeight(
+                            Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
+                        )
                         .lineLimit(Current.isCatalyst ? 1 : nil)
                     if item == .complications || item == .remindersSync {
                         LabsLabel()

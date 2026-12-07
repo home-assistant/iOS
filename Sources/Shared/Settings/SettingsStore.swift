@@ -364,12 +364,18 @@ public class SettingsStore {
         }
     }
 
+    /// The page "Remember Last Page" reopens, as a relative reference that keeps its percent encoding.
+    ///
+    /// It has its own key because older builds saved the decoded path under `lastActiveURLPath`, and
+    /// some of those values joined a query to the path with "&", which reopens a blank page on every
+    /// launch. That old value is never read, and the first save removes it.
     public var lastActiveURLPath: String? {
         get {
-            prefs.string(forKey: "lastActiveURLPath")
+            prefs.string(forKey: "lastActiveRelativeURL")
         }
         set {
-            prefs.set(newValue, forKey: "lastActiveURLPath")
+            prefs.set(newValue, forKey: "lastActiveRelativeURL")
+            prefs.removeObject(forKey: "lastActiveURLPath")
         }
     }
 
@@ -492,6 +498,8 @@ public class SettingsStore {
             prefs.set(newValue, forKey: "migratedShakeGestureToNone")
         }
     }
+
+    public static let newInstallPeriodicUpdateInterval: TimeInterval = 900
 
     public var periodicUpdateInterval: TimeInterval? {
         get {
@@ -725,6 +733,21 @@ public class SettingsStore {
         }
         set {
             prefs.set(newValue, forKey: "notificationTapActionsEnabled")
+        }
+    }
+
+    /// What entity tiles on every widget do when their item is left on "Default". Kept in the app
+    /// group, where the widget extension reads it.
+    public var widgetTileActionDefaults: WidgetTileActionDefaults {
+        get {
+            guard let data = prefs.data(forKey: "widgetTileActionDefaults"),
+                  let decoded = try? JSONDecoder().decode(WidgetTileActionDefaults.self, from: data) else {
+                return .builtIn
+            }
+            return decoded
+        }
+        set {
+            prefs.set(try? JSONEncoder().encode(newValue), forKey: "widgetTileActionDefaults")
         }
     }
 

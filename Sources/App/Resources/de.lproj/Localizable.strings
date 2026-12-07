@@ -598,8 +598,8 @@
 "climate.control.humidity.increase" = "Luftfeuchtigkeit erhöhen";
 "climate.control.humidity.title" = "Luftfeuchtigkeit";
 "climate.control.increase" = "Erhöhen";
-"climate.control.mode.title" = "Betriebsart";
-"climate.control.modes.title" = "Betriebsarten";
+"climate.control.mode.title" = "Modus";
+"climate.control.modes.title" = "Modi";
 "climate.control.preset_mode.title" = "Voreinstellung";
 "climate.control.swing_horizontal_mode.title" = "Horizontale Oszillation";
 "climate.control.swing_mode.title" = "Oszillationsart";
@@ -812,7 +812,7 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "flight_greetings.empty_state.configure_hint" = "Flugbegrüßungen in den Einstellungen konfigurieren";
 "flight_greetings.empty_state.title" = "Guten Flug";
 "flight_greetings.greeting" = "Guten Flug!";
-"flight_greetings.greeting_subtitle" = "See you when you land.";
+"flight_greetings.greeting_subtitle" = "Wir sehen uns, wenn du gelandet bist.";
 "focus.how_it_works.filter.body" = "Öffne Einstellungen > Fokus auf diesem Gerät, wähle einen Fokus aus, füge Home Assistant unter Fokus-Filter hinzu und wähle den passenden Namen aus.";
 "focus.how_it_works.filter.title" = "Mit einem Fokus verknüpfen";
 "focus.how_it_works.intro" = "iOS teilt Apps mit, dass ein Fokus aktiv ist, gibt jedoch nie an, um welchen es sich handelt. Ein Fokus-Filter ist die einzige Möglichkeit, die iOS bietet, um diese Information an eine App weiterzugeben: Man gibt den Namen einmal ein, und die App meldet ihn fortan.";
@@ -1096,6 +1096,7 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.count_down.note" = "Chronometer mit „when: 2700“ und „when_relative: true“ – ein 45-Minuten-Countdown. Der farbige Timerbalken (progress_bar_color) leert sich mit Ablauf der Zeit.";
 "live_activity.sample.count_down.summary" = "Ein 45-minütiger Countdown, wie bei einer Küchenuhr.";
 "live_activity.sample.count_down.title" = "Backofen-Timer · 45 min Countdown";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "Der Chronometer mit  „when: 0“ und  „when_relative: true“ wird auf „now“ aufgelöst, sodass der Timer hochzählt und die seit dem Start der Aktivität verstrichene Zeit anzeigt. Keine Fortschrittsanzeige: Der unbegrenzte Countdown hat kein Ende. Um auf ein Ziel hinzuzählen, verwende stattdessen ein negatives  „when“.";
 "live_activity.sample.count_up.summary" = "Ein Timer, der von Null hochzählt.";
 "live_activity.sample.count_up.title" = "Waschmaschine · Aufwärtszähler";
@@ -1135,6 +1136,10 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.washing.note" = "Der Fortschritt durchläuft fünf benannte Phasen; „criticalText“ zeigt die aktuelle Phase an. Nach Abschluss wechselt das Symbol zu einem Häkchen.";
 "live_activity.sample.washing.summary" = "Ein Waschgang, der nacheinander alle seine Phasen durchläuft.";
 "live_activity.sample.washing.title" = "Waschmaschine · Phasen-Labels";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start steuert die Aktivität durch mehrere Aktualisierungen. Sperren den Bildschirm, um sie live zu verfolgen.";
 "live_activity.samples.animated_title" = "Beispiel · Animiert";
 "live_activity.samples.copied" = "Kopiert";
@@ -1314,6 +1319,9 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "nfc.write.start_message" = "Halte dein/deine %@ nahe an ein beschreibbares NFC-Tag";
 "nfc.write.success_message" = "Tag beschrieben!";
 "no_label" = "Nein";
+"notification_action_failed.body" = "Deine Auswahl wurde möglicherweise nicht an Home Assistant übermittelt. Überprüfe deine Verbindung und versuche es erneut.";
+"notification_action_failed.body_with_action" = "„%@“ wurde möglicherweise nicht an Home Assistant übermittelt. Überprüfe deine Verbindung und versuche es erneut.";
+"notification_action_failed.title" = "Benachrichtigungsaktion fehlgeschlagen";
 "notification_service.failed_to_load" = "Fehler beim Laden des Anhangs";
 "notification_service.loading_dynamic_actions" = "Aktionen werden geladen …";
 "notification_service.parser.camera.invalid_entity" = "Gegebene entity_id ist ungültig.";
@@ -1382,7 +1390,7 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "onboarding.invitation.screen_title" = "Du wurdest eingeladen";
 "onboarding.invitation.security_warning" = "Nimm diese Einladung nur an, wenn du der Person vertraust, die sie dir geschickt hat. Die Verbindung zu einem unbekannten Server könnte diesem Zugriff auf Daten gewähren, die du in der App eingibst oder die von ihr gesendet werden, wie z. B. deinen Standort und Geräteinformationen.";
 "onboarding.invitation.title" = "Home Assistant-Einladung";
-"onboarding.local_access.description" = "Wenn diese App weiß, wann du nicht zuhause bist, kann sie eine sicherere Verbindung zu deinem Home Assistant-System herstellen. Dazu müssen die Ortungsdienste aktiviert sein.";
+"onboarding.local_access.description" = "Wenn diese App weiß, wann du nicht zuhause bist, kann sie eine sicherere Verbindung zu deinem Home-Assistant-System herstellen. Dazu müssen die Ortungsdienste aktiviert sein.";
 "onboarding.local_access.less_secure_option.title" = "Weniger sicher: Erlaube dieser App nicht, zu wissen, wann du zuhause bist";
 "onboarding.local_access.next_button" = "Weiter";
 "onboarding.local_access.privacy_disclaimer" = "Diese Daten werden niemals an das Home Assistant-Projekt oder Dritte weitergegeben.";
@@ -1394,7 +1402,7 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "onboarding.local_only_disclaimer.title" = "Standardmäßig lokal. \
 Mit Fernzugriff, wenn du bereit bist.";
 "onboarding.location_access.primary_action.title" = "Meinen Standort teilen";
-"onboarding.location_access.primary_description" = "Die Standortfreigabe ermöglicht leistungsstarke Automationen, wie z. B. das Ausschalten der Heizung, wenn du das Haus verlässt. Diese Option teilt den Standort des Geräts nur mit deinem Home Assistant-System.";
+"onboarding.location_access.primary_description" = "Die Standortfreigabe ermöglicht leistungsstarke Automationen, wie z. B. das Ausschalten der Heizung, wenn du das Haus verlässt. Diese Option teilt den Standort des Geräts nur mit deinem Home-Assistant-System.";
 "onboarding.location_access.secondary_action.title" = "Meinen Standort nicht teilen";
 "onboarding.location_access.secondary_description" = "Diese Daten bleiben in deinem Zuhause und werden niemals an Dritte weitergegeben. Sie tragen außerdem dazu bei, die Sicherheit deiner Verbindung zu Home Assistant zu erhöhen.";
 "onboarding.location_access.title" = "Standort dieses Geräts für Automationen verwenden";
@@ -1614,6 +1622,9 @@ Home Assistant ist Open Source, setzt sich für Datenschutz ein und läuft lokal
 "sensors.camera_stream.setting.stream_port" = "Stream-Port";
 "sensors.camera_stream.setting.username" = "Benutzername";
 "sensors.geocoded_location.setting.use_zones" = "Verwende den Zonennamen";
+"server_certificate.summary.fingerprint" = "SHA-256-Fingerabdruck: %@";
+"server_certificate.summary.issuer" = "Ausgestellt von: %@";
+"server_certificate.summary.subject" = "Ausgestellt für: %@";
 "server_identity.about.conflicting.header" = "Server teilen sich eine ID";
 "server_identity.about.fix.body" = "Weise einem der Server eine neue ID zu. Im selben Netzwerk bietet Home Assistant diese Option unter Einstellungen › Reparaturen an. Andernfalls lösche die Datei „.storage/core.uuid“ auf einem Server und starte diesen neu. Daten und Konfiguration bleiben davon unberührt.";
 "server_identity.about.fix.title" = "Wie man es behebt";
@@ -2032,7 +2043,7 @@ Durch den Import werden alle auf diesem Bildschirm aufgeführten Kategorien, ein
 "settings.debugging.reset_app.toast.title" = "App-Daten werden gelöscht";
 "settings.debugging.shake_disclaimer.title" = "Wenn du die App jetzt schüttelst, kannst auf die Debugging-Funktionen zugreifen.";
 "settings.debugging.shake_disclaimer_optional.title" = "Die App schütteln, um das Debuggen zu öffnen";
-"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
+"settings.debugging.show_camera_stream_type_badge.title" = "Badge für Kamerastream-Typ einblenden";
 "settings.debugging.simulate_restored_device.alert_title" = "Eine Wiederherstellung von einem anderen Gerät simulieren?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Wiederherstellung simulieren";
 "settings.debugging.simulate_restored_device.message" = "Markiert jeden Server als von einem anderen Gerät registriert, so als ob die Daten dieser App aus einem Backup eines anderen Telefons wiederhergestellt worden wären. Beim nächsten Öffnen der App wirst du gefragt, ob diese Registrierungen beibehalten oder dieses Gerät als neues eingerichtet werden soll. Es werden keine Daten an deine Server gesendet, bis du eine Entscheidung triffst.";
@@ -2488,8 +2499,10 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings_sensors.loading_error.title" = "Fehler beim Laden der Sensoren";
 "settings_sensors.periodic_update.description" = "Wenn diese Option aktiviert ist, werden diese Sensoren mit dieser Frequenz aktualisiert, während die App im Vordergrund geöffnet ist.";
 "settings_sensors.periodic_update.description_foreground" = "Diese Frequenz gilt nur, solange die App auf dem Bildschirm geöffnet ist. Läuft die App im Hintergrund, entscheidet iOS, wann die Sensoren aktualisiert werden können.";
+"settings_sensors.periodic_update.description_local_push" = "Diese Frequenz gilt, solange die App auf dem Bildschirm geöffnet ist und Local Push verbunden ist. Ansonsten entscheidet iOS, wann die App Sensoren im Hintergrund aktualisieren kann.";
 "settings_sensors.periodic_update.description_mac" = "Aktivieren, damit sich diese Sensoren mit dieser Aktualisierungsfrequenz aktualisieren während die App geöffnet ist. Manche Sensoren aktualisieren automatisch öfter.";
 "settings_sensors.periodic_update.foreground_header" = "Wenn die App geöffnet ist";
+"settings_sensors.periodic_update.local_push_warning" = "Während Local Push verbunden ist, aktualisieren sich die Sensoren auch im Hintergrund mit dieser Frequenz, was den Akku schnell entladen kann.";
 "settings_sensors.periodic_update.off" = "Aus";
 "settings_sensors.periodic_update.title" = "Regelmäßige Aktualisierung";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3161,6 +3174,8 @@ Solange keine URL als sicher gilt, werden die Daten dieses Servers nicht mit der
 "web_view.add_to.option.NfcTag.title" = "NFC-Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch-Komplikation";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Diese Adresse hat ein Home-Assistant-System erreicht, das dieses Gerät nicht kennt. Dies tritt in der Regel auf, wenn zwei Systeme – beispielsweise ein älteres System oder ein wiederhergestelltes Backup – mit demselben Home Assistant Link verbunden sind. Trenne das andere System von Home Assistant Link und melde dich anschließend erneut an.";
+"web_view.empty_state.answered_by_another_server.title" = "Zwei Home-Assistant-Systeme teilen sich diese Adresse";
 "web_view.empty_state.body" = "Bitte überprüfe deine Verbindung oder versuche es später erneut. Wenn Home Assistant neu gestartet wird, wird die Verbindung wiederhergestellt, sobald er wieder online ist.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Cache leeren und neu laden";
 "web_view.empty_state.client_certificate.import_button" = "Zertifikat importieren";
@@ -3174,6 +3189,9 @@ Solange keine URL als sicher gilt, werden die Daten dieses Servers nicht mit der
 "web_view.empty_state.open_settings_button" = "App-Einstellungen öffnen";
 "web_view.empty_state.reauthenticate_button" = "Erneut authentifizieren";
 "web_view.empty_state.retry_button" = "Erneut versuchen";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ verwendet ein Zertifikat, dem dieses Gerät nicht vertraut, beispielsweise ein selbstsigniertes Zertifikat oder eines deiner eigenen Zertifizierungsstelle. Vertraue diesem Zertifikat nur, wenn du es selbst eingerichtet hast.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Zertifikat nicht vertrauenswürdig";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Zertifikat vertrauen";
 "web_view.empty_state.title" = "Verbindung wurde getrennt";
 "web_view.no_url_available.body" = "🔐 Aufgrund deiner Sicherheitseinstellungen gibt es keine URL, die wir verwenden dürfen. \
 \

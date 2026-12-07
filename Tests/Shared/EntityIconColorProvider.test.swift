@@ -33,7 +33,7 @@ struct EntityIconColorProviderTests {
         try expectColor(color(domain: "light", state: "on"), isHex: "#FFC107") // --state-light-active-color
         try expectColor(color(domain: "switch", state: "on"), isHex: "#FFC107") // --state-switch-active-color
         try expectColor(color(domain: "fan", state: "on"), isHex: "#00BCD4") // --state-fan-active-color
-        try expectColor(color(domain: "cover", state: "open"), isHex: "#926BC7") // --state-cover-active-color
+        try expectColor(color(domain: "cover", state: "open"), isHex: "#2196F3") // --state-cover-active-color
         try expectColor(color(domain: "vacuum", state: "cleaning"), isHex: "#009688") // --state-vacuum-active-color
         try expectColor(color(domain: "valve", state: "open"), isHex: "#2196F3") // --state-valve-active-color
         try expectColor(color(domain: "siren", state: "on"), isHex: "#F44336") // --state-siren-active-color
