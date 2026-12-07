@@ -3730,6 +3730,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.count_down.title") }
       }
       public enum CountUp {
+        /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.
+        public static var elapsedNote: String { return L10n.tr("Localizable", "live_activity.sample.count_up.elapsed_note") }
         /// chronometer with when: 0 and when_relative: true resolves to "now", so the timer counts up — showing elapsed time since the activity started. No progress bar: an unbounded count-up has no end. To count up toward a target, use a negative when instead.
         public static var note: String { return L10n.tr("Localizable", "live_activity.sample.count_up.note") }
         /// A timer that counts up from zero.
@@ -3832,6 +3834,16 @@ public enum L10n {
         public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.washing.summary") }
         /// Washing Machine · Stage Labels
         public static var title: String { return L10n.tr("Localizable", "live_activity.sample.washing.title") }
+      }
+      public enum Workout {
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.
+        public static var note: String { return L10n.tr("Localizable", "live_activity.sample.workout.note") }
+        /// A 20-minute session whose bar fills as time passes.
+        public static var summary: String { return L10n.tr("Localizable", "live_activity.sample.workout.summary") }
+        /// chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.
+        public static var timerNote: String { return L10n.tr("Localizable", "live_activity.sample.workout.timer_note") }
+        /// Workout · 20 min Session
+        public static var title: String { return L10n.tr("Localizable", "live_activity.sample.workout.title") }
       }
     }
     public enum Samples {
