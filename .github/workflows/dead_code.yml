@@ -71,6 +71,21 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0  # Fetch all history to diff against the merge base
 
+      # This workflow runs from the merge commit, but a head cut before the scan was added has no
+      # Periphery in its build tools, so the scan's tooling comes from the merge commit too.
+      - name: Use the merge commit's scan tooling
+        env:
+          MERGE_SHA: ${{ github.sha }}
+        run: |
+          git fetch --no-tags origin "$MERGE_SHA"
+          git checkout "$MERGE_SHA" -- \
+            .periphery.yml \
+            BuildTools/Package.swift \
+            BuildTools/Package.resolved \
+            Tools/build_tool \
+            Tools/dead_code_report.py \
+            Tools/diff_coverage.py
+
       # SwiftGen, SwiftLint and Periphery come from Tools/build_tool; caching them saves building
       # SwiftGen from source at the head of the first build.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
