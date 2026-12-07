@@ -7,7 +7,7 @@ struct BarcodeScannerView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: BarcodeScannerViewModel
     // Use single data model so both camera previews use same camera stream
-    @StateObject private var cameraDataModel = BarcodeScannerDataModel()
+    let cameraDataModel = BarcodeScannerDataModel()
     private let flashlightIcon = MaterialDesignIcons.flashlightIcon.image(
         ofSize: .init(width: 24, height: 24),
         color: .white
@@ -148,5 +148,27 @@ final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerV
     // as the modern replacement for orientation locking via `supportedInterfaceOrientations`.
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         [.portrait]
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        updateCameraVideoOrientation()
+    }
+
+    override func viewWillTransition(
+        to size: CGSize,
+        with coordinator: any UIViewControllerTransitionCoordinator
+    ) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.updateCameraVideoOrientation()
+        }
+    }
+
+    private func updateCameraVideoOrientation() {
+        guard !Current.isCatalyst else { return }
+        rootView.cameraDataModel.camera.updateVideoOrientation(
+            for: view.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .unknown
+        )
     }
 }

@@ -175,6 +175,7 @@ struct WatchDeviceRegistrarTests {
         #expect(registration.registeredAt == registeredAt)
         #expect(registration.registeredSensorEnablement.isEmpty)
         #expect(registration.deviceName == "My Apple Watch")
+        #expect(registration.describesDevice(of: identity))
     }
 
     @Test func parsesRegistrationResponseWithoutCloudOrSecret() throws {

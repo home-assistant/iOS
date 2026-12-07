@@ -8,4 +8,12 @@ enum CameraPlayerType: Equatable {
     case webRTC
     case hls
     case mjpeg
+
+    var displayName: String {
+        switch self {
+        case .webRTC: return "WebRTC"
+        case .hls: return "HLS"
+        case .mjpeg: return "MJPEG"
+        }
+    }
 }

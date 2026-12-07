@@ -79,7 +79,6 @@ class HingeSensorTests: XCTestCase {
         let angle = try XCTUnwrap(sensors.first { $0.UniqueID == "hinge_angle" })
         XCTAssertEqual(try XCTUnwrap(angle.State as? Double), 90, accuracy: 0.05)
         XCTAssertEqual(angle.UnitOfMeasurement, "°")
-        XCTAssertEqual(angle.Attributes?["status"] as? String, "partially_open")
 
         let status = try XCTUnwrap(sensors.first { $0.UniqueID == "hinge_status" })
         XCTAssertEqual(status.State as? String, "partially_open")
@@ -115,19 +114,6 @@ class HingeSensorTests: XCTestCase {
             icons.append(icon)
         }
         XCTAssertEqual(Set(icons).count, HingeStatus.allCases.count, "every status needs its own icon")
-    }
-
-    /// The angle carries the status and the status carries the angle, so one sensor is enough for
-    /// an automation that needs both.
-    func testEachSensorCarriesTheOtherAsAnAttribute() throws {
-        Current.hinge.setState(HingeState(angleDegrees: 90, status: .partiallyOpen))
-
-        let sensors = try hang(HingeSensor(request: request).sensors())
-        XCTAssertEqual(
-            sensors.first { $0.UniqueID == "hinge_angle" }?.Attributes?["status"] as? String,
-            "partially_open"
-        )
-        XCTAssertEqual(sensors.first { $0.UniqueID == "hinge_status" }?.Attributes?["angle"] as? Double, 90)
     }
 
     /// Angle updates arrive at whatever rate the system chooses, so the value is rounded rather

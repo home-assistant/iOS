@@ -171,8 +171,17 @@ struct WebRTCClientPeerConnectionTests {
         client.peerConnectionShouldNegotiate(peerConnection)
         client.peerConnection(peerConnection, didChange: RTCIceGatheringState.complete)
         client.peerConnection(peerConnection, didChange: RTCIceConnectionState.connected)
+        client.peerConnection(peerConnection, didChangeStandardizedIceConnectionState: .connected)
+        client.peerConnection(peerConnection, didChange: RTCPeerConnectionState.connected)
         client.peerConnection(peerConnection, didGenerate: candidate)
         client.peerConnection(peerConnection, didRemove: [candidate])
+        client.peerConnection(
+            peerConnection,
+            didChangeLocalCandidate: candidate,
+            remoteCandidate: candidate,
+            lastReceivedMs: 0,
+            changeReason: "candidate generated"
+        )
 
         #expect(delegate.states == [.connected])
         #expect(delegate.candidates.map(\.sdp) == [candidate.sdp])

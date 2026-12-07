@@ -7,7 +7,7 @@
 "panel::energy" = "Energie";
 "panel::history" = "Geschiedenis";
 "panel::home" = "Thuis";
-"panel::light" = "Verlichting";
+"panel::light" = "Lampen";
 "panel::logbook" = "Activiteit";
 "panel::mailbox" = "Postvak";
 "panel::maintenance" = "Onderhoud";
