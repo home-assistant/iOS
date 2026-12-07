@@ -113,7 +113,7 @@ public final class HingeSensor: SensorProvider {
     }
 
     static func angleSensor(for state: HingeState) -> WebhookSensor {
-        with(WebhookSensor(
+        WebhookSensor(
             name: "Hinge Angle",
             uniqueID: WebhookSensorId.hingeAngle.rawValue,
             icon: "mdi:angle-acute",
@@ -122,22 +122,18 @@ public final class HingeSensor: SensorProvider {
             state: (state.angleDegrees * 10).rounded() / 10,
             unit: angleUnit,
             stateClass: .measurement
-        )) {
-            $0.Attributes = ["status": state.status.rawValue]
-        }
+        )
     }
 
     private static let angleUnit = "°"
 
     static func statusSensor(for state: HingeState) -> WebhookSensor {
-        with(WebhookSensor(
+        WebhookSensor(
             name: "Hinge Status",
             uniqueID: WebhookSensorId.hingeStatus.rawValue,
             icon: state.status.icon,
             state: state.status.rawValue
-        )) {
-            $0.Attributes = ["angle": (state.angleDegrees * 10).rounded() / 10]
-        }
+        )
     }
 }
 
