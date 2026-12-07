@@ -56,8 +56,9 @@ final class WebFrontendOverlayState: ObservableObject {
         let settingsAction: () -> Void
         let errorDetailsAction: () -> Void
         let reauthAction: (ConnectionInfo.URLType) -> Void
-        /// Opens the client certificate import flow; the primary action of the client certificate styles.
-        let clientCertificateAction: () -> Void
+        /// Primary action of the certificate styles: trusts the server certificate or opens the client
+        /// certificate import, whichever the style is about.
+        let certificateAction: () -> Void
         let dismissAction: () -> Void
     }
 }

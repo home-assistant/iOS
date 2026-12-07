@@ -1094,6 +1094,7 @@
 "live_activity.sample.count_down.note" = "kronometer med when: 2700 och when_relative: true — en nedräkning på 45 minuter. Den färgade tidsraden (progress_bar_color) töms i takt med att tiden rinner ut.";
 "live_activity.sample.count_down.summary" = "En 45-minuters nedräkning, som en kökstimer.";
 "live_activity.sample.count_down.title" = "Ugnstimer · 45 minuters nedräkning";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "En kronometer med `when`: 0 och `when_relative`: true tolkas som ”nu”, vilket innebär att timern räknar uppåt – och visar den tid som förflutit sedan aktiviteten startade. Ingen förloppsindikator: en obegränsad uppräkning har inget slut. Om du vill räkna upp mot ett mål ska du istället använda ett negativt `when`-värde.";
 "live_activity.sample.count_up.summary" = "En timer som räknar uppåt från noll.";
 "live_activity.sample.count_up.title" = "Tvättmaskin · Uppräkningstimer";
@@ -1133,6 +1134,10 @@
 "live_activity.sample.washing.note" = "Processen genomgår fem namngivna steg; criticalText visar vilket steg man befinner sig i. Ikonen ändras till en bock när steget är klart.";
 "live_activity.sample.washing.summary" = "Ett tvättprogram som går igenom alla sina olika steg.";
 "live_activity.sample.washing.title" = "Tvättmaskin · Etiketter för tvättsteg";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start driver aktiviteten genom flera uppdateringar. Lås skärmen för att följa dem live.";
 "live_activity.samples.animated_title" = "Exempel · Animerad";
 "live_activity.samples.copied" = "Kopierad";
@@ -1310,6 +1315,9 @@ Taggar fungerar på alla enheter med Home Assistant installerat och som har hår
 "nfc.write.start_message" = "Håll din %@ nära en skrivbar NFC-tagg";
 "nfc.write.success_message" = "Tagg skriven!";
 "no_label" = "Nej";
+"notification_action_failed.body" = "Ditt val kanske inte nådde Home Assistant. Kontrollera anslutningen och försök igen.";
+"notification_action_failed.body_with_action" = "”%@” kanske inte nådde Home Assistant. Kontrollera anslutningen och försök igen.";
+"notification_action_failed.title" = "Det gick inte att utföra åtgärden för aviseringen";
 "notification_service.failed_to_load" = "Kunde inte hämta bilaga";
 "notification_service.loading_dynamic_actions" = "Laddar åtgärder...";
 "notification_service.parser.camera.invalid_entity" = "Angivet enhets_id var ogiltigt.";
@@ -1609,6 +1617,9 @@ Home Assistant är öppen källkod, förespråkar integritet och körs lokalt i 
 "sensors.camera_stream.setting.stream_port" = "Strömningsport";
 "sensors.camera_stream.setting.username" = "Användarnamn";
 "sensors.geocoded_location.setting.use_zones" = "Använd zonnamn";
+"server_certificate.summary.fingerprint" = "SHA-256-fingeravtryck: %@";
+"server_certificate.summary.issuer" = "Utfärdat av: %@";
+"server_certificate.summary.subject" = "Utfärdat till: %@";
 "server_identity.about.conflicting.header" = "Servrar med samma ID";
 "server_identity.about.fix.body" = "Ge en av servrarna ett nytt ID. På samma nätverk erbjuder Home Assistant detta under Inställningar › Reparationer. Annars tar du bort filen .storage/core.uuid på en server och startar om den. Data och konfiguration påverkas inte.";
 "server_identity.about.fix.title" = "Så här åtgärdar du problemet";
@@ -2483,8 +2494,10 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "settings_sensors.loading_error.title" = "Kunde inte ladda in sensorer";
 "settings_sensors.periodic_update.description" = "Om aktiverad kommer de här sensorerna att uppdateras med den här frekvensen medan appen är öppen i förgrunden.";
 "settings_sensors.periodic_update.description_foreground" = "Denna frekvens gäller endast så länge appen är öppen på skärmen. När appen körs i bakgrunden är det iOS som avgör när sensorerna ska uppdateras.";
+"settings_sensors.periodic_update.description_local_push" = "Den här frekvensen gäller när appen är öppen på skärmen och när Local Push är anslutet. Annars avgör iOS när appen får uppdatera sensorer i bakgrunden.";
 "settings_sensors.periodic_update.description_mac" = "Om aktiverad uppdateras de här sensorerna med denna frekvens medan appen är öppen. Några sensorer kommer automatiskt att uppdateras oftare.";
 "settings_sensors.periodic_update.foreground_header" = "När appen är öppen";
+"settings_sensors.periodic_update.local_push_warning" = "När Local Push är anslutet uppdateras sensorer även i bakgrunden med den här frekvensen, vilket kan öka batteriförbrukningen.";
 "settings_sensors.periodic_update.off" = "Av";
 "settings_sensors.periodic_update.title" = "Periodisk uppdatering";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3155,6 +3168,8 @@ Ingen URL anses vara säker, men data från den här servern synkroniseras inte 
 "web_view.add_to.option.NfcTag.title" = "NFC-tagg";
 "web_view.add_to.option.WatchComplication.title" = "Klockkomplikation";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Adressen ledde till ett Home Assistant-system som inte känner igen den här enheten. Det händer oftast när två system, till exempel ett gammalt system eller en återställd säkerhetskopia, är anslutna till samma Home Assistant Link. Koppla bort det andra systemet från Home Assistant Link och logga sedan in igen.";
+"web_view.empty_state.answered_by_another_server.title" = "Två Home Assistant-system använder samma adress";
 "web_view.empty_state.body" = "Kontrollera din anslutning eller försök igen senare. Om Home Assistant startas om kommer den att återanslutas efter uppstarten.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Rensa cacheminnet och ladda om sidan";
 "web_view.empty_state.client_certificate.import_button" = "Importera certifikat";
@@ -3168,6 +3183,9 @@ Ingen URL anses vara säker, men data från den här servern synkroniseras inte 
 "web_view.empty_state.open_settings_button" = "Öppna appinställningar";
 "web_view.empty_state.reauthenticate_button" = "Autentisera på nytt";
 "web_view.empty_state.retry_button" = "Försök igen";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ använder ett certifikat som enheten inte litar på, till exempel ett självsignerat certifikat eller ett från din egen certifikatutfärdare. Lita bara på det om du själv har konfigurerat certifikatet.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certifikatet är inte betrott";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Lita på certifikatet";
 "web_view.empty_state.title" = "Du är frånkopplad";
 "web_view.no_url_available.body" = "🔐 På grund av dina säkerhetsval finns det ingen URL som vi får använda. \
 \
