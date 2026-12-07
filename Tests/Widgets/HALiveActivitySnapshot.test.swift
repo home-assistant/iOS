@@ -19,7 +19,7 @@ struct HALiveActivitySnapshotTests {
             icon: "music",
             actions: [
                 .init(id: "PLAY", title: "Play", icon: "sfsymbols:play.fill"),
-                .init(id: "PAUSE", title: "Pause", icon: "sfsymbols:pause.fill"),
+                .init(id: "PAUSE", title: "Pause", icon: "sfsymbols:pause.fill", authenticationRequired: false),
                 .init(id: "NEXT", title: "Next", icon: "sfsymbols:forward.end.fill"),
             ]
         )

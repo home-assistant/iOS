@@ -1,6 +1,7 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 @testable import HomeAssistant
 
+import ActivityKit
 import AppIntents
 import Foundation
 import os
@@ -130,6 +131,44 @@ struct HALiveActivityActionIntentTests {
     @Test func intentsUseSeparateAuthenticationPolicies() {
         #expect(HALiveActivityActionIntent.authenticationPolicy == .requiresAuthentication)
         #expect(HALiveActivityUnauthenticatedActionIntent.authenticationPolicy == .alwaysAllowed)
+    }
+
+    @available(iOS 17.2, *)
+    @Test func bothIntentsDispatchTheirAllowedActionOnAnActiveActivity() async throws {
+        let servers = FakeServerManager()
+        let owner = servers.addFake()
+        Current.servers = servers
+        Current.connectivity.refreshNetworkInformation = {}
+        let webhooks = RecordingWebhooks()
+        Current.webhooks = webhooks
+        let attributes = HALiveActivityAttributes(
+            tag: UUID().uuidString,
+            title: "Music",
+            serverWebhookId: owner.info.connection.webhookID
+        )
+        let state = HALiveActivityAttributes.ContentState(message: "Track", actions: [
+            .init(id: "PLAY", title: "Play"),
+            .init(id: "PAUSE", title: "Pause", authenticationRequired: false),
+        ])
+        let activity = try Activity.request(
+            attributes: attributes,
+            content: ActivityContent(state: state, staleDate: nil),
+            pushType: nil
+        )
+        let play = HALiveActivityActionIntent(activityID: activity.id, actionID: "PLAY")
+        let pause = HALiveActivityUnauthenticatedActionIntent(activityID: activity.id, actionID: "PAUSE")
+
+        await #expect(throws: Never.self) { try await play.perform() }
+        await #expect(throws: Never.self) { try await pause.perform() }
+        await activity.end(nil, dismissalPolicy: .immediate)
+
+        #expect(webhooks.sent.map(\.server.identifier) == [owner.identifier, owner.identifier])
+        let actions = webhooks.sent.compactMap { sent -> String? in
+            let data = sent.request.data as? [String: Any]
+            let event = data?["event_data"] as? [String: Any]
+            return event?["action"] as? String
+        }
+        #expect(actions == ["PLAY", "PAUSE"])
     }
 
     @available(iOS 17.2, *)
