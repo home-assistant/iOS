@@ -42,9 +42,10 @@ struct HAActivityTimerProgressBar: View {
     /// Explicit `progress_bar_direction` override; nil keeps the per-timer default
     /// (countdown drains, bounded count-up fills).
     let direction: HALiveActivityAttributes.ContentState.ProgressBarDirection?
+    var timerStart: Date?
 
     var body: some View {
-        if let interval = Self.interval(start: start, end: end, direction: direction) {
+        if let interval = Self.interval(start: start, end: end, direction: direction, timerStart: timerStart) {
             ProgressView(
                 timerInterval: interval.range,
                 countsDown: interval.countsDown,
@@ -65,13 +66,17 @@ struct HAActivityTimerProgressBar: View {
     static func interval(
         start: Date?,
         end: Date,
-        direction: HALiveActivityAttributes.ContentState.ProgressBarDirection?
+        direction: HALiveActivityAttributes.ContentState.ProgressBarDirection?,
+        timerStart: Date? = nil
     ) -> (range: ClosedRange<Date>, countsDown: Bool)? {
         if let start, start < end {
             return (start ... end, direction == .decreasing)
         }
         let now = Date.now
         if end > now {
+            if let timerStart, timerStart < end {
+                return (timerStart ... end, direction != .increasing)
+            }
             return (now ... end, direction != .increasing)
         }
         return nil

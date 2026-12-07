@@ -254,7 +254,7 @@ struct HomeAssistantStandByView: View {
                     settingsAction: emptyState.settingsAction,
                     errorDetailsAction: emptyState.errorDetailsAction,
                     reauthAction: emptyState.reauthAction,
-                    clientCertificateAction: emptyState.clientCertificateAction
+                    certificateAction: emptyState.certificateAction
                 )
                 .padding(.horizontal, -abs(contentOffset.width))
                 .offset(x: contentOffset.width)
@@ -636,7 +636,7 @@ extension HomeAssistantStandByView {
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in },
-            clientCertificateAction: {},
+            certificateAction: {},
             dismissAction: {}
         )
     }

@@ -812,6 +812,7 @@ Tento server vyžaduje klientský certifikát (mTLS), ale operace byla zrušena.
 "flight_greetings.empty_state.configure_hint" = "Nastavte si letové pozdravy v Nastavení";
 "flight_greetings.empty_state.title" = "Mějte hezký let";
 "flight_greetings.greeting" = "Mějte hezký let!";
+"flight_greetings.greeting_subtitle" = "Uvidíme se, až přistanete.";
 "focus.how_it_works.filter.body" = "Otevřete Nastavení > Zaměření na tomto zařízení, vyberte Zaměření, přidejte Home Assistanta v části Filtry zaměření a vyberte odpovídající název.";
 "focus.how_it_works.filter.title" = "Spárovat se zaměřením";
 "focus.how_it_works.intro" = "iOS aplikacím říká, že je aktivní zaměření, ale nikdy ne, jaké. Filtr zaměření je jediné místo, kde iOS umožňuje předat aplikaci tento detail, takže jí jednou sdělíte název a od té doby jej bude hlásit.";
@@ -1095,6 +1096,7 @@ Tento server vyžaduje klientský certifikát (mTLS), ale operace byla zrušena.
 "live_activity.sample.count_down.note" = "Chronometr s parametry when: 2700 a when_relative: true - 45minutové odpočítávání; barevný pruh časovače (progress_bar_color) se postupně vyprázdňuje, jak čas ubíhá.";
 "live_activity.sample.count_down.summary" = "45minutový odpočet, jako kuchyňská minutka.";
 "live_activity.sample.count_down.title" = "Časovač trouby · Odpočítávání 45 minut";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "Chronometr s parametry when: 0 a when_relative: true se vyhodnotí jako \"nyní\", takže časovač počítá vzestupně - zobrazuje uplynulý čas od zahájení aktivity. Žádný ukazatel průběhu: neomezené počítání vzestupně nemá konec. Pro počítání vzestupně k cíli použijte místo toho zápornou hodnotu when.";
 "live_activity.sample.count_up.summary" = "Časovač, který počítá od nuly.";
 "live_activity.sample.count_up.title" = "Pračka · Časovač s počítáním nahoru";
@@ -1134,6 +1136,10 @@ Tento server vyžaduje klientský certifikát (mTLS), ale operace byla zrušena.
 "live_activity.sample.washing.note" = "Průběh postupuje přes pět pojmenovaných fází; criticalText sleduje aktuální fázi. Po dokončení se ikona změní na zaškrtnutí.";
 "live_activity.sample.washing.summary" = "Prací cyklus procházející všemi svými fázemi.";
 "live_activity.sample.washing.title" = "Pračka · Štítek s označením fáze praní";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start provede aktivitu několika aktualizacemi. Pro jejich sledování naživo zamkněte obrazovku.";
 "live_activity.samples.animated_title" = "Ukázka · Animovaná";
 "live_activity.samples.copied" = "Zkopírováno";
@@ -1313,6 +1319,9 @@ Aktuálně je mTLS podporováno jen v systému iOS 17+. Může způsobovat probl
 "nfc.write.start_message" = "Podržte %@ poblíž zapisovatelného NFC štítku";
 "nfc.write.success_message" = "Štítek zapsán!";
 "no_label" = "Ne";
+"notification_action_failed.body" = "Vaše volba možná nedorazila do Home Assistanta. Zkontrolujte připojení a zkuste to znovu.";
+"notification_action_failed.body_with_action" = "\"%@\" možná nedorazila do Home Assistanta. Zkontrolujte připojení a zkuste to znovu.";
+"notification_action_failed.title" = "Akce oznámení selhala";
 "notification_service.failed_to_load" = "Načtení přílohy se nezdařilo";
 "notification_service.loading_dynamic_actions" = "Načítání akcí…";
 "notification_service.parser.camera.invalid_entity" = "Poskytnuté entiy_id bylo neplatné.";
@@ -1613,6 +1622,9 @@ Home Assistant je open source, chrání soukromí a běží lokálně u vás dom
 "sensors.camera_stream.setting.stream_port" = "Port streamu";
 "sensors.camera_stream.setting.username" = "Uživatelské jméno";
 "sensors.geocoded_location.setting.use_zones" = "Použít název zóny";
+"server_certificate.summary.fingerprint" = "Otisk prstu SHA-256: %@";
+"server_certificate.summary.issuer" = "Vydal: %@";
+"server_certificate.summary.subject" = "Vydáno pro: %@";
 "server_identity.about.conflicting.header" = "Servery sdílí ID";
 "server_identity.about.fix.body" = "Přiřaďte jednomu ze serverů nové ID. Ve stejné síti nabízí Home Assistant tuto funkci v Nastavení › Opravy. Jinak odeberte soubor .storage/core.uuid na jednom serveru a restartujte jej. Data a nastavení tím nebudou ovlivněny.";
 "server_identity.about.fix.title" = "Jak to opravit";
@@ -1912,7 +1924,7 @@ Import nahradí všechny kategorie uvedené na této obrazovce, včetně nastave
 "settings.debugging.delete_saved_credentials.title" = "Smazat uložené přihlašovací údaje";
 "settings.debugging.header.subtitle" = "Pojďme to napravit 🐞";
 "settings.debugging.header.title" = "Ladění";
-"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Zadržet soukromé kandidáty WebRTC při vzdáleném přístupu";
 "settings.debugging.keychain_explorer.access_group_label" = "Přístupová skupina";
 "settings.debugging.keychain_explorer.accessibility_label" = "Přístupnost";
 "settings.debugging.keychain_explorer.account_label" = "Účet";
@@ -2031,6 +2043,7 @@ Import nahradí všechny kategorie uvedené na této obrazovce, včetně nastave
 "settings.debugging.reset_app.toast.title" = "Mazání dat aplikace";
 "settings.debugging.shake_disclaimer.title" = "Nyní, když zatřesete aplikací, získáte přístup k funkcím ladění.";
 "settings.debugging.shake_disclaimer_optional.title" = "Zatřesením telefonu otevřete ladění";
+"settings.debugging.show_camera_stream_type_badge.title" = "Zobrazit odznak typu přenosu z kamery";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulovat obnovení z jiného zařízení?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulovat obnovení";
 "settings.debugging.simulate_restored_device.message" = "Označí každý server jako registrovaný jiným zařízením, jako by data této aplikace byla obnovena ze zálohy jiného telefonu. Při příštím spuštění aplikace se zeptá, zda má tyto registrace zachovat, nebo zda má toto zařízení nastavit jako nové. Na vaše servery se nic neodesílá, dokud se nerozhodnete.";
@@ -2486,8 +2499,10 @@ Server odpovídá jen tehdy, když je aplikace otevřená, a přestane reagovat,
 "settings_sensors.loading_error.title" = "Načtení senzorů se nezdařilo";
 "settings_sensors.periodic_update.description" = "Pokud je tato funkce povolena a aplikace je otevřená v popředí, budou se tyto senzory aktualizovat s touto frekvencí.";
 "settings_sensors.periodic_update.description_foreground" = "Tato frekvence platí jen tehdy, když je aplikace otevřená na obrazovce. Když je aplikace na pozadí, systém iOS rozhoduje, kdy může aktualizovat senzory.";
+"settings_sensors.periodic_update.description_local_push" = "Tato frekvence platí, když je aplikace otevřená na obrazovce a vždy, když je připojena funkce Local Push. Jinak systém iOS rozhoduje, kdy může aplikace aktualizovat senzory na pozadí.";
 "settings_sensors.periodic_update.description_mac" = "Pokud je tato funkce povolena a aplikace je otevřená, budou se tyto senzory aktualizovat s touto frekvencí. Některé senzory se budou automaticky aktualizovat častěji.";
 "settings_sensors.periodic_update.foreground_header" = "Když je aplikace otevřená";
+"settings_sensors.periodic_update.local_push_warning" = "I když je připojena funkce Local Push, senzory se na pozadí aktualizují s touto frekvencí, což může vybíjet baterii.";
 "settings_sensors.periodic_update.off" = "Vypnuto";
 "settings_sensors.periodic_update.title" = "Pravidelná aktualizace";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3158,6 +3173,8 @@ I když žádná URL adresa není považována za bezpečnou, data tohoto server
 "web_view.add_to.option.NfcTag.title" = "NFC štítek";
 "web_view.add_to.option.WatchComplication.title" = "Komplikace hodinek";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Tato adresa dorazila do Home Assistanta, který toto zařízení nezná. K tomu obvykle dochází, když jsou ke stejnému zařízení Home Assistant Link připojeny dva systémy, například starý systém nebo systém z obnovené zálohy. Odpojte druhý systém od zařízení Home Assistant Link a poté se znovu přihlaste.";
+"web_view.empty_state.answered_by_another_server.title" = "Tuto adresu sdílejí dva systémy Home Assistanta";
 "web_view.empty_state.body" = "Zkontrolujte připojení nebo to zkuste znovu později. Pokud se Home Assistant restartuje, znovu se připojí po opětovném připojení k internetu.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Vymazat  mezipaměť a znovu načíst";
 "web_view.empty_state.client_certificate.import_button" = "Importovat certifikát";
@@ -3171,6 +3188,9 @@ I když žádná URL adresa není považována za bezpečnou, data tohoto server
 "web_view.empty_state.open_settings_button" = "Otevřít nastavení aplikace";
 "web_view.empty_state.reauthenticate_button" = "Znovu ověřit";
 "web_view.empty_state.retry_button" = "Zkusit znovu";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ používá certifikát, kterému toto zařízení nedůvěřuje, například certifikát s vlastním podpisem nebo certifikát vydaný vaší vlastní certifikační autoritou. Důvěřujte mu jen v případě, že jste tento certifikát nastavili sami.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certifikát není důvěryhodný";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Důvěřovat certifikátu";
 "web_view.empty_state.title" = "Jste odpojeni";
 "web_view.no_url_available.body" = "🔐 Vzhledem k vašim bezpečnostním nastavením nemáme povoleno používat žádnou URL adresu.\
  \

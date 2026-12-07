@@ -1333,6 +1333,7 @@
 				"AssistView+Build.swift",
 				AssistViewModel.swift,
 				Audio/AssistAudioConverter.swift,
+				Audio/AssistRecordingAudioSession.swift,
 				Audio/AudioRecorder.swift,
 				Local/OnDeviceVoice.swift,
 				Local/OnDeviceVoiceCatalog.swift,
@@ -1397,6 +1398,7 @@
 				API/Steps/OnboardingAuthStepRegister.swift,
 				API/Steps/OnboardingAuthStepSensors.swift,
 				API/Steps/OnboardingAuthStepServerIdentity.swift,
+				API/Steps/OnboardingAuthStepServerURLsClientCertificate.swift,
 				Container/OnboardingNavigationView.swift,
 				Container/OnboardingNavigationViewModel.swift,
 				Steps/DeviceName/DeviceNameView.swift,
@@ -1472,6 +1474,7 @@
 				AppleWatch/Complications/Preview/RectangularComplicationPreview.swift,
 				AppleWatch/Complications/Preview/WatchComplicationLivePreview.swift,
 				AppleWatch/Complications/TemplatePreviewSection.swift,
+				AppleWatch/Complications/TemplateRendererGroup.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditView.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditViewModel.swift,
 				AppleWatch/Complications/WatchComplicationConfigurationSheet.swift,
@@ -1680,6 +1683,9 @@
 				Widgets/Builder/WidgetCreationViewModel.swift,
 				Widgets/Builder/WidgetDocumentationLink.swift,
 				Widgets/TileCard.swift,
+				Widgets/WidgetTileActionDefaultsSection.swift,
+				Widgets/WidgetTileActionDefaultsViewModel.swift,
+				Widgets/WidgetTileActionMenuItems.swift,
 			);
 			target = D03D891620E0A85200D4F28D /* Shared-iOS */;
 		};
@@ -1713,6 +1719,7 @@
 				AppleWatch/Complications/Preview/RectangularComplicationPreview.swift,
 				AppleWatch/Complications/Preview/WatchComplicationLivePreview.swift,
 				AppleWatch/Complications/TemplatePreviewSection.swift,
+				AppleWatch/Complications/TemplateRendererGroup.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditView.swift,
 				AppleWatch/Complications/WatchComplicationBuilderEditViewModel.swift,
 				AppleWatch/Complications/WatchComplicationConfigurationSheet.swift,
@@ -1921,6 +1928,9 @@
 				Widgets/Builder/WidgetCreationViewModel.swift,
 				Widgets/Builder/WidgetDocumentationLink.swift,
 				Widgets/TileCard.swift,
+				Widgets/WidgetTileActionDefaultsSection.swift,
+				Widgets/WidgetTileActionDefaultsViewModel.swift,
+				Widgets/WidgetTileActionMenuItems.swift,
 			);
 			target = B67CE82322200D420034C1D0 /* Shared-watchOS */;
 		};
@@ -6308,7 +6318,7 @@
 			repositoryURL = "https://github.com/jedisct1/swift-sodium";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.11.0;
+				minimumVersion = 0.12.0;
 			};
 		};
 		42886D292FFE839A004EB33B /* XCRemoteSwiftPackageReference "PromiseKit" */ = {
@@ -6372,7 +6382,7 @@
 			repositoryURL = "https://github.com/pointfreeco/swift-dependencies";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.14.1;
+				minimumVersion = 1.17.2;
 			};
 		};
 		5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */ = {
@@ -6404,7 +6414,7 @@
 			repositoryURL = "https://github.com/groue/GRDB.swift.git";
 			requirement = {
 				kind = exactVersion;
-				version = 7.12.0;
+				version = 7.12.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

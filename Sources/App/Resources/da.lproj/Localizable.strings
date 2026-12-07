@@ -812,6 +812,7 @@ Denne server kræver et klientcertifikat (mTLS), men handlingen blev annulleret.
 "flight_greetings.empty_state.configure_hint" = "Konfigurér flyhilsner i Indstillinger";
 "flight_greetings.empty_state.title" = "Hav en god flyvetur";
 "flight_greetings.greeting" = "Hav en god flyvetur!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Åbn Indstillinger > Fokusfunktion på denne enhed, vælg en Fokusfunktion, tilføj Home Assistant under Fokusfiltre, og vælg det matchende navn.";
 "focus.how_it_works.filter.title" = "Par det med en Focusfunktion";
 "focus.how_it_works.intro" = "iOS fortæller apps, at en Fokusfunktion er aktiveret, men aldrig hvilken. Et Fokusfilter er det eneste sted, hvor iOS giver dig mulighed for at videregive denne oplysning til en app, så du fortæller den navnet én gang, og den rapporterer det fra da af.";
@@ -1095,6 +1096,7 @@ Denne server kræver et klientcertifikat (mTLS), men handlingen blev annulleret.
 "live_activity.sample.count_down.note" = "kronometer med when: 2700 og when_relative: true — en 45-minutters nedtælling. Den tonede timerbjælke (progress_bar_color) tømmes, når tiden løber ud.";
 "live_activity.sample.count_down.summary" = "En nedtælling på 45 minutter, ligesom et køkkenur.";
 "live_activity.sample.count_down.title" = "Ovntimer · 45 minutters nedtælling";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "kronometer med when: 0 og when_relative: true ændres til \"nu\", så timeren tæller op — viser den forløbne tid siden aktiviteten startede. Ingen statuslinje: en ubegrænset optælling har ingen ende. For at tælle op mod et mål skal du bruge et negativt 'when' i stedet.";
 "live_activity.sample.count_up.summary" = "En timer, der tæller op fra nul.";
 "live_activity.sample.count_up.title" = "Vaskemaskine · Optællingstimer";
@@ -1134,6 +1136,10 @@ Denne server kræver et klientcertifikat (mTLS), men handlingen blev annulleret.
 "live_activity.sample.washing.note" = "Fremskridtet gennemløber fem navngivne trin; criticalText viser det aktuelle trin. Ikonet skifter til et flueben, når trinnet er afsluttet.";
 "live_activity.sample.washing.summary" = "En vaskecyklus, der gennemgår hvert af dens trin.";
 "live_activity.sample.washing.title" = "Vaskemaskine · Etiket til vasketrin";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start styrer aktiviteten gennem en række opdateringer. Lås skærmen for at se dem live.";
 "live_activity.samples.animated_title" = "Eksempel · Animeret";
 "live_activity.samples.copied" = "Kopieret";
@@ -1313,6 +1319,9 @@ Tags vil virke på enhver enhed med Home Assistant installeret som har hardwareu
 "nfc.write.start_message" = "Hold %@ i nærheden af et skrivbart NFC-tag";
 "nfc.write.success_message" = "Data skrevet til tag!";
 "no_label" = "Nej";
+"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.title" = "Notification action failed";
 "notification_service.failed_to_load" = "Vedhæftning kunne ikke indlæses";
 "notification_service.loading_dynamic_actions" = "Indlæser handlinger...";
 "notification_service.parser.camera.invalid_entity" = "Angivet entitets-Id er ugyldig.";
@@ -1613,6 +1622,9 @@ Home Assistant er open source, går ind for privatlivets fred og kører lokalt i
 "sensors.camera_stream.setting.stream_port" = "Stream-port";
 "sensors.camera_stream.setting.username" = "Brugernavn";
 "sensors.geocoded_location.setting.use_zones" = "Brug zonenavn";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servers sharing an ID";
 "server_identity.about.fix.body" = "Give one of the servers a new ID. On the same network Home Assistant offers this in Settings › Repairs. Otherwise remove the file .storage/core.uuid on one server and restart it. Data and configuration are not affected.";
 "server_identity.about.fix.title" = "How to fix it";
@@ -2031,6 +2043,7 @@ Importen erstatter alle kategorier, der vises på denne skærm, herunder appinds
 "settings.debugging.reset_app.toast.title" = "Slettter app-data";
 "settings.debugging.shake_disclaimer.title" = "Når du ryster appen, kan du nu få adgang til fejlfindingsfunktioner.";
 "settings.debugging.shake_disclaimer_optional.title" = "Ryst appen for at åbne fejlfinding";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulate a restore from another device?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulate Restore";
 "settings.debugging.simulate_restored_device.message" = "Marks every server as registered by another device, as if this app's data had been restored from a backup of another phone. The next time the app comes to the foreground, it asks whether to keep those registrations or set this device up as a new one. Nothing is sent to your servers until you choose.";
@@ -2486,8 +2499,10 @@ Serveren svarer kun, mens appen er åben, og stopper, når du lukker den.";
 "settings_sensors.loading_error.title" = "Sensorer kunne ikke indlæses";
 "settings_sensors.periodic_update.description" = "Når aktiveret, opdateres disse sensorer, med denne frekvens, når appen er åben.";
 "settings_sensors.periodic_update.description_foreground" = "Denne frekvens gælder kun, mens appen er åben på skærmen. Når appen kører i baggrunden, er det iOS, der bestemmer, hvornår den kan opdatere sensorerne.";
+"settings_sensors.periodic_update.description_local_push" = "This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.";
 "settings_sensors.periodic_update.description_mac" = "Når dette er aktiveret, opdateres sensorer med den angivne frekvens, mens appen er åben. Nogle sensorer opdateres automatisk hyppigere.";
 "settings_sensors.periodic_update.foreground_header" = "Mens appen er åben";
+"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
 "settings_sensors.periodic_update.off" = "Fra";
 "settings_sensors.periodic_update.title" = "Periodisk opdatering";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3158,6 +3173,8 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.add_to.option.NfcTag.title" = "NFC Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch Complication";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.";
+"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
 "web_view.empty_state.body" = "Tjek din forbindelse, eller prøv igen senere. Hvis Home Assistant genstarter, genoprettes forbindelsen, når den er online igen.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Ryd cachen og genindlæs";
 "web_view.empty_state.client_certificate.import_button" = "Importér certifikat";
@@ -3171,6 +3188,9 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.empty_state.open_settings_button" = "Åbn app-indstillinger";
 "web_view.empty_state.reauthenticate_button" = "Godkend igen";
 "web_view.empty_state.retry_button" = "Prøv igen";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "Ingen forbindelse";
 "web_view.no_url_available.body" = "🔐 På grund af dine sikkerhedsvalg er der ingen webadresse, som vi må bruge. \
 \
