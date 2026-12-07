@@ -14,10 +14,6 @@ enum AppMigrationRole: Equatable {
         override ?? (AppConstants.BundleID.hasPrefix("io.robbie.") ? .previousApp : .newApp)
     }
 
-    var peer: AppMigrationRole {
-        self == .newApp ? .previousApp : .newApp
-    }
-
     /// The scheme registered by each app in addition to `homeassistant://`, so the two apps can
     /// address each other while both are installed. Debug builds get their own suffix, matching
     /// `homeassistant-dev`.
