@@ -103,6 +103,7 @@ final class LiveActivityContractTests: XCTestCase {
             chronometer: true,
             countdownEnd: Date(timeIntervalSince1970: 0),
             chronometerStart: Date(timeIntervalSince1970: 0),
+            timerStart: Date(timeIntervalSince1970: 0),
             icon: "mdi:test",
             color: "#FF0000",
             url: "/lovelace/0",
@@ -126,6 +127,7 @@ final class LiveActivityContractTests: XCTestCase {
             "chronometer",
             "countdown_end",
             "chronometer_start",
+            "timer_start",
             "icon",
             "color",
             "url",
@@ -148,6 +150,7 @@ final class LiveActivityContractTests: XCTestCase {
             chronometer: true,
             countdownEnd: Date(timeIntervalSince1970: 1_700_000_000),
             chronometerStart: Date(timeIntervalSince1970: 1_699_998_800),
+            timerStart: Date(timeIntervalSince1970: 1_699_998_900),
             icon: "mdi:washing-machine",
             color: "#2196F3",
             url: "/lovelace/laundry",
@@ -165,6 +168,31 @@ final class LiveActivityContractTests: XCTestCase {
         let decoded = try! decoder.decode(HALiveActivityAttributes.ContentState.self, from: data)
 
         XCTAssertEqual(decoded, original)
+    }
+
+    func testContentState_timerStart_decodesFromUnixSeconds() throws {
+        let decoded = try JSONDecoder().decode(
+            HALiveActivityAttributes.ContentState.self,
+            from: Data(#"{"message":"m","countdown_end":1796408400,"timer_start":1796407200}"#.utf8)
+        )
+        XCTAssertEqual(decoded.timerStart, Date(timeIntervalSince1970: 1_796_407_200))
+    }
+
+    func testContentState_withoutTimerStart_stillDecodes() throws {
+        let decoded = try JSONDecoder().decode(
+            HALiveActivityAttributes.ContentState.self,
+            from: Data(#"{"message":"m","countdown_end":1796408400}"#.utf8)
+        )
+        XCTAssertNil(decoded.timerStart)
+    }
+
+    func testContentState_invalidTimerStart_decodesAsNil() throws {
+        let decoded = try JSONDecoder().decode(
+            HALiveActivityAttributes.ContentState.self,
+            from: Data(#"{"message":"m","timer_start":"soon"}"#.utf8)
+        )
+        XCTAssertNil(decoded.timerStart)
+        XCTAssertEqual(decoded.message, "m")
     }
 
     /// HA sends `progress`/`progress_max` as JSON numbers that may be fractional (e.g. 20.1234).

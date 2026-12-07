@@ -89,7 +89,11 @@ public class AuthenticationAPI {
                 seal.reject(ServerConnectionError.noActiveURL(server.info.name))
                 return
             }
-            let token = tokenInfo.accessToken
+            let token = tokenInfo.refreshToken
+            guard !token.isEmpty else {
+                seal.fulfill(true)
+                return
+            }
             let routeInfo = RouteInfo(
                 route: AuthenticationRoute.revokeToken(token: token),
                 baseURL: activeUrl

@@ -22,13 +22,42 @@ final class WebViewEmptyStateStyleTests: XCTestCase {
         assertClientCertificateLayout(of: style)
     }
 
+    func testUntrustedServerCertificateCopyAndLayout() {
+        let style = WebViewEmptyStateStyle.serverCertificateUntrusted
+
+        XCTAssertEqual(style.title, L10n.WebView.EmptyState.ServerCertificate.Untrusted.title)
+        XCTAssertEqual(style.body, "")
+        XCTAssertEqual(style.primaryButtonTitle, L10n.WebView.EmptyState.ServerCertificate.Untrusted.trustButton)
+        XCTAssertEqual(style.leadingHeaderAccessory, .settings)
+        XCTAssertFalse(style.showsSecondarySettingsButton)
+        XCTAssertTrue(style.primaryActionRequiresAttention)
+    }
+
+    func testAnsweredByAnotherServerExplainsAndReauthenticates() {
+        let style = WebViewEmptyStateStyle.answeredByAnotherServer
+
+        XCTAssertEqual(style.title, L10n.WebView.EmptyState.AnsweredByAnotherServer.title)
+        XCTAssertEqual(style.body, L10n.WebView.EmptyState.AnsweredByAnotherServer.body)
+        XCTAssertNil(style.complementaryMessage)
+        XCTAssertEqual(style.primaryButtonTitle, L10n.WebView.EmptyState.reauthenticateButton)
+        XCTAssertEqual(style.secondaryButtonTitle, L10n.WebView.EmptyState.openSettingsButton)
+        XCTAssertEqual(style.urlPickerTitle, L10n.WebView.EmptyState.reauthenticateButton)
+        XCTAssertEqual(style.leadingHeaderAccessory, .settings)
+        XCTAssertEqual(style.trailingHeaderAccessory, .none)
+        XCTAssertFalse(style.showsSecondarySettingsButton)
+        XCTAssertTrue(style.primaryActionRequiresAttention)
+        XCTAssertTrue(style.showsServerPicker)
+    }
+
     func testOtherStylesAreNotClientCertificateIssues() {
         for style in [
             WebViewEmptyStateStyle.disconnected,
             .inFlight,
             .unauthenticated,
+            .answeredByAnotherServer,
             .loggedOut,
             .recoveredServerNeedingReauthentication,
+            .serverCertificateUntrusted,
         ] {
             XCTAssertFalse(style.isClientCertificateIssue, "expected \(style) not to be a certificate issue")
         }

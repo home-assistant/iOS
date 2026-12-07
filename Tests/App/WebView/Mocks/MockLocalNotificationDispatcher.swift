@@ -3,7 +3,7 @@ import Foundation
 import UserNotifications
 
 final class MockLocalNotificationDispatcher: LocalNotificationDispatcherProtocol {
-    private var lastNotificationSent: LocalNotificationDispatcher.Notification?
+    private(set) var lastNotificationSent: LocalNotificationDispatcher.Notification?
     private(set) var lastRescheduledContent: UNNotificationContent?
     private(set) var lastRescheduledDelay: TimeInterval?
 

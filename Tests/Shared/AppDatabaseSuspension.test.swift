@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 @testable import Shared
+import SharedTesting
 import Testing
 
 @Suite("AppDatabaseSuspension")
@@ -36,9 +37,10 @@ struct AppDatabaseSuspensionTests {
         }
     }
 
-    private func makeSuspension() -> (AppDatabaseSuspension, Recorder) {
+    private func makeSuspension(suspendsDatabase: Bool = true) -> (AppDatabaseSuspension, Recorder) {
         let recorder = Recorder()
         let suspension = AppDatabaseSuspension(
+            suspendsDatabase: suspendsDatabase,
             performExpiringActivity: { _, block in recorder.recordActivity(block) },
             postNotification: { recorder.recordPost($0) }
         )
@@ -147,6 +149,29 @@ struct AppDatabaseSuspensionTests {
         #expect(recorder.posted.last == Database.suspendNotification)
     }
 
+    @Test("Without suspension, background access never arms an expiring activity")
+    func disabledSuspensionNeverArmsActivity() {
+        let (suspension, recorder) = makeSuspension(suspendsDatabase: false)
+
+        suspension.suspend()
+        suspension.suspendIfIdle()
+        suspension.resumeForAccess()
+
+        #expect(recorder.posted == [Database.resumeNotification])
+        #expect(recorder.armedActivities.isEmpty)
+    }
+
+    @Test("Without suspension, the last protected access leaves the database resumed")
+    func disabledSuspensionKeepsDatabaseResumedAfterProtectedAccess() {
+        let (suspension, recorder) = makeSuspension(suspendsDatabase: false)
+
+        suspension.beginProtectedAccess()
+        suspension.endProtectedAccess(suspend: true)
+
+        #expect(recorder.posted == [Database.resumeNotification])
+        #expect(recorder.armedActivities.isEmpty)
+    }
+
     @Test("A stale expiration after foreground resume does not re-suspend")
     func staleExpirationDoesNotSuspend() throws {
         let (suspension, recorder) = makeSuspension()
@@ -160,5 +185,44 @@ struct AppDatabaseSuspensionTests {
 
         block(true)
         #expect(recorder.posted == postedBeforeExpiry)
+    }
+
+    @Suite("AppDatabaseSuspension platform default", .sharedState)
+    struct PlatformDefault {
+        private func makeDefaultSuspension(isCatalyst: Bool) -> (AppDatabaseSuspension, Recorder) {
+            Current.isCatalyst = isCatalyst
+            let recorder = Recorder()
+            let suspension = AppDatabaseSuspension(
+                performExpiringActivity: { _, block in recorder.recordActivity(block) },
+                postNotification: { recorder.recordPost($0) }
+            )
+            return (suspension, recorder)
+        }
+
+        @Test("On Mac the default never suspends or arms an expiring activity")
+        func catalystDefaultSkipsSuspension() {
+            let previousCatalyst = Current.isCatalyst
+            defer { Current.isCatalyst = previousCatalyst }
+            let (suspension, recorder) = makeDefaultSuspension(isCatalyst: true)
+
+            suspension.suspend()
+            suspension.resumeForAccess()
+
+            #expect(recorder.posted == [Database.resumeNotification])
+            #expect(recorder.armedActivities.isEmpty)
+        }
+
+        @Test("On iOS the default suspends and protects background access")
+        func iOSDefaultSuspends() {
+            let previousCatalyst = Current.isCatalyst
+            defer { Current.isCatalyst = previousCatalyst }
+            let (suspension, recorder) = makeDefaultSuspension(isCatalyst: false)
+
+            suspension.suspend()
+            suspension.resumeForAccess()
+
+            #expect(recorder.posted == [Database.suspendNotification, Database.resumeNotification])
+            #expect(recorder.armedActivities.count == 1)
+        }
     }
 }

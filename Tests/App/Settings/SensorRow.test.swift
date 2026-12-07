@@ -21,9 +21,8 @@ struct SensorRowTests {
         assertLightDarkSnapshots(of: view)
     }
 
-    /// The Focus name sensor is a Labs feature, so its row carries the Labs label next to its name.
     @MainActor
-    @Test func focusNameRowCarriesTheLabsLabel() async {
+    @Test func focusNameRowCarriesNoLabsLabel() async {
         let sensor = WebhookSensor(
             name: "Focus name",
             uniqueID: WebhookSensorId.focusName.rawValue,
@@ -33,7 +32,11 @@ struct SensorRowTests {
         )
         let driver = await SwiftUIScreenDriver.show(List { SensorRow(sensor: sensor, isEnabled: true) })
         defer { driver.close() }
-        #expect(driver.rows.count == 1)
+        let labels = await driver.accessibilityLabels()
+        let showsName = labels.contains { $0.contains("Focus name") }
+        let showsLabsLabel = labels.contains { $0.contains("Labs") }
+        #expect(showsName)
+        #expect(!showsLabsLabel)
     }
 
     /// The badge belongs to the sensor rather than to its state, so it stays on the row whether the
