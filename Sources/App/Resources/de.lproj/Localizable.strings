@@ -1096,6 +1096,7 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.count_down.note" = "Chronometer mit „when: 2700“ und „when_relative: true“ – ein 45-Minuten-Countdown. Der farbige Timerbalken (progress_bar_color) leert sich mit Ablauf der Zeit.";
 "live_activity.sample.count_down.summary" = "Ein 45-minütiger Countdown, wie bei einer Küchenuhr.";
 "live_activity.sample.count_down.title" = "Backofen-Timer · 45 min Countdown";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "Der Chronometer mit  „when: 0“ und  „when_relative: true“ wird auf „now“ aufgelöst, sodass der Timer hochzählt und die seit dem Start der Aktivität verstrichene Zeit anzeigt. Keine Fortschrittsanzeige: Der unbegrenzte Countdown hat kein Ende. Um auf ein Ziel hinzuzählen, verwende stattdessen ein negatives  „when“.";
 "live_activity.sample.count_up.summary" = "Ein Timer, der von Null hochzählt.";
 "live_activity.sample.count_up.title" = "Waschmaschine · Aufwärtszähler";
@@ -1135,6 +1136,10 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.washing.note" = "Der Fortschritt durchläuft fünf benannte Phasen; „criticalText“ zeigt die aktuelle Phase an. Nach Abschluss wechselt das Symbol zu einem Häkchen.";
 "live_activity.sample.washing.summary" = "Ein Waschgang, der nacheinander alle seine Phasen durchläuft.";
 "live_activity.sample.washing.title" = "Waschmaschine · Phasen-Labels";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start steuert die Aktivität durch mehrere Aktualisierungen. Sperren den Bildschirm, um sie live zu verfolgen.";
 "live_activity.samples.animated_title" = "Beispiel · Animiert";
 "live_activity.samples.copied" = "Kopiert";
@@ -1617,6 +1622,9 @@ Home Assistant ist Open Source, setzt sich für Datenschutz ein und läuft lokal
 "sensors.camera_stream.setting.stream_port" = "Stream-Port";
 "sensors.camera_stream.setting.username" = "Benutzername";
 "sensors.geocoded_location.setting.use_zones" = "Verwende den Zonennamen";
+"server_certificate.summary.fingerprint" = "SHA-256-Fingerabdruck: %@";
+"server_certificate.summary.issuer" = "Ausgestellt von: %@";
+"server_certificate.summary.subject" = "Ausgestellt für: %@";
 "server_identity.about.conflicting.header" = "Server teilen sich eine ID";
 "server_identity.about.fix.body" = "Weise einem der Server eine neue ID zu. Im selben Netzwerk bietet Home Assistant diese Option unter Einstellungen › Reparaturen an. Andernfalls lösche die Datei „.storage/core.uuid“ auf einem Server und starte diesen neu. Daten und Konfiguration bleiben davon unberührt.";
 "server_identity.about.fix.title" = "Wie man es behebt";
@@ -3181,6 +3189,9 @@ Solange keine URL als sicher gilt, werden die Daten dieses Servers nicht mit der
 "web_view.empty_state.open_settings_button" = "App-Einstellungen öffnen";
 "web_view.empty_state.reauthenticate_button" = "Erneut authentifizieren";
 "web_view.empty_state.retry_button" = "Erneut versuchen";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ verwendet ein Zertifikat, dem dieses Gerät nicht vertraut, beispielsweise ein selbstsigniertes Zertifikat oder eines deiner eigenen Zertifizierungsstelle. Vertraue diesem Zertifikat nur, wenn du es selbst eingerichtet hast.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Zertifikat nicht vertrauenswürdig";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Zertifikat vertrauen";
 "web_view.empty_state.title" = "Verbindung wurde getrennt";
 "web_view.no_url_available.body" = "🔐 Aufgrund deiner Sicherheitseinstellungen gibt es keine URL, die wir verwenden dürfen. \
 \
