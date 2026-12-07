@@ -721,6 +721,21 @@ public class SettingsStore {
         }
     }
 
+    /// What entity tiles on every widget do when their item is left on "Default". Kept in the app
+    /// group, where the widget extension reads it.
+    public var widgetTileActionDefaults: WidgetTileActionDefaults {
+        get {
+            guard let data = prefs.data(forKey: "widgetTileActionDefaults"),
+                  let decoded = try? JSONDecoder().decode(WidgetTileActionDefaults.self, from: data) else {
+                return .builtIn
+            }
+            return decoded
+        }
+        set {
+            prefs.set(try? JSONEncoder().encode(newValue), forKey: "widgetTileActionDefaults")
+        }
+    }
+
     public var widgetAuthenticityToken: String {
         let key = "widgetAuthenticityToken"
 
