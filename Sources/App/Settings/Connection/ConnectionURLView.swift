@@ -21,6 +21,13 @@ struct ConnectionURLView: View {
         _viewModel = StateObject(wrappedValue: ConnectionURLViewModel(server: server, urlType: urlType))
     }
 
+    /// Shows an existing view model, so tests can drive the prompts it presents.
+    init(viewModel: ConnectionURLViewModel) {
+        self.urlType = viewModel.urlType
+        _isSaving = .constant(false)
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
+
     var body: some View {
         Form {
             AppleLikeListTopRowHeader(
@@ -57,6 +64,32 @@ struct ConnectionURLView: View {
             Button(L10n.Settings.ConnectionSection.ValidateError.editUrl, role: .cancel) {}
         } message: {
             Text(viewModel.errorMessage)
+        }
+        .alert(
+            L10n.Onboarding.ConnectionTestResult.CertificateError.title,
+            isPresented: $viewModel.showServerTrustPrompt
+        ) {
+            Button(
+                L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust,
+                role: .destructive,
+                action: viewModel.trustServerCertificate
+            )
+            Button(
+                L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust,
+                role: .cancel,
+                action: viewModel.declineServerCertificate
+            )
+        } message: {
+            Text(viewModel.serverTrustMessage)
+        }
+        .sheet(item: $viewModel.clientCertificateSheetRequest) {
+            RecoveredServerClientCertificateImportView(request: $0, asSheet: true)
+        }
+        .background {
+            // Only Mac Catalyst presents the import from UIKit; elsewhere the host would only take up layout.
+            if Current.isCatalyst {
+                ClientCertificateImportFormSheet(request: viewModel.clientCertificateFormSheetRequest)
+            }
         }
     }
 

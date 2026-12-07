@@ -608,6 +608,17 @@ extension WebRTCClient: RTCPeerConnectionDelegate {
         delegate?.webRTCClient(self, didChangeConnectionState: newState)
     }
 
+    func peerConnection(
+        _ peerConnection: RTCPeerConnection,
+        didChangeStandardizedIceConnectionState newState: RTCIceConnectionState
+    ) {
+        Current.Log.info("peerConnection new ICE transport state: \(newState)")
+    }
+
+    func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
+        Current.Log.info("peerConnection new peer connection state: \(newState)")
+    }
+
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
         Current.Log.info("peerConnection new gathering state: \(newState)")
     }
@@ -624,6 +635,16 @@ extension WebRTCClient: RTCPeerConnectionDelegate {
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {
         Current.Log.info("peerConnection did remove candidate(s)")
+    }
+
+    func peerConnection(
+        _ peerConnection: RTCPeerConnection,
+        didChangeLocalCandidate local: RTCIceCandidate,
+        remoteCandidate remote: RTCIceCandidate,
+        lastReceivedMs lastDataReceivedMs: Int32,
+        changeReason reason: String
+    ) {
+        Current.Log.info("peerConnection selected candidate pair (\(reason)): \(local.sdp) <-> \(remote.sdp)")
     }
 
     func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {

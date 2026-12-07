@@ -115,6 +115,23 @@ struct WidgetEntitiesTests {
         #expect(model.showIconBackground)
     }
 
+    /// The behaviors picked in widget settings for every entity tile reach the widget's tiles.
+    @available(iOS 17, *)
+    @Test func tileFollowsTheWidgetDefaults() throws {
+        let light = MagicItem(id: "light.kitchen", serverId: "1", type: .entity)
+        let defaults = WidgetTileActionDefaults(iconAction: .moreInfoDialog, tapAction: .moreInfoDialog)
+        let model = try #require(WidgetEntities().modelsForWidget(
+            items: [light],
+            infoProvider: WidgetPreviewMagicItemProvider(),
+            states: [:],
+            tileActionDefaults: defaults
+        ).first)
+
+        #expect(model.iconInteractionType == nil)
+        #expect(model.interactionType == light.widgetTapInteractionType)
+        #expect(!model.showIconBackground)
+    }
+
     /// A read-only entity opens in the app from anywhere on the tile, so it stays a single control.
     @available(iOS 17, *)
     @Test func readOnlyTileIsOneControl() throws {

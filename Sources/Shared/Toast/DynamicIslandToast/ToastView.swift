@@ -183,6 +183,7 @@ public struct ToastView: View {
                             .fill(.black)
                     }
                 }
+                .modifier(Rim(isVisible: isExpanded))
                 .overlay {
                     ToastContent(haveDynamicIsland)
                         /// Keeping the exact expanded size and using the scale to shrink and fit
@@ -248,6 +249,31 @@ public struct ToastView: View {
             .compositingGroup()
             .blur(radius: isExpanded ? 0 : 5)
             .opacity(isExpanded ? 1 : 0)
+        }
+    }
+
+    private struct Rim: ViewModifier {
+        private static let color = Color.white.opacity(0.22)
+        private static let width: CGFloat = 1
+        private static let appearAnimation = Animation.easeOut(duration: 0.2).delay(0.12)
+        private static let disappearAnimation = Animation.easeOut(duration: 0.08)
+
+        let isVisible: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .overlay {
+                    LinearGradient(colors: [Self.color, .clear], startPoint: .bottom, endPoint: .top)
+                        .mask { content }
+                        .animation(isVisible ? Self.appearAnimation : Self.disappearAnimation) { gradient in
+                            gradient
+                                .opacity(isVisible ? 1 : 0)
+                        }
+                }
+                .overlay {
+                    content
+                        .padding(Self.width)
+                }
         }
     }
 }

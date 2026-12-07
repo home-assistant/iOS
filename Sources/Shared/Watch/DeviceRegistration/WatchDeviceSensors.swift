@@ -45,10 +45,14 @@ public enum WatchDeviceSensors {
     /// The `register_sensor` payload for one sensor, carrying whether the user switched it on so
     /// Home Assistant creates its entity enabled or disabled accordingly. A sensor that is off is
     /// registered redacted, as the phone does: registering is not a way to send its value.
-    public static func registrationPayload(sensor: WebhookSensor, enabled: Bool) -> [String: Any] {
+    public static func registrationPayload(
+        sensor: WebhookSensor,
+        enabled: Bool,
+        serverVersion: Version
+    ) -> [String: Any] {
         let outgoing = enabled ? sensor : WebhookSensor(redacting: sensor)
         outgoing.Disabled = !enabled
-        return outgoing.toJSON()
+        return outgoing.registrationPayload(serverVersion: serverVersion)
     }
 
     /// The `update_sensor_states` payload: real readings for the sensors switched on, `unavailable`

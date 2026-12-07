@@ -10,7 +10,10 @@ struct WatchDeviceRegistrationTests {
             cloudhookURL: URL(string: "https://hooks.nabu.casa/hook"),
             registeredAt: Date(timeIntervalSince1970: 1_700_000_000),
             registeredSensorEnablement: ["battery_level": true, "battery_state": false],
-            deviceName: "My iPhone Apple Watch"
+            deviceName: "My iPhone Apple Watch",
+            appVersion: "2026.1 (1)",
+            model: "Watch7,1",
+            osVersion: "26.0"
         )
 
         let data = try JSONEncoder().encode(registration)
@@ -28,6 +31,9 @@ struct WatchDeviceRegistrationTests {
 
         #expect(decoded.webhookID == "hook")
         #expect(decoded.deviceName == nil)
+        #expect(decoded.appVersion == nil)
+        #expect(decoded.model == nil)
+        #expect(decoded.osVersion == nil)
         #expect(decoded.registeredSensorEnablement == ["battery_level": true])
     }
 

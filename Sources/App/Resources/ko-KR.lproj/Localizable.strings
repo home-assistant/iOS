@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "설정에서 비행 인사말 구성";
 "flight_greetings.empty_state.title" = "즐거운 비행 되세요";
 "flight_greetings.greeting" = "즐거운 비행 되세요!";
+"flight_greetings.greeting_subtitle" = "착륙할 때 만나요.";
 "focus.how_it_works.filter.body" = "이 기기에서 설정 > 집중 모드를 열고 집중 모드를 선택한 다음, 집중 모드 필터에 Home Assistant를 추가하고 일치하는 이름을 선택하세요.";
 "focus.how_it_works.filter.title" = "집중 모드와 연결";
 "focus.how_it_works.intro" = "iOS는 집중 모드가 켜졌다는 사실만 앱에 알리고 어떤 집중 모드인지는 알려 주지 않습니다. 집중 모드 필터를 사용하면 이 정보를 앱에 전달할 수 있습니다. 이름을 한 번 지정하면 이후부터 앱이 해당 이름을 보고합니다.";
@@ -1095,6 +1096,7 @@
 "live_activity.sample.count_down.note" = "when: 2700 및 when_relative: true를 사용하는 크로노미터 — 45분 카운트다운입니다. 색상이 적용된 타이머 막대(progress_bar_color)는 시간이 지남에 따라 줄어듭니다.";
 "live_activity.sample.count_down.summary" = "주방 타이머처럼 45분 카운트다운.";
 "live_activity.sample.count_down.title" = "오븐 타이머 · 45분 카운트다운";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "when: 0 및 when_relative: true를 사용하는 크로노미터는 \"지금\"으로 해결되므로 타이머가 카운트업됩니다 — 활동이 시작된 이후 경과된 시간을 표시합니다. 진행률 막대 없음: 제한 없는 카운트업에는 끝이 없습니다. 목표를 향해 카운트업하려면 대신 음수 when을 사용하세요.";
 "live_activity.sample.count_up.summary" = "0부터 카운트업하는 타이머.";
 "live_activity.sample.count_up.title" = "세탁기 · 카운트업 타이머";
@@ -1134,6 +1136,10 @@
 "live_activity.sample.washing.note" = "진행률이 이름이 지정된 5개 단계를 따라 진행되고 criticalText는 현재 단계를 표시합니다. 완료되면 아이콘이 확인 표시로 바뀝니다.";
 "live_activity.sample.washing.summary" = "각 단계를 거쳐 진행되는 세탁 사이클.";
 "live_activity.sample.washing.title" = "세탁기 · 단계 레이블";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "시작하면 활동이 여러 업데이트 단계를 거쳐 진행됩니다. 실시간으로 확인하려면 화면을 잠그세요.";
 "live_activity.samples.animated_title" = "샘플 · 애니메이션";
 "live_activity.samples.copied" = "복사됨";
@@ -1313,6 +1319,9 @@
 "nfc.write.start_message" = "%@을(를) 작성 가능한 NFC 태그 근처에 두십시오.";
 "nfc.write.success_message" = "태그 작성됨!";
 "no_label" = "아니요";
+"notification_action_failed.body" = "선택한 내용이 Home Assistant에 전달되지 않았을 수 있습니다. 연결을 확인하고 다시 시도하세요.";
+"notification_action_failed.body_with_action" = "“%@” 선택이 Home Assistant에 전달되지 않았을 수 있습니다. 연결을 확인하고 다시 시도하세요.";
+"notification_action_failed.title" = "알림 액션 실패";
 "notification_service.failed_to_load" = "첨부파일을 로드하지 못했습니다.";
 "notification_service.loading_dynamic_actions" = "동작 로딩 중...";
 "notification_service.parser.camera.invalid_entity" = "제공된 entity_id가 잘못되었습니다.";
@@ -1613,6 +1622,9 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "sensors.camera_stream.setting.stream_port" = "스트림 포트";
 "sensors.camera_stream.setting.username" = "사용자 이름";
 "sensors.geocoded_location.setting.use_zones" = "지역 이름 사용";
+"server_certificate.summary.fingerprint" = "SHA-256 지문: %@";
+"server_certificate.summary.issuer" = "발급자: %@";
+"server_certificate.summary.subject" = "발급 대상: %@";
 "server_identity.about.conflicting.header" = "ID가 같은 서버";
 "server_identity.about.fix.body" = "서버 중 하나에 새 ID를 부여하세요. 같은 네트워크에 있는 경우 Home Assistant의 설정 › 복구에서 변경할 수 있습니다. 그렇지 않은 경우 서버 중 하나에서 .storage/core.uuid 파일을 삭제하고 해당 서버를 다시 시작하세요. 데이터와 설정에는 영향을 주지 않습니다.";
 "server_identity.about.fix.title" = "해결 방법";
@@ -1912,6 +1924,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.delete_saved_credentials.title" = "저장된 자격 증명 삭제";
 "settings.debugging.header.subtitle" = "해결해 봅시다 🐞";
 "settings.debugging.header.title" = "디버그";
+"settings.debugging.hold_private_webrtc_candidates.title" = "원격 연결 시 비공개 WebRTC 후보 보류";
 "settings.debugging.keychain_explorer.access_group_label" = "접근 그룹";
 "settings.debugging.keychain_explorer.accessibility_label" = "접근성";
 "settings.debugging.keychain_explorer.account_label" = "계정";
@@ -2030,6 +2043,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.debugging.reset_app.toast.title" = "앱 데이터 삭제 중";
 "settings.debugging.shake_disclaimer.title" = "이제 앱을 흔들면 디버그 기능에 액세스할 수 있습니다.";
 "settings.debugging.shake_disclaimer_optional.title" = "앱을 흔들어 디버그 열기";
+"settings.debugging.show_camera_stream_type_badge.title" = "카메라 스트림 유형 배지 표시";
 "settings.debugging.simulate_restored_device.alert_title" = "다른 기기에서 복원한 상황을 시뮬레이션하시겠습니까?";
 "settings.debugging.simulate_restored_device.confirm_button" = "복원 시뮬레이션";
 "settings.debugging.simulate_restored_device.message" = "다른 휴대폰의 백업에서 이 앱의 데이터를 복원한 것처럼 모든 서버를 다른 기기가 등록한 것으로 표시합니다. 다음에 앱이 전면에 표시되면 기존 등록을 유지할지 이 기기를 새 기기로 설정할지 묻습니다. 선택하기 전까지 서버에 아무것도 전송하지 않습니다.";
@@ -2485,8 +2499,10 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings_sensors.loading_error.title" = "센서를 로드하지 못했습니다.";
 "settings_sensors.periodic_update.description" = "활성화하면 앱이 화면에서 열려 있는 동안 이러한 센서가 이 주기로 업데이트됩니다.";
 "settings_sensors.periodic_update.description_foreground" = "이 빈도는 앱이 화면에 열려 있을 때만 적용됩니다. 앱이 백그라운드에 있는 동안에는 iOS가 센서를 업데이트할 수 있는 시점을 결정합니다.";
+"settings_sensors.periodic_update.description_local_push" = "앱이 화면에 열려 있거나 로컬 푸시가 연결되어 있을 때 이 주기가 적용됩니다. 그 외에는 iOS가 앱에서 백그라운드로 센서를 업데이트할 시점을 결정합니다.";
 "settings_sensors.periodic_update.description_mac" = "활성화하면 앱이 열려 있는 동안 이러한 센서가 이 주기로 업데이트됩니다. 일부 센서는 더 자주 자동으로 업데이트됩니다.";
 "settings_sensors.periodic_update.foreground_header" = "앱이 열려 있을 때";
+"settings_sensors.periodic_update.local_push_warning" = "로컬 푸시가 연결되어 있으면 백그라운드에서도 이 주기로 센서를 업데이트하므로 배터리가 더 빨리 소모될 수 있습니다.";
 "settings_sensors.periodic_update.off" = "꺼짐";
 "settings_sensors.periodic_update.title" = "정기 업데이트";
 "settings_sensors.permissions.bluetooth.title" = "블루투스";
@@ -3155,6 +3171,8 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "web_view.add_to.option.NfcTag.title" = "NFC 태그";
 "web_view.add_to.option.WatchComplication.title" = "Apple Watch 컴플리케이션";
 "web_view.add_to.option.Widget.title" = "위젯";
+"web_view.empty_state.answered_by_another_server.body" = "이 주소로 접속한 Home Assistant 시스템에 이 기기가 등록되어 있지 않습니다. 기존 시스템과 백업에서 복원한 시스템처럼 두 시스템이 같은 Home Assistant Link에 연결되어 있으면 이런 문제가 발생할 수 있습니다. 다른 시스템에서 Home Assistant Link 연결을 해제한 뒤 다시 로그인하세요.";
+"web_view.empty_state.answered_by_another_server.title" = "두 Home Assistant 시스템이 이 주소를 공유합니다";
 "web_view.empty_state.body" = "연결 상태를 확인하거나 나중에 다시 시도해 주세요. Home Assistant가 다시 시작되는 경우, 온라인 상태가 되면 다시 연결됩니다.";
 "web_view.empty_state.clean_cache_and_reload_button" = "캐시 정리 후 다시 로드";
 "web_view.empty_state.client_certificate.import_button" = "인증서 가져오기";
@@ -3168,6 +3186,9 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "web_view.empty_state.open_settings_button" = "앱 설정 열기";
 "web_view.empty_state.reauthenticate_button" = "재인증";
 "web_view.empty_state.retry_button" = "재시도";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@에서 이 기기가 신뢰하지 않는 인증서를 사용합니다. 자체 서명 인증서나 사용자가 만든 인증 기관의 인증서가 이에 해당합니다. 직접 설정한 인증서인 경우에만 신뢰하세요.";
+"web_view.empty_state.server_certificate.untrusted.title" = "신뢰할 수 없는 인증서";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "인증서 신뢰";
 "web_view.empty_state.title" = "연결이 끊어졌습니다";
 "web_view.no_url_available.body" = "🔐  선택한 보안 설정 때문에 사용할 수 있는 URL이 없습니다. \
 \
