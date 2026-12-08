@@ -8,6 +8,7 @@ final class MockWebFrontend: WebFrontend {
     var presentationWindow: UIWindow?
 
     private(set) var openedInlineURLs: [URL] = []
+    private(set) var shownAlerts: [ServerAlert] = []
     private(set) var openedPanelURLs: [URL] = []
     private(set) var navigateToRootCallCount = 0
     private(set) var dismissOverlayControllerCallCount = 0
@@ -20,7 +21,9 @@ final class MockWebFrontend: WebFrontend {
         self.presentationWindow = presentationWindow
     }
 
-    func show(alert: ServerAlert) {}
+    func show(alert: ServerAlert) {
+        shownAlerts.append(alert)
+    }
 
     func open(inline url: URL, avoidUnnecessaryReload: Bool) {
         openedInlineURLs.append(url)

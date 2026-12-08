@@ -508,6 +508,19 @@ public class HomeAssistantAPI {
         return serverUnauthenticatedManager
     }
 
+    /// `base` with the path of `relative` appended and the query of `relative` kept as the query,
+    /// e.g. `/media/local/snapshot.jpg?t=1` from a notification attachment. Appending the whole
+    /// string as a path component would percent-encode the `?` into the path.
+    private static func url(appendingPathAndQueryOf relative: URL, to base: URL) -> URL {
+        let appended = base.appendingPathComponent(relative.path)
+        guard let query = URLComponents(url: relative, resolvingAgainstBaseURL: false)?.percentEncodedQuery,
+              var components = URLComponents(url: appended, resolvingAgainstBaseURL: false) else {
+            return appended
+        }
+        components.percentEncodedQuery = query
+        return components.url ?? appended
+    }
+
     public func DownloadDataAt(url: URL, needsAuth: Bool) -> Promise<URL> {
         Promise { seal in
             Task { [self] in
@@ -524,7 +537,7 @@ public class HomeAssistantAPI {
                     if !url.absoluteString.hasPrefix(activeURL.absoluteString) {
                         Current.Log
                             .verbose("URL does not contain base URL, prepending base URL to \(url.absoluteString)")
-                        finalURL = activeURL.appendingPathComponent(url.absoluteString)
+                        finalURL = Self.url(appendingPathAndQueryOf: url, to: activeURL)
                     }
 
                     Current.Log.verbose("Data download needs auth!")

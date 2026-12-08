@@ -646,6 +646,95 @@ struct ConnectionSettingsViewModelTests {
             #expect(second.info.connection.clientCertificate == nil)
         }
     }
+
+    // MARK: - Answered by the server
+
+    /// Runs `body` with a loopback server whose API answers from `connection` instead of the network.
+    private func withMockedServer(
+        _ body: (Server, HAMockConnection) async throws -> Void
+    ) async rethrows {
+        try await withTestWorld {
+            let servers = FakeServerManager(initial: 0)
+            Current.servers = servers
+            var info = ServerInfo.fake()
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+            let server = servers.add(identifier: .init(rawValue: "mocked-\(UUID().uuidString)"), serverInfo: info)
+            let api = HomeAssistantAPI(server: server)
+            let connection = HAMockConnection()
+            api.connection = connection
+            Current.setCachedApi(api, for: server.identifier)
+            defer {
+                connection.pendingRequests.removeAll()
+                connection.pendingSubscriptions.removeAll()
+                Current.resetAPICache(for: [server.identifier])
+            }
+            try await body(server, connection)
+        }
+    }
+
+    /// The signed-in user's name shows once the server tells who it is.
+    @Test func theSignedInUserIsShownOnceTheServerAnswers() async throws {
+        try await withMockedServer { server, connection in
+            let viewModel = ConnectionSettingsViewModel(server: server)
+            let deadline = Date().addingTimeInterval(30)
+            while Date() < deadline, viewModel.loggedInUser != "Jane" {
+                while !connection.pendingRequests.isEmpty {
+                    let pending = connection.pendingRequests.removeFirst()
+                    switch pending.request.type {
+                    case .currentUser:
+                        pending.completion(.success(.dictionary([
+                            "id": "user-1",
+                            "name": "Jane",
+                            "is_owner": false,
+                            "is_admin": true,
+                            "credentials": [],
+                            "mfa_modules": [],
+                        ])))
+                    default:
+                        pending.completion(.failure(.internal(debugDescription: "unsupported")))
+                    }
+                }
+                try await Task.sleep(nanoseconds: 20_000_000)
+            }
+            #expect(viewModel.loggedInUser == "Jane")
+        }
+    }
+
+    /// Importing a certificate file stores it on the server; importing another one replaces it and
+    /// removes the one it replaced from the keychain.
+    @Test func importingACertificateStoresItAndReplacesThePreviousOne() async throws {
+        try await withMockedServer { server, _ in
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("c2-certificates-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let first = folder.appendingPathComponent("one.p12")
+            let second = folder.appendingPathComponent("two.p12")
+            try ClientCertificateFixtures.oneP12.write(to: first)
+            try ClientCertificateFixtures.twoP12.write(to: second)
+            var imported: [ClientCertificate] = []
+            defer {
+                try? FileManager.default.removeItem(at: folder)
+                for certificate in imported {
+                    try? ClientCertificateManager.shared.delete(certificate: certificate)
+                }
+            }
+
+            let viewModel = ConnectionSettingsViewModel(server: server)
+            await viewModel.importCertificate(from: first, password: ClientCertificateFixtures.password)
+            #expect(viewModel.certificateError == nil)
+            let firstCertificate = try #require(viewModel.clientCertificate)
+            imported.append(firstCertificate)
+            #expect(server.info.connection.clientCertificate == firstCertificate)
+
+            await viewModel.importCertificate(from: second, password: ClientCertificateFixtures.password)
+            #expect(viewModel.certificateError == nil)
+            let secondCertificate = try #require(viewModel.clientCertificate)
+            imported.append(secondCertificate)
+            #expect(secondCertificate.keychainIdentifier != firstCertificate.keychainIdentifier)
+            #expect(server.info.connection.clientCertificate == secondCertificate)
+            #expect(!viewModel.isImportingCertificate)
+        }
+    }
 }
 
 /// Reports whatever status a test sets and records retries, in place of the app's local push manager.

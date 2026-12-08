@@ -23,7 +23,8 @@ public struct HealthKitService {
         }
     }
 
-    private static let healthStore = HKHealthStore()
+    /// The store every query runs against. Internal so the tests can stand in for HealthKit's daemon.
+    static var healthStore: HealthKitStore = HKHealthStore()
 
     public var isAvailable: () -> Bool = {
         HKHealthStore.isHealthDataAvailable() && !Current.isAppExtension
