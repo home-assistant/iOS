@@ -13,12 +13,6 @@ struct WidgetTodoListEntry: TimelineEntry {
     var loadFailed = false
 }
 
-enum WidgetTodoListAppIntentTimelineProviderError: Error {
-    case failedToFetchItems
-    case noServerAvailable
-    case noListSelected
-}
-
 @available(iOS 17, *)
 struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetTodoListEntry
