@@ -2215,7 +2215,10 @@ Home Assistant — это приложение с открытым исходн�
 "settings.widgets.select.footer.title" = "Выберите виджет, в который нужно добавить этот объект.";
 "settings.widgets.select.item_count.title" = "%li элементов";
 "settings.widgets.select.title" = "Добавить в виджет";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Виджеты";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Ваши виджеты";
 "settings_details.actions.actions_synced.empty" = "Нет синхронизированных действий";
 "settings_details.actions.actions_synced.footer" = "Действия, определенные в файле .yaml, нельзя редактировать на устройстве.";
