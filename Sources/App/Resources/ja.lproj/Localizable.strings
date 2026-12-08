@@ -1096,7 +1096,7 @@
 "live_activity.sample.count_down.note" = "when: 2700 および when_relative: true を指定したクロノメーター — 45分間のカウントダウン。時間が経過するにつれて、色付きのタイマーバー (progress_bar_color) が消えていきます。";
 "live_activity.sample.count_down.summary" = "キッチンタイマーのような、45分間のカウントダウン。";
 "live_activity.sample.count_down.title" = "オーブンタイマー・45分のカウントダウン";
-"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
+"live_activity.sample.count_up.elapsed_note" = "when: 0 と when_relative: true を指定した chronometer は「現在時刻」として解釈されるため、タイマーは 0:00 からカウントアップし、アクティビティ開始からの経過時間を表示します。when に負の値を指定するとさらに過去から開始され、when: -600 の場合は 10:00 からカウントアップします。カウントアップには終了がないため、プログレスバーは表示されません。";
 "live_activity.sample.count_up.note" = "`when: 0` かつ `when_relative: true` を指定したクロノメーターは「現在」と解釈されるため、タイマーはカウントアップし、アクティビティの開始からの経過時間を表示します。プログレスバーは表示されません。制限のないカウントアップには終了点がないためです。目標時間に向けてカウントアップするには、代わりに負の `when` 値を指定してください。";
 "live_activity.sample.count_up.summary" = "ゼロからカウントアップするタイマー。";
 "live_activity.sample.count_up.title" = "洗濯機・カウントアップタイマー";
@@ -1136,10 +1136,10 @@
 "live_activity.sample.washing.note" = "進行状況は5つの段階を経て進み、criticalTextは現在の段階を追跡します。完了すると、アイコンがチェックマークに切り替わります。";
 "live_activity.sample.washing.summary" = "各工程を順に実行中の洗濯サイクル。";
 "live_activity.sample.washing.title" = "洗濯機・段階表示ラベル";
-"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
-"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
-"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
-"live_activity.sample.workout.title" = "Workout · 20 min Session";
+"live_activity.sample.workout.note" = "when: 1200 と when_relative: true を指定した chronometer で 20:00 からカウントダウンします。progress_bar_direction: increasing を指定すると色付きのバーが減るのではなく増えていくため、セッションがどれだけ完了したかがわかります。";
+"live_activity.sample.workout.summary" = "時間の経過とともにバーが満たされていく20分間のセッションです。";
+"live_activity.sample.workout.timer_note" = "when: 1200 と when_relative: true を指定した chronometer で 20:00 からカウントダウンします。progress_bar_direction: increasing を指定するとバーが減るのではなく増えていき、timer_start でバーの開始位置を固定するため、更新や再描画が行われても位置が維持されます。";
+"live_activity.sample.workout.title" = "ワークアウト · 20分セッション";
 "live_activity.samples.animated_footer" = "Startは、いくつかのアップデートを通じてこの企画を推進しています。画面をロックして、その様子をライブでご覧ください。";
 "live_activity.samples.animated_title" = "サンプル・アニメーション";
 "live_activity.samples.copied" = "コピーしました";
@@ -2216,7 +2216,10 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.widgets.select.footer.title" = "このエンティティを追加するウィジェットを選択してください。";
 "settings.widgets.select.item_count.title" = "%li アイテム";
 "settings.widgets.select.title" = "ウィジェットに追加";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "ウィジェット";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "ウィジェット";
 "settings_details.actions.actions_synced.empty" = "同期されたアクションはありません";
 "settings_details.actions.actions_synced.footer" = ".yamlで定義されたアクションは、デバイス上での編集はできません。";
