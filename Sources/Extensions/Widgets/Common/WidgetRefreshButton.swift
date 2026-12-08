@@ -15,9 +15,10 @@ struct WidgetRefreshButton: View {
     }
 
     var body: some View {
+        // No `invalidatableContent()` on the label: with it a tap opens the app and the intent never
+        // runs (#6257).
         Button(intent: refreshIntent) {
             WidgetRefreshLabel(date: date)
-                .invalidatableContent()
         }
         .buttonStyle(.plain)
         // The visible text is a timestamp, so name the action explicitly and leave the time as the
