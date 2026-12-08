@@ -11,8 +11,8 @@ import WidgetKit
 @Suite(.sharedState)
 struct WidgetAreasTimelineProviderTests {
     @available(iOS 17, *)
-    @Test func aServersAreasBecomeThePageTheWidgetDraws() throws {
-        try withServerAndAreas(count: 3) { serverId in
+    @Test func aServersAreasBecomeThePageTheWidgetDraws() async throws {
+        try await withServerAndAreas(count: 3) { serverId in
             AppPanel.setAreasDashboardPath("rooms", serverId: serverId)
             let entry = WidgetAreasTimelineProvider().entry(
                 for: configuration(serverId: serverId),
@@ -29,8 +29,8 @@ struct WidgetAreasTimelineProviderTests {
     /// A widget whose server has gone away draws the empty state rather than the areas of whatever
     /// server is left.
     @available(iOS 17, *)
-    @Test func aWidgetWhoseServerIsGoneIsEmpty() throws {
-        try withServerAndAreas(count: 3) { _ in
+    @Test func aWidgetWhoseServerIsGoneIsEmpty() async throws {
+        try await withServerAndAreas(count: 3) { _ in
             let entry = WidgetAreasTimelineProvider().entry(
                 for: configuration(serverId: "gone"),
                 family: .systemMedium
@@ -42,8 +42,8 @@ struct WidgetAreasTimelineProviderTests {
     }
 
     @available(iOS 17, *)
-    @Test func theWidgetOpensOnThePageItWasLeftOn() throws {
-        try withServerAndAreas(count: 9) { serverId in
+    @Test func theWidgetOpensOnThePageItWasLeftOn() async throws {
+        try await withServerAndAreas(count: 9) { serverId in
             WidgetAreasPageStore.setPage(1, serverId: serverId, family: .systemMedium)
             let entry = WidgetAreasTimelineProvider().entry(
                 for: configuration(serverId: serverId),
@@ -56,9 +56,27 @@ struct WidgetAreasTimelineProviderTests {
     }
 
     /// A page the areas under it have outlived lands on the last page there is.
+    /// WidgetKit's own entry points: the placeholder is empty, the gallery draws the sample home,
+    /// and the snapshot and timeline draw the configured server's areas.
     @available(iOS 17, *)
-    @Test func aStoredPageThatNoLongerExistsFallsBackToTheLastOne() throws {
-        try withServerAndAreas(count: 3) { serverId in
+    @Test func theTimelineEntryPointsDrawTheConfiguredServer() async throws {
+        try await withServerAndAreas(count: 2) { serverId in
+            let provider = WidgetAreasTimelineProvider()
+            #expect(provider.placeholder(in: WidgetTestTimelineContext()).pageCount == 0)
+            let preview = provider.makePreviewEntry(in: WidgetTestTimelineContext(family: .systemLarge))
+            #expect(preview.serverName == WidgetAreasEntry.preview(family: .systemLarge).serverName)
+
+            let intent = configuration(serverId: serverId)
+            let snapshot = await provider.makeSnapshotEntry(for: intent, in: WidgetTestTimelineContext())
+            let timeline = await provider.makeTimelineEntry(for: intent, in: WidgetTestTimelineContext())
+            #expect(snapshot.page.sections.flatMap(\.areas).map(\.name) == ["Area 0", "Area 1"])
+            #expect(timeline.serverId == serverId)
+        }
+    }
+
+    @available(iOS 17, *)
+    @Test func aStoredPageThatNoLongerExistsFallsBackToTheLastOne() async throws {
+        try await withServerAndAreas(count: 3) { serverId in
             WidgetAreasPageStore.setPage(7, serverId: serverId, family: .systemMedium)
             let entry = WidgetAreasTimelineProvider().entry(
                 for: configuration(serverId: serverId),
@@ -73,8 +91,8 @@ struct WidgetAreasTimelineProviderTests {
     /// A database that cannot answer — a widget woken while the app is still setting it up — draws
     /// the empty state rather than a half-built page.
     @available(iOS 17, *)
-    @Test func aDatabaseThatCannotAnswerDrawsNothing() throws {
-        try withServerAndAreas(count: 0, tables: false) { serverId in
+    @Test func aDatabaseThatCannotAnswerDrawsNothing() async throws {
+        try await withServerAndAreas(count: 0, tables: false) { serverId in
             let entry = WidgetAreasTimelineProvider().entry(
                 for: configuration(serverId: serverId),
                 family: .systemMedium
@@ -129,8 +147,8 @@ struct WidgetAreasTimelineProviderTests {
         count: Int,
         servers: Int = 1,
         tables: Bool = true,
-        _ body: (String) throws -> Void
-    ) throws {
+        _ body: (String) async throws -> Void
+    ) async throws {
         let previousDatabase = Current.database
         let previousServers = Current.servers
         defer {
@@ -149,7 +167,7 @@ struct WidgetAreasTimelineProviderTests {
         Current.database = { database }
 
         let serverId = manager.all.first?.identifier.rawValue ?? "no-server"
-        try database.write { db in
+        try await database.write { db in
             guard tables else { return }
             for index in 0 ..< count {
                 try AppArea(
@@ -167,6 +185,6 @@ struct WidgetAreasTimelineProviderTests {
         }
 
         WidgetAreasPageStore.setPage(0, serverId: serverId, family: .systemMedium)
-        try body(serverId)
+        try await body(serverId)
     }
 }

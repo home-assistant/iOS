@@ -16,7 +16,7 @@ struct WidgetEntitiesTimelineProvider: WidgetSingleEntryTimelineProvider {
     /// that triggers multiple timeline refreshes
     private static let cacheValiditySeconds: TimeInterval = 1
 
-    func makePreviewEntry(in context: Context) -> WidgetEntitiesEntry {
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> WidgetEntitiesEntry {
         Self.previewEntry(for: context.family)
     }
 
@@ -38,14 +38,14 @@ struct WidgetEntitiesTimelineProvider: WidgetSingleEntryTimelineProvider {
 
     func makeSnapshotEntry(
         for configuration: WidgetEntitiesAppIntent,
-        in context: Context
+        in context: some WidgetTimelineContext
     ) async -> WidgetEntitiesEntry {
         await snapshotEntry(for: configuration, family: context.family)
     }
 
     func makeTimelineEntry(
         for configuration: WidgetEntitiesAppIntent,
-        in context: Context
+        in context: some WidgetTimelineContext
     ) async -> WidgetEntitiesEntry {
         await timelineEntry(for: configuration, family: context.family)
     }

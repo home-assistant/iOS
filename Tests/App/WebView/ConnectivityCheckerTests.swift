@@ -106,6 +106,33 @@ struct ConnectivityCheckerTests {
         #expect(!state.isRunning)
     }
 
+    @Test func aHostThatDoesNotResolveSkipsEveryOtherCheck() async throws {
+        let state = ConnectivityCheckState()
+
+        // `.invalid` is reserved never to resolve.
+        try await ConnectivityChecker(state: state).runChecks(for: #require(URL(string: "http://ha.invalid:8123")))
+
+        #expect(isFailure(result(state, .dns)))
+        #expect(result(state, .port) == .skipped)
+        #expect(result(state, .tls) == .skipped)
+        #expect(result(state, .server) == .skipped)
+        #expect(!state.isRunning)
+    }
+
+    /// An address nothing answers from fails the port check (by timing out where the network drops the
+    /// packets) instead of waiting forever.
+    @Test func anUnansweredPortFailsTheCheck() async throws {
+        let state = ConnectivityCheckState()
+
+        // TEST-NET-1 (RFC 5737) is never routed.
+        try await ConnectivityChecker(state: state).runChecks(for: #require(URL(string: "http://192.0.2.1:8123")))
+
+        #expect(isSuccess(result(state, .dns)))
+        #expect(isFailure(result(state, .port)))
+        #expect(result(state, .server) == .skipped)
+        #expect(!state.isRunning)
+    }
+
     @Test func aClosedPortSkipsTheChecksThatDependOnIt() async throws {
         // Grab a free port, then close it again so nothing is listening there.
         let server = try LoopbackHTTPServer()

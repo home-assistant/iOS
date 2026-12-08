@@ -522,7 +522,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// Report a new activity push token to the server that started the activity (or to all servers
     /// when its origin is unknown — see `tokenTargetServers`).
     /// The token is used by the relay server to send APNs updates directly to this activity.
-    private func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async {
+    func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async {
         let tag = activity.attributes.tag
         // Only report for the activity currently tracked for this tag. A duplicate that has been (or
         // is about to be) collapsed in favour of a newer start must not push its token: that would

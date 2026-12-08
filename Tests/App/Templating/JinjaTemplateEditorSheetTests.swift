@@ -184,4 +184,111 @@ struct JinjaTemplateEditorSheetTests {
             #expect(box.text == "Original edited")
         }
     }
+
+    // MARK: - Entity picker
+
+    /// Where the first entity pill sits in the text view, in the text view's coordinates.
+    private func pillLocation(in textView: UITextView) throws -> CGPoint {
+        let characterIndex = (textView.attributedText.string as NSString).range(of: "\u{FFFC}").location
+        try #require(characterIndex != NSNotFound)
+        let layoutManager = textView.layoutManager
+        let glyphIndex = layoutManager.glyphIndexForCharacter(at: characterIndex)
+        let rect = layoutManager.boundingRect(
+            forGlyphRange: NSRange(location: glyphIndex, length: 1),
+            in: textView.textContainer
+        )
+        return CGPoint(
+            x: rect.midX + textView.textContainerInset.left,
+            y: rect.midY + textView.textContainerInset.top
+        )
+    }
+
+    /// Activates the first element whose accessibility label contains `text` in `root`.
+    private func activateElement(containing text: String, in root: NSObject) -> Bool {
+        var stack: [NSObject] = [root]
+        while let node = stack.popLast() {
+            if node.isAccessibilityElement, node.accessibilityLabel?.contains(text) == true {
+                return node.accessibilityActivate()
+            }
+            if let elements = node.accessibilityElements as? [NSObject] {
+                stack.append(contentsOf: elements.reversed())
+            } else {
+                let count = node.accessibilityElementCount()
+                if count > 0, count != NSNotFound {
+                    for index in (0 ..< count).reversed() {
+                        if let element = node.accessibilityElement(at: index) as? NSObject {
+                            stack.append(element)
+                        }
+                    }
+                }
+            }
+            if let view = node as? UIView {
+                stack.append(contentsOf: view.subviews.reversed())
+            }
+        }
+        return false
+    }
+
+    @Test func tappingAnEntityPillReplacesItWithThePickedEntity() async throws {
+        try await withWorld { server, _ in
+            let box = TextBox("{{ states('light.kitchen') }}")
+            let driver = await show(server, box)
+            defer { close(driver) }
+            let textView = try #require(driver.views(of: UITextView.self).first)
+            let coordinator = try #require(textView.delegate as? JinjaTextEditor.Coordinator)
+            await #expect(driver.waitUntil { textView.attributedText.string.contains("\u{FFFC}") })
+
+            try coordinator.handleTap(StubTapGestureRecognizer(endedAt: pillLocation(in: textView)))
+            try await #require(driver.waitUntil { driver.presented != nil })
+            _ = await driver.accessibilityLabels()
+            let picked = await driver.waitUntil {
+                guard let picker = driver.presented?.view else { return false }
+                picker.layoutIfNeeded()
+                return activateElement(containing: "Kitchen Island", in: picker)
+            }
+            try #require(picked)
+
+            await #expect(driver.waitUntil { driver.presented == nil })
+            await driver.settle()
+            await #expect(driver.tapBarButton(titled: L10n.doneLabel))
+            #expect(box.text == "{{ states('light.kitchen_island') }}")
+        }
+    }
+
+    @Test func moreSuggestionsInsertThePickedEntityAtTheCursor() async throws {
+        try await withWorld { server, _ in
+            let text = "{{ states('light.kit"
+            let box = TextBox(text)
+            let driver = await show(server, box)
+            defer { close(driver) }
+            let textView = try #require(driver.views(of: UITextView.self).first)
+            let coordinator = try #require(textView.delegate as? JinjaTextEditor.Coordinator)
+            textView.selectedRange = NSRange(location: (text as NSString).length, length: 0)
+            coordinator.textViewDidChangeSelection(textView)
+            await driver.settle(5)
+
+            _ = await driver.accessibilityLabels()
+            let more = await driver.waitUntil {
+                driver.window.layoutIfNeeded()
+                return activateElement(
+                    containing: L10n.Watch.Complications.Builder.templateSuggestionsMore,
+                    in: driver.window
+                )
+            }
+            try #require(more)
+            try await #require(driver.waitUntil { driver.presented != nil })
+            _ = await driver.accessibilityLabels()
+            let picked = await driver.waitUntil {
+                guard let picker = driver.presented?.view else { return false }
+                picker.layoutIfNeeded()
+                return activateElement(containing: "Kitchen Island", in: picker)
+            }
+            try #require(picked)
+
+            await #expect(driver.waitUntil { driver.presented == nil })
+            await driver.settle()
+            await #expect(driver.tapBarButton(titled: L10n.doneLabel))
+            #expect(box.text.contains("light.kitchen_island"))
+        }
+    }
 }

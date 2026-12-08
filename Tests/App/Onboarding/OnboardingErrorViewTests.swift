@@ -36,4 +36,31 @@ struct OnboardingErrorViewTests {
         render(OnboardingAuthError(kind: .sslUntrusted([URLError(.serverCertificateUntrusted)])))
         render(OnboardingAuthError(kind: .clientCertificateRequired))
     }
+
+    private final class OpenedURLs {
+        var urls: [URL] = []
+    }
+
+    private func moreInfoURL(for error: Error) async -> URL? {
+        let opened = OpenedURLs()
+        let driver = await SwiftUIScreenDriver.show(
+            OnboardingErrorView(error: error)
+                .environment(\.openURL, OpenURLAction { url in
+                    opened.urls.append(url)
+                    return .handled
+                }),
+            size: CGSize(width: 390, height: 1200),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        await #expect(driver.tapButton(titled: L10n.Onboarding.ConnectionError.moreInfoButton))
+        return opened.urls.last
+    }
+
+    @Test func moreInfoOpensTheTroubleshootingSectionForTheError() async throws {
+        let docs = AppConstants.WebURLs.companionAppDocsTroubleshooting.absoluteString
+
+        await #expect(moreInfoURL(for: OnboardingAuthError(kind: .basicAuth))?.absoluteString == docs + "#basic_auth")
+        await #expect(moreInfoURL(for: URLError(.timedOut))?.absoluteString == docs)
+    }
 }

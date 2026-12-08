@@ -121,6 +121,14 @@ extension AppCoordinator {
 }
 
 final class SceneManager {
+    /// The application scenes are requested from. Replaced by tests, which must not open real windows.
+    var application: () -> SceneSessionActivating = { UIApplication.shared }
+
+    /// What kind of window a scene is, from its configuration. Replaced by tests, whose host scene has none.
+    var activityOfScene: (UIScene) -> SceneActivity? = { scene in
+        scene.session.configuration.name.flatMap(SceneActivity.init(configurationName:))
+    }
+
     /// The current foreground `WebViewController`, published by `HomeAssistantView` (the SwiftUI web-frontend
     /// host) as the web view migrates off `WebViewWindowController`. Consumers that only need the web view
     /// read this instead of `webViewWindowControllerPromise.then(\.webViewControllerPromise)`.
@@ -129,13 +137,46 @@ final class SceneManager {
     /// with, so keeping the seal keeps the process's first controller for the app's lifetime.
     private var webViewControllerSeal: (WebViewController) -> Void
 
+    private struct WeakWebViewController {
+        weak var value: WebViewController?
+    }
+
+    /// Every controller registered and not yet retired, weakly held in registration order.
+    private var registeredWebViewControllers: [WeakWebViewController] = []
+    private var retirementObserver: NSObjectProtocol?
+
+    /// Whether a scene is still connected, which a closed window's is not. Replaceable in tests.
+    var isSceneConnected: (UIWindowScene) -> Bool = { UIApplication.shared.connectedScenes.contains($0) }
+
     /// Called by `HomeAssistantView` whenever it creates or replaces its `WebViewController`.
     func setWebViewController(_ controller: WebViewController) {
+        registeredWebViewControllers.removeAll { $0.value == nil || $0.value === controller }
+        registeredWebViewControllers.append(WeakWebViewController(value: controller))
+
         if webViewControllerPromise.isFulfilled {
             webViewControllerPromise = .value(controller)
         } else {
             webViewControllerSeal(controller)
             webViewControllerSeal = { _ in }
+        }
+    }
+
+    /// Hands a retired app-wide frontend, and its coordinator, over to the newest one on screen, if any.
+    @MainActor
+    private func webViewControllerDidRetire(_ controller: WebViewController) {
+        registeredWebViewControllers.removeAll { $0.value == nil || $0.value === controller }
+        guard webViewControllerPromise.value === controller else { return }
+        let onScreen = registeredWebViewControllers.reversed().compactMap(\.value).first { candidate in
+            candidate.frontendWindowScene.map(isSceneConnected) ?? false
+        }
+        guard let onScreen else { return }
+        Current.Log.info("The frontend of \(onScreen.server.identifier.rawValue) takes over as the app-wide one")
+        webViewControllerPromise = .value(onScreen)
+
+        guard appCoordinatorPromise.value?.frontend === controller else { return }
+        let coordinators = registeredAppCoordinators.reversed().compactMap(\.value)
+        if let coordinator = coordinators.first(where: { $0.frontend === onScreen }) {
+            appCoordinatorPromise = .value(coordinator)
         }
     }
 
@@ -187,16 +228,33 @@ final class SceneManager {
     init() {
         (self.webViewControllerPromise, self.webViewControllerSeal) = Guarantee<WebViewController>.pending()
         (self.appCoordinatorPromise, self.appCoordinatorSeal) = Guarantee<AppCoordinator>.pending()
+        self.retirementObserver = NotificationCenter.default.addObserver(
+            forName: WebViewController.didRetireNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] notification in
+            guard let controller = notification.object as? WebViewController else { return }
+            // Posted by `retireFrontend()`, which runs on the main actor.
+            MainActor.assumeIsolated {
+                self?.webViewControllerDidRetire(controller)
+            }
+        }
+    }
+
+    deinit {
+        if let retirementObserver {
+            NotificationCenter.default.removeObserver(retirementObserver)
+        }
     }
 
     private func existingScenes(for activity: SceneActivity) -> [UIScene] {
-        UIApplication.shared.connectedScenes.filter { scene in
+        application().connectedScenes.filter { scene in
             // Filter out scenes that are in the background or unattached state
             // as they may be in the process of being destroyed
             guard scene.activationState != .unattached else {
                 return false
             }
-            return scene.session.configuration.name.flatMap(SceneActivity.init(configurationName:)) == activity
+            return activityOfScene(scene) == activity
         }.sorted { a, b in
             switch (a.activationState, b.activationState) {
             case (.unattached, .unattached): return true
@@ -212,11 +270,11 @@ final class SceneManager {
     }
 
     public var supportsMultipleScenes: Bool {
-        UIApplication.shared.supportsMultipleScenes
+        application().supportsMultipleScenes
     }
 
     public func activateAnyScene(for activity: SceneActivity) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity,
             options: nil
@@ -227,7 +285,7 @@ final class SceneManager {
     }
 
     public func activateAnyScene(for activity: SceneActivity, with userInfo: [AnyHashable: Any]) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity(with: userInfo),
             options: nil

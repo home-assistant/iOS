@@ -83,6 +83,24 @@ struct EntityContextParentDeviceTests {
         }
     }
 
+    /// The pickers a shortcut searches by typing match the entity's name and nothing else.
+    @available(iOS 18, *)
+    @Test func thePickersSearchByName() async throws {
+        try await withSeededDatabase {
+            let scripts = try await IntentScriptAppEntityQuery().entities(matching: "OUTLET 1")
+            #expect(scripts.sections.flatMap(\.items).map(\.value.entityId) == ["script.outlet_1"])
+            let noScripts = try await IntentScriptAppEntityQuery().entities(matching: "freezer")
+            #expect(noScripts.sections.flatMap(\.items).isEmpty)
+
+            let thermostats = try await ThermostatAppEntityQuery().entities(matching: "Outlet 1")
+            #expect(thermostats.sections.flatMap(\.items).map(\.value.entityId) == ["climate.outlet_1"])
+            let locks = try await LockAppEntityQuery().entities(matching: "Outlet 1")
+            #expect(locks.sections.flatMap(\.items).map(\.value.entityId) == ["lock.outlet_1"])
+            let lights = try await DimmableLightAppEntityQuery().entities(matching: "Freezer")
+            #expect(lights.sections.flatMap(\.items).isEmpty)
+        }
+    }
+
     @Test func magicItemsNameThePowerStripAnOutletIsPartOf() async throws {
         try await withSeededDatabase {
             let provider = MagicItemProvider()

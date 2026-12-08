@@ -67,6 +67,32 @@ struct HomeAssistantAPIRESTRequestsTests {
         }
     }
 
+    @Test func requestsWithoutAURLToReachTheServerFail() async throws {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+        }
+        let api = HomeAssistantAPI(server: server)
+
+        let string: Promise<String> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await string.asyncValue() }
+        let object: Promise<StreamCameraResponse> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await object.asyncValue() }
+        let array: Promise<[StreamCameraResponse]> = api.request(path: "a", callingFunctionName: "t")
+        await #expect(throws: ServerConnectionError.self) { try await array.asyncValue() }
+        let explicit: Promise<HomeAssistantAPI.PushActionInfo> = api.requestImmutable(
+            path: "a",
+            callingFunctionName: "t"
+        )
+        await #expect(throws: ServerConnectionError.self) { try await explicit.asyncValue() }
+        await #expect(throws: ServerConnectionError.self) {
+            try await api.getCameraSnapshot(cameraEntityID: "camera.door").asyncValue()
+        }
+        await #expect(throws: ServerConnectionError.self) {
+            try await api.DownloadDataAt(url: URL(string: "/local/a.png")!, needsAuth: true).asyncValue()
+        }
+    }
+
     @Test func immutableMappableRequestsDecodeOrReject() async throws {
         let api = makeAPI()
         try await withStub(path: "/api/action", { _ in json(["identifier": "OK", "category": "ALARM"]) }) {
@@ -160,6 +186,23 @@ struct HomeAssistantAPIRESTRequestsTests {
             }
         }
         #expect(api.temporaryDownloadFileURL()?.pathExtension == "")
+    }
+
+    @Test func relativeDownloadsKeepTheirQuery() async throws {
+        let api = makeAPI()
+        let descriptor = stub(
+            condition: isHost(Self.host) && isPath("/media/local/snapshot.jpg")
+                && containsQueryParams(["t": "1765065600"]),
+            response: { _ in HTTPStubsResponse(data: Data([1, 2, 3]), statusCode: 200, headers: nil) }
+        )
+        defer { HTTPStubs.removeStub(descriptor) }
+
+        let relative = try #require(URL(string: "/media/local/snapshot.jpg?t=1765065600"))
+        let url = try await api.DownloadDataAt(url: relative, needsAuth: true).asyncValue()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let downloaded = try Data(contentsOf: url)
+        #expect(downloaded == Data([1, 2, 3]))
+        #expect(url.pathExtension == "jpg")
     }
 
     @Test func unauthenticatedDownloadsFromTheServerPresentItsClientCertificate() throws {

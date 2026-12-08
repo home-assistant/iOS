@@ -3,7 +3,12 @@ import Shared
 import SwiftUI
 
 struct KioskSettingsView: View {
-    @StateObject private var viewModel = KioskSettingsViewModel()
+    @StateObject private var viewModel: KioskSettingsViewModel
+
+    /// The screen makes its own view model; tests pass theirs.
+    init(viewModel: KioskSettingsViewModel? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel ?? KioskSettingsViewModel())
+    }
 
     var body: some View {
         List {

@@ -28,6 +28,15 @@ struct PersistentNotificationsMessageTests {
         #expect(ids == ["b", "c"])
     }
 
+    @Test("A change built in place applies like a decoded one")
+    func changeBuiltInPlace() {
+        let removed = PersistentNotificationsMessage(type: .removed, notificationIds: ["a"])
+
+        #expect(removed.type == .removed)
+        #expect(removed.notificationIds == ["a"])
+        #expect(removed.apply(to: ["a", "b"]) == ["b"])
+    }
+
     @Test("Unknown change types decode and leave the notifications alone")
     func unknownType() throws {
         let message = try PersistentNotificationsMessage(data: .dictionary([

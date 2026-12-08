@@ -107,6 +107,30 @@ final class CameraMicrophoneSessionTests: XCTestCase {
         XCTAssertEqual(offerSubscriptions.count, 1)
     }
 
+    func testAServerWithoutAnAddressIsUnavailable() {
+        let unreachable = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+        }
+        session = CameraMicrophoneSession(
+            server: unreachable,
+            cameraEntityId: "camera.front_door",
+            makeClient: { [weak self] configuration in
+                let client = WebRTCFakeStreamClient(configuration: configuration)
+                self?.clients.append(client)
+                return client
+            },
+            requestMicrophonePermission: { true },
+            timing: patientTiming
+        )
+
+        start()
+        spinMain(until: { !startOutcomes.isEmpty })
+
+        XCTAssertEqual(startOutcomes, [.failed(.serverUnavailable)])
+        XCTAssertTrue(clients.isEmpty)
+    }
+
     func testSignalingWaitsForTheServerConnection() {
         connection.setState(.connecting, waitForQueue: false)
 

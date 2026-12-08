@@ -203,6 +203,18 @@ class LocalPushManagerTests: XCTestCase {
         XCTAssertTrue(sub.cancellable.wasCancelled)
     }
 
+    func testWithoutAnAPIThereIsNoSubscriptionToCancel() {
+        api.server.info.connection.set(address: nil, for: .external)
+        api.server.info.connection.set(address: nil, for: .internal)
+        api.server.info.connection.cloudhookURL = nil
+        api.server.info.connection.set(address: nil, for: .remoteUI)
+
+        setUpManager(webhookID: "webhook1")
+        manager.invalidate()
+
+        XCTAssertTrue(apiConnection.pendingSubscriptions.isEmpty)
+    }
+
     func testEventSuccessfullyAddedWithoutConfirmId() throws {
         setUpManager(webhookID: "webhook1")
 

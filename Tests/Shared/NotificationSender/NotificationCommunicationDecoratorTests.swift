@@ -178,6 +178,45 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         XCTAssertEqual(intent.sender?.displayName, "Alex", "we still build a sender so styling proceeds")
     }
 
+    func testBuildIntent_iconURL_withoutAPI_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/no-api.png"))
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: nil)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertNil(cache.data(forKey: notificationIconCacheKey(for: url, serverID: nil)))
+    }
+
+    func testBuildIntent_iconURL_notAnImage_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/not-an-image.png"))
+        let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
+            HTTPStubsResponse(data: Data("definitely not a picture".utf8), statusCode: 200, headers: nil)
+        }
+        defer { HTTPStubs.removeStub(stubDesc) }
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: api)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertTrue(cache.store.isEmpty, "an undecodable download must not be cached")
+    }
+
+    func testBuildIntent_iconURL_tooLarge_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/huge.png"))
+        let huge = Data(count: 5 * 1024 * 1024 + 1)
+        let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
+            HTTPStubsResponse(data: huge, statusCode: 200, headers: nil)
+        }
+        defer { HTTPStubs.removeStub(stubDesc) }
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: api)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertTrue(cache.store.isEmpty, "an oversized download must not be cached")
+    }
+
     private func makeRedPNG() -> Data {
         UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).pngData { _ in
             UIColor.red.setFill()

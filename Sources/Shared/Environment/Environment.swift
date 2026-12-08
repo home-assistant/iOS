@@ -671,13 +671,21 @@ public class AppEnvironment {
         }
     }
 
-    public var Log: XCGLogger = {
-        if NSClassFromString("XCTest") != nil {
+    public var Log: XCGLogger = AppEnvironment.makeLogger(runningTests: NSClassFromString("XCTest") != nil)
+
+    /// A verbose console logger in tests; outside them, `makeAppLogger()`.
+    static func makeLogger(runningTests: Bool) -> XCGLogger {
+        if runningTests {
             let logger = XCGLogger()
             logger.outputLevel = .verbose
             return logger
         }
+        return makeAppLogger()
+    }
 
+    /// The logger outside tests: the console in debug builds, plus a rotating file in the app group's
+    /// logs directory.
+    static func makeAppLogger() -> XCGLogger {
         // Create a logger object with no destinations
         let log = XCGLogger(identifier: "advancedLogger", includeDefaultDestinations: false)
 
@@ -737,7 +745,7 @@ public class AppEnvironment {
         log.logAppDetails()
 
         return log
-    }()
+    }
 
     /// Wrapper around CMMotionActivityManager
     public struct Motion {

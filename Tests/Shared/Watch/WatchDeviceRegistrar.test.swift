@@ -1,4 +1,6 @@
 import Foundation
+import OHHTTPStubs
+import OHHTTPStubsSwift
 @testable import Shared
 import SharedTesting
 import Testing
@@ -106,6 +108,38 @@ struct WatchDeviceRegistrarTests {
 
         #expect(capture.names.count == WatchDeviceRegistrar.maximumNameAttempts)
         #expect(capture.names.last == "My Apple Watch \(WatchDeviceRegistrar.maximumNameAttempts)")
+    }
+
+    @Test func registerWithoutTheMobileAppIntegrationFails() async {
+        Current.watchDeviceRegistrations = FakeWatchDeviceRegistrationStore()
+
+        await #expect(throws: HomeAssistantAPI.APIError.mobileAppComponentNotLoaded) {
+            try await WatchDeviceRegistrar.register(server: Server.fake(), identity: identity, send: { _, _, _ in
+                throw HomeAssistantRESTError.unacceptableStatus(code: 404, body: nil)
+            })
+        }
+    }
+
+    @Test func theRealTransportPostsToTheRegistrationsEndpoint() async throws {
+        let host = "watch-registrar.example.com"
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "http://\(host):8123")!, for: .external)
+        }
+        var method: String?
+        let descriptor = stub(condition: isHost(host) && isPath("/api/mobile_app/registrations")) { request in
+            method = request.httpMethod
+            return HTTPStubsResponse(jsonObject: ["webhook_id": "watch-hook"], statusCode: 201, headers: nil)
+        }
+        defer { HTTPStubs.removeStub(descriptor) }
+
+        let json = try await WatchDeviceRegistrar.sendRegistration(
+            server: server,
+            body: ["device_id": "x"],
+            timeout: 30
+        )
+
+        #expect((json as? [String: Any])?["webhook_id"] as? String == "watch-hook")
+        #expect(method == "POST")
     }
 
     @Test func deviceNameForAServerReadsThePhonesStampedName() {

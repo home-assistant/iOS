@@ -17,28 +17,30 @@ struct WidgetEntities: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.entities.rawValue,
             provider: WidgetEntitiesTimelineProvider()
-        ) { timelineEntry in
-            WidgetBasicContainerView(
-                emptyViewGenerator: {
-                    AnyView(WidgetEmptyStateView(message: L10n.Widgets.Entities.notConfigured))
-                },
-                contents: modelsForWidget(
-                    items: timelineEntry.items,
-                    infoProvider: timelineEntry.magicItemInfoProvider,
-                    states: timelineEntry.entitiesState
-                ),
-                type: .custom,
-                showLastUpdate: timelineEntry.showLastUpdateTime,
-                showServerName: timelineEntry.serverName != nil,
-                serverName: timelineEntry.serverName,
-                widgetKind: .entities
-            )
-        }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.Entities.title)
-        .description(L10n.Widgets.Entities.description)
-        .supportedFamilies(WidgetEntitiesSupportedFamilies.families)
-        .disfavoredInCarPlayIfAvailable(for: WidgetEntitiesSupportedFamilies.families)
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.Entities.title)
+            .description(L10n.Widgets.Entities.description)
+            .supportedFamilies(WidgetEntitiesSupportedFamilies.families)
+            .disfavoredInCarPlayIfAvailable(for: WidgetEntitiesSupportedFamilies.families)
+    }
+
+    func content(for timelineEntry: WidgetEntitiesEntry) -> some View {
+        WidgetBasicContainerView(
+            emptyViewGenerator: {
+                AnyView(WidgetEmptyStateView(message: L10n.Widgets.Entities.notConfigured))
+            },
+            contents: modelsForWidget(
+                items: timelineEntry.items,
+                infoProvider: timelineEntry.magicItemInfoProvider,
+                states: timelineEntry.entitiesState
+            ),
+            type: .custom,
+            showLastUpdate: timelineEntry.showLastUpdateTime,
+            showServerName: timelineEntry.serverName != nil,
+            serverName: timelineEntry.serverName,
+            widgetKind: .entities
+        )
     }
 
     /// States are not optional for this widget, so every tile that has a state shows it and takes

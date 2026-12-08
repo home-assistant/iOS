@@ -80,4 +80,24 @@ struct WindowScenesManagerLifecycleTests {
             WindowScenesManager.shared.sceneDidBecomeActive(scene, activity: .webView)
         }
     }
+
+    @Test func theAssistSceneDelegateForwardsItsLifecycle() throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let delegate = AssistWindowSceneDelegate()
+        let before = WindowScenesManager.shared.windowSizeObservers.first { $0.observedScene == scene }?.activity
+
+        delegate.sceneWillResignActive(scene)
+        delegate.sceneDidBecomeActive(scene)
+        #expect(WindowScenesManager.shared.windowSizeObservers.contains {
+            $0.observedScene == scene && $0.activity == .assist
+        })
+        delegate.sceneWillResignActive(scene)
+        #expect(!WindowScenesManager.shared.windowSizeObservers.contains { $0.observedScene == scene })
+        delegate.sceneDidDisconnect(scene)
+
+        // Leave the shared manager watching the host scene the way it was.
+        if let before {
+            WindowScenesManager.shared.sceneDidBecomeActive(scene, activity: before)
+        }
+    }
 }
