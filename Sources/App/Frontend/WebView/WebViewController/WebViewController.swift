@@ -547,6 +547,11 @@ extension WebViewController {
             .store(in: &kioskCancellables)
     }
 
+    func stopKioskModeObservation() {
+        kioskCancellables.removeAll()
+        applyAutoReload(.never)
+    }
+
     func applyAutoReload(_ interval: KioskAutoReloadInterval) {
         autoReloadTimer?.invalidate()
         autoReloadTimer = nil

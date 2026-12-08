@@ -5,6 +5,9 @@ import UIKit
 // MARK: - Retirement
 
 extension WebViewController {
+    /// Posted by a controller once it has retired.
+    static let didRetireNotification = Notification.Name("WebViewControllerDidRetire")
+
     /// Takes the frontend down once nothing hosts this controller any more: SwiftUI dismantled it, or the
     /// view model dropped it. Whatever still references it (on macOS, something does) would otherwise keep
     /// the page running off screen with its websocket open. The blank page stops that, the same way logging
@@ -36,8 +39,12 @@ extension WebViewController {
         tokens.forEach { $0.cancel() }
         tokens = []
 
+        // A retired controller can stay around for as long as the scene manager has no other to hand out.
+        stopKioskModeObservation()
+
         // Straight to the web view, since `load(request:)` refuses from here on.
         webView?.load(URLRequest(url: URL(string: Self.blankPageURLString)!))
+        NotificationCenter.default.post(name: Self.didRetireNotification, object: self)
     }
 
     /// Posted once the system has discarded scene sessions, with their persistent identifiers under

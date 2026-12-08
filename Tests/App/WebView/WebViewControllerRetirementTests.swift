@@ -272,6 +272,16 @@ final class WebViewControllerRetirementTests: XCTestCase {
         XCTAssertTrue(sut.isRetired)
     }
 
+    /// The scene manager can hold a retired controller for as long as no other window takes its place.
+    func testRetiringStopsTheKioskAutoReload() {
+        let sut = makeSUT()
+        sut.applyAutoReload(.minutes10)
+
+        sut.retireFrontend()
+
+        XCTAssertNil(sut.autoReloadTimer)
+    }
+
     /// Closing a Mac window discards its scene session. SwiftUI only dismantles the controller of a closed
     /// window once the next one closes, and opening the app again builds a new one in a new session.
     func testDiscardingTheSceneSessionOfAFrontendRetiresIt() {
