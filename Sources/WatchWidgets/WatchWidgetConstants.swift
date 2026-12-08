@@ -100,16 +100,4 @@ enum WatchWidgetConstants {
         /// the value font's tall line box, which otherwise leaves too large a gap above the name.
         static let circularCenterSpacing: CGFloat = -4
     }
-
-    /// Font sizes and scaling for the circular complication's center content.
-    enum Font {
-        /// Enlarged value font used when the value is the only thing shown in a circular complication.
-        static let circularValueOnlySize: CGFloat = 22
-        /// Minimum scale the value shrinks to before it's clipped, so long values still fit.
-        static let circularValueMinScale: CGFloat = 0.2
-        /// Font size for the complication name shown beneath the value.
-        static let circularNameSize: CGFloat = 9
-        /// Minimum scale the name shrinks to before it's clipped.
-        static let circularNameMinScale: CGFloat = 0.4
-    }
 }

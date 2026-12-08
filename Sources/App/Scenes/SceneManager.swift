@@ -3,21 +3,6 @@ import PromiseKit
 import Shared
 import UIKit
 
-// TODO: can i combine this with the enum?
-
-struct SceneQuery<DelegateType: UIWindowSceneDelegate> {
-    let activity: SceneActivity
-}
-
-extension UIWindowSceneDelegate {
-    func informManager(from connectionOptions: UIScene.ConnectionOptions) {
-        let pendingResolver: (Self) -> Void = Current.sceneManager
-            .pendingResolver(from: connectionOptions.userActivities)
-
-        pendingResolver(self)
-    }
-}
-
 /// The app-level coordinator for the primary web-view window. Implemented by `HomeAssistantView`'s
 /// coordinator as the web view migrates off `WebViewWindowController`; reached via `SceneManager.appCoordinator`.
 ///
@@ -136,26 +121,6 @@ extension AppCoordinator {
 }
 
 final class SceneManager {
-    // types too hard here
-    fileprivate static let activityUserInfoKeyResolver = "resolver"
-
-    private struct PendingResolver {
-        private var handleBlock: (Any) -> Void
-        init<T>(resolver: @escaping (T) -> Void) {
-            self.handleBlock = { value in
-                if let value = value as? T {
-                    resolver(value)
-                }
-            }
-        }
-
-        func resolve(with possible: some Any) {
-            handleBlock(possible)
-        }
-    }
-
-    private var pendingResolvers: [String: PendingResolver] = [:]
-
     /// The current foreground `WebViewController`, published by `HomeAssistantView` (the SwiftUI web-frontend
     /// host) as the web view migrates off `WebViewWindowController`. Consumers that only need the web view
     /// read this instead of `webViewWindowControllerPromise.then(\.webViewControllerPromise)`.
@@ -224,26 +189,6 @@ final class SceneManager {
         (self.appCoordinatorPromise, self.appCoordinatorSeal) = Guarantee<AppCoordinator>.pending()
     }
 
-    fileprivate func pendingResolver<T>(from activities: Set<NSUserActivity>) -> (T) -> Void {
-        let (promise, outerResolver) = Guarantee<T>.pending()
-
-        if supportsMultipleScenes {
-            activities.compactMap { activity in
-                activity.userInfo?[Self.activityUserInfoKeyResolver] as? String
-            }.compactMap { token in
-                pendingResolvers[token]
-            }.forEach { resolver in
-                promise.done { resolver.resolve(with: $0) }
-            }
-        } else {
-            pendingResolvers
-                .values
-                .forEach { resolver in promise.done { resolver.resolve(with: $0) } }
-        }
-
-        return outerResolver
-    }
-
     private func existingScenes(for activity: SceneActivity) -> [UIScene] {
         UIApplication.shared.connectedScenes.filter { scene in
             // Filter out scenes that are in the background or unattached state
@@ -296,88 +241,6 @@ final class SceneManager {
         #if targetEnvironment(macCatalyst)
         Current.macBridge.activateApp()
         #endif
-    }
-
-    public func scene<DelegateType: UIWindowSceneDelegate>(
-        for query: SceneQuery<DelegateType>
-    ) -> Guarantee<DelegateType> {
-        if let active = existingScenes(for: query.activity).first,
-           let delegate = active.delegate as? DelegateType {
-            Current.Log.verbose("Ready to activate scene \(active.session.persistentIdentifier)")
-
-            let options = UIScene.ActivationRequestOptions()
-            options.requestingScene = active
-
-            // Only activate scene if not activated already
-            guard active.activationState != .foregroundActive else {
-                Current.Log
-                    .verbose("Did not activate scene \(active.session.persistentIdentifier), it was already active")
-                return .value(delegate)
-            }
-
-            // Only activate scene if the app is already in foreground or transitioning to foreground
-            // This prevents widgets, notifications, or background tasks from unexpectedly bringing the app to
-            // foreground
-            let shouldActivate = UIApplication.shared.applicationState == .active ||
-                active.activationState == .foregroundInactive
-
-            if shouldActivate {
-                Current.Log.verbose("Activating scene \(active.session.persistentIdentifier)")
-
-                // Guarantee it runs on main thread when coming from widgets
-                DispatchQueue.main.async {
-                    if #available(iOS 17.0, *) {
-                        UIApplication.shared.activateSceneSession(for: .init(session: active.session, options: options))
-                    } else {
-                        UIApplication.shared.requestSceneSessionActivation(
-                            active.session,
-                            userActivity: nil,
-                            options: options,
-                            errorHandler: nil
-                        )
-                    }
-                }
-            } else {
-                Current.Log
-                    .verbose(
-                        "Skipping scene activation for \(active.session.persistentIdentifier) - app is in background"
-                    )
-            }
-
-            return .value(delegate)
-        }
-
-        assert(
-            supportsMultipleScenes || query.activity == .webView,
-            "if we don't support multiple scenes, how are we running without one besides at immediate startup?"
-        )
-
-        let (promise, resolver) = Guarantee<DelegateType>.pending()
-
-        let token = UUID().uuidString
-        pendingResolvers[token] = PendingResolver(resolver: resolver)
-
-        if supportsMultipleScenes {
-            Current.Log.verbose("Ready to request new scene activation for \(query.activity)")
-
-            let activity = query.activity.activity
-            activity.userInfo = [
-                Self.activityUserInfoKeyResolver: token,
-            ]
-
-            UIApplication.shared.requestSceneSessionActivation(
-                nil,
-                userActivity: activity,
-                options: nil,
-                errorHandler: { error in
-                    // error is called in most cases, even when no error occurs, so we silently swallow it
-                    // TODO: does this actually happen in normal circumstances?
-                    Current.Log.error("scene activation error: \(error)")
-                }
-            )
-        }
-
-        return promise
     }
 
     public func showFullScreenConfirm(

@@ -590,10 +590,6 @@ public class HomeAssistantAPI {
         }
     }
 
-    public func GetLogbook() -> Promise<[LogbookEntry]> {
-        request(path: "logbook", callingFunctionName: "\(#function)")
-    }
-
     public func CallService(
         domain: String,
         service: String,
