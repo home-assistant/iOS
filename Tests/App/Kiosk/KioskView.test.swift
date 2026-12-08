@@ -110,4 +110,11 @@ struct KioskViewTests {
         await driver.settle()
         #expect(!(window.gestureRecognizers ?? []).contains(recognizer))
     }
+
+    @Test func opensKioskSettingsInSeparateWindowOnlyOnMacWithMultipleScenes() {
+        #expect(KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: true, supportsMultipleScenes: true))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: true, supportsMultipleScenes: false))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: false, supportsMultipleScenes: true))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: false, supportsMultipleScenes: false))
+    }
 }

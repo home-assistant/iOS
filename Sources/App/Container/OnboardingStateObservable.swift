@@ -48,6 +48,10 @@ final class OnboardingStateObservable: ObservableObject {
         }
     }
 
+    /// Called when the kiosk dashboard changes while this window is already showing the target server,
+    /// so each window navigates only its own frontend instead of fanning out across all windows.
+    var onApplyKioskDashboard: (() -> Void)?
+
     /// Switches the displayed screen to `server`'s web view. Called by the app coordinator's `open(server:)`.
     func showWebView(for server: Server) {
         screen = .webView(server, initialPath: nil)
@@ -80,8 +84,10 @@ final class OnboardingStateObservable: ObservableObject {
         if currentServer != server {
             // Different server: rebuild the web view, which loads its kiosk dashboard on creation.
             showWebView(for: server)
+        } else if let onApplyKioskDashboard {
+            // Same server: navigate only this window's frontend to the configured dashboard.
+            onApplyKioskDashboard()
         } else {
-            // Same server: just navigate the existing web view to the configured dashboard.
             Current.sceneManager.webViewControllerPromise.done { $0.applyKioskDashboard() }
         }
     }

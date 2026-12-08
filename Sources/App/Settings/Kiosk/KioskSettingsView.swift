@@ -45,7 +45,7 @@ struct KioskSettingsView: View {
                 KioskRow.picker(
                     L10n.Kiosk.Display.server,
                     icon: .serverIcon,
-                    selection: $viewModel.settings.serverId
+                    selection: viewModel.serverSelection
                 ) {
                     ForEach(viewModel.servers, id: \.identifier) { server in
                         Text(server.info.name).tag(Optional(server.identifier.rawValue))
@@ -74,8 +74,10 @@ struct KioskSettingsView: View {
                 Toggle(isOn: $viewModel.settings.removeHeaderAndSidebar) {
                     KioskRow.label(L10n.Kiosk.removeHeaderAndSidebar, icon: .dockLeftIcon)
                 }
-                Toggle(isOn: $viewModel.settings.hideStatusBar) {
-                    KioskRow.label(L10n.Kiosk.hideStatusBar, systemSymbol: .menubarRectangle)
+                if !Current.isCatalyst {
+                    Toggle(isOn: $viewModel.settings.hideStatusBar) {
+                        KioskRow.label(L10n.Kiosk.hideStatusBar, systemSymbol: .menubarRectangle)
+                    }
                 }
                 KioskRow.picker(
                     L10n.Kiosk.AutoReload.title,
@@ -94,6 +96,7 @@ struct KioskSettingsView: View {
                 }
                 NavigationLink {
                     KioskSensorsView()
+                        .kioskLockOverlay(viewModel: viewModel)
                 } label: {
                     KioskRow.label(L10n.Kiosk.Sensors.title, icon: .motionSensorIcon)
                 }
@@ -133,14 +136,7 @@ struct KioskSettingsView: View {
                 Text(L10n.Kiosk.HideSettingsEntry.footer)
             }
         }
-        .onChange(of: viewModel.settings.serverId) { _ in
-            viewModel.serverDidChange()
-        }
-        .overlay {
-            if !viewModel.isUnlocked {
-                lockOverlay
-            }
-        }
+        .kioskLockOverlay(viewModel: viewModel)
         .onAppear {
             viewModel.authenticateIfNeeded()
         }
@@ -155,7 +151,7 @@ struct KioskSettingsView: View {
         return acceptRemoteCommands
     }
 
-    private var lockOverlay: some View {
+    static func lockOverlay(viewModel: KioskSettingsViewModel) -> some View {
         ZStack {
             Color(uiColor: .systemGroupedBackground)
             VStack(spacing: DesignSystem.Spaces.two) {
@@ -173,6 +169,18 @@ struct KioskSettingsView: View {
                 .buttonStyle(.primaryButton)
             }
             .padding(DesignSystem.Spaces.two)
+        }
+    }
+}
+
+extension View {
+    /// Covers any kiosk settings screen (root or pushed sub-page) whenever the shared view model is
+    /// locked, so enabling authentication in another window immediately blocks edits everywhere.
+    func kioskLockOverlay(viewModel: KioskSettingsViewModel) -> some View {
+        overlay {
+            if !viewModel.isUnlocked {
+                KioskSettingsView.lockOverlay(viewModel: viewModel)
+            }
         }
     }
 }
@@ -260,7 +268,7 @@ extension KioskSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.Kiosk.Display.dashboard),
             SettingsSearchEntry(L10n.Kiosk.keepScreenOn),
             SettingsSearchEntry(L10n.Kiosk.removeHeaderAndSidebar),
-            SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
+            Current.isCatalyst ? nil : SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
             SettingsSearchEntry(L10n.Kiosk.HideSettingsEntry.title),
             SettingsSearchEntry(L10n.Kiosk.Screensaver.title),
         ]

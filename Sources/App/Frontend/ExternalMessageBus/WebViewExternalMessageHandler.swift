@@ -767,7 +767,7 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
             return
         }
 
-        CameraOverlayPresenter.shared.show(
+        webViewController.cameraOverlayPresenter.show(
             entityId: entityId,
             server: webViewController.server,
             cameraName: cameraName,

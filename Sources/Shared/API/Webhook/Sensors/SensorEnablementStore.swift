@@ -28,6 +28,9 @@ public final class SensorEnablementStore {
         /// The servers that inherited the device-wide selection. Present — even empty — once the
         /// split has run, which is what stops it running twice.
         static let inheritingServers = "sensorEnablementInheritingServers"
+        /// Set once inherited kiosk sensor IDs have been stripped on macOS so upgrading installs
+        /// keep newly available Mac kiosk sensors opt-in.
+        static let macKioskSensorsOptInApplied = "sensorMacKioskSensorsOptInApplied"
 
         static func legacyInitialDisable(_ uniqueID: String) -> String {
             "sensor_initially_disabled_\(uniqueID)"
@@ -142,6 +145,37 @@ public final class SensorEnablementStore {
     private func prepareWhileLocked() {
         migrateLegacyDenylistIfNeeded()
         splitAcrossServersIfNeeded()
+        stripInheritedMacKioskSensorsIfNeeded()
+    }
+
+    /// Prior macOS builds produced no kiosk sensors, yet the legacy denylist migration seeded their
+    /// IDs from `SensorRegistry.legacyEraSensorIDs`. Strip those inherited entries once on Mac so
+    /// updating never starts reporting newly available kiosk sensors without explicit opt-in.
+    private func stripInheritedMacKioskSensorsIfNeeded() {
+        guard Current.isCatalyst, !prefs.bool(forKey: Key.macKioskSensorsOptInApplied) else { return }
+
+        let macKioskSensorIDs: Set<String> = [
+            WebhookSensorId.kioskMode.rawValue,
+            WebhookSensorId.kioskScreensaver.rawValue,
+            WebhookSensorId.kioskBrightness.rawValue,
+            WebhookSensorId.kioskVolume.rawValue,
+        ]
+
+        if !deviceWideEnabledSensorIDs.isDisjoint(with: macKioskSensorIDs) {
+            deviceWideEnabledSensorIDs = deviceWideEnabledSensorIDs.subtracting(macKioskSensorIDs)
+        }
+
+        var byServer = enabledSensorIDsByServer
+        var changed = false
+        for (serverID, ids) in byServer where !ids.isDisjoint(with: macKioskSensorIDs) {
+            byServer[serverID] = ids.subtracting(macKioskSensorIDs)
+            changed = true
+        }
+        if changed {
+            enabledSensorIDsByServer = byServer
+        }
+
+        prefs.set(true, forKey: Key.macKioskSensorsOptInApplied)
     }
 
     /// Carries an existing install's sensor selection into the allowlist, once.
@@ -384,6 +418,7 @@ public final class SensorEnablementStore {
             Key.upgradeDetected,
             Key.firstRunDefaultsApplied,
             Key.inheritingServers,
+            Key.macKioskSensorsOptInApplied,
         ] + SensorRegistry.optInSensorIDs.map(Key.legacyInitialDisable)
 
         for key in keys {
