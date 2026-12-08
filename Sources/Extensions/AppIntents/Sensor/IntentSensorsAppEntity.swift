@@ -71,29 +71,22 @@ struct IntentSensorsAppEntityQuery: EntityQuery {
         collection(for: getSensorEntities())
     }
 
-    /// Scopes the list to the server picked in the configuration (flat list). When no server is
-    /// selected (e.g. a widget configured before this option existed), falls back to grouping
-    /// every server's entities into sections.
+    /// Scopes the list to the configuration's server (flat list), the default one until another is
+    /// picked. Sensors picked before the server option existed still resolve from any server.
     private func collection(
         for entitiesPerServer: [(Server, [IntentSensorsAppEntity])]
     ) -> IntentItemCollection<IntentSensorsAppEntity> {
-        if let server = config?.server {
-            let items = entitiesPerServer.first { $0.0.identifier.rawValue == server.id }?.1 ?? []
-            return .init(items: items)
-        }
-        return .init(sections: entitiesPerServer.map { server, items in
-            .init(.init(stringLiteral: server.info.name), items: items)
-        })
+        .init(items: sensors(of: entitiesPerServer))
     }
 
+    /// Defaults to a sensor of the configuration's server, never one of another server.
     func defaultResult() async -> IntentSensorsAppEntity? {
-        let entitiesPerServer = getSensorEntities()
-        // Respect the server chosen in the configuration so we don't default to a sensor from a
-        // different server than the one selected.
-        if let server = config?.server {
-            return entitiesPerServer.first { $0.0.identifier.rawValue == server.id }?.1.first
-        }
-        return entitiesPerServer.flatMap(\.1).first
+        sensors(of: getSensorEntities()).first
+    }
+
+    private func sensors(of entitiesPerServer: [(Server, [IntentSensorsAppEntity])]) -> [IntentSensorsAppEntity] {
+        let serverId = IntentServerAppEntity.pickerServerId(selected: config?.server.id)
+        return entitiesPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? []
     }
 
     private func getSensorEntities(matching string: String? = nil) -> [(Server, [IntentSensorsAppEntity])] {

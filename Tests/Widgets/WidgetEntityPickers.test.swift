@@ -245,7 +245,13 @@ struct WidgetEntityPickersTests {
             "office-script.lunch",
         ])
 
-        // Without a configuration to depend on, the providers fall back to every server.
+        // Only the template source picks a server, the default one until another is picked.
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .template, selectedServerId: nil) == "home")
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .template, selectedServerId: "office") == "office")
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .entity, selectedServerId: "office") == nil)
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: nil, selectedServerId: "office") == nil)
+
+        // Without a configuration to depend on, the source is the default, entity, so every server's.
         let details = try await WidgetDetailsScriptOptionsProvider().results()
         let gauge = try await WidgetGaugeScriptOptionsProvider().results()
         #expect(details.sections.flatMap(\.items).count == 2)
