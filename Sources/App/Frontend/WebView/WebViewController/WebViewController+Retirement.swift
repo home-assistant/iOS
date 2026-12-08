@@ -21,6 +21,9 @@ extension WebViewController {
         // navigation callbacks would otherwise write into the replacement's screen.
         overlayState = nil
         reconnectManager = nil
+        // Both reach into the model that wired them, which a controller that outlives it must not hold.
+        resetFrontendAction = nil
+        onWebViewLoaded = nil
         // The blank page's title change would otherwise make this activity current over the
         // replacement's, and a publish still resolving its entity holds the activity and would do the
         // same when it lands.

@@ -223,6 +223,55 @@ final class WebViewControllerRetirementTests: XCTestCase {
         XCTAssertNil(sut.userActivity)
     }
 
+    /// The model that wired them is what they reach, and a retired controller can outlive it by a long
+    /// way: on the Mac the scene manager and SwiftUI both hold on to a closed window's controller.
+    func testRetiringLetsGoOfTheCallbacksIntoItsOwner() {
+        let sut = makeSUT()
+        weak var droppedOwner: NSObject?
+        autoreleasepool {
+            let owner = NSObject()
+            droppedOwner = owner
+            sut.resetFrontendAction = { _ = owner }
+            sut.onWebViewLoaded = { _ in _ = owner }
+        }
+
+        sut.retireFrontend()
+
+        XCTAssertNil(droppedOwner)
+        XCTAssertNil(sut.resetFrontendAction)
+        XCTAssertNil(sut.onWebViewLoaded)
+    }
+
+    /// The reconnect manager belongs to the model and can still hold the retired controller's recovery,
+    /// which would otherwise reload a page that must stay down.
+    func testARetiredControllerRecoversNothing() {
+        let (sut, webView) = makeSUTWithRecordingWebView()
+        var resetCount = 0
+        sut.resetFrontendAction = { resetCount += 1 }
+        sut.retireFrontend()
+
+        sut.recoverDisconnectedFrontend()
+
+        XCTAssertEqual(resetCount, 0)
+        XCTAssertEqual(webView.loadedURLs, [WebViewController.blankPageURLString])
+        XCTAssertEqual(webView.reloadCount, 0)
+    }
+
+    /// Resetting the frontend retires this controller from inside its own reset action.
+    func testRetiringFromInsideTheResetActionIsSafe() {
+        let sut = makeSUT()
+        var resetCount = 0
+        sut.resetFrontendAction = { [weak sut] in
+            resetCount += 1
+            sut?.retireFrontend()
+        }
+
+        sut.recoverDisconnectedFrontend()
+
+        XCTAssertEqual(resetCount, 1)
+        XCTAssertTrue(sut.isRetired)
+    }
+
     /// Closing a Mac window discards its scene session. SwiftUI only dismantles the controller of a closed
     /// window once the next one closes, and opening the app again builds a new one in a new session.
     func testDiscardingTheSceneSessionOfAFrontendRetiresIt() {

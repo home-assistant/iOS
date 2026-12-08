@@ -243,6 +243,8 @@ extension WebViewController {
     }
 
     func recoverDisconnectedFrontend() {
+        // The model's reconnect manager can still hold the recovery of a controller it has replaced.
+        guard !isRetired else { return }
         if let resetFrontendAction {
             resetFrontendAction()
         } else {
