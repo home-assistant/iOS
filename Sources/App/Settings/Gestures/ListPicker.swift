@@ -2,11 +2,6 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-protocol ListPickerSelectable: Identifiable {
-    var id: String { get }
-    var text: String { get }
-}
-
 struct ListPickerContent {
     let sections: [Section]
 

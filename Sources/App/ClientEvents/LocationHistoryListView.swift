@@ -85,8 +85,6 @@ struct LocationHistoryListView: View {
     }
 }
 
-final class LocationHistoryListViewHostingController: UIHostingController<LocationHistoryListView> {}
-
 private struct PreviewLocationHistoryListView: View {
     private var locationHistory: [LocationHistoryEntry]
 

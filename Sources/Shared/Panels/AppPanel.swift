@@ -29,30 +29,6 @@ public extension AppPanel {
     }
 }
 
-struct HAPanelResponse: HADataDecodable {
-    let componentName: String?
-    let icon: String?
-    let title: String?
-    let config: String?
-    let urlPath: String?
-
-    enum CodingKeys: String, CodingKey {
-        case componentName = "component_name"
-        case icon
-        case title
-        case config
-        case urlPath = "url_path"
-    }
-
-    init(data: HAData) throws {
-        self.componentName = try data.decode("component_name")
-        self.icon = try data.decode("icon")
-        self.title = try data.decode("title")
-        self.config = try data.decode("config")
-        self.urlPath = try data.decode("url_path")
-    }
-}
-
 /// Which dashboard has a view for every area, so a deep link can land on one.
 ///
 /// Core registers the built-in dashboard as a panel of its own — component `home`, not `lovelace` —
