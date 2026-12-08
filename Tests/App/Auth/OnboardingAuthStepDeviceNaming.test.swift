@@ -570,6 +570,69 @@ final class OnboardingAuthStepDeviceNamingTests: XCTestCase {
         step = OnboardingAuthStepDeviceNaming(api: api, presenter: presenter)
     }
 
+    // MARK: - Saving a name
+
+    /// Starts the step on a server that only has a loopback address, answers its device list with a
+    /// device already named like this one, and returns the naming request it pushes.
+    private func promptedRequest() throws -> (OnboardingDeviceNameRequest, Promise<Void>) {
+        api = HomeAssistantAPI(server: IdleWebViewController.loopbackServer())
+        api.connection = connection
+        step = OnboardingAuthStepDeviceNaming(api: api, presenter: presenter)
+
+        let requestExpectation = expectation(description: "device name request")
+        var nameRequest: OnboardingDeviceNameRequest?
+        presenter.$path
+            .compactMap { path -> OnboardingDeviceNameRequest? in
+                guard case let .deviceName(request) = path.last else { return nil }
+                return request
+            }
+            .sink { request in
+                nameRequest = request
+                requestExpectation.fulfill()
+            }
+            .store(in: &cancellables)
+
+        let result = step.perform(point: .beforeRegister)
+        try respond(result: .success([.init(name: deviceName, identifier: "any_other")]))
+        wait(for: [requestExpectation], timeout: 10.0)
+        // Answered; what follows is the list fetched again when a name is saved.
+        connection.pendingRequests.removeAll()
+        return try (XCTUnwrap(nameRequest), result)
+    }
+
+    func testSavingAnEmptyNameAsksForOne() throws {
+        let (request, _) = try promptedRequest()
+        let pendingBefore = connection.pendingRequests.count
+
+        request.save("")
+
+        XCTAssertEqual(request.errorMessage, try L10n.Onboarding.DeviceNameCheck.Error.title(XCTUnwrap(deviceName)))
+        XCTAssertFalse(request.isSaving)
+        XCTAssertEqual(connection.pendingRequests.count, pendingBefore)
+    }
+
+    func testSavingANameAnotherDeviceHasIsRefused() throws {
+        let (request, _) = try promptedRequest()
+        let errorExpectation = expectErrorMessage(on: request)
+
+        request.save("Kitchen iPad")
+        try respond(result: .success([.init(name: "Kitchen iPad", identifier: "kitchen")]))
+        wait(for: [errorExpectation], timeout: 10.0)
+
+        XCTAssertEqual(request.errorMessage, L10n.Onboarding.DeviceNameCheck.Error.title("Kitchen iPad"))
+        XCTAssertNil(api.server.info.setting(for: .overrideDeviceName))
+    }
+
+    func testSavingAFreeNameUsesIt() throws {
+        let (request, result) = try promptedRequest()
+
+        request.save("Hallway iPad")
+        try respond(result: .success([.init(name: "Kitchen iPad", identifier: "kitchen")]))
+
+        XCTAssertNoThrow(try hang(result))
+        XCTAssertEqual(api.server.info.setting(for: .overrideDeviceName), "Hallway iPad")
+    }
+
     private func expectErrorMessage(on request: OnboardingDeviceNameRequest) -> XCTestExpectation {
         let expectation = expectation(description: "error message")
         request.$errorMessage

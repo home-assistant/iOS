@@ -112,6 +112,42 @@ final class KioskScreensaverControllerTests: XCTestCase {
         waitUntil("screensaver hidden") { !controller.isActive }
     }
 
+    #if !targetEnvironment(macCatalyst)
+    /// With "Wake on camera motion" on, the controller follows the motion detector: motion holds the
+    /// idle timer, clearing re-arms it, motion dismisses a screensaver on screen, and turning the
+    /// option off stops following the detector.
+    func testCameraMotionCountsAsActivity() throws {
+        let previousMotion = Current.motionDetection
+        let motion = FakeMotionDetectionManager()
+        Current.motionDetection = motion
+        defer { Current.motionDetection = previousMotion }
+
+        let controller = try makeController(timeToStart: .seconds30, wakeOnCameraMotion: true)
+        XCTAssertEqual(motion.observerCount, 1)
+        waitUntil("idle timer armed") { controller.isIdleTimerArmed }
+
+        motion.motion = true
+        controller.motionStateDidChange(for: motion)
+        XCTAssertFalse(controller.isIdleTimerArmed)
+        motion.motion = false
+        controller.motionStateDidChange(for: motion)
+        XCTAssertTrue(controller.isIdleTimerArmed)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        motion.motion = true
+        controller.motionStateDidChange(for: motion)
+        waitUntil("screensaver dismissed") { !controller.isActive }
+
+        try database.write { db in
+            var settings = try XCTUnwrap(KioskSettings.fetchOne(db))
+            settings.screensaver.wakeOnCameraMotion = false
+            try settings.update(db)
+        }
+        waitUntil("motion detector released") { motion.observerCount == 0 }
+    }
+    #endif
+
     // MARK: - Helpers
 
     /// Dimming goes through the environment's brightness hooks, so it never touches the main screen
@@ -139,13 +175,15 @@ final class KioskScreensaverControllerTests: XCTestCase {
 
     private func makeController(
         timeToStart: KioskScreensaverTimeout = .pushNotificationControlled,
-        dimLevel: Double? = nil
+        dimLevel: Double? = nil,
+        wakeOnCameraMotion: Bool = false
     ) throws -> KioskScreensaverController {
         try database.write { db in
             var settings = KioskSettings()
             settings.enabled = true
             settings.screensaver.enabled = true
             settings.screensaver.timeToStart = timeToStart
+            settings.screensaver.wakeOnCameraMotion = wakeOnCameraMotion
             if let dimLevel {
                 settings.screensaver.dimEnabled = true
                 settings.screensaver.dimLevel = dimLevel

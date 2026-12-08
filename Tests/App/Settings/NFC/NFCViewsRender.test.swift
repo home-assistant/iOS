@@ -119,6 +119,54 @@ struct NFCViewsRenderTests {
         }
     }
 
+    /// Confirming "Delete all" forgets every allowed tag and empties the list.
+    @Test func confirmingDeleteAllForgetsEveryTag() async throws {
+        try await withTags(ScriptedTagManager(read: .value("x"))) { _ in
+            AllowedTag.add("front-door")
+            AllowedTag.add("garage")
+            let driver = await SwiftUIScreenDriver.show(AllowedTagsView())
+            defer { driver.close() }
+            try await #require(driver.waitUntil { driver.rowCount(inSection: 0) == 2 })
+
+            try await #require(driver.tapBarButton(titled: L10n.Tags.Allowed.deleteAll))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Tags.Allowed.DeleteAll.Confirm.button)
+
+            #expect(AllowedTag.all().isEmpty)
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 0) == 1 })
+            await #expect(driver.accessibilityLabels().contains(L10n.Tags.Allowed.empty))
+        }
+    }
+
+    /// The manual identifier prompt offers the identifier typed last time, and cancelling it writes
+    /// nothing.
+    @Test func theManualPromptOffersTheLastIdentifierAndCancels() async throws {
+        try await withTags(ScriptedTagManager(read: .value("unused"))) { tags in
+            let driver = await SwiftUIScreenDriver.show(NFCListView())
+            defer { driver.close() }
+
+            await driver.tapRow(IndexPath(item: 1, section: 1))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Nfc.Write.IdentifierChoice.manual)
+            try await #require(driver.waitUntil { driver.alert?.textFields?.isEmpty == false })
+            driver.alert?.textFields?.first?.text = "manual-tag"
+            driver.alert?.textFields?.first?.sendActions(for: .editingChanged)
+            await driver.settle()
+            await driver.tapAlertButton(L10n.doneLabel)
+            try await #require(driver.waitUntil { tags.written.contains("manual-tag") })
+            await driver.popToRoot()
+
+            await driver.tapRow(IndexPath(item: 1, section: 1))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Nfc.Write.IdentifierChoice.manual)
+            try await #require(driver.waitUntil { driver.alert?.textFields?.isEmpty == false })
+            #expect(driver.alert?.textFields?.first?.text == "manual-tag")
+            await driver.tapAlertButton(L10n.cancelLabel)
+
+            #expect(tags.written == ["manual-tag"])
+        }
+    }
+
     /// The YAML sheet's toolbar copies the YAML and closes.
     @Test func theYAMLViewCopiesItsYAML() async throws {
         let pasteboard = UIPasteboard.general

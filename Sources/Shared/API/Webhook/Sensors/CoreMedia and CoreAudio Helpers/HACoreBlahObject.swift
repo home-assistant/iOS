@@ -6,7 +6,7 @@ class HACoreBlahObject {
         self.id = id
     }
 
-    fileprivate func value<PropertyType: HACoreBlahProperty>(for property: PropertyType) -> PropertyType.ValueType? {
+    func value<PropertyType: HACoreBlahProperty>(for property: PropertyType) -> PropertyType.ValueType? {
         let propsize = UInt32(MemoryLayout<PropertyType.ValueType>.size)
 
         let data = UnsafeMutableRawPointer.allocate(
@@ -26,7 +26,7 @@ class HACoreBlahObject {
         }
     }
 
-    fileprivate func value<PropertyType: HACoreBlahProperty, ElementType>(
+    func value<PropertyType: HACoreBlahProperty, ElementType>(
         for property: PropertyType
     ) -> [ElementType]? where PropertyType.ValueType == [ElementType] {
         var countBytes: UInt32 = 0

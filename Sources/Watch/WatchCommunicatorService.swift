@@ -390,7 +390,10 @@ final class WatchCommunicatorService {
 
     // MARK: - mTLS client certificate import (requested from the watch)
 
-    private var pendingCertImportServerId: String?
+    private(set) var pendingCertImportServerId: String?
+    /// The controller the certificate import is presented over. Injectable so tests present over a
+    /// controller of their own instead of the app's window.
+    var topViewController: () -> UIViewController? = { WatchCommunicatorService.topViewController() }
 
     /// The watch asked us to present the client-certificate import screen for a server. We can't
     /// foreground the iPhone app from here, so remember the request and present it now (if the app
@@ -417,7 +420,7 @@ final class WatchCommunicatorService {
             pendingCertImportServerId = nil
             return
         }
-        guard let presenter = Self.topViewController(), presenter.presentedViewController == nil else {
+        guard let presenter = topViewController(), presenter.presentedViewController == nil else {
             // Something is already presented; retry on the next activation.
             return
         }
@@ -425,7 +428,14 @@ final class WatchCommunicatorService {
         pendingCertImportServerId = nil
         Current.Log.info("[mTLS] Presenting client certificate import for server \(server.info.name)")
 
-        let importView = ClientCertificateOnboardingView(
+        let importView = clientCertImportView(server: server, presenter: presenter)
+        let host = UIHostingController(rootView: NavigationView { importView }.navigationViewStyle(.stack))
+        host.modalPresentationStyle = .formSheet
+        presenter.present(host, animated: true)
+    }
+
+    func clientCertImportView(server: Server, presenter: UIViewController) -> ClientCertificateOnboardingView {
+        ClientCertificateOnboardingView(
             onImport: { [weak presenter] certificate in
                 server.update { $0.connection.clientCertificate = certificate }
                 Current.Log.info("[mTLS] Imported client certificate on iPhone for watch: \(certificate.displayName)")
@@ -435,13 +445,9 @@ final class WatchCommunicatorService {
                 presenter?.dismiss(animated: true)
             }
         )
-
-        let host = UIHostingController(rootView: NavigationView { importView }.navigationViewStyle(.stack))
-        host.modalPresentationStyle = .formSheet
-        presenter.present(host, animated: true)
     }
 
-    private static func topViewController() -> UIViewController? {
+    static func topViewController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         let window = scene?.windows.first { $0.isKeyWindow } ?? scene?.windows.first

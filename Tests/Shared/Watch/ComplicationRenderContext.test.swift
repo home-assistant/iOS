@@ -12,6 +12,21 @@ struct ComplicationRenderContextTests {
         )
     }
 
+    @Test func gaugeEndpointsFollowTheConfiguredRange() {
+        var config = templateConfig()
+        config.gaugeMin = 0
+        config.gaugeMax = 100
+        config.showMin = false
+        let context = ComplicationRenderContext(config: config, value: "40", fraction: 0.4, iconImage: nil)
+
+        #expect(context.showsMin == false)
+        #expect(context.showsMax)
+        #expect(context.range?.min == 0)
+        #expect(context.range?.max == 100)
+        #expect(context.label(2.6) == "3")
+        #expect(context.label(-0.4) == "0")
+    }
+
     // MARK: - Template value resolution
 
     @Test func valueSlotResolvesRenderedDisplayNameTemplate() {

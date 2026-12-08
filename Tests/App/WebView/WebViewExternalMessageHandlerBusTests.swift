@@ -5,6 +5,7 @@ import Improv_iOS
 import PromiseKit
 @testable import Shared
 import SharedTesting
+import SwiftUI
 import Testing
 import UIKit
 
@@ -26,7 +27,13 @@ struct WebViewExternalMessageHandlerBusTests {
             return writeResult ?? .value(value)
         }
 
-        func writeNFC(deeplink: URL, alertMessage: String) -> Promise<Void> { .value(()) }
+        var writeDeeplinkResult: Promise<Void> = .value(())
+        private(set) var writtenDeeplinks: [URL] = []
+        func writeNFC(deeplink: URL, alertMessage: String) -> Promise<Void> {
+            writtenDeeplinks.append(deeplink)
+            return writeDeeplinkResult
+        }
+
         func handle(userActivity: NSUserActivity) -> TagManagerHandleResult { .unhandled }
         func fireEvent(tag: String) -> Promise<Void> { .value(()) }
     }
@@ -41,7 +48,10 @@ struct WebViewExternalMessageHandlerBusTests {
         let tags: StubTagManager
     }
 
-    private func withHandler(_ body: (Context) async throws -> Void) async throws {
+    private func withHandler(
+        improvManager: any ImprovManagerProtocol = ImprovManager.shared,
+        _ body: (Context) async throws -> Void
+    ) async throws {
         let previousTags = Current.tags
         let previousDatabase = Current.database
         defer {
@@ -57,7 +67,7 @@ struct WebViewExternalMessageHandlerBusTests {
         Current.database = { database }
 
         let webViewController = MockWebViewController()
-        let handler = WebViewExternalMessageHandler(improvManager: ImprovManager.shared)
+        let handler = WebViewExternalMessageHandler(improvManager: improvManager)
         handler.webViewController = webViewController
         try await body(Context(handler: handler, webViewController: webViewController, tags: tags))
         withExtendedLifetime(webViewController) {}
@@ -304,6 +314,261 @@ struct WebViewExternalMessageHandlerBusTests {
             context.handler.handleExternalMessage(["type": "result", "id": 999, "success": true])
             context.handler.handleExternalMessage(["type": "result", "success": false])
             #expect(context.webViewController.evaluateJavaScriptCallCount == 0)
+        }
+    }
+
+    // MARK: - Sidebar
+
+    @Test func theSidebarRequestOpensTheTabBarMoreMenu() async throws {
+        try await withHandler { context in
+            var requests = 0
+            let cancellable = NativeTabBarState.shared.moreRequests.sink { requests += 1 }
+            defer { cancellable.cancel() }
+
+            context.handler.handleExternalMessage(message("sidebar/show"))
+
+            #expect(requests == 1)
+        }
+    }
+
+    // MARK: - Focus
+
+    @Test func aFocusAttemptThatErrorsIsNotRetried() async throws {
+        try await withHandler { context in
+            context.handler.handleExternalMessage(message(
+                "focus_element",
+                payload: ["element_id": "combo-box"]
+            ))
+            #expect(context.webViewController.evaluateJavaScriptCallCount == 1)
+
+            context.webViewController.lastEvaluatedJavaScriptCompletion?(nil, TestError.failed)
+            // A retry would come back through the main queue after the retry interval.
+            try await Task.sleep(for: .seconds(WebViewExternalMessageHandler.elementFocusRetryInterval * 3))
+
+            #expect(context.webViewController.evaluateJavaScriptCallCount == 1)
+        }
+    }
+
+    // MARK: - Assist
+
+    @Test func onTheMacAssistOpensInItsOwnWindow() async throws {
+        try await withHandler { context in
+            let spy = SpySceneSessionActivator()
+            spy.connectedScenes = []
+            let previousApplication = Current.sceneManager.application
+            let previousIsCatalyst = Current.isCatalyst
+            Current.sceneManager.application = { spy }
+            Current.isCatalyst = true
+            defer {
+                Current.sceneManager.application = previousApplication
+                Current.isCatalyst = previousIsCatalyst
+            }
+
+            context.handler.showAssist(server: context.webViewController.server, pipeline: "pipeline")
+
+            #expect(spy.requests.map(\.userActivity?.activityType) == [SceneActivity.assist.activityIdentifier])
+            #expect(!context.webViewController.presentOverlayControllerCalled)
+        }
+    }
+
+    // MARK: - Improv scanning
+
+    @Test func scanningForImprovNeedsBluetooth() async throws {
+        let improv = SpyImprovManager()
+        try await withHandler(improvManager: improv) { context in
+            context.handler.handleExternalMessage(message("improv/scan"))
+
+            switch Current.bluetoothPermissionStatus {
+            case .allowedAlways:
+                #expect(improv.scans == 1)
+                #expect(improv.delegate === context.handler)
+            case .denied, .restricted:
+                #expect(improv.scans == 0)
+                #expect(!context.webViewController.presentOverlayControllerCalled)
+            default:
+                // Not asked yet: the permission screen comes first.
+                #expect(improv.scans == 0)
+                #expect(context.webViewController.overlayedController is UIHostingController<BluetoothPermissionView>)
+            }
+        }
+    }
+
+    @Test func aRunningImprovScanIsStoppedAndBluetoothComingOnStartsOne() async throws {
+        let improv = SpyImprovManager()
+        try await withHandler(improvManager: improv) { context in
+            context.handler.stopImprovScanIfNeeded()
+            #expect(improv.stops == 0)
+
+            improv.scanInProgress = true
+            context.handler.stopImprovScanIfNeeded()
+            #expect(improv.stops == 1)
+
+            context.handler.didUpdateBluetoohState(.poweredOn)
+            #expect(improv.scans == 1)
+        }
+    }
+
+    // MARK: - Matter commissioning
+
+    /// Runs `body` with Matter commissioning and the Thread credential store stubbed, restoring both after.
+    private func withMatter(
+        commission: @escaping (Server) -> Promise<String?>,
+        threadClient: StubThreadClient,
+        _ body: () async throws -> Void
+    ) async rethrows {
+        let previousCommission = Current.matter.commission
+        let previousThreadClient = Current.matter.threadClientService
+        Current.matter.commission = commission
+        Current.matter.threadClientService = threadClient
+        defer {
+            Current.matter.commission = previousCommission
+            Current.matter.threadClientService = previousThreadClient
+            Current.settingsStore.matterLastPreferredNetWorkMacExtendedAddress = nil
+            Current.settingsStore.matterLastPreferredNetWorkActiveOperationalDataset = nil
+            Current.settingsStore.matterLastPreferredNetWorkExtendedPANID = nil
+        }
+        try await body()
+    }
+
+    private let preferredNetwork: [String: Any] = [
+        "mac_extended_address": "mac",
+        "active_operational_dataset": "dataset",
+        "extended_pan_id": "panid",
+    ]
+
+    @Test func thePreferredThreadNetworkIsSavedBeforeCommissioning() async throws {
+        let threadClient = StubThreadClient()
+        var commissioned = 0
+        try await withMatter(commission: { _ in commissioned += 1
+            return .value("Plug")
+        }, threadClient: threadClient) {
+            try await withHandler { context in
+                context.handler.handleExternalMessage(message("matter/commission", payload: preferredNetwork))
+
+                #expect(threadClient.savedCredentials.map(\.macExtendedAddress) == ["mac"])
+                #expect(threadClient.savedCredentials.map(\.operationalDataSet) == ["dataset"])
+                #expect(Current.settingsStore.matterLastPreferredNetWorkMacExtendedAddress == "mac")
+                #expect(Current.settingsStore.matterLastPreferredNetWorkActiveOperationalDataset == "dataset")
+                #expect(Current.settingsStore.matterLastPreferredNetWorkExtendedPANID == "panid")
+                #expect(commissioned == 1)
+                let finished = await waitUntil {
+                    lastBusMessage(context.webViewController)?["command"] as? String
+                        == WebViewExternalBusOutgoingMessage.matterCommissionFinish.rawValue
+                }
+                #expect(finished)
+            }
+        }
+    }
+
+    @Test func aThreadNetworkThatCannotBeSavedAsksBeforeCommissioningAnyway() async throws {
+        let threadClient = StubThreadClient()
+        threadClient.saveError = TestError.failed
+        var commissioned = 0
+        try await withMatter(commission: { _ in commissioned += 1
+            return .value(nil)
+        }, threadClient: threadClient) {
+            try await withHandler { context in
+                context.handler.handleExternalMessage(message("matter/commission", payload: preferredNetwork))
+
+                let alert = try #require(context.webViewController.overlayedController as? UIAlertController)
+                #expect(alert.actions.map(\.title) == [L10n.cancelLabel, L10n.continueLabel])
+                #expect(commissioned == 0)
+
+                alert.actions[1].ha_handler(alert.actions[1])
+                #expect(commissioned == 1)
+            }
+        }
+    }
+
+    @Test func aFailedCommissioningIsReportedToTheFrontend() async throws {
+        try await withMatter(commission: { _ in .init(error: TestError.failed) }, threadClient: StubThreadClient()) {
+            try await withHandler { context in
+                context.handler.handleExternalMessage(message("matter/commission"))
+
+                let finished = await waitUntil {
+                    lastBusMessage(context.webViewController)?["command"] as? String
+                        == WebViewExternalBusOutgoingMessage.matterCommissionFinish.rawValue
+                }
+                #expect(finished)
+                let payload = lastBusMessage(context.webViewController)?["payload"] as? [String: Any]
+                #expect(payload?["success"] as? Bool == false)
+            }
+        }
+    }
+
+    // MARK: - Outgoing messages
+
+    @Test func aMessageThatCannotBeEncodedIsNotSent() async throws {
+        try await withHandler { context in
+            var failed = false
+            let sent = context.handler.sendExternalBus(message: .init(
+                command: "test/command",
+                payload: ["when": Date()]
+            ))
+            sent.catch { _ in failed = true }
+
+            let rejected = await waitUntil { failed }
+            #expect(rejected)
+            #expect(context.webViewController.evaluateJavaScriptCallCount == 0)
+        }
+    }
+
+    @Test func aNewerCommandSupersedesOneAwaitingAcknowledgement() async throws {
+        try await withHandler { context in
+            var firstResults: [Bool] = []
+            var secondResults: [Bool] = []
+            context.handler.sendExternalBusCommandWithRetry(
+                command: .kioskModeSet,
+                payload: ["enable": true],
+                maxAttempts: 2,
+                retryDelay: .milliseconds(10),
+                acknowledgementTimeout: .milliseconds(200),
+                completion: { firstResults.append($0) }
+            )
+            let sentFirst = await waitUntil { context.webViewController.evaluateJavaScriptCallCount == 1 }
+            #expect(sentFirst)
+            // The first command reached the frontend and now waits out its acknowledgement window.
+            context.webViewController.lastEvaluatedJavaScriptCompletion?(nil, nil)
+            await withCheckedContinuation { continuation in
+                DispatchQueue.main.async { continuation.resume() }
+            }
+
+            context.handler.sendExternalBusCommandWithRetry(
+                command: .kioskModeSet,
+                payload: ["enable": false],
+                maxAttempts: 2,
+                retryDelay: .milliseconds(10),
+                acknowledgementTimeout: .milliseconds(10),
+                completion: { secondResults.append($0) }
+            )
+            let sentSecond = await waitUntil { context.webViewController.evaluateJavaScriptCallCount == 2 }
+            #expect(sentSecond)
+            context.webViewController.lastEvaluatedJavaScriptCompletion?(nil, nil)
+
+            let acknowledged = await waitUntil { !secondResults.isEmpty }
+            #expect(acknowledged)
+            #expect(secondResults == [true])
+            // Well past the first command's window, which was cancelled rather than acknowledged.
+            try await Task.sleep(for: .milliseconds(400))
+            #expect(firstResults.isEmpty)
+        }
+    }
+
+    // MARK: - Add to
+
+    @Test func anAddToTagWriteThatFailsIsDropped() async throws {
+        try await withHandler { context in
+            context.tags.writeDeeplinkResult = .init(error: TestError.failed)
+            let payload = try ExternalEntityAddToAction.from(action: NFCTagAction()).appPayload
+
+            context.handler.handleExternalMessage(message(
+                "entity/add_to",
+                payload: ["entity_id": "light.kitchen", "app_payload": payload]
+            ))
+
+            let attempted = await waitUntil { !context.tags.writtenDeeplinks.isEmpty }
+            #expect(attempted)
+            #expect(!context.webViewController.presentOverlayControllerCalled)
         }
     }
 }

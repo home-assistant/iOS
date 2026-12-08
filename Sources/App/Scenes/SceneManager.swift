@@ -121,6 +121,14 @@ extension AppCoordinator {
 }
 
 final class SceneManager {
+    /// The application scenes are requested from. Replaced by tests, which must not open real windows.
+    var application: () -> SceneSessionActivating = { UIApplication.shared }
+
+    /// What kind of window a scene is, from its configuration. Replaced by tests, whose host scene has none.
+    var activityOfScene: (UIScene) -> SceneActivity? = { scene in
+        scene.session.configuration.name.flatMap(SceneActivity.init(configurationName:))
+    }
+
     /// The current foreground `WebViewController`, published by `HomeAssistantView` (the SwiftUI web-frontend
     /// host) as the web view migrates off `WebViewWindowController`. Consumers that only need the web view
     /// read this instead of `webViewWindowControllerPromise.then(\.webViewControllerPromise)`.
@@ -190,13 +198,13 @@ final class SceneManager {
     }
 
     private func existingScenes(for activity: SceneActivity) -> [UIScene] {
-        UIApplication.shared.connectedScenes.filter { scene in
+        application().connectedScenes.filter { scene in
             // Filter out scenes that are in the background or unattached state
             // as they may be in the process of being destroyed
             guard scene.activationState != .unattached else {
                 return false
             }
-            return scene.session.configuration.name.flatMap(SceneActivity.init(configurationName:)) == activity
+            return activityOfScene(scene) == activity
         }.sorted { a, b in
             switch (a.activationState, b.activationState) {
             case (.unattached, .unattached): return true
@@ -212,11 +220,11 @@ final class SceneManager {
     }
 
     public var supportsMultipleScenes: Bool {
-        UIApplication.shared.supportsMultipleScenes
+        application().supportsMultipleScenes
     }
 
     public func activateAnyScene(for activity: SceneActivity) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity,
             options: nil
@@ -227,7 +235,7 @@ final class SceneManager {
     }
 
     public func activateAnyScene(for activity: SceneActivity, with userInfo: [AnyHashable: Any]) {
-        UIApplication.shared.requestSceneSessionActivation(
+        application().requestSceneSessionActivation(
             existingScenes(for: activity).first?.session,
             userActivity: activity.activity(with: userInfo),
             options: nil

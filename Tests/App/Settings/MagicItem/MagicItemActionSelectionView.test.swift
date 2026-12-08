@@ -26,8 +26,11 @@ struct MagicItemActionSelectionViewTests {
 
     private func withWorld(_ body: (String, HAMockConnection) async throws -> Void) async throws {
         let previousServers = Current.servers
-        let manager = FakeServerManager(initial: 1)
-        let server = manager.all[0]
+        let manager = FakeServerManager(initial: 0)
+        // A loopback address: nothing the pickers start may reach a real Home Assistant.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let server = manager.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         let serverId = server.identifier.rawValue
         let connection = HAMockConnection()
         let api = HomeAssistantAPI(server: server)
@@ -236,6 +239,177 @@ struct MagicItemActionSelectionViewTests {
             }
             await harness.dismissPresented()
             await harness.close()
+        }
+    }
+
+    // MARK: - Picking behaviors
+
+    private func showDriven(_ item: MagicItem, _ box: ActionBox) async -> SwiftUIScreenDriver {
+        await SwiftUIScreenDriver.show(List {
+            Section {
+                MagicItemActionSelectionView(
+                    title: "Tap",
+                    item: item,
+                    supportedFeatures: nil,
+                    defaultAction: item.defaultTapAction,
+                    action: box.binding
+                )
+            }
+        })
+    }
+
+    /// Answers the "perform action" picker's requests (services succeed, the rest fail) until none
+    /// has been pending for a few turns.
+    private func drain(_ connection: HAMockConnection, _ driver: SwiftUIScreenDriver) async {
+        var quietTurns = 0
+        let deadline = Date().addingTimeInterval(10)
+        while quietTurns < 5, Date() < deadline {
+            if connection.pendingRequests.isEmpty {
+                quietTurns += 1
+            } else {
+                quietTurns = 0
+                let pending = connection.pendingRequests.removeFirst()
+                if pending.request.type == .getServices {
+                    pending.completion(.success(.dictionary([
+                        "light": ["turn_on": ["name": "Turn on"], "turn_off": [:]],
+                    ])))
+                } else {
+                    pending.completion(.failure(.internal(debugDescription: "unsupported")))
+                }
+            }
+            await driver.settle(1)
+        }
+    }
+
+    /// The behavior menu offers what the item can do; picking each one stores it, carrying along what
+    /// its extra rows already hold.
+    @Test func everyOfferedBehaviorCanBePicked() async throws {
+        try await withWorld { serverId, connection in
+            let light = MagicItem(id: "light.kitchen", serverId: serverId, type: .entity)
+            let box = ActionBox()
+            let driver = await showDriven(light, box)
+            defer { driver.close() }
+
+            let offered = ItemAction.offered(for: light, selected: .default).filter { $0.id != ItemAction.default.id }
+            try #require(offered.count > 5)
+            for itemAction in offered {
+                let menu = try #require(driver.menuButtonsInViewOrder.first)
+                try await #require(driver.chooseMenuItem(itemAction.name(for: light.domain), in: menu))
+                #expect(box.action?.id == itemAction.id)
+                await drain(connection, driver)
+            }
+        }
+    }
+
+    /// Choosing another pipeline in the Assist behavior's picker stores it with the behavior.
+    @Test func pickingAPipelineUpdatesTheAssistBehavior() async throws {
+        try await withWorld { serverId, _ in
+            let item = MagicItem(id: "script.night", serverId: serverId, type: .script)
+            let box = ActionBox()
+            box.action = .assist(serverId, "local", true)
+            let driver = await showDriven(item, box)
+            defer { driver.close() }
+
+            await driver.tapRow(IndexPath(item: 1, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            // The preferred pipeline, then the server's own.
+            await #expect(driver.waitUntil { driver.rows.count == 2 })
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+            await #expect(driver.waitUntil { box.action == .assist(serverId, "", true) })
+            await driver.dismissPresented()
+        }
+    }
+
+    /// Picking a script in the script behavior's entity picker stores it.
+    @Test func pickingAScriptUpdatesTheScriptBehavior() async throws {
+        try await withWorld { serverId, _ in
+            let item = MagicItem(id: "light.kitchen", serverId: serverId, type: .entity)
+            let box = ActionBox()
+            box.action = .runScript("", "")
+            let driver = await showDriven(item, box)
+            defer { driver.close() }
+
+            await driver.tapRow(IndexPath(item: 1, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            // The picker's sheet has no navigation stack: the filter capsules come first, then the scripts.
+            await #expect(driver.waitUntil(timeout: 30) { (driver.presentedList?.numberOfSections ?? 0) > 1 })
+            let list = try #require(driver.presentedList)
+            await driver.tapRow(IndexPath(item: 0, section: 1), in: list)
+            await #expect(driver.waitUntil { box.action == .runScript(serverId, "script.night") })
+            await driver.dismissPresented()
+        }
+    }
+
+    /// Picking an action in the "perform action" behavior's picker stores it with the data typed so far.
+    @Test func pickingAnActionUpdatesThePerformAction() async throws {
+        try await withWorld { serverId, connection in
+            let item = MagicItem(id: "light.kitchen", serverId: serverId, type: .entity)
+            let box = ActionBox()
+            box.action = .performAction(serverId, "", "{}")
+            let driver = await showDriven(item, box)
+            defer { driver.close() }
+            await drain(connection, driver)
+
+            await driver.tapRow(IndexPath(item: 1, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            await #expect(driver.waitUntil { driver.rows.count >= 2 })
+            let lastAction = try #require(driver.rows.last)
+            await driver.tapRow(lastAction)
+            await #expect(driver.waitUntil {
+                if case let .performAction(_, actionId, payload) = box.action {
+                    return !actionId.isEmpty && payload == "{}"
+                }
+                return false
+            })
+            await driver.dismissPresented()
+            await drain(connection, driver)
+        }
+    }
+
+    /// Without an action the picker offers to choose one; its list reloads on request, reports a
+    /// server that cannot list its actions only in the log, and closes without choosing.
+    @Test func theActionPickerReloadsAndClosesWithoutChoosing() async throws {
+        try await withWorld { serverId, connection in
+            var selected: String?
+            let driver = await SwiftUIScreenDriver.show(List {
+                ServerActionPicker(
+                    serverId: serverId,
+                    selectedActionId: Binding(get: { selected }, set: { selected = $0 })
+                )
+            })
+            defer { driver.close() }
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains(L10n.MagicItem.Action.PerformAction.Picker.placeholder))
+
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            // Every request fails, so the list stays empty.
+            await #expect(driver.waitUntil { !connection.pendingRequests.isEmpty })
+            // Fails every request until none has been pending for a few turns.
+            func failPending() async {
+                var quietTurns = 0
+                let deadline = Date().addingTimeInterval(10)
+                while quietTurns < 5, Date() < deadline {
+                    if connection.pendingRequests.isEmpty {
+                        quietTurns += 1
+                    } else {
+                        quietTurns = 0
+                        connection.pendingRequests.removeFirst()
+                            .completion(.failure(.internal(debugDescription: "unavailable")))
+                    }
+                    await driver.settle(1)
+                }
+            }
+            await failPending()
+
+            // Reload is the trailing bar button, Close the leading one.
+            try #require(driver.barButtons.count == 2)
+            await driver.tapBarButton(0)
+            await #expect(driver.waitUntil { !connection.pendingRequests.isEmpty })
+            await failPending()
+            await driver.tapBarButton(1)
+            await #expect(driver.waitUntil { driver.presented == nil })
+            #expect(selected == nil)
         }
     }
 }

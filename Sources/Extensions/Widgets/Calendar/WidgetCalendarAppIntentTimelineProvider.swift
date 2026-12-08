@@ -24,7 +24,7 @@ struct WidgetCalendarAppIntentTimelineProvider: AppIntentTimelineProvider {
     /// ending, so this only governs picking up changes made on the server.
     private static let refreshInterval: TimeInterval = 60 * 60
 
-    func placeholder(in context: Context) -> Entry {
+    func placeholder(in context: some WidgetTimelineContext) -> Entry {
         let calendar = Current.calendar()
         let referenceDate = Current.date()
         return .init(
@@ -44,12 +44,12 @@ struct WidgetCalendarAppIntentTimelineProvider: AppIntentTimelineProvider {
     /// `context.isPreview` is WidgetKit's hook for the gallery, which it asks for before anything is
     /// configured. The sample below shows what the widget looks like in use without reaching for
     /// anyone's real schedule.
-    func snapshot(for configuration: Intent, in context: Context) async -> Entry {
+    func snapshot(for configuration: Intent, in context: some WidgetTimelineContext) async -> Entry {
         guard !context.isPreview else { return placeholder(in: context) }
         return await entry(for: configuration, at: Current.date(), in: context)
     }
 
-    func timeline(for configuration: Intent, in context: Context) async -> Timeline<Entry> {
+    func timeline(for configuration: Intent, in context: some WidgetTimelineContext) async -> Timeline<Entry> {
         guard !context.isPreview else {
             return Timeline(entries: [placeholder(in: context)], policy: .never)
         }
@@ -130,7 +130,7 @@ struct WidgetCalendarAppIntentTimelineProvider: AppIntentTimelineProvider {
         return selected.isEmpty ? HACalendar.all() : selected
     }
 
-    private func entry(for configuration: Intent, at now: Date, in context: Context) async -> Entry {
+    private func entry(for configuration: Intent, at now: Date, in context: some WidgetTimelineContext) async -> Entry {
         let calendar = Current.calendar()
         let (events, calendars) = await fetch(for: configuration, at: now, calendar: calendar)
         return .init(

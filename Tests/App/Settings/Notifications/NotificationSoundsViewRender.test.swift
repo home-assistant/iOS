@@ -109,4 +109,126 @@ struct NotificationSoundsViewRenderTests {
             ])
         }
     }
+
+    // MARK: - Row actions
+
+    /// Writes an empty sound named so it sorts first into `Library/Sounds`, and returns it with the
+    /// row it is listed at in its section.
+    private func seededSound(suffix: String, system: Bool = false) throws -> (url: URL, row: Int) {
+        let viewModel = NotificationSoundsViewModel()
+        let url = try viewModel.librarySoundsURL()
+            .appendingPathComponent("0000-c2-\(UUID().uuidString)\(suffix)")
+        try Data("x".utf8).write(to: url)
+        viewModel.loadSounds()
+        let row = try #require((system ? viewModel.system : viewModel.imported).firstIndex(of: url))
+        return (url, row)
+    }
+
+    /// Swiping an imported sound away deletes its file.
+    @Test func swipingAnImportedSoundDeletesIt() async throws {
+        try await LibrarySoundsFolder.preserved {
+            let sound = try seededSound(suffix: ".wav")
+            let driver = await makeDriver()
+            defer { driver.close() }
+
+            try await #require(driver.swipeToDelete(IndexPath(item: sound.row, section: 1)))
+            #expect(!FileManager.default.fileExists(atPath: sound.url.path))
+            #expect(driver.alert == nil)
+        }
+    }
+
+    /// Swiping away a sound whose file is already gone reports why it could not be deleted.
+    @Test func swipingAMissingSoundReportsTheError() async throws {
+        try await LibrarySoundsFolder.preserved {
+            let sound = try seededSound(suffix: ".wav")
+            let driver = await makeDriver()
+            defer { driver.close() }
+            try FileManager.default.removeItem(at: sound.url)
+
+            try await #require(driver.swipeToDelete(IndexPath(item: sound.row, section: 1)))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            #expect(driver.alert?.title == L10n.errorLabel)
+            await driver.tapAlertButton()
+        }
+    }
+
+    /// The system sounds can be swiped away too, and a missing one reports the error.
+    @Test func swipingSystemSoundsDeletesThem() async throws {
+        try await LibrarySoundsFolder.preserved {
+            _ = try seededSound(suffix: ".caf", system: true)
+            _ = try seededSound(suffix: ".caf", system: true)
+            // Both are listed now, so their rows are known.
+            let listed = NotificationSoundsViewModel()
+            listed.loadSounds()
+            let seeded = listed.system.enumerated().filter { $0.element.lastPathComponent.hasPrefix("0000-c2-") }
+            try #require(seeded.count == 2)
+            let (missingRow, missingURL) = (seeded[0].offset, seeded[0].element)
+            let (soundRow, soundURL) = (seeded[1].offset, seeded[1].element)
+            let driver = await makeDriver()
+            defer { driver.close() }
+            await driver.selectSegment(2)
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) < 50 })
+
+            try FileManager.default.removeItem(at: missingURL)
+            try await #require(driver.swipeToDelete(IndexPath(item: missingRow, section: 1)))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton()
+
+            try await #require(driver.swipeToDelete(IndexPath(item: soundRow, section: 1)))
+            #expect(!FileManager.default.fileExists(atPath: soundURL.path))
+        }
+    }
+
+    /// Importing a custom sound opens the file picker; the picked file is converted into the sounds
+    /// folder, and one that cannot be converted is reported.
+    @Test func importingACustomSoundConvertsThePickedFile() async throws {
+        try await LibrarySoundsFolder.preserved {
+            let driver = await makeDriver()
+            defer { driver.close() }
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("c2-picked-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let bundled = try #require(Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil)?.first)
+            let picked = folder.appendingPathComponent("0000-c2-picked.wav")
+            try FileManager.default.copyItem(at: bundled, to: picked)
+            let broken = folder.appendingPathComponent("0000-c2-broken.mp3")
+            try Data("not a sound".utf8).write(to: broken)
+
+            for (url, fails) in [(picked, false), (broken, true)] {
+                // "Import custom sound" comes right before "Import from file sharing".
+                await driver.tapRow(IndexPath(item: driver.rowCount(inSection: 1) - 2, section: 1))
+                await #expect(driver.waitUntil { driver.presented is UIDocumentPickerViewController })
+                let picker = try #require(driver.presented as? UIDocumentPickerViewController)
+                picker.delegate?.documentPicker?(picker, didPickDocumentsAt: [url])
+                await driver.dismissPresented()
+                if fails {
+                    await #expect(driver.waitUntil(timeout: 30) { driver.alert != nil })
+                    #expect(driver.alert?.title == L10n.errorLabel)
+                    await driver.tapAlertButton()
+                } else {
+                    let converted = try NotificationSoundsViewModel().librarySoundsURL()
+                        .appendingPathComponent("0000-c2-picked.wav")
+                    await #expect(driver.waitUntil(timeout: 30) {
+                        FileManager.default.fileExists(atPath: converted.path)
+                    })
+                }
+            }
+        }
+    }
+
+    /// On the Mac, the open folder button reveals the sounds folder.
+    @Test func theMacOpensTheSoundsFolder() async throws {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        try await RecordingURLOpener.with { opener in
+            let driver = await makeDriver()
+            defer { driver.close() }
+            await driver.tapRow(IndexPath(item: 1, section: 1))
+            let folder = try NotificationSoundsViewModel().librarySoundsURL()
+            #expect(opener.openedURLs.map(\.url) == [folder])
+        }
+    }
 }
