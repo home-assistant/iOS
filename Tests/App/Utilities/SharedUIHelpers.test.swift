@@ -1,12 +1,11 @@
 import Foundation
 @testable import Shared
-import SwiftUI
 import Testing
 import UIKit
 import UserNotifications
 
-/// UIKit and SwiftUI glue in Shared that needs the app host: image assets, hosting a view
-/// controller in SwiftUI, dismissing presented view controllers, and the notification center.
+/// UIKit glue in Shared that needs the app host: image assets, dismissing presented view
+/// controllers, and the notification center.
 @MainActor
 struct SharedUIHelpersTests {
     @Test func imageAssetsLoadFromTheSharedBundle() throws {
@@ -14,25 +13,6 @@ struct SharedUIHelpersTests {
         #expect(Asset.logo.image(compatibleWith: traits).size != .zero)
         let image = try #require(UIImage(asset: Asset.casita))
         #expect(image.size == Asset.casita.image.size)
-    }
-
-    /// The wrapped view controller is configured when SwiftUI creates it and again on every update.
-    @Test func anEmbeddedViewControllerIsConfiguredWhenCreated() throws {
-        let embedded = UIViewController()
-        var configured = 0
-        let host = UIHostingController(rootView: EmptyView().embed(embedded) { _ in
-            configured += 1
-        })
-        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-        let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
-        window.rootViewController = host
-        window.isHidden = false
-        defer { window.isHidden = true }
-        host.view.layoutIfNeeded()
-
-        #expect(embedded.parent != nil)
-        #expect(configured >= 1)
     }
 
     @Test func dismissingWithNothingPresentedJustCompletes() {

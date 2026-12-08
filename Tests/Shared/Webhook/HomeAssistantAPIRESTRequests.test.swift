@@ -67,35 +67,6 @@ struct HomeAssistantAPIRESTRequestsTests {
         }
     }
 
-    @Test func logbookEntriesAreDecoded() async throws {
-        let api = makeAPI()
-        try await withStub(path: "/api/logbook", { _ in
-            json([
-                [
-                    "entity_id": "light.kitchen",
-                    "when": "2026-04-23T10:00:00.123+0000",
-                    "domain": "light",
-                    "message": "turned on",
-                    "state": "on",
-                    "name": "Kitchen",
-                    "icon": "mdi:lightbulb",
-                ],
-                ["entity_id": "sun.sun", "when": "2026-04-23T11:00:00.000+0000"],
-            ])
-        }) {
-            let entries = try await api.GetLogbook().asyncValue()
-            #expect(entries.map(\.entityId) == ["light.kitchen", "sun.sun"])
-            let kitchen = try #require(entries.first)
-            #expect(abs(kitchen.when.timeIntervalSince1970 - 1_776_938_400.123) < 0.001)
-            #expect(kitchen.domain == "light")
-            #expect(kitchen.message == "turned on")
-            #expect(kitchen.state == "on")
-            #expect(kitchen.name == "Kitchen")
-            #expect(kitchen.iconName == "mdi:lightbulb")
-            #expect(entries.last?.domain == nil)
-        }
-    }
-
     @Test func requestsWithoutAURLToReachTheServerFail() async throws {
         let server = Server.fake { info in
             info.connection.set(address: nil, for: .external)

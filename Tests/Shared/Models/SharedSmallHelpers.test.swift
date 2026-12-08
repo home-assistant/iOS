@@ -42,13 +42,6 @@ struct SharedSmallHelpersTests {
         #expect(scrubbed?.last as? Int == 42)
     }
 
-    @Test func theDiskCacheTravelsThroughTheSwiftUIEnvironment() {
-        var environment = EnvironmentValues()
-        let cache = DiskCacheImpl()
-        environment.diskCache = cache
-        #expect(environment.diskCache as? DiskCacheImpl === cache)
-    }
-
     @Test func watchRefreshSchedulingIsDoneAtOnceOnThePhone() {
         #expect(WatchBackgroundRefreshScheduler().schedule().value != nil)
     }

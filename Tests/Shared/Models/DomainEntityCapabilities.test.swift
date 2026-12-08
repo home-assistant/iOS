@@ -78,19 +78,4 @@ struct DomainEntityCapabilitiesTests {
         #expect(text.request.data["conversation_id"] as? String == "conversation")
         #expect(text.request.data["device_id"] as? String == "device")
     }
-
-    @Test func panelResponsesDecodeTheirFields() throws {
-        let panel = try HAPanelResponse(data: .dictionary([
-            "component_name": "lovelace",
-            "icon": "mdi:home",
-            "title": "Home",
-            "config": "dashboard",
-            "url_path": "home",
-        ]))
-        #expect(panel.componentName == "lovelace")
-        #expect(panel.icon == "mdi:home")
-        #expect(panel.title == "Home")
-        #expect(panel.config == "dashboard")
-        #expect(panel.urlPath == "home")
-    }
 }

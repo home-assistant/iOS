@@ -2,11 +2,6 @@ import Foundation
 import PromiseKit
 import Shared
 
-struct WatchPipeline {
-    let id: String
-    let name: String
-}
-
 final class WatchAssistViewModel: ObservableObject {
     private enum Constants {
         /// The orb level rises fast so every syllable registers, and falls slower so it settles
