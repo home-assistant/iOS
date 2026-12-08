@@ -44,34 +44,33 @@ struct TodoListAppEntityQuery: EntityQuery, EntityStringQuery {
     var requirement
 
     func entities(for identifiers: [String]) async throws -> [TodoListAppEntity] {
-        // A saved list resolves from any server: identifiers are unique across servers.
-        Self.todoListEntities(serverId: nil).filter { identifiers.contains($0.id) }
+        Self.todoListEntities(serverId: requirement?.server.id).filter { identifiers.contains($0.id) }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<TodoListAppEntity> {
-        let lists = Self.todoListEntities(serverId: pickerServerId, matching: string)
+        let lists = Self.todoListEntities(serverId: requirement?.server.id, matching: string)
         return .init(items: lists)
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<TodoListAppEntity> {
-        let lists = Self.todoListEntities(serverId: pickerServerId)
+        let lists = Self.todoListEntities(serverId: requirement?.server.id)
         return .init(items: lists)
     }
 
-    /// The configuration's server, the default one until another is picked.
-    private var pickerServerId: String? {
-        IntentServerAppEntity.pickerServerId(selected: requirement?.server.id)
-    }
-
-    /// The lists of the server the widget picked, or of every server when `serverId` is nil. Takes the
-    /// server's id rather than reading the intent's, which only the system can fill in, so the lookup
-    /// can be tested.
+    /// The lists of the server the widget picked. Takes the server's id rather than reading the
+    /// intent's, which only the system can fill in, so the lookup can be tested.
     static func todoListEntities(serverId: String?, matching string: String? = nil) -> [TodoListAppEntity] {
         var todoEntities: [TodoListAppEntity] = []
+
+        guard let serverId else {
+            return []
+        }
+
         let entities = ControlEntityProvider(domains: [.todo]).getEntities(matching: string)
 
         for (entityServer, values) in entities {
-            if let serverId, entityServer.identifier.rawValue != serverId { continue }
+            // Only include entities from the selected server
+            guard entityServer.identifier.rawValue == serverId else { continue }
 
             todoEntities.append(contentsOf: values.map { entity in
                 TodoListAppEntity(

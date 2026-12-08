@@ -76,17 +76,18 @@ struct IntentSensorsAppEntityQuery: EntityQuery {
     private func collection(
         for entitiesPerServer: [(Server, [IntentSensorsAppEntity])]
     ) -> IntentItemCollection<IntentSensorsAppEntity> {
-        .init(items: sensors(of: entitiesPerServer))
-    }
-
-    /// Defaults to a sensor of the configuration's server, never one of another server.
-    func defaultResult() async -> IntentSensorsAppEntity? {
-        sensors(of: getSensorEntities()).first
-    }
-
-    private func sensors(of entitiesPerServer: [(Server, [IntentSensorsAppEntity])]) -> [IntentSensorsAppEntity] {
         let serverId = IntentServerAppEntity.pickerServerId(selected: config?.server.id)
-        return entitiesPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? []
+        return .init(items: entitiesPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? [])
+    }
+
+    func defaultResult() async -> IntentSensorsAppEntity? {
+        let entitiesPerServer = getSensorEntities()
+        // Respect the server chosen in the configuration so we don't default to a sensor from a
+        // different server than the one selected.
+        if let server = config?.server {
+            return entitiesPerServer.first { $0.0.identifier.rawValue == server.id }?.1.first
+        }
+        return entitiesPerServer.flatMap(\.1).first
     }
 
     private func getSensorEntities(matching string: String? = nil) -> [(Server, [IntentSensorsAppEntity])] {

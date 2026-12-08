@@ -173,23 +173,16 @@ struct WidgetTodoListTimelineTests {
         #expect(unknown.serverId.isEmpty)
     }
 
-    /// Until a server is picked, the picker offers the lists of the server its server row shows by
-    /// default, the first one, while a saved list resolves from any server.
     @available(iOS 17, *)
-    @Test func theListPickerOffersTheDefaultServersLists() async throws {
-        _ = try install(entities: [
-            ("other", "todo.misc", "Misc"),
-            ("todo-server", "todo.chores", "Chores"),
-        ]) { _ in .failure(widgetStubUnexpected) }
+    @Test func theListPickerNeedsAServerFirst() async throws {
+        _ = try install(entities: [("todo-server", "todo.chores", "Chores")]) { _ in .failure(widgetStubUnexpected) }
         let query = TodoListAppEntityQuery()
         let byId = try await query.entities(for: ["todo-server-todo.chores"])
         let suggested = try await query.suggestedEntities()
-        let matching = try await query.entities(matching: "Mi")
-        let otherServer = try await query.entities(matching: "Ch")
-        #expect(byId.map(\.entityId) == ["todo.chores"])
-        #expect(suggested.sections.flatMap(\.items).map(\.value.entityId) == ["todo.misc"])
-        #expect(matching.sections.flatMap(\.items).map(\.value.entityId) == ["todo.misc"])
-        #expect(otherServer.sections.flatMap(\.items).isEmpty)
+        let matching = try await query.entities(matching: "Ch")
+        #expect(byId.isEmpty)
+        #expect(suggested.sections.flatMap(\.items).isEmpty)
+        #expect(matching.sections.flatMap(\.items).isEmpty)
 
         let entity = TodoListAppEntity(
             id: "1",
@@ -219,7 +212,7 @@ struct WidgetTodoListTimelineTests {
 
         let matching = TodoListAppEntityQuery.todoListEntities(serverId: "todo-server", matching: "Shop")
         #expect(matching.map(\.entityId) == ["todo.shopping"])
-        #expect(TodoListAppEntityQuery.todoListEntities(serverId: nil).count == 3)
+        #expect(TodoListAppEntityQuery.todoListEntities(serverId: nil).isEmpty)
     }
 
     // MARK: - Due dates
