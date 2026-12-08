@@ -59,9 +59,10 @@ extension WebViewController {
     }
 
     /// A closed Mac window discards its scene session, and a discarded session never reconnects: opening
-    /// the app again connects a new session with a controller of its own. SwiftUI does not dismantle the
-    /// closed window's controller, so without this its frontend would keep running with no window to
-    /// show it in. A scene that only disconnects keeps its session and is left alone.
+    /// the app again connects a new session with a controller of its own. SwiftUI only dismantles the
+    /// closed window's controller once the next window closes or the screen locks, so without this its
+    /// frontend would keep running until then. A scene that only disconnects keeps its session and is
+    /// left alone.
     @objc func sceneSessionsWereDiscarded(_ notification: Notification) {
         guard let frontendSceneSessionIdentifier,
               let identifiers = notification.userInfo?[Self.discardedSceneSessionIdentifiersKey] as? Set<String>,

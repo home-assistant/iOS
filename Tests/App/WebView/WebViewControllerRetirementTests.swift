@@ -223,8 +223,8 @@ final class WebViewControllerRetirementTests: XCTestCase {
         XCTAssertNil(sut.userActivity)
     }
 
-    /// Closing a Mac window discards its scene session. SwiftUI does not dismantle the controller of a
-    /// closed window, and opening the app again builds a new one in a new session.
+    /// Closing a Mac window discards its scene session. SwiftUI only dismantles the controller of a closed
+    /// window once the next one closes, and opening the app again builds a new one in a new session.
     func testDiscardingTheSceneSessionOfAFrontendRetiresIt() {
         let sut = makeSUT()
         sut.observeConnectionNotifications()
