@@ -292,6 +292,41 @@ struct SettingsViewRenderTests {
         }
     }
 
+    /// The What's New row opens the latest release notes, which records them as seen, and About opens
+    /// in a sheet its close button dismisses.
+    @Test func whatsNewAndAboutOpenInSheets() async throws {
+        let previousServers = Current.servers
+        let previousCatalyst = Current.isCatalyst
+        let settings = PrivateSettingsStore()
+        defer {
+            settings.restore()
+            Current.servers = previousServers
+            Current.isCatalyst = previousCatalyst
+        }
+        Current.servers = FakeServerManager(initial: 0)
+        Current.isCatalyst = false
+        let release = try #require(WhatsNewEngine().latestRelease())
+
+        try await SettingsTestDatabase.with { _ in
+            let driver = await SwiftUIScreenDriver.show(
+                SettingsView().injectingViewControllerProvider(),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+
+            try await #require(driver.tapButton(titled: L10n.Settings.WhatsNew.title))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            await #expect(driver.waitUntil { Current.settingsStore.hasSeenWhatsNew(releaseID: release.id.rawValue) })
+            await driver.dismissPresented()
+
+            try await #require(driver.tapButton(titled: L10n.Settings.NavigationBar.AboutButton.title))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            let close = try #require(driver.barButtons.firstIndex { $0.title == nil })
+            await driver.tapBarButton(close)
+            await #expect(driver.waitUntil { driver.presented == nil })
+        }
+    }
+
     private static func descendants<T: UIViewController>(of root: UIViewController, as type: T.Type) -> [T] {
         var found: [T] = []
         var stack = [root]

@@ -2,7 +2,7 @@ import Foundation
 import Shared
 
 enum ScaleFactorMutator {
-    fileprivate static var sceneIdentifiers = Set<String>()
+    private(set) static var sceneIdentifiers = Set<String>()
     public static func record(sceneIdentifier: String) {
         swizzleIfNeeded()
         sceneIdentifiers.insert(sceneIdentifier)

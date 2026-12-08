@@ -161,4 +161,38 @@ struct HACalendarsModelRefreshTests {
         let orphanEvents = await model.events(for: orphan, start: start, end: end)
         #expect(orphanEvents.isEmpty)
     }
+
+    @Test func aServerWithoutAURLCannotBeRefreshed() async {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+        }
+
+        let refreshed = await HACalendarsModel().refresh(server: server)
+
+        #expect(refreshed == false)
+    }
+
+    @Test func theAPIReadsOneCalendarsEvents() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+        let start = Date(timeIntervalSince1970: 1_780_000_000)
+        let descriptor = stub(condition: isHost(Self.host) && isPath("/api/calendars/calendar.b")) { _ in
+            HTTPStubsResponse(jsonObject: [[
+                "summary": "Standup",
+                "start": ["dateTime": "2026-06-01T09:00:00+00:00"],
+                "end": ["dateTime": "2026-06-01T09:15:00+00:00"],
+            ]], statusCode: 200, headers: ["Content-Type": "application/json"])
+        }
+        defer { HTTPStubs.removeStub(descriptor) }
+        let api = HomeAssistantAPI(server: fixture.server)
+
+        let events = try await api.calendarEvents(
+            entityId: "calendar.b",
+            start: start,
+            end: start.addingTimeInterval(86400)
+        )
+
+        #expect(events.map(\.summary) == ["Standup"])
+    }
 }

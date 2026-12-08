@@ -175,6 +175,24 @@ struct TestFlightCommunicationEngineTests {
         #expect(!Current.settingsStore.hasSeenTestFlightMessage(messageID: "beta-v3"))
     }
 
+    /// Marking a message seen stores it where the engine's default lookup reads it, so it is not
+    /// shown again.
+    @Test func markingAMessageSeenHidesItFromTheDefaultLookup() {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        let message = Self.message(id: .init("mark-seen"), targetPlatforms: [.iPhone, .iPad, .mac])
+        let engine = TestFlightCommunicationEngine(
+            message: message,
+            isTestFlight: { true }
+        )
+        #expect(engine.messageToShow() == message)
+
+        engine.markSeen(message)
+
+        #expect(Current.settingsStore.hasSeenTestFlightMessage(messageID: "mark-seen"))
+        #expect(engine.messageToShow() == nil)
+    }
+
     private static func message(
         id: TestFlightMessageId,
         targetPlatforms: [WhatsNewTargetPlatform],

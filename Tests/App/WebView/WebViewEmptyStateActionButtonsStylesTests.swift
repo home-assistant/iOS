@@ -94,6 +94,56 @@ struct WebViewEmptyStateActionButtonsStylesTests {
         }
     }
 
+    @Test func aFailedRecoveredServerReauthenticationIsShownAsAnAlert() async {
+        let recorder = Recorder()
+        let driver = await SwiftUIScreenDriver.show(
+            makeSUT(
+                style: .recoveredServerNeedingReauthentication,
+                recorder: recorder,
+                recoveredOutcome: .failure(ReauthError.failed)
+            ),
+            size: CGSize(width: 390, height: 400),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let tapped = await driver.tapButton(
+            titled: WebViewEmptyStateStyle.recoveredServerNeedingReauthentication.primaryButtonTitle
+        )
+        #expect(tapped)
+        #expect(recorder.recovered == [.internal])
+
+        let alerted = await driver.waitUntil { driver.alert != nil }
+        #expect(alerted)
+        #expect(driver.alert?.title == L10n.errorLabel)
+        await driver.tapAlertButton(L10n.okLabel)
+        #expect(driver.alert == nil)
+    }
+
+    @Test func theReauthenticationAddressCanBeChosen() async throws {
+        let recorder = Recorder()
+        let driver = await SwiftUIScreenDriver.show(
+            makeSUT(style: .unauthenticated, recorder: recorder),
+            size: CGSize(width: 390, height: 400),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let labels = await driver.accessibilityLabels()
+        let picker = try #require(labels.first { $0.hasPrefix(ConnectionInfo.URLType.internal.description) })
+
+        let opened = await driver.tapButton(titled: picker)
+        #expect(opened)
+        let dialog = await driver.waitUntil { driver.alert != nil }
+        #expect(dialog)
+        await driver.tapAlertButton(ConnectionInfo.URLType.external.description)
+
+        let reauthenticated = await driver.tapButton(
+            titled: WebViewEmptyStateStyle.unauthenticated.primaryButtonTitle
+        )
+        #expect(reauthenticated)
+        #expect(recorder.reauthenticated == [.external])
+    }
+
     @Test func rendersEveryStyleAndLayout() {
         let styles: [WebViewEmptyStateStyle] = [
             .disconnected,

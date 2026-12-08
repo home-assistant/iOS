@@ -1,9 +1,13 @@
 import Foundation
 import Shared
+import UIKit
 
 // MARK: - Retirement
 
 extension WebViewController {
+    /// Posted by a controller once it has retired.
+    static let didRetireNotification = Notification.Name("WebViewControllerDidRetire")
+
     /// Takes the frontend down once nothing hosts this controller any more: SwiftUI dismantled it, or the
     /// view model dropped it. Whatever still references it (on macOS, something does) would otherwise keep
     /// the page running off screen with its websocket open. The blank page stops that, the same way logging
@@ -20,6 +24,9 @@ extension WebViewController {
         // navigation callbacks would otherwise write into the replacement's screen.
         overlayState = nil
         reconnectManager = nil
+        // Both reach into the model that wired them, which a controller that outlives it must not hold.
+        resetFrontendAction = nil
+        onWebViewLoaded = nil
         // The blank page's title change would otherwise make this activity current over the
         // replacement's, and a publish still resolving its entity holds the activity and would do the
         // same when it lands.
@@ -32,7 +39,45 @@ extension WebViewController {
         tokens.forEach { $0.cancel() }
         tokens = []
 
+        // A retired controller can stay around for as long as the scene manager has no other to hand out.
+        stopKioskModeObservation()
+
         // Straight to the web view, since `load(request:)` refuses from here on.
         webView?.load(URLRequest(url: URL(string: Self.blankPageURLString)!))
+        NotificationCenter.default.post(name: Self.didRetireNotification, object: self)
+    }
+
+    /// Posted once the system has discarded scene sessions, with their persistent identifiers under
+    /// `discardedSceneSessionIdentifiersKey`.
+    static let didDiscardSceneSessionsNotification = Notification.Name("WebViewControllerDidDiscardSceneSessions")
+    static let discardedSceneSessionIdentifiersKey = "identifiers"
+
+    /// Tells every frontend alive which scene sessions are gone for good. What a frontend does with that
+    /// is in `sceneSessionsWereDiscarded(_:)`.
+    static func noteDiscardedSceneSessions(withIdentifiers identifiers: Set<String>) {
+        NotificationCenter.default.post(
+            name: didDiscardSceneSessionsNotification,
+            object: nil,
+            userInfo: [discardedSceneSessionIdentifiersKey: identifiers]
+        )
+    }
+
+    /// Called while the view is in a window, which is the only time the frontend can tell its scene.
+    func rememberFrontendSceneSession() {
+        guard let session = frontendWindowScene?.session else { return }
+        frontendSceneSessionIdentifier = session.persistentIdentifier
+    }
+
+    /// A closed Mac window discards its scene session, and a discarded session never reconnects: opening
+    /// the app again connects a new session with a controller of its own. SwiftUI dismantles the closed
+    /// window's controller late, at the earliest when the next window closes, so without this its
+    /// frontend would keep running in the meantime. A scene that only disconnects keeps its session and
+    /// is left alone.
+    @objc func sceneSessionsWereDiscarded(_ notification: Notification) {
+        guard let frontendSceneSessionIdentifier,
+              let identifiers = notification.userInfo?[Self.discardedSceneSessionIdentifiersKey] as? Set<String>,
+              identifiers.contains(frontendSceneSessionIdentifier) else { return }
+        Current.Log.info("The scene session of the frontend of \(server.identifier.rawValue) was discarded")
+        retireFrontend()
     }
 }

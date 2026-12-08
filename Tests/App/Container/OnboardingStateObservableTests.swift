@@ -138,6 +138,38 @@ final class OnboardingStateObservableTests: XCTestCase {
         return probe
     }
 
+    // MARK: - Recovered servers
+
+    func testAPendingMirrorRestoreLaunchesIntoTheImport() throws {
+        let servers = try XCTUnwrap(Current.servers as? FakeServerManager)
+        servers.isMirrorRestorePending = true
+
+        let state = OnboardingStateObservable()
+
+        XCTAssertEqual(state.screen, .recoveredServerImport)
+    }
+
+    func testAServerRecoveredWithoutCredentialsLaunchesIntoItsReauthentication() {
+        for server in [firstServer, secondServer] {
+            server?.update { $0.token = ServerInfo.mirrorPlaceholderToken }
+        }
+
+        let state = OnboardingStateObservable()
+
+        XCTAssertEqual(state.screen, .recoveredServerReauth(firstServer))
+    }
+
+    func testPickingARecoveredServerAsksForItsCredentialsOnlyWhenItHasNone() {
+        let state = OnboardingStateObservable()
+        secondServer.update { $0.token = ServerInfo.mirrorPlaceholderToken }
+
+        state.handleRecoveredServerSelection(secondServer)
+        XCTAssertEqual(state.screen, .recoveredServerReauth(secondServer))
+
+        state.handleRecoveredServerSelection(firstServer)
+        XCTAssertEqual(state.screen, .webView(firstServer, initialPath: nil))
+    }
+
     func testRecoveredServerReauthAsksForACertificateWhenTheServerRequiresOne() {
         let probe = reauthenticate(
             server: firstServer,

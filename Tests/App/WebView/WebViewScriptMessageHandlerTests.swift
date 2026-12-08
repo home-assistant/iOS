@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 import Shared
+import WebKit
 import XCTest
 
 final class WebViewScriptMessageHandlerTests: XCTestCase {
@@ -289,6 +290,95 @@ final class WebViewScriptMessageHandlerTests: XCTestCase {
         sut.handle(messageName: "updateThemeVariables", messageBody: ["variables": []])
 
         XCTAssertFalse(provider.storeCalled)
+    }
+
+    @MainActor func testScriptMessagesWithADictionaryBodyAreHandled() {
+        sut.isAppInBackground = { false }
+
+        sut.userContentController(
+            WKUserContentController(),
+            didReceive: StubScriptMessage(name: "externalBus", body: ["type": "config/get", "id": 1])
+        )
+        sut.userContentController(
+            WKUserContentController(),
+            didReceive: StubScriptMessage(name: "externalBus", body: "not a dictionary")
+        )
+
+        XCTAssertEqual(handledExternalMessageTypes, ["config/get"])
+    }
+
+    @MainActor func testThemeColorsAreCachedForTheAppearanceAndTheUIRestyled() {
+        let traitCollection = UITraitCollection(userInterfaceStyle: .light)
+        let key = ThemeColors.InterfaceStyle(traitCollection: traitCollection).userDefaultsKey
+        let previous = prefs.object(forKey: key)
+        defer { prefs.set(previous, forKey: key) }
+        mockWebViewController.traitCollection = traitCollection
+        sut.isAppInBackground = { false }
+
+        sut.handle(messageName: "updateThemeColors", messageBody: ["--primary-color": " #123456 "])
+
+        let cached = prefs.object(forKey: key) as? [String: String]
+        XCTAssertEqual(cached?["--primary-color"], "#123456")
+        XCTAssertEqual(mockWebViewController.styleUICallCount, 1)
+    }
+
+    @MainActor func testErrorsAndUnknownMessagesAreOnlyLogged() {
+        sut.isAppInBackground = { false }
+
+        sut.handle(messageName: "logError", messageBody: ["message": "line 1\nline 2"])
+        sut.handle(messageName: "notAMessage", messageBody: [:])
+
+        XCTAssertFalse(mockWebViewController.evaluateJavaScriptCalled)
+        XCTAssertTrue(mockExternalMessageHandler.handledExternalMessages.isEmpty)
+    }
+
+    @MainActor func testAnAuthCallbackThatFailsToRunIsOnlyLogged() throws {
+        _ = givenLoggedInServer()
+        let answered = expectation(description: "getExternalAuth callback ran")
+        mockWebViewController.evaluateJavaScriptExpectation = answered
+        sut.isAppInBackground = { false }
+
+        sut.handle(messageName: "getExternalAuth", messageBody: ["callback": "window.externalAuthSetToken"])
+        wait(for: [answered], timeout: 10)
+        let completion = try XCTUnwrap(mockWebViewController.lastEvaluatedJavaScriptCompletion)
+        completion(nil, URLError(.cancelled))
+        completion(true, nil)
+
+        XCTAssertEqual(mockWebViewController.evaluateJavaScriptCallCount, 1)
+        XCTAssertFalse(mockWebViewController.handleExternalAuthFailureCalled)
+    }
+
+    @MainActor func testARefusedAuthCallbackThatFailsToRunIsOnlyLogged() throws {
+        _ = givenLoggedInServer()
+        let failed = expectation(description: "forced refresh failed")
+        mockWebViewController.handleExternalAuthFailureExpectation = failed
+        sut.isAppInBackground = { false }
+
+        sut.handle(
+            messageName: "getExternalAuth",
+            messageBody: ["callback": "window.externalAuthSetToken", "force": true]
+        )
+        wait(for: [failed], timeout: 10)
+        let completion = try XCTUnwrap(mockWebViewController.lastEvaluatedJavaScriptCompletion)
+        completion(nil, URLError(.cancelled))
+
+        XCTAssertEqual(
+            mockWebViewController.lastEvaluatedJavaScriptScript,
+            "window.externalAuthSetToken(false, 'Token unavailable')"
+        )
+    }
+
+    @MainActor func testASignOutCallbackThatFailsStillAsksToLogInAgain() {
+        _ = givenLoggedInServer()
+        let calledBack = expectation(description: "sign out callback ran")
+        mockWebViewController.evaluateJavaScriptExpectation = calledBack
+        sut.isAppInBackground = { false }
+
+        sut.handle(messageName: "revokeExternalAuth", messageBody: ["callback": "window.externalBusRevoke"])
+        wait(for: [calledBack], timeout: 10)
+        mockWebViewController.lastEvaluatedJavaScriptCompletion?(nil, URLError(.cancelled))
+
+        XCTAssertTrue(mockWebViewController.showLoggedOutStateCalled)
     }
 
     private var handledExternalMessageTypes: [String?] {

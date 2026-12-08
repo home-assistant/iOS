@@ -232,7 +232,7 @@ public class ConnectivitySensor: SensorProvider {
         return .value(sensor)
     }
 
-    private static func getRadioTechName(_ radioTech: String) -> String? {
+    static func getRadioTechName(_ radioTech: String) -> String? {
         switch radioTech {
         case CTRadioAccessTechnologyGPRS:
             return "General Packet Radio Service (GPRS)"
