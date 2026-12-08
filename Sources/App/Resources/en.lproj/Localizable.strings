@@ -3470,6 +3470,7 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "widgets.custom.show_states.param.title_no_beta" = "Show states";
 "widgets.custom.show_update_time.title" = "Last update:";
 "widgets.custom.subtitle" = "Create widgets with your own style";
+"widgets.custom.title" = "Custom widgets";
 "widgets.details.description" = "Display states using from Home Assistant in text";
 "widgets.details.gallery_description" = "Display an entity, a watch complication, or a template from Home Assistant as text";
 "widgets.details.parameters.action" = "Action";

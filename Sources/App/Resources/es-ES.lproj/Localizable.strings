@@ -2217,7 +2217,10 @@ El servidor solo responde mientras la aplicación está abierta y deja de hacerl
 "settings.widgets.select.footer.title" = "Selecciona un widget al que añadir esta entidad.";
 "settings.widgets.select.item_count.title" = "%li elementos";
 "settings.widgets.select.title" = "Añadir al widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Tus widgets";
 "settings_details.actions.actions_synced.empty" = "No hay acciones sincronizadas";
 "settings_details.actions.actions_synced.footer" = "Las acciones definidas en el archivo .yaml no se pueden editar en el dispositivo.";
