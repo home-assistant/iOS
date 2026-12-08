@@ -202,6 +202,62 @@ struct WidgetEntityPickersTests {
         #expect(cameras.first?.iconName == SFSymbol.video.rawValue)
     }
 
+    /// Once the template widgets have a server, the script picker lists that server's scripts alone,
+    /// even when it is hidden from Siri. Without one, every server's scripts are offered.
+    @available(iOS 17, *)
+    @Test func theWidgetScriptPickerListsThePickedServersScripts() async throws {
+        let servers = FakeServerManager()
+        let home = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        _ = servers.add(identifier: .init(rawValue: "office"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            for (serverId, entityId) in [
+                ("home", "script.night"),
+                ("office", "script.lunch"),
+                ("office", "light.desk"),
+            ] {
+                try HAAppEntity(
+                    id: "\(serverId)-\(entityId)",
+                    entityId: entityId,
+                    serverId: serverId,
+                    domain: Domain(entityId: entityId)?.rawValue ?? "",
+                    name: entityId,
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            try SiriServerExposure(serverId: "office", isExposed: false).insert(db)
+        }
+        Current.database = { database }
+
+        let homeScripts = IntentScriptAppEntityQuery.scripts(serverId: home.identifier.rawValue)
+        #expect(homeScripts.sections.count == 1)
+        #expect(homeScripts.sections.flatMap(\.items).map(\.value.entityId) == ["script.night"])
+        let officeScripts = IntentScriptAppEntityQuery.scripts(serverId: "office")
+        #expect(officeScripts.sections.flatMap(\.items).map(\.value.entityId) == ["script.lunch"])
+        #expect(IntentScriptAppEntityQuery.scripts(serverId: "gone").sections.flatMap(\.items).isEmpty)
+
+        let everyServer = IntentScriptAppEntityQuery.scripts(serverId: nil)
+        #expect(everyServer.sections.count == 2)
+        #expect(Set(everyServer.sections.flatMap(\.items).map(\.value.id)) == [
+            "home-script.night",
+            "office-script.lunch",
+        ])
+
+        // Without a configuration to depend on, the providers fall back to every server.
+        let details = try await WidgetDetailsScriptOptionsProvider().results()
+        let gauge = try await WidgetGaugeScriptOptionsProvider().results()
+        #expect(details.sections.flatMap(\.items).count == 2)
+        #expect(gauge.sections.flatMap(\.items).count == 2)
+
+        // A script picked on the server hidden from Siri still resolves, while Siri does not offer it.
+        let resolved = try await IntentScriptAppEntityQuery().entities(for: ["office-script.lunch"])
+        #expect(resolved.map(\.entityId) == ["script.lunch"])
+        let suggested = try await IntentScriptAppEntityQuery().suggestedEntities()
+        #expect(suggested.sections.flatMap(\.items).map(\.value.serverId) == ["home"])
+    }
+
     @Test func entitiesDescribeWhereTheyLive() {
         let withServer = HAAppEntityAppIntentEntity(
             id: "home-light.a",

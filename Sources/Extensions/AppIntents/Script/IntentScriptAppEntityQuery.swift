@@ -5,11 +5,12 @@ import Shared
 @available(macOS 13.0, watchOS 9.4, *)
 struct IntentScriptAppEntityQuery: EntityQuery, EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [IntentScriptEntity] {
-        getScriptEntities().flatMap(\.1).filter { identifiers.contains($0.id) }
+        // A widget may have been given a script on a server hidden from Siri, and has to get it back.
+        Self.scriptEntities(includingServersHiddenFromSiri: true).flatMap(\.1).filter { identifiers.contains($0.id) }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<IntentScriptEntity> {
-        let scriptsPerServer = getScriptEntities()
+        let scriptsPerServer = Self.scriptEntities()
 
         return .init(sections: scriptsPerServer.map { (key: Server, value: [IntentScriptEntity]) in
             .init(
@@ -20,18 +21,37 @@ struct IntentScriptAppEntityQuery: EntityQuery, EntityStringQuery {
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<IntentScriptEntity> {
-        let scriptsPerServer = getScriptEntities()
+        let scriptsPerServer = Self.scriptEntities()
 
         return .init(sections: scriptsPerServer.map { (key: Server, value: [IntentScriptEntity]) in
             .init(.init(stringLiteral: key.info.name), items: value)
         })
     }
 
+    /// The scripts a widget can run once a server is picked: that server's alone, as a flat list.
+    /// Without one (no server picked yet) every server's scripts are offered, grouped under its name.
+    /// Unlike Siri, a widget can use any server, including one hidden from Siri.
+    static func scripts(serverId: String?) -> IntentItemCollection<IntentScriptEntity> {
+        let scriptsPerServer = scriptEntities(includingServersHiddenFromSiri: true)
+        if let serverId {
+            return .init(items: scriptsPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? [])
+        }
+        return .init(sections: scriptsPerServer.map { server, items in
+            .init(.init(stringLiteral: server.info.name), items: items)
+        })
+    }
+
     /// Scripts are read from the local entity mirror, which both iOS and watchOS keep in GRDB, so
     /// this needs no server round trip on either platform.
-    private func getScriptEntities(matching string: String? = nil) -> [(Server, [IntentScriptEntity])] {
+    private static func scriptEntities(
+        matching string: String? = nil,
+        includingServersHiddenFromSiri: Bool = false
+    ) -> [(Server, [IntentScriptEntity])] {
         var scriptEntities: [(Server, [IntentScriptEntity])] = []
-        let entities = ControlEntityProvider(domains: [.script]).getEntitiesExposedToSiri(matching: string)
+        let provider = ControlEntityProvider(domains: [.script])
+        let entities = includingServersHiddenFromSiri
+            ? provider.getEntities(matching: string)
+            : provider.getEntitiesExposedToSiri(matching: string)
 
         for (server, values) in entities {
             let deviceContexts = values.deviceContexts(for: server.identifier.rawValue)
