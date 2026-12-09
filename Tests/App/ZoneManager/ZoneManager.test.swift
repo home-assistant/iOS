@@ -419,7 +419,7 @@ class ZoneManagerTests: XCTestCase {
             beaconDiagnostic: BeaconDiagnostic(
                 proximity: "near",
                 rssi: -60,
-                isAppActive: UIApplication.shared.applicationState == .active
+                isAppActive: true
             )
         )
         let realCollector = ZoneManagerCollectorImpl(backgroundExecution: RepairScanExecution())
@@ -988,6 +988,7 @@ private extension Array where Element: CLRegion {
 
 private class FakeCollector: NSObject, ZoneManagerCollector {
     weak var delegate: ZoneManagerCollectorDelegate?
+    var isApplicationActive: () -> Bool = { false }
 
     var ignoringNextStates = Set<CLRegion>()
     var ignoreNextStateCallsWereOnMainThread = [Bool]()

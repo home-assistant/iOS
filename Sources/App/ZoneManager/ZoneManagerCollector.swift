@@ -9,6 +9,7 @@ protocol ZoneManagerCollectorDelegate: AnyObject {
 
 protocol ZoneManagerCollector: CLLocationManagerDelegate {
     var delegate: ZoneManagerCollectorDelegate? { get set }
+    var isApplicationActive: () -> Bool { get set }
     func ignoreNextState(for region: CLRegion)
     func rearmBeaconEntryAfterOneShot(_ event: ZoneManagerEvent)
     func startForegroundBeaconScanning(in regions: Set<CLRegion>, manager: CLLocationManager)
@@ -58,6 +59,7 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
     private let beaconRangingRetryDelay: TimeInterval
     private let strongFarBeaconRSSIThreshold: Int
     private let now: () -> Date
+    var isApplicationActive: () -> Bool
     private let schedule: (TimeInterval, DispatchWorkItem) -> Void
     private let backgroundExecution: BeaconScanBackgroundExecution
 
@@ -71,6 +73,7 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         strongFarBeaconRSSIThreshold: Int = -82,
         backgroundExecution: BeaconScanBackgroundExecution = UIApplicationBeaconScanBackgroundExecution(),
         now: @escaping () -> Date = { Current.date() },
+        isApplicationActive: @escaping () -> Bool = { UIApplication.shared.applicationState == .active },
         schedule: @escaping (TimeInterval, DispatchWorkItem) -> Void = {
             DispatchQueue.main.asyncAfter(deadline: .now() + $0, execute: $1)
         }
@@ -84,6 +87,7 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         self.strongFarBeaconRSSIThreshold = strongFarBeaconRSSIThreshold
         self.backgroundExecution = backgroundExecution
         self.now = now
+        self.isApplicationActive = isApplicationActive
         self.schedule = schedule
     }
 
@@ -365,7 +369,7 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         let diagnostic = BeaconDiagnostic(
             proximity: Self.diagnosticProximity(detectedBeacon.proximity),
             rssi: detectedBeacon.rssi,
-            isAppActive: UIApplication.shared.applicationState == .active
+            isAppActive: isApplicationActive()
         )
         for event in events {
             var event = event
@@ -581,6 +585,10 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         event: ZoneManagerEvent,
         events: inout [ZoneManagerEvent]
     ) {
+        if case let .region(sampledRegion as CLBeaconRegion, _) = event.eventType,
+           foregroundBeaconIdentifiersInside[identifier] == sampledRegion.beaconIdentityConstraint {
+            return
+        }
         // Database observation may still be queued behind this radio callback. Validate
         // its evidence against the authoritative row before latching or emitting entry.
         guard Current.settingsStore.locationSources.zone,
@@ -593,12 +601,10 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         // An observed exit is newer than the stored row while its processor write is pending.
         // It survives radio-owner handoffs and is consumed only by a matching usable sample.
         let wasOutside = observedBeaconExits.removeValue(forKey: identifier) == sampledRegion.beaconIdentityConstraint
-        let wasInside = foregroundBeaconIdentifiersInside[identifier] == sampledRegion.beaconIdentityConstraint
         foregroundBeaconIdentifiersInside[identifier] = sampledRegion.beaconIdentityConstraint
         var event = event
         event.associatedZone = currentZone
-        guard !wasInside,
-              wasOutside || !currentZone.inRegion,
+        guard wasOutside || !currentZone.inRegion,
               !events.contains(event) else { return }
         events.append(event)
     }

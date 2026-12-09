@@ -66,6 +66,7 @@ class ZoneManagerCollectorTests: XCTestCase {
     private var locationManager: FakeCLLocationManager!
     private var collector: ZoneManagerCollectorImpl!
     private var backgroundExecution: FakeBeaconScanBackgroundExecution!
+    private var isApplicationActive = true
 
     enum TestError: Error {
         case anyError
@@ -125,6 +126,7 @@ class ZoneManagerCollectorTests: XCTestCase {
             beaconRangingRetryDelay: beaconRangingRetryDelay,
             backgroundExecution: backgroundExecution ?? self.backgroundExecution,
             now: { scheduler.now },
+            isApplicationActive: { self.isApplicationActive },
             schedule: { scheduler.schedule(after: $0, work: $1) }
         )
     }
@@ -297,6 +299,20 @@ class ZoneManagerCollectorTests: XCTestCase {
                 beaconDiagnostic: .init(proximity: "near", rssi: -55, isAppActive: true)
             ).description,
         ]))
+    }
+
+    func testBeaconDiagnosticUsesInjectedApplicationActiveState() throws {
+        let region = try storedBeaconRegion(entityId: "inactive_diagnostic")
+        isApplicationActive = false
+        collector.locationManager(locationManager, didDetermineState: .inside, for: region)
+
+        collector.didRange(
+            samples: [.init(proximity: .near, rssi: -55)],
+            satisfying: region.beaconIdentityConstraint,
+            manager: locationManager
+        )
+
+        XCTAssertEqual(delegate.events.last?.beaconDiagnostic?.isAppActive, false)
     }
 
     func testDidStartMonitoringLogsButDoesntRequestState() {

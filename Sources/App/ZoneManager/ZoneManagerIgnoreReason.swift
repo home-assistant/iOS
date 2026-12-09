@@ -31,7 +31,7 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
         case let .ignoredSSID(ssid):
             return "ignored due to ssid \(ssid)"
         case .beaconExitIgnored:
-            return "ignoring beacon exit"
+            return "beacon exit ignored"
         case .beaconEntryNotVerified:
             return "beacon entry was not verified by ranging"
         case .beaconEntryBackgroundLeaseExpired:

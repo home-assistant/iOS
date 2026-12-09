@@ -38,6 +38,7 @@ class ZoneManager {
     ) {
         self.locationManager = locationManager
         self.collector = collector
+        self.collector.isApplicationActive = isApplicationActive
         self.processor = processor
         self.regionFilter = regionFilter
         self.isApplicationActive = isApplicationActive
