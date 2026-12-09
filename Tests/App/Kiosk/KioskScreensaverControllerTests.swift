@@ -174,44 +174,76 @@ final class KioskScreensaverControllerTests: XCTestCase {
     }
 
     /// iOS does not always carry out a brightness change: when the screen did not follow the dim request,
-    /// the screensaver dims again, both on its periodic check and when iOS reports a brightness change.
-    func testDimmingIsAppliedAgainWhenTheScreenDidNotFollow() throws {
-        let previousGet = Current.screenBrightness
-        let previousSet = Current.setScreenBrightness
-        defer {
-            Current.screenBrightness = previousGet
-            Current.setScreenBrightness = previousSet
-        }
-        var brightness: CGFloat = 0.8
-        var ignoresNextChange = true
-        Current.screenBrightness = { brightness }
-        Current.setScreenBrightness = { level in
-            if ignoresNextChange {
-                ignoresNextChange = false
-            } else {
-                brightness = level
-            }
-        }
+    /// the periodic check dims it again, and the original brightness still comes back on dismissal.
+    func testPeriodicCheckDimsAgainWhenTheScreenDidNotFollow() throws {
+        let screen = FakeScreen(brightness: 0.8, ignoresNextChange: true)
+        defer { screen.restore() }
         let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 0.2)
 
         kiosk.requestScreensaver(.show)
         waitUntil("screensaver active") { controller.isActive }
-        waitUntil("dimmed again by the periodic check") { abs(brightness - 0.3) < 0.001 }
-
-        // iOS putting the screen back is caught as soon as it reports the change.
-        brightness = 1
-        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
-        waitUntil("dimmed again after the brightness change") { abs(brightness - 0.3) < 0.001 }
+        waitUntil("dimmed again by the periodic check", timeout: 30) { abs(screen.brightness - 0.3) < 0.001 }
 
         kiosk.requestScreensaver(.hide)
         waitUntil("screensaver hidden") { !controller.isActive }
-        XCTAssertEqual(brightness, 0.8, accuracy: 0.001)
+        XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
+    }
 
-        // Once the screensaver is gone, the brightness is left alone.
-        brightness = 0.6
+    /// iOS putting the screen back while the screensaver is dimmed is caught as soon as iOS reports the
+    /// change; once the screensaver is gone, brightness changes are left alone.
+    func testBrightnessChangeWhileDimmedDimsAgain() throws {
+        let screen = FakeScreen(brightness: 0.8, ignoresNextChange: false)
+        defer { screen.restore() }
+        // Long enough that only the brightness notification can dim the screen again during the test.
+        let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 3600)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.3, accuracy: 0.001)
+
+        screen.brightness = 1
         NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        waitUntil("dimmed again after the brightness change", timeout: 30) {
+            abs(screen.brightness - 0.3) < 0.001
+        }
+
+        kiosk.requestScreensaver(.hide)
+        waitUntil("screensaver hidden") { !controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
+
+        screen.brightness = 0.6
+        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        // A short wait for something that must not happen.
         pumpMainQueue(for: 0.5)
-        XCTAssertEqual(brightness, 0.6, accuracy: 0.001)
+        XCTAssertEqual(screen.brightness, 0.6, accuracy: 0.001)
+    }
+
+    /// Stands in for the screen through the environment's brightness hooks, optionally ignoring the first
+    /// change it is asked for, as iOS sometimes does.
+    private final class FakeScreen {
+        var brightness: CGFloat
+        private var ignoresNextChange: Bool
+        private let previousGet = Current.screenBrightness
+        private let previousSet = Current.setScreenBrightness
+
+        init(brightness: CGFloat, ignoresNextChange: Bool) {
+            self.brightness = brightness
+            self.ignoresNextChange = ignoresNextChange
+            Current.screenBrightness = { [weak self] in self?.brightness ?? 0 }
+            Current.setScreenBrightness = { [weak self] level in
+                guard let self else { return }
+                if ignoresNextChange {
+                    ignoresNextChange = false
+                } else {
+                    brightness = level
+                }
+            }
+        }
+
+        func restore() {
+            Current.screenBrightness = previousGet
+            Current.setScreenBrightness = previousSet
+        }
     }
 
     private func makeController(

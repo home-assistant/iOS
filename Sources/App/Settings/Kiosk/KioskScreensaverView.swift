@@ -345,6 +345,7 @@ final class KioskScreensaverController: ObservableObject {
         #endif
     }
 
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     private var dimLevel: CGFloat {
         CGFloat(min(max(screensaver.dimLevel, 0), 1))
     }
@@ -360,6 +361,7 @@ final class KioskScreensaverController: ObservableObject {
         dimCheckTimer?.invalidate()
         dimCheckTimer = nil
     }
+    #endif
 
     /// While the screensaver has the screen dimmed, puts the dim level back if the screen is elsewhere.
     /// A change the user makes in Control Center makes the app inactive, which restores the brightness
