@@ -173,10 +173,52 @@ final class KioskScreensaverControllerTests: XCTestCase {
         XCTAssertEqual(brightness, 0.8, accuracy: 0.001)
     }
 
+    /// iOS does not always carry out a brightness change: when the screen did not follow the dim request,
+    /// the screensaver dims again, both on its periodic check and when iOS reports a brightness change.
+    func testDimmingIsAppliedAgainWhenTheScreenDidNotFollow() throws {
+        let previousGet = Current.screenBrightness
+        let previousSet = Current.setScreenBrightness
+        defer {
+            Current.screenBrightness = previousGet
+            Current.setScreenBrightness = previousSet
+        }
+        var brightness: CGFloat = 0.8
+        var ignoresNextChange = true
+        Current.screenBrightness = { brightness }
+        Current.setScreenBrightness = { level in
+            if ignoresNextChange {
+                ignoresNextChange = false
+            } else {
+                brightness = level
+            }
+        }
+        let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 0.2)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        waitUntil("dimmed again by the periodic check") { abs(brightness - 0.3) < 0.001 }
+
+        // iOS putting the screen back is caught as soon as it reports the change.
+        brightness = 1
+        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        waitUntil("dimmed again after the brightness change") { abs(brightness - 0.3) < 0.001 }
+
+        kiosk.requestScreensaver(.hide)
+        waitUntil("screensaver hidden") { !controller.isActive }
+        XCTAssertEqual(brightness, 0.8, accuracy: 0.001)
+
+        // Once the screensaver is gone, the brightness is left alone.
+        brightness = 0.6
+        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        pumpMainQueue(for: 0.5)
+        XCTAssertEqual(brightness, 0.6, accuracy: 0.001)
+    }
+
     private func makeController(
         timeToStart: KioskScreensaverTimeout = .pushNotificationControlled,
         dimLevel: Double? = nil,
-        wakeOnCameraMotion: Bool = false
+        wakeOnCameraMotion: Bool = false,
+        dimCheckInterval: TimeInterval = 5
     ) throws -> KioskScreensaverController {
         try database.write { db in
             var settings = KioskSettings()
@@ -191,7 +233,7 @@ final class KioskScreensaverControllerTests: XCTestCase {
             try settings.insert(db, onConflict: .replace)
         }
         kiosk = KioskModeManager()
-        let controller = KioskScreensaverController(kiosk: kiosk)
+        let controller = KioskScreensaverController(kiosk: kiosk, dimCheckInterval: dimCheckInterval)
         waitUntil("screensaver settings applied") { controller.screensaver.enabled }
         return controller
     }

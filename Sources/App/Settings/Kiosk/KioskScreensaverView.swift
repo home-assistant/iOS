@@ -179,12 +179,19 @@ final class KioskScreensaverController: ObservableObject {
     private var isCameraOverlayVisible = false
     private var brightnessBeforeDimming: CGFloat?
     private var idleTimer: Timer?
+    /// Runs while the screen is dimmed, to catch a dim request iOS did not carry out.
+    private var dimCheckTimer: Timer?
+    private let dimCheckInterval: TimeInterval
     private var cancellables = Set<AnyCancellable>()
     private var isMotionObserving = false
     private var isMotionDetected = false
 
-    init(kiosk: KioskModeManager = Current.kiosk) {
+    /// How far the screen may be from the dim level before it is dimmed again.
+    private static let dimLevelTolerance: CGFloat = 0.01
+
+    init(kiosk: KioskModeManager = Current.kiosk, dimCheckInterval: TimeInterval = 5) {
         self.kiosk = kiosk
+        self.dimCheckInterval = dimCheckInterval
 
         kiosk.settingsPublisher
             .receive(on: DispatchQueue.main)
@@ -202,6 +209,12 @@ final class KioskScreensaverController: ObservableObject {
                 self?.idleTimer?.invalidate()
                 self?.restoreBrightness()
             }
+            .store(in: &cancellables)
+        // iOS does not always apply a brightness an app asks for, and can put the screen back on its own;
+        // either would leave the screensaver black at full brightness.
+        NotificationCenter.default.publisher(for: UIScreen.brightnessDidChangeNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.dimAgainIfScreenDidNotFollow() }
             .store(in: &cancellables)
 
         kiosk.cameraOverlayVisiblePublisher
@@ -327,7 +340,37 @@ final class KioskScreensaverController: ObservableObject {
             brightnessBeforeDimming = Current.screenBrightness()
         }
 
-        Current.setScreenBrightness(CGFloat(min(max(screensaver.dimLevel, 0), 1)))
+        Current.setScreenBrightness(dimLevel)
+        startDimCheck()
+        #endif
+    }
+
+    private var dimLevel: CGFloat {
+        CGFloat(min(max(screensaver.dimLevel, 0), 1))
+    }
+
+    private func startDimCheck() {
+        guard dimCheckTimer == nil else { return }
+        dimCheckTimer = Timer.scheduledTimer(withTimeInterval: dimCheckInterval, repeats: true) { [weak self] _ in
+            self?.dimAgainIfScreenDidNotFollow()
+        }
+    }
+
+    private func stopDimCheck() {
+        dimCheckTimer?.invalidate()
+        dimCheckTimer = nil
+    }
+
+    /// While the screensaver has the screen dimmed, puts the dim level back if the screen is elsewhere.
+    /// A change the user makes in Control Center makes the app inactive, which restores the brightness
+    /// and ends dimming first, so it is never fought here.
+    private func dimAgainIfScreenDidNotFollow() {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        guard brightnessBeforeDimming != nil, shouldDimBrightness else { return }
+        let current = Current.screenBrightness()
+        guard abs(current - dimLevel) > Self.dimLevelTolerance else { return }
+        Current.Log.info("Kiosk: screen brightness is \(current), not the dim level \(dimLevel), dimming again")
+        Current.setScreenBrightness(dimLevel)
         #endif
     }
 
@@ -345,6 +388,7 @@ final class KioskScreensaverController: ObservableObject {
 
     private func restoreBrightness() {
         #if os(iOS) && !targetEnvironment(macCatalyst)
+        stopDimCheck()
         guard let brightnessBeforeDimming else { return }
         Current.setScreenBrightness(brightnessBeforeDimming)
         self.brightnessBeforeDimming = nil
