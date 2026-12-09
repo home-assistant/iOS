@@ -83,7 +83,7 @@ struct WidgetDetailsAppIntent: WidgetConfigurationIntent {
 
     @Parameter(
         title: .init("widgets.details.parameters.script", defaultValue: "Script"),
-        default: nil
+        optionsProvider: WidgetDetailsScriptOptionsProvider()
     )
     var script: IntentScriptEntity?
 
