@@ -17,7 +17,7 @@ struct HALiveActivityCompactView: View {
             HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
                 icon
                 VStack(alignment: .leading, spacing: .zero) {
-                    Text(state.title ?? attributes.title)
+                    Text(attributes.displayTitle(for: state))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(primaryTextColor)
                         .lineLimit(1)
@@ -90,7 +90,8 @@ struct HALiveActivityCompactView: View {
                     start: state.chronometerStart,
                     end: end,
                     tint: barColor,
-                    direction: state.resolvedProgressBarDirection
+                    direction: state.resolvedProgressBarDirection,
+                    timerStart: state.timerStart
                 )
             }
         }

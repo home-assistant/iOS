@@ -24,6 +24,9 @@ final class HomeAssistantViewModel: ObservableObject {
         /// Upper bound for the pull distance; the observer shortens it on viewports too short to reach it
         /// in a single swipe, such as iPhone landscape.
         static let pullToRefreshMaximumThreshold: CGFloat = 148
+        /// A second pull-to-refresh this soon after the previous one also clears the frontend cache, since the
+        /// plain reload evidently did not fix what the user was looking at.
+        static let pullToRefreshCacheResetWindow: TimeInterval = 10
     }
 
     let server: Server
@@ -55,6 +58,8 @@ final class HomeAssistantViewModel: ObservableObject {
     var loaderWatchdogTimeout = Constants.loaderWatchdogTimeout
     /// Overridable for the same reason, the first cycle starts in `init` and takes the real value.
     var loaderMinimumDuration = Constants.minimumLoaderDuration
+    /// Overridable so tests can see when pull-to-refresh reloads without loading a page or updating sensors.
+    var pullToRefreshReload: (WebViewController?) -> Void = { $0?.pullToRefreshActions() }
 
     // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
     // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
@@ -68,6 +73,7 @@ final class HomeAssistantViewModel: ObservableObject {
     private var frontendLoadedOnce = false
     private var reduceMotion = false
     private var pullToRefreshObserver: HomeAssistantPullToRefreshObserver?
+    private var lastPullToRefreshDate: Date?
     private var cancellables = Set<AnyCancellable>()
 
     init(
@@ -239,19 +245,24 @@ final class HomeAssistantViewModel: ObservableObject {
         onWebViewController?(controller)
     }
 
-    /// Builds the frontend when the native tab bar hosts it: there the web view lives in a tab slot rather
-    /// than in a `FrontendView`, so the slot asks for it the first time it is on screen.
-    func ensureWebViewController() {
-        guard webViewController == nil else { return }
-        let controller = FrontendView(
+    /// The frontend wired to this model. Its callbacks hold the model weakly, since the model holds the controller.
+    func makeFrontendView() -> FrontendView {
+        FrontendView(
             server: server,
             initialPath: initialPath,
+            onWebViewController: { [weak self] controller in self?.handleWebViewController(controller) },
             onWebViewLoaded: { [weak self] controller in self?.handleWebViewLoaded(controller) },
             resetFrontendAction: { [weak self] in self?.resetWebFrontend() },
             reconnectManager: reconnectManager,
             overlayState: overlayState
-        ).makeWebViewController()
-        handleWebViewController(controller)
+        )
+    }
+
+    /// Builds the frontend when the native tab bar hosts it: there the web view lives in a tab slot rather
+    /// than in a `FrontendView`, so the slot asks for it the first time it is on screen.
+    func ensureWebViewController() {
+        guard webViewController == nil else { return }
+        handleWebViewController(makeFrontendView().makeWebViewController())
     }
 
     func handleWebViewLoaded(_ controller: WebViewController) {
@@ -269,11 +280,20 @@ final class HomeAssistantViewModel: ObservableObject {
         )
     }
 
-    private func performPullToRefresh(using controller: WebViewController?) {
-        Current.Log.info("Pull-to-refresh: resetting frontend cache before reload")
+    func performPullToRefresh(using controller: WebViewController?) {
+        let now = Current.date()
+        guard let lastPullToRefreshDate,
+              now.timeIntervalSince(lastPullToRefreshDate) < Constants.pullToRefreshCacheResetWindow else {
+            lastPullToRefreshDate = now
+            pullToRefreshReload(controller)
+            return
+        }
+
+        self.lastPullToRefreshDate = nil
+        Current.Log.info("Pull-to-refresh twice in a row: resetting frontend cache before reload")
         Current.websiteDataStoreHandler
-            .cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
-                controller?.pullToRefreshActions()
+            .cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) { [weak self] in
+                self?.pullToRefreshReload(controller)
             }
     }
 

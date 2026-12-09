@@ -63,6 +63,26 @@ struct NotificationSnoozeActionsViewTests {
         }
     }
 
+    /// Durations reorder by dragging and go away by swiping; Cancel closes the add sheet without adding.
+    @Test func rowsReorderAndDeleteAndCancelAddsNothing() async throws {
+        try await withDatabase {
+            let driver = await SwiftUIScreenDriver.show(NotificationSnoozeActionsView())
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 0) == 4 })
+
+            await driver.moveRow(from: IndexPath(item: 2, section: 0), to: IndexPath(item: 0, section: 0))
+            await #expect(driver.waitUntil { NotificationSnoozeAction.all().map(\.minutes) == [60, 5, 15] })
+            try await #require(driver.swipeToDelete(IndexPath(item: 1, section: 0)))
+            await #expect(driver.waitUntil { NotificationSnoozeAction.all().map(\.minutes) == [60, 15] })
+
+            await driver.tapRow(IndexPath(item: 2, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            try await #require(driver.tapBarButton(titled: L10n.cancelLabel))
+            await #expect(driver.waitUntil { driver.presented == nil })
+            #expect(NotificationSnoozeAction.all().map(\.minutes) == [60, 15])
+        }
+    }
+
     private func withDatabase(_ body: () async throws -> Void) async throws {
         let database = try DatabaseQueue(path: ":memory:")
         for table in DatabaseQueue.tables() {

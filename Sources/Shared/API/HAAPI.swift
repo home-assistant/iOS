@@ -52,6 +52,7 @@ public class HomeAssistantAPI {
 
     public private(set) var manager: Alamofire.Session!
     public static let unauthenticatedManager: Alamofire.Session = configureSessionManager()
+    private let serverUnauthenticatedManager: Alamofire.Session
 
     public let tokenManager: TokenManager
     /// Fixed for the lifetime of the API: the token manager, the websocket's connection-info and
@@ -119,6 +120,11 @@ public class HomeAssistantAPI {
         self.server = server
         let tokenManager = TokenManager(server: server)
         self.tokenManager = tokenManager
+        self.serverUnauthenticatedManager = HomeAssistantAPI.configureSessionManager(
+            urlConfig: urlConfig,
+            delegate: ClientCertificateSessionDelegate(server: server, presentsCertificateOnlyToServerHosts: true),
+            trustManager: CustomServerTrustManager(server: server)
+        )
 
         // Create URLSession for HAKit REST API calls with certificate handling
         Current.Log.info("[mTLS] Creating HAKit URLSession for server: \(server.info.name)")
@@ -469,12 +475,38 @@ public class HomeAssistantAPI {
         }
     }
 
+    func downloadSession(for url: URL, needsAuth: Bool) -> Alamofire.Session {
+        if needsAuth {
+            return manager
+        }
+
+        guard let identity = url.hostAndPortIdentity,
+              URL.hostAndPortIdentities(of: server.info.connection.configuredURLs).contains(identity) else {
+            return Self.unauthenticatedManager
+        }
+
+        return serverUnauthenticatedManager
+    }
+
+    /// `base` with the path of `relative` appended and the query of `relative` kept as the query,
+    /// e.g. `/media/local/snapshot.jpg?t=1` from a notification attachment. Appending the whole
+    /// string as a path component would percent-encode the `?` into the path.
+    private static func url(appendingPathAndQueryOf relative: URL, to base: URL) -> URL {
+        let appended = base.appendingPathComponent(relative.path)
+        guard let query = URLComponents(url: relative, resolvingAgainstBaseURL: false)?.percentEncodedQuery,
+              var components = URLComponents(url: appended, resolvingAgainstBaseURL: false) else {
+            return appended
+        }
+        components.percentEncodedQuery = query
+        return components.url ?? appended
+    }
+
     public func DownloadDataAt(url: URL, needsAuth: Bool) -> Promise<URL> {
         Promise { seal in
             Task { [self] in
                 var finalURL = url
 
-                let dataManager: Alamofire.Session = needsAuth ? manager : Self.unauthenticatedManager
+                let dataManager = downloadSession(for: url, needsAuth: needsAuth)
 
                 if needsAuth {
                     guard let activeURL = await server.activeURL() else {
@@ -485,7 +517,7 @@ public class HomeAssistantAPI {
                     if !url.absoluteString.hasPrefix(activeURL.absoluteString) {
                         Current.Log
                             .verbose("URL does not contain base URL, prepending base URL to \(url.absoluteString)")
-                        finalURL = activeURL.appendingPathComponent(url.absoluteString)
+                        finalURL = Self.url(appendingPathAndQueryOf: url, to: activeURL)
                     }
 
                     Current.Log.verbose("Data download needs auth!")
@@ -549,10 +581,6 @@ public class HomeAssistantAPI {
 
             Current.crashReporter.setUserProperty(value: config.Version, name: "HA_Version")
         }
-    }
-
-    public func GetLogbook() -> Promise<[LogbookEntry]> {
-        request(path: "logbook", callingFunctionName: "\(#function)")
     }
 
     public func CallService(
@@ -622,6 +650,13 @@ public class HomeAssistantAPI {
                         }
                     }
             }
+        }
+    }
+
+    public func endSession() -> Promise<Void> {
+        connection.disconnect()
+        return tokenManager.revokeToken().done { [tokenManager] _ in
+            tokenManager.handleTokenRevoked()
         }
     }
 
@@ -1007,7 +1042,11 @@ public class HomeAssistantAPI {
         return when(resolved: actions.map { action -> Promise<Void> in
             Current.Log.verbose("Sending action: \(action.eventType) payload: \(action.eventData)")
             return CreateEvent(eventType: action.eventType, eventData: action.eventData)
-        }).asVoid()
+        }).map { results in
+            for case let .rejected(error) in results {
+                throw error
+            }
+        }
     }
 
     public func executeActionForDomainType(domain: Domain, entityId: String, state: String) -> Promise<Void> {
@@ -1051,7 +1090,13 @@ public class HomeAssistantAPI {
         }.get { sensors in
             Current.Log.verbose("Registering sensors \(sensors.map(\.UniqueID))")
         }.thenMap { [server] sensor in
-            Current.webhooks.send(server: server, request: .init(type: "register_sensor", data: sensor.toJSON()))
+            Current.webhooks.send(
+                server: server,
+                request: .init(
+                    type: "register_sensor",
+                    data: sensor.registrationPayload(serverVersion: server.info.version)
+                )
+            )
         }.tap { result in
             Current.Log.info("finished registering sensors: \(result)")
         }.asVoid().get { [server] _ in

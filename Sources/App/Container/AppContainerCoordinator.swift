@@ -37,6 +37,21 @@ final class AppContainerCoordinator: AppCoordinator {
     /// (same or different servers) don't overwrite each other and leave callers hanging.
     private var pendingOpens: [Identifier<Server>: [(any WebFrontend) -> Void]] = [:]
 
+    /// Sets the hooks above. Built in the view they would capture it, and with it the `@State` holding this.
+    @MainActor
+    func bind(state: OnboardingStateObservable, viewModel: ContainerViewModel, appSettings: AppSettingsPresenter) {
+        settingsPresenter = appSettings
+        appSettings.appCoordinator = self
+        onOpenServer = { [weak state] in state?.showWebView(for: $0) }
+        onSetup = { [weak state] in state?.reevaluate() }
+        onShowSettings = { [weak appSettings] in appSettings?.presentSettings() }
+        onShowAssistSettings = { [weak viewModel] in viewModel?.presentAssistSettings() }
+        onShowDownloadManager = { [weak viewModel] in viewModel?.presentDownloadManager($0) }
+        onShowOnboardingPermissions = { [weak viewModel] in
+            viewModel?.presentOnboardingPermissions(server: $0, steps: $1)
+        }
+    }
+
     /// Called by `ContainerView` whenever the active `WebFrontendView` (re)creates its frontend.
     /// Resolves every pending `open(server:)` for the server whose frontend just appeared.
     func setFrontend(_ frontend: any WebFrontend) {

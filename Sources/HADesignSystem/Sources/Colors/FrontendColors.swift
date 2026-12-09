@@ -487,7 +487,7 @@ public extension FrontendColors {
         case .stateClimateFanOnlyColor: return "var(--cyan-color)"
         case .stateClimateHeatColor: return "var(--deep-orange-color)"
         case .stateClimateHeatCoolColor: return "var(--amber-color)"
-        case .stateCoverActiveColor: return "var(--purple-color)"
+        case .stateCoverActiveColor: return "var(--blue-color)"
         case .stateDeviceTrackerActiveColor: return "var(--blue-color)"
         case .stateDeviceTrackerHomeColor: return "var(--green-color)"
         case .stateFanActiveColor: return "var(--cyan-color)"

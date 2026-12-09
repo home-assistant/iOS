@@ -132,8 +132,7 @@ struct WatchWidgetComplicationSnapshot: Codable, Equatable {
         if let mainTemplate = config.customTextTemplate, let mainTemplateResult {
             rendered[mainTemplate] = mainTemplateResult
         }
-        let slotConfigs = (config.families ?? [:]).values.flatMap { ($0.slots ?? [:]).values }
-        let customTemplates = Set(slotConfigs.flatMap { $0.formula?.templates ?? [] })
+        let customTemplates = config.slotTemplates
             .union(config.gaugeLabelTemplates)
             .subtracting(rendered.keys)
         for template in customTemplates {

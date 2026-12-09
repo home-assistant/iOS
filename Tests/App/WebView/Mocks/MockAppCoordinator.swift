@@ -13,8 +13,10 @@ final class MockAppCoordinator: AppCoordinator {
     private(set) var openedDeeplinks: [(server: Server, urlString: String)] = []
     private(set) var openedDeeplinksSelectingServer: [String] = []
     private(set) var selectServerCallCount = 0
+    private(set) var setupCallCount = 0
     private(set) var selectServerZoomedFromStandBy = false
     private(set) var presentedViewControllers: [UIViewController] = []
+    private(set) var shownAlerts: [ServerAlert] = []
     var onPresent: ((UIViewController) -> Void)?
     var onOpenDeeplink: ((String) -> Void)?
     var onSelectServer: (() -> Void)?
@@ -22,6 +24,7 @@ final class MockAppCoordinator: AppCoordinator {
     var onShowAssistSettings: (() -> Void)?
     var onOpenServer: (() -> Void)?
     var onActivateServer: (() -> Void)?
+    var completesPresentedContentDismissal = true
 
     var presentedViewController: UIViewController?
     var window: UIWindow?
@@ -33,7 +36,9 @@ final class MockAppCoordinator: AppCoordinator {
         onPresent?(viewController)
     }
 
-    func show(alert: ServerAlert) {}
+    func show(alert: ServerAlert) {
+        shownAlerts.append(alert)
+    }
 
     func showSettings() {
         showSettingsCalled = true
@@ -45,7 +50,11 @@ final class MockAppCoordinator: AppCoordinator {
         onShowAssistSettings?()
     }
 
-    func showDownloadManager(_ viewModel: DownloadManagerViewModel) {}
+    private(set) var shownDownloadManagers: [DownloadManagerViewModel] = []
+    func showDownloadManager(_ viewModel: DownloadManagerViewModel) {
+        shownDownloadManagers.append(viewModel)
+    }
+
     func showOnboardingPermissions(server: Server, steps: [OnboardingPermissionsNavigationViewModel.StepID]) {}
 
     func open(server: Server) -> Guarantee<any WebFrontend> {
@@ -66,7 +75,9 @@ final class MockAppCoordinator: AppCoordinator {
     }
 
     func presentInvitation(url: URL?) {}
-    func setup() {}
+    func setup() {
+        setupCallCount += 1
+    }
 
     func open(
         from: OpenSource,
@@ -92,6 +103,8 @@ final class MockAppCoordinator: AppCoordinator {
 
     func dismissPresentedContent(completion: (() -> Void)?) {
         dismissPresentedContentCallCount += 1
-        completion?()
+        if completesPresentedContentDismissal {
+            completion?()
+        }
     }
 }

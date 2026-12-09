@@ -13,13 +13,20 @@ extension WebViewController {
             return .loggedOut
         }
         // A certificate problem is a dead end for retries and re-authentication alike: the handshake never
-        // completes, so whatever the connection state says, the way back in is importing a certificate.
+        // completes, so whatever the connection state says, the way back in is trusting the server's
+        // certificate or importing a client one. The server's comes first: until it is trusted, the server
+        // never gets to ask for a client certificate.
+        if untrustedServerTrust != nil {
+            return .serverCertificateUntrusted
+        }
         if let clientCertificateIssue {
             return WebViewEmptyStateStyle(clientCertificateIssue: clientCertificateIssue)
         }
         switch connectionState {
         case .authInvalid:
-            return .unauthenticated
+            return Current.api(for: server)?.tokenManager.isAnsweredByAnotherServer == true
+                ? .answeredByAnotherServer
+                : .unauthenticated
         case .connected, .loaded, .disconnected, .unknown:
             return .disconnected
         }
@@ -46,8 +53,9 @@ extension WebViewController {
             overlayState?.emptyState = makeEmptyStateContent()
         }
         // Automatic reconnection only makes sense for a connection that might come back on its own; a
-        // missing or refused certificate fails the same way every time until the user imports one.
-        if connectionState == .disconnected || connectionState == .unknown, clientCertificateIssue == nil {
+        // missing, refused or untrusted certificate fails the same way every time until the user acts on it.
+        if connectionState == .disconnected || connectionState == .unknown, clientCertificateIssue == nil,
+           untrustedServerTrust == nil {
             reconnectManager?.start { [weak self] in
                 self?.recoverDisconnectedFrontend()
             }
@@ -82,6 +90,7 @@ extension WebViewController {
         reconnectManager?.stop()
         // The next failed load re-derives it; the next successful one has nothing to derive.
         clientCertificateIssue = nil
+        untrustedServerTrust = nil
     }
 
     var shouldShowErrorDetailsButton: Bool {
@@ -234,6 +243,8 @@ extension WebViewController {
     }
 
     func recoverDisconnectedFrontend() {
+        // The model's reconnect manager can still hold the recovery of a controller it has replaced.
+        guard !isRetired else { return }
         if let resetFrontendAction {
             resetFrontendAction()
         } else {
@@ -256,7 +267,7 @@ extension WebViewController {
             settingsAction: { [weak self] in self?.showSettingsViewController() },
             errorDetailsAction: { [weak self] in self?.presentLatestLoadErrorDetails() },
             reauthAction: { [weak self] urlType in self?.performReauthentication(using: urlType) },
-            clientCertificateAction: { [weak self] in self?.presentClientCertificateImport() },
+            certificateAction: { [weak self] in self?.resolveCertificateIssue() },
             dismissAction: { [weak self] in self?.hideEmptyState() }
         )
     }

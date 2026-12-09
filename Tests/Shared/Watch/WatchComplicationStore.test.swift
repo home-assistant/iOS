@@ -64,6 +64,8 @@ struct WatchComplicationStoreTests {
         #expect(WatchComplication.percentileNumber(from: Float(0.75)) == 0.75)
         #expect(WatchComplication.percentileNumber(from: "abc") == nil)
         #expect(WatchComplication.percentileNumber(from: NSNumber(value: 1)) != nil)
+        // Anything else is read through its description.
+        #expect(WatchComplication.percentileNumber(from: Substring("0.25")) == 0.25)
     }
 
     @Test func legacyComplicationsPersist() throws {

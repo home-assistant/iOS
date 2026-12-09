@@ -98,6 +98,18 @@ class ZoneManagerRegionFilterTests: XCTestCase {
         Set(zones.flatMap(\.regionsForMonitoring))
     }
 
+    /// Only beacon and circular regions count toward the limits; a region of any other kind is skipped.
+    func testCountsSkipRegionsOfAnUnknownKind() {
+        let unknown = CLRegion()
+        let counts = ZoneManagerRegionFilterImpl.Counts([
+            CLCircularRegion(center: .init(latitude: 1, longitude: 2), radius: 100, identifier: "circular"),
+            CLBeaconRegion(uuid: UUID(), identifier: "beacon"),
+            unknown,
+        ])
+
+        XCTAssertEqual(counts, .init(beacon: 1, circular: 1))
+    }
+
     func testNoZonesProducesNoRegions() {
         let result = filter.regions(from: AnyCollection([]), currentRegions: AnyCollection([]), lastLocation: nil)
         XCTAssertEqual(Set(result), Set())

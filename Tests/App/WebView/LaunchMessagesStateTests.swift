@@ -27,6 +27,24 @@ final class LaunchMessagesStateTests: XCTestCase {
         XCTAssertTrue(sut.pending.isEmpty)
     }
 
+    /// Dismissing one message's sheet brings up the next one queued, in order.
+    func testQueuedMessagesArePresentedOneAfterAnother() {
+        let sut = LaunchMessagesState()
+        sut.pending = [.whatsNew(Self.release(id: "first")), .whatsNew(Self.release(id: "second"))]
+
+        sut.showNext()
+        XCTAssertEqual(sut.presented?.id, LaunchMessagesState.Message.whatsNew(Self.release(id: "first")).id)
+
+        // Nothing replaces a message that is still on screen.
+        sut.showNext()
+        XCTAssertEqual(sut.presented?.id, LaunchMessagesState.Message.whatsNew(Self.release(id: "first")).id)
+
+        sut.presented = nil
+        sut.showNext()
+        XCTAssertEqual(sut.presented?.id, LaunchMessagesState.Message.whatsNew(Self.release(id: "second")).id)
+        XCTAssertTrue(sut.pending.isEmpty)
+    }
+
     func testRegistrationsOfAnotherDeviceComeFirst() {
         withRegistrationIdentifier(from: "other-device") { servers in
             let server = servers.addFake()

@@ -27,6 +27,15 @@ final class SwiftUIScreenDriver {
         settle()
     }
 
+    /// Hosts a controller that was built elsewhere (one a presenter handed over, say) instead of a view.
+    init(controller: UIViewController, size: CGSize = CGSize(width: 390, height: 2400)) {
+        self.host = controller
+        self.window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = controller
+        window.isHidden = false
+        settle()
+    }
+
     /// Hosts `view` and waits for its first layout pass, its `onAppear` and `task` work included.
     static func show(
         _ view: some View,
@@ -156,9 +165,10 @@ final class SwiftUIScreenDriver {
         return true
     }
 
-    /// Taps a list row: runs its button action or follows its navigation link.
-    func tapRow(_ indexPath: IndexPath) async {
-        guard let list, indexPath.section < list.numberOfSections,
+    /// Taps a list row: runs its button action or follows its navigation link. `list` defaults to the
+    /// list of the screen on top.
+    func tapRow(_ indexPath: IndexPath, in list: UICollectionView? = nil) async {
+        guard let list = list ?? self.list, indexPath.section < list.numberOfSections,
               indexPath.item < list.numberOfItems(inSection: indexPath.section) else { return }
         list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
         await settle(1)
@@ -256,17 +266,19 @@ final class SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Activates the element labelled `title` (the `occurrence`-th one, counting from 0, when several
+    /// are), as VoiceOver does, searching `root` (the whole window by default; pass a presented sheet's
+    /// view to skip the screen underneath it). Returns whether there was one.
     @discardableResult
-    func tapButton(titled title: String) async -> Bool {
+    func tapButton(titled title: String, in root: UIView? = nil, occurrence: Int = 0) async -> Bool {
         Self.enableAccessibility()
         await settle()
-        guard let element = accessibilityElements(in: window).first(where: {
-            $0.accessibilityLabel == title
-        }) else {
+        let matches = accessibilityElements(in: root ?? window).filter { $0.accessibilityLabel == title }
+        guard occurrence < matches.count else {
             print("SwiftUIScreenDriver: no button \(title)")
             return false
         }
-        element.accessibilityActivate()
+        matches[occurrence].accessibilityActivate()
         await settle()
         return true
     }
@@ -275,6 +287,40 @@ final class SwiftUIScreenDriver {
         Self.enableAccessibility()
         await settle()
         return accessibilityElements(in: window).compactMap(\.accessibilityLabel)
+    }
+
+    /// The names of the accessibility actions (swipe actions, custom actions) the element labelled
+    /// `label` offers, or every element's when `label` is `nil`.
+    func accessibilityActionNames(onElementLabelled label: String? = nil) async -> [String] {
+        Self.enableAccessibility()
+        await settle()
+        return accessibilityElements(in: window)
+            .filter { label == nil || $0.accessibilityLabel == label }
+            .flatMap { $0.accessibilityCustomActions ?? [] }
+            .map(\.name)
+    }
+
+    /// Runs the accessibility action named `name` of the first element labelled `label` that offers
+    /// it (of any element when `label` is `nil`): how VoiceOver reaches swipe actions and custom
+    /// actions. Returns whether there was one.
+    @discardableResult
+    func performAccessibilityAction(_ name: String, onElementLabelled label: String? = nil) async -> Bool {
+        Self.enableAccessibility()
+        await settle()
+        for element in accessibilityElements(in: window) where label == nil || element.accessibilityLabel == label {
+            guard let action = element.accessibilityCustomActions?.first(where: { $0.name == name }) else {
+                continue
+            }
+            if let handler = action.actionHandler {
+                _ = handler(action)
+            } else if let target = action.target as? NSObject {
+                target.perform(action.selector, with: action)
+            }
+            await settle()
+            return true
+        }
+        await print("SwiftUIScreenDriver: no accessibility action \(name) in \(accessibilityActionNames())")
+        return false
     }
 
     private static let enableAccessibility: () -> Void = {
@@ -309,6 +355,50 @@ final class SwiftUIScreenDriver {
             }
         }
         return found
+    }
+
+    // MARK: - Menus
+
+    /// The SwiftUI `Menu` buttons (and menu-style pickers) on the screen on top, their items loaded the
+    /// way opening them loads them.
+    func menuButtons() async -> [UIButton] {
+        let buttons = views(of: UIButton.self, in: topView).filter { $0.menu != nil }
+        for button in buttons {
+            button.sendActions(for: .menuActionTriggered)
+        }
+        await settle(1)
+        return buttons
+    }
+
+    /// The titles of the items the menus on the screen on top offer, nested menus flattened.
+    func menuItemTitles() async -> [String] {
+        await menuButtons().flatMap { Self.actions(in: $0.menu) }.map(\.title)
+    }
+
+    /// Picks the item titled `title` from the menus on the screen on top, nested menus included; with
+    /// `sibling`, only from a menu that also offers an item titled `sibling`, to tell apart menus
+    /// offering the same title. Returns whether there was one.
+    @discardableResult
+    func selectMenuItem(_ title: String, besides sibling: String? = nil) async -> Bool {
+        for button in await menuButtons() {
+            let actions = Self.actions(in: button.menu)
+            if let sibling, !actions.contains(where: { $0.title == sibling }) { continue }
+            if let action = actions.first(where: { $0.title == title }) {
+                action.perform(NSSelectorFromString("performWithSender:target:"), with: button, with: nil)
+                await settle()
+                return true
+            }
+        }
+        await print("SwiftUIScreenDriver: no menu item \(title) in \(menuItemTitles())")
+        return false
+    }
+
+    private static func actions(in menu: UIMenu?) -> [UIAction] {
+        (menu?.children ?? []).flatMap { element -> [UIAction] in
+            if let action = element as? UIAction { return [action] }
+            if let submenu = element as? UIMenu { return actions(in: submenu) }
+            return []
+        }
     }
 
     // MARK: - Navigation bar
@@ -388,7 +478,23 @@ final class SwiftUIScreenDriver {
             let handler = unsafeBitCast(block as AnyObject, to: Handler.self)
             handler(action)
         }
+        // Waits for this alert to go, not for nothing to be presented: what the button did may
+        // present something new (another alert, a sheet).
+        host.dismiss(animated: false)
+        await waitUntil { presented !== alert }
+    }
+
+    /// Answers the document picker on top with `urls`, as a person picking them would: the picker
+    /// closes first, then reports what was picked. Returns whether a picker was there.
+    @discardableResult
+    func pickDocuments(_ urls: [URL]) async -> Bool {
+        guard await waitUntil({ presented is UIDocumentPickerViewController }),
+              let picker = presented as? UIDocumentPickerViewController,
+              let delegate = picker.delegate else { return false }
         await dismissPresented()
+        delegate.documentPicker?(picker, didPickDocumentsAt: urls)
+        await settle()
+        return true
     }
 
     /// Dismisses whatever is presented on top of the screen.

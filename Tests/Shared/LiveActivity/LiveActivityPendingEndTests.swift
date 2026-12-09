@@ -48,6 +48,12 @@ final class LiveActivityPendingEndTests: XCTestCase {
         XCTAssertTrue(LiveActivityPendingStart.drainAll().isEmpty)
     }
 
+    func testAppend_rejectsInvalidTag() {
+        LiveActivityPendingEnd.append(tag: "not a valid tag!")
+
+        XCTAssertTrue(LiveActivityPendingEnd.drainAll().isEmpty)
+    }
+
     func testRemove_dropsOnlyThatTag() {
         LiveActivityPendingEnd.append(tag: "a")
         LiveActivityPendingEnd.append(tag: "b", confirmID: "confirm-1")

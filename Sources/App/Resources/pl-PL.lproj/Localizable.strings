@@ -812,6 +812,7 @@
 "flight_greetings.empty_state.configure_hint" = "Configure flight greetings in Settings";
 "flight_greetings.empty_state.title" = "Have a nice flight";
 "flight_greetings.greeting" = "Have a nice flight!";
+"flight_greetings.greeting_subtitle" = "See you when you land.";
 "focus.how_it_works.filter.body" = "Open Settings > Focus on this device, pick a Focus, add Home Assistant under Focus Filters and choose the matching name.";
 "focus.how_it_works.filter.title" = "Pair it with a Focus";
 "focus.how_it_works.intro" = "iOS tells apps that a Focus is on, but never which one. A Focus Filter is the one place iOS lets you hand that detail to an app, so you tell it the name once and it reports it from then on.";
@@ -1095,6 +1096,7 @@
 "live_activity.sample.count_down.note" = "chronometer with when: 2700 and when_relative: true — a 45-minute countdown. The tinted timer bar (progress_bar_color) drains as time runs out.";
 "live_activity.sample.count_down.summary" = "A 45-minute countdown, like a kitchen timer.";
 "live_activity.sample.count_down.title" = "Oven Timer · 45 min Countdown";
+"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
 "live_activity.sample.count_up.note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up — showing elapsed time since the activity started. No progress bar: an unbounded count-up has no end. To count up toward a target, use a negative when instead.";
 "live_activity.sample.count_up.summary" = "A timer that counts up from zero.";
 "live_activity.sample.count_up.title" = "Washing Machine · Count-Up Timer";
@@ -1134,6 +1136,10 @@
 "live_activity.sample.washing.note" = "Progress advances through five named stages; criticalText tracks the current stage. The icon swaps to a check on completion.";
 "live_activity.sample.washing.summary" = "A wash cycle moving through each of its stages.";
 "live_activity.sample.washing.title" = "Washing Machine · Stage Labels";
+"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.title" = "Workout · 20 min Session";
 "live_activity.samples.animated_footer" = "Start drives the activity through several updates. Lock the screen to watch them live.";
 "live_activity.samples.animated_title" = "Animowany";
 "live_activity.samples.copied" = "Skopiowano";
@@ -1311,6 +1317,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "nfc.write.start_message" = "Przytrzymaj %@ w pobliżu tagu NFC który chcesz zapisać";
 "nfc.write.success_message" = "Zapisano Tag!";
 "no_label" = "Nie";
+"notification_action_failed.body" = "Your choice may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.body_with_action" = "“%@” may not have reached Home Assistant. Check your connection and try again.";
+"notification_action_failed.title" = "Notification action failed";
 "notification_service.failed_to_load" = "Nie udało się załadować załącznika";
 "notification_service.loading_dynamic_actions" = "Ładowanie akcji...";
 "notification_service.parser.camera.invalid_entity" = "Podane entity_id jest nieprawidłowe.";
@@ -1611,6 +1620,9 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "sensors.camera_stream.setting.stream_port" = "Stream port";
 "sensors.camera_stream.setting.username" = "Username";
 "sensors.geocoded_location.setting.use_zones" = "Użyj nazwy strefy";
+"server_certificate.summary.fingerprint" = "SHA-256 fingerprint: %@";
+"server_certificate.summary.issuer" = "Issued by: %@";
+"server_certificate.summary.subject" = "Issued to: %@";
 "server_identity.about.conflicting.header" = "Servers sharing an ID";
 "server_identity.about.fix.body" = "Give one of the servers a new ID. On the same network Home Assistant offers this in Settings › Repairs. Otherwise remove the file .storage/core.uuid on one server and restart it. Data and configuration are not affected.";
 "server_identity.about.fix.title" = "How to fix it";
@@ -2029,6 +2041,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.reset_app.toast.title" = "Deleting app data";
 "settings.debugging.shake_disclaimer.title" = "Now when you shake the app you can access debug features.";
 "settings.debugging.shake_disclaimer_optional.title" = "Shake the App to open debug";
+"settings.debugging.show_camera_stream_type_badge.title" = "Show camera stream type badge";
 "settings.debugging.simulate_restored_device.alert_title" = "Simulate a restore from another device?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Simulate Restore";
 "settings.debugging.simulate_restored_device.message" = "Marks every server as registered by another device, as if this app's data had been restored from a backup of another phone. The next time the app comes to the foreground, it asks whether to keep those registrations or set this device up as a new one. Nothing is sent to your servers until you choose.";
@@ -2202,7 +2215,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings.widgets.select.footer.title" = "Select a widget to add this entity to.";
 "settings.widgets.select.item_count.title" = "%li items";
 "settings.widgets.select.title" = "Add to Widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widżety";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Twoje widżety";
 "settings_details.actions.actions_synced.empty" = "Brak zsynchronizowanych akcji";
 "settings_details.actions.actions_synced.footer" = "Działania zdefiniowane w pliku .yaml nie są edytowalne na urządzeniu.";
@@ -2484,8 +2500,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings_sensors.loading_error.title" = "Nie udało się załadować sensorów";
 "settings_sensors.periodic_update.description" = "Po włączeniu te sensory będą aktualizować się z tą częstotliwością, gdy aplikacja jest otwarta na pierwszym planie.";
 "settings_sensors.periodic_update.description_foreground" = "This frequency only applies while the app is open on screen. While the app is in the background, iOS decides when it can update sensors.";
+"settings_sensors.periodic_update.description_local_push" = "This frequency applies while the app is open on screen and whenever Local Push is connected. Otherwise, iOS decides when the app can update sensors in the background.";
 "settings_sensors.periodic_update.description_mac" = "Po włączeniu te sensory będą aktualizować się z tą częstotliwością, gdy aplikacja jest otwarta. Niektóre sensory będą aktualizować się częściej.";
 "settings_sensors.periodic_update.foreground_header" = "When app is open";
+"settings_sensors.periodic_update.local_push_warning" = "While Local Push is connected, sensors also update at this frequency in the background, which can drain your battery.";
 "settings_sensors.periodic_update.off" = "Wyłączona";
 "settings_sensors.periodic_update.title" = "Okresowa aktualizacja";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3156,6 +3174,8 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.add_to.option.NfcTag.title" = "NFC Tag";
 "web_view.add_to.option.WatchComplication.title" = "Watch Complication";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "This address reached a Home Assistant system that doesn't know this device. This usually happens when two systems, such as an old one or a restored backup, are connected to the same Home Assistant Link. Disconnect the other one from Home Assistant Link, then log in again.";
+"web_view.empty_state.answered_by_another_server.title" = "Two Home Assistant systems share this address";
 "web_view.empty_state.body" = "Please check your connection or try again later. If Home Assistant is restarting it will reconnect after it is back online.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Clean cache and reload";
 "web_view.empty_state.client_certificate.import_button" = "Importuj certyfikat";
@@ -3169,6 +3189,9 @@ While no URL is considered safe, this server's data won't sync to the watch and 
 "web_view.empty_state.open_settings_button" = "Open App settings";
 "web_view.empty_state.reauthenticate_button" = "Re-authenticate";
 "web_view.empty_state.retry_button" = "Retry";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ uses a certificate this device doesn't trust, such as a self-signed one or one from your own certificate authority. Trust it only if you set up this certificate yourself.";
+"web_view.empty_state.server_certificate.untrusted.title" = "Certificate not trusted";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Trust certificate";
 "web_view.empty_state.title" = "You're disconnected";
 "web_view.no_url_available.body" = "🔐  Due to your security choices, there's no URL that we are allowed to use. \
 \

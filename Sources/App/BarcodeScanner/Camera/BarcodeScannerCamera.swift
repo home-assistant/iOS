@@ -12,6 +12,7 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     private var isCaptureSessionConfigured = false
     private var deviceInput: AVCaptureDeviceInput?
     private var videoOutput: AVCaptureVideoDataOutput?
+    private var videoOrientation: AVCaptureVideoOrientation = .portrait
     private let metadataOutput = AVCaptureMetadataOutput()
     private var sessionQueue: DispatchQueue!
     private let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -83,6 +84,10 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
 
     var isPreviewPaused = false
 
+    /// Where camera access is read and asked for. Replaceable so tests never raise the system prompt.
+    var authorizationStatus: () -> AVAuthorizationStatus = { AVCaptureDevice.authorizationStatus(for: .video) }
+    var requestAccess: () async -> Bool = { await AVCaptureDevice.requestAccess(for: .video) }
+
     lazy var previewStream: AsyncStream<CIImage>? = AsyncStream { continuation in
         addToPreviewStream = { [weak self] ciImage in
             guard let self else { return }
@@ -100,12 +105,13 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
         feedbackGenerator.prepare()
     }
 
-    private func configureCaptureSession(completionHandler: (_ success: Bool) -> Void) {
+    func configureCaptureSession(completionHandler: (_ success: Bool) -> Void) {
         var success = false
 
         captureSession.beginConfiguration()
 
         defer {
+            applyVideoOrientation()
             self.captureSession.commitConfiguration()
             completionHandler(success)
         }
@@ -167,14 +173,14 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     }
 
     private func checkAuthorization() async -> Bool {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        switch authorizationStatus() {
         case .authorized:
             Current.Log.info("Camera access authorized.")
             return true
         case .notDetermined:
             Current.Log.info("Camera access not determined.")
             sessionQueue.suspend()
-            let status = await AVCaptureDevice.requestAccess(for: .video)
+            let status = await requestAccess()
             sessionQueue.resume()
             return status
         case .denied:
@@ -306,15 +312,26 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
         }
     }
 
-    // TODO: Modernization - `UIScreen.main` is deprecated. Rotate frames with
-    // `AVCaptureDevice.RotationCoordinator` (iOS 17+) driven by the preview, or read the screen of the
-    // window hosting the preview (`view.window?.windowScene?.screen`) instead of the main screen.
-    private var deviceOrientation: UIDeviceOrientation {
-        var orientation = UIDevice.current.orientation
-        if orientation == UIDeviceOrientation.unknown {
-            orientation = UIScreen.main.orientation
+    var currentVideoOrientation: AVCaptureVideoOrientation {
+        get async {
+            await withCheckedContinuation { continuation in
+                sessionQueue.async { [self] in
+                    continuation.resume(returning: videoOrientation)
+                }
+            }
         }
-        return orientation
+    }
+
+    func updateVideoOrientation(for interfaceOrientation: UIInterfaceOrientation) {
+        guard let orientation = AVCaptureVideoOrientation(interfaceOrientation: interfaceOrientation) else { return }
+        sessionQueue.async { [self] in
+            videoOrientation = orientation
+            applyVideoOrientation()
+        }
+    }
+
+    private func applyVideoOrientation() {
+        videoOutput?.connection(with: .video)?.setVideoOrientationIfSupported(videoOrientation)
     }
 }
 
@@ -325,12 +342,6 @@ extension BarcodeScannerCamera: AVCaptureVideoDataOutputSampleBufferDelegate {
         from connection: AVCaptureConnection
     ) {
         guard let pixelBuffer = sampleBuffer.imageBuffer else { return }
-
-        if connection.isVideoOrientationSupported,
-           let videoOrientation = AVCaptureVideoOrientation(deviceOrientation: deviceOrientation) {
-            connection.videoOrientation = videoOrientation
-        }
-
         addToPreviewStream?(CIImage(cvPixelBuffer: pixelBuffer))
     }
 }

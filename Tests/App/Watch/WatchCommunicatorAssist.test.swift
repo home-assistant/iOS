@@ -883,6 +883,140 @@ final class WatchCommunicatorAssistTests: XCTestCase {
             ["content": ["content": "Done"]],
         ]]).assistMessages.isEmpty)
     }
+
+    // MARK: - Uploads and prompts the phone cannot use
+
+    private func upload(
+        _ chunk: Data,
+        index: Int,
+        of totalChunks: Int,
+        recordingId: String,
+        serverId: String
+    ) -> [HAWatchConnectivity.ImmediateMessage] {
+        var replies: [HAWatchConnectivity.ImmediateMessage] = []
+        let payload = AssistAudioChunkPayload(
+            chunkData: chunk,
+            chunkIndex: index,
+            totalChunks: totalChunks,
+            sampleRate: 16000,
+            pipelineId: "pipeline",
+            serverId: serverId,
+            recordingId: recordingId
+        )
+        service.handleAssistAudioChunkedMessage(.init(
+            identifier: InteractiveImmediateMessages.assistAudioDataChunked.rawValue,
+            content: payload.content,
+            reply: { replies.append($0) }
+        ))
+        return replies
+    }
+
+    private var assistErrorCodes: [String] {
+        messages(.assistError).compactMap { AssistErrorPayload(content: $0.content)?.code }
+    }
+
+    func testWholeRecordingForAnUnknownServerReportsTheError() {
+        let replies = upload(audioData, index: 0, of: 1, recordingId: "recording", serverId: "unknown")
+
+        XCTAssertEqual(replies.map(\.identifier), [InteractiveImmediateResponses.assistAudioChunkAck.rawValue])
+        XCTAssertNil(assistService.assistSource)
+        XCTAssertEqual(assistErrorCodes, ["unknown_server"])
+    }
+
+    func testUnreadableUploadChunkIsDropped() {
+        var replies: [HAWatchConnectivity.ImmediateMessage] = []
+        service.handleAssistAudioChunkedMessage(.init(
+            identifier: InteractiveImmediateMessages.assistAudioDataChunked.rawValue,
+            content: ["chunkIndex": "zero"],
+            reply: { replies.append($0) }
+        ))
+
+        XCTAssertTrue(replies.isEmpty)
+        XCTAssertNil(assistService.assistSource)
+        XCTAssertTrue(sentMessages.isEmpty)
+    }
+
+    /// An upload that goes quiet for a minute is dropped when the next chunk of any upload arrives,
+    /// so its remaining chunks start a new upload instead of completing the abandoned one.
+    func testUploadThatWentQuietIsDroppedBeforeTheNextChunk() {
+        let previousDate = Current.date
+        defer { Current.date = previousDate }
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+
+        // Within the timeout the first upload completes even with another one in between.
+        Current.date = { start }
+        _ = upload(Data([1]), index: 0, of: 2, recordingId: "kept", serverId: "unknown")
+        Current.date = { start.addingTimeInterval(59) }
+        _ = upload(Data([2]), index: 0, of: 1, recordingId: "other", serverId: "unknown")
+        _ = upload(Data([3]), index: 1, of: 2, recordingId: "kept", serverId: "unknown")
+        XCTAssertEqual(assistErrorCodes, ["unknown_server", "unknown_server"])
+
+        sentMessages = []
+        Current.date = { start }
+        _ = upload(Data([1]), index: 0, of: 2, recordingId: "abandoned", serverId: "unknown")
+        Current.date = { start.addingTimeInterval(61) }
+        _ = upload(Data([2]), index: 0, of: 1, recordingId: "other", serverId: "unknown")
+        _ = upload(Data([3]), index: 1, of: 2, recordingId: "abandoned", serverId: "unknown")
+        XCTAssertEqual(assistErrorCodes, ["unknown_server"])
+    }
+
+    func testUnreadablePromptIsAcknowledgedWithAnError() {
+        var replies: [HAWatchConnectivity.ImmediateMessage] = []
+        service.handleAssistTextInputMessage(.init(
+            identifier: InteractiveImmediateMessages.assistTextInput.rawValue,
+            content: [:],
+            reply: { replies.append($0) }
+        ))
+
+        XCTAssertEqual(replies.map(\.identifier), [InteractiveImmediateResponses.assistTextInputAck.rawValue])
+        XCTAssertEqual(assistErrorCodes, ["invalid_payload"])
+        XCTAssertNil(assistService.assistSource)
+    }
+
+    func testPromptForAnUnknownServerIsAcknowledgedWithAnError() {
+        var replies: [HAWatchConnectivity.ImmediateMessage] = []
+        service.handleAssistTextInputMessage(.init(
+            identifier: InteractiveImmediateMessages.assistTextInput.rawValue,
+            content: AssistTextInputPayload(text: "Hi", pipelineId: "pipeline", serverId: "unknown").content,
+            reply: { replies.append($0) }
+        ))
+
+        XCTAssertEqual(replies.map(\.identifier), [InteractiveImmediateResponses.assistTextInputAck.rawValue])
+        XCTAssertEqual(assistErrorCodes, ["unknown_server"])
+        XCTAssertNil(assistService.assistSource)
+    }
+
+    func testUploadsAndPromptsReachTheirHandlersThroughTheMessageRouter() {
+        service.setupMessages()
+
+        route(.assistAudioDataChunked, AssistAudioChunkPayload(
+            chunkData: audioData,
+            chunkIndex: 0,
+            totalChunks: 1,
+            sampleRate: 16000,
+            pipelineId: "pipeline",
+            serverId: server.identifier.rawValue,
+            recordingId: "recording"
+        ).content)
+        XCTAssertEqual(
+            assistService.assistSource,
+            .audio(pipelineId: "pipeline", audioSampleRate: 16000, tts: true)
+        )
+
+        route(.assistTextInput, AssistTextInputPayload(
+            text: "Lights on",
+            pipelineId: "pipeline",
+            serverId: server.identifier.rawValue
+        ).content)
+        XCTAssertEqual(assistService.assistSource, .text(input: "Lights on", pipelineId: "pipeline", expectTTS: true))
+    }
+
+    func testStreamedResponseChunksAreNotForwarded() {
+        service.didReceiveStreamResponseChunk("partial answer")
+
+        flushMainQueue()
+        XCTAssertTrue(sentMessages.isEmpty)
+    }
 }
 
 @MainActor

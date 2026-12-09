@@ -203,6 +203,18 @@ class LocalPushManagerTests: XCTestCase {
         XCTAssertTrue(sub.cancellable.wasCancelled)
     }
 
+    func testWithoutAnAPIThereIsNoSubscriptionToCancel() {
+        api.server.info.connection.set(address: nil, for: .external)
+        api.server.info.connection.set(address: nil, for: .internal)
+        api.server.info.connection.cloudhookURL = nil
+        api.server.info.connection.set(address: nil, for: .remoteUI)
+
+        setUpManager(webhookID: "webhook1")
+        manager.invalidate()
+
+        XCTAssertTrue(apiConnection.pendingSubscriptions.isEmpty)
+    }
+
     func testEventSuccessfullyAddedWithoutConfirmId() throws {
         setUpManager(webhookID: "webhook1")
 
@@ -591,6 +603,7 @@ class LocalPushManagerTests: XCTestCase {
                 "text_color": "#FFFFFF",
                 "progress_bar_color": "#03A9F4",
                 "progress_bar_direction": "decreasing",
+                "timer_start": 1_796_407_200,
                 "relevance_score": 0.7,
             ],
         ]))
@@ -601,6 +614,7 @@ class LocalPushManagerTests: XCTestCase {
         XCTAssertEqual(ha["text_color"] as? String, "#FFFFFF")
         XCTAssertEqual(ha["progress_bar_color"] as? String, "#03A9F4")
         XCTAssertEqual(ha["progress_bar_direction"] as? String, "decreasing")
+        XCTAssertEqual(ha["timer_start"] as? Int, 1_796_407_200)
         XCTAssertEqual(ha["notification_icon_color"] as? String, "#FF0000")
         XCTAssertEqual(ha["relevance_score"] as? Double, 0.7)
     }

@@ -31,18 +31,12 @@ struct WidgetEntitiesAppEntityQuery: EntityQuery, EntityStringQuery {
         collection(for: entitiesPerServer())
     }
 
-    /// Scoped to the configured server as a flat list. Without one — the picker opened before the
-    /// server parameter resolved — every server's entities are offered, grouped under its name.
+    /// Scoped to the configured server as a flat list, the default one until another is picked.
     private func collection(
         for entitiesPerServer: [(Server, [WidgetEntitiesAppEntity])]
     ) -> IntentItemCollection<WidgetEntitiesAppEntity> {
-        if let server = config?.server {
-            let items = entitiesPerServer.first { $0.0.identifier.rawValue == server.id }?.1 ?? []
-            return .init(items: items)
-        }
-        return .init(sections: entitiesPerServer.map { server, items in
-            .init(.init(stringLiteral: server.info.name), items: items)
-        })
+        let serverId = IntentServerAppEntity.pickerServerId(selected: config?.server.id)
+        return .init(items: entitiesPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? [])
     }
 
     /// Every server's entities as the picker offers them: sorted by name, or ranked by relevance

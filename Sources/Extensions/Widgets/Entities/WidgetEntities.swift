@@ -17,28 +17,30 @@ struct WidgetEntities: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.entities.rawValue,
             provider: WidgetEntitiesTimelineProvider()
-        ) { timelineEntry in
-            WidgetBasicContainerView(
-                emptyViewGenerator: {
-                    AnyView(WidgetEmptyStateView(message: L10n.Widgets.Entities.notConfigured))
-                },
-                contents: modelsForWidget(
-                    items: timelineEntry.items,
-                    infoProvider: timelineEntry.magicItemInfoProvider,
-                    states: timelineEntry.entitiesState
-                ),
-                type: .custom,
-                showLastUpdate: timelineEntry.showLastUpdateTime,
-                showServerName: timelineEntry.serverName != nil,
-                serverName: timelineEntry.serverName,
-                widgetKind: .entities
-            )
-        }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.Entities.title)
-        .description(L10n.Widgets.Entities.description)
-        .supportedFamilies(WidgetEntitiesSupportedFamilies.families)
-        .disfavoredInCarPlayIfAvailable(for: WidgetEntitiesSupportedFamilies.families)
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.Entities.title)
+            .description(L10n.Widgets.Entities.description)
+            .supportedFamilies(WidgetEntitiesSupportedFamilies.families)
+            .disfavoredInCarPlayIfAvailable(for: WidgetEntitiesSupportedFamilies.families)
+    }
+
+    func content(for timelineEntry: WidgetEntitiesEntry) -> some View {
+        WidgetBasicContainerView(
+            emptyViewGenerator: {
+                AnyView(WidgetEmptyStateView(message: L10n.Widgets.Entities.notConfigured))
+            },
+            contents: modelsForWidget(
+                items: timelineEntry.items,
+                infoProvider: timelineEntry.magicItemInfoProvider,
+                states: timelineEntry.entitiesState
+            ),
+            type: .custom,
+            showLastUpdate: timelineEntry.showLastUpdateTime,
+            showServerName: timelineEntry.serverName != nil,
+            serverName: timelineEntry.serverName,
+            widgetKind: .entities
+        )
     }
 
     /// States are not optional for this widget, so every tile that has a state shows it and takes
@@ -46,7 +48,8 @@ struct WidgetEntities: Widget {
     func modelsForWidget(
         items: [MagicItem],
         infoProvider: MagicItemProviderProtocol,
-        states: [MagicItem: WidgetEntityState]
+        states: [MagicItem: WidgetEntityState],
+        tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         items.map { magicItem in
             let info = infoProvider.getInfo(for: magicItem)
@@ -79,8 +82,8 @@ struct WidgetEntities: Widget {
             // The icon controls the entity and the rest of the tile opens it, the way the
             // frontend's tile card behaves. An entity the widget can't act on has both halves
             // opening it, so there is nothing to split and the tile stays a single control.
-            let iconInteractionType = magicItem.widgetInteractionType
-            let tapInteractionType = magicItem.widgetTapInteractionType
+            let iconInteractionType = magicItem.widgetInteractionType(defaults: tileActionDefaults)
+            let tapInteractionType = magicItem.widgetTapInteractionType(defaults: tileActionDefaults)
             let isSplit = iconInteractionType != tapInteractionType
             return WidgetBasicViewModel(
                 id: magicItem.serverUniqueId,
@@ -90,7 +93,7 @@ struct WidgetEntities: Widget {
                 interactionType: isSplit ? tapInteractionType : iconInteractionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(defaults: tileActionDefaults),
                 textColor: Color(uiColor: .label),
                 iconColor: iconColor,
                 backgroundColor: Color.tileBackground,

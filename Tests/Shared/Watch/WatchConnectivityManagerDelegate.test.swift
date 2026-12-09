@@ -28,9 +28,14 @@ struct WatchConnectivityManagerDelegateTests {
         ) {}
         func updateApplicationContextProxy(_ applicationContext: [String: Any]) throws {}
         func transferUserInfoProxy(_ userInfo: [String: Any]) -> WCTransferHandle { Handle() }
+        /// Returned for the next file or complication transfer instead of a fresh handle, so a test can
+        /// finish that transfer through the delegate.
+        var fileHandle: WCTransferHandle?
+        var complicationHandle: WCTransferHandle?
+
         func transferFileProxy(_ file: URL, metadata: [String: Any]?) -> WCTransferHandle {
             files.append((file, metadata))
-            return Handle()
+            return fileHandle ?? Handle()
         }
 
         var isPairedProxy = true
@@ -38,7 +43,9 @@ struct WatchConnectivityManagerDelegateTests {
         var isComplicationEnabledProxy = true
         var remainingComplicationUserInfoTransfersProxy = 7
         var watchDirectoryURLProxy: URL? = URL(fileURLWithPath: "/tmp/watch")
-        func transferCurrentComplicationUserInfoProxy(_ userInfo: [String: Any]) -> WCTransferHandle { Handle() }
+        func transferCurrentComplicationUserInfoProxy(_ userInfo: [String: Any]) -> WCTransferHandle {
+            complicationHandle ?? Handle()
+        }
     }
 
     private final class Box<T>: @unchecked Sendable {
@@ -185,6 +192,62 @@ struct WatchConnectivityManagerDelegateTests {
         #expect(manager.currentWatchState.appState == .notInstalled)
         #expect(manager.currentWatchState.complicationState == .notEnabled)
         #expect(manager.currentWatchState.numberOfComplicationUpdatesAvailableToday == 0)
+    }
+
+    /// WatchConnectivity's transfer objects can't be built through their API; the runtime still makes
+    /// one, which is all the delegate uses them for: their identity.
+    private func makeTransfer<T: NSObject>(_ type: T.Type) throws -> T {
+        try #require((type as NSObject.Type).init() as? T)
+    }
+
+    @Test func aFailedFileTransferFinishesItsCompletion() throws {
+        let fake = FakeSession()
+        let transfer = try makeTransfer(WCSessionFileTransfer.self)
+        fake.fileHandle = transfer
+        let manager = WatchConnectivityManager(session: fake)
+        let results = Box<Bool>()
+
+        manager.transfer(HAWatchConnectivity.Blob(identifier: "blob", content: Data([1]))) { result in
+            if case .failure = result { results.append(false) } else { results.append(true) }
+        }
+        manager.session(wcSession, didFinish: transfer, error: NSError(domain: WCErrorDomain, code: 7007))
+
+        #expect(results.all == [false])
+    }
+
+    @Test func aFinishedComplicationTransferReportsTheRemainingBudget() throws {
+        let fake = FakeSession()
+        let transfer = try makeTransfer(WCSessionUserInfoTransfer.self)
+        fake.complicationHandle = transfer
+        let manager = WatchConnectivityManager(session: fake)
+        let remaining = Box<Int>()
+        let failures = Box<Bool>()
+
+        manager.transfer(HAWatchConnectivity.ComplicationInfo(content: ["requestedAt": 1])) { result in
+            switch result {
+            case let .success(count): remaining.append(count)
+            case .failure: failures.append(true)
+            }
+        }
+        manager.session(wcSession, didFinish: transfer, error: nil)
+
+        #expect(remaining.all == [7])
+        #expect(failures.all.isEmpty)
+    }
+
+    @Test func aFailedGuaranteedMessageIsLoggedAndResolved() throws {
+        let fake = FakeSession()
+        let transfer = try makeTransfer(WCSessionUserInfoTransfer.self)
+        fake.complicationHandle = transfer
+        let manager = WatchConnectivityManager(session: fake)
+        let failures = Box<Bool>()
+
+        manager.transfer(HAWatchConnectivity.ComplicationInfo(content: [:])) { result in
+            if case .failure = result { failures.append(true) }
+        }
+        manager.session(wcSession, didFinish: transfer, error: NSError(domain: WCErrorDomain, code: 7007))
+
+        #expect(failures.all == [true])
     }
 
     /// Reads every proxy of the real `WCSession` conformance. The default session is never activated

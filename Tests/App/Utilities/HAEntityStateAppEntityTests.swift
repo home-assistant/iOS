@@ -61,6 +61,29 @@ struct HAEntityStateAppEntityTests {
         #expect(result.iconName == "mdi:ceiling-light")
     }
 
+    /// Shortcuts lists the entity by name with its formatted state, whichever kind of icon it has.
+    @Test func displaysTheNameAndFormattedState() throws {
+        let live = try makeLiveState(
+            entityId: "light.kitchen_ceiling",
+            state: "on",
+            attributes: ["friendly_name": "Kitchen ceiling"]
+        )
+        var result = HAEntityStateAppEntity(
+            entity: makeEntity(entityId: "light.kitchen_ceiling", area: "Kitchen"),
+            state: live
+        )
+
+        let material = result.displayRepresentation
+        #expect(String(localized: material.title) == "Kitchen ceiling")
+        #expect(material.subtitle.map { String(localized: $0) } == result.formattedState)
+        #expect(material.image != nil)
+
+        result.iconName = "lightbulb"
+        let symbol = result.displayRepresentation
+        #expect(String(localized: symbol.title) == "Kitchen ceiling")
+        #expect(symbol.image != nil)
+    }
+
     @Test func emptyContextBecomesAbsent() throws {
         let live = try makeLiveState(entityId: "light.kitchen_ceiling", state: "off", attributes: [:])
 

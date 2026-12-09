@@ -323,6 +323,45 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertNil(api.receivedInfo, "nothing is sent until there is something to send")
     }
 
+    /// Runs what tapping `title` in `alert` would run.
+    private func tap(_ title: String, in alert: UIAlertController) throws {
+        let action = try XCTUnwrap(alert.actions.first { $0.title == title })
+        typealias Handler = @convention(block) (UIAlertAction) -> Void
+        let block = try XCTUnwrap(action.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(action)
+    }
+
+    @MainActor
+    func testTappingAnActionInTheAlertRunsIt() throws {
+        let alert = sut.makeAlert(
+            for: [NotificationAction(identifier: "OPEN", title: "Open the gate")],
+            content: content(category: "GATE"),
+            server: server
+        )
+
+        try tap("Open the gate", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "OPEN")
+        XCTAssertEqual(api.receivedInfo?.category, "GATE")
+    }
+
+    @MainActor
+    func testTappingSendInTheReplyAlertSendsWhatWasTyped() throws {
+        let action = NotificationAction(
+            identifier: "REPLY",
+            title: "Reply",
+            textInput: true,
+            textInputButtonTitle: "Send"
+        )
+        let alert = sut.makeTextInputAlert(for: action, content: content(), server: server)
+        alert.textFields?.first?.text = "five minutes"
+
+        try tap("Send", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "REPLY")
+        XCTAssertEqual(api.receivedInfo?.textInput, "five minutes")
+    }
+
     /// The reply alert is where the text comes from, so sending reads it back out of that alert.
     @MainActor
     func testSendsWhatWasTypedIntoTheReplyAlert() {
@@ -350,10 +389,24 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertEqual(api.receivedInfo?.textInput, "")
     }
 
-    /// Home Assistant rejecting the action is handled rather than left as an unhandled rejection.
     @MainActor
-    func testHandlesHomeAssistantRejectingTheAction() {
-        api.failure = FakeTapActionAPI.TestError.any
+    func testTellsTheUserWhenHomeAssistantRejectsTheAction() {
+        assertTellsTheUser(whenTheActionFailsWith: FakeTapActionAPI.TestError.any)
+    }
+
+    @MainActor
+    func testTellsTheUserWhenTheRequestIsCancelled() {
+        assertTellsTheUser(whenTheActionFailsWith: NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+    }
+
+    @MainActor
+    private func assertTellsTheUser(whenTheActionFailsWith error: Error) {
+        let previousDispatcher = Current.notificationDispatcher
+        let dispatcher = MockLocalNotificationDispatcher()
+        Current.notificationDispatcher = dispatcher
+        defer { Current.notificationDispatcher = previousDispatcher }
+
+        api.failure = error
 
         sut.perform(
             NotificationAction(identifier: "OPEN", title: "Open the gate"),
@@ -362,12 +415,18 @@ final class NotificationTapActionPresenterTests: XCTestCase {
             textInput: nil
         )
 
-        // Nothing observable comes back from a rejected action, so this just lets the promise settle.
-        let settled = expectation(description: "settled")
-        settled.isInverted = true
-        wait(for: [settled], timeout: 0.5)
+        let notified = expectation(
+            for: NSPredicate { _, _ in dispatcher.lastNotificationSent != nil },
+            evaluatedWith: nil
+        )
+        wait(for: [notified], timeout: 5)
 
         XCTAssertEqual(api.receivedInfo?.identifier, "OPEN")
+        XCTAssertEqual(dispatcher.lastNotificationSent?.id, .notificationActionFailed)
+        XCTAssertEqual(
+            dispatcher.lastNotificationSent?.body,
+            L10n.NotificationActionFailed.bodyWithAction("Open the gate")
+        )
     }
 
     @MainActor

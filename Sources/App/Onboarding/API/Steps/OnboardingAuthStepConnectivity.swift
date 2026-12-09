@@ -116,8 +116,7 @@ class OnboardingAuthStepConnectivity: NSObject, OnboardingAuthPreStep, URLSessio
                 errors.append(underlying)
             }
 
-            // swiftformat:disable:next preferKeyPath
-            let alertMessage = errors.map { $0.localizedDescription }.joined(separator: "\n\n")
+            let alertMessage = ServerCertificateTrustMessage.make(reasons: errors, trust: secTrust)
 
             presenter.present(certificateTrustRequest: OnboardingCertificateTrustRequest(
                 message: alertMessage,
