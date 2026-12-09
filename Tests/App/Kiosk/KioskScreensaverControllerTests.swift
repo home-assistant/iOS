@@ -189,9 +189,9 @@ final class KioskScreensaverControllerTests: XCTestCase {
         XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
     }
 
-    /// iOS putting the screen back while the screensaver is dimmed is caught as soon as iOS reports the
-    /// change; once the screensaver is gone, brightness changes are left alone.
-    func testBrightnessChangeWhileDimmedDimsAgain() throws {
+    /// iOS putting the screen back to its earlier brightness while the screensaver is dimmed is caught as
+    /// soon as iOS reports the change; once the screensaver is gone, brightness changes are left alone.
+    func testScreenPutBackWhileDimmedDimsAgain() throws {
         let screen = FakeScreen(brightness: 0.8, ignoresNextChange: false)
         defer { screen.restore() }
         // Long enough that only the brightness notification can dim the screen again during the test.
@@ -201,7 +201,7 @@ final class KioskScreensaverControllerTests: XCTestCase {
         waitUntil("screensaver active") { controller.isActive }
         XCTAssertEqual(screen.brightness, 0.3, accuracy: 0.001)
 
-        screen.brightness = 1
+        screen.brightness = 0.8
         NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
         waitUntil("dimmed again after the brightness change", timeout: 30) {
             abs(screen.brightness - 0.3) < 0.001
@@ -216,6 +216,24 @@ final class KioskScreensaverControllerTests: XCTestCase {
         // A short wait for something that must not happen.
         pumpMainQueue(for: 0.5)
         XCTAssertEqual(screen.brightness, 0.6, accuracy: 0.001)
+    }
+
+    /// A brightness set on purpose while the screensaver is dimmed, such as with `kiosk_set_brightness`, is
+    /// neither the dim level nor the earlier brightness, so it is kept.
+    func testBrightnessSetWhileDimmedIsKept() throws {
+        let screen = FakeScreen(brightness: 0.8, ignoresNextChange: false)
+        defer { screen.restore() }
+        let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 0.2)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.3, accuracy: 0.001)
+
+        screen.brightness = 0.5
+        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        // A short wait for something that must not happen, spanning several periodic checks.
+        pumpMainQueue(for: 1)
+        XCTAssertEqual(screen.brightness, 0.5, accuracy: 0.001)
     }
 
     /// Stands in for the screen through the environment's brightness hooks, optionally ignoring the first

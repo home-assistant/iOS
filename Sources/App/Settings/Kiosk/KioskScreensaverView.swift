@@ -363,15 +363,17 @@ final class KioskScreensaverController: ObservableObject {
     }
     #endif
 
-    /// While the screensaver has the screen dimmed, puts the dim level back if the screen is elsewhere.
-    /// A change the user makes in Control Center makes the app inactive, which restores the brightness
-    /// and ends dimming first, so it is never fought here.
+    /// While the screensaver has the screen dimmed, dims it again if it is back at the brightness it had
+    /// before dimming: iOS either never applied the dim level or put the screen back. Any other brightness
+    /// was set on purpose, such as with `kiosk_set_brightness`, and is left alone. A change the user makes
+    /// in Control Center makes the app inactive, which restores the brightness and ends dimming first.
     private func dimAgainIfScreenDidNotFollow() {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        guard brightnessBeforeDimming != nil, shouldDimBrightness else { return }
+        guard let brightnessBeforeDimming, shouldDimBrightness else { return }
         let current = Current.screenBrightness()
-        guard abs(current - dimLevel) > Self.dimLevelTolerance else { return }
-        Current.Log.info("Kiosk: screen brightness is \(current), not the dim level \(dimLevel), dimming again")
+        guard abs(current - dimLevel) > Self.dimLevelTolerance,
+              abs(current - brightnessBeforeDimming) <= Self.dimLevelTolerance else { return }
+        Current.Log.info("Kiosk: screen brightness is back at \(current), not the dim level \(dimLevel), dimming again")
         Current.setScreenBrightness(dimLevel)
         #endif
     }
