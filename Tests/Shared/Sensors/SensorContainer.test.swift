@@ -661,6 +661,15 @@ class SensorContainerTests: XCTestCase {
         }
     }
 
+    /// Reports one sensor, from the app process only.
+    private final class MockAppProcessSensorProvider: AppProcessSensorProvider {
+        required init(request: SensorProviderRequest) {}
+
+        func sensors() -> Promise<[WebhookSensor]> {
+            .value([WebhookSensor(name: "app-process", uniqueID: "app-process")])
+        }
+    }
+
     /// The live signaler of a provider the container has read once, wired to the observer.
     private func liveSignaler() throws -> MockUpdateSignaler {
         container.register(provider: MockSensorProvider.self)
@@ -744,14 +753,6 @@ private class MockSensorProvider: SensorProvider {
 
     func sensors() -> Promise<[WebhookSensor]> {
         returnedPromise
-    }
-}
-
-private class MockAppProcessSensorProvider: AppProcessSensorProvider {
-    required init(request: SensorProviderRequest) {}
-
-    func sensors() -> Promise<[WebhookSensor]> {
-        .value([WebhookSensor(name: "app-process", uniqueID: "app-process")])
     }
 }
 
