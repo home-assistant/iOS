@@ -257,7 +257,11 @@ public class SensorContainer {
         )
 
         let generatedBatches = firstly {
+            let isAppExtension = Current.isAppExtension
             let promises = providers.read { $0 }
+                .filter { providerType in
+                    !(isAppExtension && providerType is AppProcessSensorProvider.Type)
+                }
                 .filter { providerType in
                     if let limitedTo {
                         return limitedTo.contains(where: { ObjectIdentifier($0) == ObjectIdentifier(providerType) })
