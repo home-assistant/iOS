@@ -90,6 +90,21 @@ class LocalPushEventTests: XCTestCase {
         XCTAssertEqual(content.userInfo["mode"] as? String, "clock")
     }
 
+    func testKioskKeepScreenOnValueIsPassedThrough() throws {
+        for enabled in [true, false] {
+            let data = HAData.dictionary([
+                "message": "kiosk_set_keep_screen_on",
+                "data": [
+                    "enabled": enabled,
+                ],
+            ])
+
+            let content = try LocalPushEvent(data: data).content(server: server)
+
+            XCTAssertEqual(content.userInfo["enabled"] as? Bool, enabled)
+        }
+    }
+
     func testFullWithoutSound() {
         let event = LocalPushEvent(
             headers: [:],
