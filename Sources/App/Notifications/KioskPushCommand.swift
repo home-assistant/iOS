@@ -12,6 +12,8 @@ enum KioskPushCommand: String, CaseIterable {
     case setVolume = "kiosk_set_volume"
     case setScreensaverMode = "kiosk_set_screensaver_mode"
     case setScreensaverBrightness = "kiosk_set_screensaver_brightness"
+    case keepScreenOn = "kiosk_keep_screen_on"
+    case allowScreenSleep = "kiosk_allow_screen_sleep"
     case reload = "kiosk_reload"
     case defaultDashboard = "kiosk_default"
 
@@ -36,8 +38,8 @@ enum KioskPushCommand: String, CaseIterable {
             return "level"
         case .setVolume:
             return "volume"
-        case .showScreensaver, .hideScreensaver, .showCamera, .hideCamera, .setScreensaverMode, .reload,
-             .defaultDashboard:
+        case .showScreensaver, .hideScreensaver, .showCamera, .hideCamera, .setScreensaverMode, .keepScreenOn,
+             .allowScreenSleep, .reload, .defaultDashboard:
             return nil
         }
     }
@@ -47,7 +49,7 @@ enum KioskPushCommand: String, CaseIterable {
         case .setScreensaverMode:
             return "mode"
         case .showScreensaver, .hideScreensaver, .showCamera, .hideCamera, .setBrightness, .setVolume,
-             .setScreensaverBrightness, .reload, .defaultDashboard:
+             .setScreensaverBrightness, .keepScreenOn, .allowScreenSleep, .reload, .defaultDashboard:
             return nil
         }
     }
@@ -131,6 +133,10 @@ enum KioskPushCommand: String, CaseIterable {
             return L10n.Kiosk.PushCommand.setScreensaverMode
         case .setScreensaverBrightness:
             return L10n.Kiosk.PushCommand.setScreensaverBrightness
+        case .keepScreenOn:
+            return L10n.Kiosk.PushCommand.keepScreenOn
+        case .allowScreenSleep:
+            return L10n.Kiosk.PushCommand.allowScreenSleep
         case .reload:
             return L10n.Kiosk.PushCommand.reload
         case .defaultDashboard:
@@ -160,6 +166,10 @@ enum KioskPushCommand: String, CaseIterable {
             return .moonStars
         case .setScreensaverBrightness:
             return .sunMinFill
+        case .keepScreenOn:
+            return .lockSlashFill
+        case .allowScreenSleep:
+            return .moonZzzFill
         case .reload:
             return .arrowClockwise
         case .defaultDashboard:
@@ -198,6 +208,10 @@ enum KioskPushCommand: String, CaseIterable {
         case .setScreensaverMode:
             return (.white, .purple)
         case .setScreensaverBrightness:
+            return (.white, .indigo)
+        case .keepScreenOn:
+            return (.white, .orange)
+        case .allowScreenSleep:
             return (.white, .indigo)
         case .reload:
             return (.white, .green)

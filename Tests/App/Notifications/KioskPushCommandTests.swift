@@ -13,6 +13,8 @@ final class KioskPushCommandTests: XCTestCase {
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_volume"), .setVolume)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_screensaver_mode"), .setScreensaverMode)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_screensaver_brightness"), .setScreensaverBrightness)
+        XCTAssertEqual(KioskPushCommand(message: "kiosk_keep_screen_on"), .keepScreenOn)
+        XCTAssertEqual(KioskPushCommand(message: "kiosk_allow_screen_sleep"), .allowScreenSleep)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_reload"), .reload)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_default"), .defaultDashboard)
     }
@@ -44,6 +46,8 @@ final class KioskPushCommandTests: XCTestCase {
         XCTAssertEqual(KioskPushCommand.setVolume.rawValue, "kiosk_set_volume")
         XCTAssertEqual(KioskPushCommand.setScreensaverMode.rawValue, "kiosk_set_screensaver_mode")
         XCTAssertEqual(KioskPushCommand.setScreensaverBrightness.rawValue, "kiosk_set_screensaver_brightness")
+        XCTAssertEqual(KioskPushCommand.keepScreenOn.rawValue, "kiosk_keep_screen_on")
+        XCTAssertEqual(KioskPushCommand.allowScreenSleep.rawValue, "kiosk_allow_screen_sleep")
         XCTAssertEqual(KioskPushCommand.reload.rawValue, "kiosk_reload")
         XCTAssertEqual(KioskPushCommand.defaultDashboard.rawValue, "kiosk_default")
     }

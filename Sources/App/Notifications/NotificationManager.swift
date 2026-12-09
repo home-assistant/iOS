@@ -584,6 +584,10 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             } else {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid level in payload")
             }
+        case .keepScreenOn:
+            Current.kiosk.setKeepScreenOn(true)
+        case .allowScreenSleep:
+            Current.kiosk.setKeepScreenOn(false)
         case .reload:
             Current.sceneManager.webViewControllerPromise.done { $0.refresh() }
         case .defaultDashboard:

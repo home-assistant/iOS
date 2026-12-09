@@ -386,6 +386,18 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    @Test func keepScreenOnCommandsUpdateTheKioskSettings() async throws {
+        try await withWorld { world in
+            #expect(runKioskCommand(world, "kiosk_keep_screen_on"))
+            let kept = try storedKiosk(world)
+            #expect(kept?.keepScreenOn == true)
+
+            #expect(runKioskCommand(world, "kiosk_allow_screen_sleep"))
+            let released = try storedKiosk(world)
+            #expect(released?.keepScreenOn == false)
+        }
+    }
+
     @Test func commandsWithoutTheirPayloadAreIgnored() async throws {
         try await withWorld { world in
             let previousBrightness = Current.setScreenBrightness
