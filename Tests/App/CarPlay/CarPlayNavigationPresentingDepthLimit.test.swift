@@ -73,6 +73,62 @@ final class CarPlayNavigationPresentingDepthLimitTests: XCTestCase {
         XCTAssertNil(outcome?.1)
     }
 
+    func testCountsPushesStillInFlightTowardsTheLimit() {
+        navigator.defersPushCompletion = true
+        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
+            XCTAssertTrue(navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: true))
+        }
+        XCTAssertTrue(navigator.templates.isEmpty)
+
+        let accepted = navigator.pushTemplateWithinDepthLimit(template("one too many"), animated: true)
+        navigator.finishPendingPushes()
+
+        XCTAssertFalse(accepted)
+        XCTAssertEqual(navigator.templates.count, FakeCarPlayNavigator.maximumTemplateDepth)
+    }
+
+    func testRefusesATemplateStillBeingPushed() {
+        navigator.defersPushCompletion = true
+        let repeated = template("repeated")
+        navigator.pushTemplateWithinDepthLimit(repeated, animated: true)
+
+        let accepted = navigator.pushTemplateWithinDepthLimit(repeated, animated: true)
+
+        XCTAssertFalse(accepted)
+        XCTAssertEqual(navigator.pushedTemplates.count, 1)
+    }
+
+    func testASettledPushNoLongerCountsAsInFlight() {
+        navigator.defersPushCompletion = true
+        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
+            navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: true)
+        }
+        navigator.finishPendingPushes()
+        navigator.popTemplate(animated: true, completion: nil)
+
+        let accepted = navigator.pushTemplateWithinDepthLimit(template("after pop"), animated: true)
+        navigator.finishPendingPushes()
+
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(navigator.templates.count, FakeCarPlayNavigator.maximumTemplateDepth)
+    }
+
+    func testAFailedPushFreesItsSlotAndReportsTheError() {
+        navigator.pushError = NSError(domain: "CarPlay", code: 1)
+        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
+            navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: false)
+        }
+
+        var outcome: (Bool, Error?)?
+        let accepted = navigator.pushTemplateWithinDepthLimit(template("after failures"), animated: false) {
+            outcome = ($0, $1)
+        }
+
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(outcome?.0, false)
+        XCTAssertNotNil(outcome?.1)
+    }
+
     func testPopToRootKeepsOnlyTheRoot() {
         for index in 0 ..< 3 {
             navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: false)

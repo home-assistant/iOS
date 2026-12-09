@@ -32,27 +32,36 @@ extension CarPlayNavigationPresenting {
     }
 
     /// `pushTemplate` that refuses what CarPlay would raise on and take the app down with: a sixth
-    /// template on the stack (a double tap on a slow head unit got there) or one already on it.
-    /// Returns whether the push was handed to CarPlay, so a caller commits the state behind the
-    /// screen only once it is actually on its way.
+    /// template on the stack (a double tap on a slow head unit got there) or one already on it,
+    /// counting pushes still in flight. Returns whether the push was handed to CarPlay, so a caller
+    /// commits the state behind the screen only once it is actually on its way.
     @discardableResult
     func pushTemplateWithinDepthLimit(
         _ templateToPush: CPTemplate,
         animated: Bool,
         completion: ((Bool, Error?) -> Void)? = nil
     ) -> Bool {
+        let pendingPushes = CarPlayPendingTemplatePushes.of(self)
         let templates = templates
-        guard templates.count < Self.maximumTemplateDepth else {
-            Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): \(templates.count) already stacked")
+        let stackedCount = templates.count + pendingPushes.templates.count
+        guard stackedCount < Self.maximumTemplateDepth else {
+            Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): \(stackedCount) already stacked")
             completion?(false, nil)
             return false
         }
-        guard !templates.contains(where: { $0 === templateToPush }) else {
+        guard !(templates + pendingPushes.templates).contains(where: { $0 === templateToPush }) else {
             Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): already on the stack")
             completion?(false, nil)
             return false
         }
-        pushTemplate(templateToPush, animated: animated, completion: completion)
+        pendingPushes.add(templateToPush)
+        pushTemplate(templateToPush, animated: animated) { success, error in
+            pendingPushes.remove(templateToPush)
+            if let error {
+                Current.Log.error("CarPlay failed to push \(type(of: templateToPush)): \(error)")
+            }
+            completion?(success, error)
+        }
         return true
     }
 }

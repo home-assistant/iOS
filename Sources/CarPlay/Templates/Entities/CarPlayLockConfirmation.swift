@@ -43,15 +43,15 @@ enum CarPlayLockConfirmation {
 
         let alert = CPAlertTemplate(titleVariants: [title], actions: [
             .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { _ in
-                interfaceController?.dismissTemplate(animated: true, completion: nil)
+                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
             .init(title: L10n.Alerts.Confirm.confirm, style: .destructive, handler: { _ in
                 completion()
-                interfaceController?.dismissTemplate(animated: true, completion: nil)
+                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
         ])
 
-        interfaceController?.presentTemplate(alert, animated: true, completion: nil)
+        interfaceController?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     /// Execute a lock entity using entity.onPress approach
@@ -103,14 +103,14 @@ enum CarPlayLockConfirmation {
 
         let alert = CPAlertTemplate(titleVariants: [title], actions: [
             .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { _ in
-                interfaceController?.dismissTemplate(animated: true, completion: nil)
+                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
             .init(title: L10n.Alerts.Confirm.confirm, style: .destructive, handler: { _ in
                 completion()
-                interfaceController?.dismissTemplate(animated: true, completion: nil)
+                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
         ])
 
-        interfaceController?.presentTemplate(alert, animated: true, completion: nil)
+        interfaceController?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
     }
 }

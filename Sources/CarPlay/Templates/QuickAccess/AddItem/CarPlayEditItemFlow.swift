@@ -80,7 +80,7 @@ final class CarPlayEditItemFlow {
             title: L10n.Alerts.Confirm.cancel,
             style: .cancel
         ) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            self?.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
 
         let actions: [CPAlertAction] = supportsRunConfirmation(item)
@@ -92,7 +92,7 @@ final class CarPlayEditItemFlow {
             message: nil,
             actions: actions
         )
-        interfaceController?.presentTemplate(actionSheet, animated: true, completion: nil)
+        interfaceController?.presentTemplate(actionSheet, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     /// Whether the per-item "require confirmation" setting has any effect when tapping this item.
@@ -122,8 +122,8 @@ final class CarPlayEditItemFlow {
     }
 
     private func finish() {
-        interfaceController?.dismissTemplate(animated: true, completion: nil)
-        interfaceController?.popToRootTemplate(animated: true, completion: nil)
+        interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
+        interfaceController?.popToRootTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         onFinish()
     }
 }

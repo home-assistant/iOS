@@ -362,7 +362,7 @@ final class CarPlayAssistSession: NSObject {
         configureAudioSessionForAssist()
         activateVoiceControlState(for: .recording)
         if presentTemplate {
-            interfaceController?.presentTemplate(template, animated: true, completion: nil)
+            interfaceController?.presentTemplate(template, animated: true, completion: CarPlayCompletion.logFailure)
         }
         if assistConfiguration.enableOnDeviceSTT {
             startOnDeviceTranscription()
@@ -387,7 +387,7 @@ final class CarPlayAssistSession: NSObject {
         configureAudioSessionForAssist()
         activateVoiceControlState(for: .processing)
         if presentTemplate {
-            interfaceController?.presentTemplate(template, animated: true, completion: nil)
+            interfaceController?.presentTemplate(template, animated: true, completion: CarPlayCompletion.logFailure)
         }
         playProcessingIndicatorToneIfNeeded()
         assistService.assist(source: .text(

@@ -139,7 +139,7 @@ class CarPlaySceneDelegate: UIResponder {
             templateProvider.template
         })
         setInterfaceControllerForChildren()
-        interfaceController?.setRootTemplate(tabBar, animated: true, completion: nil)
+        interfaceController?.setRootTemplate(tabBar, animated: true, completion: CarPlayCompletion.logFailure)
         updateTemplates()
         // The selected-server subscription may already have usable data when tabs are rebuilt.
         // Replay it so controls/areas do not flash empty while waiting for the next cache event.

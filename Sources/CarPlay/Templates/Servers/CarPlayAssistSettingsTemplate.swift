@@ -124,7 +124,7 @@ final class CarPlayAssistSettingsTemplate {
                 item.accessoryType = .none
                 item.handler = { [weak self] _, completion in
                     self?.updateConfiguration { $0.onDeviceSTTLocaleIdentifier = locale.identifier }
-                    self?.interfaceController?.popTemplate(animated: true, completion: nil)
+                    self?.interfaceController?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                     completion()
                 }
                 return item
@@ -198,7 +198,7 @@ final class CarPlayAssistSettingsTemplate {
             defaultItem.handler = { [weak self] _, completion in
                 self?.selectedVoiceDisplayName = L10n.Assist.Settings.OnDeviceTts.defaultVoice
                 self?.updateConfiguration { $0.onDeviceTTSVoiceIdentifier = nil }
-                self?.interfaceController?.popTemplate(animated: true, completion: nil)
+                self?.interfaceController?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                 completion()
             }
 
@@ -213,7 +213,7 @@ final class CarPlayAssistSettingsTemplate {
                 item.handler = { [weak self] _, completion in
                     self?.selectedVoiceDisplayName = voice.name
                     self?.updateConfiguration { $0.onDeviceTTSVoiceIdentifier = voice.identifier }
-                    self?.interfaceController?.popTemplate(animated: true, completion: nil)
+                    self?.interfaceController?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                     completion()
                 }
                 return item
