@@ -451,9 +451,14 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         backgroundExecution.begin { [weak self, weak manager] in
             guard let self, let manager else { return }
 
-            let constraints = Set(pendingBeaconEntries.values.map(\.constraint))
-            for pending in pendingBeaconEntries.values {
+            let pendingEntries = pendingBeaconEntries
+            let constraints = Set(pendingEntries.values.map(\.constraint))
+            for pending in pendingEntries.values {
                 pending.timeout.cancel()
+                delegate?.collector(
+                    self,
+                    didLog: .didIgnore(pending.event, ZoneManagerIgnoreReason.beaconEntryBackgroundLeaseExpired)
+                )
             }
             pendingBeaconEntries.removeAll()
             for constraint in constraints {

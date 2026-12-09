@@ -10,6 +10,7 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
     case ignoredSSID(String)
     case beaconExitIgnored
     case beaconEntryNotVerified
+    case beaconEntryBackgroundLeaseExpired
     case recentlyUpdated
     case zoneAlreadyExited
 
@@ -33,6 +34,8 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
             return "ignoring beacon exit"
         case .beaconEntryNotVerified:
             return "beacon entry was not verified by ranging"
+        case .beaconEntryBackgroundLeaseExpired:
+            return "beacon entry verification ended when the background execution lease expired"
         case .recentlyUpdated:
             return "recent location update already occurred"
         case .zoneAlreadyExited:

@@ -841,15 +841,31 @@ class ZoneManagerCollectorTests: XCTestCase {
         )
     }
 
-    func testBackgroundExecutionExpirationStopsPendingRanging() {
-        let region = CLBeaconRegion(uuid: UUID(), identifier: "beacon_region")
+    func testBackgroundExecutionExpirationLogsEveryDroppedPendingEntry() {
+        let first = CLBeaconRegion(uuid: UUID(), identifier: "first_beacon_region")
+        let second = CLBeaconRegion(uuid: UUID(), identifier: "second_beacon_region")
 
-        collector.locationManager(locationManager, didDetermineState: .inside, for: region)
+        collector.locationManager(locationManager, didDetermineState: .inside, for: first)
+        collector.locationManager(locationManager, didDetermineState: .inside, for: second)
         backgroundExecution.expire()
 
-        XCTAssertEqual(locationManager.stoppedRangingConstraints, [region.beaconIdentityConstraint])
+        XCTAssertEqual(Set(locationManager.stoppedRangingConstraints), [
+            first.beaconIdentityConstraint,
+            second.beaconIdentityConstraint,
+        ])
         XCTAssertEqual(backgroundExecution.endCount, 1)
         XCTAssertTrue(delegate.events.isEmpty)
+        XCTAssertEqual(delegate.states.count, 2)
+        for region in [first, second] {
+            XCTAssertEqual(
+                delegate.states.filter { state in
+                    guard case let .didIgnore(event, reason) = state else { return false }
+                    return event.eventType == .region(region, .inside) &&
+                        (reason as? ZoneManagerIgnoreReason) == .beaconEntryBackgroundLeaseExpired
+                }.count,
+                1
+            )
+        }
     }
 
     func testBeaconEntryIsIgnoredWhenRangingTimesOut() {
