@@ -107,6 +107,21 @@ jobs:
           COMPILER_INDEX_STORE_ENABLE=YES
           CODE_SIGNING_ALLOWED=NO
 
+      - name: Take the scan tooling from the base branch if the head predates it
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -f .periphery.yml ]; then
+            git fetch origin "$BASE_SHA"
+            git checkout "$BASE_SHA" -- \
+              .periphery.yml \
+              BuildTools/Package.swift \
+              BuildTools/Package.resolved \
+              Tools/build_tool \
+              Tools/dead_code_report.py \
+              Tools/diff_coverage.py
+          fi
+
       - name: Scan for unused code
         run: >-
           Tools/build_tool periphery scan
