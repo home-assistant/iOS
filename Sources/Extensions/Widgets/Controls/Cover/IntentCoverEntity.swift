@@ -77,15 +77,15 @@ struct IntentCoverAppEntityQuery: EntityQuery, EntityStringQuery {
         await collection(for: getCoverEntities())
     }
 
-    /// Scopes the list to the server picked in the configuration (flat list). When no server is
-    /// selected (e.g. a widget configured before this option existed), falls back to grouping
-    /// every server's entities into sections.
+    /// Scopes the list to the configuration's server (flat list), the default one until another is
+    /// picked. Outside the widget extension there is no configuration, so every server's entities are
+    /// grouped into sections.
     private func collection(
         for entitiesPerServer: [(Server, [IntentCoverEntity])]
     ) -> IntentItemCollection<IntentCoverEntity> {
         #if WIDGET_EXTENSION
-        if let server = config?.server {
-            let items = entitiesPerServer.first { $0.0.identifier.rawValue == server.id }?.1 ?? []
+        if let serverId = IntentServerAppEntity.pickerServerId(selected: config?.server.id) {
+            let items = entitiesPerServer.first { $0.0.identifier.rawValue == serverId }?.1 ?? []
             return .init(items: items)
         }
         #endif
