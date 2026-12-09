@@ -105,7 +105,11 @@ struct SensorDetailViewTests {
         let previousServers = Current.servers
         let previousRequest = Current.requestSensorPermissions
         let previousSensors = Current.sensors
-        let manager = FakeServerManager(initial: 1)
+        let manager = FakeServerManager(initial: 0)
+        // A loopback address: nothing a sensor change sends may reach a real Home Assistant.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        manager.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         Current.servers = manager
         // A container of the test's own: switching a sensor on signals every observer of the
         // container, and each API registered with the app's one answers with a full sensor update.
@@ -232,5 +236,38 @@ struct SensorDetailViewTests {
         await harness.settle()
         await harness.close()
         #expect(value >= 0 && value <= 10)
+    }
+
+    /// On the Mac a stepper setting uses the decimal stepper, whose steps are clamped to the range and
+    /// snapped to the step before they are stored.
+    @Test func macSteppersSnapToTheirStep() async {
+        final class Value {
+            var stored = 0.3
+        }
+        let value = Value()
+        let setting = WebhookSensorSetting(
+            type: .stepper(
+                getter: { value.stored },
+                setter: { value.stored = $0 },
+                minimum: 0,
+                maximum: 1,
+                step: 0.5,
+                displayValueFor: nil
+            ),
+            title: "Interval"
+        )
+        let rows = SensorDetailView.settingsSection(from: [setting], idiom: .mac)
+        #expect(rows.count == 1)
+        let driver = await SwiftUIScreenDriver.show(List { rows[0] })
+        defer { driver.close() }
+
+        // 0.3 + 0.5 lands between steps and is snapped down to 0.5.
+        await driver.step(1)
+        #expect(value.stored == 0.5)
+        // Past the maximum it stays at the maximum.
+        await driver.step(3)
+        #expect(value.stored == 1)
+        await driver.step(-4)
+        #expect(value.stored == 0)
     }
 }

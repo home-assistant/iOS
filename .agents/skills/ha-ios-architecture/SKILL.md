@@ -1,6 +1,6 @@
 ---
 name: ha-ios-architecture
-description: Home Assistant iOS project layout, build setup, and the "World" dependency-injection pattern. Use when starting work in the repo, deciding where code lives across targets (App, Shared, Watch, CarPlay, Extensions), accessing dependencies through the global `Current`, or setting up dependencies and code signing.
+description: Home Assistant iOS project layout, build setup, and the "World" dependency-injection pattern. Use when starting work in the repo, deciding where code lives across targets (App, Shared, Watch, CarPlay, Extensions), accessing dependencies through the global `Current`, setting up dependencies and code signing, or changing anything an existing install or an older Home Assistant server depends on.
 ---
 
 # Architecture & Project Layout
@@ -106,6 +106,14 @@ Current.servers = FakeServerManager()
 ### Beta-Only Features
 
 `Current.isTestFlight` is the only supported way to limit a feature to beta builds — no bespoke flags, build settings, or `#if` branches. Every gate must be paired with a draft PR that removes it; see the `ha-ios-workflow-ci` skill for the procedure.
+
+## Existing Installs and Older Servers
+
+**Ask what happens on the first launch after updating.** Code that detects state on launch, a stored ID, a store's format, a keychain or app group identifier, an entitlement, or a string's format arguments all meet data the previous version wrote. An install that already has registrations must not be treated as new, and an ID that App Intents, Spotlight or widgets saved must keep resolving. Write the upgrade behavior into the PR description.
+
+**Check what the server accepts before sending a new field.** Read the `mobile_app` webhook schema in Home Assistant core for the field, find the first core version that accepts it, and send it only to servers at that version or later (`server.info.version`). The schema can differ by entity type: `binary_sensor` rejects `state_class`.
+
+**IDs built from server data must stay unique and stable.** When the server sends no `uid`, combine enough fields that two items never collide, and keep the same ID for the same item across refreshes.
 
 ## Additional Resources
 

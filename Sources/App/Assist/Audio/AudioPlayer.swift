@@ -18,6 +18,13 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
     private let player = AVPlayer()
     private var dataPlayer: AVAudioPlayer?
     private var downloadTask: URLSessionDataTask?
+    private let outputVolume: () -> Float
+
+    /// `outputVolume` reads the system output volume; tests pass a fixed one.
+    init(outputVolume: @escaping () -> Float = { AVAudioSession.sharedInstance().outputVolume }) {
+        self.outputVolume = outputVolume
+        super.init()
+    }
 
     func play(url: URL, server: Server?) {
         stopCurrentPlayback()
@@ -47,9 +54,10 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
             Current.Log.error("Failed to activate audio session for audio player: \(error.localizedDescription)")
         }
 
-        Current.Log.verbose("Audio player current volume: \(audioSession.outputVolume)")
+        let volume = outputVolume()
+        Current.Log.verbose("Audio player current volume: \(volume)")
 
-        if audioSession.outputVolume == 0 {
+        if volume == 0 {
             delegate?.volumeIsZero()
             return
         }

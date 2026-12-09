@@ -105,4 +105,49 @@ class NotificationHistoryStoreTests: XCTestCase {
         let entry = NotificationHistoryEntry(kind: .local, title: nil, body: "Only body")
         XCTAssertEqual(entry.displayTitle, "Only body")
     }
+
+    func testDisplayTitleFallsBackToSubtitleThenPlaceholder() {
+        XCTAssertEqual(
+            NotificationHistoryEntry(kind: .local, title: "", body: "").displayTitle,
+            L10n.SettingsDetails.Notifications.History.noContent
+        )
+        XCTAssertEqual(NotificationHistoryEntry(kind: .local, subtitle: "Only subtitle").displayTitle, "Only subtitle")
+    }
+
+    func testBodyFallsBackToApsAlertDictionaryBody() {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["aps": ["alert": ["title": "T", "body": "From alert"]]]
+        XCTAssertEqual(NotificationHistoryEntry(content: content, kind: .remote).body, "From alert")
+
+        let withoutAlert = UNMutableNotificationContent()
+        withoutAlert.userInfo = ["aps": ["badge": 1]]
+        XCTAssertNil(NotificationHistoryEntry(content: withoutAlert, kind: .remote).body)
+    }
+
+    func testPayloadKeepsOnlyJSONSafeValues() throws {
+        let date = Date(timeIntervalSince1970: 0)
+        let content = UNMutableNotificationContent()
+        content.userInfo = [
+            "list": ["a", NSNull(), 2],
+            "nothing": NSNull(),
+            "when": date,
+        ]
+        let entry = NotificationHistoryEntry(content: content, kind: .local)
+        let json = try XCTUnwrap(entry.payloadJSON)
+        let decoded = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(decoded["list"] as? [AnyHashable], ["a", 2])
+        XCTAssertNil(decoded["nothing"])
+        XCTAssertEqual(decoded["when"] as? String, String(describing: date))
+    }
+
+    func testEmptyUserInfoHasNoPayload() {
+        XCTAssertNil(NotificationHistoryEntry.payloadJSONString(from: [:]))
+    }
+
+    func testUnreadableHistoryReadsAsEmpty() throws {
+        try Data("not json".utf8).write(to: historyFile)
+        XCTAssertEqual(store.getEntries(), [])
+    }
 }

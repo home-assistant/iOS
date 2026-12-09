@@ -18,7 +18,6 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
     typealias RemoveData = (_ dataTypes: Set<String>, _ completion: @escaping () -> Void) -> Void
 
     private enum Constants {
-        static let lastFrontendAssetCacheCleanDateKey = "lastFrontendAssetCacheCleanDate"
         static let lastFrontendAssetCacheCleanVersionKey = "lastFrontendAssetCacheCleanVersion"
     }
 
@@ -26,15 +25,6 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
 
     init(removeData: @escaping RemoveData = WebsiteDataStoreHandler.removeWebsiteData) {
         self.removeData = removeData
-    }
-
-    private var lastFrontendAssetCacheCleanDate: Date? {
-        get {
-            Current.settingsStore.prefs.object(forKey: Constants.lastFrontendAssetCacheCleanDateKey) as? Date
-        }
-        set {
-            Current.settingsStore.prefs.set(newValue, forKey: Constants.lastFrontendAssetCacheCleanDateKey)
-        }
     }
 
     private var lastFrontendAssetCacheCleanVersion: String? {
@@ -50,7 +40,6 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
         Self.onMainThread {
             self.removeData(dataTypes) {
                 if dataTypes.isSuperset(of: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
-                    self.lastFrontendAssetCacheCleanDate = Current.date()
                     self.lastFrontendAssetCacheCleanVersion = Current.clientVersion().description
                 }
                 Current.Log.verbose("Cleaned browser cache for data types: \(dataTypes)")
@@ -69,16 +58,14 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
 
     func cleanFrontendAssetCacheIfNeeded(completion: ((Bool) -> Void)? = nil) {
         guard WebsiteDataStoreHandlerImpl.shouldCleanFrontendAssetCache(
-            lastCleanDate: lastFrontendAssetCacheCleanDate,
             lastCleanVersion: lastFrontendAssetCacheCleanVersion,
-            currentVersion: Current.clientVersion().description,
-            now: Current.date()
+            currentVersion: Current.clientVersion().description
         ) else {
             Self.onMainThread { completion?(false) }
             return
         }
 
-        Current.Log.info("Resetting frontend cache, it is stale or was built by another app version")
+        Current.Log.info("Resetting frontend cache, it was built by another app version")
         cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
             completion?(true)
         }
@@ -99,17 +86,8 @@ public enum WebsiteDataStoreHandlerImpl {
         WebsiteDataStoreHandler()
     }
 
-    static let frontendAssetCacheCleanInterval: TimeInterval = 3 * 24 * 60 * 60
-
-    static func shouldCleanFrontendAssetCache(
-        lastCleanDate: Date?,
-        lastCleanVersion: String?,
-        currentVersion: String,
-        now: Date
-    ) -> Bool {
-        guard let lastCleanDate else { return true }
-        guard lastCleanVersion == currentVersion else { return true }
-        return now.timeIntervalSince(lastCleanDate) > frontendAssetCacheCleanInterval
+    static func shouldCleanFrontendAssetCache(lastCleanVersion: String?, currentVersion: String) -> Bool {
+        lastCleanVersion != currentVersion
     }
 
     public static let frontendAssetDataTypes: Set<String> = [

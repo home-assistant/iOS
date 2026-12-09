@@ -4,6 +4,21 @@ import PromiseKit
 import Testing
 
 struct WatchContextSync_test {
+    /// The mirror pushes handed to `WatchMirrorPushCoordinator.schedule`.
+    private final class ScheduledReasons: @unchecked Sendable {
+        private let lock = NSLock()
+        private var reasons: [WatchMirrorPushCoordinator.Reason] = []
+
+        func append(_ reason: WatchMirrorPushCoordinator.Reason) {
+            lock.lock(); reasons.append(reason); lock.unlock()
+        }
+
+        var all: [WatchMirrorPushCoordinator.Reason] {
+            lock.lock(); defer { lock.unlock() }
+            return reasons
+        }
+    }
+
     /// Counts the syncs a `WatchContextSyncQueue` performs and can be told to fail them.
     private final class RecordingSync: @unchecked Sendable {
         private let lock = NSLock()
@@ -114,6 +129,19 @@ struct WatchContextSync_test {
         #expect(error != nil)
     }
 
+    @Test func anOversizedContextIsHandedToTheMirrorInstead() throws {
+        // Well past the ~262 KB application context ceiling, so no session is ever asked.
+        let context = HAWatchConnectivity.Context(content: ["complications": Data(count: 300_000)])
+        let scheduled = ScheduledReasons()
+
+        // Called on the test's own task so the override reaches it, and no real push is scheduled.
+        try WatchMirrorPushCoordinator.$scheduleOverride.withValue({ scheduled.append($0) }) {
+            try HomeAssistantAPI.syncRespectingSizeLimit(context)
+        }
+
+        #expect(scheduled.all == [.complicationChanged])
+    }
+
     @Test func entryPointsDoNothingWithoutAPairedWatch() async {
         let error = await HomeAssistantAPI.SyncWatchContext()
         #expect(error == nil)
@@ -128,7 +156,9 @@ struct WatchContextSync_test {
 
     #if os(iOS)
     @Test func complicationUpdateSkipsWithoutAPairedWatch() async throws {
-        let api = HomeAssistantAPI(server: .fake())
+        let api = HomeAssistantAPI(server: .fake { info in
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        })
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             api.updateComplications(passively: true)

@@ -17,26 +17,32 @@ struct WidgetAreasTimelineProvider: WidgetSingleEntryTimelineProvider {
         .init(value: 60, unit: .minutes)
     }
 
-    func makePlaceholder(in context: Context) -> WidgetAreasEntry {
+    func makePlaceholder(in context: some WidgetTimelineContext) -> WidgetAreasEntry {
         .empty()
     }
 
-    func makePreviewEntry(in context: Context) -> WidgetAreasEntry {
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> WidgetAreasEntry {
         .preview(family: context.family)
     }
 
-    func makeSnapshotEntry(for configuration: WidgetAreasAppIntent, in context: Context) async -> WidgetAreasEntry {
+    func makeSnapshotEntry(
+        for configuration: WidgetAreasAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetAreasEntry {
         entry(for: configuration, family: context.family)
     }
 
-    func makeTimelineEntry(for configuration: WidgetAreasAppIntent, in context: Context) async -> WidgetAreasEntry {
+    func makeTimelineEntry(
+        for configuration: WidgetAreasAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetAreasEntry {
         entry(for: configuration, family: context.family)
     }
 
     /// The page of areas the widget draws, for the family asking for it.
     ///
     /// Takes the family rather than the timeline context, which cannot be made outside WidgetKit,
-    /// so everything but the four lines above it can be tested.
+    /// so it can be tested.
     func entry(for configuration: WidgetAreasAppIntent, family: WidgetFamily) -> WidgetAreasEntry {
         // Only the server the widget was configured with: falling back to another one would show
         // someone else's rooms, and open them, under a name the widget never mentioned.

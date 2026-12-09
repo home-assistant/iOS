@@ -243,6 +243,19 @@ class FocusSensorTests: XCTestCase {
         XCTAssertEqual(try focusState() as? String, "unavailable")
     }
 
+    func testUpdateSignalerObservesOnceAndStops() {
+        let signaler = FocusSensorUpdateSignaler(signal: {})
+
+        signaler.observe()
+        signaler.observe()
+        XCTAssertTrue(signaler.isObserving)
+
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
+    }
+
     func testUpdateSignalerCreated() throws {
         setUpIOS(liveIsFocused: false)
 

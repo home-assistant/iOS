@@ -42,6 +42,15 @@ struct WatchComplicationLivePreviewTests {
         }
     }
 
+    /// A token that has expired and cannot be refreshed gives no bearer token, so nothing is fetched.
+    @Test func anUnrefreshableTokenGivesNoBearerToken() async {
+        let server = Server.fake(update: { info in
+            info.connection.set(address: LoopbackServers.url, for: .external)
+            info.token.expiration = .distantPast
+        })
+        await #expect(WatchComplicationLivePreview.bearerToken(for: server) == nil)
+    }
+
     @Test func serverWithoutAURLGivesNoState() async {
         let offline = Server.fake(update: { info in
             info.connection.set(address: nil, for: .external)
@@ -147,6 +156,34 @@ struct WatchComplicationLivePreviewTests {
                 inNavigationStack: false
             )
             empty.close()
+        }
+    }
+
+    /// A slot whose formula carries its own template renders that template too, like on the watch,
+    /// instead of only the display-name template.
+    @Test(arguments: [false, true])
+    func allFamiliesRendersTemplatesFromCustomizedSlots(onlySelected: Bool) async throws {
+        try await withWorld(status: 200, body: Self.stateJSON) { server, connection in
+            var config = templateConfig(family: .circular, serverId: server.identifier.rawValue)
+            config.setSlotConfig(
+                ComplicationSlotConfig(formula: ComplicationFormula(parts: [.template("{{ 7 * 6 }}")])),
+                slot: .value,
+                for: .circular
+            )
+            let driver = await SwiftUIScreenDriver.show(
+                AllFamiliesComplicationPreview(
+                    config: config,
+                    server: server,
+                    selectedFamily: .circular,
+                    showsOnlySelectedFamily: onlySelected
+                ),
+                size: CGSize(width: 390, height: 900),
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil {
+                connection.pendingSubscriptions.contains { $0.request.data["template"] as? String == "{{ 7 * 6 }}" }
+            })
         }
     }
 

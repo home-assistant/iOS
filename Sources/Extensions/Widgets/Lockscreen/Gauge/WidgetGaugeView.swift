@@ -14,23 +14,22 @@ struct WidgetGaugeView: View {
     var body: some View {
         // A mirrored complication renders through the very same content view the watch and the
         // complication editor use, so it carries its own gauge style, colors and slots.
-        Group {
-            if let model = entry.complicationModel {
-                complication(model)
-            } else {
-                WidgetGaugeContentView(
-                    gaugeType: entry.gaugeType.designSystemType,
-                    value: entry.value,
-                    valueLabel: entry.valueLabel,
-                    label: entry.label,
-                    min: entry.min,
-                    max: entry.max,
-                    family: family,
-                    logo: Image(.logo)
-                )
-            }
+        // No `invalidatableContent()` here: this view is the label of the run script intent button,
+        // and with it a tap opens the app and the script never runs (#6391).
+        if let model = entry.complicationModel {
+            complication(model)
+        } else {
+            WidgetGaugeContentView(
+                gaugeType: entry.gaugeType.designSystemType,
+                value: entry.value,
+                valueLabel: entry.valueLabel,
+                label: entry.label,
+                min: entry.min,
+                max: entry.max,
+                family: family,
+                logo: Image(.logo)
+            )
         }
-        .invalidatableContent()
     }
 
     /// The complication content view. The lock screen renders it bare, the way the watch face does.

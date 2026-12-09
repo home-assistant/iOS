@@ -179,6 +179,26 @@ class BarometerSensorTests: XCTestCase {
         XCTAssertEqual(handlers.count, startCountAfterSetup)
     }
 
+    /// The signaler's first reading is moments away, so a second, conflicting read isn't started.
+    func testSensorsWaitForAnObservingSignalersFirstReading() {
+        Current.barometer.isAuthorized = { true }
+        Current.barometer.isAvailable = { true }
+        var starts = 0
+        Current.barometer.startUpdatesOnQueueHandler = { _, _ in starts += 1 }
+        Current.barometer.stopUpdates = {}
+
+        let sensor = BarometerSensor(request: request)
+        let signaler: BarometerSensorUpdateSignaler = request.dependencies.updateSignaler(for: sensor)
+        signaler.observe()
+        let startsBeforeReading = starts
+
+        XCTAssertThrowsError(try hang(sensor.sensors())) { error in
+            XCTAssertEqual(error as? BarometerSensor.BarometerError, .noData)
+        }
+        XCTAssertEqual(starts, startsBeforeReading)
+        signaler.stopObserving()
+    }
+
     func testConcurrentSensorsShareASingleAltimeterRead() throws {
         // Two servers' sensor sweeps run concurrently; each instantiates a BarometerSensor that
         // shares one signaler (via the same dependencies). Without coalescing, the second sweep's

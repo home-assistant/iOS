@@ -23,6 +23,14 @@ struct WebhookRequestEncryptionTests {
         #expect(opened["unique_id"] as? String == "battery_level")
     }
 
+    @Test func onlyDictionaryDataReadsAsADictionary() throws {
+        let dictionary = WebhookRequest(type: "t", data: ["key": "value"])
+        try #expect(dictionary.asDictionary()["key"] as? String == "value")
+
+        let list = WebhookRequest(type: "t", data: ["a", "b"])
+        #expect(throws: WebhookRequest.ConversionError.self) { try list.asDictionary() }
+    }
+
     @Test func sendsPlainDataForAServerWithoutASecret() {
         let server = Server.fake()
         let request = WebhookRequest(type: "register_sensor", data: ["unique_id": "battery_level"])

@@ -116,6 +116,18 @@ class ModelManagerTests: XCTestCase {
         XCTAssertNoThrow(try hang(promise))
     }
 
+    func testAFailingCleanupRejects() {
+        struct CleanupFailed: Error {}
+
+        let promise = manager.cleanup(definitions: [
+            .init { _, _ in throw CleanupFailed() },
+        ])
+
+        XCTAssertThrowsError(try hang(promise)) { error in
+            XCTAssertTrue(error is CleanupFailed)
+        }
+    }
+
     func testNoneToCleanUp() throws {
         let now = Date()
         Current.date = { now }

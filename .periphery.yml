@@ -1,0 +1,19 @@
+# Periphery (https://github.com/peripheryapp/periphery) finds declarations nothing uses.
+# Run it with `Tools/build_tool periphery scan`. CI scans the iOS and Mac Catalyst builds together
+# (see .github/workflows/dead_code.yml), since code inside `#if targetEnvironment(macCatalyst)`
+# only counts as used when the Catalyst build is indexed.
+project: HomeAssistant.xcodeproj
+schemes:
+  - App-Debug
+relative_results: true
+# Decoded from JSON, read by SwiftUI previews or called from Objective-C selectors: used, even
+# though no Swift code references them.
+retain_codable_properties: true
+retain_swift_ui_previews: true
+retain_objc_annotated: true
+# A parameter a protocol requires stays, even where no conformance reads it.
+retain_unused_protocol_func_params: true
+# The local packages declare `public` API for the app on purpose.
+disable_redundant_public_analysis: true
+report_exclude:
+  - Sources/Shared/Resources/Swiftgen/*.swift

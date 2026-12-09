@@ -21,8 +21,12 @@ struct MagicItemAddViewTests {
 
     private func withSeededServer(_ body: (String) async throws -> Void) async throws {
         let previousServers = Current.servers
-        let manager = FakeServerManager(initial: 1)
-        let serverId = manager.all[0].identifier.rawValue
+        let manager = FakeServerManager(initial: 0)
+        // A loopback address: nothing the lists start may reach a real Home Assistant.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let serverId = manager.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
+            .identifier.rawValue
         Current.servers = manager
         defer { Current.servers = previousServers }
 
@@ -120,6 +124,60 @@ struct MagicItemAddViewTests {
             }
             await #expect(harness.waitUntil { harness.depth == 2 })
             await harness.close()
+        }
+    }
+
+    /// Picking several entities and confirming adds each of them without customizing them.
+    @Test func confirmingSeveralEntitiesAddsEachOfThem() async throws {
+        try await withSeededServer { serverId in
+            let added = Added()
+            let driver = await SwiftUIScreenDriver.show(
+                MagicItemAddView(context: .widget, allowMultipleSelection: true) { added.items.append($0) },
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count >= 3 })
+
+            let rows = driver.rows.filter { $0.section > 0 }
+            await driver.tapRow(rows[0])
+            await driver.tapRow(rows[1])
+            try await #require(driver.tapButton(titled: L10n.EntityPicker.addSelected(2)))
+            #expect(added.items.count == 2)
+            #expect(added.items.allSatisfy { $0?.type == .entity && $0?.serverId == serverId })
+        }
+    }
+
+    /// An entity picked on its own is customized first; adding it there hands it over.
+    @Test func addingACustomizedEntityHandsItOver() async throws {
+        try await withSeededServer { serverId in
+            let added = Added()
+            let driver = await SwiftUIScreenDriver.show(
+                MagicItemAddView(context: .widget) { added.items.append($0) },
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count >= 3 })
+
+            let row = try #require(driver.rows.first { $0.section > 0 })
+            try await #require(driver.push(row))
+            try await #require(driver.tapBarButton(titled: L10n.MagicItem.add))
+            await #expect(driver.waitUntil { !added.items.isEmpty })
+            #expect(added.items.first??.serverId == serverId)
+        }
+    }
+
+    /// On the watch, picking a complication adds it.
+    @Test func pickingAComplicationAddsIt() async throws {
+        try await withSeededServer { _ in
+            let added = Added()
+            let driver = await SwiftUIScreenDriver.show(
+                MagicItemAddView(context: .watch, visiblePickerOptions: [.complications]) { added.items.append($0) },
+                inNavigationStack: false
+            )
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.count == 1 })
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+            #expect(added.items.count == 1)
         }
     }
 

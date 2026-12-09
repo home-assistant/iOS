@@ -39,12 +39,12 @@ protocol WidgetSingleEntryTimelineProvider: AppIntentTimelineProvider {
     var expiration: Measurement<UnitDuration> { get }
     /// What the widget shows before it has an entry. Defaults to the gallery mock, which is what
     /// the system redacts and draws while a real entry is on its way.
-    func makePlaceholder(in context: Context) -> Entry
+    func makePlaceholder(in context: some WidgetTimelineContext) -> Entry
     /// Mocked entry for the widget gallery. See `WidgetPreviewSample` for why previews never read
     /// real data.
-    func makePreviewEntry(in context: Context) -> Entry
-    func makeSnapshotEntry(for configuration: Intent, in context: Context) async -> Entry
-    func makeTimelineEntry(for configuration: Intent, in context: Context) async -> Entry
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> Entry
+    func makeSnapshotEntry(for configuration: Intent, in context: some WidgetTimelineContext) async -> Entry
+    func makeTimelineEntry(for configuration: Intent, in context: some WidgetTimelineContext) async -> Entry
 }
 
 @available(iOS 17, *)
@@ -52,15 +52,15 @@ extension WidgetSingleEntryTimelineProvider {
     /// The gallery renders the placeholder, redacted, until the snapshot arrives. Serving the same
     /// mock keeps the card from flipping from one shape to another as it loads, and keeps the
     /// placeholder as free of real data — and of the reads that fetch it — as the preview.
-    func makePlaceholder(in context: Context) -> Entry {
+    func makePlaceholder(in context: some WidgetTimelineContext) -> Entry {
         makePreviewEntry(in: context)
     }
 
-    func placeholder(in context: Context) -> Entry {
+    func placeholder(in context: some WidgetTimelineContext) -> Entry {
         makePlaceholder(in: context)
     }
 
-    func snapshot(for configuration: Intent, in context: Context) async -> Entry {
+    func snapshot(for configuration: Intent, in context: some WidgetTimelineContext) async -> Entry {
         // `context.isPreview` is WidgetKit's hook for the gallery, which renders every family with
         // an unconfigured intent. Serve the mock there so browsing the picker costs no database
         // read, cache write or server round trip.
@@ -70,7 +70,7 @@ extension WidgetSingleEntryTimelineProvider {
         return await makeSnapshotEntry(for: configuration, in: context)
     }
 
-    func timeline(for configuration: Intent, in context: Context) async -> Timeline<Entry> {
+    func timeline(for configuration: Intent, in context: some WidgetTimelineContext) async -> Timeline<Entry> {
         if context.isPreview {
             return .init(entries: [makePreviewEntry(in: context)], policy: .never)
         }

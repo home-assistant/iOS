@@ -19,7 +19,7 @@ struct WebViewControllerStatusBarActionsTests {
     }
 
     private func makeSUT() -> WebViewController {
-        let sut = WebViewController(server: .fake())
+        let sut = WebViewController(server: .loopback())
         sut.isSceneActive = { _ in true }
         let containerView = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 640))
         // KVC-setting the view bypasses loadView/viewDidLoad, so nothing loads the server's URL.
@@ -132,5 +132,47 @@ struct WebViewControllerStatusBarActionsTests {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return false
+    }
+
+    private enum ScriptError: Error {
+        case failed
+    }
+
+    private func makeSUT(scriptResponse: (result: Any?, error: (any Error)?)) -> (
+        WebViewController,
+        LoadRecordingWebView
+    ) {
+        let sut = makeSUT()
+        let webView = LoadRecordingWebView()
+        webView.scriptResponse = scriptResponse
+        sut.webView = webView
+        return (sut, webView)
+    }
+
+    @Test func aSelectionThatCannotBeReadLeavesThePasteboardAlone() async {
+        await withPasteboard {
+            UIPasteboard.general.string = "kept"
+            let (sut, webView) = makeSUT(scriptResponse: (nil, ScriptError.failed))
+
+            sut.copyCurrentSelectedContent()
+            sut.cutCurrentSelectedContent()
+
+            #expect(webView.evaluatedScripts.count == 2)
+            #expect(UIPasteboard.general.string == "kept")
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func pastingWithNowhereToPutItChangesNothing(fails: Bool) async {
+        await withPasteboard {
+            UIPasteboard.general.string = "Kitchen"
+            let (sut, webView) = makeSUT(scriptResponse: fails ? (nil, ScriptError.failed) : (false, nil))
+
+            sut.pasteContent()
+
+            #expect(webView.evaluatedScripts.count == 1)
+            #expect(webView.evaluatedScripts.first?.contains("\"Kitchen\"") == true)
+            #expect(UIPasteboard.general.string == "Kitchen")
+        }
     }
 }

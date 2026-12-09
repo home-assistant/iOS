@@ -57,7 +57,7 @@ struct CustomWidgetsListViewTests {
             }
             #expect(opened == 4)
             // The reload row runs its button.
-            await harness.tapRow(IndexPath(item: 0, section: 2))
+            await harness.tapRow(IndexPath(item: 0, section: 3))
             await harness.close()
         }
     }
@@ -67,7 +67,7 @@ struct CustomWidgetsListViewTests {
             let harness = await SettingsScreenHarness.show(CustomWidgetsListView())
             await #expect(harness.waitUntil { harness.rows.count >= 8 })
 
-            await harness.tapRow(IndexPath(item: 0, section: 3))
+            await harness.tapRow(IndexPath(item: 0, section: 5))
             await #expect(harness.waitUntil(timeout: 5) { harness.alert != nil })
             await harness.tapAlertButton(L10n.yesLabel)
             let remaining = try await database.read { db in try CustomWidget.fetchCount(db) }
@@ -92,6 +92,26 @@ struct CustomWidgetsListViewTests {
         }
     }
 
+    /// A widget can be swiped away; cancelling Delete All keeps the rest.
+    @Test func swipingDeletesAWidgetAndCancelKeepsTheRest() async throws {
+        try await SettingsTestDatabase.with(Self.seed) { database in
+            let driver = await SwiftUIScreenDriver.show(CustomWidgetsListView())
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 4 })
+
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: 1)))
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 3 })
+            let names = try await database.read { db in try CustomWidget.fetchAll(db).map(\.name).sorted() }
+            #expect(names == ["Bedroom", "Cameras"])
+
+            await #expect(driver.tapButton(titled: L10n.Settings.Widgets.Custom.DeleteAll.title))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.cancelLabel)
+            let remaining = try await database.read { db in try CustomWidget.fetchCount(db) }
+            #expect(remaining == 2)
+        }
+    }
+
     /// Without its table every database call fails; the view model logs it and keeps what it has.
     @Test func viewModelSurvivesADatabaseWithoutItsTable() async throws {
         let viewModel = WidgetBuilderViewModel()
@@ -107,6 +127,21 @@ struct CustomWidgetsListViewTests {
             viewModel.deleteWidget(viewModel.widgets[0])
             viewModel.deleteAllWidgets()
             #expect(viewModel.widgets.count == 3)
+        }
+    }
+
+    /// No widgets keeps the screen deterministic: export stays disabled whether or not the transfer
+    /// section has looked at the database yet.
+    @Test func widgetsScreenWithChangedTileBehaviors() async throws {
+        let previous = Current.settingsStore.widgetTileActionDefaults
+        defer { Current.settingsStore.widgetTileActionDefaults = previous }
+        Current.settingsStore.widgetTileActionDefaults = .init(iconAction: .moreInfoDialog, tapAction: .toggle)
+
+        try await SettingsTestDatabase.with { _ in
+            assertLightDarkSnapshots(
+                of: NavigationView { CustomWidgetsListView() },
+                drawHierarchyInKeyWindow: true
+            )
         }
     }
 

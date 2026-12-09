@@ -55,15 +55,31 @@ struct WidgetEntitiesAppEntityQueryTests {
         }
     }
 
-    /// The App Intents entry points wrap the same listing, grouping every server under its name
-    /// when the configuration has not named one.
+    /// Until a server is picked, the App Intents entry points offer the entities of the server the
+    /// server row shows by default, the first one, never a mix of every server's.
     @available(iOS 17, *)
-    @Test func intentEntryPointsOfferEveryServer() async throws {
+    @Test func intentEntryPointsOfferTheDefaultServersEntities() async throws {
         try await withSeededDatabase {
             let query = WidgetEntitiesAppEntityQuery()
 
-            _ = try await query.suggestedEntities()
-            _ = try await query.entities(matching: "porch")
+            let suggested = try await query.suggestedEntities()
+            #expect(suggested.sections.count == 1)
+            #expect(suggested.sections.flatMap(\.items).map(\.value.serverId) == ["A", "A", "A"])
+            let porch = try await query.entities(matching: "porch")
+            #expect(porch.sections.flatMap(\.items).map(\.value.entityId) == ["switch.porch"])
+            let office = try await query.entities(matching: "office")
+            #expect(office.sections.flatMap(\.items).isEmpty)
+        }
+    }
+
+    /// The picked server wins; without one it is the first server, and without servers there is none.
+    @available(iOS 17, *)
+    @Test func thePickerServerIsThePickedOneOrTheDefault() async throws {
+        try await withSeededDatabase {
+            #expect(IntentServerAppEntity.pickerServerId(selected: "B") == "B")
+            #expect(IntentServerAppEntity.pickerServerId(selected: nil) == "A")
+            Current.servers = FakeServerManager()
+            #expect(IntentServerAppEntity.pickerServerId(selected: nil) == nil)
         }
     }
 

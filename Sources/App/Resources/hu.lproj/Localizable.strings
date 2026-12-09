@@ -812,6 +812,7 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "flight_greetings.empty_state.configure_hint" = "A repülős üdvözlések a Beállításokban adhatók meg";
 "flight_greetings.empty_state.title" = "Kellemes utat kívánunk";
 "flight_greetings.greeting" = "Kellemes utat!";
+"flight_greetings.greeting_subtitle" = "Találkozunk, ha leszállt.";
 "focus.how_it_works.filter.body" = "Nyissa meg a Beállítások > Fókusz menüpontot ezen az eszközön, válasszon egy fókuszt, adja hozzá a Home Assistantot a Fókuszszűrők alatt, majd válassza ki a megfelelő nevet.";
 "focus.how_it_works.filter.title" = "Párosítsa egy fókusszal";
 "focus.how_it_works.intro" = "Az iOS jelzi az alkalmazásoknak, hogy egy fókusz be van kapcsolva, de azt soha nem árulja el, hogy melyik. A fókuszszűrő az egyetlen hely, ahol az iOS lehetővé teszi, hogy ezt az információt átadja egy alkalmazásnak, így a nevet elég egyszer megadnia, és az alkalmazás onnantól jelenti azt.";
@@ -1095,6 +1096,7 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "live_activity.sample.count_down.note" = "Időmérő when: 2700 és when_relative: true beállítással – egy 45 perces visszaszámlálás. A színezett időzítősáv (progress_bar_color) az idő előrehaladtával fogy.";
 "live_activity.sample.count_down.summary" = "Egy 45 perces visszaszámlálás, mint egy konyhai időzítő.";
 "live_activity.sample.count_down.title" = "Sütő időzítő · 45 perces visszaszámlálás";
+"live_activity.sample.count_up.elapsed_note" = "A when: 0 és when_relative: true értékű chronometer \"now\" értékre oldódik fel, így az időzítő 0:00-tól felfelé számol, és a tevékenység kezdete óta eltelt időt mutatja. A negatív when értékű korábbról indul: a when: -600 értéknél 10:00-tól számol felfelé. Nincs folyamatjelző sáv: a felfelé számlálásnak nincs vége.";
 "live_activity.sample.count_up.note" = "Az időmérő when: 0 és when_relative: true beállítással a \"most\" értékre oldódik fel, így az időzítő felfelé számol – a tevékenység kezdete óta eltelt időt mutatja. Nincs folyamatjelző sáv: a korlátlan felfelé számlálásnak nincs vége. Ha egy célérték felé szeretne felfelé számolni, használjon inkább negatív when értéket.";
 "live_activity.sample.count_up.summary" = "Egy nulláról felfelé számláló időzítő.";
 "live_activity.sample.count_up.title" = "Mosógép · Felfelé számláló időzítő";
@@ -1134,6 +1136,10 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "live_activity.sample.washing.note" = "A folyamat öt névvel ellátott szakaszon halad át; a criticalText az aktuális szakaszt követi. Az ikon befejezéskor pipára vált.";
 "live_activity.sample.washing.summary" = "Egy mosási program, amely sorra végighalad az egyes szakaszokon.";
 "live_activity.sample.washing.title" = "Mosógép · Szakaszcímkék";
+"live_activity.sample.workout.note" = "A when: 1200 és when_relative: true értékű chronometer 20:00-tól számol lefelé. A progress_bar_direction: increasing hatására a színezett sáv fogyás helyett telik, így azt mutatja, hogy az edzésből mennyi telt már el.";
+"live_activity.sample.workout.summary" = "20 perces edzés, amelynek sávja az idő múlásával telik.";
+"live_activity.sample.workout.timer_note" = "A when: 1200 és when_relative: true értékű chronometer 20:00-tól számol lefelé. A progress_bar_direction: increasing a sáv fogyása helyett annak telését eredményezi, a timer_start pedig rögzíti, hol kezdődjön a sáv, így az a frissítések és újrarajzolások során is megtartja a helyét.";
+"live_activity.sample.workout.title" = "Edzés · 20 perces alkalom";
 "live_activity.samples.animated_footer" = "Az indítás több frissítésen keresztül vezeti az aktivitást. Zárolja a képernyőt, hogy élőben figyelje őket.";
 "live_activity.samples.animated_title" = "Minta · Animált";
 "live_activity.samples.copied" = "Másolva";
@@ -1313,6 +1319,9 @@ A címkék minden olyan eszközön működnek, amelyre telepítve van a Home Ass
 "nfc.write.start_message" = "Tartsa a(z) %@-t egy írható NFC-címke közelében.";
 "nfc.write.success_message" = "Címke megírva!";
 "no_label" = "Nem";
+"notification_action_failed.body" = "Előfordulhat, hogy a választása nem jutott el a Home Assistanthoz. Ellenőrizze a kapcsolatot, és próbálja újra.";
+"notification_action_failed.body_with_action" = "Előfordulhat, hogy a(z) „%@” művelet nem jutott el a Home Assistanthoz. Ellenőrizze a kapcsolatot, és próbálja újra.";
+"notification_action_failed.title" = "Az értesítési művelet sikertelen";
 "notification_service.failed_to_load" = "Nem sikerült betölteni a mellékletet";
 "notification_service.loading_dynamic_actions" = "Műveletek betöltése…";
 "notification_service.parser.camera.invalid_entity" = "A megadott entity_id érvénytelen.";
@@ -1612,6 +1621,9 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "sensors.camera_stream.setting.stream_port" = "Stream portja";
 "sensors.camera_stream.setting.username" = "Felhasználónév";
 "sensors.geocoded_location.setting.use_zones" = "Zónanév használata";
+"server_certificate.summary.fingerprint" = "SHA-256 ujjlenyomat: %@";
+"server_certificate.summary.issuer" = "Kiállította: %@";
+"server_certificate.summary.subject" = "Kiállítva ennek: %@";
 "server_identity.about.conflicting.header" = "Azonos azonosítót használó szerverek";
 "server_identity.about.fix.body" = "Adjon új azonosítót az egyik szervernek. Ugyanazon a hálózaton a Home Assistant ezt felajánlja a Beállítások › Javítások menüpontban. Ellenkező esetben törölje a .storage/core.uuid fájlt az egyik szerveren, majd indítsa újra. Az adatokat és a konfigurációt ez nem érinti.";
 "server_identity.about.fix.title" = "Hogyan javítható?";
@@ -1911,7 +1923,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.delete_saved_credentials.title" = "Mentett hitelesítő adatok törlése";
 "settings.debugging.header.subtitle" = "Javítsuk ki ezt a hibát! 🐞";
 "settings.debugging.header.title" = "Hibakeresés";
-"settings.debugging.hold_private_webrtc_candidates.title" = "Hold back private WebRTC candidates when remote";
+"settings.debugging.hold_private_webrtc_candidates.title" = "Privát WebRTC-jelöltek visszatartása távoli elérés esetén";
 "settings.debugging.keychain_explorer.access_group_label" = "Hozzáférési csoport";
 "settings.debugging.keychain_explorer.accessibility_label" = "Akadálymentesség";
 "settings.debugging.keychain_explorer.account_label" = "Fiók";
@@ -2030,6 +2042,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.debugging.reset_app.toast.title" = "Alkalmazásadatok törlése";
 "settings.debugging.shake_disclaimer.title" = "Mostantól, ha megrázza az alkalmazást, elérheti a hibakeresési funkciókat.";
 "settings.debugging.shake_disclaimer_optional.title" = "Rázza meg az alkalmazást a hibakeresés megnyitásához";
+"settings.debugging.show_camera_stream_type_badge.title" = "Kamera adatfolyam típusjelvényének megjelenítése";
 "settings.debugging.simulate_restored_device.alert_title" = "Szimulálja a másik eszközről történő visszaállítást?";
 "settings.debugging.simulate_restored_device.confirm_button" = "Visszaállítás szimulálása";
 "settings.debugging.simulate_restored_device.message" = "Minden szervert úgy jelöl meg, mintha egy másik eszköz regisztrálta volna, mintha az alkalmazás adatait egy másik telefon biztonsági mentéséből állították volna vissza. Amikor az alkalmazás legközelebb előtérbe kerül, megkérdezi, hogy megtartja-e ezeket a regisztrációkat, vagy ezt az eszközt újként állítja be. Amíg Ön nem dönt, semmi nem kerül elküldésre a szervereknek.";
@@ -2203,7 +2216,10 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "settings.widgets.select.footer.title" = "Válasszon ki egy widgetet, amelyhez hozzá szeretné adni ezt az entitást.";
 "settings.widgets.select.item_count.title" = "%li elem";
 "settings.widgets.select.title" = "Hozzáadás widgethez";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgetek";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "A widgetek";
 "settings_details.actions.actions_synced.empty" = "Nincsenek szinkronizált műveletek";
 "settings_details.actions.actions_synced.footer" = "A .yaml-ben definiált műveletek nem szerkeszthetők az eszközön.";
@@ -2485,8 +2501,10 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "settings_sensors.loading_error.title" = "Nem sikerült betölteni az érzékelőket";
 "settings_sensors.periodic_update.description" = "Ha engedélyezve van, az érzékelők ezzel a gyakorisággal frissülnek, amíg az alkalmazás az előtérben van.";
 "settings_sensors.periodic_update.description_foreground" = "Ez a gyakoriság csak akkor érvényes, amikor az alkalmazás meg van nyitva a képernyőn. Amíg az alkalmazás a háttérben van, az iOS dönti el, mikor frissítheti az érzékelőket.";
+"settings_sensors.periodic_update.description_local_push" = "Ez a gyakoriság akkor érvényes, amíg az alkalmazás nyitva van a képernyőn, illetve amikor a Local Push csatlakoztatva van. Egyébként az iOS dönti el, hogy az alkalmazás mikor frissítheti az érzékelőket a háttérben.";
 "settings_sensors.periodic_update.description_mac" = "Ha engedélyezve van, ezek az érzékelők ezzel a gyakorisággal frissülnek, amíg az alkalmazás nyitva van. Egyes érzékelők automatikusan gyakrabban frissülnek.";
 "settings_sensors.periodic_update.foreground_header" = "Amikor az alkalmazás meg van nyitva";
+"settings_sensors.periodic_update.local_push_warning" = "Amíg a Local Push csatlakoztatva van, az érzékelők a háttérben is ezzel a gyakorisággal frissülnek, ami lemerítheti az akkumulátort.";
 "settings_sensors.periodic_update.off" = "Ki";
 "settings_sensors.periodic_update.title" = "Időszakos frissítés";
 "settings_sensors.permissions.bluetooth.title" = "Bluetooth";
@@ -3157,6 +3175,8 @@ Amíg egyetlen URL sem minősül biztonságosnak, a szerver adatai nem szinkroni
 "web_view.add_to.option.NfcTag.title" = "NFC-címke";
 "web_view.add_to.option.WatchComplication.title" = "Óra komplikáció";
 "web_view.add_to.option.Widget.title" = "Widget";
+"web_view.empty_state.answered_by_another_server.body" = "Erre a címre egy olyan Home Assistant rendszer válaszolt, amely nem ismeri ezt az eszközt. Ez általában akkor fordul elő, ha két rendszer, például egy régi vagy egy visszaállított biztonsági mentés, ugyanahhoz a Home Assistant Linkhez csatlakozik. Válassza le a másikat a Home Assistant Linkről, majd jelentkezzen be újra.";
+"web_view.empty_state.answered_by_another_server.title" = "Két Home Assistant rendszer használja ugyanezt a címet";
 "web_view.empty_state.body" = "Ellenőrizze a kapcsolatot vagy próbálja meg később újra. Ha a Home Assistant újraindul, a kapcsolat automatikusan helyreáll, amint ismét online lesz.";
 "web_view.empty_state.clean_cache_and_reload_button" = "Gyorsítótár törlése és újratöltés";
 "web_view.empty_state.client_certificate.import_button" = "Tanúsítvány importálása";
@@ -3170,6 +3190,9 @@ Amíg egyetlen URL sem minősül biztonságosnak, a szerver adatai nem szinkroni
 "web_view.empty_state.open_settings_button" = "Alkalmazásbeállítások megnyitása";
 "web_view.empty_state.reauthenticate_button" = "Újra hitelesítés";
 "web_view.empty_state.retry_button" = "Újrapróbálkozás";
+"web_view.empty_state.server_certificate.untrusted.body" = "%@ olyan tanúsítványt használ, amelyben ez az eszköz nem bízik, például önaláírt vagy saját hitelesítésszolgáltatótól származó tanúsítványt. Csak akkor bízzon benne, ha Ön állította be ezt a tanúsítványt.";
+"web_view.empty_state.server_certificate.untrusted.title" = "A tanúsítvány nem megbízható";
+"web_view.empty_state.server_certificate.untrusted.trust_button" = "Tanúsítvány megbízhatóvá tétele";
 "web_view.empty_state.title" = "Nincs kapcsolat";
 "web_view.no_url_available.body" = "🔐  A biztonsági beállításai miatt nincs olyan URL, amelyet használhatnánk. \
 \

@@ -10,33 +10,34 @@ struct WidgetCommonlyUsedEntities: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.commonlyUsedEntities.rawValue,
             provider: WidgetCommonlyUsedEntitiesTimelineProvider()
-        ) { timelineEntry in
-            if !timelineEntry.items.isEmpty {
-                WidgetBasicContainerView(
-                    emptyViewGenerator: {
-                        AnyView(emptyView)
-                    },
-                    contents: modelsForWidget(
-                        items: timelineEntry.items,
-                        infoProvider: timelineEntry.magicItemInfoProvider,
-                        states: timelineEntry.entitiesState,
-                        showStates: timelineEntry.showStates
-                    ),
-                    type: .custom,
-                    showLastUpdate: timelineEntry.showLastUpdateTime,
-                    showServerName: timelineEntry.serverName != nil,
-                    serverName: timelineEntry.serverName,
-                    widgetKind: .commonlyUsedEntities
-                )
-            } else {
-                emptyView
-                    .widgetBackground(Color.clear)
-            }
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.CommonlyUsedEntities.title)
+            .description(L10n.Widgets.CommonlyUsedEntities.description)
+            .supportedFamilies(WidgetCommonlyUsedEntitiesSupportedFamilies.families)
+    }
+
+    @ViewBuilder
+    func content(for timelineEntry: WidgetCommonlyUsedEntitiesEntry) -> some View {
+        if !timelineEntry.items.isEmpty {
+            WidgetBasicContainerView(
+                emptyViewGenerator: { AnyView(emptyView) },
+                contents: modelsForWidget(
+                    items: timelineEntry.items,
+                    infoProvider: timelineEntry.magicItemInfoProvider,
+                    states: timelineEntry.entitiesState,
+                    showStates: timelineEntry.showStates
+                ),
+                type: .custom,
+                showLastUpdate: timelineEntry.showLastUpdateTime,
+                showServerName: timelineEntry.serverName != nil,
+                serverName: timelineEntry.serverName,
+                widgetKind: .commonlyUsedEntities
+            )
+        } else {
+            emptyView
+                .widgetBackground(Color.clear)
         }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.CommonlyUsedEntities.title)
-        .description(L10n.Widgets.CommonlyUsedEntities.description)
-        .supportedFamilies(WidgetCommonlyUsedEntitiesSupportedFamilies.families)
     }
 
     private var emptyView: some View {
@@ -56,7 +57,8 @@ struct WidgetCommonlyUsedEntities: Widget {
         items: [MagicItem],
         infoProvider: MagicItemProviderProtocol,
         states: [MagicItem: WidgetEntityState],
-        showStates: Bool
+        showStates: Bool,
+        tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         items.map { magicItem in
             let info = infoProvider.getInfo(for: magicItem)
@@ -89,8 +91,8 @@ struct WidgetCommonlyUsedEntities: Widget {
             // The icon controls the entity and the rest of the tile opens it, the way the
             // frontend's tile card behaves. An entity the widget can't act on has both halves
             // opening it, so there is nothing to split and the tile stays a single control.
-            let iconInteractionType = magicItem.widgetInteractionType
-            let tapInteractionType = magicItem.widgetTapInteractionType
+            let iconInteractionType = magicItem.widgetInteractionType(defaults: tileActionDefaults)
+            let tapInteractionType = magicItem.widgetTapInteractionType(defaults: tileActionDefaults)
             let isSplit = iconInteractionType != tapInteractionType
             // Area above the name and state below it, the way the Home app stacks a tile: one
             // line each, so a long area no longer pushes the state off the end of a shared line.
@@ -103,7 +105,7 @@ struct WidgetCommonlyUsedEntities: Widget {
                 interactionType: isSplit ? tapInteractionType : iconInteractionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,
-                showIconBackground: magicItem.controlsEntityFromWidget,
+                showIconBackground: magicItem.controlsEntityFromWidget(defaults: tileActionDefaults),
                 textColor: Color(uiColor: .label),
                 iconColor: iconColor,
                 backgroundColor: Color.tileBackground,

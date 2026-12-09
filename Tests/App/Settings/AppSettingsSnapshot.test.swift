@@ -19,4 +19,19 @@ final class AppSettingsSnapshotTests: XCTestCase {
         snapshot.apply()
         XCTAssertTrue(Current.settingsStore.notifyOnLocalPushStateChanges)
     }
+
+    func testWidgetTileActionDefaultsAreCapturedAndApplied() {
+        let original = Current.settingsStore.widgetTileActionDefaults
+        defer { Current.settingsStore.widgetTileActionDefaults = original }
+        let defaults = WidgetTileActionDefaults(iconAction: .moreInfoDialog, tapAction: .toggle)
+
+        Current.settingsStore.widgetTileActionDefaults = defaults
+        XCTAssertEqual(AppSettingsSnapshot.capture().widgetTileActionDefaults, defaults)
+
+        Current.settingsStore.widgetTileActionDefaults = .builtIn
+        var snapshot = AppSettingsSnapshot()
+        snapshot.widgetTileActionDefaults = defaults
+        snapshot.apply()
+        XCTAssertEqual(Current.settingsStore.widgetTileActionDefaults, defaults)
+    }
 }

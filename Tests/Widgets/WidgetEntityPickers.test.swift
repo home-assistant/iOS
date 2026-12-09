@@ -3,6 +3,8 @@
 import AppIntents
 import Foundation
 import GRDB
+import HADesignSystem
+import SFSafeSymbols
 @testable import Shared
 import SharedTesting
 import Testing
@@ -171,6 +173,94 @@ struct WidgetEntityPickersTests {
         _ = item.displayRepresentation
     }
 
+    /// The camera control offers each server's cameras, with the video symbol where a camera has no
+    /// icon of its own.
+    @available(iOS 18, *)
+    @Test func theCameraControlOffersOnlyCameras() async throws {
+        let servers = FakeServerManager()
+        _ = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            for (entityId, domain) in [("camera.porch", "camera"), ("light.porch", "light")] {
+                try HAAppEntity(
+                    id: "home-\(entityId)",
+                    entityId: entityId,
+                    serverId: "home",
+                    domain: domain,
+                    name: "Porch",
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+        }
+        Current.database = { database }
+
+        let results = try await CameraEntityOptionsProvider().results()
+        let cameras = results.sections.flatMap(\.items).map(\.value)
+        #expect(cameras.map(\.entityId) == ["camera.porch"])
+        #expect(cameras.first?.iconName == SFSymbol.video.rawValue)
+    }
+
+    /// Once the template widgets have a server, the script picker lists that server's scripts alone.
+    /// Without one, every server's scripts are offered. A server hidden from Siri offers none, as before.
+    @available(iOS 17, *)
+    @Test func theWidgetScriptPickerListsThePickedServersScripts() async throws {
+        let servers = FakeServerManager()
+        let home = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        _ = servers.add(identifier: .init(rawValue: "office"), serverInfo: .fake())
+        _ = servers.add(identifier: .init(rawValue: "cabin"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            for (serverId, entityId) in [
+                ("home", "script.night"),
+                ("office", "script.lunch"),
+                ("office", "light.desk"),
+                ("cabin", "script.fire"),
+            ] {
+                try HAAppEntity(
+                    id: "\(serverId)-\(entityId)",
+                    entityId: entityId,
+                    serverId: serverId,
+                    domain: Domain(entityId: entityId)?.rawValue ?? "",
+                    name: entityId,
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            try SiriServerExposure(serverId: "cabin", isExposed: false).insert(db)
+        }
+        Current.database = { database }
+
+        let homeScripts = IntentScriptAppEntityQuery.scripts(serverId: home.identifier.rawValue)
+        #expect(homeScripts.sections.count == 1)
+        #expect(homeScripts.sections.flatMap(\.items).map(\.value.entityId) == ["script.night"])
+        let officeScripts = IntentScriptAppEntityQuery.scripts(serverId: "office")
+        #expect(officeScripts.sections.flatMap(\.items).map(\.value.entityId) == ["script.lunch"])
+        #expect(IntentScriptAppEntityQuery.scripts(serverId: "cabin").sections.flatMap(\.items).isEmpty)
+        #expect(IntentScriptAppEntityQuery.scripts(serverId: "gone").sections.flatMap(\.items).isEmpty)
+
+        let everyServer = IntentScriptAppEntityQuery.scripts(serverId: nil)
+        #expect(everyServer.sections.count == 2)
+        #expect(Set(everyServer.sections.flatMap(\.items).map(\.value.id)) == [
+            "home-script.night",
+            "office-script.lunch",
+        ])
+
+        // Only the template source picks a server, the default one until another is picked.
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .template, selectedServerId: nil) == "home")
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .template, selectedServerId: "office") == "office")
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: .entity, selectedServerId: "office") == nil)
+        #expect(WidgetContentSourceAppEnum.scriptsServerId(source: nil, selectedServerId: "office") == nil)
+
+        // Without a configuration to depend on, the source is the default, entity, so every server's.
+        let details = try await WidgetDetailsScriptOptionsProvider().results()
+        let gauge = try await WidgetGaugeScriptOptionsProvider().results()
+        #expect(details.sections.flatMap(\.items).count == 2)
+        #expect(gauge.sections.flatMap(\.items).count == 2)
+    }
+
     @Test func entitiesDescribeWhereTheyLive() {
         let withServer = HAAppEntityAppIntentEntity(
             id: "home-light.a",
@@ -256,5 +346,32 @@ struct WidgetEntityPickersTests {
             #expect(WidgetFamilySizes.compressedBreakpoint(for: family) >= 0)
             #expect(WidgetFamilySizes.calendarSize(for: family) >= 0)
         }
+    }
+
+    /// The tile grid's layout questions are answered by the design system's tile layout, so a
+    /// widget and the previews of it agree on columns, size and rows.
+    @available(iOS 17, *)
+    @Test func theTileGridFollowsTheDesignSystemLayout() {
+        let models = (0 ..< 5).map { index in
+            WidgetBasicViewModel(
+                id: "tile-\(index)",
+                title: "Tile \(index)",
+                subtitle: nil,
+                interactionType: .widgetURL(AppConstants.deeplinkURL),
+                icon: .lightbulbIcon
+            )
+        }
+        for family in [WidgetFamily.systemSmall, .systemMedium, .systemLarge] {
+            #expect(
+                WidgetFamilySizes.columns(family: family, modelCount: models.count)
+                    == WidgetTileLayout.columns(family: family, modelCount: models.count)
+            )
+            #expect(
+                WidgetFamilySizes.sizeStyle(family: family, modelsCount: models.count, rowsCount: 3)
+                    == WidgetTileLayout.sizeStyle(family: family, modelsCount: models.count, rowsCount: 3)
+            )
+        }
+        let rows = Array(WidgetFamilySizes.rows(count: 2, models: models)).map { $0.map(\.id) }
+        #expect(rows == [["tile-0", "tile-1"], ["tile-2", "tile-3"], ["tile-4"]])
     }
 }

@@ -24,6 +24,7 @@ extension WebViewController {
     ) {
         if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodClientCertificate {
             // Remembered so a TLS failure or proxy refusal behind it is reported as a certificate problem.
+            Current.Log.info("[mTLS] Web view received a client certificate challenge")
             didReceiveClientCertificateChallenge = true
         }
         let result = server.info.connection.evaluate(challenge)
@@ -63,6 +64,7 @@ extension WebViewController {
                     return
                 }
                 latestLoadError = error
+                recordUntrustedServerCertificateIfNeeded(for: error)
                 recordClientCertificateIssueIfNeeded(for: error)
                 showEmptyState()
             }
@@ -104,6 +106,7 @@ extension WebViewController {
                 return
             }
             latestLoadError = error
+            recordUntrustedServerCertificateIfNeeded(for: error)
             recordClientCertificateIssueIfNeeded(for: error)
             showEmptyState()
         }
@@ -113,11 +116,18 @@ extension WebViewController {
         handleContentProcessTermination()
     }
 
+    /// The page's response arrived, so the handshake is over: a connection lost from here on is not the server
+    /// turning down the certificate, whatever it asked for.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        didReceiveClientCertificateChallenge = false
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         overlayState?.isLoading = false
         latestLoadError = nil
         // A page that loaded got through the handshake, so whatever certificate problem there was is gone.
         clientCertificateIssue = nil
+        untrustedServerTrust = nil
 
         // in case the view appears again, don't reload
         initialURL = nil

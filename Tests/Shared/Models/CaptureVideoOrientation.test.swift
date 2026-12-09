@@ -31,5 +31,13 @@ class CaptureVideoOrientationTests: XCTestCase {
         let mapped = orientations.compactMap(AVCaptureVideoOrientation.init(deviceOrientation:))
         XCTAssertEqual(Set(mapped.map(\.rawValue)).count, orientations.count)
     }
+
+    func testFromInterfaceOrientation() {
+        XCTAssertEqual(AVCaptureVideoOrientation(interfaceOrientation: .portrait), .portrait)
+        XCTAssertEqual(AVCaptureVideoOrientation(interfaceOrientation: .portraitUpsideDown), .portraitUpsideDown)
+        XCTAssertEqual(AVCaptureVideoOrientation(interfaceOrientation: .landscapeLeft), .landscapeLeft)
+        XCTAssertEqual(AVCaptureVideoOrientation(interfaceOrientation: .landscapeRight), .landscapeRight)
+        XCTAssertNil(AVCaptureVideoOrientation(interfaceOrientation: .unknown))
+    }
 }
 #endif

@@ -33,7 +33,7 @@ struct EntityIconColorProviderTests {
         try expectColor(color(domain: "light", state: "on"), isHex: "#FFC107") // --state-light-active-color
         try expectColor(color(domain: "switch", state: "on"), isHex: "#FFC107") // --state-switch-active-color
         try expectColor(color(domain: "fan", state: "on"), isHex: "#00BCD4") // --state-fan-active-color
-        try expectColor(color(domain: "cover", state: "open"), isHex: "#926BC7") // --state-cover-active-color
+        try expectColor(color(domain: "cover", state: "open"), isHex: "#2196F3") // --state-cover-active-color
         try expectColor(color(domain: "vacuum", state: "cleaning"), isHex: "#009688") // --state-vacuum-active-color
         try expectColor(color(domain: "valve", state: "open"), isHex: "#2196F3") // --state-valve-active-color
         try expectColor(color(domain: "siren", state: "on"), isHex: "#F44336") // --state-siren-active-color
@@ -231,5 +231,24 @@ struct EntityIconColorProviderTests {
         var alpha: CGFloat = 0
         color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         return [red, green, blue, alpha]
+    }
+
+    /// The hue is measured from whichever channel is brightest.
+    @Test func rgbToHSVTakesTheHueFromTheBrightestChannel() {
+        #expect(EntityIconColorProvider.rgb2hsv([255, 0, 0]) == [0, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 255, 0]) == [120, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 0, 255]) == [240, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 0, 0]) == [0, 0, 0])
+    }
+
+    /// A light that reports only hue and saturation still gets a live color.
+    @Test func aLightWithOnlyHueAndSaturationIsColored() {
+        #expect(EntityIconColorProvider.liveColor(domain: "light", rgbColor: nil, hsColor: [30, 50]) != nil)
+        #expect(EntityIconColorProvider.liveColor(domain: "light", rgbColor: nil, hsColor: [30]) == nil)
+    }
+
+    @Test func slugsLoseLeadingAndTrailingDelimiters() {
+        #expect(EntityStateColor.slugify("  Heat Cool! ") == "heat_cool")
+        #expect(EntityStateColor.slugify("--") == "unknown")
     }
 }
