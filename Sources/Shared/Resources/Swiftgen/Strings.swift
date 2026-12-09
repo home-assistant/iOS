@@ -3511,20 +3511,18 @@ public enum L10n {
       }
     }
     public enum PushCommand {
-      /// Allowing screen to sleep
-      public static var allowScreenSleep: String { return L10n.tr("Localizable", "kiosk.push_command.allow_screen_sleep") }
       /// Returning to dashboard
       public static var defaultDashboard: String { return L10n.tr("Localizable", "kiosk.push_command.default_dashboard") }
       /// Hiding camera
       public static var hideCamera: String { return L10n.tr("Localizable", "kiosk.push_command.hide_camera") }
       /// Hiding screensaver
       public static var hideScreensaver: String { return L10n.tr("Localizable", "kiosk.push_command.hide_screensaver") }
-      /// Keeping screen on
-      public static var keepScreenOn: String { return L10n.tr("Localizable", "kiosk.push_command.keep_screen_on") }
       /// Reloading dashboard
       public static var reload: String { return L10n.tr("Localizable", "kiosk.push_command.reload") }
       /// Setting brightness
       public static var setBrightness: String { return L10n.tr("Localizable", "kiosk.push_command.set_brightness") }
+      /// Setting keep screen on
+      public static var setKeepScreenOn: String { return L10n.tr("Localizable", "kiosk.push_command.set_keep_screen_on") }
       /// Setting screensaver brightness
       public static var setScreensaverBrightness: String { return L10n.tr("Localizable", "kiosk.push_command.set_screensaver_brightness") }
       /// Setting screensaver mode

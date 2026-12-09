@@ -386,13 +386,20 @@ struct NotificationManagerDelegateTests {
         }
     }
 
-    @Test func keepScreenOnCommandsUpdateTheKioskSettings() async throws {
+    @Test func keepScreenOnCommandUpdatesTheKioskSettings() async throws {
         try await withWorld { world in
-            #expect(runKioskCommand(world, "kiosk_keep_screen_on"))
+            #expect(runKioskCommand(world, "kiosk_set_keep_screen_on", userInfo: ["enabled": true]))
             let kept = try storedKiosk(world)
             #expect(kept?.keepScreenOn == true)
+            #expect(runKioskCommand(world, "kiosk_set_keep_screen_on"))
+            let unchanged = try storedKiosk(world)
+            #expect(unchanged?.keepScreenOn == true)
 
-            #expect(runKioskCommand(world, "kiosk_allow_screen_sleep"))
+            #expect(runKioskCommand(
+                world,
+                "kiosk_set_keep_screen_on",
+                userInfo: ["homeassistant": ["enabled": false]]
+            ))
             let released = try storedKiosk(world)
             #expect(released?.keepScreenOn == false)
         }

@@ -1011,13 +1011,12 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "kiosk.hide_settings_entry.title" = "Hide entry button";
 "kiosk.hide_status_bar" = "Hide status bar";
 "kiosk.keep_screen_on" = "Keep screen on";
-"kiosk.push_command.allow_screen_sleep" = "Allowing screen to sleep";
 "kiosk.push_command.default_dashboard" = "Returning to dashboard";
 "kiosk.push_command.hide_camera" = "Hiding camera";
 "kiosk.push_command.hide_screensaver" = "Hiding screensaver";
-"kiosk.push_command.keep_screen_on" = "Keeping screen on";
 "kiosk.push_command.reload" = "Reloading dashboard";
 "kiosk.push_command.set_brightness" = "Setting brightness";
+"kiosk.push_command.set_keep_screen_on" = "Setting keep screen on";
 "kiosk.push_command.set_screensaver_brightness" = "Setting screensaver brightness";
 "kiosk.push_command.set_screensaver_mode" = "Setting screensaver mode";
 "kiosk.push_command.set_volume" = "Setting volume";
