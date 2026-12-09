@@ -460,6 +460,52 @@ class ZoneManagerTests: XCTestCase {
         XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered"])
     }
 
+    func testProductionOneShotDoesNotSuppressRepeatedBeaconEntryEvent() throws {
+        let previousTestFlight = Current.isTestFlight
+        let previousSingleShotQuery = Current.isPerformingSingleShotLocationQuery
+        Current.isTestFlight = false
+        defer {
+            Current.isTestFlight = previousTestFlight
+            Current.isPerformingSingleShotLocationQuery = previousSingleShotQuery
+        }
+        let zone = AppZone(
+            entityId: "production_one_shot_retry",
+            serverIdentifier: apis[0].server.identifier.rawValue,
+            beaconUUID: UUID().uuidString
+        )
+        _ = try addedZones([zone])
+        let currentZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
+        let region = try XCTUnwrap(currentZone.beaconRegion)
+        let realCollector = ZoneManagerCollectorImpl(backgroundExecution: RepairScanExecution())
+        let realProcessor = ZoneManagerProcessorImpl()
+        let manager = ZoneManager(
+            locationManager: locationManager,
+            collector: realCollector,
+            processor: realProcessor,
+            regionFilter: regionFilter,
+            isApplicationActive: { true },
+            syncExecutor: { $0() }
+        )
+        XCTAssertNotNil(manager.collector.delegate)
+
+        let event = ZoneManagerEvent(eventType: .region(region, .inside), associatedZone: currentZone)
+        let firstEntryLog = expectLog(for: event)
+        manager.collector(realCollector, didCollect: event)
+        wait(for: [firstEntryLog], timeout: 10)
+        XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered"])
+
+        let ignoredEntryLog = expectLog(for: event)
+        manager.processor(realProcessor, didLog: .didIgnore(event, ZoneManagerIgnoreReason.duringOneShot))
+        wait(for: [ignoredEntryLog], timeout: 10)
+        XCTAssertTrue(loggedEvents.last?.text.contains("ignoring during one shot") == true)
+
+        let repeatedEntryLog = expectLog(for: event)
+        manager.collector(realCollector, didCollect: event)
+        wait(for: [repeatedEntryLog], timeout: 10)
+
+        XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered", "ios.zone_entered"])
+    }
+
     private func addedZones(_ toAdd: [AppZone]) throws -> [AppZone] {
         try database.write { db in
             for zone in toAdd {

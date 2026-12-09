@@ -229,7 +229,7 @@ class ZoneManager {
                 return
             }
             let beaconEntrySendToken: UUID?
-            if let beaconRegion = region as? CLBeaconRegion, state == .inside {
+            if Current.isTestFlight, let beaconRegion = region as? CLBeaconRegion, state == .inside {
                 let sendToken = UUID()
                 firedBeaconEntries[beaconRegion.identifier] = FiredBeaconEntry(
                     constraint: beaconRegion.beaconIdentityConstraint,
@@ -390,7 +390,8 @@ extension ZoneManager: ZoneManagerCollectorDelegate {
 
 extension ZoneManager: ZoneManagerProcessorDelegate {
     func processor(_ processor: ZoneManagerProcessor, didLog state: ZoneManagerState) {
-        if case let .didIgnore(event, error) = state,
+        if Current.isTestFlight,
+           case let .didIgnore(event, error) = state,
            (error as? ZoneManagerIgnoreReason) == .duringOneShot,
            case let .region(region as CLBeaconRegion, .inside) = event.eventType {
             if firedBeaconEntries[region.identifier]?.constraint == region.beaconIdentityConstraint {
