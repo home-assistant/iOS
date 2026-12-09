@@ -73,18 +73,21 @@ final class CarPlayNavigationPresentingDepthLimitTests: XCTestCase {
         XCTAssertNil(outcome?.1)
     }
 
-    func testCountsPushesStillInFlightTowardsTheLimit() {
+    func testRefusesAPushWhileAnotherIsInFlight() {
         navigator.defersPushCompletion = true
-        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
-            XCTAssertTrue(navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: true))
-        }
-        XCTAssertTrue(navigator.templates.isEmpty)
+        XCTAssertTrue(navigator.pushTemplateWithinDepthLimit(template("first"), animated: true))
 
-        let accepted = navigator.pushTemplateWithinDepthLimit(template("one too many"), animated: true)
+        var outcome: (Bool, Error?)?
+        let accepted = navigator.pushTemplateWithinDepthLimit(template("second"), animated: true) {
+            outcome = ($0, $1)
+        }
         navigator.finishPendingPushes()
 
         XCTAssertFalse(accepted)
-        XCTAssertEqual(navigator.templates.count, FakeCarPlayNavigator.maximumTemplateDepth)
+        XCTAssertEqual(outcome?.0, false)
+        XCTAssertNil(outcome?.1)
+        XCTAssertEqual(navigator.pushedTemplates.count, 1)
+        XCTAssertEqual(navigator.templates.count, 1)
     }
 
     func testRefusesATemplateStillBeingPushed() {
@@ -98,15 +101,14 @@ final class CarPlayNavigationPresentingDepthLimitTests: XCTestCase {
         XCTAssertEqual(navigator.pushedTemplates.count, 1)
     }
 
-    func testASettledPushNoLongerCountsAsInFlight() {
+    func testASettledPushNoLongerBlocksTheNext() {
         navigator.defersPushCompletion = true
-        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
+        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth - 1 {
             navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: true)
+            navigator.finishPendingPushes()
         }
-        navigator.finishPendingPushes()
-        navigator.popTemplate(animated: true, completion: nil)
 
-        let accepted = navigator.pushTemplateWithinDepthLimit(template("after pop"), animated: true)
+        let accepted = navigator.pushTemplateWithinDepthLimit(template("last"), animated: true)
         navigator.finishPendingPushes()
 
         XCTAssertTrue(accepted)

@@ -24,9 +24,9 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
     func pushTemplate(_ templateToPush: CPTemplate, animated: Bool, completion: ((Bool, Error?) -> Void)?) {
         pushedTemplates.append(templateToPush)
         let pushError = pushError
-        let finish = { [self] in
+        let finish = { [weak self] in
             if pushError == nil {
-                templates.append(templateToPush)
+                self?.templates.append(templateToPush)
             }
             completion?(pushError == nil, pushError)
         }
