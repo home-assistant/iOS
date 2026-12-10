@@ -61,6 +61,10 @@ final class AssistViewModel: NSObject, ObservableObject {
     /// The response audio ended before the final response arrived; whether to listen again is
     /// decided once it does.
     private var playbackEndedBeforeIntentEnd = false
+    /// Whether the run in progress speaks its response, from the server or on device. A run that
+    /// does not — replies muted, or a pipeline without text-to-speech — has nothing to wait for
+    /// before listening again once it ends.
+    private var runSpeaksResponse = false
 
     // Key for TTS mute setting (matches @AppStorage key in AssistSettingsView)
     static let ttsMuteKey = "assistMuteTTS"
@@ -259,7 +263,6 @@ final class AssistViewModel: NSObject, ObservableObject {
     }
 
     private func startAssistAudioPipeline(audioSampleRate: Double) {
-        startAwaitingIntentEnd()
         assistService.assist(
             source: .audio(
                 pipelineId: voicePipelineId,
@@ -442,6 +445,7 @@ final class AssistViewModel: NSObject, ObservableObject {
     private func startAwaitingIntentEnd() {
         awaitingIntentEnd = true
         playbackEndedBeforeIntentEnd = false
+        runSpeaksResponse = false
     }
 
     /// Called when the response audio ends, or could not play.
@@ -542,7 +546,9 @@ extension AssistViewModel: AudioRecorderDelegate {
     }
 
     func didStartRecording(with sampleRate: Double) {
+        // Queued ahead of the run's events, which also arrive on the main queue.
         DispatchQueue.main.async { [weak self] in
+            self?.startAwaitingIntentEnd()
             self?.isRecording = true
             self?.voiceInitiatedRequest = true
             #if DEBUG
@@ -604,6 +610,11 @@ extension AssistViewModel: AssistServiceDelegate {
         if [.sttEnd, .runEnd].contains(event), isRecording {
             Task { @MainActor in self.stopStreaming() }
         }
+        // Nothing is spoken in this run, so a question back to a spoken request is answered as soon
+        // as it ends. A typed request is answered by typing, so it never opens the microphone.
+        if event == .runEnd, voiceInitiatedRequest, !runSpeaksResponse {
+            Task { @MainActor in self.startRecordingAgainIfNeeded() }
+        }
     }
 
     func didReceiveSttContent(_ content: String) {
@@ -627,6 +638,7 @@ extension AssistViewModel: AssistServiceDelegate {
         latestStreamedMessage = ""
         appendToChat(.init(content: text, itemType: .output))
         if configuration.enableOnDeviceTTS, !configuration.muteTTS, voiceInitiatedRequest {
+            runSpeaksResponse = true
             speakWithOnDeviceTTS(content)
         }
         awaitingIntentEnd = false
@@ -641,6 +653,7 @@ extension AssistViewModel: AssistServiceDelegate {
     }
 
     func didReceiveTtsMediaUrl(_ mediaUrl: URL) {
+        runSpeaksResponse = true
         if configuration.muteTTS {
             Current.Log.info("TTS is muted by user setting, skipping audio playback")
             // Check if we should continue the conversation (e.g., for follow-up questions)

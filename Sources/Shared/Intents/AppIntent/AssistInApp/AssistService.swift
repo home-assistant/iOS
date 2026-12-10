@@ -370,8 +370,9 @@ extension AssistService {
 
     private func intentEnd(conversationId: String?, content: String?, continueConversation: Bool) {
         self.conversationId = conversationId
-        delegate?.didReceiveIntentEndContent(content.orEmpty)
+        // Set before the delegate hears the response, so it can already act on it.
         shouldStartListeningAgainAfterPlaybackEnd = continueConversation
+        delegate?.didReceiveIntentEndContent(content.orEmpty)
     }
 
     private func ttsEnd(mediaUrlPath: String?) {
