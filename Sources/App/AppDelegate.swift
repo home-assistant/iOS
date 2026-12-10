@@ -418,7 +418,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     private func setupModels() {
-        NotificationCategoryRegistrar.register()
         // Start the server-state subscriptions that keep GRDB models in sync
         // (zones via the states cache); without this, appZone is never populated
         // and region monitoring has nothing to track.
