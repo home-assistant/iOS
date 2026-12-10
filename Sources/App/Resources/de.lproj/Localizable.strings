@@ -2217,10 +2217,10 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings.widgets.select.footer.title" = "Wähle ein Widget aus, dem diese Entität hinzugefügt werden soll.";
 "settings.widgets.select.item_count.title" = "%li Objekte";
 "settings.widgets.select.title" = "Zu Widget hinzufügen";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "Was Entitätskacheln auf jedem Widget tun, wenn ihr Tippverhalten auf „Standard“ eingestellt ist. Entitäten, die das ausgewählte Verhalten nicht ausführen können, behalten ihr eigenes bei.";
+"settings.widgets.tile_actions.title" = "Entitätskacheln";
 "settings.widgets.title" = "Widgets";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "Die hier erstellten Widgets stehen im Widget „%@“ zur Verfügung, wenn du ein Widget aus der Widget-Galerie hinzufügst.";
 "settings.widgets.your_widgets.title" = "Deine Widgets";
 "settings_details.actions.actions_synced.empty" = "Keine synchronisierten Aktionen";
 "settings_details.actions.actions_synced.footer" = "In .yaml definierte Aktionen können auf dem Gerät nicht bearbeitet werden.";
