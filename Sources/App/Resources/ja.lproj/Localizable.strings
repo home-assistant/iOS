@@ -2216,10 +2216,10 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.widgets.select.footer.title" = "このエンティティを追加するウィジェットを選択してください。";
 "settings.widgets.select.item_count.title" = "%li アイテム";
 "settings.widgets.select.title" = "ウィジェットに追加";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "タップ動作が「デフォルト」のままになっている場合、すべてのウィジェット上のエンティティタイルが行う動作です。選択した動作に対応していないエンティティは、本来の動作を維持します。";
+"settings.widgets.tile_actions.title" = "エンティティタイル";
 "settings.widgets.title" = "ウィジェット";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "ここで作成したウィジェットは、ウィジェットギャラリーからウィジェットを追加する際に「%@」ウィジェット内で利用できます。";
 "settings.widgets.your_widgets.title" = "ウィジェット";
 "settings_details.actions.actions_synced.empty" = "同期されたアクションはありません";
 "settings_details.actions.actions_synced.footer" = ".yamlで定義されたアクションは、デバイス上での編集はできません。";

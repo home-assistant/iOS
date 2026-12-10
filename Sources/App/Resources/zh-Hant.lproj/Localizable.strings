@@ -2217,10 +2217,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.widgets.select.footer.title" = "選取小工具以新增此實體。";
 "settings.widgets.select.item_count.title" = "%li 個項目";
 "settings.widgets.select.title" = "新增至小工具";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "當各小工具上的實體資訊磚將點擊行為保留為預設時所執行的動作。無法執行所選行為的實體會保留原本的行為。";
+"settings.widgets.tile_actions.title" = "實體資訊磚";
 "settings.widgets.title" = "小工具";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "從小工具庫新增小工具時，在此處建立的小工具可在 \"%@\" 小工具中使用。";
 "settings.widgets.your_widgets.title" = "你的小工具";
 "settings_details.actions.actions_synced.empty" = "無同步操作";
 "settings_details.actions.actions_synced.footer" = "於 .yaml 中定義的觸發無法於裝置上編輯。";
