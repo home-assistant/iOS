@@ -137,6 +137,35 @@ struct AudioPlayerTests {
         ))
     }
 
+    /// Streamed response audio is fetched while the server still produces it, so a stream that
+    /// fails still reports playback as finished, once.
+    @Test func aFailedStreamReportsPlaybackAsFinished() async throws {
+        let player = AudioPlayer(outputVolume: { 0.5 })
+        let delegate = AudioPlayerDelegateSpy()
+
+        try await #expect(playUntilFinished(
+            player,
+            delegate,
+            url: #require(URL(string: "http://127.0.0.1:9/api/tts_proxy/stream.mp3")),
+            server: nil
+        ))
+        for _ in 0 ..< 20 {
+            await Task.yield()
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(delegate.finished == 1)
+    }
+
+    /// Streaming garbage fails the item rather than playing it.
+    @Test func aStreamThatIsNotAudioReportsPlaybackAsFinished() async throws {
+        try await serving(CannedHTTPResponseServer.httpResponse(status: "200 OK", body: "not audio at all")) { url in
+            let player = AudioPlayer(outputVolume: { 0.5 })
+            let delegate = AudioPlayerDelegateSpy()
+
+            await #expect(playUntilFinished(player, delegate, url: url, server: nil))
+        }
+    }
+
     /// Pausing cancels a download in flight, which is not a failure to report: nothing finishes.
     @Test func pausingCancelsTheDownloadSilently() async throws {
         // A server that accepts the connection and never answers keeps the download in flight.

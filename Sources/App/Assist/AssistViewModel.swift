@@ -55,6 +55,12 @@ final class AssistViewModel: NSObject, ObservableObject {
     /// still on their own draft.
     private var requestHistoryOffset: Int?
     private var draftBeforeRequestHistory: String?
+    /// Whether the run in progress has not delivered its final response yet. Streamed response audio
+    /// starts before it, so playback can end before the server says whether to keep listening.
+    private var awaitingIntentEnd = false
+    /// The response audio ended before the final response arrived; whether to listen again is
+    /// decided once it does.
+    private var playbackEndedBeforeIntentEnd = false
 
     // Key for TTS mute setting (matches @AppStorage key in AssistSettingsView)
     static let ttsMuteKey = "assistMuteTTS"
@@ -120,6 +126,7 @@ final class AssistViewModel: NSObject, ObservableObject {
         audioPlayer.pause()
         stopStreaming()
         voiceInitiatedRequest = expectingTTS
+        startAwaitingIntentEnd()
         // Already text, wherever it was transcribed: only the reply side of the run is left to decide.
         let stages = AssistRunStages(
             pipeline: selectedPipeline,
@@ -252,6 +259,7 @@ final class AssistViewModel: NSObject, ObservableObject {
     }
 
     private func startAssistAudioPipeline(audioSampleRate: Double) {
+        startAwaitingIntentEnd()
         assistService.assist(
             source: .audio(
                 pipelineId: voicePipelineId,
@@ -431,6 +439,20 @@ final class AssistViewModel: NSObject, ObservableObject {
         return prefixData + data
     }
 
+    private func startAwaitingIntentEnd() {
+        awaitingIntentEnd = true
+        playbackEndedBeforeIntentEnd = false
+    }
+
+    /// Called when the response audio ends, or could not play.
+    @MainActor private func responseAudioDidEnd() {
+        guard !awaitingIntentEnd else {
+            playbackEndedBeforeIntentEnd = true
+            return
+        }
+        startRecordingAgainIfNeeded()
+    }
+
     @MainActor private func startRecordingAgainIfNeeded() {
         if assistService.shouldStartListeningAgainAfterPlaybackEnd {
             assistService.resetShouldStartListeningAgainAfterPlaybackEnd()
@@ -543,6 +565,8 @@ extension AssistViewModel: AudioRecorderDelegate {
 }
 
 extension AssistViewModel: AssistServiceDelegate {
+    var playsStreamedResponseAudio: Bool { true }
+
     func didStartStreamResponseMessage() {
         streamedMessageStartPending = true
         latestStreamedMessage = ""
@@ -605,6 +629,11 @@ extension AssistViewModel: AssistServiceDelegate {
         if configuration.enableOnDeviceTTS, !configuration.muteTTS, voiceInitiatedRequest {
             speakWithOnDeviceTTS(content)
         }
+        awaitingIntentEnd = false
+        if playbackEndedBeforeIntentEnd {
+            playbackEndedBeforeIntentEnd = false
+            Task { @MainActor in self.startRecordingAgainIfNeeded() }
+        }
     }
 
     func didReceiveGreenLightForAudioInput() {
@@ -615,7 +644,7 @@ extension AssistViewModel: AssistServiceDelegate {
         if configuration.muteTTS {
             Current.Log.info("TTS is muted by user setting, skipping audio playback")
             // Check if we should continue the conversation (e.g., for follow-up questions)
-            Task { @MainActor in self.startRecordingAgainIfNeeded() }
+            Task { @MainActor in self.responseAudioDidEnd() }
             return
         }
 
@@ -625,6 +654,8 @@ extension AssistViewModel: AssistServiceDelegate {
 
     func didReceiveError(code: String, message: String) {
         Current.Log.error("Assist error: \(code)")
+        awaitingIntentEnd = false
+        playbackEndedBeforeIntentEnd = false
         appendToChat(.init(content: message, itemType: .error))
         // Recording starts before the pipeline is subscribed, so a run that fails on the way up —
         // a rejected `assist_pipeline/run`, for instance — arrives with the microphone still live.
@@ -653,10 +684,10 @@ extension AssistViewModel: AssistSessionDelegate {
 
 extension AssistViewModel: AudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AudioPlayer) {
-        Task { @MainActor in startRecordingAgainIfNeeded() }
+        Task { @MainActor in responseAudioDidEnd() }
     }
 
     func volumeIsZero() {
-        Task { @MainActor in startRecordingAgainIfNeeded() }
+        Task { @MainActor in responseAudioDidEnd() }
     }
 }

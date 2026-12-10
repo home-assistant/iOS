@@ -18,6 +18,7 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
     private let player = AVPlayer()
     private var dataPlayer: AVAudioPlayer?
     private var downloadTask: URLSessionDataTask?
+    private var itemStatusObservation: NSKeyValueObservation?
     private let outputVolume: () -> Float
 
     /// `outputVolume` reads the system output volume; tests pass a fixed one.
@@ -86,6 +87,8 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
         dataPlayer?.stop()
         dataPlayer = nil
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+        NotificationCenter.default.removeObserver(self, name: .AVPlayerItemFailedToPlayToEndTime, object: nil)
+        itemStatusObservation = nil
         player.replaceCurrentItem(with: nil)
     }
 
@@ -108,6 +111,35 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
             name: .AVPlayerItemDidPlayToEndTime,
             object: playerItem
         )
+        // Streamed response audio is requested while the server is still producing it, so the
+        // connection can drop mid-way; a failed item must still end playback.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(audioDidFailToPlay(_:)),
+            name: .AVPlayerItemFailedToPlayToEndTime,
+            object: playerItem
+        )
+        itemStatusObservation = playerItem.observe(\.status) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.streamingFailed(item: item)
+            }
+        }
+    }
+
+    private func streamingFailed(item: AVPlayerItem) {
+        // Both the status and the notification report a failure; only the first one counts.
+        guard player.currentItem === item else { return }
+        Current.Log.error("Failed to stream TTS audio: \(item.error?.localizedDescription ?? "unknown error")")
+        stopCurrentPlayback()
+        finishWithoutPlayback()
+    }
+
+    @objc private func audioDidFailToPlay(_ notification: Notification) {
+        guard let item = notification.object as? AVPlayerItem else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.streamingFailed(item: item)
+        }
     }
 
     private func downloadAndPlay(url: URL, server: Server) {

@@ -276,6 +276,58 @@ final class AssistViewModelTests: XCTestCase {
         XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
     }
 
+    // MARK: - Streamed response audio
+
+    func testPlaysStreamedResponseAudio() {
+        XCTAssertTrue(sut.playsStreamedResponseAudio)
+    }
+
+    /// Streamed audio starts before the final response, which is what says whether to keep listening,
+    /// so audio that ends first waits for it.
+    @MainActor
+    func testStreamedAudioEndingBeforeIntentEndListensAgainOnceItArrives() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText()
+        sut.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/stream.mp3")!)
+        sut.audioPlayerDidFinishPlaying(AudioPlayer())
+        await Task.yield()
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        sut.didReceiveIntentEndContent("It is sunny. Anything else?")
+        await Task.yield()
+
+        XCTAssertTrue(mockAssistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+        XCTAssertTrue(mockAudioRecorder.startRecordingCalled)
+    }
+
+    @MainActor
+    func testIntentEndWithoutEndedPlaybackDoesNotListenAgain() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText()
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        sut.didReceiveIntentEndContent("It is sunny. Anything else?")
+        await Task.yield()
+
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
+    @MainActor
+    func testErrorForgetsPlaybackThatEndedBeforeIntentEnd() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText()
+        sut.volumeIsZero()
+        await Task.yield()
+        sut.didReceiveError(code: "intent-failed", message: "Failed")
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        sut.didReceiveIntentEndContent("Late response")
+        await Task.yield()
+
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
     // MARK: - On-Device STT
 
     @MainActor
