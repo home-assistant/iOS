@@ -76,6 +76,7 @@ struct OnboardingAuthLoginView: View {
                 } label: {
                     Image(systemSymbol: .arrowClockwise)
                 }
+                .accessibilityIdentifier(AccessibilityIdentifier.loginRefresh.rawValue)
             }
         }
         .onAppear {
