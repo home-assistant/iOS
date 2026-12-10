@@ -157,19 +157,21 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         }
     }
 
-    func testDecorate_mdi_preservesSubtitle() async throws {
-        let original = content(subtitle: "Kitchen")
-        original.userInfo = ["notification_icon": "mdi:dishwasher"]
-        let sender = try XCTUnwrap(NotificationSenderParser.parse(from: original))
+    func testDecorate_mdi_preservesEmptyAndNonEmptySubtitles() async throws {
+        for subtitle in ["Kitchen", ""] {
+            let original = content(subtitle: subtitle)
+            original.userInfo = ["notification_icon": "mdi:dishwasher"]
+            let sender = try XCTUnwrap(NotificationSenderParser.parse(from: original))
 
-        let result = await decorator.decorate(content: original, sender: sender, api: api)
+            let result = await decorator.decorate(content: original, sender: sender, api: api)
 
-        XCTAssertFalse(result === original, "Decoration must succeed, not return the fallback content")
-        XCTAssertEqual(result.subtitle, "Kitchen")
-        XCTAssertEqual(result.title, original.title)
-        XCTAssertEqual(result.body, original.body)
-        XCTAssertEqual(result.userInfo as NSDictionary, original.userInfo as NSDictionary)
-        XCTAssertEqual(original.subtitle, "Kitchen")
+            XCTAssertFalse(result === original, "Decoration must succeed, not return the fallback content")
+            XCTAssertEqual(result.subtitle, subtitle)
+            XCTAssertEqual(result.title, original.title)
+            XCTAssertEqual(result.body, original.body)
+            XCTAssertEqual(result.userInfo as NSDictionary, original.userInfo as NSDictionary)
+            XCTAssertEqual(original.subtitle, subtitle)
+        }
     }
 
     func testBuildIntent_iconURL_cacheHit_skipsDownload() async throws {

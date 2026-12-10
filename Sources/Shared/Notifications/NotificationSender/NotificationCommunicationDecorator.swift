@@ -36,11 +36,8 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
         let intent = await buildIntent(sender: sender, title: sender.senderName, body: content.body, api: api)
         do {
             let updatedContent = try content.updating(from: intent)
-            guard !content.subtitle.isEmpty else {
-                return updatedContent
-            }
-            guard let decoratedContent = updatedContent.mutableCopy() as? UNMutableNotificationContent else {
-                Current.Log.warning("Communication notification mutableCopy() failed")
+            guard !content.subtitle.isEmpty,
+                  let decoratedContent = updatedContent.mutableCopy() as? UNMutableNotificationContent else {
                 return updatedContent
             }
             // INSendMessageIntent has no subtitle field, so preserve it from the original content.
