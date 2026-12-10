@@ -1096,7 +1096,7 @@
 "live_activity.sample.count_down.note" = "хронометр с параметрами when: 2700 и when_relative: true — 45-минутный обратный отсчет. По мере того как время истекает, окрашенная полоса таймера (progress_bar_color) становится светлее.";
 "live_activity.sample.count_down.summary" = "45-минутный обратный отсчёт, как кухонный таймер.";
 "live_activity.sample.count_down.title" = "Таймер для духовки · 45 мин обратный отсчёт";
-"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
+"live_activity.sample.count_up.elapsed_note" = "Хронометр с параметрами when: 0 и when_relative: true интерпретирует время как «сейчас», поэтому таймер начинает отсчёт вверх с 0:00, показывая время, прошедшее с начала активности. Отрицательное значение when задаёт более раннее время начала: например, when: -600 запускает отсчёт с 10:00. Индикатор прогресса не отображается, поскольку у отсчёта времени вверх нет конечной точки.";
 "live_activity.sample.count_up.note" = "Хронометр с параметрами when: 0 и when_relative: true показывает «сейчас», то есть таймер отсчитывает время, прошедшее с начала действия. Индикатор выполнения отсутствует: у неограниченного обратного отсчета нет конца. Чтобы отсчитывать время до достижения цели, используйте отрицательное значение when.";
 "live_activity.sample.count_up.summary" = "Таймер, который отсчитывает время от нуля.";
 "live_activity.sample.count_up.title" = "Стиральная машина · Таймер обратного отсчета";
@@ -1136,10 +1136,10 @@
 "live_activity.sample.washing.note" = "Процесс состоит из пяти этапов, каждый из которых имеет свое название. criticalText отслеживает текущий этап. После завершения процесса значок меняется на галочку.";
 "live_activity.sample.washing.summary" = "Цикл стирки, проходящий все свои стадии.";
 "live_activity.sample.washing.title" = "Стиральная машина · Метки стадии";
-"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
-"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
-"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
-"live_activity.sample.workout.title" = "Workout · 20 min Session";
+"live_activity.sample.workout.note" = "Хронометр с параметрами when: 1200 и when_relative: true ведёт обратный отсчёт, начиная с 20:00. Параметр progress_bar_direction: increasing изменяет направление заполнения цветной полосы: вместо постепенного уменьшения она заполняется, показывая, какая часть сессии уже завершена.";
+"live_activity.sample.workout.summary" = "20-минутная сессия, в течение которой полоса заполняется по мере прохождения времени.";
+"live_activity.sample.workout.timer_note" = "Хронометр с параметрами when: 1200 и when_relative: true ведёт обратный отсчёт, начиная с 20:00. Параметр progress_bar_direction: increasing задаёт заполнение полосы вместо её постепенного опустошения, а timer_start фиксирует начальную позицию полосы, благодаря чему она сохраняет своё положение при обновлениях и повторной отрисовке.";
+"live_activity.sample.workout.title" = "Тренировка · 20 мин";
 "live_activity.samples.animated_footer" = "Старт запускает процесс с помощью нескольких обновлений. Заблокируйте экран, чтобы наблюдать за ними в режиме реального времени.";
 "live_activity.samples.animated_title" = "Пример · Анимированные";
 "live_activity.samples.copied" = "Copied";
@@ -1579,8 +1579,8 @@ Home Assistant — это приложение с открытым исходн�
 "requires_version" = "Требуется %@ или более поздняя версия.";
 "restored_registrations.choices" = "Setting up as a new device signs in to each server again and registers this device on its own, leaving the other device as it is. Replacing the old device keeps everything as it is, for when that device is no longer in use.";
 "restored_registrations.errors.client_certificate_required" = "%@ asks for a client certificate. Re-authenticate it from its server settings to add one, then try again.";
-"restored_registrations.errors.no_device_identifier" = "This device can't be told apart from others until it has been unlocked. Unlock it and try again.";
-"restored_registrations.errors.registered_by_another_device" = "This server still knows this device as another one. Open the app to register it as a new device or keep that registration.";
+"restored_registrations.errors.no_device_identifier" = "Это устройство невозможно отличить от других, пока оно не будет разблокировано. Разблокируйте его и попробуйте снова.";
+"restored_registrations.errors.registered_by_another_device" = "Сервер по-прежнему считает это устройство другим. Откройте приложение, чтобы зарегистрировать его как новое устройство или оставить регистрацию без изменений.";
 "restored_registrations.explanation" = "This device was set up from a backup of another one. It still signs in and reports to Home Assistant as that device, so both would share one device there, with its sensors, location and notifications.";
 "restored_registrations.held_back_notification.body" = "This device was set up from a backup of another one, so its location and sensors aren't sent to %@. Open the app to choose how it connects.";
 "restored_registrations.held_back_notification.title" = "Home Assistant isn't getting updates from this device";

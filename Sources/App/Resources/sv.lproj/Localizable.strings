@@ -1135,9 +1135,9 @@
 "live_activity.sample.washing.summary" = "Ett tvättprogram som går igenom alla sina olika steg.";
 "live_activity.sample.washing.title" = "Tvättmaskin · Etiketter för tvättsteg";
 "live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
-"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
+"live_activity.sample.workout.summary" = "Ett 20-minuterspass där mätaren fylls på allteftersom tiden går.";
 "live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
-"live_activity.sample.workout.title" = "Workout · 20 min Session";
+"live_activity.sample.workout.title" = "Träning · 20 minuters pass";
 "live_activity.samples.animated_footer" = "Start driver aktiviteten genom flera uppdateringar. Lås skärmen för att följa dem live.";
 "live_activity.samples.animated_title" = "Exempel · Animerad";
 "live_activity.samples.copied" = "Kopierad";
@@ -2212,10 +2212,10 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "settings.widgets.select.footer.title" = "Välj en widget som du vill lägga till denna entitet i.";
 "settings.widgets.select.item_count.title" = "%li föremål";
 "settings.widgets.select.title" = "Lägg till i widget";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "Vad entitetsrutorna på varje widget gör när deras tryckbeteenden är inställda på Standard. Entiteter som inte kan utföra det valda beteendet behåller sitt eget.";
+"settings.widgets.tile_actions.title" = "Entitetsplattor";
 "settings.widgets.title" = "Widgets";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "Widgets som skapas här finns tillgängliga i widgeten ”%@ ” när du lägger till en widget från widgetgalleriet.";
 "settings.widgets.your_widgets.title" = "Dina widgets";
 "settings_details.actions.actions_synced.empty" = "Inga synkade åtgärder";
 "settings_details.actions.actions_synced.footer" = "Åtgärder definierade i .yaml kan inte redigeras på enheten.";
