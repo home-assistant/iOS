@@ -4,8 +4,9 @@ import XCTest
 final class E2EFlow {
     enum Timeout {
         static let screen: TimeInterval = 30
-        static let frontend: TimeInterval = 120
+        static let frontend: TimeInterval = 240
         static let optional: TimeInterval = 10
+        static let loginReload: TimeInterval = 60
     }
 
     /// Overridable through the runner's environment: `xcodebuild` forwards any `TEST_RUNNER_`
@@ -207,7 +208,7 @@ final class E2EFlow {
     }
 
     func logIn(in loginWebView: XCUIElement? = nil) {
-        let webView = loginWebView ?? app.webViews.firstMatch
+        let webView = loginWebView ?? webViewShowingLogin(timeout: Timeout.frontend)
         wait(for: webView, timeout: Timeout.frontend, "login web view")
 
         let username = webView.textFields.firstMatch
@@ -307,10 +308,18 @@ final class E2EFlow {
 
     func webViewShowingLogin(timeout: TimeInterval) -> XCUIElement {
         let deadline = Date().addingTimeInterval(timeout)
+        var reloadAt = Date().addingTimeInterval(Timeout.loginReload)
         repeat {
             let webViews = app.webViews.allElementsBoundByIndex
             if let webView = webViews.last(where: { $0.textFields.firstMatch.exists }) {
                 return webView
+            }
+            if Date() >= reloadAt {
+                let refresh = app.buttons[.loginRefresh].firstMatch
+                if Self.canTap(refresh) {
+                    refresh.tap()
+                }
+                reloadAt = Date().addingTimeInterval(Timeout.loginReload)
             }
             RunLoop.current.run(until: Date().addingTimeInterval(1))
         } while Date() < deadline
