@@ -211,16 +211,6 @@ public enum L10n {
       /// OK
       public static var ok: String { return L10n.tr("Localizable", "alerts.confirm.ok") }
     }
-    public enum Deprecations {
-      public enum NotificationCategory {
-        /// You must migrate to actions defined in the notification itself before %1$@.
-        public static func message(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "alerts.deprecations.notification_category.message", String(describing: p1))
-        }
-        /// Notification Categories are deprecated
-        public static var title: String { return L10n.tr("Localizable", "alerts.deprecations.notification_category.title") }
-      }
-    }
     public enum NavigationError {
       /// This page cannot be displayed because it's outside your Home Assistant server or the page was not found.
       public static var message: String { return L10n.tr("Localizable", "alerts.navigation_error.message") }
@@ -4500,32 +4490,8 @@ public enum L10n {
   }
 
   public enum NotificationsConfigurator {
-    /// Identifier
-    public static var identifier: String { return L10n.tr("Localizable", "notifications_configurator.identifier") }
     public enum Action {
-      public enum ExampleTrigger {
-        /// Example Trigger
-        public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.example_trigger.title") }
-      }
       public enum Rows {
-        public enum AuthenticationRequired {
-          /// When the user selects an action with this option, the system prompts the user to unlock the device. After unlocking, Home Assistant will be notified of the selected action.
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.authentication_required.footer") }
-          /// Authentication Required
-          public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.authentication_required.title") }
-        }
-        public enum Destructive {
-          /// When enabled, the action button is displayed with special highlighting to indicate that it performs a destructive task.
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.destructive.footer") }
-          /// Destructive
-          public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.destructive.title") }
-        }
-        public enum Foreground {
-          /// Enabling this will cause the app to launch if it's in the background when tapping a notification
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.foreground.footer") }
-          /// Launch app
-          public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.foreground.title") }
-        }
         public enum TextInputButtonTitle {
           /// Button Title
           public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.text_input_button_title.title") }
@@ -4534,74 +4500,6 @@ public enum L10n {
           /// Placeholder
           public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.text_input_placeholder.title") }
         }
-        public enum Title {
-          /// Title
-          public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.rows.title.title") }
-        }
-      }
-      public enum TextInput {
-        /// Text Input
-        public static var title: String { return L10n.tr("Localizable", "notifications_configurator.action.text_input.title") }
-      }
-    }
-    public enum Category {
-      public enum ExampleCall {
-        /// Example Service Call
-        public static var title: String { return L10n.tr("Localizable", "notifications_configurator.category.example_call.title") }
-      }
-      public enum NavigationBar {
-        /// Category Configurator
-        public static var title: String { return L10n.tr("Localizable", "notifications_configurator.category.navigation_bar.title") }
-      }
-      public enum PreviewNotification {
-        /// This is a test notification for the %@ notification category
-        public static func body(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "notifications_configurator.category.preview_notification.body", String(describing: p1))
-        }
-        /// Test notification
-        public static var title: String { return L10n.tr("Localizable", "notifications_configurator.category.preview_notification.title") }
-      }
-      public enum Rows {
-        public enum Actions {
-          /// Categories can have a maximum of 10 actions.
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.actions.footer") }
-          /// Actions
-          public static var header: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.actions.header") }
-        }
-        public enum CategorySummary {
-          /// %%u notifications in %%@
-          public static var `default`: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.category_summary.default") }
-          /// A format string for the summary description used when the system groups the category’s notifications. You can optionally use '%%u' to show the number of notifications in the group and '%%@' to show the summary argument provided in the push payload.
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.category_summary.footer") }
-          /// Category Summary
-          public static var header: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.category_summary.header") }
-        }
-        public enum HiddenPreviewPlaceholder {
-          /// %%u notifications
-          public static var `default`: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.hidden_preview_placeholder.default") }
-          /// This text is only displayed if you have notification previews hidden. Use '%%u' for the number of messages with the same thread identifier.
-          public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.hidden_preview_placeholder.footer") }
-          /// Hidden Preview Placeholder
-          public static var header: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.hidden_preview_placeholder.header") }
-        }
-        public enum Name {
-          /// Name
-          public static var title: String { return L10n.tr("Localizable", "notifications_configurator.category.rows.name.title") }
-        }
-      }
-    }
-    public enum NewAction {
-      /// New Action
-      public static var title: String { return L10n.tr("Localizable", "notifications_configurator.new_action.title") }
-    }
-    public enum Settings {
-      /// Identifier must contain only letters and underscores and be uppercase. It must be globally unique to the app.
-      public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.settings.footer") }
-      /// Settings
-      public static var header: String { return L10n.tr("Localizable", "notifications_configurator.settings.header") }
-      public enum Footer {
-        /// Identifier can not be changed after creation. You must delete and recreate the action to change the identifier.
-        public static var idSet: String { return L10n.tr("Localizable", "notifications_configurator.settings.footer.id_set") }
       }
     }
   }
@@ -6093,12 +5991,6 @@ public enum L10n {
             public static var explanation: String { return L10n.tr("Localizable", "settings.debugging.configuration_transfer.category.nfc_tags.explanation") }
             /// Approved NFC tags
             public static var title: String { return L10n.tr("Localizable", "settings.debugging.configuration_transfer.category.nfc_tags.title") }
-          }
-          public enum NotificationCategories {
-            /// Actionable notification categories and their actions.
-            public static var explanation: String { return L10n.tr("Localizable", "settings.debugging.configuration_transfer.category.notification_categories.explanation") }
-            /// Notification categories
-            public static var title: String { return L10n.tr("Localizable", "settings.debugging.configuration_transfer.category.notification_categories.title") }
           }
           public enum NotificationSnoozeActions {
             /// Snooze durations offered on notifications.
@@ -7725,20 +7617,6 @@ public enum L10n {
           /// Reset Badge
           public static var title: String { return L10n.tr("Localizable", "settings_details.notifications.badge_section.button.title") }
         }
-      }
-      public enum Categories {
-        /// Categories
-        public static var header: String { return L10n.tr("Localizable", "settings_details.notifications.categories.header") }
-      }
-      public enum CategoriesSynced {
-        /// No Synced Categories
-        public static var empty: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.empty") }
-        /// Categories defined in .yaml are not editable on device.
-        public static var footer: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.footer") }
-        /// Categories may be also defined in the .yaml configuration.
-        public static var footerNoCategories: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.footer_no_categories") }
-        /// Synced Categories
-        public static var header: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.header") }
       }
       public enum ForceCloseWarning {
         /// Shows a notification when the app is closed, since closing stops location and sensor updates until you reopen it. Requires notifications permission and location access set to 'Always'.

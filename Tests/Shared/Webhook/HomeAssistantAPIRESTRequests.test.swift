@@ -14,12 +14,9 @@ import UIKit
 struct HomeAssistantAPIRESTRequestsTests {
     private static let host = "a6-rest.example.com"
 
-    private func makeAPI(version: Version? = nil) -> HomeAssistantAPI {
+    private func makeAPI() -> HomeAssistantAPI {
         let server = Server.fake { info in
             info.connection.set(address: URL(string: "http://\(Self.host):8123")!, for: .external)
-            if let version {
-                info.version = version
-            }
         }
         return HomeAssistantAPI(server: server)
     }
@@ -80,55 +77,11 @@ struct HomeAssistantAPIRESTRequestsTests {
         await #expect(throws: ServerConnectionError.self) { try await object.asyncValue() }
         let array: Promise<[StreamCameraResponse]> = api.request(path: "a", callingFunctionName: "t")
         await #expect(throws: ServerConnectionError.self) { try await array.asyncValue() }
-        let explicit: Promise<HomeAssistantAPI.PushActionInfo> = api.requestImmutable(
-            path: "a",
-            callingFunctionName: "t"
-        )
-        await #expect(throws: ServerConnectionError.self) { try await explicit.asyncValue() }
         await #expect(throws: ServerConnectionError.self) {
             try await api.getCameraSnapshot(cameraEntityID: "camera.door").asyncValue()
         }
         await #expect(throws: ServerConnectionError.self) {
             try await api.DownloadDataAt(url: URL(string: "/local/a.png")!, needsAuth: true).asyncValue()
-        }
-    }
-
-    @Test func immutableMappableRequestsDecodeOrReject() async throws {
-        let api = makeAPI()
-        try await withStub(path: "/api/action", { _ in json(["identifier": "OK", "category": "ALARM"]) }) {
-            let immutable: Promise<HomeAssistantAPI.PushActionInfo> = api.requestImmutable(
-                path: "action",
-                callingFunctionName: "t"
-            )
-            let info = try await immutable.asyncValue()
-            #expect(info.identifier == "OK")
-            #expect(info.category == "ALARM")
-        }
-        await withStub(path: "/api/action", { _ in json(["unexpected": true]) }) {
-            let immutable: Promise<HomeAssistantAPI.PushActionInfo> = api.requestImmutable(
-                path: "action",
-                callingFunctionName: "t"
-            )
-            await #expect(throws: (any Error).self) { try await immutable.asyncValue() }
-        }
-    }
-
-    @Test func mobileAppConfigReadsThePushCategoriesOrDefaults() async throws {
-        let api = makeAPI(version: Version(major: 2024, minor: 1, patch: 0))
-        try await withStub(path: "/api/ios/config", { _ in json(["push": ["categories": []]]) }) {
-            _ = try await api.GetMobileAppConfig().asyncValue()
-        }
-        try await withStub(path: "/api/ios/config", { _ in json([:], status: 404) }) {
-            let config = try await api.GetMobileAppConfig().asyncValue()
-            #expect(config.push.categories.isEmpty)
-        }
-        await withStub(path: "/api/ios/config", { _ in json([:], status: 500) }) {
-            await #expect(throws: (any Error).self) { try await api.GetMobileAppConfig().asyncValue() }
-        }
-
-        let legacy = makeAPI(version: Version(major: 0, minor: 110, patch: 0))
-        try await withStub(path: "/api/ios/push", { _ in json(["categories": []]) }) {
-            _ = try await legacy.GetMobileAppConfig().asyncValue()
         }
     }
 

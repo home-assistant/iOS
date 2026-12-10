@@ -440,8 +440,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 NotificationActionFailureNotifier.notify(
                     actionTitle: NotificationActionFailureNotifier.actionTitle(
                         forActionIdentifier: response.actionIdentifier,
-                        content: content,
-                        server: server
+                        content: content
                     )
                 )
             }.finally {

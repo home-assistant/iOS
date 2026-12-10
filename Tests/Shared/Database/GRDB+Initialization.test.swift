@@ -28,10 +28,10 @@ struct GRDBInitializationTests {
         )
     }
 
-    @Test("Tables returns exactly 34 tables")
+    @Test("Tables returns exactly 33 tables")
     func tablesReturns31Tables() throws {
         let tables = DatabaseQueue.tables()
-        #expect(tables.count == 34, "DatabaseQueue.tables() should return exactly 34 tables")
+        #expect(tables.count == 33, "DatabaseQueue.tables() should return exactly 33 tables")
     }
 
     @Test("Tables contains all expected table names")
@@ -62,7 +62,6 @@ struct GRDBInitializationTests {
             GRDBDatabaseTable.watchComplication.rawValue,
             GRDBDatabaseTable.watchComplicationConfig.rawValue,
             GRDBDatabaseTable.appZone.rawValue,
-            GRDBDatabaseTable.notificationCategory.rawValue,
             GRDBDatabaseTable.locationHistory.rawValue,
             GRDBDatabaseTable.locationError.rawValue,
             GRDBDatabaseTable.remindersSyncConfig.rawValue,
@@ -136,6 +135,27 @@ struct GRDBInitializationTests {
             try db.tableExists(GRDBDatabaseTable.clientEvent.rawValue)
         }
         #expect(!tableExists, "clientEvent table should not exist after cleanup")
+    }
+
+    @Test("deleteOldTables removes the notificationCategory table")
+    func deleteOldTablesRemovesNotificationCategoryTable() throws {
+        let testDatabasePath = makeTestDatabasePath()
+        defer { cleanupDatabase(at: testDatabasePath) }
+
+        let database = try DatabaseQueue(path: testDatabasePath)
+        let tableName = GRDBDatabaseTable.notificationCategory.rawValue
+        try database.write { db in
+            try db.create(table: tableName) { t in
+                t.primaryKey("identifier", .text).notNull()
+            }
+        }
+        let existsBefore = try database.read { try $0.tableExists(tableName) }
+        #expect(existsBefore)
+
+        DatabaseQueue.deleteOldTables(database: database)
+
+        let existsAfter = try database.read { try $0.tableExists(tableName) }
+        #expect(!existsAfter)
     }
 
     @Test("deleteOldTables handles missing table gracefully")

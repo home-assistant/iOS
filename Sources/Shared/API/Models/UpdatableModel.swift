@@ -11,9 +11,6 @@ protocol UpdatableModel: FetchableRecord, MutablePersistableRecord {
     static var serverIdentifierColumnName: String { get }
     /// The column containing the primary key.
     static var primaryKeyColumnName: String { get }
-    /// Only rows matching this condition take part in sync updates and
-    /// deletions; `nil` means every row is eligible.
-    static var updateEligibleCondition: SQLExpression? { get }
 
     static func primaryKey(sourceIdentifier: String, serverIdentifier: String) -> String
 
@@ -26,10 +23,6 @@ protocol UpdatableModel: FetchableRecord, MutablePersistableRecord {
     /// Applies the source model. Returns false when the source is invalid and
     /// the model should not be persisted.
     mutating func update(with object: Source, server: Server) -> Bool
-}
-
-extension UpdatableModel {
-    static var updateEligibleCondition: SQLExpression? { nil }
 }
 
 protocol UpdatableModelSource {

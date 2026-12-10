@@ -4,6 +4,9 @@ import UserNotifications
 public extension UNNotificationContent {
     private static let separator: String = "@duplicate_identifier-"
 
+    /// The key an old-style per-action `url` dictionary uses for a plain tap.
+    static let fallbackActionIdentifier = "_"
+
     static func uncombinedAction(from identifier: String) -> String {
         if identifier.contains(separator), let substring = identifier.components(separatedBy: separator).first {
             return substring
@@ -16,11 +19,11 @@ public extension UNNotificationContent {
         [base, appended].joined(separator: String(separator))
     }
 
-    var userInfoActionConfigs: [MobileAppConfigPushCategory.Action] {
+    var userInfoActionConfigs: [NotificationPayloadAction] {
         let actions = userInfo["actions"] as? [[String: Any]] ?? []
 
         do {
-            return try Mapper<MobileAppConfigPushCategory.Action>()
+            return try Mapper<NotificationPayloadAction>()
                 .mapArray(JSONArray: actions)
                 .reduce(into: []) { result, original in
                     var trailing = (2...).lazy.map(String.init(describing:)).makeIterator()
@@ -51,7 +54,7 @@ public extension UNNotificationContent {
     ///
     /// An action-specific `url` overrides the notification-wide one; the old-style dictionary form
     /// (`url: {identifier: url}`) is looked up by identifier, where
-    /// `NotificationCategory.FallbackActionIdentifier` covers a plain tap.
+    /// `fallbackActionIdentifier` covers a plain tap.
     func urlString(forActionIdentifier actionIdentifier: String) -> String? {
         let urlValue = ["url", "uri", "clickAction"].compactMap { userInfo[$0] }.first
 
@@ -67,7 +70,7 @@ public extension UNNotificationContent {
             // old-style, per-action url -- for before we could define actions in the notification dynamically
             return openURLDictionary.compactMap { key, value -> String? in
                 if actionIdentifier == UNNotificationDefaultActionIdentifier,
-                   key.lowercased() == NotificationCategory.FallbackActionIdentifier {
+                   key.lowercased() == Self.fallbackActionIdentifier {
                     return value
                 } else if key.lowercased() == actionIdentifier.lowercased() {
                     return value
