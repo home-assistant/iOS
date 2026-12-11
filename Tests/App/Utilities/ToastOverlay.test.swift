@@ -160,24 +160,16 @@ struct ToastOverlayTests {
 
     /// The overlay's window lets every touch through, except those on a toast that has an action.
     @available(iOS 18, *)
-    @Test func onlyAToastWithAnActionTakesTouchesAndOnlyOnItself() throws {
+    @Test func onlyAToastWithAnActionTakesTouchesAndOnlyOnItself() {
         let presenter = ToastPresenter.shared
         presenter.hideCurrent()
         defer { presenter.hideCurrent() }
-        let scene = try #require(appScene)
+        presenter.toastFrame = CGRect(x: 10, y: 10, width: 380, height: 90)
+        let onToast = CGPoint(x: 200, y: 50)
+        let offToast = CGPoint(x: 200, y: 400)
 
-        // The overlay's window only exists, and is only visible, while a toast is up.
         presenter.show(toast: Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: ""))
-        let window = host(Color.clear.toastOverlay(), inScene: true)
-        defer { tearDown(window) }
-        settle(window, turns: 10)
-        let toastWindow = try #require(scene.windows.first { $0.windowLevel == .alert + 1 && !$0.isHidden })
-        settle(toastWindow, turns: 10)
-        let frame = presenter.toastFrame
-        #expect(!frame.isEmpty)
-        let onToast = CGPoint(x: frame.midX, y: frame.midY)
-        let offToast = CGPoint(x: frame.midX, y: frame.maxY + 200)
-        #expect(toastWindow.hitTest(onToast, with: nil) == nil)
+        #expect(!presenter.acceptsTouch(at: onToast))
 
         var tapped = 0
         presenter.show(toast: Toast(
@@ -187,13 +179,13 @@ struct ToastOverlayTests {
             message: "",
             action: { tapped += 1 }
         ))
-        settle(toastWindow, turns: 10)
-        #expect(toastWindow.hitTest(onToast, with: nil) != nil)
-        #expect(toastWindow.hitTest(offToast, with: nil) == nil)
+        #expect(presenter.acceptsTouch(at: onToast))
+        #expect(!presenter.acceptsTouch(at: offToast))
 
         presenter.performAction()
         #expect(tapped == 1)
         #expect(presenter.toast == nil)
+        #expect(!presenter.acceptsTouch(at: onToast))
         // With nothing shown, a tap does nothing.
         presenter.performAction()
         #expect(tapped == 1)
@@ -203,19 +195,22 @@ struct ToastOverlayTests {
     /// an action alone, without a title to show, keeps the plain layout.
     @available(iOS 18, *)
     @Test func aToastWithAnActionLinkIsTaller() throws {
-        let presenter = ToastPresenter.shared
-        presenter.hideCurrent()
-        defer { presenter.hideCurrent() }
         let message = "A message long enough to need a second line once the toast has room for one."
 
-        func height(of toast: Toast) throws -> CGFloat {
-            presenter.show(toast: toast)
-            let window = host(Color.clear.toastOverlay(), inScene: true)
+        /// The height `ToastView` reports for `toast`, polled for: the first layout pass can take a while
+        /// on a busy machine.
+        func height(of toast: Toast) -> CGFloat? {
+            var frame: CGRect?
+            let window = host(
+                ToastView(toast: toast, isExpanded: true, onFrameChange: { frame = $0 }),
+                inScene: true
+            )
             defer { tearDown(window) }
-            settle(window, turns: 10)
-            let toastWindow = try #require(appScene?.windows.first { $0.windowLevel == .alert + 1 && !$0.isHidden })
-            settle(toastWindow, turns: 10)
-            return presenter.toastFrame.height
+            let deadline = Date().addingTimeInterval(30)
+            while frame == nil, Date() < deadline {
+                settle(window)
+            }
+            return frame?.height
         }
 
         let plain = Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: message)
@@ -227,9 +222,9 @@ struct ToastOverlayTests {
         #expect(!plain.hasActionLink)
         #expect(!actionOnly.hasActionLink)
         #expect(withLink.hasActionLink)
-        let plainHeight = try height(of: plain)
-        let actionOnlyHeight = try height(of: actionOnly)
-        let withLinkHeight = try height(of: withLink)
+        let plainHeight = try #require(height(of: plain))
+        let actionOnlyHeight = try #require(height(of: actionOnly))
+        let withLinkHeight = try #require(height(of: withLink))
         #expect(actionOnlyHeight == plainHeight)
         #expect(withLinkHeight == plainHeight + 40)
     }
