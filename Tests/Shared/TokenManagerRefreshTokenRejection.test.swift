@@ -13,6 +13,7 @@ import XCTest
 class TokenManagerRefreshTokenRejectionTests: XCTestCase {
     private var stubDescriptor: HTTPStubsDescriptor?
     private var previousReauthenticationHandler: ((Server, Int, String) -> Void)!
+    private var previousTokenRefreshedElsewhere: ((Server) -> TokenInfo?)!
     private var previousPrefs: UserDefaults!
     private var prefsSuiteName = ""
 
@@ -24,6 +25,7 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
         prefsSuiteName = "TokenManagerRefreshTokenRejectionTests-\(UUID().uuidString)"
         HANetworkingEnvironment.current.prefs = try XCTUnwrap(UserDefaults(suiteName: prefsSuiteName))
         previousReauthenticationHandler = HANetworkingEnvironment.current.handleReauthenticationRequired
+        previousTokenRefreshedElsewhere = HANetworkingEnvironment.current.tokenRefreshedElsewhere
         HANetworkingEnvironment.current.handleReauthenticationRequired = { [recorder] _, _, _ in
             recorder.recordReauthentication()
         }
@@ -31,6 +33,7 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
 
     override func tearDown() {
         HANetworkingEnvironment.current.handleReauthenticationRequired = previousReauthenticationHandler
+        HANetworkingEnvironment.current.tokenRefreshedElsewhere = previousTokenRefreshedElsewhere
         if let stubDescriptor {
             HTTPStubs.removeStub(stubDescriptor)
         }
@@ -218,6 +221,55 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
         XCTAssertEqual(server.info.token.refreshToken, "RefreshedRefreshToken")
     }
 
+    func testTokenRefreshedByAnotherProcessIsUsedInsteadOfRefreshing() async throws {
+        stubRefreshToken(.success)
+        let server = Self.serverWithExpiredToken(stored: Self.reauthenticatedToken)
+        let tokenManager = TokenManager(server: server)
+
+        let token = try await settle(tokenManager.bearerToken).get()
+
+        XCTAssertEqual(token.0, "ReauthenticatedAccessToken")
+        XCTAssertEqual(server.info.token.refreshToken, "ReauthenticatedRefreshToken")
+        XCTAssertEqual(recorder.requestCount, 0)
+    }
+
+    func testExpiredTokenStoredByAnotherProcessIsTheOneRefreshed() async throws {
+        stubRefreshToken(.success)
+        let server = Self.serverWithExpiredToken(stored: .init(
+            accessToken: "StoredAccessToken",
+            refreshToken: "StoredRefreshToken",
+            expiration: Current.date().addingTimeInterval(-5)
+        ))
+        let tokenManager = TokenManager(server: server)
+
+        let token = try await settle(tokenManager.bearerToken).get()
+
+        XCTAssertEqual(token.0, "RefreshedAccessToken")
+        XCTAssertEqual(recorder.requestCount, 1)
+        XCTAssertEqual(recorder.lastSentRefreshToken, "StoredRefreshToken")
+    }
+
+    func testTokenRefreshedElsewhereIsUsedInsteadOfRefreshing() async throws {
+        stubRefreshToken(.success)
+        let server = Self.serverWithExpiredToken()
+        HANetworkingEnvironment.current.tokenRefreshedElsewhere = { held in
+            held == server ? Self.reauthenticatedToken : nil
+        }
+        let tokenManager = TokenManager(server: server)
+
+        let token = try await settle(tokenManager.bearerToken).get()
+
+        XCTAssertEqual(token.0, "ReauthenticatedAccessToken")
+        XCTAssertEqual(recorder.requestCount, 0)
+    }
+
+    func testNothingIsAdoptedWhenNoOtherCopyDiffers() {
+        let server = Self.serverWithExpiredToken(stored: Self.serverWithExpiredToken().info.token)
+
+        XCTAssertFalse(TokenManager(server: server).adoptTokenRefreshedElsewhere())
+        XCTAssertEqual(server.info.token.refreshToken, "FakeRefreshToken")
+    }
+
     /// Re-authenticating while a refresh of the previous session is in flight stores a new session;
     /// the refresh answering afterwards must not put the previous one back.
     func testRefreshFinishingAfterReauthenticationKeepsTheNewSession() async {
@@ -367,6 +419,16 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
                 expiration: Current.date().addingTimeInterval(-10)
             )
         })
+    }
+
+    private static func serverWithExpiredToken(stored: TokenInfo) -> Server {
+        var info = serverWithExpiredToken().info
+        return Server(
+            identifier: .init(rawValue: UUID().uuidString),
+            getter: { info },
+            setter: { info = $0; return true },
+            stored: { with(info) { $0.token = stored } }
+        )
     }
 
     private static let reauthenticatedToken = TokenInfo(

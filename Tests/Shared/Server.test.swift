@@ -37,6 +37,91 @@ class ServerTests: XCTestCase {
         wait(for: [expectation], timeout: 10.0)
     }
 
+    private func server(cached: TokenInfo, persisted: TokenInfo) -> Server {
+        var info = with(ServerInfo.fake()) { $0.token = cached }
+        let stored = with(info) { $0.token = persisted }
+        return Server(identifier: "stored", getter: { info }, setter: { info = $0; return true }, stored: { stored })
+    }
+
+    private func token(access: String, refresh: String) -> TokenInfo {
+        .init(accessToken: access, refreshToken: refresh, expiration: Date(timeIntervalSinceReferenceDate: 100))
+    }
+
+    func testAdoptStoredTokenTakesAPersistedRefreshTokenThatDiffers() {
+        let server = server(
+            cached: token(access: "CachedAccess", refresh: "CachedRefresh"),
+            persisted: token(access: "PersistedAccess", refresh: "PersistedRefresh")
+        )
+
+        XCTAssertTrue(server.adoptStoredToken())
+        XCTAssertEqual(server.info.token.accessToken, "PersistedAccess")
+        XCTAssertEqual(server.info.token.refreshToken, "PersistedRefresh")
+    }
+
+    func testAdoptStoredTokenKeepsTheCurrentTokenWhenTheRefreshTokenIsTheSame() {
+        let server = server(
+            cached: token(access: "CachedAccess", refresh: "SameRefresh"),
+            persisted: token(access: "PersistedAccess", refresh: "SameRefresh")
+        )
+
+        XCTAssertFalse(server.adoptStoredToken())
+        XCTAssertEqual(server.info.token.accessToken, "CachedAccess")
+    }
+
+    func testAdoptStoredTokenIgnoresAPersistedPlaceholder() {
+        let server = server(
+            cached: token(access: "CachedAccess", refresh: "CachedRefresh"),
+            persisted: ServerInfo.mirrorPlaceholderToken
+        )
+
+        XCTAssertFalse(server.adoptStoredToken())
+        XCTAssertEqual(server.info.token.refreshToken, "CachedRefresh")
+    }
+
+    func testReplaceTokenOnlyReplacesTheTokenThatIsHeld() {
+        let server = Server.fake(update: { $0.token = self.token(access: "HeldAccess", refresh: "HeldRefresh") })
+        let replacement = token(access: "NewAccess", refresh: "NewRefresh")
+
+        XCTAssertFalse(server.replaceToken(with: replacement) { $0.refreshToken == "OtherRefresh" })
+        XCTAssertEqual(server.info.token.refreshToken, "HeldRefresh")
+
+        XCTAssertTrue(server.replaceToken(with: replacement) { $0.refreshToken == "HeldRefresh" })
+        XCTAssertEqual(server.info.token.refreshToken, "NewRefresh")
+    }
+
+    func testReplaceTokenIsLeftToTheReplacerWhenThereIsOne() {
+        var replaced: TokenInfo?
+        let server = Server(
+            identifier: "replacer",
+            getter: { .fake() },
+            setter: { _ in XCTFail("the replacer stores the token"); return false },
+            tokenReplacer: { replacement, isHeld in
+                guard isHeld(ServerInfo.fake().token) else { return false }
+                replaced = replacement
+                return true
+            }
+        )
+
+        XCTAssertTrue(server.replaceToken(with: token(access: "NewAccess", refresh: "NewRefresh")) { _ in true })
+        XCTAssertEqual(replaced?.refreshToken, "NewRefresh")
+        XCTAssertFalse(server.replaceToken(with: token(access: "NewAccess", refresh: "NewRefresh")) { _ in false })
+    }
+
+    func testAdoptStoredTokenDoesNothingWithoutAStore() {
+        XCTAssertFalse(Server.fake().adoptStoredToken())
+    }
+
+    func testRefreshTokenDigestIdentifiesTheRefreshTokenOnly() {
+        let first = token(access: "FirstAccess", refresh: "SameRefresh")
+        let second = token(access: "SecondAccess", refresh: "SameRefresh")
+        let other = token(access: "FirstAccess", refresh: "OtherRefresh")
+
+        XCTAssertEqual(first.refreshTokenDigest, second.refreshTokenDigest)
+        XCTAssertNotEqual(first.refreshTokenDigest, other.refreshTokenDigest)
+        XCTAssertFalse(first.refreshTokenDigest.contains("SameRefresh"))
+        XCTAssertEqual(first.refreshTokenDigest.count, 64)
+    }
+
     func testSortOrder() {
         let servers: [Server] = [
             Server(
