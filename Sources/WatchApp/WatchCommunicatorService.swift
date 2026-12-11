@@ -67,18 +67,8 @@ final class ImmediateCommunicatorService {
                 observer.delegate?
                     .didReceiveChatItem(AssistChatItem(content: payload.text, itemType: .output))
             }
-        case .assistStreamedResponse:
-            guard let payload = AssistTextResponsePayload(content: message.content) else {
-                Current.Log.error("Received assistStreamedResponse without content")
-                return
-            }
-            observers.forEach({ $0.delegate?.didReceiveStreamedResponse(payload.text) })
-        case .assistContinueConversation:
-            guard let payload = AssistContinueConversationPayload(content: message.content) else {
-                Current.Log.error("Received assistContinueConversation without valid content")
-                return
-            }
-            observers.forEach({ $0.delegate?.didReceiveContinueConversation(payload) })
+        case .assistStreamedResponse, .assistContinueConversation:
+            evaluateConversationMessage(messageId, content: message.content)
         case .assistTTSResponse:
             guard let payload = AssistTTSResponsePayload(content: message.content) else {
                 Current.Log.error("Received assistTTSResponse without valid media URL")
@@ -103,6 +93,26 @@ final class ImmediateCommunicatorService {
                 return
             }
             observers.forEach({ $0.delegate?.didReceiveAudioStreamStop(streamId: payload.streamId) })
+        default:
+            break
+        }
+    }
+
+    /// The response as it is written, and the request to listen again for the answer to a question.
+    private func evaluateConversationMessage(_ messageId: InteractiveImmediateResponses, content: [String: Any]) {
+        switch messageId {
+        case .assistStreamedResponse:
+            guard let payload = AssistTextResponsePayload(content: content) else {
+                Current.Log.error("Received assistStreamedResponse without content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveStreamedResponse(payload.text) })
+        case .assistContinueConversation:
+            guard let payload = AssistContinueConversationPayload(content: content) else {
+                Current.Log.error("Received assistContinueConversation without valid content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveContinueConversation(payload) })
         default:
             break
         }
