@@ -10,6 +10,7 @@ import XCTest
 class ServerAlerterTests: XCTestCase {
     private var alerter: ServerAlerter!
     private var postedRequests: [UNNotificationRequest] = []
+    private var schedulingError: Error?
     private var servers: [Server]!
     private var stubDescriptors: [HTTPStubsDescriptor] = []
 
@@ -20,7 +21,11 @@ class ServerAlerterTests: XCTestCase {
     override func setUp() {
         super.setUp()
         postedRequests = []
-        alerter = ServerAlerter(addRequest: { [unowned self] in postedRequests.append($0) })
+        schedulingError = nil
+        alerter = ServerAlerter(addRequest: { [unowned self] request, completion in
+            postedRequests.append(request)
+            completion(schedulingError)
+        })
 
         let serverManager = FakeServerManager(initial: 1)
         servers = serverManager.all
@@ -406,6 +411,26 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertNil(request.trigger)
         XCTAssertEqual(request.content.body, "Update now")
         XCTAssertEqual(ServerAlerter.notificationURL(from: request.content), alert.url)
+    }
+
+    func testANotificationThatFailedToScheduleIsTriedAgain() {
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "Update now",
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        schedulingError = URLError(.unknown)
+        alerter.markShown(alert: alert)
+        schedulingError = nil
+        alerter.markShown(alert: alert)
+        alerter.markShown(alert: alert)
+
+        XCTAssertEqual(postedRequests.count, 2)
     }
 
     func testOnlyAlertNotificationsCarryAnAlertURL() {

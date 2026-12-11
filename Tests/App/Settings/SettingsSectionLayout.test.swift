@@ -13,9 +13,20 @@ struct SettingsSectionLayoutTests {
     /// so Alerts and App Labs have to be held back from that batch to end up below them.
     @Test("Alerts and App Labs are held back from the groups rendered above the trailing rows")
     func alertsAndAppLabsAreNotRenderedWithTheOtherGroups() {
-        #expect(SettingsSection.groupsBelowTrailingRows == [.alerts, .appLabs])
+        #expect(SettingsSection.groupsAboveServers(hasRecentAlert: false).isEmpty)
+        #expect(SettingsSection.groupsBelowTrailingRows(hasRecentAlert: false) == [.alerts, .appLabs])
+        #expect(SettingsSection.groupsBelowServers(hasRecentAlert: false) == SettingsSection.allCases)
         let groups = SettingsSection.groupsAboveTrailingRows
         #expect(groups == Array(SettingsSection.allCases.dropLast(2)))
+    }
+
+    /// A recent alert moves Alerts to the top of the list, on iOS and in the Mac sidebar alike.
+    @Test("A recent alert moves Alerts above the servers")
+    func aRecentAlertMovesAlertsToTheTop() {
+        #expect(SettingsSection.groupsAboveServers(hasRecentAlert: true) == [.alerts])
+        #expect(SettingsSection.groupsBelowTrailingRows(hasRecentAlert: true) == [.appLabs])
+        let macGroups = SettingsSection.groupsBelowServers(hasRecentAlert: true)
+        #expect(macGroups == SettingsSection.allCases.filter { $0 != .alerts })
     }
 
     @Test("The Alerts and App Labs sections have no header, since their only row names them")

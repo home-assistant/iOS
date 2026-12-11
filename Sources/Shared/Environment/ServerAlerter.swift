@@ -109,9 +109,13 @@ public class ServerAlerter {
 
     private var apiUrl: URL { URL(string: "https://alerts.home-assistant.io/mobile.json")! }
 
-    private let addRequest: (UNNotificationRequest) -> Void
+    private let addRequest: (UNNotificationRequest, @escaping (Error?) -> Void) -> Void
 
-    public init(addRequest: @escaping (UNNotificationRequest) -> Void = { Current.userNotificationCenter.add($0) }) {
+    public init(
+        addRequest: @escaping (UNNotificationRequest, @escaping (Error?) -> Void) -> Void = {
+            Current.userNotificationCenter.add($0, withCompletionHandler: $1)
+        }
+    ) {
         self.addRequest = addRequest
     }
 
@@ -199,18 +203,25 @@ public class ServerAlerter {
         return shown.filter { $0 == alert.id }.count >= Self.maximumDisplayCount
     }
 
-    /// Posts the alert as a local notification, once per alert however often it is shown.
+    /// Posts the alert as a local notification, once per alert however often it is shown. An alert
+    /// whose notification could not be scheduled is tried again the next time it is shown.
     private func notifyIfNeeded(alert: ServerAlert) {
-        var notified = Current.settingsStore.prefs.stringArray(forKey: allNotifiedKeys) ?? []
-        guard !notified.contains(alert.id) else { return }
-        notified.append(alert.id)
-        Current.settingsStore.prefs.set(notified, forKey: allNotifiedKeys)
+        let prefs = Current.settingsStore.prefs
+        let notifiedKey = allNotifiedKeys
+        guard prefs.stringArray(forKey: notifiedKey)?.contains(alert.id) != true else { return }
 
         let content = UNMutableNotificationContent()
         content.body = alert.message
         content.sound = .default
         content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
-        addRequest(UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil))
+        let request = UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil)
+        addRequest(request) { error in
+            if let error {
+                Current.Log.error("failed to post alert notification: \(error)")
+                return
+            }
+            prefs.set((prefs.stringArray(forKey: notifiedKey) ?? []) + [alert.id], forKey: notifiedKey)
+        }
     }
 
     /// The URL a tap on an alert's notification opens, or nil for any other notification.

@@ -16,9 +16,15 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
+    @StateObject private var recentAlerts: RecentServerAlertsObserver
 
-    init(macSidebarSelection: MacSettingsSidebarSelection? = .item(.general)) {
+    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent.
+    init(
+        macSidebarSelection: MacSettingsSidebarSelection? = .item(.general),
+        recentAlerts: RecentServerAlertsObserver? = nil
+    ) {
         self._macSidebarSelection = State(initialValue: macSidebarSelection)
+        self._recentAlerts = StateObject(wrappedValue: recentAlerts ?? RecentServerAlertsObserver())
     }
 
     var body: some View {
@@ -31,6 +37,9 @@ struct SettingsView: View {
         }
         .onAppear {
             isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
+        }
+        .task {
+            await recentAlerts.refresh()
         }
     }
 
@@ -72,6 +81,12 @@ struct SettingsView: View {
             if isSearching {
                 searchResultsContent
             } else {
+                // A recent alert puts Alerts above everything else.
+                settingsSections(
+                    SettingsSection.groupsAboveServers(hasRecentAlert: recentAlerts.hasRecentAlert),
+                    matching: nil
+                )
+
                 // Servers section
                 settingsSection(header: L10n.Settings.ConnectionSection.serversHeader) {
                     ServersListView(macSidebarSelection: macSidebarSelection)
@@ -82,7 +97,10 @@ struct SettingsView: View {
                 }
 
                 // Settings items grouped by user objective
-                settingsSections(SettingsSection.allCases, matching: nil)
+                settingsSections(
+                    SettingsSection.groupsBelowServers(hasRecentAlert: recentAlerts.hasRecentAlert),
+                    matching: nil
+                )
             }
             Color.clear
                 .frame(height: Constants.macSidebarBottomPadding)
@@ -129,6 +147,12 @@ struct SettingsView: View {
             if isSearching {
                 searchResultsContent
             } else {
+                // A recent alert puts Alerts above everything else.
+                settingsSections(
+                    SettingsSection.groupsAboveServers(hasRecentAlert: recentAlerts.hasRecentAlert),
+                    matching: nil
+                )
+
                 // Servers section
                 Section(
                     header: Text(L10n.Settings.ConnectionSection.serversHeader),
@@ -184,8 +208,12 @@ struct SettingsView: View {
                     }
                 }
 
-                // Alerts and App Labs sit below every other row, experiments last.
-                settingsSections(SettingsSection.groupsBelowTrailingRows, matching: nil)
+                // Alerts (unless a recent one moved them to the top) and App Labs sit below every other
+                // row, experiments last.
+                settingsSections(
+                    SettingsSection.groupsBelowTrailingRows(hasRecentAlert: recentAlerts.hasRecentAlert),
+                    matching: nil
+                )
             }
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)

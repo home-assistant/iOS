@@ -395,11 +395,10 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return
         }
 
-        // An alert the app posted itself (see `ServerAlerter`) belongs to no server: open its link.
+        // An alert the app posted itself (see `ServerAlerter`) belongs to no server: open its link, which
+        // is external, so it needs no frontend window.
         if let alertURL = ServerAlerter.notificationURL(from: response.notification.request.content) {
-            Current.sceneManager.appCoordinator.done { _ in
-                URLOpener.shared.open(alertURL, options: [:], completionHandler: nil)
-            }
+            URLOpener.shared.open(alertURL, options: [:], completionHandler: nil)
             completionHandler()
             return
         }
