@@ -478,6 +478,55 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertFalse(alert.appliesToAllVersions)
     }
 
+    /// At launch the network information is not loaded yet, so a server reached only through its
+    /// internal URL has no API. The check refreshes it before asking whether the user is an admin;
+    /// without that, admin-only alerts never showed at launch.
+    func testAdminOnlyAlertsShowForAServerOnlyReachableOnceTheNetworkIsKnown() throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+        }
+        let home = NetworkState(ssid: "Home")
+        servers[0].info.version = Version(major: 100, minor: 0, patch: 0)
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            // An http internal URL is only used on the home network.
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: .init(major: 75), max: .init(major: 125))
+        )
+        // The server's API and its user are set up while it is reachable.
+        Current.connectivity.lastKnownNetworkState = { home }
+        try setUp(response: .success([alert]))
+
+        // A cold launch: nothing is known about the network until it is refreshed.
+        Current.connectivity.lastKnownNetworkState = { NetworkState() }
+        XCTAssertNil(Current.api(for: servers[0]))
+        Current.connectivity.refreshNetworkInformation = {
+            Current.connectivity.lastKnownNetworkState = { home }
+        }
+
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+    }
+
     func testOnlyAlertNotificationsCarryAnAlertURL() {
         let content = UNMutableNotificationContent()
         XCTAssertNil(ServerAlerter.notificationURL(from: content))

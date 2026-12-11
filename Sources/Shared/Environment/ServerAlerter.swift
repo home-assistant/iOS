@@ -152,18 +152,14 @@ public class ServerAlerter {
         }
 
         return firstly {
-            when(
-                fulfilled:
-                URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data),
-                when(fulfilled: Current.apis.compactMap(\.connection.caches.user).map { $0.once().promise })
-            )
-        }.map { [self] data, users -> [ServerAlert] in
+            when(fulfilled: URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data), isAdminOnAnyServerPromise())
+        }.map { [self] data, isAdmin -> [ServerAlert] in
             try decode(data).filter { alert in
                 guard !isHandled(alert: alert) else {
                     return false
                 }
 
-                guard !alert.adminOnly || users.contains(where: \.isAdmin) else {
+                guard !alert.adminOnly || isAdmin else {
                     return false
                 }
 
@@ -184,8 +180,17 @@ public class ServerAlerter {
         return alerts.filter { !$0.adminOnly || isAdmin }.sorted { $0.date > $1.date }
     }
 
+    private func isAdminOnAnyServerPromise() -> Promise<Bool> {
+        Promise { seal in
+            Task { await seal.fulfill(isAdminOnAnyServer()) }
+        }
+    }
+
     /// Asks every server at once, so one that is offline costs at most `userTimeout`.
     private func isAdminOnAnyServer() async -> Bool {
+        // At launch the network information is not loaded yet, and a server reached through its
+        // internal URL has no API until it is: without it, admin-only alerts never showed.
+        await Current.connectivity.refreshNetworkInformation()
         let users = Current.apis.map { $0.connection.caches.user.once().promise }
         return await withTaskGroup(of: Bool.self) { group in
             for user in users {
