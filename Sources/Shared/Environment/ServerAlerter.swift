@@ -6,6 +6,9 @@ public struct ServerAlert: Codable, Equatable {
     public struct VersionRequirement: Codable, Equatable {
         var min: Version?
         var max: Version?
+        /// Whether the alert names a version here at all, even one this app cannot read (an Android
+        /// version, say): only an alert with no versions anywhere applies to everyone.
+        var hasBounds: Bool
 
         private enum CodingKeys: CodingKey {
             case min, max
@@ -14,22 +17,16 @@ public struct ServerAlert: Codable, Equatable {
         public init(min: Version?, max: Version?) {
             self.min = min
             self.max = max
+            self.hasBounds = min != nil || max != nil
         }
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-
-            if let minString = try container.decodeIfPresent(String.self, forKey: .min) {
-                self.min = try? Version(hassVersion: minString)
-            } else {
-                self.min = nil
-            }
-
-            if let maxString = try container.decodeIfPresent(String.self, forKey: .max) {
-                self.max = try? Version(hassVersion: maxString)
-            } else {
-                self.max = nil
-            }
+            let minString = try container.decodeIfPresent(String.self, forKey: .min)
+            let maxString = try container.decodeIfPresent(String.self, forKey: .max)
+            self.min = minString.flatMap { try? Version(hassVersion: $0) }
+            self.max = maxString.flatMap { try? Version(hassVersion: $0) }
+            self.hasBounds = minString != nil || maxString != nil
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -59,6 +56,17 @@ public struct ServerAlert: Codable, Equatable {
     public var adminOnly: Bool
     public var ios: VersionRequirement
     public var core: VersionRequirement
+    public var android: VersionRequirement
+
+    /// Whether the alert names no version for any platform, which makes it apply to everyone.
+    public var appliesToAllVersions: Bool {
+        !ios.hasBounds && !core.hasBounds && !android.hasBounds
+    }
+
+    /// Whether this app's version, or the Core version of one of the servers, is in the alert's range.
+    public func applies(toAppVersion appVersion: Version, serverVersions: [Version]) -> Bool {
+        ios.shouldTrigger(for: appVersion) || serverVersions.contains(where: core.shouldTrigger(for:))
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -69,6 +77,8 @@ public struct ServerAlert: Codable, Equatable {
         self.adminOnly = try container.decodeIfPresent(Bool.self, forKey: .adminOnly) ?? false
         self.ios = try container.decodeIfPresent(VersionRequirement.self, forKey: .ios) ?? .init(min: nil, max: nil)
         self.core = try container.decodeIfPresent(VersionRequirement.self, forKey: .core) ?? .init(min: nil, max: nil)
+        self.android = try container.decodeIfPresent(VersionRequirement.self, forKey: .android)
+            ?? .init(min: nil, max: nil)
     }
 
     init(
@@ -78,7 +88,8 @@ public struct ServerAlert: Codable, Equatable {
         message: String,
         adminOnly: Bool,
         ios: VersionRequirement,
-        core: VersionRequirement
+        core: VersionRequirement,
+        android: VersionRequirement = .init(min: nil, max: nil)
     ) {
         self.id = id
         self.date = date
@@ -87,6 +98,7 @@ public struct ServerAlert: Codable, Equatable {
         self.adminOnly = adminOnly
         self.ios = ios
         self.core = core
+        self.android = android
     }
 
     public static func == (lhs: ServerAlert, rhs: ServerAlert) -> Bool {
@@ -97,6 +109,7 @@ public struct ServerAlert: Codable, Equatable {
             && lhs.adminOnly == rhs.adminOnly
             && lhs.ios == rhs.ios
             && lhs.core == rhs.core
+            && lhs.android == rhs.android
     }
 }
 
@@ -154,15 +167,10 @@ public class ServerAlerter {
                     return false
                 }
 
-                if case let version = Current.clientVersion(), alert.ios.shouldTrigger(for: version) {
-                    return true
-                }
-
-                for server in Current.servers.all where alert.core.shouldTrigger(for: server.info.version) {
-                    return true
-                }
-
-                return false
+                return alert.applies(
+                    toAppVersion: Current.clientVersion(),
+                    serverVersions: Current.servers.all.map(\.info.version)
+                )
             }
         }.firstValue
     }

@@ -88,7 +88,7 @@ class ServerAlerterTests: XCTestCase {
         let result = try String(data: encoder.encode(alert), encoding: .utf8)
         XCTAssertEqual(
             result,
-            "{\"admin_only\":false,\"core\":{\"max\":\"20.0\",\"min\":null},\"date\":\"2021-01-16T22:54:43Z\",\"id\":\"id\",\"ios\":{\"max\":null,\"min\":\"100.1.0\"},\"message\":\"Some message\",\"url\":\"http:\\/\\/example.com\"}"
+            "{\"admin_only\":false,\"android\":{\"max\":null,\"min\":null},\"core\":{\"max\":\"20.0\",\"min\":null},\"date\":\"2021-01-16T22:54:43Z\",\"id\":\"id\",\"ios\":{\"max\":null,\"min\":\"100.1.0\"},\"message\":\"Some message\",\"url\":\"http:\\/\\/example.com\"}"
         )
     }
 
@@ -431,6 +431,51 @@ class ServerAlerterTests: XCTestCase {
         alerter.markShown(alert: alert)
 
         XCTAssertEqual(postedRequests.count, 2)
+    }
+
+    /// An alert that names versions only for Android, or only ones this app cannot read, does not
+    /// apply to everyone; one with no versions anywhere does.
+    func testOnlyAnAlertWithoutVersionsAnywhereAppliesToAllVersions() throws {
+        func decode(_ json: String) throws -> ServerAlert {
+            try with(JSONDecoder()) {
+                $0.dateDecodingStrategy = .iso8601
+                $0.keyDecodingStrategy = .convertFromSnakeCase
+            }.decode(ServerAlert.self, from: Data(json.utf8))
+        }
+        let base = #""id": "a", "date": "2026-12-11T00:00:00Z", "url": "https://example.com", "message": "m""#
+
+        XCTAssertTrue(try decode("{\(base)}").appliesToAllVersions)
+        XCTAssertTrue(
+            try decode(#"{\#(base), "ios": {"min": null, "max": null}, "android": {"min": null, "max": null}}"#)
+                .appliesToAllVersions
+        )
+        XCTAssertFalse(try decode(#"{\#(base), "android": {"min": null, "max": "2026.1.0"}}"#).appliesToAllVersions)
+        XCTAssertFalse(
+            try decode(#"{\#(base), "android": {"min": "not a version", "max": null}}"#)
+                .appliesToAllVersions
+        )
+        XCTAssertFalse(try decode(#"{\#(base), "core": {"min": null, "max": "2026.12.1"}}"#).appliesToAllVersions)
+    }
+
+    func testAnAlertAppliesToTheAppOrAnyServerInItsRange() {
+        let alert = ServerAlert(
+            id: "a",
+            date: Date(),
+            url: randomURL(),
+            message: "m",
+            adminOnly: false,
+            ios: .init(min: .init(major: 75), max: .init(major: 125)),
+            core: .init(min: nil, max: .init(major: 2026, minor: 12, patch: 1))
+        )
+        let app = Version(major: 100)
+        let oldApp = Version(major: 50)
+        let oldCore = Version(major: 2026, minor: 12, patch: 1)
+        let newCore = Version(major: 2026, minor: 12, patch: 2)
+
+        XCTAssertTrue(alert.applies(toAppVersion: app, serverVersions: []))
+        XCTAssertTrue(alert.applies(toAppVersion: oldApp, serverVersions: [newCore, oldCore]))
+        XCTAssertFalse(alert.applies(toAppVersion: oldApp, serverVersions: [newCore]))
+        XCTAssertFalse(alert.appliesToAllVersions)
     }
 
     func testOnlyAlertNotificationsCarryAnAlertURL() {

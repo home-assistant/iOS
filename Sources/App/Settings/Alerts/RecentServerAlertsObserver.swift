@@ -1,7 +1,9 @@
 import Foundation
 import Shared
 
-/// Whether an alert was published recently enough for Settings to show the Alerts entry at the top.
+/// Whether an alert that concerns this user was published recently enough for Settings to show the
+/// Alerts entry at the top: one whose versions include this app or one of the servers, or one that
+/// names no versions at all.
 @MainActor
 final class RecentServerAlertsObserver: ObservableObject {
     /// How long after its date an alert counts as recent.
@@ -28,7 +30,15 @@ final class RecentServerAlertsObserver: ObservableObject {
         }
         do {
             let cutoff = now().addingTimeInterval(-Self.recentInterval)
-            hasRecentAlert = try await fetch().contains { $0.date >= cutoff }
+            let alerts = try await fetch()
+            let appVersion = Current.clientVersion()
+            let serverVersions = Current.servers.all.map(\.info.version)
+            hasRecentAlert = alerts.contains { alert in
+                alert.date >= cutoff && (
+                    alert.appliesToAllVersions
+                        || alert.applies(toAppVersion: appVersion, serverVersions: serverVersions)
+                )
+            }
         } catch {
             Current.Log.error("failed to check for recent alerts: \(error)")
         }

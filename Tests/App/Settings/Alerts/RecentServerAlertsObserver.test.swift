@@ -45,6 +45,42 @@ struct RecentServerAlertsObserverTests {
         #expect(!observer.hasRecentAlert)
     }
 
+    /// A recent alert only counts when it concerns this user: their app or one of their servers is in
+    /// its version range, or it names no versions at all.
+    @Test func aRecentAlertOnlyCountsWhenItsVersionsApply() async {
+        let settings = PrivateSettingsStore()
+        let previousServers = Current.servers
+        let previousClientVersion = Current.clientVersion
+        defer {
+            settings.restore()
+            Current.servers = previousServers
+            Current.clientVersion = previousClientVersion
+        }
+        let servers = FakeServerManager(initial: 1)
+        servers.all[0].info.version = Version(major: 2026, minor: 12, patch: 2)
+        Current.servers = servers
+        Current.clientVersion = { Version(major: 2026, minor: 12, patch: 0) }
+
+        func hasRecentAlert(_ edit: (inout ServerAlert) -> Void) async -> Bool {
+            var alert = ServerAlert.sample(id: "new", day: 20)
+            edit(&alert)
+            let observer = observer(alerts: [alert])
+            await observer.refresh()
+            return observer.hasRecentAlert
+        }
+
+        // Fixed in the Core version the server already runs.
+        await #expect(!hasRecentAlert { $0.core = .init(min: nil, max: Version(major: 2026, minor: 12, patch: 1)) })
+        // The server runs an affected Core version.
+        await #expect(hasRecentAlert { $0.core = .init(min: nil, max: Version(major: 2026, minor: 12, patch: 2)) })
+        // This app version is affected.
+        await #expect(hasRecentAlert { $0.ios = .init(min: nil, max: Version(major: 2026, minor: 12, patch: 0)) })
+        // Only Android is affected.
+        await #expect(!hasRecentAlert { $0.android = .init(min: nil, max: Version(major: 2026)) })
+        // No versions anywhere: it concerns everyone.
+        await #expect(hasRecentAlert { _ in })
+    }
+
     /// With alert checks turned off in Privacy nothing is fetched, so nothing moves.
     @Test func turningAlertChecksOffKeepsAlertsInPlace() async {
         let settings = PrivateSettingsStore()
