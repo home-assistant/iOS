@@ -335,6 +335,11 @@ public final class ControlEntityProvider {
            let stateForDeviceClass = domain?.stateForDeviceClass(deviceClass, state: domainState) {
             value = stateForDeviceClass
             unit = nil
+        } else if unitOfMeasurement == nil {
+            let localizedState = Domain.localizedState(for: rawStateValue, domain: rawDomain)
+            if localizedState != rawStateValue {
+                value = localizedState.leadingCapitalized
+            }
         }
 
         return .init(

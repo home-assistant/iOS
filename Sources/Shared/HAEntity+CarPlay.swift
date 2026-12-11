@@ -229,7 +229,6 @@ public extension HAEntity {
             return domain.localizedState(for: state)
         }
 
-        return CoreStrings.getDomainStateLocalizedTitle(state: state) ?? FrontendStrings
-            .getDefaultStateLocalizedTitle(state: state) ?? state
+        return Domain.localizedState(for: state, domain: domain)
     }
 }
