@@ -18,6 +18,11 @@ struct CustomWidgetActivateAppIntent: AppIntent {
     var domain: String?
     @Parameter(title: "Entity ID")
     var entityId: String?
+    /// The custom widget and tile that ran this, so the tile can confirm it ran.
+    @Parameter(title: "Widget Id")
+    var widgetId: String?
+    @Parameter(title: "Item Id")
+    var itemId: String?
 
     func perform() async throws -> some IntentResult {
         Current.Log.verbose(
@@ -53,14 +58,14 @@ struct CustomWidgetActivateAppIntent: AppIntent {
         Current.Log.verbose(
             "ActivateAppIntent: sending activate action, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
         )
-        await withCheckedContinuation { continuation in
+        let succeeded: Bool = await withCheckedContinuation { continuation in
             connection.send(request).promise.pipe { result in
                 switch result {
                 case .fulfilled:
                     Current.Log.verbose(
                         "ActivateAppIntent: activate action succeeded, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
                     )
-                    continuation.resume()
+                    continuation.resume(returning: true)
                 case let .rejected(error):
                     Current.Log
                         .error(
@@ -72,11 +77,14 @@ struct CustomWidgetActivateAppIntent: AppIntent {
                         body: L10n.Widgets.Custom.IntentActivateFailed.body
                     ))
 
-                    continuation.resume()
+                    continuation.resume(returning: false)
                 }
             }
         }
         _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()
+        if succeeded {
+            CustomWidgetItemCompletion.record(widgetId: widgetId, itemId: itemId)
+        }
         return .result()
     }
 }

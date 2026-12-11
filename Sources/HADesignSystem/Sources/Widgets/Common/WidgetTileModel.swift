@@ -20,7 +20,8 @@ public struct WidgetTileModel: Identifiable, Hashable {
         iconColor: Color = Color.haPrimary,
         backgroundColor: Color = .widgetTileBackground,
         useCustomColors: Bool = false,
-        disabled: Bool = false
+        disabled: Bool = false,
+        completionRingStartDate: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -33,6 +34,7 @@ public struct WidgetTileModel: Identifiable, Hashable {
         self.backgroundColor = backgroundColor
         self.useCustomColors = useCustomColors
         self.disabled = disabled
+        self.completionRingStartDate = completionRingStartDate
     }
 
     public var id: String
@@ -52,6 +54,9 @@ public struct WidgetTileModel: Identifiable, Hashable {
     public var useCustomColors: Bool
     /// When one item confirmation is pending, the rest of the items should be blurred
     public var disabled: Bool
+    /// When the ring confirming the tile's action starts sweeping closed around the icon, the way a
+    /// Shortcuts widget confirms a shortcut ran. `nil` while there is nothing to confirm.
+    public var completionRingStartDate: Date?
 }
 
 /// Anything a ``WidgetTileGridView`` can lay out.

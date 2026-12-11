@@ -191,6 +191,72 @@ struct CustomWidgetIntentsTests {
         #expect(tapPending == [item.serverUniqueId: .pendingTapConfirmation])
     }
 
+    // MARK: - Completion ring
+
+    /// A tile whose action went through is remembered as just finished, so the widget redrawn
+    /// next rings its icon — and only briefly.
+    @available(iOS 17, *)
+    @Test func aSuccessfulTileActionIsConfirmedOnItsTile() async throws {
+        _ = try install { _ in .success(.empty) }
+        let finished = Date(timeIntervalSince1970: 5000)
+        Current.date = { finished }
+
+        let toggle = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        toggle.targetValue = true
+        toggle.widgetId = "ring-toggle"
+        toggle.itemId = "custom-server-light.a"
+        _ = try await toggle.perform()
+
+        let activate = activate(serverId: "custom-server", domain: "scene", entityId: "scene.a")
+        activate.widgetId = "ring-activate"
+        activate.itemId = "custom-server-scene.a"
+        _ = try await activate.perform()
+
+        let performAction = CustomWidgetPerformActionAppIntent()
+        performAction.serverId = "custom-server"
+        performAction.actionId = "light.turn_on"
+        performAction.payload = "{}"
+        performAction.widgetId = "ring-action"
+        performAction.itemId = "custom-server-light.b"
+        _ = try await performAction.perform()
+
+        for (widgetId, itemId) in [
+            ("ring-toggle", "custom-server-light.a"),
+            ("ring-activate", "custom-server-scene.a"),
+            ("ring-action", "custom-server-light.b"),
+        ] {
+            let completion = CustomWidgetItemCompletion.recent(widgetId: widgetId, at: finished)
+            #expect(completion == .init(widgetId: widgetId, itemId: itemId, date: finished))
+            let afterwards = finished.addingTimeInterval(CustomWidgetItemCompletion.ringDuration)
+            #expect(CustomWidgetItemCompletion.recent(widgetId: widgetId, at: afterwards) == nil)
+        }
+    }
+
+    /// A tile whose action failed, or that ran from outside a custom widget, has nothing to confirm.
+    @Test func aFailedOrUntargetedTileActionIsNotConfirmed() async throws {
+        _ = try install { _ in .failure(widgetStubUnexpected) }
+        let now = Date(timeIntervalSince1970: 6000)
+        Current.date = { now }
+
+        let failed = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        failed.targetValue = true
+        failed.widgetId = "ring-failed"
+        failed.itemId = "custom-server-light.a"
+        _ = try await failed.perform()
+
+        let failedActivate = activate(serverId: "custom-server", domain: "scene", entityId: "scene.a")
+        failedActivate.widgetId = "ring-failed-activate"
+        failedActivate.itemId = "custom-server-scene.a"
+        _ = try await failedActivate.perform()
+
+        CustomWidgetItemCompletion.record(widgetId: nil, itemId: "custom-server-light.a")
+        CustomWidgetItemCompletion.record(widgetId: "ring-untargeted", itemId: nil)
+
+        for widgetId in ["ring-failed", "ring-failed-activate", "ring-untargeted"] {
+            #expect(CustomWidgetItemCompletion.recent(widgetId: widgetId, at: now) == nil)
+        }
+    }
+
     @Test func resettingWithoutWidgetsOrDatabaseDoesNothing() async throws {
         _ = try install()
         _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()

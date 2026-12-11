@@ -182,6 +182,38 @@ struct WidgetCustomTimelineProviderTests {
         #expect(connection.sent.isEmpty)
     }
 
+    /// The tile whose action just finished is ringed in the entry drawn right away, and a second
+    /// entry takes the ring off once it has swept and held, without another reload.
+    @available(iOS 17, *)
+    @Test func aJustFinishedTileIsRingedThenSettles() async throws {
+        let widgetId = "ringed-\(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(at: AppConstants.widgetCachedStates(widgetId: widgetId)) }
+        try install(widgets: [CustomWidget(id: widgetId, name: "Lights", items: [Self.light(0)])]) { request in
+            request.type.command == "states/light.light_0"
+                ? .success(HAData(value: ["state": "on", "attributes": [String: Any]()]))
+                : .failure(widgetStubUnexpected)
+        }
+        let finished = Date(timeIntervalSince1970: 2_000_000)
+        Current.date = { finished }
+        CustomWidgetItemCompletion.record(widgetId: widgetId, itemId: Self.light(0).serverUniqueId)
+        let configuration = WidgetCustomAppIntent()
+        configuration.widget = CustomWidgetEntity(id: widgetId, name: "Lights")
+        configuration.showStates = true
+
+        let timeline = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+
+        let completion = CustomWidgetItemCompletion.Completion(
+            widgetId: widgetId,
+            itemId: Self.light(0).serverUniqueId,
+            date: finished
+        )
+        let entry = try #require(timeline.entries.first)
+        #expect(timeline.entries.map(\.completion) == [completion, nil])
+        #expect(timeline.entries.last?.date == entry.date.addingTimeInterval(CustomWidgetItemCompletion.ringDuration))
+        #expect(timeline.entries.last?.entitiesState[Self.light(0)]?.rawState == "on")
+        #expect(timeline.policy == .after(finished.addingTimeInterval(15 * 60)))
+    }
+
     // MARK: - Helpers
 
     private static func light(_ index: Int) -> MagicItem {

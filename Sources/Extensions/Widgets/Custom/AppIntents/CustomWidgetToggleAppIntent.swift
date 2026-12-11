@@ -20,6 +20,11 @@ struct CustomWidgetToggleAppIntent: AppIntent {
     var widgetShowingStates: Bool?
     @Parameter(title: "Target state")
     var targetValue: Bool?
+    /// The custom widget and tile that ran this, so the tile can confirm it ran.
+    @Parameter(title: "Widget Id")
+    var widgetId: String?
+    @Parameter(title: "Item Id")
+    var itemId: String?
 
     func perform() async throws -> some IntentResult {
         Current.Log.verbose(
@@ -55,6 +60,7 @@ struct CustomWidgetToggleAppIntent: AppIntent {
             "ToggleAppIntent: toggling, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
         )
         AppIntentHaptics.notify()
+        var succeeded = false
         do {
             if let targetValue {
                 guard WidgetOptimisticToggle.supports(domain) else {
@@ -72,6 +78,7 @@ struct CustomWidgetToggleAppIntent: AppIntent {
             Current.Log.verbose(
                 "ToggleAppIntent: toggled, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
             )
+            succeeded = true
         } catch {
             Current.Log
                 .error(
@@ -89,6 +96,10 @@ struct CustomWidgetToggleAppIntent: AppIntent {
              and at the same time push notifications to update widgets are currently not working reliably
              in iOS, this delay is out best effort for the user to see the correct state after finishing the interaction */
             try await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+        // Last, so the widget redrawn once this returns still has the whole ring to draw.
+        if succeeded {
+            CustomWidgetItemCompletion.record(widgetId: widgetId, itemId: itemId)
         }
         return .result()
     }

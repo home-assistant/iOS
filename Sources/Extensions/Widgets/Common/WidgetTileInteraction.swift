@@ -144,6 +144,8 @@ struct WidgetTileInteraction {
         intent.serverId = serverId
         intent.widgetShowingStates = model.subtitle != nil
         intent.targetValue = !toggle.isOn
+        intent.widgetId = model.widgetId
+        intent.itemId = model.id
         return intent
     }
 
@@ -229,18 +231,24 @@ struct WidgetTileInteraction {
                 intent.entityId = entityId
                 intent.serverId = serverId
                 intent.widgetShowingStates = model.subtitle != nil
+                intent.widgetId = model.widgetId
+                intent.itemId = model.id
                 return intent
             case let .activate(entityId, domain, serverId):
                 let intent = CustomWidgetActivateAppIntent()
                 intent.domain = domain
                 intent.entityId = entityId
                 intent.serverId = serverId
+                intent.widgetId = model.widgetId
+                intent.itemId = model.id
                 return intent
             case let .performAction(serverId, actionId, payload):
                 let intent = CustomWidgetPerformActionAppIntent()
                 intent.serverId = serverId
                 intent.actionId = actionId
                 intent.payload = payload
+                intent.widgetId = model.widgetId
+                intent.itemId = model.id
                 return intent
             }
         }

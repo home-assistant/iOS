@@ -26,7 +26,8 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
         requiresConfirmation: Bool = false,
         widgetId: String? = nil,
         disabled: Bool = false,
-        optimisticToggle: WidgetOptimisticToggle? = nil
+        optimisticToggle: WidgetOptimisticToggle? = nil,
+        completionRingStartDate: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -46,6 +47,7 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
         self.widgetId = widgetId
         self.disabled = disabled
         self.optimisticToggle = optimisticToggle
+        self.completionRingStartDate = completionRingStartDate
     }
 
     var id: String
@@ -83,6 +85,8 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
     /// When one item confirmation is pending, the rest of the items should be blurred
     var disabled: Bool
     var optimisticToggle: WidgetOptimisticToggle?
+    /// When the ring confirming the tile's action starts. See ``WidgetTileModel/completionRingStartDate``.
+    var completionRingStartDate: Date?
 }
 
 extension WidgetBasicViewModel: WidgetTileRepresentable {
@@ -98,7 +102,8 @@ extension WidgetBasicViewModel: WidgetTileRepresentable {
             iconColor: iconColor,
             backgroundColor: backgroundColor,
             useCustomColors: useCustomColors,
-            disabled: disabled
+            disabled: disabled,
+            completionRingStartDate: completionRingStartDate
         )
     }
 }

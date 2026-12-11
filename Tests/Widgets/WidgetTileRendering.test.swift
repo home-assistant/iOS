@@ -168,6 +168,37 @@ struct WidgetTileRenderingTests {
         _ = WidgetEntities().body
     }
 
+    /// Only the tile whose action just finished rings its icon, sweeping from the redraw.
+    @available(iOS 17, *)
+    @Test @MainActor func aJustFinishedTileRingsItsIcon() {
+        let finished = MagicItem(id: "light.one", serverId: "s", type: .entity)
+        let other = MagicItem(id: "light.two", serverId: "s", type: .entity)
+        let widget = CustomWidget(id: "w", name: "W", items: [finished, other])
+        let date = Date(timeIntervalSince1970: 1000)
+        let redraw = date.addingTimeInterval(0.2)
+
+        let models = WidgetCustom().modelsForWidget(
+            widget,
+            infoProvider: MockMagicItemProvider(),
+            states: [:],
+            showStates: true,
+            completion: .init(widgetId: "w", itemId: finished.serverUniqueId, date: date),
+            date: redraw,
+            tileActionDefaults: .builtIn
+        )
+
+        #expect(models.map(\.completionRingStartDate) == [redraw, nil])
+        #expect(models.map(\.tileModel.completionRingStartDate) == [redraw, nil])
+        for model in models {
+            render(WidgetBasicContainerView(
+                emptyViewGenerator: { AnyView(EmptyView()) },
+                contents: [model],
+                type: .custom,
+                widgetKind: .custom
+            ))
+        }
+    }
+
     @available(iOS 18, *)
     @Test func controlWidgetsDescribeThemselves() {
         _ = ControlOpenCamera().body

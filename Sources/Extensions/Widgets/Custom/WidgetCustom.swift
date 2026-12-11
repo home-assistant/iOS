@@ -27,7 +27,9 @@ struct WidgetCustom: Widget {
                 widget,
                 infoProvider: timelineEntry.magicItemInfoProvider,
                 states: timelineEntry.entitiesState,
-                showStates: timelineEntry.showStates
+                showStates: timelineEntry.showStates,
+                completion: timelineEntry.completion,
+                date: timelineEntry.date
             ), type: .custom, showLastUpdate: timelineEntry.showLastUpdateTime, widgetKind: .custom)
         } else {
             emptyView
@@ -53,6 +55,8 @@ struct WidgetCustom: Widget {
         infoProvider: MagicItemProviderProtocol,
         states: [MagicItem: WidgetEntityState],
         showStates: Bool,
+        completion: CustomWidgetItemCompletion.Completion? = nil,
+        date: Date = Current.date(),
         tileActionDefaults: WidgetTileActionDefaults = Current.settingsStore.widgetTileActionDefaults
     ) -> [WidgetBasicViewModel] {
         guard let widget else { return [] }
@@ -154,7 +158,8 @@ struct WidgetCustom: Widget {
                     domain: magicItem.domain,
                     state: showStates ? state : nil,
                     customColor: magicItem.customization?.customIconColor.map { Color(hex: $0) }
-                )
+                ),
+                completionRingStartDate: completion?.itemId == magicItem.serverUniqueId ? date : nil
             )
         }
     }

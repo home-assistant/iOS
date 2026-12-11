@@ -30,14 +30,29 @@ struct WidgetTileIconView: View {
                 view
             }
         }
+        .overlay {
+            if let startDate = model.completionRingStartDate {
+                WidgetTileActionCompletionRing(startDate: startDate, color: color)
+                    // WidgetKit animates between timeline entries, so the ring eases in and out
+                    // rather than popping.
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
+            }
+        }
     }
 }
 
 #Preview {
-    WidgetTileIconView(
-        model: .init(id: "light", title: "Light", icon: .lightbulbIcon),
-        sizeStyle: .regular,
-        rowHeight: nil
-    )
+    HStack {
+        WidgetTileIconView(
+            model: .init(id: "light", title: "Light", icon: .lightbulbIcon),
+            sizeStyle: .regular,
+            rowHeight: nil
+        )
+        WidgetTileIconView(
+            model: .init(id: "light", title: "Light", icon: .lightbulbIcon, completionRingStartDate: .now),
+            sizeStyle: .regular,
+            rowHeight: nil
+        )
+    }
 }
 #endif

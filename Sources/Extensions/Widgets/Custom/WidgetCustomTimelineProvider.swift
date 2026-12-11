@@ -11,6 +11,8 @@ struct WidgetCustomEntry: TimelineEntry {
     var entitiesState: [MagicItem: WidgetEntityState]
     var showLastUpdateTime: Bool
     var showStates: Bool
+    /// The tile whose action just finished, confirmed with a ring around its icon.
+    var completion: CustomWidgetItemCompletion.Completion?
 }
 
 @available(iOS 17, *)
@@ -38,6 +40,28 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
             showLastUpdateTime: false,
             showStates: true
         )
+    }
+
+    func timeline(
+        for configuration: WidgetCustomAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> Timeline<WidgetCustomEntry> {
+        if context.isPreview {
+            return .init(entries: [makePreviewEntry(in: context)], policy: .never)
+        }
+        let entry = await makeTimelineEntry(for: configuration, in: context)
+        let policy = TimelineReloadPolicy.after(
+            Current.date().addingTimeInterval(expiration.converted(to: .seconds).value)
+        )
+        guard entry.completion != nil else {
+            return .init(entries: [entry], policy: policy)
+        }
+        // The ring confirming the tile's action sweeps from this redraw on, and comes off by itself
+        // without another reload.
+        var settled = entry
+        settled.date = entry.date.addingTimeInterval(CustomWidgetItemCompletion.ringDuration)
+        settled.completion = nil
+        return .init(entries: [entry, settled], policy: policy)
     }
 
     func makeSnapshotEntry(
@@ -68,7 +92,8 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
             magicItemInfoProvider: WidgetMagicItemInfoProvider.load(),
             entitiesState: entitiesState,
             showLastUpdateTime: configuration.showLastUpdateTime,
-            showStates: configuration.showStates
+            showStates: configuration.showStates,
+            completion: widget.flatMap { CustomWidgetItemCompletion.recent(widgetId: $0.id, at: Current.date()) }
         )
     }
 
