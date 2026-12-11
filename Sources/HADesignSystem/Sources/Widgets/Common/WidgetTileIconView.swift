@@ -42,17 +42,10 @@ struct WidgetTileIconView: View {
 }
 
 #Preview {
-    HStack {
-        WidgetTileIconView(
-            model: .init(id: "light", title: "Light", icon: .lightbulbIcon),
-            sizeStyle: .regular,
-            rowHeight: nil
-        )
-        WidgetTileIconView(
-            model: .init(id: "light", title: "Light", icon: .lightbulbIcon, completionRingStartDate: .now),
-            sizeStyle: .regular,
-            rowHeight: nil
-        )
-    }
+    WidgetTileIconView(
+        model: .init(id: "light", title: "Light", icon: .lightbulbIcon),
+        sizeStyle: .regular,
+        rowHeight: nil
+    )
 }
 #endif
