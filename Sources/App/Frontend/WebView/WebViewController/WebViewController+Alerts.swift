@@ -458,7 +458,8 @@ extension WebViewController {
                     message: alert.message,
                     action: {
                         URLOpener.shared.open(alert.url, options: [:], completionHandler: nil)
-                    }
+                    },
+                    actionTitle: L10n.SettingsDetails.learnMore
                 ),
                 duration: Self.serverAlertToastDuration
             )

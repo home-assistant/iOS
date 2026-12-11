@@ -336,6 +336,8 @@ struct DefaultBannerPresenterTests {
         #expect(toast.title == L10n.Alerts.ServerAlert.title)
         #expect(toast.message == "Update now")
         #expect(toast.symbol == .exclamationmarkTriangleFill)
+        #expect(toast.actionTitle == L10n.SettingsDetails.learnMore)
+        #expect(toast.hasActionLink)
 
         toasts.performAction()
         #expect(opener.openedURLs.map(\.url) == [link])

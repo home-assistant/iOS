@@ -184,7 +184,9 @@ public struct ToastView: View {
             /// Expanded Properties
             let maxToastWidth: CGFloat = 400
             let expandedWidth = min(size.width - 20, maxToastWidth)
-            let expandedHeight: CGFloat = haveDynamicIsland ? 90 : 70
+            /// Room for the second line of the message and the action's link.
+            let actionLinkHeight: CGFloat = toast?.hasActionLink == true ? 40 : 0
+            let expandedHeight: CGFloat = (haveDynamicIsland ? 90 : 70) + actionLinkHeight
             let scaleX: CGFloat = isExpanded ? 1 : (dynamicIslandWidth / expandedWidth)
             let scaleY: CGFloat = isExpanded ? 1 : (dynamicIslandHeight / expandedHeight)
 
@@ -258,6 +260,15 @@ public struct ToastView: View {
                     Text(toast.message)
                         .font(.caption)
                         .foregroundStyle(.white.secondary)
+                        .lineLimit(toast.hasActionLink ? 2 : 1)
+
+                    if toast.hasActionLink, let actionTitle = toast.actionTitle {
+                        Text(actionTitle)
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(FrontendColors.amberColor.color)
+                            .accessibilityAddTraits(.isLink)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, haveDynamicIsland ? 12 : 0)

@@ -199,6 +199,41 @@ struct ToastOverlayTests {
         #expect(tapped == 1)
     }
 
+    /// A toast with an action and its link title grows to fit a second line of message and the link;
+    /// an action alone, without a title to show, keeps the plain layout.
+    @available(iOS 18, *)
+    @Test func aToastWithAnActionLinkIsTaller() throws {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+        let message = "A message long enough to need a second line once the toast has room for one."
+
+        func height(of toast: Toast) throws -> CGFloat {
+            presenter.show(toast: toast)
+            let window = host(Color.clear.toastOverlay(), inScene: true)
+            defer { tearDown(window) }
+            settle(window, turns: 10)
+            let toastWindow = try #require(appScene?.windows.first { $0.windowLevel == .alert + 1 && !$0.isHidden })
+            settle(toastWindow, turns: 10)
+            return presenter.toastFrame.height
+        }
+
+        let plain = Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: message)
+        var actionOnly = plain
+        actionOnly.action = {}
+        var withLink = actionOnly
+        withLink.actionTitle = "Learn more"
+
+        #expect(!plain.hasActionLink)
+        #expect(!actionOnly.hasActionLink)
+        #expect(withLink.hasActionLink)
+        let plainHeight = try height(of: plain)
+        let actionOnlyHeight = try height(of: actionOnly)
+        let withLinkHeight = try height(of: withLink)
+        #expect(actionOnlyHeight == plainHeight)
+        #expect(withLinkHeight == plainHeight + 40)
+    }
+
     @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)
