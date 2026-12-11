@@ -68,6 +68,20 @@ public final class KioskModeManager: ObservableObject {
         }
     }
 
+    /// Turning this off does not switch the display off: the system gets its idle timer back and
+    /// sleeps the display after the device's Auto-Lock interval.
+    public func setKeepScreenOn(_ keepScreenOn: Bool) {
+        do {
+            try Current.database().write { db in
+                var settings = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                settings.keepScreenOn = keepScreenOn
+                try settings.insert(db, onConflict: .replace)
+            }
+        } catch {
+            Current.Log.error("Failed to set kiosk keep screen on: \(error)")
+        }
+    }
+
     public func setCameraOverlayVisible(_ visible: Bool) {
         isCameraOverlayVisible = visible
     }

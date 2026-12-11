@@ -3521,6 +3521,8 @@ public enum L10n {
       public static var reload: String { return L10n.tr("Localizable", "kiosk.push_command.reload") }
       /// Setting brightness
       public static var setBrightness: String { return L10n.tr("Localizable", "kiosk.push_command.set_brightness") }
+      /// Setting keep screen on
+      public static var setKeepScreenOn: String { return L10n.tr("Localizable", "kiosk.push_command.set_keep_screen_on") }
       /// Setting screensaver brightness
       public static var setScreensaverBrightness: String { return L10n.tr("Localizable", "kiosk.push_command.set_screensaver_brightness") }
       /// Setting screensaver mode
