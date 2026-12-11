@@ -11,13 +11,26 @@ public struct Toast {
     public var title: String
     public var message: String
 
+    /// What tapping the toast does. A toast without one lets every touch through to the app beneath.
+    public var action: (@MainActor () -> Void)?
+    /// The link shown under the message of a toast with an action ("Learn more"), telling the user it
+    /// can be tapped.
+    public var actionTitle: String?
+
+    /// A toast with an action is taller: its message gets a second line, with the action's link below.
+    var hasActionLink: Bool {
+        action != nil && actionTitle != nil
+    }
+
     public init(
         id: String = UUID().uuidString,
         symbol: SFSymbol,
         symbolFont: Font = .system(size: 35),
         symbolForegroundStyle: (Color, Color),
         title: String,
-        message: String
+        message: String,
+        action: (@MainActor () -> Void)? = nil,
+        actionTitle: String? = nil
     ) {
         self.id = id
         self.symbol = symbol
@@ -25,6 +38,8 @@ public struct Toast {
         self.symbolForegroundStyle = symbolForegroundStyle
         self.title = title
         self.message = message
+        self.action = action
+        self.actionTitle = actionTitle
     }
 
     public static var example1: Toast {

@@ -158,6 +158,77 @@ struct ToastOverlayTests {
         #expect(presenter.toast == nil)
     }
 
+    /// The overlay's window lets every touch through, except those on a toast that has an action.
+    @available(iOS 18, *)
+    @Test func onlyAToastWithAnActionTakesTouchesAndOnlyOnItself() {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+        presenter.toastFrame = CGRect(x: 10, y: 10, width: 380, height: 90)
+        let onToast = CGPoint(x: 200, y: 50)
+        let offToast = CGPoint(x: 200, y: 400)
+
+        presenter.show(toast: Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: ""))
+        #expect(!presenter.acceptsTouch(at: onToast))
+
+        var tapped = 0
+        presenter.show(toast: Toast(
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "A",
+            message: "",
+            action: { tapped += 1 }
+        ))
+        #expect(presenter.acceptsTouch(at: onToast))
+        #expect(!presenter.acceptsTouch(at: offToast))
+
+        presenter.performAction()
+        #expect(tapped == 1)
+        #expect(presenter.toast == nil)
+        #expect(!presenter.acceptsTouch(at: onToast))
+        // With nothing shown, a tap does nothing.
+        presenter.performAction()
+        #expect(tapped == 1)
+    }
+
+    /// A toast with an action and its link title grows to fit a second line of message and the link;
+    /// an action alone, without a title to show, keeps the plain layout.
+    @available(iOS 18, *)
+    @Test func aToastWithAnActionLinkIsTaller() throws {
+        let message = "A message long enough to need a second line once the toast has room for one."
+
+        /// The height `ToastView` reports for `toast`, polled for: the first layout pass can take a while
+        /// on a busy machine.
+        func height(of toast: Toast) -> CGFloat? {
+            var frame: CGRect?
+            let window = host(
+                ToastView(toast: toast, isExpanded: true, onFrameChange: { frame = $0 }),
+                inScene: true
+            )
+            defer { tearDown(window) }
+            let deadline = Date().addingTimeInterval(30)
+            while frame == nil, Date() < deadline {
+                settle(window)
+            }
+            return frame?.height
+        }
+
+        let plain = Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: message)
+        var actionOnly = plain
+        actionOnly.action = {}
+        var withLink = actionOnly
+        withLink.actionTitle = "Learn more"
+
+        #expect(!plain.hasActionLink)
+        #expect(!actionOnly.hasActionLink)
+        #expect(withLink.hasActionLink)
+        let plainHeight = try #require(height(of: plain))
+        let actionOnlyHeight = try #require(height(of: actionOnly))
+        let withLinkHeight = try #require(height(of: withLink))
+        #expect(actionOnlyHeight == plainHeight)
+        #expect(withLinkHeight == plainHeight + 40)
+    }
+
     @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)

@@ -4,7 +4,8 @@ import UIKit
 
 public extension View {
     /// Renders the currently presented `ToastPresenter.shared` toast as a top overlay. Attach once at
-    /// the app root. The overlay is non-interactive, so it never blocks touches to the content beneath.
+    /// the app root. Only a toast with an action takes touches, and only on itself, so the overlay never
+    /// blocks the content beneath.
     @ViewBuilder
     func toastOverlay() -> some View {
         if #available(iOS 18, *) {
@@ -126,7 +127,7 @@ private struct ToastWindowInstaller: UIViewRepresentable {
 @available(iOS 18, *)
 private final class ToastWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        nil
+        ToastPresenter.shared.acceptsTouch(at: point) ? super.hitTest(point, with: event) : nil
     }
 }
 
@@ -135,8 +136,14 @@ private struct ToastWindowContent: View {
     @ObservedObject private var presenter = ToastPresenter.shared
 
     var body: some View {
-        ToastView(toast: presenter.toast, isExpanded: presenter.toast != nil)
-            .allowsHitTesting(false)
+        ToastView(
+            toast: presenter.toast,
+            isExpanded: presenter.toast != nil,
+            onFrameChange: { presenter.toastFrame = $0 }
+        )
+        .onTapGesture {
+            presenter.performAction()
+        }
     }
 }
 
@@ -148,10 +155,18 @@ public struct ToastView: View {
 
     public let toast: Toast?
     public let isExpanded: Bool
+    private let onFrameChange: ((CGRect) -> Void)?
 
     public init(toast: Toast?, isExpanded: Bool) {
+        self.init(toast: toast, isExpanded: isExpanded, onFrameChange: nil)
+    }
+
+    /// `onFrameChange` hears where the toast is drawn, in global coordinates, so its window can tell
+    /// touches on the toast from touches meant for the app.
+    init(toast: Toast?, isExpanded: Bool, onFrameChange: ((CGRect) -> Void)?) {
         self.toast = toast
         self.isExpanded = isExpanded
+        self.onFrameChange = onFrameChange
     }
 
     public var body: some View {
@@ -169,7 +184,9 @@ public struct ToastView: View {
             /// Expanded Properties
             let maxToastWidth: CGFloat = 400
             let expandedWidth = min(size.width - 20, maxToastWidth)
-            let expandedHeight: CGFloat = haveDynamicIsland ? 90 : 70
+            /// Room for the second line of the message and the action's link.
+            let actionLinkHeight: CGFloat = toast?.hasActionLink == true ? 40 : 0
+            let expandedHeight: CGFloat = (haveDynamicIsland ? 90 : 70) + actionLinkHeight
             let scaleX: CGFloat = isExpanded ? 1 : (dynamicIslandWidth / expandedWidth)
             let scaleY: CGFloat = isExpanded ? 1 : (dynamicIslandHeight / expandedHeight)
 
@@ -195,6 +212,9 @@ public struct ToastView: View {
                     width: isExpanded ? expandedWidth : dynamicIslandWidth,
                     height: isExpanded ? expandedHeight : dynamicIslandHeight
                 )
+                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { frame in
+                    onFrameChange?(frame)
+                })
                 .offset(
                     x: layoutDirection == .rightToLeft ? -leadingSafeAreaShift : leadingSafeAreaShift,
                     y: haveDynamicIsland ? topOffset : (isExpanded ? safeArea.top + 10 : -80)
@@ -240,6 +260,15 @@ public struct ToastView: View {
                     Text(toast.message)
                         .font(.caption)
                         .foregroundStyle(.white.secondary)
+                        .lineLimit(toast.hasActionLink ? 2 : 1)
+
+                    if toast.hasActionLink, let actionTitle = toast.actionTitle {
+                        Text(actionTitle)
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(FrontendColors.amberColor.color)
+                            .accessibilityAddTraits(.isLink)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, haveDynamicIsland ? 12 : 0)

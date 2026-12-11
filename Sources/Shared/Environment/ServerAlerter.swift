@@ -1,10 +1,14 @@
 import Foundation
 import PromiseKit
+import UserNotifications
 
 public struct ServerAlert: Codable, Equatable {
     public struct VersionRequirement: Codable, Equatable {
         var min: Version?
         var max: Version?
+        /// Whether the alert names a version here at all, even one this app cannot read (an Android
+        /// version, say): only an alert with no versions anywhere applies to everyone.
+        var hasBounds: Bool
 
         private enum CodingKeys: CodingKey {
             case min, max
@@ -13,22 +17,16 @@ public struct ServerAlert: Codable, Equatable {
         public init(min: Version?, max: Version?) {
             self.min = min
             self.max = max
+            self.hasBounds = min != nil || max != nil
         }
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-
-            if let minString = try container.decodeIfPresent(String.self, forKey: .min) {
-                self.min = try? Version(hassVersion: minString)
-            } else {
-                self.min = nil
-            }
-
-            if let maxString = try container.decodeIfPresent(String.self, forKey: .max) {
-                self.max = try? Version(hassVersion: maxString)
-            } else {
-                self.max = nil
-            }
+            let minString = try container.decodeIfPresent(String.self, forKey: .min)
+            let maxString = try container.decodeIfPresent(String.self, forKey: .max)
+            self.min = minString.flatMap { try? Version(hassVersion: $0) }
+            self.max = maxString.flatMap { try? Version(hassVersion: $0) }
+            self.hasBounds = minString != nil || maxString != nil
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -58,6 +56,17 @@ public struct ServerAlert: Codable, Equatable {
     public var adminOnly: Bool
     public var ios: VersionRequirement
     public var core: VersionRequirement
+    public var android: VersionRequirement
+
+    /// Whether the alert names no version for any platform, which makes it apply to everyone.
+    public var appliesToAllVersions: Bool {
+        !ios.hasBounds && !core.hasBounds && !android.hasBounds
+    }
+
+    /// Whether this app's version, or the Core version of one of the servers, is in the alert's range.
+    public func applies(toAppVersion appVersion: Version, serverVersions: [Version]) -> Bool {
+        ios.shouldTrigger(for: appVersion) || serverVersions.contains(where: core.shouldTrigger(for:))
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -68,6 +77,8 @@ public struct ServerAlert: Codable, Equatable {
         self.adminOnly = try container.decodeIfPresent(Bool.self, forKey: .adminOnly) ?? false
         self.ios = try container.decodeIfPresent(VersionRequirement.self, forKey: .ios) ?? .init(min: nil, max: nil)
         self.core = try container.decodeIfPresent(VersionRequirement.self, forKey: .core) ?? .init(min: nil, max: nil)
+        self.android = try container.decodeIfPresent(VersionRequirement.self, forKey: .android)
+            ?? .init(min: nil, max: nil)
     }
 
     init(
@@ -77,7 +88,8 @@ public struct ServerAlert: Codable, Equatable {
         message: String,
         adminOnly: Bool,
         ios: VersionRequirement,
-        core: VersionRequirement
+        core: VersionRequirement,
+        android: VersionRequirement = .init(min: nil, max: nil)
     ) {
         self.id = id
         self.date = date
@@ -86,6 +98,7 @@ public struct ServerAlert: Codable, Equatable {
         self.adminOnly = adminOnly
         self.ios = ios
         self.core = core
+        self.android = android
     }
 
     public static func == (lhs: ServerAlert, rhs: ServerAlert) -> Bool {
@@ -96,11 +109,31 @@ public struct ServerAlert: Codable, Equatable {
             && lhs.adminOnly == rhs.adminOnly
             && lhs.ios == rhs.ios
             && lhs.core == rhs.core
+            && lhs.android == rhs.android
     }
 }
 
 public class ServerAlerter {
+    /// The `userInfo` key under which an alert's notification carries the URL a tap opens.
+    public static let notificationURLKey = "server_alert_url"
+
+    /// How many launches show an alert's banner before it stays hidden.
+    static let maximumDisplayCount = 2
+
+    /// How long a server gets to say whether the user is an administrator before it counts as "no".
+    static let userTimeout: TimeInterval = 10
+
     private var apiUrl: URL { URL(string: "https://alerts.home-assistant.io/mobile.json")! }
+
+    private let addRequest: (UNNotificationRequest, @escaping (Error?) -> Void) -> Void
+
+    public init(
+        addRequest: @escaping (UNNotificationRequest, @escaping (Error?) -> Void) -> Void = {
+            Current.userNotificationCenter.add($0, withCompletionHandler: $1)
+        }
+    ) {
+        self.addRequest = addRequest
+    }
 
     enum AlerterError: LocalizedError {
         case privacyDisabled
@@ -119,56 +152,114 @@ public class ServerAlerter {
         }
 
         return firstly {
-            when(
-                fulfilled:
-                URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data),
-                when(fulfilled: Current.apis.compactMap(\.connection.caches.user).map { $0.once().promise })
-            )
-        }.map { [self] data, users -> [ServerAlert] in
-            // allows individual alerts to fail to parse, in case e.g. somebody typos something
-            struct FailableServerAlert: Decodable {
-                var alert: ServerAlert?
-                init(from decoder: Decoder) throws {
-                    self.alert = try? ServerAlert(from: decoder)
-                }
-            }
-            return try with(JSONDecoder()) {
-                $0.dateDecodingStrategy = .iso8601
-                $0.keyDecodingStrategy = .convertFromSnakeCase
-            }
-            .decode([FailableServerAlert].self, from: data)
-            .compactMap(\.alert)
-            .filter { alert in
+            when(fulfilled: URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data), isAdminOnAnyServerPromise())
+        }.map { [self] data, isAdmin -> [ServerAlert] in
+            try decode(data).filter { alert in
                 guard !isHandled(alert: alert) else {
                     return false
                 }
 
-                guard !alert.adminOnly || users.contains(where: \.isAdmin) else {
+                guard !alert.adminOnly || isAdmin else {
                     return false
                 }
 
-                if case let version = Current.clientVersion(), alert.ios.shouldTrigger(for: version) {
-                    return true
-                }
-
-                for server in Current.servers.all where alert.core.shouldTrigger(for: server.info.version) {
-                    return true
-                }
-
-                return false
+                return alert.applies(
+                    toAppVersion: Current.clientVersion(),
+                    serverVersions: Current.servers.all.map(\.info.version)
+                )
             }
         }.firstValue
     }
 
-    private var allHandledKeys: String { "ServerAlerterViewedAlerts" }
+    /// Every published alert, newest first, whether or not it applies to this device. Admin-only
+    /// alerts are left out unless the user is an administrator on one of their servers.
+    public func allAlerts() async throws -> [ServerAlert] {
+        let (data, _) = try await URLSession.shared.data(from: apiUrl)
+        let alerts = try decode(data)
+        let isAdmin = alerts.contains(where: \.adminOnly) ? await isAdminOnAnyServer() : false
+        return alerts.filter { !$0.adminOnly || isAdmin }.sorted { $0.date > $1.date }
+    }
 
-    public func markHandled(alert: ServerAlert) {
-        var viewed = Current.settingsStore.prefs.stringArray(forKey: allHandledKeys) ?? []
-        viewed.append(alert.id)
-        Current.settingsStore.prefs.set(viewed, forKey: allHandledKeys)
+    private func isAdminOnAnyServerPromise() -> Promise<Bool> {
+        Promise { seal in
+            Task { await seal.fulfill(isAdminOnAnyServer()) }
+        }
+    }
+
+    /// Asks every server at once, so one that is offline costs at most `userTimeout`.
+    private func isAdminOnAnyServer() async -> Bool {
+        // At launch the network information is not loaded yet, and a server reached through its
+        // internal URL has no API until it is: without it, admin-only alerts never showed.
+        await Current.connectivity.refreshNetworkInformation()
+        let users = Current.apis.map { $0.connection.caches.user.once().promise }
+        return await withTaskGroup(of: Bool.self) { group in
+            for user in users {
+                group.addTask { await (try? Promise(user).asyncValue(timeout: Self.userTimeout))?.isAdmin == true }
+            }
+            for await isAdmin in group where isAdmin {
+                group.cancelAll()
+                return true
+            }
+            return false
+        }
+    }
+
+    private func decode(_ data: Data) throws -> [ServerAlert] {
+        // allows individual alerts to fail to parse, in case e.g. somebody typos something
+        struct FailableServerAlert: Decodable {
+            var alert: ServerAlert?
+            init(from decoder: Decoder) throws {
+                self.alert = try? ServerAlert(from: decoder)
+            }
+        }
+        return try with(JSONDecoder()) {
+            $0.dateDecodingStrategy = .iso8601
+            $0.keyDecodingStrategy = .convertFromSnakeCase
+        }
+        .decode([FailableServerAlert].self, from: data)
+        .compactMap(\.alert)
+    }
+
+    private var allShownKeys: String { "ServerAlerterViewedAlerts" }
+    private var allNotifiedKeys: String { "ServerAlerterNotifiedAlerts" }
+
+    /// Records that the alert's banner was shown, so it stops showing after `maximumDisplayCount`
+    /// launches, and posts it as a local notification the first time.
+    public func markShown(alert: ServerAlert) {
+        var shown = Current.settingsStore.prefs.stringArray(forKey: allShownKeys) ?? []
+        shown.append(alert.id)
+        Current.settingsStore.prefs.set(shown, forKey: allShownKeys)
+        notifyIfNeeded(alert: alert)
     }
 
     private func isHandled(alert: ServerAlert) -> Bool {
-        Current.settingsStore.prefs.stringArray(forKey: allHandledKeys)?.contains(alert.id) == true
+        let shown = Current.settingsStore.prefs.stringArray(forKey: allShownKeys) ?? []
+        return shown.filter { $0 == alert.id }.count >= Self.maximumDisplayCount
+    }
+
+    /// Posts the alert as a local notification, once per alert however often it is shown. An alert
+    /// whose notification could not be scheduled is tried again the next time it is shown.
+    private func notifyIfNeeded(alert: ServerAlert) {
+        let prefs = Current.settingsStore.prefs
+        let notifiedKey = allNotifiedKeys
+        guard prefs.stringArray(forKey: notifiedKey)?.contains(alert.id) != true else { return }
+
+        let content = UNMutableNotificationContent()
+        content.body = alert.message
+        content.sound = .default
+        content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
+        let request = UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil)
+        addRequest(request) { error in
+            if let error {
+                Current.Log.error("failed to post alert notification: \(error)")
+                return
+            }
+            prefs.set((prefs.stringArray(forKey: notifiedKey) ?? []) + [alert.id], forKey: notifiedKey)
+        }
+    }
+
+    /// The URL a tap on an alert's notification opens, or nil for any other notification.
+    public static func notificationURL(from content: UNNotificationContent) -> URL? {
+        (content.userInfo[notificationURLKey] as? String).flatMap(URL.init(string:))
     }
 }
