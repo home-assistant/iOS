@@ -617,8 +617,14 @@ public enum Domain: String, CaseIterable {
         default:
             break
         }
-        return CoreStrings.getDomainStateLocalizedTitle(state: state) ?? FrontendStrings
-            .getDefaultStateLocalizedTitle(state: state) ?? state
+        return Self.localizedState(for: state, domain: rawValue)
+    }
+
+    static func localizedState(for state: String, domain: String) -> String {
+        CoreStrings.getEntityComponentStateLocalizedTitle(domain: domain, state: state)
+            ?? CoreStrings.getDomainStateLocalizedTitle(state: state)
+            ?? FrontendStrings.getDefaultStateLocalizedTitle(state: state)
+            ?? state
     }
 }
 
