@@ -293,7 +293,8 @@ struct SettingsViewRenderTests {
     }
 
     /// The What's New row opens the latest release notes, which records them as seen, and About opens
-    /// in a sheet its close button dismisses.
+    /// in a sheet its close button dismisses. While the catalog is empty, Settings shows no What's New
+    /// row at all.
     @Test func whatsNewAndAboutOpenInSheets() async throws {
         let previousServers = Current.servers
         let previousCatalyst = Current.isCatalyst
@@ -305,7 +306,7 @@ struct SettingsViewRenderTests {
         }
         Current.servers = FakeServerManager(initial: 0)
         Current.isCatalyst = false
-        let release = try #require(WhatsNewEngine().latestRelease())
+        let release = WhatsNewEngine().latestRelease()
 
         try await SettingsTestDatabase.with { _ in
             let driver = await SwiftUIScreenDriver.show(
@@ -314,10 +315,16 @@ struct SettingsViewRenderTests {
             )
             defer { driver.close() }
 
-            try await #require(driver.tapButton(titled: L10n.Settings.WhatsNew.title))
-            await #expect(driver.waitUntil { driver.presented != nil })
-            await #expect(driver.waitUntil { Current.settingsStore.hasSeenWhatsNew(releaseID: release.id.rawValue) })
-            await driver.dismissPresented()
+            if let release {
+                try await #require(driver.tapButton(titled: L10n.Settings.WhatsNew.title))
+                await #expect(driver.waitUntil { driver.presented != nil })
+                await #expect(driver.waitUntil {
+                    Current.settingsStore.hasSeenWhatsNew(releaseID: release.id.rawValue)
+                })
+                await driver.dismissPresented()
+            } else {
+                await #expect(!driver.tapButton(titled: L10n.Settings.WhatsNew.title))
+            }
 
             try await #require(driver.tapButton(titled: L10n.Settings.NavigationBar.AboutButton.title))
             await #expect(driver.waitUntil { driver.presented != nil })

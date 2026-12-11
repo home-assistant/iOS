@@ -3203,30 +3203,9 @@ Mentre no es consideri segura cap URL, les dades d'aquest servidor no se sincron
 "web_view.server_selection.title" = "Tria el servidor";
 "web_view.unique_server_selection.title" = "Tria un servidor";
 "webrtc_player.known_issues.title" = "Problemes coneguts";
-"whats_new.app_support_update.item_body" = "Aquesta és l'última actualització per a iOS 15, watchOS 8 i macOS 11 o anteriors. Toqueu per llegir-ne més.";
-"whats_new.app_support_update.item_title" = "S'acabarà la compatibilitat amb iOS 15, watchOS 8 i macOS 11";
 "whats_new.app_support_update.title" = "Actualització de la compatibilitat de l'aplicació";
-"whats_new.energy_widget.article_body" = "El nou giny **Energia** porta el tauler d'energia a la pantalla d'inici i a la pantalla de bloqueig.\
-\
-**Què mostra**\
-Xarxa, solar, bateria i gas per al període que trieu: avui, ahir, aquesta setmana o aquest mes. Trieu la font que es mostra primer o deixeu que la triï el giny. Les mides petita i de pantalla de bloqueig mostren la potència en directe si teniu sensors de potència configurats, i les mides més amples mostren els totals del període per a cada font.\
-\
-**Com s'afegeix**\
-Manteniu premuda la pantalla d'inici, toqueu el botó d'afegir de la cantonada superior, cerqueu Home Assistant i trieu Energia. Per a la pantalla de bloqueig, manteniu-la premuda, toqueu Personalitza i afegiu-hi el giny. Cal tenir un tauler d'energia configurat a Home Assistant.";
-"whats_new.energy_widget.item_body" = "Vegeu d'un cop d'ull quanta energia fa servir, produeix i emmagatzema la vostra llar a la pantalla d'inici i a la pantalla de bloqueig. Toqueu per obtenir més informació.";
-"whats_new.energy_widget.item_title" = "Giny d'energia";
-"whats_new.energy_widget.mac.article_body" = "El nou giny **Energia** porta el tauler d'energia a l'escriptori.\
-\
-**Què mostra**\
-Xarxa, solar, bateria i gas per al període que trieu: avui, ahir, aquesta setmana o aquest mes. Trieu la font que es mostra primer o deixeu que la triï el giny. La mida petita mostra la potència en directe si teniu sensors de potència configurats, i les mides més amples mostren els totals del període per a cada font.\
-\
-**Com s'afegeix**\
-Feu clic amb el botó dret a l'escriptori, trieu Edita els ginys, cerqueu Home Assistant i trieu Energia. Cal tenir un tauler d'energia configurat a Home Assistant.";
-"whats_new.energy_widget.mac.item_body" = "Vegeu d'un cop d'ull quanta energia fa servir, produeix i emmagatzema la vostra llar a l'escriptori. Toqueu per obtenir més informació.";
 "whats_new.item.opens_article_hint" = "Obre un article";
 "whats_new.item.opens_link_hint" = "Obre un enllaç";
-"whats_new.live_activities.item_body" = "Seguiu un temporitzador, un electrodomèstic en marxa o qualsevol cosa en curs des de la pantalla de bloqueig i la Dynamic Island. Toqueu per veure com una notificació n'inicia una.";
-"whats_new.live_activities.item_title" = "Activitats en directe";
 "whats_new.title" = "Novetats de l'aplicació Companion";
 "whats_new.version_format" = "Versió %@";
 "widgets.action.name.activate" = "Activa";

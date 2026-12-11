@@ -102,7 +102,7 @@ struct BackgroundRefreshManagerTests {
         BackgroundRefreshManager.register(scheduler: scheduler)
 
         #expect(scheduler.registrations.count == 1)
-        #expect(scheduler.registrations.first?.identifier == "io.robbie.homeassistant.backgroundfetch")
+        #expect(scheduler.registrations.first?.identifier == BackgroundRefreshManager.taskIdentifier)
         #expect(scheduler.registrations.first?.queue === DispatchQueue.main)
     }
 
