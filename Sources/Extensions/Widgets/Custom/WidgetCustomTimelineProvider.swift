@@ -84,16 +84,20 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
         in context: some WidgetTimelineContext
     ) async -> WidgetCustomEntry {
         let widget = widget(configuration: configuration, context: context)
+        // Before anything is loaded, so a slow refresh doesn't spend the window it has to confirm in.
+        let completion = widget.flatMap { CustomWidgetItemCompletion.recent(widgetId: $0.id, at: Current.date()) }
         let entitiesState = await entitiesState(configuration: configuration, widget: widget)
+        let magicItemInfoProvider = await WidgetMagicItemInfoProvider.load()
 
-        return await .init(
+        // Dated once everything is loaded: the ring sweeps from this entry's date.
+        return .init(
             date: .now,
             widget: widget,
-            magicItemInfoProvider: WidgetMagicItemInfoProvider.load(),
+            magicItemInfoProvider: magicItemInfoProvider,
             entitiesState: entitiesState,
             showLastUpdateTime: configuration.showLastUpdateTime,
             showStates: configuration.showStates,
-            completion: widget.flatMap { CustomWidgetItemCompletion.recent(widgetId: $0.id, at: Current.date()) }
+            completion: completion
         )
     }
 

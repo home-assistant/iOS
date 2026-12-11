@@ -18,16 +18,38 @@ public struct WidgetTileActionCompletionRing: View {
         self.color = color
     }
 
+    /// The width WidgetKit draws a circular progress view's ring at, so the closed ring matches it.
+    static let lineWidth: CGFloat = 4
+
     public var body: some View {
-        ProgressView(
-            timerInterval: startDate ... startDate.addingTimeInterval(Self.sweepDuration),
-            countsDown: false,
-            label: { EmptyView() },
-            currentValueLabel: { EmptyView() }
-        )
-        .progressViewStyle(.circular)
-        .tint(color)
+        Group {
+            if Date() >= startDate.addingTimeInterval(Self.sweepDuration) {
+                // Nothing left to sweep: the ring is closed, and a plain circle draws it the same in
+                // a widget and anywhere else, where a circular progress view is a spinner instead.
+                Circle().strokeBorder(color, lineWidth: Self.lineWidth)
+            } else {
+                ProgressView(
+                    timerInterval: startDate ... startDate.addingTimeInterval(Self.sweepDuration),
+                    countsDown: false,
+                    label: { EmptyView() },
+                    currentValueLabel: { EmptyView() }
+                )
+                .progressViewStyle(.circular)
+                .tint(color)
+            }
+        }
         .accessibilityHidden(true)
     }
+}
+
+#Preview {
+    HStack(spacing: 24) {
+        // Closed, the way it holds once the sweep is done.
+        WidgetTileActionCompletionRing(startDate: .distantPast, color: .yellow)
+        // Sweeping, from when the preview appeared.
+        WidgetTileActionCompletionRing(startDate: .now, color: .blue)
+    }
+    .frame(height: 50)
+    .padding()
 }
 #endif

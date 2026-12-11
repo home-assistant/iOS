@@ -304,6 +304,8 @@ struct CustomWidgetIntentsTests {
             }
         }
         Current.database = { database }
+        // The completion ring is recorded in the app group's defaults, which every test shares.
+        Current.settingsStore = SettingsStore(prefs: UserDefaults(suiteName: "widget-tests-\(UUID().uuidString)")!)
         let notifications = RecordingDispatcher()
         Current.notificationDispatcher = notifications
         let servers = FakeServerManager()

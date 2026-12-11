@@ -21,6 +21,18 @@ public class SettingsStore {
     public static let menuRelatedSettingDidChange: Notification.Name = .init("menuRelatedSettingDidChange")
     public static let locationRelatedSettingDidChange: Notification.Name = .init("locationRelatedSettingDidChange")
 
+    /// The custom widget tiles whose action just finished, by widget, so the redraw that follows can
+    /// confirm it with a ring: each holds the item's id and when it finished. Kept here rather than in
+    /// memory because the app and the widget extension both run the tiles' intents.
+    public var customWidgetItemCompletions: [String: [String: Any]] {
+        get {
+            prefs.dictionary(forKey: "customWidgetItemCompletions") as? [String: [String: Any]] ?? [:]
+        }
+        set {
+            prefs.set(newValue, forKey: "customWidgetItemCompletions")
+        }
+    }
+
     public var pushID: String? {
         get {
             prefs.string(forKey: "pushID")

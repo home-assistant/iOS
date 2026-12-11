@@ -44,6 +44,34 @@ struct WidgetActionFeedbackSnapshotTests {
         )
     }
 
+    /// A tile confirming its action rings its icon; one that isn't stays as it was. The ring started
+    /// long ago, so it is drawn closed whenever the snapshot is taken.
+    @available(iOS 17, *)
+    @MainActor @Test func completionRingAroundTheIcon() {
+        assertLightDarkSnapshots(
+            of: HStack {
+                ForEach([nil, Date.distantPast], id: \.self) { ringStart in
+                    WidgetTileView(
+                        model: .init(
+                            id: "light",
+                            title: "Kitchen light",
+                            subtitle: "On",
+                            icon: .lightbulbIcon,
+                            iconColor: .orange,
+                            completionRingStartDate: ringStart
+                        ),
+                        sizeStyle: .single,
+                        family: .systemSmall,
+                        kind: .button,
+                        tinted: false
+                    )
+                }
+            }
+            .padding(),
+            layout: .fixed(width: 360, height: 180)
+        )
+    }
+
     @available(iOS 17, *)
     @MainActor @Test func optimisticSplitEntityStates() {
         assertLightDarkSnapshots(

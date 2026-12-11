@@ -232,6 +232,8 @@ struct WidgetCustomTimelineProviderTests {
             }
         }
         Current.database = { database }
+        // The completion ring is recorded in the app group's defaults, which every test shares.
+        Current.settingsStore = SettingsStore(prefs: UserDefaults(suiteName: "widget-tests-\(UUID().uuidString)")!)
         Current.magicItemProvider = { WidgetPreviewMagicItemProvider() }
         let servers = FakeServerManager()
         let server = servers.add(identifier: .init(rawValue: "custom-server"), serverInfo: .fake())
