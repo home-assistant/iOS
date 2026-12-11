@@ -101,6 +101,11 @@ final class WatchAssistService: ObservableObject {
         stream.start()
     }
 
+    /// The recording in progress, or the last one: what the iPhone's run answers.
+    var requestId: String? {
+        audioStream?.id
+    }
+
     func appendAudio(_ audio: Data) {
         audioStream?.append(audio)
     }
@@ -113,7 +118,7 @@ final class WatchAssistService: ObservableObject {
         case .sent:
             break
         case let .upload(recording):
-            upload(audio: recording, sampleRate: audioStream.sampleRate) { error in
+            upload(audio: recording, sampleRate: audioStream.sampleRate, recordingId: audioStream.id) { error in
                 if let error {
                     onFailure(error)
                 }
@@ -162,7 +167,12 @@ final class WatchAssistService: ObservableObject {
     }
 
     /// Uploads a finished recording, for an iPhone that does not stream it.
-    private func upload(audio audioData: Data, sampleRate: Double, completion: @escaping (Error?) -> Void) {
+    private func upload(
+        audio audioData: Data,
+        sampleRate: Double,
+        recordingId: String,
+        completion: @escaping (Error?) -> Void
+    ) {
         cancellable?.cancel()
         guard Communicator.shared.currentReachability == .immediatelyReachable else {
             completion(WatchSendError.notImmediate)
@@ -174,8 +184,7 @@ final class WatchAssistService: ObservableObject {
         let chunkSize = 32 * 1024 // 32 KB
         let totalChunks = max(1, Int(ceil(Double(audioData.count) / Double(chunkSize))))
         // Unique per recording so the phone never mixes chunks of an aborted/retried attempt into a
-        // later one.
-        let recordingId = UUID().uuidString
+        // later one, and tells the watch which request the run that answers it was for.
         uploadingRecordingId = recordingId
         sendChunk(
             index: 0,

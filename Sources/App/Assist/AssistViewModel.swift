@@ -600,9 +600,7 @@ extension AssistViewModel: AssistServiceDelegate {
     /// Joins two assistant messages with a paragraph break, as the frontend does, counting any line
     /// breaks the two texts already have at the seam.
     static func joinWithParagraphBreak(_ previous: String, _ next: String) -> String {
-        guard !previous.isEmpty, !next.isEmpty else { return previous + next }
-        let newlines = previous.reversed().prefix(while: \.isNewline).count + next.prefix(while: \.isNewline).count
-        return previous + String(repeating: "\n", count: max(0, 2 - newlines)) + next
+        AssistStreamedResponseText.joinWithParagraphBreak(previous, next)
     }
 
     func didReceiveEvent(_ event: AssistEvent) {
