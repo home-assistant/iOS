@@ -107,6 +107,9 @@ public class ServerAlerter {
     /// How many launches show an alert's banner before it stays hidden.
     static let maximumDisplayCount = 2
 
+    /// How long a server gets to say whether the user is an administrator before it counts as "no".
+    static let userTimeout: TimeInterval = 10
+
     private var apiUrl: URL { URL(string: "https://alerts.home-assistant.io/mobile.json")! }
 
     private let addRequest: (UNNotificationRequest, @escaping (Error?) -> Void) -> Void
@@ -164,10 +167,28 @@ public class ServerAlerter {
         }.firstValue
     }
 
-    /// Every published alert, newest first, whether or not it applies to this device.
+    /// Every published alert, newest first, whether or not it applies to this device. Admin-only
+    /// alerts are left out unless the user is an administrator on one of their servers.
     public func allAlerts() async throws -> [ServerAlert] {
         let (data, _) = try await URLSession.shared.data(from: apiUrl)
-        return try decode(data).sorted { $0.date > $1.date }
+        let alerts = try decode(data)
+        let isAdmin = alerts.contains(where: \.adminOnly) ? await isAdminOnAnyServer() : false
+        return alerts.filter { !$0.adminOnly || isAdmin }.sorted { $0.date > $1.date }
+    }
+
+    /// Asks every server at once, so one that is offline costs at most `userTimeout`.
+    private func isAdminOnAnyServer() async -> Bool {
+        let users = Current.apis.map { $0.connection.caches.user.once().promise }
+        return await withTaskGroup(of: Bool.self) { group in
+            for user in users {
+                group.addTask { await (try? Promise(user).asyncValue(timeout: Self.userTimeout))?.isAdmin == true }
+            }
+            for await isAdmin in group where isAdmin {
+                group.cancelAll()
+                return true
+            }
+            return false
+        }
     }
 
     private func decode(_ data: Data) throws -> [ServerAlert] {

@@ -251,6 +251,10 @@ public enum L10n {
       /// OK
       public static var ok: String { return L10n.tr("Localizable", "alerts.prompt.ok") }
     }
+    public enum ServerAlert {
+      /// Security alert
+      public static var title: String { return L10n.tr("Localizable", "alerts.server_alert.title") }
+    }
   }
 
   public enum Announcement {

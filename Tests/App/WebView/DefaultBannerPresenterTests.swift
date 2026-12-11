@@ -303,11 +303,17 @@ struct DefaultBannerPresenterTests {
 
     // MARK: - Server alerts
 
-    @Test func aServerAlertShowsAWarningBannerThatOpensItsLink() throws {
+    /// From iOS 18 a server alert is a toast, and tapping it opens the alert's link. Earlier versions
+    /// keep the warning banner.
+    @available(iOS 18, *)
+    @Test func aServerAlertShowsATappableToastThatOpensItsLink() throws {
         let previousOpener = URLOpener.shared
         let opener = MockURLOpener()
         URLOpener.shared = opener
         defer { URLOpener.shared = previousOpener }
+        let toasts = ToastPresenter.shared
+        toasts.hideCurrent()
+        defer { toasts.hideCurrent() }
         let controller = WebViewController(server: .fake())
         let presenter = RecordingBannerPresenter()
         controller.bannerPresenter = presenter
@@ -324,17 +330,15 @@ struct DefaultBannerPresenterTests {
 
         controller.show(alert: alert)
 
-        let shown = try #require(presenter.shown.first)
-        #expect(shown.id == "alert-1")
-        #expect(shown.message == "Update now")
-        #expect(shown.duration == .forever)
-        #expect(shown.dimming == .gray(interactive: true))
-        #expect(shown.style == .warning)
-        #expect(shown.action?.title == L10n.openLabel)
+        #expect(presenter.shown.isEmpty)
+        let toast = try #require(toasts.toast)
+        #expect(toast.id == "alert-1")
+        #expect(toast.title == L10n.Alerts.ServerAlert.title)
+        #expect(toast.message == "Update now")
+        #expect(toast.symbol == .exclamationmarkTriangleFill)
 
-        shown.action?.handler()
+        toasts.performAction()
         #expect(opener.openedURLs.map(\.url) == [link])
-        // Launches are counted when the alert is shown, not when its banner is dismissed.
-        #expect(shown.onDismiss == nil)
+        #expect(toasts.toast == nil)
     }
 }

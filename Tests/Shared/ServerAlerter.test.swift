@@ -440,7 +440,33 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertNil(ServerAlerter.notificationURL(from: content))
     }
 
-    func testAllAlertsListsEveryAlertNewestFirst() async throws {
+    func testAllAlertsListsEveryAlertNewestFirstForAnAdmin() async throws {
+        let older = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -1000),
+            url: randomURL(),
+            message: "older",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        let newer = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "newer",
+            adminOnly: false,
+            ios: .init(min: .init(major: 200), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        try setUp(userIsAdmin: true, response: .success([older, newer]))
+        let alerts = try await alerter.allAlerts()
+        XCTAssertEqual(alerts, [newer, older])
+    }
+
+    /// Someone who administers none of their servers is not shown admin-only alerts.
+    func testAllAlertsLeavesAdminOnlyAlertsOutForOtherUsers() async throws {
         Current.clientVersion = { Version(major: 100, minor: 0, patch: 0) }
 
         let older = ServerAlert(
@@ -464,6 +490,6 @@ class ServerAlerterTests: XCTestCase {
 
         try setUp(userIsAdmin: false, response: .success([older, newer]))
         let alerts = try await alerter.allAlerts()
-        XCTAssertEqual(alerts, [newer, older])
+        XCTAssertEqual(alerts, [newer])
     }
 }

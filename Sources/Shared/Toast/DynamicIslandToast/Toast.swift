@@ -11,13 +11,17 @@ public struct Toast {
     public var title: String
     public var message: String
 
+    /// What tapping the toast does. A toast without one lets every touch through to the app beneath.
+    public var action: (@MainActor () -> Void)?
+
     public init(
         id: String = UUID().uuidString,
         symbol: SFSymbol,
         symbolFont: Font = .system(size: 35),
         symbolForegroundStyle: (Color, Color),
         title: String,
-        message: String
+        message: String,
+        action: (@MainActor () -> Void)? = nil
     ) {
         self.id = id
         self.symbol = symbol
@@ -25,6 +29,7 @@ public struct Toast {
         self.symbolForegroundStyle = symbolForegroundStyle
         self.title = title
         self.message = message
+        self.action = action
     }
 
     public static var example1: Toast {

@@ -158,6 +158,47 @@ struct ToastOverlayTests {
         #expect(presenter.toast == nil)
     }
 
+    /// The overlay's window lets every touch through, except those on a toast that has an action.
+    @available(iOS 18, *)
+    @Test func onlyAToastWithAnActionTakesTouchesAndOnlyOnItself() throws {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+        let scene = try #require(appScene)
+
+        // The overlay's window only exists, and is only visible, while a toast is up.
+        presenter.show(toast: Toast(symbol: .wifi, symbolForegroundStyle: (.white, .blue), title: "A", message: ""))
+        let window = host(Color.clear.toastOverlay(), inScene: true)
+        defer { tearDown(window) }
+        settle(window, turns: 10)
+        let toastWindow = try #require(scene.windows.first { $0.windowLevel == .alert + 1 && !$0.isHidden })
+        settle(toastWindow, turns: 10)
+        let frame = presenter.toastFrame
+        #expect(!frame.isEmpty)
+        let onToast = CGPoint(x: frame.midX, y: frame.midY)
+        let offToast = CGPoint(x: frame.midX, y: frame.maxY + 200)
+        #expect(toastWindow.hitTest(onToast, with: nil) == nil)
+
+        var tapped = 0
+        presenter.show(toast: Toast(
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "A",
+            message: "",
+            action: { tapped += 1 }
+        ))
+        settle(toastWindow, turns: 10)
+        #expect(toastWindow.hitTest(onToast, with: nil) != nil)
+        #expect(toastWindow.hitTest(offToast, with: nil) == nil)
+
+        presenter.performAction()
+        #expect(tapped == 1)
+        #expect(presenter.toast == nil)
+        // With nothing shown, a tap does nothing.
+        presenter.performAction()
+        #expect(tapped == 1)
+    }
+
     @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)
