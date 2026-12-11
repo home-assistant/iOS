@@ -874,15 +874,15 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             L10n.Watch.Home.Run.Confirmation.title(item.name(info: info)),
         ], actions: [
             .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { [weak self] _ in
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: nil)
+                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
             .init(title: L10n.Alerts.Confirm.confirm, style: .default, handler: { [weak self] _ in
                 completion()
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: nil)
+                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }),
         ])
 
-        alertPresenter?.presentTemplate(alert, animated: true, completion: nil)
+        alertPresenter?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     private func showLockConfirmation(

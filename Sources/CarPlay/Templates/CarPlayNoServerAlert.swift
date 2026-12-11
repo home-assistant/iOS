@@ -8,7 +8,7 @@ final class CarPlayNoServerAlert {
     func present() {
         let loginAlertAction = CPAlertAction(title: L10n.CarPlay.Labels.alreadyAddedServer, style: .default) { _ in
             if !Current.servers.all.isEmpty {
-                self.interfaceController?.dismissTemplate(animated: true, completion: nil)
+                self.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             }
         }
         let alertTemplate = CPAlertTemplate(
@@ -16,6 +16,6 @@ final class CarPlayNoServerAlert {
             actions: [loginAlertAction]
         )
 
-        interfaceController?.presentTemplate(alertTemplate, animated: true, completion: nil)
+        interfaceController?.presentTemplate(alertTemplate, animated: true, completion: CarPlayCompletion.logFailure)
     }
 }

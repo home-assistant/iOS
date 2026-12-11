@@ -16,13 +16,31 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
     /// Errors handed to push and dismiss completions, to exercise a transition CarPlay rejects.
     var pushError: Error?
     var dismissError: Error?
+    /// Holds push completions back, as a head unit still animating a push would, until
+    /// `finishPendingPushes()` runs them.
+    var defersPushCompletion = false
+    private var pendingPushCompletions: [() -> Void] = []
 
     func pushTemplate(_ templateToPush: CPTemplate, animated: Bool, completion: ((Bool, Error?) -> Void)?) {
         pushedTemplates.append(templateToPush)
-        if pushError == nil {
-            templates.append(templateToPush)
+        let pushError = pushError
+        let finish = { [weak self] in
+            if pushError == nil {
+                self?.templates.append(templateToPush)
+            }
+            completion?(pushError == nil, pushError)
         }
-        completion?(pushError == nil, pushError)
+        if defersPushCompletion {
+            pendingPushCompletions.append(finish)
+        } else {
+            finish()
+        }
+    }
+
+    func finishPendingPushes() {
+        let completions = pendingPushCompletions
+        pendingPushCompletions.removeAll()
+        completions.forEach { $0() }
     }
 
     func popTemplate(animated: Bool, completion: ((Bool, Error?) -> Void)?) {

@@ -50,7 +50,7 @@ class CarPlaySceneDelegate: UIResponder {
         subscribeToEntitiesChanges()
     }
 
-    private func setTemplates(config: CarPlayConfig?) {
+    private func setTemplates(config: CarPlayConfig?, isRetry: Bool = false) {
         var visibleTemplates: [any CarPlayTemplateProvider] = []
         if let config {
             let tabFolders: [MagicItem] = config.tabFolders ?? []
@@ -139,7 +139,18 @@ class CarPlaySceneDelegate: UIResponder {
             templateProvider.template
         })
         setInterfaceControllerForChildren()
-        interfaceController?.setRootTemplate(tabBar, animated: true, completion: nil)
+        interfaceController?.setRootTemplate(tabBar, animated: true) { [weak self] _, error in
+            guard let error, let self else { return }
+            Current.Log.error("CarPlay failed to replace the root template: \(error)")
+            // The previous root is still on screen, and the cached config would make the same config look
+            // unchanged. Forget it and retry once, after whatever transition was in the way has settled.
+            cachedConfig = nil
+            guard !isRetry else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, cachedConfig == nil else { return }
+                setTemplates(config: config, isRetry: true)
+            }
+        }
         updateTemplates()
         // The selected-server subscription may already have usable data when tabs are rebuilt.
         // Replay it so controls/areas do not flash empty while waiting for the next cache event.

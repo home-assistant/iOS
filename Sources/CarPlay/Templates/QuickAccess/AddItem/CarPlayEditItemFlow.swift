@@ -80,7 +80,7 @@ final class CarPlayEditItemFlow {
             title: L10n.Alerts.Confirm.cancel,
             style: .cancel
         ) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            self?.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
 
         let actions: [CPAlertAction] = supportsRunConfirmation(item)
@@ -92,7 +92,7 @@ final class CarPlayEditItemFlow {
             message: nil,
             actions: actions
         )
-        interfaceController?.presentTemplate(actionSheet, animated: true, completion: nil)
+        interfaceController?.presentTemplate(actionSheet, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     /// Whether the per-item "require confirmation" setting has any effect when tapping this item.
@@ -121,9 +121,20 @@ final class CarPlayEditItemFlow {
         finish()
     }
 
+    /// The flow is only released once the edit list is gone: if the pop fails, the list stays on screen
+    /// and its handlers still need the flow behind them.
     private func finish() {
-        interfaceController?.dismissTemplate(animated: true, completion: nil)
-        interfaceController?.popToRootTemplate(animated: true, completion: nil)
-        onFinish()
+        interfaceController?.dismissTemplate(animated: true) { [weak self] _, error in
+            if let error {
+                Current.Log.error("CarPlay edit item flow failed to dismiss its action sheet: \(error)")
+            }
+            self?.interfaceController?.popToRootTemplate(animated: true) { [weak self] _, error in
+                if let error {
+                    Current.Log.error("CarPlay edit item flow failed to pop to the root: \(error)")
+                    return
+                }
+                self?.onFinish()
+            }
+        }
     }
 }
