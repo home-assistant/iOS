@@ -70,6 +70,8 @@ final class WatchCommunicatorService {
     /// Whether the run in progress has the watch speak its response, from the server's audio or on
     /// device, so a question back is answered once it has been heard.
     private var assistRunSpeaksResponse = false
+    /// The watch's audio stream or recording the run in progress answers; `nil` for a written prompt.
+    private var assistRunRequestId: String?
 
     /// One in-progress chunked audio upload from the watch.
     private struct AudioChunkSession {
@@ -1059,7 +1061,7 @@ extension WatchCommunicatorService {
     private func assistAudioData(payload: AssistAudioChunkPayload, data: Data) {
         // A watch that gave up streaming this recording uploads it whole instead.
         dropAssistAudioStream(cancellingRun: true)
-        beginAssistRun()
+        beginAssistRun(requestId: payload.recordingId)
         guard let server = assistTargetServer(for: payload.serverId) else {
             Current.Log.error("Assist audio targets unknown server \(payload.serverId)")
             // Tell the watch instead of dropping the session on the floor — it routes assistError
@@ -1189,7 +1191,7 @@ extension WatchCommunicatorService {
     /// response travels back through the same delegate messages.
     func handleAssistTextInputMessage(_ message: HAWatchConnectivity.InteractiveImmediateMessage) {
         dropAssistAudioStream(cancellingRun: true)
-        beginAssistRun()
+        beginAssistRun(requestId: nil)
         // Every path acknowledges: the watch treats a missing reply as a delivery failure and would
         // report that on top of the failure reported here.
         let acknowledge: () -> Void = {
@@ -1247,8 +1249,9 @@ extension WatchCommunicatorService {
         return undeliveredAssistMessages[..<answerIndex]
     }
 
-    private func beginAssistRun() {
+    private func beginAssistRun(requestId: String?) {
         assistRunID += 1
+        assistRunRequestId = requestId
         resetStreamedResponse()
         assistRunSpeaksResponse = false
         undeliveredAssistMessages.removeAll()
@@ -1329,7 +1332,7 @@ extension WatchCommunicatorService {
         dropAssistAudioStream(cancellingRun: true)
         assistService?.cancelRun()
         pendingAudioData = nil
-        beginAssistRun()
+        beginAssistRun(requestId: payload.streamId)
         startAssistAudioStream(payload)
         replyToAssistAudioStream(message, streamId: payload.streamId)
     }
@@ -1582,7 +1585,7 @@ extension WatchCommunicatorService: AssistServiceDelegate {
         Current.Log.info("Watch Assist received event: \(event)")
         if event == .runEnd {
             isAssistRunInProgress = false
-            askWatchToListenAgainIfNeeded()
+            reportAssistRunEnd()
         }
         // Voice activity detection heard the user stop speaking — the pipeline reads no audio after
         // that — or the run is over: the watch stops recording, as in-app Assist does.
@@ -1638,15 +1641,22 @@ extension WatchCommunicatorService: AssistServiceDelegate {
         sendMessage(message: message)
     }
 
-    /// The response was a question: the watch listens for the answer, once it has spoken the response
-    /// if it speaks one. Only the watch knows when its speech ends.
-    private func askWatchToListenAgainIfNeeded() {
-        guard let assistService, assistService.shouldStartListeningAgainAfterPlaybackEnd else { return }
-        assistService.resetShouldStartListeningAgainAfterPlaybackEnd()
+    /// Tells the watch the run is over, and whether to listen for the answer to a question once it
+    /// has spoken the response: only the watch knows when its speech ends. A message the watch misses
+    /// is kept for its next `pong`, and the watch keeps pinging until it has it.
+    private func reportAssistRunEnd() {
+        let listensAgain = assistService?.shouldStartListeningAgainAfterPlaybackEnd == true
+        if listensAgain {
+            assistService?.resetShouldStartListeningAgainAfterPlaybackEnd()
+        }
         guard watchReadsStreamedResponses() else { return }
         sendMessage(message: .init(
-            identifier: InteractiveImmediateResponses.assistContinueConversation.rawValue,
-            content: AssistContinueConversationPayload(afterSpeech: assistRunSpeaksResponse).content
+            identifier: InteractiveImmediateResponses.assistRunEnd.rawValue,
+            content: AssistRunEndPayload(
+                requestId: assistRunRequestId,
+                listensAgain: listensAgain,
+                afterSpeech: assistRunSpeaksResponse
+            ).content
         ))
     }
 

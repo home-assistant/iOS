@@ -1,8 +1,9 @@
 @testable import Shared
 import Testing
 
-/// The watch listens for the answer to a question back once the response has been heard, or right
-/// away when nothing is spoken, and never after a written prompt.
+/// The watch follows each request to the end of its run, and listens for the answer to a question
+/// back once the response has been heard, or right away when nothing is spoken, never after a
+/// written prompt and never for another request.
 struct WatchAssistFollowUpTests {
     private final class Listener {
         var count = 0
@@ -14,14 +15,23 @@ struct WatchAssistFollowUpTests {
         return followUp
     }
 
+    private func runEnd(
+        _ requestId: String? = "stream",
+        listensAgain: Bool = true,
+        afterSpeech: Bool
+    ) -> AssistRunEndPayload {
+        AssistRunEndPayload(requestId: requestId, listensAgain: listensAgain, afterSpeech: afterSpeech)
+    }
+
     @Test func listensOnceTheSpokenQuestionEnds() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
         followUp.speechStarted()
 
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
+        followUp.runEnded(runEnd(afterSpeech: true))
         #expect(listener.count == 0)
+        #expect(!followUp.needsPhone)
 
         followUp.speechEnded()
         #expect(listener.count == 1)
@@ -34,81 +44,130 @@ struct WatchAssistFollowUpTests {
     @Test func listensRightAwayWhenTheQuestionWasAlreadyHeard() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
         followUp.speechStarted()
         followUp.speechEnded()
 
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
+        followUp.runEnded(runEnd(afterSpeech: true))
 
+        #expect(listener.count == 1)
+    }
+
+    /// The speech message can arrive after the end of the run, when it reached the watch with a
+    /// `pong`: the watch keeps asking the iPhone until it has it, and listens once it was heard.
+    @Test func waitsForSpeechThatHasNotStartedYet() {
+        let listener = Listener()
+        let followUp = makeFollowUp(listener)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
+
+        followUp.runEnded(runEnd(afterSpeech: true))
+        #expect(listener.count == 0)
+        #expect(followUp.needsPhone)
+
+        followUp.speechStarted()
+        #expect(!followUp.needsPhone)
+        #expect(listener.count == 0)
+
+        followUp.speechEnded()
         #expect(listener.count == 1)
     }
 
     @Test func listensRightAwayWhenNothingIsSpoken() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
+        #expect(followUp.needsPhone)
 
-        followUp.phoneAskedToListenAgain(afterSpeech: false)
+        followUp.runEnded(runEnd(afterSpeech: false))
 
         #expect(listener.count == 1)
+        #expect(!followUp.needsPhone)
+    }
+
+    @Test func anAnswerThatIsNotAQuestionEndsTheRequest() {
+        let listener = Listener()
+        let followUp = makeFollowUp(listener)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
+
+        followUp.runEnded(runEnd(listensAgain: false, afterSpeech: true))
+        followUp.speechStarted()
+        followUp.speechEnded()
+
+        #expect(listener.count == 0)
+        #expect(!followUp.needsPhone)
     }
 
     @Test func aWrittenPromptNeverOpensTheMicrophone() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: false)
-        followUp.speechStarted()
+        followUp.requestStarted(requestId: nil, phoneReportsRunEnd: true)
 
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
-        followUp.speechEnded()
-        followUp.phoneAskedToListenAgain(afterSpeech: false)
+        followUp.runEnded(runEnd(nil, afterSpeech: false))
 
+        #expect(listener.count == 0)
+        #expect(!followUp.needsPhone)
+    }
+
+    /// A late run end of an earlier request must not open the microphone while the user's answer is
+    /// still waiting for its own response.
+    @Test func theRunEndOfAnotherRequestIsIgnored() {
+        let listener = Listener()
+        let followUp = makeFollowUp(listener)
+        followUp.requestStarted(requestId: "answer", phoneReportsRunEnd: true)
+
+        followUp.runEnded(runEnd("question", afterSpeech: false))
+
+        #expect(listener.count == 0)
+        #expect(followUp.needsPhone)
+    }
+
+    @Test func aRunEndArrivingTwiceListensOnce() {
+        let listener = Listener()
+        let followUp = makeFollowUp(listener)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
+
+        followUp.runEnded(runEnd(afterSpeech: false))
+        followUp.runEnded(runEnd(afterSpeech: false))
+
+        #expect(listener.count == 1)
+    }
+
+    @Test func anOlderPhoneIsNotWaitedFor() {
+        let listener = Listener()
+        let followUp = makeFollowUp(listener)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: false)
+
+        #expect(!followUp.needsPhone)
+        followUp.runEnded(runEnd(afterSpeech: false))
         #expect(listener.count == 0)
     }
 
     @Test func aCancelledRequestIsNotAnswered() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
+        followUp.requestStarted(requestId: "stream", phoneReportsRunEnd: true)
         followUp.speechStarted()
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
+        followUp.runEnded(runEnd(afterSpeech: true))
 
         followUp.cancel()
         followUp.speechEnded()
-        followUp.phoneAskedToListenAgain(afterSpeech: false)
+        followUp.runEnded(runEnd(afterSpeech: false))
 
         #expect(listener.count == 0)
+        #expect(!followUp.needsPhone)
     }
 
-    @Test func theAnswerWaitsForItsOwnRequestToStart() {
+    @Test func aNewRequestForgetsThePreviousOne() {
         let listener = Listener()
         let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
-        followUp.phoneAskedToListenAgain(afterSpeech: false)
-        #expect(listener.count == 1)
-
-        // A late repeat of the question does not open the microphone a second time.
-        followUp.phoneAskedToListenAgain(afterSpeech: false)
-        #expect(listener.count == 1)
-
-        followUp.requestStarted(byVoice: true)
+        followUp.requestStarted(requestId: "question", phoneReportsRunEnd: true)
         followUp.speechStarted()
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
-        #expect(listener.count == 1)
         followUp.speechEnded()
-        #expect(listener.count == 2)
-    }
 
-    @Test func aNewRequestForgetsThePreviousSpeech() {
-        let listener = Listener()
-        let followUp = makeFollowUp(listener)
-        followUp.requestStarted(byVoice: true)
-        followUp.speechStarted()
-        followUp.phoneAskedToListenAgain(afterSpeech: true)
-
-        followUp.requestStarted(byVoice: true)
-        followUp.speechEnded()
+        followUp.requestStarted(requestId: "answer", phoneReportsRunEnd: true)
+        followUp.runEnded(runEnd("answer", afterSpeech: true))
 
         #expect(listener.count == 0)
+        #expect(followUp.needsPhone)
     }
 }

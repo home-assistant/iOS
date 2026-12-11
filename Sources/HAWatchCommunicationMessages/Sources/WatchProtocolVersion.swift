@@ -32,7 +32,8 @@ public enum WatchProtocolVersion {
     public static let assistAudioStream = 5
 
     /// The version the watch must be at before the phone streams it the Assist response as it is
-    /// written, and asks it to listen again when the response is a question. An older watch drops
-    /// the unknown identifiers, so it would only waste messages.
+    /// written, and tells it when the run ended and whether to listen again. An older watch drops
+    /// the unknown identifiers, so it would only waste messages. The watch waits for the run's end
+    /// only from a phone at this version.
     public static let assistStreamedResponse = 6
 }

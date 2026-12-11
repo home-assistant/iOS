@@ -65,6 +65,8 @@ final class WatchAssistViewModel: ObservableObject {
     private let followUp = WatchAssistFollowUp()
     /// The output bubble the streamed response is written into, until the final response replaces it.
     private var streamedOutputID: String?
+    /// The view asked to stop pinging, which waits until the iPhone said everything about the request.
+    private var pingStopPending = false
 
     @Published var assistService: WatchAssistService
 
@@ -89,6 +91,7 @@ final class WatchAssistViewModel: ObservableObject {
         self.audioPlayer.delegate = self
         speechSynthesizer.onFinished = { [weak self] in
             self?.followUp.speechEnded()
+            self?.stopPingPongIfPending()
         }
         followUp.onListenAgain = { [weak self] in
             self?.listenAgain()
@@ -116,7 +119,7 @@ final class WatchAssistViewModel: ObservableObject {
             showUnreacheableMessage()
             return
         }
-        followUp.requestStarted(byVoice: false)
+        followUp.requestStarted(requestId: nil, phoneReportsRunEnd: phoneReportsRunEnd)
         appendChatItem(.init(content: prompt, itemType: .input))
         state = .waitingForPipelineResponse
         assistService.assist(text: prompt) { [weak self] error in
@@ -253,8 +256,26 @@ final class WatchAssistViewModel: ObservableObject {
         }
     }
 
+    /// Stops pinging once the iPhone said everything about the request: messages the watch missed
+    /// come with its `pong`, such as the end of the run that may ask it to listen again.
     func stopPingPong() {
+        guard !followUp.needsPhone else {
+            pingStopPending = true
+            return
+        }
+        pingStopPending = false
         timer?.invalidate()
+    }
+
+    /// Whether the iPhone tells the watch when a run ends, so it waits for that.
+    private var phoneReportsRunEnd: Bool {
+        (Communicator.shared.counterpartProtocolVersion ?? 0) >= WatchProtocolVersion.assistStreamedResponse
+    }
+
+    private func stopPingPongIfPending() {
+        if pingStopPending {
+            stopPingPong()
+        }
     }
 
     private func timerAction() {
@@ -338,7 +359,6 @@ extension WatchAssistViewModel: @preconcurrency WatchAudioRecorderDelegate {
         // Set straight away rather than on a later turn of the main queue: a press that started the
         // recording can lift while the recorder is still being set up, and lifting must find it.
         state = .recording
-        followUp.requestStarted(byVoice: true)
         // The iPhone listens while the user speaks, and stops the recording once they are done.
         assistService.beginAudio(
             sampleRate: sampleRate,
@@ -349,6 +369,7 @@ extension WatchAssistViewModel: @preconcurrency WatchAudioRecorderDelegate {
                 self?.didFailToSendAudio(error)
             }
         )
+        followUp.requestStarted(requestId: assistService.requestId, phoneReportsRunEnd: phoneReportsRunEnd)
     }
 
     @MainActor
@@ -409,6 +430,7 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
                 Current.Log.error("Watch Assist could not resolve the session's server, TTS playback will stream")
             }
             followUp.speechStarted()
+            stopPingPongIfPending()
             audioPlayer.play(url: url, server: server)
         }
     }
@@ -416,6 +438,7 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
     func didReceiveOnDeviceTTS(_ payload: AssistOnDeviceTTSPayload) {
         runInMainThread { [weak self] in
             self?.followUp.speechStarted()
+            self?.stopPingPongIfPending()
             self?.speechSynthesizer.speak(payload)
         }
     }
@@ -439,9 +462,10 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
         }
     }
 
-    func didReceiveContinueConversation(_ payload: AssistContinueConversationPayload) {
+    func didReceiveRunEnd(_ payload: AssistRunEndPayload) {
         runInMainThread { [weak self] in
-            self?.followUp.phoneAskedToListenAgain(afterSpeech: payload.afterSpeech)
+            self?.followUp.runEnded(payload)
+            self?.stopPingPongIfPending()
         }
     }
 
@@ -449,6 +473,7 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
         Current.Log.error("Watch Assist error: \(code)")
         runInMainThread { [weak self] in
             self?.followUp.cancel()
+            self?.stopPingPongIfPending()
         }
         appendChatItem(.init(content: message, itemType: .error))
         // The iPhone streams the recording into the run that failed, so there is nothing left to
@@ -467,12 +492,14 @@ extension WatchAssistViewModel: AudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AudioPlayer) {
         runInMainThread { [weak self] in
             self?.followUp.speechEnded()
+            self?.stopPingPongIfPending()
         }
     }
 
     func volumeIsZero() {
         runInMainThread { [weak self] in
             self?.followUp.speechEnded()
+            self?.stopPingPongIfPending()
         }
     }
 }

@@ -14,8 +14,8 @@ protocol ImmediateCommunicatorServiceDelegate: AnyObject {
     func didReceiveAudioStreamStop(streamId: String)
     /// The response written so far, while the pipeline streams it.
     func didReceiveStreamedResponse(_ text: String)
-    /// The response was a question, so the watch listens for the answer.
-    func didReceiveContinueConversation(_ payload: AssistContinueConversationPayload)
+    /// The run of a request ended, and whether the watch listens again for the answer to a question.
+    func didReceiveRunEnd(_ payload: AssistRunEndPayload)
 }
 
 final class ImmediateCommunicatorService {
@@ -67,7 +67,7 @@ final class ImmediateCommunicatorService {
                 observer.delegate?
                     .didReceiveChatItem(AssistChatItem(content: payload.text, itemType: .output))
             }
-        case .assistStreamedResponse, .assistContinueConversation:
+        case .assistStreamedResponse, .assistRunEnd:
             evaluateConversationMessage(messageId, content: message.content)
         case .assistTTSResponse:
             guard let payload = AssistTTSResponsePayload(content: message.content) else {
@@ -98,7 +98,7 @@ final class ImmediateCommunicatorService {
         }
     }
 
-    /// The response as it is written, and the request to listen again for the answer to a question.
+    /// The response as it is written, and the end of the run.
     private func evaluateConversationMessage(_ messageId: InteractiveImmediateResponses, content: [String: Any]) {
         switch messageId {
         case .assistStreamedResponse:
@@ -107,12 +107,12 @@ final class ImmediateCommunicatorService {
                 return
             }
             observers.forEach({ $0.delegate?.didReceiveStreamedResponse(payload.text) })
-        case .assistContinueConversation:
-            guard let payload = AssistContinueConversationPayload(content: content) else {
-                Current.Log.error("Received assistContinueConversation without valid content")
+        case .assistRunEnd:
+            guard let payload = AssistRunEndPayload(content: content) else {
+                Current.Log.error("Received assistRunEnd without valid content")
                 return
             }
-            observers.forEach({ $0.delegate?.didReceiveContinueConversation(payload) })
+            observers.forEach({ $0.delegate?.didReceiveRunEnd(payload) })
         default:
             break
         }

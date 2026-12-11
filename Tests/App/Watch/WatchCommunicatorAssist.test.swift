@@ -779,6 +779,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         XCTAssertEqual(ping().map(\.identifier), [
             InteractiveImmediateResponses.assistIntentEndResponse.rawValue,
             InteractiveImmediateResponses.assistTTSResponse.rawValue,
+            InteractiveImmediateResponses.assistRunEnd.rawValue,
         ])
     }
 
@@ -808,6 +809,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         XCTAssertEqual(ping().map(\.identifier), [
             InteractiveImmediateResponses.assistSTTResponse.rawValue,
             InteractiveImmediateResponses.assistIntentEndResponse.rawValue,
+            InteractiveImmediateResponses.assistRunEnd.rawValue,
         ])
     }
 
@@ -848,6 +850,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         XCTAssertEqual(ping().map(\.identifier), [
             InteractiveImmediateResponses.assistSTTResponse.rawValue,
             InteractiveImmediateResponses.assistIntentEndResponse.rawValue,
+            InteractiveImmediateResponses.assistRunEnd.rawValue,
         ])
     }
 
@@ -1023,8 +1026,8 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         messages(.assistStreamedResponse).compactMap { AssistTextResponsePayload(content: $0.content)?.text }
     }
 
-    private var continueConversations: [AssistContinueConversationPayload] {
-        messages(.assistContinueConversation).compactMap { AssistContinueConversationPayload(content: $0.content) }
+    private var runEnds: [AssistRunEndPayload] {
+        messages(.assistRunEnd).compactMap { AssistRunEndPayload(content: $0.content) }
     }
 
     /// Runs the streamed response updates whose interval has passed, as the main queue would.
@@ -1144,7 +1147,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         wait(for: [sent], timeout: 10)
     }
 
-    // MARK: - Question back
+    // MARK: - Run end and question back
 
     func testQuestionBackWithServerSpeechListensAfterIt() {
         startStream()
@@ -1154,7 +1157,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
 
         service.didReceiveEvent(.runEnd)
 
-        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: true)])
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: "stream", listensAgain: true, afterSpeech: true)])
         XCTAssertTrue(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
     }
 
@@ -1167,7 +1170,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         service.didReceiveEvent(.runEnd)
 
         XCTAssertEqual(messages(.assistOnDeviceTTS).count, 1)
-        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: true)])
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: "stream", listensAgain: true, afterSpeech: true)])
     }
 
     func testMutedQuestionBackListensRightAway() {
@@ -1178,27 +1181,55 @@ final class WatchCommunicatorAssistTests: XCTestCase {
 
         service.didReceiveEvent(.runEnd)
 
-        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: false)])
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: "stream", listensAgain: true, afterSpeech: false)])
     }
 
-    func testAnswerThatIsNotAQuestionDoesNotAskTheWatchToListen() {
+    func testAnswerThatIsNotAQuestionStillEndsTheRun() {
         startStream()
         service.didReceiveIntentEndContent("It is sunny.")
 
         service.didReceiveEvent(.runEnd)
 
-        XCTAssertTrue(continueConversations.isEmpty)
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: "stream", listensAgain: false, afterSpeech: false)])
         XCTAssertFalse(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
     }
 
-    func testAWatchThatPredatesItIsNotAskedToListen() {
+    func testTheRunOfAWholeRecordingNamesTheRecording() {
+        sendRecording()
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(runEnds.map(\.requestId), ["recording"])
+    }
+
+    func testTheRunOfAPromptNamesNoRequest() {
+        sendPrompt("What is the weather?")
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: nil, listensAgain: false, afterSpeech: false)])
+    }
+
+    /// The watch stops pinging once it has the end of the run, so a run end it missed is kept for the
+    /// `pong` that recovers it.
+    func testARunEndTheWatchMissesComesWithThePong() {
+        startStream()
+        watchUnreachable = true
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertTrue(ping().contains { $0.identifier == InteractiveImmediateResponses.assistRunEnd.rawValue })
+    }
+
+    func testAWatchThatPredatesItIsNotToldTheRunEnded() {
         watchReadsStreamedResponses = false
         startStream()
         assistService.shouldStartListeningAgainAfterPlaybackEnd = true
 
         service.didReceiveEvent(.runEnd)
 
-        XCTAssertTrue(continueConversations.isEmpty)
+        XCTAssertTrue(runEnds.isEmpty)
         XCTAssertTrue(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
     }
 
@@ -1210,7 +1241,7 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         assistService.shouldStartListeningAgainAfterPlaybackEnd = true
         service.didReceiveEvent(.runEnd)
 
-        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: false)])
+        XCTAssertEqual(runEnds, [AssistRunEndPayload(requestId: "answer", listensAgain: true, afterSpeech: false)])
     }
 }
 
