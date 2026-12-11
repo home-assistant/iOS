@@ -199,6 +199,16 @@ public final class AssistService: AssistServiceProtocol {
         cancellable = nil
     }
 
+    /// Abandons the run in progress, which a new one replaces, and returns the new run's generation.
+    private func beginRun() -> Int {
+        cancellable?.cancel()
+        cancellable = nil
+        sttBinaryHandlerId = nil
+        shouldStartListeningAgainAfterPlaybackEnd = false
+        resetStreamedResponseAudio()
+        return runGeneration
+    }
+
     private func resetStreamedResponseAudio() {
         streamedResponseAudioPath = nil
         deliveredStreamedResponseAudio = false
@@ -236,7 +246,7 @@ public final class AssistService: AssistServiceProtocol {
 
     private func assistWithAudio(pipelineId: String?, audioSampleRate: Double, tts: Bool) {
         lastPipelineIdUsed = pipelineId
-        resetStreamedResponseAudio()
+        let generation = beginRun()
         cancellable = Current.api(for: server)?.connection.subscribe(
             to: AssistRequests.assistByVoiceTypedSubscription(
                 preferredPipelineId: pipelineId,
@@ -246,10 +256,15 @@ public final class AssistService: AssistServiceProtocol {
                 tts: tts
             ),
             initiated: { [weak self] result in
-                self?.handleSubscriptionInitiated(result)
+                guard let self, generation == runGeneration else { return }
+                handleSubscriptionInitiated(result)
             },
             handler: { [weak self] cancellable, data in
-                guard let self else { return }
+                // A newer run replaced this one: its late events must not act on the new one.
+                guard let self, generation == runGeneration else {
+                    cancellable.cancel()
+                    return
+                }
                 self.cancellable = cancellable
                 handleAssistEvent(data: data, cancellable: cancellable)
             }
@@ -258,7 +273,7 @@ public final class AssistService: AssistServiceProtocol {
 
     private func assistWithText(input: String, pipelineId: String?, expectTTS: Bool) {
         lastPipelineIdUsed = pipelineId
-        resetStreamedResponseAudio()
+        let generation = beginRun()
         cancellable = Current.api(for: server)?.connection.subscribe(
             to: AssistRequests.assistByTextTypedSubscription(
                 preferredPipelineId: pipelineId,
@@ -268,10 +283,15 @@ public final class AssistService: AssistServiceProtocol {
                 tts: expectTTS
             ),
             initiated: { [weak self] result in
-                self?.handleSubscriptionInitiated(result)
+                guard let self, generation == runGeneration else { return }
+                handleSubscriptionInitiated(result)
             },
             handler: { [weak self] cancellable, data in
-                guard let self else { return }
+                // A newer run replaced this one: its late events must not act on the new one.
+                guard let self, generation == runGeneration else {
+                    cancellable.cancel()
+                    return
+                }
                 self.cancellable = cancellable
                 handleAssistEvent(data: data, cancellable: cancellable)
             }

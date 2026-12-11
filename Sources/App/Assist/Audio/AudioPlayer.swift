@@ -72,10 +72,15 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
         }
     }
 
+    /// Stops playback for good: an interrupted response is not resumed, and must not report later
+    /// that it finished or failed.
     func pause() {
-        player.pause()
-        dataPlayer?.pause()
-        downloadTask?.cancel()
+        stopCurrentPlayback()
+    }
+
+    /// Whether audio is playing now.
+    var isPlaying: Bool {
+        player.timeControlStatus == .playing || dataPlayer?.isPlaying == true
     }
 
     /// Stops whichever path is currently active so a new `play` never overlaps the previous
@@ -119,7 +124,8 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
             name: .AVPlayerItemFailedToPlayToEndTime,
             object: playerItem
         )
-        itemStatusObservation = playerItem.observe(\.status) { [weak self] item, _ in
+        // `.initial`: the item may already have failed by the time it is observed.
+        itemStatusObservation = playerItem.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
             guard item.status == .failed else { return }
             DispatchQueue.main.async { [weak self] in
                 self?.streamingFailed(item: item)

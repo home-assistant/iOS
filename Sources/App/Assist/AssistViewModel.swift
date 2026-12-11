@@ -55,12 +55,11 @@ final class AssistViewModel: NSObject, ObservableObject {
     /// still on their own draft.
     private var requestHistoryOffset: Int?
     private var draftBeforeRequestHistory: String?
-    /// Whether the run in progress has not delivered its final response yet. Streamed response audio
-    /// starts before it, so playback can end before the server says whether to keep listening.
-    private var awaitingIntentEnd = false
-    /// The response audio ended before the final response arrived; whether to listen again is
-    /// decided once it does.
-    private var playbackEndedBeforeIntentEnd = false
+    /// Whether the run in progress has not ended yet. Streamed response audio starts before the run
+    /// says whether to keep listening, and the microphone must not reopen while it still runs.
+    private var awaitingRunEnd = false
+    /// The response audio ended before the run did; whether to listen again is decided once it ends.
+    private var playbackEndedBeforeRunEnd = false
     /// Whether the run in progress speaks its response, from the server or on device. A run that
     /// does not — replies muted, or a pipeline without text-to-speech — has nothing to wait for
     /// before listening again once it ends.
@@ -130,7 +129,7 @@ final class AssistViewModel: NSObject, ObservableObject {
         audioPlayer.pause()
         stopStreaming()
         voiceInitiatedRequest = expectingTTS
-        startAwaitingIntentEnd()
+        startAwaitingRunEnd()
         // Already text, wherever it was transcribed: only the reply side of the run is left to decide.
         let stages = AssistRunStages(
             pipeline: selectedPipeline,
@@ -407,7 +406,7 @@ final class AssistViewModel: NSObject, ObservableObject {
         }
 
         speechSynthesizer?.onFinished = { [weak self] in
-            Task { @MainActor in self?.startRecordingAgainIfNeeded() }
+            Task { @MainActor in self?.responseAudioDidEnd() }
         }
         speechSynthesizer?.speak(text)
     }
@@ -442,16 +441,16 @@ final class AssistViewModel: NSObject, ObservableObject {
         return prefixData + data
     }
 
-    private func startAwaitingIntentEnd() {
-        awaitingIntentEnd = true
-        playbackEndedBeforeIntentEnd = false
+    private func startAwaitingRunEnd() {
+        awaitingRunEnd = true
+        playbackEndedBeforeRunEnd = false
         runSpeaksResponse = false
     }
 
-    /// Called when the response audio ends, or could not play.
+    /// Called when the response audio or the on-device voice ends, or could not play.
     @MainActor private func responseAudioDidEnd() {
-        guard !awaitingIntentEnd else {
-            playbackEndedBeforeIntentEnd = true
+        guard !awaitingRunEnd else {
+            playbackEndedBeforeRunEnd = true
             return
         }
         startRecordingAgainIfNeeded()
@@ -548,7 +547,7 @@ extension AssistViewModel: AudioRecorderDelegate {
     func didStartRecording(with sampleRate: Double) {
         // Queued ahead of the run's events, which also arrive on the main queue.
         DispatchQueue.main.async { [weak self] in
-            self?.startAwaitingIntentEnd()
+            self?.startAwaitingRunEnd()
             self?.isRecording = true
             self?.voiceInitiatedRequest = true
             #if DEBUG
@@ -610,10 +609,15 @@ extension AssistViewModel: AssistServiceDelegate {
         if [.sttEnd, .runEnd].contains(event), isRecording {
             Task { @MainActor in self.stopStreaming() }
         }
-        // Nothing is spoken in this run, so a question back to a spoken request is answered as soon
-        // as it ends. A typed request is answered by typing, so it never opens the microphone.
-        if event == .runEnd, voiceInitiatedRequest, !runSpeaksResponse {
-            Task { @MainActor in self.startRecordingAgainIfNeeded() }
+        if event == .runEnd {
+            awaitingRunEnd = false
+            // A question back to a spoken request is answered once the run is over and its response
+            // has been heard, or straight away when nothing is spoken. A typed request is answered by
+            // typing, so it never opens the microphone.
+            if voiceInitiatedRequest, !runSpeaksResponse || playbackEndedBeforeRunEnd {
+                playbackEndedBeforeRunEnd = false
+                Task { @MainActor in self.startRecordingAgainIfNeeded() }
+            }
         }
     }
 
@@ -641,11 +645,6 @@ extension AssistViewModel: AssistServiceDelegate {
             runSpeaksResponse = true
             speakWithOnDeviceTTS(content)
         }
-        awaitingIntentEnd = false
-        if playbackEndedBeforeIntentEnd {
-            playbackEndedBeforeIntentEnd = false
-            Task { @MainActor in self.startRecordingAgainIfNeeded() }
-        }
     }
 
     func didReceiveGreenLightForAudioInput() {
@@ -667,8 +666,9 @@ extension AssistViewModel: AssistServiceDelegate {
 
     func didReceiveError(code: String, message: String) {
         Current.Log.error("Assist error: \(code)")
-        awaitingIntentEnd = false
-        playbackEndedBeforeIntentEnd = false
+        // A failed run never ends, so audio that ends after it cannot reopen the microphone for a
+        // question an earlier turn asked.
+        playbackEndedBeforeRunEnd = false
         appendToChat(.init(content: message, itemType: .error))
         // Recording starts before the pipeline is subscribed, so a run that fails on the way up —
         // a rejected `assist_pipeline/run`, for instance — arrives with the microphone still live.

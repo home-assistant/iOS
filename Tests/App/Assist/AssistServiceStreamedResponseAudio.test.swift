@@ -35,6 +35,9 @@ final class AssistServiceStreamedResponseAudioTests: XCTestCase {
     }
 
     override func tearDown() {
+        // Unanswered requests and subscriptions would keep the fake API alive into later tests.
+        connection.pendingRequests.removeAll()
+        connection.pendingSubscriptions.removeAll()
         Current.cachedApis = previousCachedApis
         Current.servers = previousServers
         sut = nil

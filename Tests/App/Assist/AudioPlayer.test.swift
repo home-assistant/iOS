@@ -166,6 +166,54 @@ struct AudioPlayerTests {
         }
     }
 
+    /// Streamed response audio plays while the server is still producing it: playback starts before
+    /// the response has arrived in full.
+    @Test func streamedAudioPlaysBeforeTheResponseEnds() async throws {
+        // Twelve seconds of speech, sent at a third of the rate it plays at: nine seconds to send.
+        let audio = try Data(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .appendingPathComponent("StreamedResponse.mp3")
+        )
+        let server = try TricklingHTTPResponseServer(
+            body: audio,
+            contentType: "audio/mpeg",
+            pieceSize: 1024,
+            interval: 0.25
+        )
+        defer { server.stop() }
+        let port = try await #require(server.waitForPort())
+        let player = AudioPlayer(outputVolume: { 0.5 })
+        let delegate = AudioPlayerDelegateSpy()
+        player.delegate = delegate
+
+        try player.play(url: #require(URL(string: "http://127.0.0.1:\(port)/api/tts_proxy/stream.mp3")), server: nil)
+
+        await #expect(LoadTolerantDeadline.waitUntil { player.isPlaying || server.hasFinishedSending })
+        #expect(player.isPlaying)
+        #expect(!server.hasFinishedSending)
+        #expect(delegate.finished == 0)
+        player.pause()
+    }
+
+    /// An interrupted response stays silent: it is not resumed, and it does not report later that it
+    /// finished or failed, which would reopen the microphone for a response nobody heard.
+    @Test func pausingDiscardsTheResponse() async throws {
+        let player = AudioPlayer(outputVolume: { 0.5 })
+        let delegate = AudioPlayerDelegateSpy()
+        player.delegate = delegate
+
+        try player.play(url: #require(URL(string: "http://127.0.0.1:9/api/tts_proxy/stream.mp3")), server: nil)
+        player.pause()
+
+        for _ in 0 ..< 50 {
+            await Task.yield()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(delegate.finished == 0)
+        #expect(!player.isPlaying)
+    }
+
     /// Pausing cancels a download in flight, which is not a failure to report: nothing finishes.
     @Test func pausingCancelsTheDownloadSilently() async throws {
         // A server that accepts the connection and never answers keeps the download in flight.
