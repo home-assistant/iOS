@@ -77,6 +77,21 @@ final class AssistServiceRunReplacementTests: XCTestCase {
         XCTAssertEqual(connection.pendingRequests.count, requestsBefore + 1)
     }
 
+    func testTheLateResponseOfAReplacedPromptIsIgnored() throws {
+        sut.assist(source: .text(input: "What is the weather?", pipelineId: nil, expectTTS: false))
+        let old = try XCTUnwrap(connection.pendingSubscriptions.last)
+        old.initiated(.success(.dictionary([:])))
+
+        sut.assist(source: .text(input: "And tomorrow?", pipelineId: nil, expectTTS: false))
+        old.handler(old.cancellable, event("intent-end", ["intent_output": [
+            "conversation_id": "conversation",
+            "response": ["speech": ["plain": ["speech": "It is sunny."]]],
+        ]]))
+
+        XCTAssertTrue(delegate.events.isEmpty)
+        XCTAssertTrue(old.cancellable.wasCancelled)
+    }
+
     func testANewRunForgetsTheQuestionOfThePreviousOne() throws {
         sut.assist(source: .text(input: "What is the weather?", pipelineId: nil, expectTTS: false))
         let old = try XCTUnwrap(connection.pendingSubscriptions.last)
