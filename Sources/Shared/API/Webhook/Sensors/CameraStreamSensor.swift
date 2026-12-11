@@ -37,7 +37,7 @@ final class CameraStreamSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorPr
 /// (and the camera), the state reports whether a client is currently pulling the
 /// stream. Consumed in Home Assistant through the MJPEG camera integration pointed
 /// at `http://<device-ip>:<port>/camera`. iOS/iPadOS only.
-final class CameraStreamSensor: SensorProvider {
+final class CameraStreamSensor: AppProcessSensorProvider {
     public enum CameraStreamError: Error, Equatable {
         case unavailable
     }
