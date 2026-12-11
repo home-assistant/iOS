@@ -51,6 +51,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
 
     func setupNotifications() {
         UNUserNotificationCenter.current().delegate = self
+        NotificationCategoryRegistrar.register()
         _ = localPushManager
         if Manager.shared.callbackURLScheme == nil {
             Manager.shared.callbackURLScheme = Manager.urlSchemes?.first
@@ -440,8 +441,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 NotificationActionFailureNotifier.notify(
                     actionTitle: NotificationActionFailureNotifier.actionTitle(
                         forActionIdentifier: response.actionIdentifier,
-                        content: content,
-                        server: server
+                        content: content
                     )
                 )
             }.finally {

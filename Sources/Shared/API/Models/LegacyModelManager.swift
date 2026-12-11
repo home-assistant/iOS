@@ -4,9 +4,8 @@ import HAKit
 import PromiseKit
 
 // Legacy manager which was previously used to handle all model updates and cleanup.
-// Now it is used just for zones and notification categories, persisted in GRDB.
+// Now it is used just for zones, persisted in GRDB.
 public class LegacyModelManager: ServerObserver {
-    private var observationTokens = [AnyDatabaseCancellable]()
     private var hakitTokens = [HACancellable]()
     private var subscribedSubscriptions = [SubscribeDefinition]()
     private var subscribedServerIdentifiers = Set<Identifier<Server>>()
@@ -24,28 +23,7 @@ public class LegacyModelManager: ServerObserver {
 
     deinit {
         hakitTokens.forEach { $0.cancel() }
-        observationTokens.forEach { $0.cancel() }
         NotificationCenter.default.removeObserver(self)
-    }
-
-    /// Observes every row of the given record type, invoking the handler with
-    /// the current values whenever they change (including once initially).
-    public func observe<T: FetchableRecord & TableRecord>(
-        for type: T.Type,
-        handler: @escaping ([T]) -> Promise<Void>
-    ) {
-        let observation = ValueObservation.tracking { db in
-            try T.fetchAll(db)
-        }
-        observationTokens.append(observation.start(
-            in: Current.database(),
-            onError: { error in
-                Current.Log.error("failed to watch \(type): \(error)")
-            },
-            onChange: { values in
-                handler(values).cauterize()
-            }
-        ))
     }
 
     public struct CleanupDefinition: @unchecked Sendable {
@@ -76,37 +54,14 @@ public class LegacyModelManager: ServerObserver {
         /// Deletes rows which belong to servers that no longer exist.
         public static func orphanDelete(
             recordType: (some FetchableRecord & TableRecord).Type,
-            serverIdentifierColumnName: String,
-            condition: SQLExpression? = nil
+            serverIdentifierColumnName: String
         ) -> Self {
             .init { db, serverIdentifiers in
-                var request = recordType.filter(!serverIdentifiers.contains(Column(serverIdentifierColumnName)))
-                if let condition {
-                    request = request.filter(condition)
-                }
-                let count = try request.deleteAll(db)
+                let count = try recordType
+                    .filter(!serverIdentifiers.contains(Column(serverIdentifierColumnName)))
+                    .deleteAll(db)
                 if count > 0 {
                     Current.Log.info("delete \(recordType): \(count)")
-                }
-            }
-        }
-
-        /// Reassigns rows which belong to servers that no longer exist to the
-        /// first remaining server.
-        public static func orphanReassign(
-            recordType: (some FetchableRecord & TableRecord).Type,
-            serverIdentifierColumnName: String,
-            condition: SQLExpression? = nil
-        ) -> Self {
-            .init { db, serverIdentifiers in
-                guard let replacement = serverIdentifiers.first else { return }
-                var request = recordType.filter(!serverIdentifiers.contains(Column(serverIdentifierColumnName)))
-                if let condition {
-                    request = request.filter(condition)
-                }
-                let count = try request.updateAll(db, Column(serverIdentifierColumnName).set(to: replacement))
-                if count > 0 {
-                    Current.Log.info("migrate \(recordType): \(count) to \(replacement)")
                 }
             }
         }
@@ -123,18 +78,6 @@ public class LegacyModelManager: ServerObserver {
             .orphanDelete(
                 recordType: AppZone.self,
                 serverIdentifierColumnName: DatabaseTables.AppZone.serverIdentifier.rawValue
-            ),
-            .orphanDelete(
-                recordType: NotificationCategory.self,
-                serverIdentifierColumnName: DatabaseTables.NotificationCategory.serverIdentifier.rawValue,
-                condition: (Column(DatabaseTables.NotificationCategory.isServerControlled.rawValue) == true)
-                    .sqlExpression
-            ),
-            .orphanReassign(
-                recordType: NotificationCategory.self,
-                serverIdentifierColumnName: DatabaseTables.NotificationCategory.serverIdentifier.rawValue,
-                condition: (Column(DatabaseTables.NotificationCategory.isServerControlled.rawValue) == false)
-                    .sqlExpression
             ),
         ]
     }
@@ -298,39 +241,6 @@ public class LegacyModelManager: ServerObserver {
         Current.apis.filter { $0.server.info.connection.evaluateActiveURL() != nil }
     }
 
-    public struct FetchDefinition {
-        public var update: (
-            _ api: HomeAssistantAPI,
-            _ queue: DispatchQueue,
-            _ modelManager: LegacyModelManager
-        ) -> Promise<Void>
-
-        public init(update: @escaping (HomeAssistantAPI, DispatchQueue, LegacyModelManager) -> Promise<Void>) {
-            self.update = update
-        }
-
-        public static let defaults: [Self] = [
-            FetchDefinition(update: { api, queue, manager in
-                api.GetMobileAppConfig().then(on: queue) {
-                    manager.store(
-                        type: NotificationCategory.self,
-                        from: api.server,
-                        sourceModels: $0.push.categories
-                    )
-                }
-            }),
-        ]
-    }
-
-    public func fetch(
-        definitions: [FetchDefinition] = FetchDefinition.defaults,
-        apis: [HomeAssistantAPI] = Current.apis
-    ) -> Promise<Void> {
-        when(fulfilled: apis.map { api in
-            when(fulfilled: definitions.map { $0.update(api, workQueue, self) })
-        }).asVoid()
-    }
-
     func store<UM: UpdatableModel>(
         type recordType: UM.Type,
         from server: Server,
@@ -357,13 +267,9 @@ public class LegacyModelManager: ServerObserver {
         sourceModels: some Collection<UM.Source>,
         db: Database
     ) throws {
-        var request = UM
+        let existing = try UM
             .filter(Column(UM.serverIdentifierColumnName) == server.identifier.rawValue)
-        if let condition = UM.updateEligibleCondition {
-            request = request.filter(condition)
-        }
-
-        let existing = try request.fetchAll(db)
+            .fetchAll(db)
         let existingIDs = Set(existing.map(\.primaryKeyValue))
         let incomingIDs = Set(sourceModels.map {
             UM.primaryKey(sourceIdentifier: $0.primaryKey, serverIdentifier: server.identifier.rawValue)

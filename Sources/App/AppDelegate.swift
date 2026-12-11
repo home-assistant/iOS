@@ -339,50 +339,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }.catch { error in
             Current.Log.error("check error: \(error)")
         }
-
-        showNotificationCategoryAlertIfNeeded()
-    }
-
-    private func showNotificationCategoryAlertIfNeeded() {
-        guard NotificationCategory.all().isEmpty == false else {
-            return
-        }
-
-        let userDefaults = UserDefaults.standard
-        let seenKey = "category-deprecation-3-" + Current.clientVersion().description
-
-        guard !userDefaults.bool(forKey: seenKey) else {
-            return
-        }
-
-        when(fulfilled: Current.apis.compactMap { $0.connection.caches.user.once().promise })
-            .done { [appCoordinator] users in
-                guard users.contains(where: \.isAdmin) else {
-                    Current.Log.info("not showing because not an admin anywhere")
-                    return
-                }
-
-                let alert = UIAlertController(
-                    title: L10n.Alerts.Deprecations.NotificationCategory.title,
-                    message: L10n.Alerts.Deprecations.NotificationCategory.message("iOS-2022.4"),
-                    preferredStyle: .alert
-                )
-                alert.addAction(UIAlertAction(title: L10n.Nfc.List.learnMore, style: .default, handler: { _ in
-                    userDefaults.set(true, forKey: seenKey)
-                    openURLInBrowser(
-                        URL(string: "https://companion.home-assistant.io/app/ios/actionable-notifications")!,
-                        nil
-                    )
-                }))
-                alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: { _ in
-                    userDefaults.set(true, forKey: seenKey)
-                }))
-                appCoordinator().done {
-                    $0.present(alert)
-                }
-            }.catch { error in
-                Current.Log.error("couldn't check for if user: \(error)")
-            }
     }
 
     private func setupWatchCommunicator() {
@@ -462,7 +418,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     private func setupModels() {
-        NotificationCategory.setupObserver()
         // Start the server-state subscriptions that keep GRDB models in sync
         // (zones via the states cache); without this, appZone is never populated
         // and region monitoring has nothing to track.

@@ -426,7 +426,6 @@ public class HomeAssistantAPI {
 
             if !Current.isAppExtension {
                 promises.append(getConfig())
-                promises.append(Current.modelManager.fetch(apis: [self]))
                 promises.append(updateComplications(passively: false).asVoid())
                 promises.append(registerSensorsIfAppVersionChanged())
             }
@@ -719,27 +718,6 @@ public class HomeAssistantAPI {
         let name = server.info.mobileAppDeviceName
         guard server.info.setting(for: .registeredDeviceName) != name else { return }
         server.update { $0.setSetting(value: name, for: .registeredDeviceName) }
-    }
-
-    public func GetMobileAppConfig() -> Promise<MobileAppConfig> {
-        firstly { () -> Promise<MobileAppConfig> in
-            if server.info.version < .mobileAppConfig {
-                let old: Promise<MobileAppConfigPush> = requestImmutable(
-                    path: "ios/push",
-                    callingFunctionName: "\(#function)"
-                )
-                return old.map { MobileAppConfig(push: $0) }
-            } else {
-                return requestImmutable(path: "ios/config", callingFunctionName: "\(#function)")
-            }
-        }.recover { error -> Promise<MobileAppConfig> in
-            if case AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 404)) = error {
-                Current.Log.info("ios component is not loaded; pretending there's no push config")
-                return .value(.init())
-            }
-
-            throw error
-        }
     }
 
     public func StreamCamera(entityId: String) -> Promise<StreamCameraResponse> {

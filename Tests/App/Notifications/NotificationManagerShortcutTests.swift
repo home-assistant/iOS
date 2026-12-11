@@ -8,10 +8,12 @@ import Testing
 import UserNotifications
 
 /// What opening a notification that asks to run a Shortcut reports back to Home Assistant, the debug
-/// snooze action, and how a new Firebase token is stored and registered.
+/// snooze action, what setting up notifications registers, and how a new Firebase token is stored and
+/// registered.
 ///
 /// `.sharedState`: the tests swap `Current.servers`, the cached APIs, the settings store and the
-/// notification dispatcher, and clear the CallbackURLKit manager's callback scheme.
+/// notification dispatcher, clear the CallbackURLKit manager's callback scheme, and set the host app's
+/// notification categories (restored afterwards).
 @Suite(.sharedState)
 @MainActor
 struct NotificationManagerShortcutTests {
@@ -149,6 +151,29 @@ struct NotificationManagerShortcutTests {
 
             #expect(center.delegate === world.manager)
             #expect(Manager.shared.callbackURLScheme == Manager.urlSchemes?.first)
+        }
+    }
+
+    @Test func setupRegistersTheAppsNotificationCategories() async throws {
+        try await withWorld { world in
+            let center = UNUserNotificationCenter.current()
+            let previousDelegate = center.delegate
+            let previousCategories = await center.notificationCategories()
+            defer {
+                center.delegate = previousDelegate
+                center.setNotificationCategories(previousCategories)
+            }
+            center.setNotificationCategories([])
+
+            world.manager.setupNotifications()
+
+            var registered: Set<UNNotificationCategory> = []
+            let deadline = Date().addingTimeInterval(30)
+            while !registered.contains(where: { $0.identifier == "DYNAMIC" }), Date() < deadline {
+                try await Task.sleep(nanoseconds: 20_000_000)
+                registered = await center.notificationCategories()
+            }
+            #expect(registered.contains { $0.identifier == "DYNAMIC" })
         }
     }
 

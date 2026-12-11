@@ -130,31 +130,4 @@ extension HomeAssistantAPI {
             }
         }
     }
-
-    func requestImmutable<T: ImmutableMappable>(
-        path: String,
-        callingFunctionName: String,
-        method: HTTPMethod = .get,
-        parameters: Parameters? = nil,
-        encoding: ParameterEncoding = URLEncoding.default,
-        headers: HTTPHeaders? = nil
-    ) -> Promise<T> {
-        Promise { seal in
-            Task { [self] in
-                guard let url = await server.activeAPIURL()?.appendingPathComponent(path) else {
-                    seal.reject(ServerConnectionError.noActiveURL(server.info.name))
-                    return
-                }
-                _ = manager.request(url, method: method, parameters: parameters, encoding: encoding, headers: headers)
-                    .validate()
-                    .responseObject { (response: AFDataResponse<T>) in
-                        self.handleResponse(
-                            response: response,
-                            seal: seal,
-                            callingFunctionName: callingFunctionName
-                        )
-                    }
-            }
-        }
-    }
 }

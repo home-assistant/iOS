@@ -23,7 +23,6 @@ class OnboardingAuth {
         OnboardingAuthStepServerIdentity.self,
         OnboardingAuthStepServerURLsClientCertificate.self,
         OnboardingAuthStepSensors.self,
-        OnboardingAuthStepModels.self,
         OnboardingAuthStepRegister.self,
         OnboardingAuthStepNotify.self,
     ]

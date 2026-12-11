@@ -136,7 +136,6 @@ enum AppConfigurationTransfer {
                 appIconShortcutConfigurations: AppIconShortcutConfig.fetchAll(db),
                 macToolbarConfigurations: MacToolbarConfig.fetchAll(db),
                 kioskSettings: KioskSettings.fetchAll(db),
-                notificationCategories: NotificationCategory.fetchAll(db),
                 notificationSnoozeActions: NotificationSnoozeAction.fetchAll(db),
                 allowedTags: AllowedTag.fetchAll(db),
                 remindersSyncConfigurations: RemindersSyncConfig.fetchAll(db)
@@ -157,7 +156,6 @@ enum AppConfigurationTransfer {
             try AppIconShortcutConfig.deleteAll(db)
             try MacToolbarConfig.deleteAll(db)
             try KioskSettings.deleteAll(db)
-            try NotificationCategory.deleteAll(db)
             try NotificationSnoozeAction.deleteAll(db)
             try AllowedTag.deleteAll(db)
             try RemindersSyncConfig.deleteAll(db)
@@ -170,7 +168,6 @@ enum AppConfigurationTransfer {
             try insert(payload.appIconShortcutConfigurations, in: db)
             try insert(payload.macToolbarConfigurations, in: db)
             try insert(payload.kioskSettings, in: db)
-            try insert(payload.notificationCategories, in: db)
             try insert(payload.notificationSnoozeActions, in: db)
             try insert(payload.allowedTags, in: db)
             try insert(payload.remindersSyncConfigurations, in: db)
@@ -238,7 +235,6 @@ extension AppConfigurationTransfer {
         var appIconShortcutConfigurations: [AppIconShortcutConfig]
         var macToolbarConfigurations: [MacToolbarConfig]
         var kioskSettings: [KioskSettings]
-        var notificationCategories: [NotificationCategory]
         var notificationSnoozeActions: [NotificationSnoozeAction]
         var allowedTags: [AllowedTag]
         var remindersSyncConfigurations: [RemindersSyncConfig]
@@ -256,7 +252,6 @@ extension AppConfigurationTransfer {
             appIconShortcutConfigurations: [AppIconShortcutConfig] = [],
             macToolbarConfigurations: [MacToolbarConfig] = [],
             kioskSettings: [KioskSettings] = [],
-            notificationCategories: [NotificationCategory] = [],
             notificationSnoozeActions: [NotificationSnoozeAction] = [],
             allowedTags: [AllowedTag] = [],
             remindersSyncConfigurations: [RemindersSyncConfig] = []
@@ -273,7 +268,6 @@ extension AppConfigurationTransfer {
             self.appIconShortcutConfigurations = appIconShortcutConfigurations
             self.macToolbarConfigurations = macToolbarConfigurations
             self.kioskSettings = kioskSettings
-            self.notificationCategories = notificationCategories
             self.notificationSnoozeActions = notificationSnoozeActions
             self.allowedTags = allowedTags
             self.remindersSyncConfigurations = remindersSyncConfigurations
@@ -299,8 +293,6 @@ extension AppConfigurationTransfer {
             self.macToolbarConfigurations = try container
                 .decodeIfPresent([MacToolbarConfig].self, forKey: .macToolbarConfigurations) ?? []
             self.kioskSettings = try container.decodeIfPresent([KioskSettings].self, forKey: .kioskSettings) ?? []
-            self.notificationCategories = try container
-                .decodeIfPresent([NotificationCategory].self, forKey: .notificationCategories) ?? []
             self.notificationSnoozeActions = try container
                 .decodeIfPresent([NotificationSnoozeAction].self, forKey: .notificationSnoozeActions) ?? []
             self.allowedTags = try container.decodeIfPresent([AllowedTag].self, forKey: .allowedTags) ?? []
@@ -320,7 +312,6 @@ extension AppConfigurationTransfer {
                 .appQuickActions: appIconShortcutConfigurations.reduce(0) { $0 + $1.items.count },
                 .macToolbar: macToolbarConfigurations.reduce(0) { $0 + $1.items.count },
                 .kiosk: kioskSettings.isEmpty ? 0 : 1,
-                .notificationCategories: notificationCategories.count,
                 .notificationSnoozeActions: notificationSnoozeActions.count,
                 .nfcTags: allowedTags.count,
                 .remindersSync: remindersSyncConfigurations.count,
@@ -382,9 +373,6 @@ extension AppConfigurationTransfer {
                     settings.dashboard = nil
                 }
                 return settings
-            }
-            copy.notificationCategories = copy.notificationCategories.filter { category in
-                category.serverIdentifier.isEmpty || knownServerIds.contains(category.serverIdentifier)
             }
             copy.remindersSyncConfigurations = copy.remindersSyncConfigurations
                 .filter { knownServerIds.contains($0.serverId) }

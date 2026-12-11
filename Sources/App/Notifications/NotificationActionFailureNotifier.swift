@@ -20,10 +20,9 @@ enum NotificationActionFailureNotifier {
 
     static func actionTitle(
         forActionIdentifier actionIdentifier: String,
-        content: UNNotificationContent,
-        server: Server
+        content: UNNotificationContent
     ) -> String? {
-        NotificationTapActionPresenter.configuredActions(for: content, server: server)
+        content.userInfoPayloadActions
             .first { $0.identifier == actionIdentifier }?
             .title
     }

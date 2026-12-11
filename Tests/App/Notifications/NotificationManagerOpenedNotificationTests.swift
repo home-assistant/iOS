@@ -23,7 +23,6 @@ final class NotificationManagerOpenedNotificationTests: XCTestCase {
     @MainActor
     override func setUp() async throws {
         database = try DatabaseQueue()
-        try NotificationCategoryTable().createIfNeeded(database: database)
         previousDatabase = Current.database
         Current.database = { self.database }
 

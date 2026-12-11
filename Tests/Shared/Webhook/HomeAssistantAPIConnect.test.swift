@@ -8,7 +8,7 @@ import SharedTesting
 import Testing
 
 /// `Connect(reason:)` as the app runs it (not an extension): it updates the registration, registers
-/// again only when the integration is gone, then refreshes the config, models and sensors. Each step
+/// again only when the integration is gone, then refreshes the config and sensors. Each step
 /// that would reach the server is answered by the subclass below. The flow runs on PromiseKit's main
 /// queue callbacks, which read the global `Current`, so the suite runs as shared state.
 @Suite(.sharedState)
@@ -52,18 +52,6 @@ struct HomeAssistantAPIConnectTests {
         }
     }
 
-    private final class FetchingModelManager: LegacyModelManager {
-        private(set) var fetchedServers: [Identifier<Server>] = []
-
-        override func fetch(
-            definitions: [FetchDefinition] = FetchDefinition.defaults,
-            apis: [HomeAssistantAPI] = Current.apis
-        ) -> Promise<Void> {
-            fetchedServers += apis.map(\.server.identifier)
-            return .value(())
-        }
-    }
-
     private final class Events: @unchecked Sendable {
         private let lock = NSLock()
         private var texts: [String] = []
@@ -85,14 +73,12 @@ struct HomeAssistantAPIConnectTests {
         reason: HomeAssistantAPI.ConnectReason = .warm,
         updateRegistrationError: Error?,
         prepare: (Server) -> Void = { _ in }
-    ) async -> (api: ConnectingAPI, models: FetchingModelManager, events: Events, result: Swift.Result<Void, Error>) {
+    ) async -> (api: ConnectingAPI, events: Events, result: Swift.Result<Void, Error>) {
         let events = Events()
-        let models = FetchingModelManager()
         Current.isAppExtension = false
         // Registration ownership is never another device's on the Mac, which keeps it out of the way.
         Current.isCatalyst = true
         Current.clientEventStore = MockClientEventStore(onAddEvent: events.add)
-        Current.modelManager = models
 
         let api = ConnectingAPI(server: .fake())
         prepare(api.server)
@@ -106,7 +92,7 @@ struct HomeAssistantAPIConnectTests {
         } catch {
             result = .failure(error)
         }
-        return (api, models, events, result)
+        return (api, events, result)
     }
 
     @Test func aMissingIntegrationIsRegisteredAgainBeforeRefreshing() async throws {
@@ -128,7 +114,6 @@ struct HomeAssistantAPIConnectTests {
             "registerSensors",
             "updateSensors(\(LocationUpdateTrigger.Launch.rawValue))",
         ])
-        #expect(outcome.models.fetchedServers == [outcome.api.server.identifier])
         #expect(outcome.events.all == ["Integration is missing; registering."])
         #expect(connected.all.isEmpty == false)
     }
@@ -183,7 +168,6 @@ struct HomeAssistantAPIConnectTests {
             let outcome = await connect(updateRegistrationError: error)
             #expect(throws: (any Error).self) { try outcome.result.get() }
             #expect(outcome.api.steps == ["updateRegistration"])
-            #expect(outcome.models.fetchedServers.isEmpty)
         }
     }
 }
