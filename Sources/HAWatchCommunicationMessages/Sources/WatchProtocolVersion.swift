@@ -12,7 +12,7 @@ import Foundation
 /// - 4 — the watch reads the Assist responses the phone hands back in its `pong` (`PongPayload`).
 /// - 5 — the watch streams Assist recordings while they are made (`assistAudioStreamStart`).
 public enum WatchProtocolVersion {
-    public static let current = 5
+    public static let current = 6
 
     /// The version the phone must be at before the watch relays an HTTP request to it. An older
     /// phone drops the unknown identifier without replying, so relaying to one would cost a full
@@ -30,4 +30,9 @@ public enum WatchProtocolVersion {
     /// The version the phone must be at before the watch streams an Assist recording to it. An older
     /// phone drops the unknown identifiers, so the watch uploads the finished recording instead.
     public static let assistAudioStream = 5
+
+    /// The version the watch must be at before the phone streams it the Assist response as it is
+    /// written, and asks it to listen again when the response is a question. An older watch drops
+    /// the unknown identifiers, so it would only waste messages.
+    public static let assistStreamedResponse = 6
 }

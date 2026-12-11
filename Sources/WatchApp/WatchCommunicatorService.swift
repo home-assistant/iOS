@@ -12,6 +12,10 @@ protocol ImmediateCommunicatorServiceDelegate: AnyObject {
     func didReceiveError(code: String, message: String)
     /// The iPhone stopped listening to the audio stream `streamId`: the user stopped speaking.
     func didReceiveAudioStreamStop(streamId: String)
+    /// The response written so far, while the pipeline streams it.
+    func didReceiveStreamedResponse(_ text: String)
+    /// The response was a question, so the watch listens for the answer.
+    func didReceiveContinueConversation(_ payload: AssistContinueConversationPayload)
 }
 
 final class ImmediateCommunicatorService {
@@ -63,6 +67,18 @@ final class ImmediateCommunicatorService {
                 observer.delegate?
                     .didReceiveChatItem(AssistChatItem(content: payload.text, itemType: .output))
             }
+        case .assistStreamedResponse:
+            guard let payload = AssistTextResponsePayload(content: message.content) else {
+                Current.Log.error("Received assistStreamedResponse without content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveStreamedResponse(payload.text) })
+        case .assistContinueConversation:
+            guard let payload = AssistContinueConversationPayload(content: message.content) else {
+                Current.Log.error("Received assistContinueConversation without valid content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveContinueConversation(payload) })
         case .assistTTSResponse:
             guard let payload = AssistTTSResponsePayload(content: message.content) else {
                 Current.Log.error("Received assistTTSResponse without valid media URL")

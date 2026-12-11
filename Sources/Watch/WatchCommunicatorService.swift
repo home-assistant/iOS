@@ -24,6 +24,23 @@ final class WatchCommunicatorService {
         (Communicator.shared.counterpartProtocolVersion ?? 0) >= WatchProtocolVersion.assistResponsesInPong
     }
 
+    var watchReadsStreamedResponses: () -> Bool = {
+        (Communicator.shared.counterpartProtocolVersion ?? 0) >= WatchProtocolVersion.assistStreamedResponse
+    }
+
+    /// The streamed response goes to the watch at most this often: every message costs a round trip
+    /// over the watch link, and the pipeline streams a delta per token.
+    static let streamedResponseInterval: TimeInterval = 0.3
+
+    /// Runs an update of the streamed response once `streamedResponseInterval` passed. Injectable so
+    /// tests decide when it runs.
+    var scheduleStreamedResponseUpdate: (DispatchWorkItem) -> Void = { update in
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + WatchCommunicatorService.streamedResponseInterval,
+            execute: update
+        )
+    }
+
     var send: (HAWatchConnectivity.ImmediateMessage, @escaping (Error) -> Void) -> Void = {
         Communicator.shared.send($0, errorHandler: $1)
     }
@@ -46,6 +63,13 @@ final class WatchCommunicatorService {
     private var isAssistRunInProgress = false
     /// Counts the watch's Assist requests, so work finishing after a newer one started is dropped.
     private var assistRunID = 0
+    /// The response of the run in progress as the pipeline streams it.
+    private var streamedResponse = AssistStreamedResponseText()
+    /// Sends the streamed response to the watch once the interval since the last one has passed.
+    private var streamedResponseUpdate: DispatchWorkItem?
+    /// Whether the run in progress has the watch speak its response, from the server's audio or on
+    /// device, so a question back is answered once it has been heard.
+    private var assistRunSpeaksResponse = false
 
     /// One in-progress chunked audio upload from the watch.
     private struct AudioChunkSession {
@@ -1225,6 +1249,8 @@ extension WatchCommunicatorService {
 
     private func beginAssistRun() {
         assistRunID += 1
+        resetStreamedResponse()
+        assistRunSpeaksResponse = false
         undeliveredAssistMessages.removeAll()
         assistRunFirstSequence = assistMessageSequence + 1
         isAssistRunInProgress = true
@@ -1514,14 +1540,49 @@ extension WatchCommunicatorService {
 // MARK: - AssistServiceDelegate
 
 extension WatchCommunicatorService: AssistServiceDelegate {
+    /// The watch plays the response's audio itself, from the URL, as soon as there is some.
+    var playsStreamedResponseAudio: Bool { true }
+
+    func didStartStreamResponseMessage() {
+        streamedResponse.startMessage()
+    }
+
     func didReceiveStreamResponseChunk(_ content: String) {
-        /* no-op */
+        guard !content.isEmpty else { return }
+        streamedResponse.append(content)
+        guard watchReadsStreamedResponses(), streamedResponseUpdate == nil else { return }
+        let update = DispatchWorkItem { [weak self] in
+            self?.sendStreamedResponse()
+        }
+        streamedResponseUpdate = update
+        scheduleStreamedResponseUpdate(update)
+    }
+
+    /// Sends the whole response streamed so far. A message that does not get through is not kept
+    /// for the watch's next `pong`: a later one, or the final response, replaces it.
+    private func sendStreamedResponse() {
+        streamedResponseUpdate = nil
+        // Responses waiting for the watch's `pong` go first, in order; the final one will follow.
+        guard undeliveredAssistMessages.isEmpty, !streamedResponse.text.isEmpty else { return }
+        send(.init(
+            identifier: InteractiveImmediateResponses.assistStreamedResponse.rawValue,
+            content: AssistTextResponsePayload(text: streamedResponse.text).content
+        )) { error in
+            Current.Log.info("Could not push the streamed Assist response to the watch: \(error.localizedDescription)")
+        }
+    }
+
+    private func resetStreamedResponse() {
+        streamedResponseUpdate?.cancel()
+        streamedResponseUpdate = nil
+        streamedResponse = AssistStreamedResponseText()
     }
 
     func didReceiveEvent(_ event: Shared.AssistEvent) {
         Current.Log.info("Watch Assist received event: \(event)")
         if event == .runEnd {
             isAssistRunInProgress = false
+            askWatchToListenAgainIfNeeded()
         }
         // Voice activity detection heard the user stop speaking — the pipeline reads no audio after
         // that — or the run is over: the watch stops recording, as in-app Assist does.
@@ -1539,14 +1600,18 @@ extension WatchCommunicatorService: AssistServiceDelegate {
     }
 
     func didReceiveIntentEndContent(_ content: String) {
+        // The response holds only the last message, so the text streamed before a tool call is kept.
+        let text = streamedResponse.merged(withFinalResponse: content)
+        resetStreamedResponse()
         let message = HAWatchConnectivity.ImmediateMessage(
             identifier: InteractiveImmediateResponses.assistIntentEndResponse.rawValue,
-            content: AssistTextResponsePayload(text: content).content
+            content: AssistTextResponsePayload(text: text).content
         )
         sendMessage(message: message)
 
         let configuration = assistConfiguration()
         guard speaksOnDevice(configuration), !configuration.muteTTS else { return }
+        assistRunSpeaksResponse = true
         sendMessage(message: .init(
             identifier: InteractiveImmediateResponses.assistOnDeviceTTS.rawValue,
             content: AssistOnDeviceTTSPayload(
@@ -1565,6 +1630,7 @@ extension WatchCommunicatorService: AssistServiceDelegate {
     }
 
     func didReceiveTtsMediaUrl(_ mediaUrl: URL) {
+        assistRunSpeaksResponse = true
         let message = HAWatchConnectivity.ImmediateMessage(
             identifier: InteractiveImmediateResponses.assistTTSResponse.rawValue,
             content: AssistTTSResponsePayload(mediaURL: mediaUrl).content
@@ -1572,8 +1638,21 @@ extension WatchCommunicatorService: AssistServiceDelegate {
         sendMessage(message: message)
     }
 
+    /// The response was a question: the watch listens for the answer, once it has spoken the response
+    /// if it speaks one. Only the watch knows when its speech ends.
+    private func askWatchToListenAgainIfNeeded() {
+        guard let assistService, assistService.shouldStartListeningAgainAfterPlaybackEnd else { return }
+        assistService.resetShouldStartListeningAgainAfterPlaybackEnd()
+        guard watchReadsStreamedResponses() else { return }
+        sendMessage(message: .init(
+            identifier: InteractiveImmediateResponses.assistContinueConversation.rawValue,
+            content: AssistContinueConversationPayload(afterSpeech: assistRunSpeaksResponse).content
+        ))
+    }
+
     func didReceiveError(code: String, message: String) {
         isAssistRunInProgress = false
+        resetStreamedResponse()
         // The run the stream was feeding is over; the watch stops recording when it reads the error.
         dropAssistAudioStream(cancellingRun: false)
         let message = HAWatchConnectivity.ImmediateMessage(

@@ -14,6 +14,8 @@ final class WatchCommunicatorAssistTests: XCTestCase {
     private var configuration = AssistConfiguration()
     private var watchSpeaksOnDevice = true
     private var watchReadsResponsesFromPong = true
+    private var watchReadsStreamedResponses = true
+    private var streamedResponseUpdates: [DispatchWorkItem] = []
     private var watchUnreachable = false
     private var failsLater = false
     private var lateFailures: [() -> Void] = []
@@ -35,6 +37,8 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         configuration = AssistConfiguration()
         watchSpeaksOnDevice = true
         watchReadsResponsesFromPong = true
+        watchReadsStreamedResponses = true
+        streamedResponseUpdates = []
         watchUnreachable = false
         failsLater = false
         lateFailures = []
@@ -63,6 +67,8 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         }
         service.watchSpeaksOnDevice = { [weak self] in self?.watchSpeaksOnDevice ?? true }
         service.watchReadsAssistResponsesFromPong = { [weak self] in self?.watchReadsResponsesFromPong ?? true }
+        service.watchReadsStreamedResponses = { [weak self] in self?.watchReadsStreamedResponses ?? true }
+        service.scheduleStreamedResponseUpdate = { [weak self] in self?.streamedResponseUpdates.append($0) }
     }
 
     override func tearDown() {
@@ -1011,11 +1017,200 @@ final class WatchCommunicatorAssistTests: XCTestCase {
         XCTAssertEqual(assistService.assistSource, .text(input: "Lights on", pipelineId: "pipeline", expectTTS: true))
     }
 
-    func testStreamedResponseChunksAreNotForwarded() {
-        service.didReceiveStreamResponseChunk("partial answer")
+    // MARK: - Streamed response
 
+    private var streamedResponses: [String] {
+        messages(.assistStreamedResponse).compactMap { AssistTextResponsePayload(content: $0.content)?.text }
+    }
+
+    private var continueConversations: [AssistContinueConversationPayload] {
+        messages(.assistContinueConversation).compactMap { AssistContinueConversationPayload(content: $0.content) }
+    }
+
+    /// Runs the streamed response updates whose interval has passed, as the main queue would.
+    private func runStreamedResponseUpdates() {
+        let updates = streamedResponseUpdates
+        streamedResponseUpdates = []
+        updates.filter { !$0.isCancelled }.forEach { $0.perform() }
+    }
+
+    func testTheWatchPlaysStreamedResponseAudio() {
+        XCTAssertTrue(service.playsStreamedResponseAudio)
+    }
+
+    func testStreamedResponseGoesToTheWatchWholeAndAtMostOncePerInterval() {
+        sendPrompt("What is the weather?")
+        service.didStartStreamResponseMessage()
+        service.didReceiveStreamResponseChunk("It is ")
+        service.didReceiveStreamResponseChunk("")
+        service.didReceiveStreamResponseChunk("sunny.")
+        XCTAssertTrue(streamedResponses.isEmpty)
+        XCTAssertEqual(streamedResponseUpdates.count, 1)
+        runStreamedResponseUpdates()
+        XCTAssertEqual(streamedResponses, ["It is sunny."])
+
+        service.didStartStreamResponseMessage()
+        service.didReceiveStreamResponseChunk("And warm.")
+        runStreamedResponseUpdates()
+
+        XCTAssertEqual(streamedResponses, ["It is sunny.", "It is sunny.\n\nAnd warm."])
+    }
+
+    func testStreamedResponseIsNotSentToAWatchThatPredatesIt() {
+        watchReadsStreamedResponses = false
+        sendPrompt("What is the weather?")
+        service.didReceiveStreamResponseChunk("It is sunny.")
+        runStreamedResponseUpdates()
+
+        XCTAssertTrue(streamedResponses.isEmpty)
+        XCTAssertTrue(streamedResponseUpdates.isEmpty)
+    }
+
+    func testFinalResponseKeepsTheTextStreamedBeforeAToolCall() {
+        sendPrompt("Turn on the lights")
+        service.didStartStreamResponseMessage()
+        service.didReceiveStreamResponseChunk("Let me check.")
+        service.didStartStreamResponseMessage()
+        service.didReceiveIntentEndContent("The lights are on.")
+
+        let final = messages(.assistIntentEndResponse).compactMap { AssistTextResponsePayload(content: $0.content) }
+        XCTAssertEqual(final.map(\.text), ["Let me check.\n\nThe lights are on."])
+    }
+
+    func testFinalResponseReplacesAStreamedResponseStillWaitingToGo() {
+        sendPrompt("What is the weather?")
+        service.didReceiveStreamResponseChunk("It is sunny.")
+        service.didReceiveIntentEndContent("It is sunny.")
+        runStreamedResponseUpdates()
+
+        XCTAssertTrue(streamedResponses.isEmpty)
+        XCTAssertEqual(messages(.assistIntentEndResponse).count, 1)
+    }
+
+    func testANewRequestStartsANewStreamedResponse() {
+        sendPrompt("What is the weather?")
+        service.didReceiveStreamResponseChunk("It is sunny.")
+
+        sendPrompt("And tomorrow?")
+        service.didReceiveStreamResponseChunk("Rain.")
+        runStreamedResponseUpdates()
+
+        XCTAssertEqual(streamedResponses, ["Rain."])
+    }
+
+    func testStreamedResponseWaitsBehindResponsesKeptForThePong() {
+        sendPrompt("What is the weather?")
+        watchUnreachable = true
+        service.didReceiveSttContent("What is the weather?")
         flushMainQueue()
-        XCTAssertTrue(sentMessages.isEmpty)
+        watchUnreachable = false
+
+        service.didReceiveStreamResponseChunk("It is sunny.")
+        runStreamedResponseUpdates()
+
+        XCTAssertTrue(streamedResponses.isEmpty)
+    }
+
+    func testStreamedResponseTheWatchMissesIsNotKeptForThePong() {
+        sendPrompt("What is the weather?")
+        watchUnreachable = true
+        service.didReceiveStreamResponseChunk("It is sunny.")
+        runStreamedResponseUpdates()
+
+        XCTAssertFalse(
+            ping()
+                .contains { $0.identifier == InteractiveImmediateResponses.assistStreamedResponse.rawValue }
+        )
+    }
+
+    func testErrorDropsTheStreamedResponse() {
+        sendPrompt("What is the weather?")
+        service.didReceiveStreamResponseChunk("It is")
+        service.didReceiveError(code: "failed", message: "Failed")
+        service.didReceiveIntentEndContent("Late")
+
+        let final = messages(.assistIntentEndResponse).compactMap { AssistTextResponsePayload(content: $0.content) }
+        XCTAssertEqual(final.map(\.text), ["Late"])
+    }
+
+    func testStreamedResponseUpdatesRunOnTheMainQueueByDefault() {
+        service.scheduleStreamedResponseUpdate = WatchCommunicatorService().scheduleStreamedResponseUpdate
+        sendPrompt("What is the weather?")
+        service.didReceiveStreamResponseChunk("It is sunny.")
+
+        let sent = expectation(for: NSPredicate { [weak self] _, _ in
+            self?.streamedResponses == ["It is sunny."]
+        }, evaluatedWith: nil)
+        wait(for: [sent], timeout: 10)
+    }
+
+    // MARK: - Question back
+
+    func testQuestionBackWithServerSpeechListensAfterIt() {
+        startStream()
+        service.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/answer.mp3")!)
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        service.didReceiveIntentEndContent("Should I remind you?")
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: true)])
+        XCTAssertTrue(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+    }
+
+    func testQuestionBackSpokenOnTheWatchListensAfterIt() {
+        configuration.enableOnDeviceTTS = true
+        startStream()
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        service.didReceiveIntentEndContent("Should I remind you?")
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(messages(.assistOnDeviceTTS).count, 1)
+        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: true)])
+    }
+
+    func testMutedQuestionBackListensRightAway() {
+        configuration.muteTTS = true
+        startStream()
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        service.didReceiveIntentEndContent("Should I remind you?")
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: false)])
+    }
+
+    func testAnswerThatIsNotAQuestionDoesNotAskTheWatchToListen() {
+        startStream()
+        service.didReceiveIntentEndContent("It is sunny.")
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertTrue(continueConversations.isEmpty)
+        XCTAssertFalse(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+    }
+
+    func testAWatchThatPredatesItIsNotAskedToListen() {
+        watchReadsStreamedResponses = false
+        startStream()
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertTrue(continueConversations.isEmpty)
+        XCTAssertTrue(assistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+    }
+
+    func testTheNextRequestDoesNotInheritThePreviousSpeech() {
+        startStream()
+        service.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/answer.mp3")!)
+
+        startStream("answer")
+        assistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        service.didReceiveEvent(.runEnd)
+
+        XCTAssertEqual(continueConversations, [AssistContinueConversationPayload(afterSpeech: false)])
     }
 }
 

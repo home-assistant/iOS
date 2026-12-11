@@ -24,6 +24,13 @@ public enum InteractiveImmediateResponses: String, CaseIterable {
     case assistTextInputAck
     case assistSTTResponse
     case assistIntentEndResponse
+    /// Phone → watch: the response written so far, as `AssistTextResponsePayload`, while the
+    /// pipeline streams it. Each one holds the whole text so far; `assistIntentEndResponse` ends it.
+    case assistStreamedResponse
+    /// Phone → watch: the response to a spoken request was a question, so the watch listens for the
+    /// answer, once it has finished speaking the response if `AssistContinueConversationPayload` says
+    /// it speaks one.
+    case assistContinueConversation
     case assistTTSResponse
     case assistOnDeviceTTS
     case assistError

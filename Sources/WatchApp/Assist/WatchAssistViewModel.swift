@@ -53,7 +53,7 @@ final class WatchAssistViewModel: ObservableObject {
     private var timer: Timer?
 
     private let audioRecorder: any WatchAudioRecorderProtocol
-    private let audioPlayer: any AudioPlayerProtocol
+    private var audioPlayer: any AudioPlayerProtocol
     private let speechSynthesizer: any WatchSpeechSynthesizing
     private let immediateCommunicatorService: ImmediateCommunicatorService
     private let runtimeSessions: WatchExtendedRuntimeSessionHolding
@@ -61,6 +61,10 @@ final class WatchAssistViewModel: ObservableObject {
     /// Written prompt of an Assist prompt item: the session sends it instead of listening. `nil`
     /// for a regular voice session.
     private let prompt: String?
+    /// Listens again once a question back has been heard.
+    private let followUp = WatchAssistFollowUp()
+    /// The output bubble the streamed response is written into, until the final response replaces it.
+    private var streamedOutputID: String?
 
     @Published var assistService: WatchAssistService
 
@@ -82,6 +86,13 @@ final class WatchAssistViewModel: ObservableObject {
         self.prompt = prompt
         audioRecorder.delegate = self
         immediateCommunicatorService.addObserver(.init(delegate: self))
+        self.audioPlayer.delegate = self
+        speechSynthesizer.onFinished = { [weak self] in
+            self?.followUp.speechEnded()
+        }
+        followUp.onListenAgain = { [weak self] in
+            self?.listenAgain()
+        }
     }
 
     deinit {
@@ -105,6 +116,7 @@ final class WatchAssistViewModel: ObservableObject {
             showUnreacheableMessage()
             return
         }
+        followUp.requestStarted(byVoice: false)
         appendChatItem(.init(content: prompt, itemType: .input))
         state = .waitingForPipelineResponse
         assistService.assist(text: prompt) { [weak self] error in
@@ -131,6 +143,7 @@ final class WatchAssistViewModel: ObservableObject {
     }
 
     func endRoutine() {
+        followUp.cancel()
         finishPushToTalkPress()
         stopRecording()
         speechSynthesizer.stop()
@@ -226,6 +239,13 @@ final class WatchAssistViewModel: ObservableObject {
         audioRecorder.stopRecording()
     }
 
+    /// The response was a question and has been heard: record the answer.
+    private func listenAgain() {
+        guard state != .recording, state != .loading else { return }
+        Current.Log.info("Watch Assist listens for the answer to a question back")
+        startRecording()
+    }
+
     func startPingPong() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -285,6 +305,15 @@ final class WatchAssistViewModel: ObservableObject {
     func appendChatItem(_ item: AssistChatItem) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
+            // The final response replaces the streamed one, in the same bubble.
+            if item.itemType == .output, let streamedOutputID,
+               let index = chatItems.lastIndex(where: { $0.id == streamedOutputID }) {
+                self.streamedOutputID = nil
+                chatItems[index] = .init(id: streamedOutputID, content: item.content, itemType: .output)
+                showChatLoader = false
+                return
+            }
+            streamedOutputID = nil
             if chatItems.last?.itemType == .typing {
                 chatItems.removeLast()
             }
@@ -309,6 +338,7 @@ extension WatchAssistViewModel: @preconcurrency WatchAudioRecorderDelegate {
         // Set straight away rather than on a later turn of the main queue: a press that started the
         // recording can lift while the recorder is still being set up, and lifting must find it.
         state = .recording
+        followUp.requestStarted(byVoice: true)
         // The iPhone listens while the user speaks, and stops the recording once they are done.
         assistService.beginAudio(
             sampleRate: sampleRate,
@@ -372,19 +402,54 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
     }
 
     func didReceiveTTS(url: URL) {
-        let server = assistService.server
-        if server == nil {
-            Current.Log.error("Watch Assist could not resolve the session's server, TTS playback will stream")
+        runInMainThread { [weak self] in
+            guard let self else { return }
+            let server = assistService.server
+            if server == nil {
+                Current.Log.error("Watch Assist could not resolve the session's server, TTS playback will stream")
+            }
+            followUp.speechStarted()
+            audioPlayer.play(url: url, server: server)
         }
-        audioPlayer.play(url: url, server: server)
     }
 
     func didReceiveOnDeviceTTS(_ payload: AssistOnDeviceTTSPayload) {
-        speechSynthesizer.speak(payload)
+        runInMainThread { [weak self] in
+            self?.followUp.speechStarted()
+            self?.speechSynthesizer.speak(payload)
+        }
+    }
+
+    func didReceiveStreamedResponse(_ text: String) {
+        runInMainThread { [weak self] in
+            guard let self, state == .waitingForPipelineResponse, !text.isEmpty else { return }
+            if let streamedOutputID, let index = chatItems.lastIndex(where: { $0.id == streamedOutputID }) {
+                // Each message holds the whole text so far; one overtaken by a later one is dropped.
+                guard text.count > chatItems[index].content.count else { return }
+                chatItems[index] = .init(id: streamedOutputID, content: text, itemType: .output)
+            } else {
+                if chatItems.last?.itemType == .typing {
+                    chatItems.removeLast()
+                }
+                let item = AssistChatItem(content: text, itemType: .output)
+                streamedOutputID = item.id
+                chatItems.append(item)
+                showChatLoader = false
+            }
+        }
+    }
+
+    func didReceiveContinueConversation(_ payload: AssistContinueConversationPayload) {
+        runInMainThread { [weak self] in
+            self?.followUp.phoneAskedToListenAgain(afterSpeech: payload.afterSpeech)
+        }
     }
 
     func didReceiveError(code: String, message: String) {
         Current.Log.error("Watch Assist error: \(code)")
+        runInMainThread { [weak self] in
+            self?.followUp.cancel()
+        }
         appendChatItem(.init(content: message, itemType: .error))
         // The iPhone streams the recording into the run that failed, so there is nothing left to
         // send it to.
@@ -395,5 +460,19 @@ extension WatchAssistViewModel: ImmediateCommunicatorServiceDelegate {
 
     func didReceiveAudioStreamStop(streamId: String) {
         assistService.phoneStoppedListening(streamId: streamId)
+    }
+}
+
+extension WatchAssistViewModel: AudioPlayerDelegate {
+    func audioPlayerDidFinishPlaying(_ player: AudioPlayer) {
+        runInMainThread { [weak self] in
+            self?.followUp.speechEnded()
+        }
+    }
+
+    func volumeIsZero() {
+        runInMainThread { [weak self] in
+            self?.followUp.speechEnded()
+        }
     }
 }
