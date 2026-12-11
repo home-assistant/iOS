@@ -36,8 +36,22 @@ final class SensorPermissionRequester {
             return Current.motion.isActivityAvailable()
         case .focus:
             return Current.focusStatus.isAvailable()
-        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork:
+        case .location, .notification, .camera, .microphone, .speech, .bluetooth, .localNetwork,
+             .calendar, .mediaLibrary:
+            return Self.isOffered(permission)
+        }
+    }
+
+    /// Whether this build lists the permission at all, before asking whether the device supports it.
+    static func isOffered(_ permission: SensorPermission) -> Bool {
+        switch permission {
+        case .location, .notification, .motion, .focus, .camera, .microphone, .speech, .bluetooth,
+             .localNetwork:
             return true
+        case .calendar, .mediaLibrary:
+            // Only Labs sensors need these, and both are iPhone and iPad only: the Mac app's sandbox
+            // has no calendar entitlement, and the Music app's player doesn't exist there.
+            return SensorLabs.isAvailable && !Current.isCatalyst
         }
     }
 
@@ -62,6 +76,10 @@ final class SensorPermissionRequester {
             return .init(SFSpeechRecognizer.authorizationStatus())
         case .bluetooth:
             return .init(CBCentralManager.authorization)
+        case .calendar:
+            return .init(Current.systemStatus.calendarAuthorizationStatus())
+        case .mediaLibrary:
+            return .init(Current.systemStatus.mediaLibraryAuthorizationStatus())
         case .notification, .localNetwork:
             return .unknown
         }
@@ -161,6 +179,14 @@ final class SensorPermissionRequester {
                 Task { @MainActor in completion() }
             }
             bluetoothRequester?.request()
+        case .calendar:
+            Current.systemStatus.requestCalendarAccess {
+                Task { @MainActor in completion() }
+            }
+        case .mediaLibrary:
+            Current.systemStatus.requestMediaLibraryAccess {
+                Task { @MainActor in completion() }
+            }
         case .localNetwork:
             completion()
         }
@@ -172,7 +198,7 @@ final class SensorPermissionRequester {
         case .notification: return .notification
         case .motion: return .motion
         case .focus: return .focus
-        case .camera, .microphone, .speech, .bluetooth, .localNetwork: return nil
+        case .camera, .microphone, .speech, .bluetooth, .localNetwork, .calendar, .mediaLibrary: return nil
         }
     }
 }

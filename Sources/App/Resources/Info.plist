@@ -87,6 +87,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Report what the Music app is playing as a sensor.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Used to scan for Improv devices</string>
 	<key>NSBonjourServices</key>
@@ -96,6 +98,10 @@
 		<string>_matter._tcp</string>
 		<string>_wyoming._tcp</string>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Report your next calendar event as a sensor.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Report your next calendar event as a sensor.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos and send them to your Home Assistant server.</string>
 	<key>NSCrossWebsiteTrackingUsageDescription</key>

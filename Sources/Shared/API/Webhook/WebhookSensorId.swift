@@ -35,4 +35,20 @@ public enum WebhookSensorId: String, CaseIterable {
     case hingeAngle = "hinge_angle"
     case hingeStatus = "hinge_status"
     case devicePose = "device_pose"
+    case thermalState = "thermal_state"
+    case phoneCall = "phone_call"
+    case lowDataMode = "low_data_mode"
+    case expensiveNetwork = "expensive_network"
+    case vpn
+    case localIPAddress = "local_ip_address"
+    case timeZone = "time_zone"
+    case locale
+    case appearance
+    case screenOrientation = "screen_orientation"
+    case carPlay = "carplay"
+    case audioOutputDevice = "audio_output_device"
+    case appleWatch = "apple_watch"
+    case deviceLocked = "device_locked"
+    case nowPlaying = "now_playing"
+    case nextCalendarEvent = "next_calendar_event"
 }

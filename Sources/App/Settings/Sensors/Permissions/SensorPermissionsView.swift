@@ -49,7 +49,9 @@ struct SensorPermissionsView: View {
 extension SensorPermissionsView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         [SettingsSearchEntry(L10n.SettingsSensors.Permissions.header)]
-            + SensorPermission.allCases.map { SettingsSearchEntry($0.title) }
+            + SensorPermission.allCases
+            .filter { SensorPermissionRequester.isOffered($0) }
+            .map { SettingsSearchEntry($0.title) }
     }
 }
 

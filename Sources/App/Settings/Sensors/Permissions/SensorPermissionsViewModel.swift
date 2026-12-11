@@ -82,6 +82,8 @@ final class SensorPermissionsViewModel: ObservableObject {
         case .speech: return .speech
         case .bluetooth: return .bluetooth
         case .localNetwork: return .localNetwork
+        case .calendar: return .calendar
+        case .mediaLibrary: return .mediaLibrary
         }
     }
 }

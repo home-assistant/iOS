@@ -33,5 +33,7 @@ enum SensorForegroundAvailability {
         WebhookSensorId.hingeAngle.rawValue,
         WebhookSensorId.hingeStatus.rawValue,
         WebhookSensorId.devicePose.rawValue,
+        // iOS only tells an app its orientation while one of its scenes is on screen.
+        WebhookSensorId.screenOrientation.rawValue,
     ]
 }

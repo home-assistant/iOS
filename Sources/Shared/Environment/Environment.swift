@@ -512,6 +512,23 @@ public class AppEnvironment {
         $0.register(provider: DevicePoseSensor.self)
         $0.register(provider: HealthKitSensor.self)
         #endif
+        #if os(iOS)
+        $0.register(labsProvider: ThermalStateSensor.self)
+        $0.register(labsProvider: NetworkStatusSensor.self)
+        $0.register(labsProvider: RegionSensor.self)
+        $0.register(labsProvider: AppearanceSensor.self)
+        #endif
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        // CallKit, the audio route, the paired watch, the lock and the Music app are iPhone and iPad
+        // matters, a Mac window has no orientation, and the Mac app's sandbox has no calendar access.
+        $0.register(labsProvider: NextCalendarEventSensor.self)
+        $0.register(labsProvider: PhoneCallSensor.self)
+        $0.register(labsProvider: AudioRouteSensor.self)
+        $0.register(labsProvider: AppleWatchSensor.self)
+        $0.register(labsProvider: DeviceLockSensor.self)
+        $0.register(labsProvider: NowPlayingSensor.self)
+        $0.register(labsProvider: ScreenOrientationSensor.self)
+        #endif
     }
 
     public var localized = LocalizedManager()
@@ -852,6 +869,10 @@ public class AppEnvironment {
     public var location = Location()
 
     public var connectivity = ConnectivityWrapper()
+
+    #if os(iOS)
+    public var systemStatus = SystemStatusWrapper()
+    #endif
 
     public var focusStatus = FocusStatusWrapper()
 

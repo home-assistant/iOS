@@ -41,7 +41,7 @@ class SensorListViewModel: ObservableObject {
     /// link to their screen.
     var enabledHealthSensorCount: Int {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        return HealthKitMetric.all.filter { enabledUniqueIDs.contains($0.uniqueID) }.count
+        return HealthKitMetric.offered.filter { enabledUniqueIDs.contains($0.uniqueID) }.count
         #else
         return 0
         #endif
@@ -55,7 +55,7 @@ class SensorListViewModel: ObservableObject {
         #if os(iOS) && !targetEnvironment(macCatalyst)
         let term = searchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
         if L10n.SettingsSensors.Health.Sensors.title.localizedStandardContains(term) { return true }
-        return HealthKitMetric.all.contains { $0.name.localizedStandardContains(term) }
+        return HealthKitMetric.offered.contains { $0.name.localizedStandardContains(term) }
         #else
         return false
         #endif
