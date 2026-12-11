@@ -224,6 +224,7 @@ extension WebViewController {
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping (Bool) -> Void
     ) {
+        let completion = JavaScriptPanelCompletion(fallback: false, handler: completionHandler)
         // Without a touch to tell us where, an action sheet in the middle of a wide window isn't great:
         // compact widths get the bottom action sheet, everything else a centered alert.
         let style: UIAlertController.Style = webView.traitCollection.horizontalSizeClass == .compact
@@ -241,16 +242,16 @@ extension WebViewController {
         }
 
         alertController.addAction(UIAlertAction(title: L10n.Alerts.Confirm.ok, style: .default, handler: { _ in
-            completionHandler(true)
+            completion(true)
         }))
 
         alertController.addAction(UIAlertAction(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { _ in
-            completionHandler(false)
+            completion(false)
         }))
 
         if presentedViewController != nil {
             Current.Log.error("attempted to present an alert when already presenting, bailing")
-            completionHandler(false)
+            completion.callWithFallback()
         } else {
             present(alertController, animated: true, completion: nil)
         }
@@ -263,27 +264,32 @@ extension WebViewController {
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping (String?) -> Void
     ) {
+        let completion = JavaScriptPanelCompletion<String?>(fallback: nil, handler: completionHandler)
         let alertController = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
 
         alertController.addTextField { textField in
             textField.text = defaultText
         }
 
-        alertController.addAction(UIAlertAction(title: L10n.Alerts.Prompt.ok, style: .default, handler: { _ in
-            if let text = alertController.textFields?.first?.text {
-                completionHandler(text)
-            } else {
-                completionHandler(defaultText)
+        alertController.addAction(UIAlertAction(
+            title: L10n.Alerts.Prompt.ok,
+            style: .default,
+            handler: { [weak alertController] _ in
+                if let text = alertController?.textFields?.first?.text {
+                    completion(text)
+                } else {
+                    completion(defaultText)
+                }
             }
-        }))
+        ))
 
         alertController.addAction(UIAlertAction(title: L10n.Alerts.Prompt.cancel, style: .cancel, handler: { _ in
-            completionHandler(nil)
+            completion(nil)
         }))
 
         if presentedViewController != nil {
             Current.Log.error("attempted to present an alert when already presenting, bailing")
-            completionHandler(nil)
+            completion.callWithFallback()
         } else {
             present(alertController, animated: true, completion: nil)
         }
@@ -295,17 +301,18 @@ extension WebViewController {
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping () -> Void
     ) {
+        let completion = JavaScriptPanelCompletion<Void>(fallback: ()) { completionHandler() }
         let alertController = UIAlertController(title: nil, message: message, preferredStyle: .alert)
 
         alertController.addAction(UIAlertAction(title: L10n.Alerts.Alert.ok, style: .default, handler: { _ in
-            completionHandler()
+            completion(())
         }))
 
         alertController.popoverPresentationController?.sourceView = self.webView
 
         if presentedViewController != nil {
             Current.Log.error("attempted to present an alert when already presenting, bailing")
-            completionHandler()
+            completion.callWithFallback()
         } else {
             present(alertController, animated: true, completion: nil)
         }
