@@ -330,9 +330,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func checkForAlerts() {
+        let alerter = Current.serverAlerter
         firstly {
-            Current.serverAlerter.check(dueToUserInteraction: false)
+            alerter.check(dueToUserInteraction: false)
         }.done { [appCoordinator] alert in
+            alerter.markShown(alert: alert)
             appCoordinator().done { controller in
                 controller.show(alert: alert)
             }

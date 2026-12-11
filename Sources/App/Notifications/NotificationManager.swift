@@ -395,6 +395,15 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return
         }
 
+        // An alert the app posted itself (see `ServerAlerter`) belongs to no server: open its link.
+        if let alertURL = ServerAlerter.notificationURL(from: response.notification.request.content) {
+            Current.sceneManager.appCoordinator.done { _ in
+                URLOpener.shared.open(alertURL, options: [:], completionHandler: nil)
+            }
+            completionHandler()
+            return
+        }
+
         let userInfo = response.notification.request.content.userInfo
 
         Current.Log.verbose("User info in incoming notification \(userInfo) with response \(response)")

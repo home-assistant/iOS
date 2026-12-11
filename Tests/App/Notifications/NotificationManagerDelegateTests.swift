@@ -288,6 +288,40 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    /// A security alert the app posted itself belongs to no server: a tap opens the alert's link.
+    @Test func aTapOnAnAlertOpensItsLink() async throws {
+        let previousOpener = URLOpener.shared
+        let opener = MockURLOpener()
+        URLOpener.shared = opener
+        defer { URLOpener.shared = previousOpener }
+        let previousCoordinator: AppCoordinator? = Current.sceneManager.appCoordinator.isFulfilled
+            ? await withCheckedContinuation { continuation in
+                Current.sceneManager.appCoordinator.done { continuation.resume(returning: $0) }
+            }
+            : nil
+        let coordinator = MockAppCoordinator()
+        Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
+
+        try await withWorld { world in
+            let completed = try await respond(
+                world,
+                to: content(userInfo: [ServerAlerter.notificationURLKey: "https://example.com/alert"]),
+                action: UNNotificationDefaultActionIdentifier
+            )
+            #expect(completed)
+            let deadline = Date().addingTimeInterval(10)
+            while opener.openedURLs.isEmpty, Date() < deadline {
+                try await Task.sleep(nanoseconds: 10_000_000)
+            }
+            #expect(opener.openedURLs.map(\.url.absoluteString) == ["https://example.com/alert"])
+        }
+    }
+
     /// An action button is forwarded to the server; without a reachable URL there is no API, and the
     /// handler still completes.
     @Test func anActionWithoutAnAPICompletes() async throws {

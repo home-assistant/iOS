@@ -29,9 +29,14 @@ struct AppDelegateAlertsTests {
 
     private final class FakeServerAlerter: ServerAlerter {
         var result: Promise<ServerAlert> = .init(error: ServerAlerter.AlerterError.privacyDisabled)
+        var shown: [ServerAlert] = []
 
         override func check(dueToUserInteraction: Bool) -> Promise<ServerAlert> {
             result
+        }
+
+        override func markShown(alert: ServerAlert) {
+            shown.append(alert)
         }
     }
 
@@ -126,6 +131,8 @@ struct AppDelegateAlertsTests {
 
             try await waitUntil { !context.coordinator.shownAlerts.isEmpty }
             #expect(context.coordinator.shownAlerts == [alert])
+            // Showing it counts towards its launches and posts its notification.
+            #expect(alerter.shown == [alert])
             // Without notification categories there is no deprecation to warn about.
             #expect(context.coordinator.presentedViewControllers.isEmpty)
         }

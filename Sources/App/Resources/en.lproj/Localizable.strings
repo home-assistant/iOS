@@ -1634,6 +1634,10 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "Servers";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Add item";
 "settings.app_icon_shortcuts.duplicate_error" = "This item is already in your shortcuts.";
 "settings.app_icon_shortcuts.footer.title" = "iOS shows up to four shortcuts from the app icon quick actions menu.";
@@ -2107,6 +2111,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search.no_results.subtitle" = "Check the spelling or try a different search.";
 "settings.search.no_results.title" = "No results for “%@”";
 "settings.search.prompt" = "Search settings";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "quick actions, home screen, long press, launcher";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, features, testflight, sidebar";
 "settings.search_keywords.car_play" = "car, vehicle, driving, dashboard";

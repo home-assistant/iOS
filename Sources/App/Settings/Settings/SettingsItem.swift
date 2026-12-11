@@ -26,6 +26,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
     case permissions
     case privacy
     case debugging
+    case alerts
     case appLabs
     case whatsNew
 
@@ -54,6 +55,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .permissions: return L10n.SettingsSensors.Permissions.header
         case .privacy: return L10n.SettingsDetails.Privacy.title
         case .debugging: return L10n.Settings.Debugging.title
+        case .alerts: return L10n.Settings.Alerts.title
         case .appLabs: return L10n.Settings.AppLabs.title
         case .whatsNew: return L10n.Settings.WhatsNew.title
         }
@@ -95,6 +97,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .permissions: return .shieldKeyOutlineIcon
         case .privacy: return .lockOutlineIcon
         case .debugging: return .bugIcon
+        case .alerts: return .alertOutlineIcon
         case .appLabs: return .flaskOutlineIcon
         case .whatsNew: return .starIcon
         }
@@ -180,6 +183,8 @@ enum SettingsItem: String, Hashable, CaseIterable {
             PrivacyView()
         case .debugging:
             DebugView()
+        case .alerts:
+            ServerAlertsView()
         case .appLabs:
             AppLabsView()
         case .whatsNew:
@@ -263,6 +268,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .permissions: return L10n.Settings.SearchKeywords.permissions
         case .privacy: return L10n.Settings.SearchKeywords.privacy
         case .debugging: return L10n.Settings.SearchKeywords.debugging
+        case .alerts: return L10n.Settings.SearchKeywords.alerts
         case .appLabs: return L10n.Settings.SearchKeywords.appLabs
         case .whatsNew: return nil
         }
@@ -302,6 +308,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .permissions: return SensorPermissionsView.settingsSearchEntries
         case .privacy: return PrivacyView.settingsSearchEntries
         case .debugging: return DebugView.settingsSearchEntries
+        case .alerts: return ServerAlertsView.settingsSearchEntries
         case .appLabs: return AppLabsView.settingsSearchEntries
         case .help, .whatsNew: return []
         }

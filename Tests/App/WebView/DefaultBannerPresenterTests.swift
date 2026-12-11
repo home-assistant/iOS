@@ -308,10 +308,6 @@ struct DefaultBannerPresenterTests {
         let opener = MockURLOpener()
         URLOpener.shared = opener
         defer { URLOpener.shared = previousOpener }
-        let handledKey = "ServerAlerterViewedAlerts"
-        let previousHandled = Current.settingsStore.prefs.stringArray(forKey: handledKey)
-        defer { Current.settingsStore.prefs.set(previousHandled, forKey: handledKey) }
-
         let controller = WebViewController(server: .fake())
         let presenter = RecordingBannerPresenter()
         controller.bannerPresenter = presenter
@@ -338,8 +334,7 @@ struct DefaultBannerPresenterTests {
 
         shown.action?.handler()
         #expect(opener.openedURLs.map(\.url) == [link])
-
-        shown.onDismiss?()
-        #expect(Current.settingsStore.prefs.stringArray(forKey: handledKey)?.contains("alert-1") == true)
+        // Launches are counted when the alert is shown, not when its banner is dismissed.
+        #expect(shown.onDismiss == nil)
     }
 }

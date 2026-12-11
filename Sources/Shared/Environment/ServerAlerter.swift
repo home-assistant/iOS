@@ -1,5 +1,6 @@
 import Foundation
 import PromiseKit
+import UserNotifications
 
 public struct ServerAlert: Codable, Equatable {
     public struct VersionRequirement: Codable, Equatable {
@@ -100,7 +101,19 @@ public struct ServerAlert: Codable, Equatable {
 }
 
 public class ServerAlerter {
+    /// The `userInfo` key under which an alert's notification carries the URL a tap opens.
+    public static let notificationURLKey = "server_alert_url"
+
+    /// How many launches show an alert's banner before it stays hidden.
+    static let maximumDisplayCount = 2
+
     private var apiUrl: URL { URL(string: "https://alerts.home-assistant.io/mobile.json")! }
+
+    private let addRequest: (UNNotificationRequest) -> Void
+
+    public init(addRequest: @escaping (UNNotificationRequest) -> Void = { Current.userNotificationCenter.add($0) }) {
+        self.addRequest = addRequest
+    }
 
     enum AlerterError: LocalizedError {
         case privacyDisabled
@@ -125,20 +138,7 @@ public class ServerAlerter {
                 when(fulfilled: Current.apis.compactMap(\.connection.caches.user).map { $0.once().promise })
             )
         }.map { [self] data, users -> [ServerAlert] in
-            // allows individual alerts to fail to parse, in case e.g. somebody typos something
-            struct FailableServerAlert: Decodable {
-                var alert: ServerAlert?
-                init(from decoder: Decoder) throws {
-                    self.alert = try? ServerAlert(from: decoder)
-                }
-            }
-            return try with(JSONDecoder()) {
-                $0.dateDecodingStrategy = .iso8601
-                $0.keyDecodingStrategy = .convertFromSnakeCase
-            }
-            .decode([FailableServerAlert].self, from: data)
-            .compactMap(\.alert)
-            .filter { alert in
+            try decode(data).filter { alert in
                 guard !isHandled(alert: alert) else {
                     return false
                 }
@@ -160,15 +160,61 @@ public class ServerAlerter {
         }.firstValue
     }
 
-    private var allHandledKeys: String { "ServerAlerterViewedAlerts" }
+    /// Every published alert, newest first, whether or not it applies to this device.
+    public func allAlerts() async throws -> [ServerAlert] {
+        let (data, _) = try await URLSession.shared.data(from: apiUrl)
+        return try decode(data).sorted { $0.date > $1.date }
+    }
 
-    public func markHandled(alert: ServerAlert) {
-        var viewed = Current.settingsStore.prefs.stringArray(forKey: allHandledKeys) ?? []
-        viewed.append(alert.id)
-        Current.settingsStore.prefs.set(viewed, forKey: allHandledKeys)
+    private func decode(_ data: Data) throws -> [ServerAlert] {
+        // allows individual alerts to fail to parse, in case e.g. somebody typos something
+        struct FailableServerAlert: Decodable {
+            var alert: ServerAlert?
+            init(from decoder: Decoder) throws {
+                self.alert = try? ServerAlert(from: decoder)
+            }
+        }
+        return try with(JSONDecoder()) {
+            $0.dateDecodingStrategy = .iso8601
+            $0.keyDecodingStrategy = .convertFromSnakeCase
+        }
+        .decode([FailableServerAlert].self, from: data)
+        .compactMap(\.alert)
+    }
+
+    private var allShownKeys: String { "ServerAlerterViewedAlerts" }
+    private var allNotifiedKeys: String { "ServerAlerterNotifiedAlerts" }
+
+    /// Records that the alert's banner was shown, so it stops showing after `maximumDisplayCount`
+    /// launches, and posts it as a local notification the first time.
+    public func markShown(alert: ServerAlert) {
+        var shown = Current.settingsStore.prefs.stringArray(forKey: allShownKeys) ?? []
+        shown.append(alert.id)
+        Current.settingsStore.prefs.set(shown, forKey: allShownKeys)
+        notifyIfNeeded(alert: alert)
     }
 
     private func isHandled(alert: ServerAlert) -> Bool {
-        Current.settingsStore.prefs.stringArray(forKey: allHandledKeys)?.contains(alert.id) == true
+        let shown = Current.settingsStore.prefs.stringArray(forKey: allShownKeys) ?? []
+        return shown.filter { $0 == alert.id }.count >= Self.maximumDisplayCount
+    }
+
+    /// Posts the alert as a local notification, once per alert however often it is shown.
+    private func notifyIfNeeded(alert: ServerAlert) {
+        var notified = Current.settingsStore.prefs.stringArray(forKey: allNotifiedKeys) ?? []
+        guard !notified.contains(alert.id) else { return }
+        notified.append(alert.id)
+        Current.settingsStore.prefs.set(notified, forKey: allNotifiedKeys)
+
+        let content = UNMutableNotificationContent()
+        content.body = alert.message
+        content.sound = .default
+        content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
+        addRequest(UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil))
+    }
+
+    /// The URL a tap on an alert's notification opens, or nil for any other notification.
+    public static func notificationURL(from content: UNNotificationContent) -> URL? {
+        (content.userInfo[notificationURLKey] as? String).flatMap(URL.init(string:))
     }
 }

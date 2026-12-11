@@ -459,9 +459,6 @@ extension WebViewController {
                     URLOpener.shared.open(alert.url, options: [:], completionHandler: nil)
                 }
             ),
-            onDismiss: {
-                Current.serverAlerter.markHandled(alert: alert)
-            },
             dimmingAccessibilityLabel: L10n.cancelLabel
         ))
     }

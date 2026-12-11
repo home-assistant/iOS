@@ -10,18 +10,20 @@ struct SettingsSectionLayoutTests {
     }
 
     /// The iOS list renders What's New, Beta Tester Updates and About after the objective groups,
-    /// so App Labs has to be held back from that batch to end up below them.
-    @Test("App Labs is held back from the groups rendered above the trailing rows")
-    func appLabsIsNotRenderedWithTheOtherGroups() {
+    /// so Alerts and App Labs have to be held back from that batch to end up below them.
+    @Test("Alerts and App Labs are held back from the groups rendered above the trailing rows")
+    func alertsAndAppLabsAreNotRenderedWithTheOtherGroups() {
+        #expect(SettingsSection.groupsBelowTrailingRows == [.alerts, .appLabs])
         let groups = SettingsSection.groupsAboveTrailingRows
-        #expect(!groups.contains(.appLabs))
-        #expect(groups == Array(SettingsSection.allCases.dropLast()))
+        #expect(groups == Array(SettingsSection.allCases.dropLast(2)))
     }
 
-    @Test("The App Labs section has no header, since its only row names it")
-    func appLabsSectionHasNoHeader() {
+    @Test("The Alerts and App Labs sections have no header, since their only row names them")
+    func standaloneSectionsHaveNoHeader() {
+        #expect(SettingsSection.alerts.header == nil)
+        #expect(SettingsSection.alerts.allItems == [.alerts])
         #expect(SettingsSection.appLabs.header == nil)
-        for section in SettingsSection.allCases where section != .appLabs {
+        for section in SettingsSection.allCases where ![.alerts, .appLabs].contains(section) {
             #expect(section.header?.isEmpty == false, "\(section.rawValue) has no header")
         }
     }

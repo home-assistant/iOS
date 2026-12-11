@@ -184,8 +184,8 @@ struct SettingsView: View {
                     }
                 }
 
-                // App Labs sits below every other row, experiments last.
-                settingsSections([.appLabs], matching: nil)
+                // Alerts and App Labs sit below every other row, experiments last.
+                settingsSections(SettingsSection.groupsBelowTrailingRows, matching: nil)
             }
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)
