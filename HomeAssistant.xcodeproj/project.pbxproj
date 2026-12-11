@@ -285,6 +285,9 @@
 		DE51600000000000000000E5 /* HAModels in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000E4 /* HAModels */; };
 		DE51600000000000000000F3 /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000F2 /* HANetworking */; };
 		DE51600000000000000000F5 /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000F4 /* HANetworking */; };
+		DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001A2 /* HAAuthKitUI */; };
+		DE51600000000000000001B3 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001B2 /* HAAuthKit */; };
+		DE51600000000000000001B5 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001B4 /* HAAuthKit */; };
 		E33F645682064B22AC4CDFBB /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = C6ACD1840F0E4F5FBFDDE88B /* SFSafeSymbols */; };
 		FA11C0DE0000000000000101 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11C0DE0000000000000100 /* BackgroundRefreshManager.swift */; };
 		FF145C6710814841A155EF62 /* ForceCloseWarningManager.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74711C3AB8FE4BA7A9C3175D /* ForceCloseWarningManager.test.swift */; };
@@ -2919,6 +2922,7 @@
 				DE51600000000000000000A5 /* HADesignSystem in Frameworks */,
 				DE51600000000000000000D5 /* HAIconic in Frameworks */,
 				DE51600000000000000000F5 /* HANetworking in Frameworks */,
+				DE51600000000000000001B5 /* HAAuthKit in Frameworks */,
 				DE51600000000000000000B5 /* WebhookCrypto in Frameworks */,
 				DE51600000000000000000E5 /* HAModels in Frameworks */,
 				CAFEBABE00000000000000A5 /* HAWatchCommunicationMessages in Frameworks */,
@@ -2953,6 +2957,8 @@
 				DE51600000000000000000A3 /* HADesignSystem in Frameworks */,
 				DE51600000000000000000D3 /* HAIconic in Frameworks */,
 				DE51600000000000000000F3 /* HANetworking in Frameworks */,
+				DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */,
+				DE51600000000000000001B3 /* HAAuthKit in Frameworks */,
 				DE51600000000000000000B3 /* WebhookCrypto in Frameworks */,
 				DE51600000000000000000E3 /* HAModels in Frameworks */,
 				CAFEBABE00000000000000A3 /* HAWatchCommunicationMessages in Frameworks */,
@@ -3824,6 +3830,7 @@
 				DE51600000000000000000A4 /* HADesignSystem */,
 				DE51600000000000000000D4 /* HAIconic */,
 				DE51600000000000000000F4 /* HANetworking */,
+				DE51600000000000000001B4 /* HAAuthKit */,
 				DE51600000000000000000B4 /* WebhookCrypto */,
 				DE51600000000000000000E4 /* HAModels */,
 				CAFEBABE00000000000000A4 /* HAWatchCommunicationMessages */,
@@ -3941,6 +3948,8 @@
 				DE51600000000000000000A2 /* HADesignSystem */,
 				DE51600000000000000000D2 /* HAIconic */,
 				DE51600000000000000000F2 /* HANetworking */,
+				DE51600000000000000001A2 /* HAAuthKitUI */,
+				DE51600000000000000001B2 /* HAAuthKit */,
 				DE51600000000000000000B2 /* WebhookCrypto */,
 				DE51600000000000000000E2 /* HAModels */,
 				CAFEBABE00000000000000A2 /* HAWatchCommunicationMessages */,
@@ -4223,6 +4232,7 @@
 				DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */,
 				DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */,
 				DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */,
+				DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */,
 				DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */,
 				DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */,
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
@@ -6333,6 +6343,14 @@
 				version = 8.2.0;
 			};
 		};
+		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HAAuthKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.1;
+			};
+		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/home-assistant/HAKit.git";
@@ -6880,6 +6898,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */;
 			productName = HANetworking;
+		};
+		DE51600000000000000001A2 /* HAAuthKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKitUI;
+		};
+		DE51600000000000000001B2 /* HAAuthKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKit;
+		};
+		DE51600000000000000001B4 /* HAAuthKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKit;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
 			isa = XCSwiftPackageProductDependency;

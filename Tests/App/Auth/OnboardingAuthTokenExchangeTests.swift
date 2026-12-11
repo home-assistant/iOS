@@ -26,6 +26,29 @@ struct OnboardingAuthTokenExchangeTests {
         #expect(token.refreshToken == "refresh-1")
     }
 
+    /// A server that was given a client certificate during onboarding gets a session that can present
+    /// it, whether or not this particular request is asked for one.
+    @Test func exchangesTheCodeWithAClientCertificateConfigured() async throws {
+        let body = #"{"access_token":"access-2","refresh_token":"refresh-2","expires_in":1800,"token_type":"Bearer"}"#
+        let server = try CannedHTTPResponseServer(
+            response: CannedHTTPResponseServer.httpResponse(status: "200 OK", body: body)
+        )
+        defer { server.stop() }
+        let portValue = await server.waitForPort()
+        let port = try #require(portValue)
+        let baseURL = try #require(URL(string: "http://127.0.0.1:\(port)"))
+
+        let token = try await AuthenticationAPI.fetchToken(
+            authorizationCode: "auth-code",
+            baseURL: baseURL,
+            exceptions: SecurityExceptions(),
+            clientCertificate: ClientCertificate(keychainIdentifier: UUID().uuidString, displayName: "Unused")
+        ).asyncValue()
+
+        #expect(token.accessToken == "access-2")
+        #expect(token.refreshToken == "refresh-2")
+    }
+
     @Test func aRefusedExchangeFails() async throws {
         let server = try CannedHTTPResponseServer(
             response: CannedHTTPResponseServer.httpResponse(

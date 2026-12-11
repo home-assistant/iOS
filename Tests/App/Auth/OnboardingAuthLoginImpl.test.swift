@@ -94,4 +94,15 @@ class OnboardingAuthLoginImplTests: XCTestCase {
         XCTAssertEqual(details.url.path, "/auth/authorize")
         XCTAssertEqual(details.url.queryItems?["response_type"], "code")
     }
+
+    /// An address typed without its scheme has no host. A login address is still built from it, as
+    /// it always was, and it is the steps that follow that report that it cannot be reached.
+    func testAuthDetailsForAnAddressWithoutAHostAreStillBuilt() throws {
+        let details = try OnboardingAuthDetails(baseURL: XCTUnwrap(URL(string: "homeassistant.local:8123")))
+
+        XCTAssertNil(details.url.host)
+        XCTAssertEqual(details.url.scheme, "homeassistant.local")
+        XCTAssertEqual(details.url.path, "/auth/authorize")
+        XCTAssertEqual(details.url.queryItems?["response_type"], "code")
+    }
 }
