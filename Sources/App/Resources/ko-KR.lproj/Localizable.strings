@@ -1096,7 +1096,7 @@
 "live_activity.sample.count_down.note" = "when: 2700 및 when_relative: true를 사용하는 크로노미터 — 45분 카운트다운입니다. 색상이 적용된 타이머 막대(progress_bar_color)는 시간이 지남에 따라 줄어듭니다.";
 "live_activity.sample.count_down.summary" = "주방 타이머처럼 45분 카운트다운.";
 "live_activity.sample.count_down.title" = "오븐 타이머 · 45분 카운트다운";
-"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
+"live_activity.sample.count_up.elapsed_note" = "when: 0, when_relative: true인 chronometer는 \"now\"로 해석되므로 타이머가 0:00부터 시작해 활동이 시작된 후 경과 시간을 표시합니다. 음수 when 값은 더 이전 시점부터 시작합니다. 예를 들어 when: -600이면 10:00부터 카운트업합니다. 카운트업에는 종료 시각이 없으므로 진행률 표시줄이 없습니다.";
 "live_activity.sample.count_up.note" = "when: 0 및 when_relative: true를 사용하는 크로노미터는 \"지금\"으로 해결되므로 타이머가 카운트업됩니다 — 활동이 시작된 이후 경과된 시간을 표시합니다. 진행률 막대 없음: 제한 없는 카운트업에는 끝이 없습니다. 목표를 향해 카운트업하려면 대신 음수 when을 사용하세요.";
 "live_activity.sample.count_up.summary" = "0부터 카운트업하는 타이머.";
 "live_activity.sample.count_up.title" = "세탁기 · 카운트업 타이머";
@@ -1136,10 +1136,10 @@
 "live_activity.sample.washing.note" = "진행률이 이름이 지정된 5개 단계를 따라 진행되고 criticalText는 현재 단계를 표시합니다. 완료되면 아이콘이 확인 표시로 바뀝니다.";
 "live_activity.sample.washing.summary" = "각 단계를 거쳐 진행되는 세탁 사이클.";
 "live_activity.sample.washing.title" = "세탁기 · 단계 레이블";
-"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
-"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
-"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
-"live_activity.sample.workout.title" = "Workout · 20 min Session";
+"live_activity.sample.workout.note" = "when: 1200, when_relative: true인 chronometer는 20:00부터 카운트다운합니다. progress_bar_direction: increasing을 설정하면 색이 있는 막대가 줄어드는 대신 채워져 세션 진행 정도를 보여 줍니다.";
+"live_activity.sample.workout.summary" = "시간이 지나면서 막대가 채워지는 20분 세션입니다.";
+"live_activity.sample.workout.timer_note" = "when: 1200, when_relative: true인 chronometer는 20:00부터 카운트다운합니다. progress_bar_direction: increasing을 설정하면 막대가 줄어드는 대신 채워집니다. timer_start는 막대의 시작 위치를 고정하므로 업데이트하거나 다시 그려도 위치가 유지됩니다.";
+"live_activity.sample.workout.title" = "운동 · 20분 세션";
 "live_activity.samples.animated_footer" = "시작하면 활동이 여러 업데이트 단계를 거쳐 진행됩니다. 실시간으로 확인하려면 화면을 잠그세요.";
 "live_activity.samples.animated_title" = "샘플 · 애니메이션";
 "live_activity.samples.copied" = "복사됨";
@@ -2217,10 +2217,10 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.widgets.select.footer.title" = "이 엔티티를 추가할 위젯을 선택하세요.";
 "settings.widgets.select.item_count.title" = "%li개 항목";
 "settings.widgets.select.title" = "위젯에 추가";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "탭 동작이 기본값일 때 모든 위젯의 엔티티 타일이 수행할 동작입니다. 선택한 동작을 지원하지 않는 엔티티는 자체 동작을 유지합니다.";
+"settings.widgets.tile_actions.title" = "엔티티 타일";
 "settings.widgets.title" = "위젯";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "여기에서 만든 위젯은 위젯 갤러리에서 위젯을 추가할 때 \"%@\" 위젯에서 사용할 수 있습니다.";
 "settings.widgets.your_widgets.title" = "내 위젯";
 "settings_details.actions.actions_synced.empty" = "동기화된 동작 없음";
 "settings_details.actions.actions_synced.footer" = ".yaml에 정의된 동작은 기기에서 편집할 수 없습니다.";

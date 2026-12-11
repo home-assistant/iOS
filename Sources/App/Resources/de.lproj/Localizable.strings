@@ -2703,7 +2703,7 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "watch.complications.builder.source_template" = "Template";
 "watch.complications.builder.source_template_subtitle" = "Administratorrechte erforderlich";
 "watch.complications.builder.style" = "Stil";
-"watch.complications.builder.template_evaluating" = "Template wird ausgewertet…";
+"watch.complications.builder.template_evaluating" = "Template wird ausgewertet …";
 "watch.complications.builder.template_invalid_hex" = "Das Ergebnis ist keine Hex-Farbangabe (z. B. #FF9500)";
 "watch.complications.builder.template_no_result" = "Der Server hat kein Ergebnis zurückgegeben. Überprüfe das Template auf Fehler.";
 "watch.complications.builder.template_result" = "Ergebnis";
@@ -3169,7 +3169,7 @@ Solange keine URL als sicher gilt, werden die Daten dieses Servers nicht mit der
 "watch.sync.not_reachable.title" = "iPhone nicht erreichbar";
 "watch.sync.progress" = "%1$li/%2$li";
 "watch.sync.retry" = "Erneut versuchen";
-"watch.sync.starting" = "Synchronisierung wird gestartet…";
+"watch.sync.starting" = "Synchronisierung wird gestartet …";
 "web_view.add_to.option.AppleWatch.title" = "Apple Watch";
 "web_view.add_to.option.CarPlay.title" = "CarPlay";
 "web_view.add_to.option.Deeplink.title" = "Deeplink";
