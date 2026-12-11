@@ -109,8 +109,8 @@
         "package": "haauthkit",
         "repositoryURL": "https://github.com/bgoncal/HAAuthKit.git",
         "state": {
-          "revision": "66f132c74f898dd0568baa7d61752cad19615f39",
-          "version": "0.3.1"
+          "revision": "3135cb7c4f5a0bef4718da57a4016e759f2ba7d5",
+          "version": "0.3.2"
         }
       },
       {

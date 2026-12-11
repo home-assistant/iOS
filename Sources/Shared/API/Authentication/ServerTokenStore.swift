@@ -10,6 +10,7 @@ struct ServerTokenStore: HATokenStore, @unchecked Sendable {
         HATokenInfo(server.info.token)
     }
 
+    /// One step, as HAAuthKit requires: `Server.update` does not let another update in between.
     func update(_ body: (inout HATokenInfo?) -> Void) {
         server.update { info in
             var token: HATokenInfo? = HATokenInfo(info.token)

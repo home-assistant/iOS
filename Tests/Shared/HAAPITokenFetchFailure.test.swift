@@ -16,7 +16,7 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
 
     /// Websocket auth waits on token refresh, so token refresh must never depend on the async
     /// network-info path: here that path hangs outright, and the refresh must still settle.
-    func testRefreshTokenSettlesEvenWhenNetworkInfoRefreshHangs() {
+    func testRefreshTokenSettlesEvenWhenNetworkInfoRefreshHangs() async {
         let previousRefreshNetworkInformation = Current.connectivity.refreshNetworkInformation
         defer { Current.connectivity.refreshNetworkInformation = previousRefreshNetworkInformation }
         Current.connectivity.refreshNetworkInformation = {
@@ -28,13 +28,12 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
         })
         let api = AuthenticationAPI(server: server)
 
-        let rejected = expectation(description: "refresh rejected without an active URL")
-        api.refreshTokenWith(tokenInfo: server.info.token).catch { error in
+        do {
+            _ = try await api.refreshedToken(for: server.info.token)
+            XCTFail("a refresh has nowhere to go without an active URL")
+        } catch {
             XCTAssertTrue(error is ServerConnectionError)
-            rejected.fulfill()
         }
-
-        wait(for: [rejected], timeout: 1)
     }
 
     /// Revoking resolves the address the same way, so it settles too when there is none.
@@ -65,9 +64,9 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
         }
     }
 
-    /// Callers, logs and the onboarding error screen know a refused token request as Alamofire's
-    /// failed validation wrapping the server's reason.
-    func testRefusedRefreshIsReportedAsAFailedValidationWrappingTheReason() async {
+    /// The token manager reads a refused refresh as the server gave it, which is how it tells a
+    /// session that ended from a request that merely failed.
+    func testRefusedRefreshIsThrownAsTheServersReason() async {
         let descriptor = stub(condition: { $0.url?.path == "/auth/token" }, response: { _ in
             HTTPStubsResponse(jsonObject: ["error": "invalid_grant"], statusCode: 400, headers: nil)
         })
@@ -76,15 +75,39 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
         let api = AuthenticationAPI(server: server)
 
         do {
-            _ = try await api.refreshTokenWith(tokenInfo: server.info.token).asyncValue()
+            _ = try await api.refreshedToken(for: server.info.token)
             XCTFail("a refused refresh must not hand out a token")
+        } catch {
+            XCTAssertEqual(
+                error as? AuthenticationAPI.AuthenticationError,
+                .serverError(statusCode: 400, errorCode: "invalid_grant", error: nil)
+            )
+        }
+    }
+
+    /// Callers that predate async, logs and the onboarding error screen know a refused token request
+    /// as Alamofire's failed validation wrapping the server's reason.
+    func testRefusedExchangeIsReportedAsAFailedValidationWrappingTheReason() async throws {
+        let descriptor = stub(condition: { $0.url?.path == "/auth/token" }, response: { _ in
+            HTTPStubsResponse(jsonObject: ["error": "invalid_request"], statusCode: 400, headers: nil)
+        })
+        defer { HTTPStubs.removeStub(descriptor) }
+        let baseURL = try XCTUnwrap(URL(string: "http://127.0.0.1:8123"))
+
+        do {
+            _ = try await AuthenticationAPI.fetchToken(
+                authorizationCode: "code",
+                baseURL: baseURL,
+                exceptions: SecurityExceptions()
+            ).asyncValue()
+            XCTFail("a refused exchange must not hand out a token")
         } catch {
             guard case AFError.responseValidationFailed(reason: .customValidationFailed) = error else {
                 return XCTFail("expected Alamofire's failed validation, got \(error)")
             }
             XCTAssertEqual(
                 error.authenticationAPIError,
-                .serverError(statusCode: 400, errorCode: "invalid_grant", error: nil)
+                .serverError(statusCode: 400, errorCode: "invalid_request", error: nil)
             )
         }
     }
@@ -118,6 +141,33 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
 
         let other = URLError(.timedOut)
         XCTAssertEqual(AuthenticationAPI.alamofireError(for: other) as? URLError, other)
+
+        // The reason is read from the refusal itself as well as from Alamofire's wrapping of it.
+        XCTAssertEqual(refusal.authenticationAPIError, refusal)
+        XCTAssertNil(other.authenticationAPIError)
+    }
+
+    /// The token requests go out through the app's Alamofire session, and come back as the body with
+    /// the HTTP response whatever its status, or as the failure.
+    func testAFinishedRequestIsHandedOverAsItsAnswerOrItsFailure() throws {
+        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:9/auth/token"))
+        let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: nil))
+
+        let answered = try AlamofireAuthTransport.answer(from: .success(Data("No".utf8)), response: response).get()
+        XCTAssertEqual(answered.0, Data("No".utf8))
+        XCTAssertEqual(answered.1.statusCode, 403)
+
+        let empty = try AlamofireAuthTransport.answer(from: .success(nil), response: response).get()
+        XCTAssertEqual(empty.0, Data())
+
+        XCTAssertThrowsError(
+            try AlamofireAuthTransport.answer(from: .failure(.explicitlyCancelled), response: response).get()
+        ) { error in
+            XCTAssertTrue((error as? AFError)?.isExplicitlyCancelledError == true)
+        }
+        XCTAssertThrowsError(try AlamofireAuthTransport.answer(from: .success(Data()), response: nil).get()) { error in
+            XCTAssertEqual((error as? URLError)?.code, .badServerResponse)
+        }
     }
 
     /// Debug builds are a client of their own, with their own callback scheme, so a development build

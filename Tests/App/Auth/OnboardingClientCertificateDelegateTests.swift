@@ -1,10 +1,15 @@
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// The challenges the token exchange answers when the server being onboarded asks for a client
 /// certificate: the one onboarding imported is presented, and everything else is left to Alamofire.
+///
+/// Shared state: the keychain entry of an imported certificate is keyed by the certificate, which
+/// other suites import and delete too.
+@Suite(.sharedState)
 struct OnboardingClientCertificateDelegateTests {
     private final class ChallengeSender: NSObject, URLAuthenticationChallengeSender {
         func use(_ credential: URLCredential, for challenge: URLAuthenticationChallenge) {}

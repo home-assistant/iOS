@@ -6348,7 +6348,7 @@
 			repositoryURL = "https://github.com/bgoncal/HAAuthKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.3.1;
+				version = 0.3.2;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

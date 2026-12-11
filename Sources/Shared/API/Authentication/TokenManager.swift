@@ -44,15 +44,7 @@ public final class TokenManager: @unchecked Sendable {
         self.manager = HATokenManager(
             store: ServerTokenStore(server: server),
             refresh: { tokenInfo in
-                do {
-                    return try await HATokenInfo(
-                        authenticationAPI.refreshTokenWith(tokenInfo: TokenInfo(tokenInfo)).asyncValue()
-                    )
-                } catch {
-                    // The refusal as HAAuthKit knows it, which is how it tells a dead session from a
-                    // request that merely failed.
-                    throw error.authenticationAPIError ?? error
-                }
+                try await HATokenInfo(authenticationAPI.refreshedToken(for: TokenInfo(tokenInfo)))
             },
             history: RefreshTokenHistory(),
             historyIdentifier: server.identifier.rawValue,
@@ -92,12 +84,16 @@ public final class TokenManager: @unchecked Sendable {
         let exceptions = connectionInfo.securityExceptions
         let clientCertificate = connectionInfo.clientCertificate
 
-        return try await AuthenticationAPI.fetchToken(
-            authorizationCode: code,
-            baseURL: url,
-            exceptions: exceptions,
-            clientCertificate: clientCertificate
-        ).asyncValue()
+        do {
+            return try await AuthenticationAPI.token(
+                authorizationCode: code,
+                baseURL: url,
+                exceptions: exceptions,
+                clientCertificate: clientCertificate
+            )
+        } catch {
+            throw AuthenticationAPI.alamofireError(for: error)
+        }
     }
 
     // Request the server revokes the current token.

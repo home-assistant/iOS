@@ -22,47 +22,26 @@ public class AuthenticationAPI {
         )
     }
 
-    public func refreshTokenWith(tokenInfo: TokenInfo) -> Promise<TokenInfo> {
-        // Like HAKit's connectionInfo closure, evaluate against cached network information:
-        // websocket auth waits on token refresh, so this must stay off the async network-info
-        // path, which can hang mid-flight (the cache is refreshed on connectivity changes).
-        guard let activeUrl = server.activeURLUsingLastKnownNetworkState() else {
-            return Promise(error: ServerConnectionError.noActiveURL(server.info.name))
-        }
+    // MARK: - Async
 
-        let api = Self.api(session: session)
-        return Promise { seal in
-            Task {
-                do {
-                    try await seal.fulfill(TokenInfo(api.refresh(HATokenInfo(tokenInfo), serverURL: activeUrl)))
-                } catch {
-                    seal.reject(Self.alamofireError(for: error))
-                }
-            }
-        }
+    /// A new access token for the session `tokenInfo` belongs to. A refusal is thrown as the token
+    /// endpoint gave it (`AuthenticationError`), which is what `HATokenManager` reads.
+    func refreshedToken(for tokenInfo: TokenInfo) async throws -> TokenInfo {
+        try await TokenInfo(Self.api(session: session).refresh(HATokenInfo(tokenInfo), serverURL: activeURL()))
     }
 
-    public func revokeToken(tokenInfo: TokenInfo) -> Promise<Bool> {
-        // Evaluated against cached network information for the same reason as refreshTokenWith.
-        guard let activeUrl = server.activeURLUsingLastKnownNetworkState() else {
-            return Promise(error: ServerConnectionError.noActiveURL(server.info.name))
-        }
-
-        let api = Self.api(session: session)
-        return Promise { seal in
-            Task {
-                await api.revoke(refreshToken: tokenInfo.refreshToken, serverURL: activeUrl)
-                seal.fulfill(true)
-            }
-        }
+    /// Asks the server to end the session `tokenInfo` belongs to.
+    func revoke(_ tokenInfo: TokenInfo) async throws {
+        try await Self.api(session: session).revoke(refreshToken: tokenInfo.refreshToken, serverURL: activeURL())
     }
 
-    public static func fetchToken(
+    /// Exchanges the authorization code a login ended with, before there is a `Server` to ask.
+    static func token(
         authorizationCode: String,
         baseURL: URL,
         exceptions: SecurityExceptions,
         clientCertificate: ClientCertificate? = nil
-    ) -> Promise<TokenInfo> {
+    ) async throws -> TokenInfo {
         let session: Session
 
         #if !os(watchOS)
@@ -81,19 +60,59 @@ public class AuthenticationAPI {
         #endif
 
         // The transport holds the session, which keeps it around until the exchange is done.
-        let api = api(session: session)
-        return Promise { seal in
+        return try await TokenInfo(api(session: session).token(
+            authorizationCode: authorizationCode,
+            serverURL: baseURL
+        ))
+    }
+
+    // MARK: - For the callers that predate async
+
+    public func revokeToken(tokenInfo: TokenInfo) -> Promise<Bool> {
+        Self.promise { [self] in
+            try await revoke(tokenInfo)
+            return true
+        }
+    }
+
+    public static func fetchToken(
+        authorizationCode: String,
+        baseURL: URL,
+        exceptions: SecurityExceptions,
+        clientCertificate: ClientCertificate? = nil
+    ) -> Promise<TokenInfo> {
+        promise {
+            try await token(
+                authorizationCode: authorizationCode,
+                baseURL: baseURL,
+                exceptions: exceptions,
+                clientCertificate: clientCertificate
+            )
+        }
+    }
+
+    /// Runs `body` as a promise that reports the token endpoint's answers the way this class always
+    /// has, see `alamofireError(for:)`.
+    private static func promise<Value>(_ body: @escaping () async throws -> Value) -> Promise<Value> {
+        Promise { seal in
             Task {
                 do {
-                    try await seal.fulfill(TokenInfo(api.token(
-                        authorizationCode: authorizationCode,
-                        serverURL: baseURL
-                    )))
+                    try await seal.fulfill(body())
                 } catch {
-                    seal.reject(Self.alamofireError(for: error))
+                    seal.reject(alamofireError(for: error))
                 }
             }
         }
+    }
+
+    /// Like HAKit's connectionInfo closure, evaluated against cached network information: websocket
+    /// auth waits on token refresh, so this must stay off the async network-info path, which can hang
+    /// mid-flight (the cache is refreshed on connectivity changes).
+    private func activeURL() throws -> URL {
+        guard let activeURL = server.activeURLUsingLastKnownNetworkState() else {
+            throw ServerConnectionError.noActiveURL(server.info.name)
+        }
+        return activeURL
     }
 
     /// The token endpoint's answers as the errors this class has always reported them with: the
