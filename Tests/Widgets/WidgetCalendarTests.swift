@@ -1,6 +1,7 @@
 @testable import HomeAssistant
 
 import Foundation
+import HADesignSystem
 import Shared
 import Testing
 
@@ -105,6 +106,18 @@ struct WidgetCalendarTests {
         )
 
         #expect(result.map(\.summary) == ["Alpha", "Beta"])
+    }
+
+    /// The date badge and the row times read in the calendar's own locale and time zone.
+    @Test func theBadgeAndRowTimesFollowTheCalendar() {
+        let morning = Self.now.addingTimeInterval(90 * 60)
+        #expect(WidgetCalendarFormatter.weekdayAbbreviation(Self.now, calendar: Self.calendar) == "MON")
+        #expect(WidgetCalendarFormatter.dayNumber(Self.now, calendar: Self.calendar) == "18")
+        #expect(WidgetCalendarFormatter.time(morning, calendar: Self.calendar) == WidgetCalendarText.time(
+            morning,
+            calendar: Self.calendar
+        ))
+        #expect(WidgetCalendarFormatter.time(morning, calendar: Self.calendar).contains("9:30"))
     }
 
     @Test func subtitleShowsTheTimeRangeAndOptionallyTheCalendar() {

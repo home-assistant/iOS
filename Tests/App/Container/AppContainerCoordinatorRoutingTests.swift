@@ -200,4 +200,102 @@ struct AppContainerCoordinatorRoutingTests {
             #expect(opened.isEmpty)
         }
     }
+
+    // MARK: - Presentation
+
+    /// Runs an alert action's handler, as tapping its button would.
+    private func perform(_ title: String, in alert: UIAlertController) throws {
+        let action = try #require(alert.actions.first { $0.title == title })
+        typealias Handler = @convention(block) (UIAlertAction) -> Void
+        let block = try #require(action.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(action)
+    }
+
+    @Test func linksAreConfirmedFirstWhenTheSettingAsksForIt() async throws {
+        try await withWorld { world in
+            world.window.isHidden = false
+            defer {
+                world.window.rootViewController?.dismiss(animated: false)
+                world.window.isHidden = true
+            }
+            prefs.set(true, forKey: "confirmBeforeOpeningUrl")
+            let root = try #require(world.window.rootViewController)
+
+            world.coordinator.open(
+                from: .deeplink,
+                server: world.servers.all[0],
+                urlString: "/lovelace/first",
+                skipConfirm: false,
+                isComingFromAppIntent: false
+            )
+            await #expect(waitUntil { root.presentedViewController is UIAlertController })
+            let alert = try #require(root.presentedViewController as? UIAlertController)
+            #expect(alert.title == L10n.Alerts.OpenUrlFromNotification.title)
+            #expect(alert.actions.map(\.title) == [L10n.cancelLabel, L10n.alwaysOpenLabel, L10n.openLabel])
+            #expect(world.frontend.openedInlineURLs.isEmpty)
+
+            try perform(L10n.openLabel, in: alert)
+            await #expect(waitUntil { world.frontend.openedInlineURLs.map(\.path) == ["/lovelace/first"] })
+            #expect(prefs.bool(forKey: "confirmBeforeOpeningUrl"))
+
+            // "Always open" opens it and stops asking.
+            root.dismiss(animated: false)
+            await #expect(waitUntil { root.presentedViewController == nil })
+            world.coordinator.open(
+                from: .deeplink,
+                server: world.servers.all[0],
+                urlString: "/lovelace/second",
+                skipConfirm: false,
+                isComingFromAppIntent: false
+            )
+            await #expect(waitUntil { root.presentedViewController is UIAlertController })
+            let second = try #require(root.presentedViewController as? UIAlertController)
+            try perform(L10n.alwaysOpenLabel, in: second)
+            await #expect(waitUntil { world.frontend.openedInlineURLs.map(\.path).last == "/lovelace/second" })
+            #expect(!prefs.bool(forKey: "confirmBeforeOpeningUrl"))
+        }
+    }
+
+    @Test func presentationsHangOffTheTopmostController() async throws {
+        try await withWorld { world in
+            world.window.isHidden = false
+            defer {
+                world.window.rootViewController?.dismiss(animated: false)
+                world.window.isHidden = true
+            }
+            let root = try #require(world.window.rootViewController)
+            let first = UIViewController()
+            world.coordinator.present(first, animated: false, completion: nil)
+            #expect(root.presentedViewController === first)
+            #expect(world.coordinator.presentedViewController === first)
+
+            let second = UIViewController()
+            await #expect(waitUntil { first.view.window != nil })
+            world.coordinator.present(second, animated: false, completion: nil)
+            await #expect(waitUntil { first.presentedViewController === second })
+            #expect(world.coordinator.presentedViewController === second)
+
+            // Dismissing tears down the whole chain from the root.
+            var completed = false
+            world.coordinator.dismissPresentedContent { completed = true }
+            await #expect(waitUntil { completed && root.presentedViewController == nil })
+            #expect(world.frontend.dismissOverlayControllerCallCount == 0)
+        }
+    }
+
+    @Test func serverAlertsAreShownByTheFrontend() async {
+        await withWorld { world in
+            let alert = ServerAlert(
+                id: "alert",
+                date: Date(timeIntervalSince1970: 1_700_000_000),
+                url: URL(string: "http://127.0.0.1:9/alert")!,
+                message: "Something happened",
+                adminOnly: false,
+                ios: .init(min: nil, max: nil),
+                core: .init(min: nil, max: nil)
+            )
+            world.coordinator.show(alert: alert)
+            #expect(world.frontend.shownAlerts == [alert])
+        }
+    }
 }

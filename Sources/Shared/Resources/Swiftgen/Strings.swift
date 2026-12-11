@@ -10759,6 +10759,8 @@ public enum L10n {
     public enum Custom {
       /// Create widgets with your own style
       public static var subtitle: String { return L10n.tr("Localizable", "widgets.custom.subtitle") }
+      /// Custom widgets
+      public static var title: String { return L10n.tr("Localizable", "widgets.custom.title") }
       public enum IntentActivateFailed {
         /// Please try again
         public static var body: String { return L10n.tr("Localizable", "widgets.custom.intent_activate_failed.body") }

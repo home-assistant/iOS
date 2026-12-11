@@ -45,6 +45,58 @@ struct HomeAssistantViewRenderTests {
         }
         try await setTabBar(enabled: true)
 
-        render(HomeAssistantView(server: Server.fake(), onWebViewController: { _ in }))
+        render(HomeAssistantView(server: loopbackServer, onWebViewController: { _ in }))
+    }
+
+    /// A server on a closed loopback port, so the frontend the screen builds never reaches a real instance.
+    private var loopbackServer: Server {
+        .fake { info in
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        }
+    }
+
+    @Test func onTheMacTheWindowGetsItsTitleBar() async throws {
+        let previousIsCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousIsCatalyst }
+
+        let driver = await SwiftUIScreenDriver.show(
+            HomeAssistantView(server: loopbackServer, onWebViewController: { _ in }),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let hasTitleBar = await driver.waitUntil {
+            driver.host.children.contains { String(describing: type(of: $0)).contains("MacWebViewTitleBar") }
+        }
+        #expect(hasTitleBar)
+    }
+
+    @available(iOS 26, *)
+    @Test func switchingTheTabBarRetiresTheFrontend() async throws {
+        let previousIsTestFlight = Current.isTestFlight
+        let previousTabBar = Current.appLabs.isEnabled(featureId: AppLabsFeature.iosNativeTabBar.rawValue)
+        Current.isTestFlight = true
+        defer {
+            Current.appLabs.setEnabled(previousTabBar, featureId: AppLabsFeature.iosNativeTabBar.rawValue)
+            Current.isTestFlight = previousIsTestFlight
+        }
+        try await setTabBar(enabled: false)
+        var controllers: [WebViewController] = []
+        let driver = await SwiftUIScreenDriver.show(
+            HomeAssistantView(server: loopbackServer, onWebViewController: { controllers.append($0) }),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let built = await driver.waitUntil { controllers.count == 1 }
+        #expect(built)
+
+        try await setTabBar(enabled: true)
+
+        // The old frontend is retired so the new one reads the tab bar setting afresh.
+        let retired = await driver.waitUntil { controllers.first?.isRetired == true }
+        #expect(retired)
     }
 }

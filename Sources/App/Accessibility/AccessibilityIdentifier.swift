@@ -36,6 +36,7 @@ enum AccessibilityIdentifier: String {
     case restoredRegistrationsNextContinue = "restoredRegistrations.next.continue"
     case loginCancel = "login.cancel"
     case loginBanner = "login.banner"
+    case loginRefresh = "login.refresh"
     case settingsServerRow = "settings.servers.row"
     case settingsAddServer = "settings.servers.add"
     case connectionSettingsRegisterAsNewDevice = "connectionSettings.registerAsNewDevice"

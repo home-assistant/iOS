@@ -52,4 +52,50 @@ struct TTSVoicePickerViewTests {
         }
         controller.view.layoutIfNeeded()
     }
+
+    /// Hosts the picker with `searchTerm` typed in and returns the number of voice rows once the
+    /// catalog has loaded, or nil if nothing matched in time.
+    private func voiceRows(searchingFor searchTerm: String) async -> Int? {
+        let controller = UIHostingController(rootView: NavigationStack {
+            TTSVoicePickerView(selectedVoiceIdentifier: .constant(nil), searchTerm: searchTerm)
+        })
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 4000))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        let loaded = await waitUntil {
+            controller.view.layoutIfNeeded()
+            return (collectionView(in: controller.view)?.numberOfSections ?? 0) > 1
+        }
+        guard loaded, let list = collectionView(in: controller.view) else { return nil }
+        return (1 ..< list.numberOfSections).map { list.numberOfItems(inSection: $0) }.reduce(0, +)
+    }
+
+    /// Searching for a voice's name keeps only the voices whose name matches.
+    @Test func searchingForAVoiceNameKeepsTheMatchingVoices() async throws {
+        let voices = await OnDeviceVoiceCatalog.voices()
+        let voice = try #require(voices.first)
+        let matching = voices.filter { $0.name.localizedCaseInsensitiveContains(voice.name) }
+
+        let rows = try await #require(voiceRows(searchingFor: voice.name))
+
+        #expect(rows >= matching.count)
+        #expect(rows < voices.count)
+    }
+
+    /// Searching for a language keeps every voice of that language.
+    @Test func searchingForALanguageKeepsItsVoices() async throws {
+        let voices = await OnDeviceVoiceCatalog.voices()
+        let voice = try #require(voices.first)
+        let languageName = try #require(Locale.current.localizedString(forIdentifier: voice.language))
+        let inLanguage = voices.filter { $0.language == voice.language }
+
+        let rows = try await #require(voiceRows(searchingFor: "  \(languageName)  "))
+
+        #expect(rows >= inLanguage.count)
+        #expect(rows < voices.count)
+    }
 }

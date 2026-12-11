@@ -68,6 +68,32 @@ class CameraMotionSensorTests: XCTestCase {
         XCTAssertEqual(sensors[0].Settings.count, 3)
     }
 
+    func testSettingsDisplayTheirValues() throws {
+        motionDetection.overrideCanDetectMotion = true
+
+        let sensors = try hang(CameraMotionSensor(request: request).sensors())
+        let values = try displays(of: XCTUnwrap(sensors.first)).map { $0(5) }
+
+        XCTAssertEqual(values.count, 3)
+        XCTAssertEqual(values[0], "5 fps")
+        XCTAssertEqual(values[1], "5 %")
+        XCTAssertNotNil(values[2])
+    }
+
+    /// The `displayValueFor` of every setting, in order, for whatever kind of control it is.
+    private func displays(of sensor: WebhookSensor) -> [(Double?) -> String?] {
+        sensor.Settings.compactMap { setting -> ((Double?) -> String?)? in
+            switch setting.type {
+            case let .stepper(_, _, _, _, _, display), let .slider(_, _, _, _, _, display):
+                return display
+            case let .options(_, _, _, display):
+                return { value in value.flatMap(display) }
+            default:
+                return nil
+            }
+        }
+    }
+
     func testNoMotion() throws {
         motionDetection.overrideCanDetectMotion = true
         motionDetection.overrideIsMotionDetected = false

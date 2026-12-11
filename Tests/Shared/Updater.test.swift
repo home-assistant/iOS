@@ -31,6 +31,23 @@ class UpdaterTest: XCTestCase {
         case hasUpdate(Int)
     }
 
+    func testErrorDescriptions() {
+        XCTAssertEqual(Updater.UpdateError.unsupportedPlatform.errorDescription, "<unsupported platform>")
+        XCTAssertEqual(Updater.UpdateError.privacyDisabled.errorDescription, "<privacy disabled>")
+        XCTAssertEqual(
+            Updater.UpdateError.onLatestVersion.errorDescription,
+            L10n.Updater.NoUpdatesAvailable.onLatestVersion
+        )
+    }
+
+    func testTagWithoutBuildParsesAsUnknownBuild() throws {
+        let update = try JSONDecoder().decode(AvailableUpdate.self, from: Data("""
+        {"id": 1, "htmlUrl": "https://example.com", "tagName": "release/2024.1", "name": "n", "prerelease": false, "assets": []}
+        """.utf8))
+        XCTAssertEqual(update.version.build, "-1")
+        XCTAssertEqual(update.version.major, 2024)
+    }
+
     func testNetworkError() {
         compare(
             versions: .failure(URLError(.timedOut)),

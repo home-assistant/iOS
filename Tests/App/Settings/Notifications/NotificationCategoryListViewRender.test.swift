@@ -76,6 +76,48 @@ struct NotificationCategoryListViewRenderTests {
         }
     }
 
+    /// Swiping a local category away deletes it.
+    @Test func swipingALocalCategoryDeletesIt() async throws {
+        try await withWorld { database in
+            try await database.write { db in
+                try NotificationCategory(identifier: "local_one", name: "Local").insert(db)
+                try NotificationCategory(identifier: "local_two", name: "Other").insert(db)
+            }
+            let driver = await show()
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 0) == 3 })
+
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: 0)))
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 0) == 2 })
+            let identifiers = try await database.read { db in
+                try NotificationCategory.fetchAll(db).map(\.identifier)
+            }
+            #expect(identifiers == ["local_two"])
+        }
+    }
+
+    /// Saving a category edited in its sheet stores it and closes the sheet.
+    @Test func savingAnEditedCategoryStoresIt() async throws {
+        try await withWorld { database in
+            try await database.write { db in
+                try NotificationCategory(identifier: "local_one", name: "Local").insert(db)
+            }
+            let driver = await show()
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 0) == 2 })
+
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            await driver.type("Renamed")
+            try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            await #expect(driver.waitUntil { driver.presented == nil })
+            await #expect(driver.waitUntil {
+                let names = try? database.read { db in try NotificationCategory.fetchAll(db).map(\.name) }
+                return names?.contains("Renamed") == true
+            })
+        }
+    }
+
     private func show() async -> SwiftUIScreenDriver {
         await SwiftUIScreenDriver.show(
             NotificationCategoryListView()
@@ -90,7 +132,11 @@ struct NotificationCategoryListViewRenderTests {
         }
         let previousDatabase = Current.database
         let previousServers = Current.servers
-        let servers = FakeServerManager(initial: 1)
+        let servers = FakeServerManager(initial: 0)
+        // A loopback address: nothing the editors start may reach a real Home Assistant.
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         let api = HomeAssistantAPI(server: servers.all[0])
         api.connection = HAMockConnection()
         Current.setCachedApi(api, for: servers.all[0].identifier)

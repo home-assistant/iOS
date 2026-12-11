@@ -107,4 +107,13 @@ struct AreasServiceFetchTests {
         #expect(result.isEmpty)
         #expect(service.areas[setup.server.identifier.rawValue]?.isEmpty == true)
     }
+
+    /// A server without a usable URL has no connection to ask.
+    @Test func aServerWithoutAURLYieldsNothing() async {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+        }
+        let result = await AreasService().fetchAreasAndItsEntities(for: server)
+        #expect(result.isEmpty)
+    }
 }

@@ -11,22 +11,25 @@ struct WidgetGauge: Widget {
             kind: WidgetsKind.gauge.rawValue,
             intent: WidgetGaugeAppIntent.self,
             provider: WidgetGaugeAppIntentTimelineProvider()
-        ) { timelineEntry in
-            if timelineEntry.runScript, let intent = intent(for: timelineEntry) {
-                Button(intent: intent) {
-                    WidgetGaugeView(entry: timelineEntry)
-                        .widgetBackground(Color.clear)
-                }
-                .buttonStyle(.plain)
-            } else {
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.Gauge.title)
+            .description(L10n.Widgets.Gauge.galleryDescription)
+            .supportedFamilies(WidgetGaugeSupportedFamilies.families)
+    }
+
+    @ViewBuilder
+    func content(for timelineEntry: WidgetGaugeEntry) -> some View {
+        if timelineEntry.runScript, let intent = intent(for: timelineEntry) {
+            Button(intent: intent) {
                 WidgetGaugeView(entry: timelineEntry)
                     .widgetBackground(Color.clear)
             }
+            .buttonStyle(.plain)
+        } else {
+            WidgetGaugeView(entry: timelineEntry)
+                .widgetBackground(Color.clear)
         }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.Gauge.title)
-        .description(L10n.Widgets.Gauge.galleryDescription)
-        .supportedFamilies(WidgetGaugeSupportedFamilies.families)
     }
 
     private func intent(for entry: WidgetGaugeEntry) -> ScriptAppIntent? {

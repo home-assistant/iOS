@@ -124,6 +124,46 @@ final class AssistServicePipelineStartFailureTests: XCTestCase {
         XCTAssertEqual(delegate.events, [.runStart])
     }
 
+    /// Without a binary handler id there is nowhere to send audio, so the run never gets the green light.
+    func testRunStartWithoutAHandlerIdGivesNoGreenLight() throws {
+        sut.assist(source: .audio(pipelineId: nil, audioSampleRate: 16000, tts: true))
+
+        try initiateLastSubscription(with: .success(.dictionary([:])))
+        try deliverToLastSubscription(.dictionary([
+            "type": "run-start",
+            "timestamp": "2026-09-22T16:59:52.000000+00:00",
+            "data": ["runner_data": [:]],
+        ]))
+
+        XCTAssertEqual(delegate.events, [.runStart])
+        XCTAssertFalse(delegate.receivedGreenLight)
+    }
+
+    /// Speech the server made can only be played from the server's own URL; with none left to resolve,
+    /// the run reports why nothing is spoken.
+    func testTtsEndWithoutAServerURLReportsAnError() throws {
+        sut.assist(source: .text(input: "turn off the lights", pipelineId: nil, expectTTS: true))
+        try initiateLastSubscription(with: .success(.dictionary([:])))
+        server.update { info in
+            info.connection.set(address: nil, for: .external)
+        }
+
+        try deliverToLastSubscription(.dictionary([
+            "type": "tts-end",
+            "timestamp": "2026-09-22T16:59:53.000000+00:00",
+            "data": ["tts_output": ["url": "/api/tts_proxy/speech.mp3"]],
+        ]))
+
+        XCTAssertEqual(delegate.errors.map(\.code), ["tts_no_active_url"])
+    }
+
+    func testDifferentAssistSourcesAreNotEqual() {
+        XCTAssertNotEqual(
+            AssistSource.text(input: "hi", pipelineId: nil, expectTTS: false),
+            AssistSource.audio(pipelineId: nil, audioSampleRate: 16000, tts: false)
+        )
+    }
+
     /// `run-start` is the first event of a healthy run and the one that hands over the binary
     /// handler id, so it exercises the handler and the green-light path in one go.
     private var runStartEvent: HAData {

@@ -1096,7 +1096,7 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.count_down.note" = "Chronometer mit „when: 2700“ und „when_relative: true“ – ein 45-Minuten-Countdown. Der farbige Timerbalken (progress_bar_color) leert sich mit Ablauf der Zeit.";
 "live_activity.sample.count_down.summary" = "Ein 45-minütiger Countdown, wie bei einer Küchenuhr.";
 "live_activity.sample.count_down.title" = "Backofen-Timer · 45 min Countdown";
-"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
+"live_activity.sample.count_up.elapsed_note" = "Chronometer mit `when: 0` und `when_relative: true` wird auf „jetzt“ aufgelöst, sodass der Timer von 0:00 hochzählt und die Zeit seit Beginn der Aktivität anzeigt. Ein negativer Wert für `when: -600` beginnt weiter zurück, z. B. zählt er von 10:00 hoch. Es gibt keine Fortschrittsanzeige: Der Countdown läuft endlos weiter.";
 "live_activity.sample.count_up.note" = "Der Chronometer mit  „when: 0“ und  „when_relative: true“ wird auf „now“ aufgelöst, sodass der Timer hochzählt und die seit dem Start der Aktivität verstrichene Zeit anzeigt. Keine Fortschrittsanzeige: Der unbegrenzte Countdown hat kein Ende. Um auf ein Ziel hinzuzählen, verwende stattdessen ein negatives  „when“.";
 "live_activity.sample.count_up.summary" = "Ein Timer, der von Null hochzählt.";
 "live_activity.sample.count_up.title" = "Waschmaschine · Aufwärtszähler";
@@ -1136,10 +1136,10 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "live_activity.sample.washing.note" = "Der Fortschritt durchläuft fünf benannte Phasen; „criticalText“ zeigt die aktuelle Phase an. Nach Abschluss wechselt das Symbol zu einem Häkchen.";
 "live_activity.sample.washing.summary" = "Ein Waschgang, der nacheinander alle seine Phasen durchläuft.";
 "live_activity.sample.washing.title" = "Waschmaschine · Phasen-Labels";
-"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
-"live_activity.sample.workout.summary" = "A 20-minute session whose bar fills as time passes.";
-"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
-"live_activity.sample.workout.title" = "Workout · 20 min Session";
+"live_activity.sample.workout.note" = "Chronometer mit `when: 1200` und `when_relative: true` zählt von 20:00 herunter. Die Einstellung `progress_bar_direction: increasing` bewirkt, dass sich der farbige Balken füllt, anstatt sich zu leeren, und zeigt so den Fortschritt der Einheit an.";
+"live_activity.sample.workout.summary" = "Eine 20-minütige Sitzung, bei der sich der Fortschrittsbalken im Laufe der Zeit füllt.";
+"live_activity.sample.workout.timer_note" = "Chronometer mit `when: 1200` und `when_relative: true` zählt von 20:00 herunter. `progress_bar_direction: increasing` füllt den Balken, anstatt ihn zu leeren, und `timer_start` legt fest, wo der Balken startet, sodass er seine Position bei Aktualisierungen und Neuanzeige beibehält.";
+"live_activity.sample.workout.title" = "Training – 20-minütige Einheit";
 "live_activity.samples.animated_footer" = "Start steuert die Aktivität durch mehrere Aktualisierungen. Sperren den Bildschirm, um sie live zu verfolgen.";
 "live_activity.samples.animated_title" = "Beispiel · Animiert";
 "live_activity.samples.copied" = "Kopiert";
@@ -2217,7 +2217,10 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings.widgets.select.footer.title" = "Wähle ein Widget aus, dem diese Entität hinzugefügt werden soll.";
 "settings.widgets.select.item_count.title" = "%li Objekte";
 "settings.widgets.select.title" = "Zu Widget hinzufügen";
+"settings.widgets.tile_actions.footer" = "Was Entitätskacheln auf jedem Widget tun, wenn ihr Tippverhalten auf „Standard“ eingestellt ist. Entitäten, die das ausgewählte Verhalten nicht ausführen können, behalten ihr eigenes bei.";
+"settings.widgets.tile_actions.title" = "Entitätskacheln";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Die hier erstellten Widgets stehen im Widget „%@“ zur Verfügung, wenn du ein Widget aus der Widget-Galerie hinzufügst.";
 "settings.widgets.your_widgets.title" = "Deine Widgets";
 "settings_details.actions.actions_synced.empty" = "Keine synchronisierten Aktionen";
 "settings_details.actions.actions_synced.footer" = "In .yaml definierte Aktionen können auf dem Gerät nicht bearbeitet werden.";

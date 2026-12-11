@@ -245,19 +245,24 @@ final class HomeAssistantViewModel: ObservableObject {
         onWebViewController?(controller)
     }
 
-    /// Builds the frontend when the native tab bar hosts it: there the web view lives in a tab slot rather
-    /// than in a `FrontendView`, so the slot asks for it the first time it is on screen.
-    func ensureWebViewController() {
-        guard webViewController == nil else { return }
-        let controller = FrontendView(
+    /// The frontend wired to this model. Its callbacks hold the model weakly, since the model holds the controller.
+    func makeFrontendView() -> FrontendView {
+        FrontendView(
             server: server,
             initialPath: initialPath,
+            onWebViewController: { [weak self] controller in self?.handleWebViewController(controller) },
             onWebViewLoaded: { [weak self] controller in self?.handleWebViewLoaded(controller) },
             resetFrontendAction: { [weak self] in self?.resetWebFrontend() },
             reconnectManager: reconnectManager,
             overlayState: overlayState
-        ).makeWebViewController()
-        handleWebViewController(controller)
+        )
+    }
+
+    /// Builds the frontend when the native tab bar hosts it: there the web view lives in a tab slot rather
+    /// than in a `FrontendView`, so the slot asks for it the first time it is on screen.
+    func ensureWebViewController() {
+        guard webViewController == nil else { return }
+        handleWebViewController(makeFrontendView().makeWebViewController())
     }
 
     func handleWebViewLoaded(_ controller: WebViewController) {

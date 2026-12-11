@@ -59,6 +59,10 @@ class ServerAlerterTests: XCTestCase {
         }
     }
 
+    func testPrivacyDisabledErrorDescription() {
+        XCTAssertEqual(ServerAlerter.AlerterError.privacyDisabled.errorDescription, "<privacy disabled>")
+    }
+
     func testEncoderSinceTestsRelyOnItsFormat() throws {
         let alert = ServerAlert(
             id: "id",

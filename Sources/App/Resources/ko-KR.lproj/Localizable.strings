@@ -2217,7 +2217,10 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.widgets.select.footer.title" = "이 엔티티를 추가할 위젯을 선택하세요.";
 "settings.widgets.select.item_count.title" = "%li개 항목";
 "settings.widgets.select.title" = "위젯에 추가";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "위젯";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "내 위젯";
 "settings_details.actions.actions_synced.empty" = "동기화된 동작 없음";
 "settings_details.actions.actions_synced.footer" = ".yaml에 정의된 동작은 기기에서 편집할 수 없습니다.";

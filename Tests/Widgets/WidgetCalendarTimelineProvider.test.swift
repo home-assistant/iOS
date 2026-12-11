@@ -47,6 +47,144 @@ struct WidgetCalendarTimelineProviderTests {
         _ = WidgetCalendarAppIntent.parameterSummary
     }
 
+    // MARK: - Gallery
+
+    /// The gallery shows the sample schedule without reading the configured calendars, and only the
+    /// small family hides the calendar names.
+    @available(iOS 17, *)
+    @Test func theGalleryShowsTheSampleSchedule() async throws {
+        try install(calendars: [Self.calendar("work", serverId: "a", order: 0)], events: [:])
+        let preview = WidgetTestTimelineContext(family: .systemLarge, isPreview: true)
+
+        let timeline = await provider.timeline(for: Self.configuration(selecting: ["work"]), in: preview)
+        let entry = try #require(timeline.entries.first)
+        #expect(timeline.policy == .never)
+        #expect(timeline.entries.count == 1)
+        #expect(entry.calendarCount == 3)
+        #expect(entry.showsCalendarName)
+        #expect(entry.serverId == WidgetCalendarPreviewSample.previewServerId)
+        #expect(!entry.events.isEmpty)
+        #expect(entry.events.count <= WidgetFamilySizes.calendarSize(for: .systemLarge))
+
+        let snapshot = await provider.snapshot(for: Self.configuration(selecting: ["work"]), in: preview)
+        #expect(snapshot.serverId == WidgetCalendarPreviewSample.previewServerId)
+
+        let small = provider.placeholder(in: WidgetTestTimelineContext(family: .systemSmall))
+        #expect(!small.showsCalendarName)
+        #expect(small.events.count <= WidgetFamilySizes.calendarSize(for: .systemSmall))
+    }
+
+    // MARK: - Timeline
+
+    /// The selected calendars are merged into one list, and a calendar that is not selected stays
+    /// out of it.
+    @available(iOS 17, *)
+    @Test func theSelectedCalendarsAreMerged() async throws {
+        try install(calendars: [
+            Self.calendar("work", serverId: "a", order: 0),
+            Self.calendar("chores", serverId: "a", order: 1),
+            Self.calendar("family", serverId: "a", order: 2),
+        ], events: [
+            "work": [Self.event("Standup", startingIn: 3600, lasting: 1800)],
+            "chores": [Self.event("Laundry", startingIn: 600, lasting: 600)],
+            "family": [Self.event("Dinner", startingIn: 7200, lasting: 3600)],
+        ])
+
+        let entry = await provider.snapshot(
+            for: Self.configuration(selecting: ["work", "chores"]),
+            in: WidgetTestTimelineContext(family: .systemLarge)
+        )
+        #expect(entry.date == Self.now)
+        #expect(entry.events.map(\.summary) == ["Laundry", "Standup"])
+        #expect(entry.calendarCount == 2)
+        #expect(entry.showsCalendarName)
+        #expect(entry.serverId == "a")
+    }
+
+    /// Selecting nothing shows every stored calendar.
+    @available(iOS 17, *)
+    @Test func selectingNothingShowsEveryCalendar() async throws {
+        try install(calendars: [
+            Self.calendar("work", serverId: "a", order: 0),
+            Self.calendar("family", serverId: "a", order: 1),
+        ], events: [
+            "work": [Self.event("Standup", startingIn: 3600, lasting: 1800)],
+            "family": [Self.event("Dinner", startingIn: 7200, lasting: 3600)],
+        ])
+
+        let entry = await provider.snapshot(
+            for: Self.configuration(selecting: []),
+            in: WidgetTestTimelineContext(family: .systemLarge)
+        )
+        #expect(entry.calendarCount == 2)
+        #expect(Set(entry.events.map(\.summary)) == ["Standup", "Dinner"])
+    }
+
+    /// One entry for now, one for every moment an event ends, and one at midnight; the widget reloads
+    /// within the hour.
+    @available(iOS 17, *)
+    @Test func theTimelineChangesWheneverAnEventEnds() async throws {
+        try install(calendars: [Self.calendar("work", serverId: "a", order: 0)], events: [
+            "work": [
+                Self.event("Standup", startingIn: 600, lasting: 600),
+                Self.event("Review", startingIn: 1800, lasting: 1200),
+                Self.event("Earlier", startingIn: -7200, lasting: 3600),
+            ],
+        ])
+
+        let timeline = await provider.timeline(
+            for: Self.configuration(selecting: ["work"]),
+            in: WidgetTestTimelineContext(family: .systemLarge)
+        )
+        #expect(timeline.entries.map(\.date) == [
+            Self.now,
+            Self.now.addingTimeInterval(1200),
+            Self.now.addingTimeInterval(3000),
+            Self.nextDay,
+        ])
+        #expect(timeline.entries.map { $0.events.map(\.summary) } == [
+            ["Standup", "Review"],
+            ["Review"],
+            [],
+            [],
+        ])
+        #expect(timeline.entries.allSatisfy { $0.calendarCount == 1 && $0.serverId == "a" })
+        #expect(timeline.policy == .after(Self.now.addingTimeInterval(3600)))
+    }
+
+    /// A day busy enough to fill every entry reloads when the last one is due, so the widget never
+    /// keeps listing events that have ended.
+    @available(iOS 17, *)
+    @Test func aBusyDayReloadsWhenItsEntriesRunOut() async throws {
+        try install(calendars: [Self.calendar("work", serverId: "a", order: 0)], events: [
+            "work": (1 ... 20).map { Self.event("Slot \($0)", startingIn: 0, lasting: TimeInterval($0) * 60) },
+        ])
+
+        let timeline = await provider.timeline(
+            for: Self.configuration(selecting: ["work"]),
+            in: WidgetTestTimelineContext(family: .systemMedium)
+        )
+        #expect(timeline.entries.count == 12)
+        #expect(timeline.policy == .after(Self.now.addingTimeInterval(11 * 60)))
+        #expect(timeline.entries.first?.events.count == WidgetFamilySizes.calendarSize(for: .systemMedium))
+    }
+
+    /// Without any calendar the widget still turns over at midnight.
+    @available(iOS 17, *)
+    @Test func anEmptyCalendarStillTurnsOverAtMidnight() async throws {
+        try install(calendars: [], events: [:])
+
+        let timeline = await provider.timeline(
+            for: Self.configuration(selecting: ["missing"]),
+            in: WidgetTestTimelineContext()
+        )
+        #expect(timeline.entries.map(\.date) == [Self.now, Self.nextDay])
+        #expect(timeline.entries.flatMap(\.events).isEmpty)
+        #expect(timeline.entries.map(\.calendarCount) == [0, 0])
+        #expect(timeline.entries.allSatisfy { $0.serverId == nil })
+        #expect(timeline.policy == .after(Self.now.addingTimeInterval(3600)))
+    }
+
     // MARK: - Helpers
 
     /// A fixed mid-morning, so the next midnight is always further away than any test event.
