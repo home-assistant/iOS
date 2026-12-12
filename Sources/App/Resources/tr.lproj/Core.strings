@@ -174,7 +174,7 @@
 "component::improv_ble::config::flow_title" = "{name}";
 "component::improv_ble::config::progress::authorize" = "Cihaz yetkilendirme gerektiriyor. Nasıl ilerleyeceğinizi öğrenmek için lütfen yetkilendirme düğmesine basın veya cihazın kılavuzuna bakın.";
 "component::improv_ble::config::progress::provisioning" = "Cihaz Wi-Fi ağına bağlanıyor.";
-"component::improv_ble::config::step::bluetooth_confirm::description" = "{name} 'i kurmak istiyor musunuz?";
+"component::improv_ble::config::step::bluetooth_confirm::description" = "{name} öğesini kurmak istiyor musunuz?";
 "component::improv_ble::config::step::identify::description" = "Cihaz artık örneğin yanıp sönerek veya bip sesi çıkararak kendini tanıtıyor.";
 "component::improv_ble::config::step::main_menu::description" = "Sonraki adımı seçin.";
 "component::improv_ble::config::step::main_menu::menu_options::identify" = "Cihazı tanımlayın";
