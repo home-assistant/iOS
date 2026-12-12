@@ -1981,6 +1981,7 @@
 				KioskModeManager.swift,
 				LocalizedManager.swift,
 				MatterWrapper.swift,
+				NetworkInterfaceAddresses.swift,
 				OnboardingStateObservation.swift,
 				ServerAlerter.swift,
 				Style.swift,

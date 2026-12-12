@@ -212,6 +212,21 @@ public class ConnectivitySensor: SensorProvider {
         #else
         guard Current.connectivity.hasWiFi() else { return [] }
 
+        // While no server wants it the sensor is still listed, so there is a switch to turn on, but nothing
+        // is read: every refresh of the connectivity sensors goes through here, and what is read is kept
+        // in the container's sensor list until it is redacted for each server.
+        guard Current.connectivity.isWiFiAddressReportingEnabled() else {
+            return [
+                with(WebhookSensor(
+                    name: "IP Address",
+                    uniqueID: WebhookSensorId.connectivityIPAddress.rawValue
+                )) { sensor in
+                    sensor.State = "unavailable"
+                    sensor.Icon = "mdi:ip-network-outline"
+                },
+            ]
+        }
+
         let addresses = Current.connectivity.wifiIPAddresses()
         return [
             with(WebhookSensor(

@@ -103,7 +103,8 @@ class ConnectivitySensorTests: XCTestCase {
         hasWiFi: Bool = true,
         networkAttributes: [String: Any] = [:],
         wifiAddresses: NetworkInterfaceAddresses = NetworkInterfaceAddresses(),
-        wifiAddressesAfterFetch: NetworkInterfaceAddresses? = nil
+        wifiAddressesAfterFetch: NetworkInterfaceAddresses? = nil,
+        addressReportingEnabled: Bool = true
     ) throws -> (
         ssid: WebhookSensor?,
         bssid: WebhookSensor?,
@@ -128,6 +129,7 @@ class ConnectivitySensorTests: XCTestCase {
         Current.connectivity.telephonyRadioAccessTechnology = { radioTech }
         Current.connectivity.networkAttributes = { networkAttributes }
         Current.connectivity.wifiIPAddresses = { currentAddresses }
+        Current.connectivity.isWiFiAddressReportingEnabled = { addressReportingEnabled }
 
         let promise = ConnectivitySensor(request: .init(
             reason: .trigger("unit-test"),
@@ -431,6 +433,22 @@ class ConnectivitySensorTests: XCTestCase {
         XCTAssertEqual(s.ip?.Attributes?.isEmpty, true)
     }
 
+    func testIPAddressSensorIsListedButReadsNothingWhileNoServerWantsIt() throws {
+        let s = try setUp(
+            ssid: "Bob's Burgers Guest Wi-Fi",
+            bssid: "ff:ee:dd:cc:bb:aa",
+            networkType: .wifi,
+            cellularNetworkType: nil,
+            wifiAddresses: NetworkInterfaceAddresses(ipv4: "192.168.178.27", ipv6: ["2001:db8::1"]),
+            addressReportingEnabled: false
+        )
+
+        // Listed, so there is a switch to turn on; an address in it would mean it was read.
+        XCTAssertEqual(s.ip?.UniqueID, "connectivity_ip_address")
+        XCTAssertEqual(s.ip?.State as? String, "unavailable")
+        XCTAssertNil(s.ip?.Attributes)
+    }
+
     func testIPAddressSensorWithOnlyLinkLocalAddressesIsStillConnected() throws {
         // Link-local addresses are left out, which leaves a connected interface with nothing to report.
         let s = try setUp(
@@ -467,17 +485,17 @@ class ConnectivitySensorTests: XCTestCase {
         _ = try setUp(ssid: "home", bssid: "home-bssid", networkType: .wifi, cellularNetworkType: nil)
 
         var address = "192.168.178.27"
-        var releaseFirstFetch: CheckedContinuation<Void, Never>?
         var fetches = 0
+        let gate = FetchGate()
+        // Whatever happens below, nothing is left waiting on the gate once the test is over.
+        addTeardownBlock { gate.open() }
         let firstFetchStarted = expectation(description: "The older run is waiting on its fetch")
         Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses(ipv4: address) }
         Current.connectivity.currentNetworkState = {
             fetches += 1
             if fetches == 1 {
-                await withCheckedContinuation { continuation in
-                    releaseFirstFetch = continuation
-                    firstFetchStarted.fulfill()
-                }
+                firstFetchStarted.fulfill()
+                await gate.wait()
             }
             return NetworkState(ssid: "home", bssid: "home-bssid")
         }
@@ -492,17 +510,53 @@ class ConnectivitySensorTests: XCTestCase {
         }
 
         let older = run()
-        await fulfillment(of: [firstFetchStarted], timeout: 5)
+        let waited = await XCTWaiter().fulfillment(of: [firstFetchStarted], timeout: 5)
+        guard waited == .completed else {
+            // Let the run finish rather than leave it suspended, and fail here instead of hanging below.
+            gate.open()
+            XCTFail("The older run never started its fetch")
+            return
+        }
 
         // The device moves on while the older run waits, and a newer run finishes first.
         address = "192.168.178.28"
         let newerSensors = try await run().asyncValue()
-        releaseFirstFetch?.resume()
+        gate.open()
         let olderSensors = try await older.asyncValue()
 
         let uniqueID = WebhookSensorId.connectivityIPAddress.rawValue
         XCTAssertEqual(newerSensors.first { $0.UniqueID == uniqueID }?.State as? String, "192.168.178.28")
         XCTAssertEqual(olderSensors.first { $0.UniqueID == uniqueID }?.State as? String, "192.168.178.28")
+    }
+
+    /// Holds a fetch until `open()`, and lets every fetch through once it has been opened, whichever of the two
+    /// happens first.
+    private final class FetchGate {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<Void, Never>?
+        private var isOpen = false
+
+        func wait() async {
+            await withCheckedContinuation { continuation in
+                lock.lock()
+                if isOpen {
+                    lock.unlock()
+                    continuation.resume()
+                } else {
+                    self.continuation = continuation
+                    lock.unlock()
+                }
+            }
+        }
+
+        func open() {
+            lock.lock()
+            isOpen = true
+            let continuation = continuation
+            self.continuation = nil
+            lock.unlock()
+            continuation?.resume()
+        }
     }
 
     func testIPAddressIsReportedWhenSSIDIsUnreadable() throws {
