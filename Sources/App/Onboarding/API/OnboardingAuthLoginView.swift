@@ -1,7 +1,6 @@
 import SFSafeSymbols
 import Shared
 import SwiftUI
-import WebKit
 
 /// The Home Assistant login page for onboarding and re-authentication. Pushed onto the onboarding
 /// navigation stack (`.pushed`, back button cancels) or presented modally with its own navigation bar
@@ -51,7 +50,7 @@ struct OnboardingAuthLoginView: View {
                     .background(.bar)
                     .accessibilityIdentifier(AccessibilityIdentifier.loginBanner.rawValue)
             }
-            LoginWebView(webView: viewModel.webView)
+            HALoginWebView(viewModel: viewModel)
                 // Edge to edge like the frontend web view: WebKit insets the page content for the bars
                 // and any camera or vertical bar (iPhone Duo) itself, so only its background bleeds.
                 .ignoresSafeArea(.container, edges: .all)
@@ -85,17 +84,6 @@ struct OnboardingAuthLoginView: View {
         .onDisappear {
             viewModel.cancelIfUnresolved()
         }
-    }
-
-    /// Hosts the view model's `WKWebView`; all WebKit behavior lives on the view model.
-    private struct LoginWebView: UIViewRepresentable {
-        let webView: WKWebView
-
-        func makeUIView(context: Context) -> WKWebView {
-            webView
-        }
-
-        func updateUIView(_ uiView: WKWebView, context: Context) {}
     }
 }
 

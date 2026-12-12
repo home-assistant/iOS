@@ -355,6 +355,40 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
         XCTAssertEqual(recorder.requestCount, 0)
     }
 
+    /// The caller that drove the refused refresh gets the server's refusal the way it always did:
+    /// as Alamofire's failed validation, from which the reason can be read.
+    func testServerRefusalReachesTheCallerAsAlamofireReportsIt() async {
+        stubRefreshToken(.rejection)
+        let tokenManager = TokenManager(server: Self.serverWithExpiredToken())
+
+        let error = await assertRefused(tokenManager.bearerToken)
+
+        guard case AFError.responseValidationFailed(reason: .customValidationFailed)? = error else {
+            return XCTFail("expected Alamofire's failed validation, got \(String(describing: error))")
+        }
+        XCTAssertEqual(error?.authenticationAPIError?.shouldRequireReauthentication, true)
+    }
+
+    /// A refresh the Alamofire interceptor drives goes the same way, and hands back the token that
+    /// was stored.
+    func testInterceptorRefreshHandsBackTheRefreshedToken() throws {
+        stubRefreshToken(.success)
+        let server = Self.serverWithExpiredToken()
+        let tokenManager = TokenManager(server: server)
+
+        var refresh: Swift.Result<TokenInfo, Error>?
+        let refreshed = expectation(description: "token refreshed")
+        tokenManager.refresh(server.info.token, for: Session.default) { result in
+            refresh = result
+            refreshed.fulfill()
+        }
+        wait(for: [refreshed], timeout: 10)
+
+        XCTAssertEqual(try XCTUnwrap(refresh).get().accessToken, "RefreshedAccessToken")
+        XCTAssertEqual(server.info.token.accessToken, "RefreshedAccessToken")
+        XCTAssertEqual(recorder.requestCount, 1)
+    }
+
     // MARK: - Helpers
 
     private static func serverWithExpiredToken() -> Server {

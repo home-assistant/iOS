@@ -3,7 +3,8 @@ import Network
 import Security
 
 /// A TLS listener on the loopback interface that, like a server set up for mutual TLS, asks every
-/// client for a certificate. It presents the self-signed fixture certificate as its own.
+/// client for a certificate. It presents the self-signed fixture certificate as its own, remembers
+/// which certificates clients presented, and can answer the request that follows.
 final class ClientCertificateRequestingTLSServer {
     enum SetupError: Error {
         case identity(OSStatus)
@@ -11,8 +12,14 @@ final class ClientCertificateRequestingTLSServer {
 
     private let listener: NWListener
     private let queue = DispatchQueue(label: "client-certificate-requesting-tls-server.listener")
+    private let presented = PresentedCertificates()
 
-    init() throws {
+    /// The subjects of the certificates clients presented, in the order they connected.
+    var presentedClientCertificates: [String] { presented.subjects }
+
+    /// - Parameter response: sent to a client once its request arrived; without one the connection
+    ///   is closed as soon as anything was received.
+    init(response: String? = nil) throws {
         let identity = try Self.fixtureIdentity()
         let tls = NWProtocolTLS.Options()
         let security = tls.securityProtocolOptions
@@ -20,7 +27,10 @@ final class ClientCertificateRequestingTLSServer {
             sec_protocol_options_set_local_identity(security, secIdentity)
         }
         sec_protocol_options_set_peer_authentication_required(security, true)
-        sec_protocol_options_set_verify_block(security, { _, _, complete in complete(true) }, queue)
+        sec_protocol_options_set_verify_block(security, { [presented] _, trust, complete in
+            presented.record(sec_trust_copy_ref(trust).takeRetainedValue())
+            complete(true)
+        }, queue)
 
         let parameters = NWParameters(tls: tls)
         parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
@@ -28,10 +38,42 @@ final class ClientCertificateRequestingTLSServer {
         listener.newConnectionHandler = { [queue] connection in
             connection.start(queue: queue)
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { _, _, _, _ in
-                connection.cancel()
+                guard let response else {
+                    return connection.cancel()
+                }
+                connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
+                    connection.cancel()
+                })
             }
         }
         listener.start(queue: queue)
+    }
+
+    /// The certificate the server presents, for a client that has to be told to trust it.
+    static func certificate() throws -> SecCertificate {
+        var certificate: SecCertificate?
+        let status = try SecIdentityCopyCertificate(fixtureIdentity(), &certificate)
+        guard let certificate else {
+            throw SetupError.identity(status)
+        }
+        return certificate
+    }
+
+    /// The certificates clients presented; the handshake reports them on the listener's queue while
+    /// a test reads them from its own.
+    private final class PresentedCertificates: @unchecked Sendable {
+        private let lock = NSLock()
+        private var recorded: [String] = []
+
+        var subjects: [String] {
+            lock.withLock { recorded }
+        }
+
+        func record(_ trust: SecTrust) {
+            let leaf = (SecTrustCopyCertificateChain(trust) as? [SecCertificate])?.first
+            let subject = leaf.flatMap { SecCertificateCopySubjectSummary($0) as String? } ?? ""
+            lock.withLock { recorded.append(subject) }
+        }
     }
 
     private static func fixtureIdentity() throws -> SecIdentity {

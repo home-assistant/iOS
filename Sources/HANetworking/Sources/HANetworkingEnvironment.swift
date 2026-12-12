@@ -54,7 +54,7 @@ public struct HANetworkingEnvironment {
         try! DatabaseQueue()
     }
 
-    /// Whether the app is a debug build (`AuthenticationRoutes` picks the auth callback scheme from it).
+    /// Whether the app is a debug build (the app picks the client it logs in as from it).
     /// HACore wires this to `Current.appConfiguration == .debug`.
     public var isDebug: Bool = false
 

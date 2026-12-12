@@ -58,21 +58,6 @@ public extension ServerInfo {
     }
 }
 
-extension TokenManager.TokenError: @retroactive LocalizedError {
-    public var errorDescription: String? {
-        switch self {
-        case .tokenUnavailable:
-            return L10n.TokenError.tokenUnavailable
-        case .expired:
-            return L10n.TokenError.expired
-        case .connectionFailed:
-            return L10n.TokenError.connectionFailed
-        case .reauthenticationRequired:
-            return L10n.TokenError.reauthenticationRequired
-        }
-    }
-}
-
 extension ServerConnectionError: @retroactive LocalizedError {
     public var errorDescription: String? {
         switch self {
