@@ -71,6 +71,13 @@ class SensorRegistryTests: XCTestCase {
         XCTAssertTrue(SensorRegistry.staticSensorIDs.contains(WebhookSensorId.focusName.rawValue))
     }
 
+    /// The IP address sensor reports data the SSID sensor never did, so an install that already had the SSID
+    /// one on must not be read as having chosen this one.
+    func testIPAddressSensorIsNotPartOfTheLegacyEra() {
+        XCTAssertFalse(SensorRegistry.legacyEraSensorIDs.contains(WebhookSensorId.connectivityIPAddress.rawValue))
+        XCTAssertTrue(SensorRegistry.staticSensorIDs.contains(WebhookSensorId.connectivityIPAddress.rawValue))
+    }
+
     func testLegacyEraSensorIDsAreAllStillKnown() {
         XCTAssertTrue(SensorRegistry.legacyEraSensorIDs.isSubset(of: SensorRegistry.staticSensorIDs))
     }

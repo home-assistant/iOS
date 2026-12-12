@@ -12,6 +12,7 @@ public extension SensorEntityCategory {
         switch sensorID {
         case .connectivitySSID,
              .connectivityBSID,
+             .connectivityIPAddress,
              .connectivityConnectionType,
              .storage,
              .lastUpdateTrigger,
