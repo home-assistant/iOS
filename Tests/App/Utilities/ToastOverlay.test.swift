@@ -229,6 +229,28 @@ struct ToastOverlayTests {
         #expect(withLinkHeight == plainHeight + 40)
     }
 
+    /// VoiceOver, and the end-to-end tests, see the toast as one element carrying all of its text.
+    @available(iOS 18, *)
+    @Test func theToastIsOneAccessibilityElement() async {
+        let toast = Toast(
+            id: "alert",
+            symbol: .exclamationmarkTriangleFill,
+            symbolForegroundStyle: (.white, .orange),
+            title: "Security alert",
+            message: "Update now",
+            action: {},
+            actionTitle: "Learn more"
+        )
+        let driver = await SwiftUIScreenDriver.show(ToastView(toast: toast, isExpanded: true), inNavigationStack: false)
+        defer { driver.close() }
+
+        let labels = await driver.accessibilityLabels()
+        #expect(
+            labels
+                .contains { $0.contains("Security alert") && $0.contains("Update now") && $0.contains("Learn more") }
+        )
+    }
+
     @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)
