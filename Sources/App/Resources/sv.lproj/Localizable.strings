@@ -1094,7 +1094,7 @@
 "live_activity.sample.count_down.note" = "kronometer med when: 2700 och when_relative: true — en nedräkning på 45 minuter. Den färgade tidsraden (progress_bar_color) töms i takt med att tiden rinner ut.";
 "live_activity.sample.count_down.summary" = "En 45-minuters nedräkning, som en kökstimer.";
 "live_activity.sample.count_down.title" = "Ugnstimer · 45 minuters nedräkning";
-"live_activity.sample.count_up.elapsed_note" = "chronometer with when: 0 and when_relative: true resolves to \"now\", so the timer counts up from 0:00, showing the time since the activity started. A negative when starts further back: when: -600 counts up from 10:00. No progress bar: a count-up has no end.";
+"live_activity.sample.count_up.elapsed_note" = "En kronometer med when: 0 och when_relative: true motsvarar ”nu”, så timern räknar upp från 0:00 och visar hur lång tid som gått sedan aktiviteten startade. Ett negativt värde för when startar längre tillbaka i tiden: when: -600 räknar upp från 10:00. Ingen förloppsindikator visas eftersom en timer som räknar upp saknar sluttid.";
 "live_activity.sample.count_up.note" = "En kronometer med `when`: 0 och `when_relative`: true tolkas som ”nu”, vilket innebär att timern räknar uppåt – och visar den tid som förflutit sedan aktiviteten startade. Ingen förloppsindikator: en obegränsad uppräkning har inget slut. Om du vill räkna upp mot ett mål ska du istället använda ett negativt `when`-värde.";
 "live_activity.sample.count_up.summary" = "En timer som räknar uppåt från noll.";
 "live_activity.sample.count_up.title" = "Tvättmaskin · Uppräkningstimer";
@@ -1134,9 +1134,9 @@
 "live_activity.sample.washing.note" = "Processen genomgår fem namngivna steg; criticalText visar vilket steg man befinner sig i. Ikonen ändras till en bock när steget är klart.";
 "live_activity.sample.washing.summary" = "Ett tvättprogram som går igenom alla sina olika steg.";
 "live_activity.sample.washing.title" = "Tvättmaskin · Etiketter för tvättsteg";
-"live_activity.sample.workout.note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing makes the tinted bar fill up instead of draining, so it shows how much of the session is done.";
+"live_activity.sample.workout.note" = "En kronometer med when: 1200 och when_relative: true räknar ned från 20:00. När progress_bar_direction: increasing används fylls den färgade förloppsindikatorn i stället för att tömmas, så den visar hur mycket av passet som är avklarat.";
 "live_activity.sample.workout.summary" = "Ett 20-minuterspass där mätaren fylls på allteftersom tiden går.";
-"live_activity.sample.workout.timer_note" = "chronometer with when: 1200 and when_relative: true counts down from 20:00. progress_bar_direction: increasing fills the bar instead of draining it, and timer_start fixes where the bar starts, so it keeps its place across updates and redraws.";
+"live_activity.sample.workout.timer_note" = "En kronometer med when: 1200 och when_relative: true räknar ned från 20:00. progress_bar_direction: increasing fyller stapeln i stället för att tömma den. timer_start anger var stapeln börjar, så att den behåller sin position vid uppdateringar och när den ritas om.";
 "live_activity.sample.workout.title" = "Träning · 20 minuters pass";
 "live_activity.samples.animated_footer" = "Start driver aktiviteten genom flera uppdateringar. Lås skärmen för att följa dem live.";
 "live_activity.samples.animated_title" = "Exempel · Animerad";
