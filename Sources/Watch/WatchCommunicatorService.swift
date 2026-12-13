@@ -214,6 +214,12 @@ final class WatchCommunicatorService {
                 Current.crashReporter.setUserProperty(value: modelIdentifier, name: "PairedAppleWatch")
             }
 
+            if let tokens = context.content[WatchContext.serverTokens.rawValue] as? Data {
+                DispatchQueue.global(qos: .utility).async {
+                    WatchServerTokens.adopt(tokens, in: Current.servers)
+                }
+            }
+
             Current.apis.forEach({ $0.UpdateSensors(trigger: .watchContext).cauterize() })
         }
 

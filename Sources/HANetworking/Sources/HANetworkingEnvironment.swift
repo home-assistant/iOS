@@ -64,6 +64,10 @@ public struct HANetworkingEnvironment {
     public var handleReauthenticationRequired: (_ server: Server, _ statusCode: Int, _ errorDescription: String)
         -> Void = { _, _, _ in }
 
+    /// The token that replaced the server's current one outside the server store, when there is one.
+    /// The watch app wires this to the credential its widget extension refreshes on its own.
+    public var tokenRefreshedElsewhere: (_ server: Server) -> TokenInfo? = { _ in nil }
+
     public init() {}
 
     public struct Connectivity {

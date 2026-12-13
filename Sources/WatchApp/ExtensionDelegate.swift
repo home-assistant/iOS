@@ -18,6 +18,8 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
     /// they run on their own queue rather than on the main run loop.
     private static let watchdogQueue = DispatchQueue(label: "background-task-watchdog", qos: .utility)
 
+    private var advertisedServerTokens: Data?
+
     private let pendingConnectivityTasksLock = NSLock()
     private var pendingConnectivityTasks: [WKWatchConnectivityRefreshBackgroundTask] = []
 
@@ -47,6 +49,14 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
         }
 
         UNUserNotificationCenter.current().delegate = self
+
+        HANetworkingEnvironment.current.tokenRefreshedElsewhere = { server in
+            WatchWidgetServerCredential.tokenRefreshedByWidget(
+                for: server,
+                in: UserDefaults(suiteName: AppConstants.AppGroupID)
+            )
+        }
+        Current.servers.add(observer: self)
 
         let options: UNAuthorizationOptions = [.alert, .badge, .sound, .criticalAlert, .providesAppNotificationSettings]
 
@@ -720,7 +730,10 @@ enum WatchWidgetComplicationSnapshotStore {
                 credentials.append(credential)
             }
         }
-        WatchWidgetServerCredential.write(credentials, to: defaults)
+        WatchWidgetServerCredential.write(
+            WatchWidgetServerCredential.keepingTokensRefreshedByWidget(credentials, in: defaults),
+            to: defaults
+        )
     }
 
     /// Serializes `refresh()` so overlapping triggers share one run instead of racing.
@@ -1080,5 +1093,14 @@ enum WatchWidgetComplicationSnapshotStore {
         guard defaults.string(forKey: recommendationsIdentityKey) != identity else { return }
         WidgetCenter.shared.invalidateConfigurationRecommendations()
         defaults.set(identity, forKey: recommendationsIdentityKey)
+    }
+}
+
+extension ExtensionDelegate: ServerObserver {
+    func serversDidChange(_ serverManager: ServerManager) {
+        let tokens = WatchServerTokens.encoded(for: serverManager.all, in: .standard)
+        guard tokens != advertisedServerTokens else { return }
+        advertisedServerTokens = tokens
+        HomeAssistantAPI.syncWatchContext()
     }
 }

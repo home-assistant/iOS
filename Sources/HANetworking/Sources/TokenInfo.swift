@@ -1,4 +1,5 @@
 import Alamofire
+import CryptoKit
 import Foundation
 import ObjectMapper
 
@@ -32,6 +33,10 @@ public struct TokenInfo: ImmutableMappable, Codable, Equatable {
 
         let ttlInSeconds: Int = try map.value("expires_in")
         self.expiration = Date(timeIntervalSinceNow: TimeInterval(ttlInSeconds))
+    }
+
+    public var refreshTokenDigest: String {
+        SHA256.hash(data: Data(refreshToken.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     public static func == (lhs: TokenInfo, rhs: TokenInfo) -> Bool {

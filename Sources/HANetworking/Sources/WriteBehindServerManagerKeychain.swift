@@ -11,7 +11,7 @@ import HAKit
 /// (app extensions, where caching is restricted).
 public final class WriteBehindServerManagerKeychain: ServerManagerKeychain {
     private enum PendingWrite: Equatable {
-        case set(Data)
+        case set(Data, keepingStoredToken: Bool)
         case remove
     }
 
@@ -45,11 +45,29 @@ public final class WriteBehindServerManagerKeychain: ServerManagerKeychain {
 
     public func set(_ value: Data, key: String) throws {
         overlay.mutate { overlay in
-            overlay.append(.set(value), key: key)
+            overlay.append(.set(value, keepingStoredToken: false), key: key)
         }
         flushExecutor { [self] in
             flush(key: key)
         }
+    }
+
+    public func setKeepingStoredToken(_ value: Data, key: String) throws {
+        overlay.mutate { overlay in
+            var keepingStoredToken = true
+            if case let .set(_, keeping) = overlay.writes[key]?.write {
+                keepingStoredToken = keeping
+            }
+            overlay.append(.set(value, keepingStoredToken: keepingStoredToken), key: key)
+        }
+        flushExecutor { [self] in
+            flush(key: key)
+        }
+    }
+
+    public func getStoredData(_ key: String) throws -> Data? {
+        flush(key: key)
+        return try upstream.getStoredData(key)
     }
 
     public func remove(_ key: String) throws {
@@ -86,7 +104,7 @@ public final class WriteBehindServerManagerKeychain: ServerManagerKeychain {
 
         let overlaid = overlay.read { overlay -> Overlaid in
             switch overlay.writes[key]?.write {
-            case let .set(data): return .value(data)
+            case let .set(data, _): return .value(data)
             case .remove: return .value(nil)
             case nil: return overlay.maskingRemoveAll ? .value(nil) : .upstream
             }
@@ -118,7 +136,8 @@ public final class WriteBehindServerManagerKeychain: ServerManagerKeychain {
 
         do {
             switch pending.write {
-            case let .set(data): try upstream.set(data, key: key)
+            case let .set(data, keepingStoredToken: true): try upstream.setKeepingStoredToken(data, key: key)
+            case let .set(data, keepingStoredToken: false): try upstream.set(data, key: key)
             case .remove: try upstream.remove(key)
             }
         } catch {

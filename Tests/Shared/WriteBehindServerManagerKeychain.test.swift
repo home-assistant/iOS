@@ -39,6 +39,62 @@ class WriteBehindServerManagerKeychainTests: XCTestCase {
         XCTAssertEqual(try keychain.getData("key1"), value)
     }
 
+    private func recordingKeychain() -> (WriteBehindServerManagerKeychain, RecordingServerManagerKeychain) {
+        let recording = RecordingServerManagerKeychain()
+        let keychain = WriteBehindServerManagerKeychain(upstream: recording, flushExecutor: { [weak self] work in
+            self?.queuedFlushes.append(work)
+        })
+        return (keychain, recording)
+    }
+
+    func testSetKeepingStoredTokenIsVisibleImmediatelyAndFlushedAsSuch() throws {
+        let (keychain, recording) = recordingKeychain()
+        let value = Data("server".utf8)
+
+        try keychain.setKeepingStoredToken(value, key: "key1")
+
+        XCTAssertEqual(try keychain.getData("key1"), value)
+        XCTAssertEqual(keychain.allKeys(), ["key1"])
+        XCTAssertTrue(recording.calls.isEmpty)
+
+        runQueuedFlushes()
+
+        XCTAssertEqual(recording.calls, [.setKeepingStoredToken("key1")])
+        XCTAssertEqual(try recording.storage.getData("key1"), value)
+    }
+
+    func testPendingTokenWriteIsNotDowngradedByALaterSaveThatKeepsTheToken() throws {
+        let (keychain, recording) = recordingKeychain()
+
+        try keychain.set(Data("token".utf8), key: "key1")
+        try keychain.setKeepingStoredToken(Data("settings".utf8), key: "key1")
+        runQueuedFlushes()
+
+        XCTAssertEqual(recording.calls, [.set("key1")])
+        XCTAssertEqual(try recording.storage.getData("key1"), Data("settings".utf8))
+    }
+
+    func testSaveThatKeepsTheTokenAfterARemovalIsFlushedAsSuch() throws {
+        let (keychain, recording) = recordingKeychain()
+
+        try keychain.remove("key1")
+        try keychain.setKeepingStoredToken(Data("settings".utf8), key: "key1")
+        runQueuedFlushes()
+
+        XCTAssertEqual(recording.calls, [.setKeepingStoredToken("key1")])
+    }
+
+    func testGetStoredDataFlushesWhatIsPendingFirst() throws {
+        let (keychain, recording) = recordingKeychain()
+        try recording.storage.set(Data("theirs".utf8), key: "key1")
+
+        try keychain.setKeepingStoredToken(Data("mine".utf8), key: "key1")
+
+        XCTAssertEqual(try keychain.getStoredData("key1"), Data("mine".utf8))
+        XCTAssertEqual(recording.calls, [.setKeepingStoredToken("key1"), .getStoredData("key1")])
+        XCTAssertEqual(try keychain.getStoredData("other"), nil)
+    }
+
     func testRemoveIsVisibleImmediatelyAndFlushedLater() throws {
         try upstream.set(Data("server".utf8), key: "key1")
 
