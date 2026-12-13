@@ -12,6 +12,10 @@ protocol ImmediateCommunicatorServiceDelegate: AnyObject {
     func didReceiveError(code: String, message: String)
     /// The iPhone stopped listening to the audio stream `streamId`: the user stopped speaking.
     func didReceiveAudioStreamStop(streamId: String)
+    /// The response written so far, while the pipeline streams it.
+    func didReceiveStreamedResponse(_ text: String)
+    /// The run of a request ended, and whether the watch listens again for the answer to a question.
+    func didReceiveRunEnd(_ payload: AssistRunEndPayload)
 }
 
 final class ImmediateCommunicatorService {
@@ -63,6 +67,8 @@ final class ImmediateCommunicatorService {
                 observer.delegate?
                     .didReceiveChatItem(AssistChatItem(content: payload.text, itemType: .output))
             }
+        case .assistStreamedResponse, .assistRunEnd:
+            evaluateConversationMessage(messageId, content: message.content)
         case .assistTTSResponse:
             guard let payload = AssistTTSResponsePayload(content: message.content) else {
                 Current.Log.error("Received assistTTSResponse without valid media URL")
@@ -87,6 +93,26 @@ final class ImmediateCommunicatorService {
                 return
             }
             observers.forEach({ $0.delegate?.didReceiveAudioStreamStop(streamId: payload.streamId) })
+        default:
+            break
+        }
+    }
+
+    /// The response as it is written, and the end of the run.
+    private func evaluateConversationMessage(_ messageId: InteractiveImmediateResponses, content: [String: Any]) {
+        switch messageId {
+        case .assistStreamedResponse:
+            guard let payload = AssistTextResponsePayload(content: content) else {
+                Current.Log.error("Received assistStreamedResponse without content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveStreamedResponse(payload.text) })
+        case .assistRunEnd:
+            guard let payload = AssistRunEndPayload(content: content) else {
+                Current.Log.error("Received assistRunEnd without valid content")
+                return
+            }
+            observers.forEach({ $0.delegate?.didReceiveRunEnd(payload) })
         default:
             break
         }
