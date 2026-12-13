@@ -33,7 +33,7 @@
 "common::state::very_high" = "Molt alt";
 "common::state::very_low" = "Molt baix/a";
 "common::state::yes" = "Sí";
-"component::ai_task::title" = "AI task";
+"component::ai_task::title" = "Tasca d'IA";
 "component::airzone::entity::select::sleep_times::state::off" = "OFF";
 "component::alarm_control_panel::entity_component::_::state::armed" = "Activada";
 "component::alarm_control_panel::entity_component::_::state::armed_away" = "Activada, mode fora";
@@ -53,9 +53,9 @@
 "component::alert::title" = "Alerta";
 "component::assist_satellite::entity_component::_::state::idle" = "Inactiu";
 "component::assist_satellite::entity_component::_::state::listening" = "Escoltant";
-"component::assist_satellite::entity_component::_::state::processing" = "Processing";
-"component::assist_satellite::entity_component::_::state::responding" = "Responding";
-"component::assist_satellite::title" = "Assist satellite";
+"component::assist_satellite::entity_component::_::state::processing" = "Processant";
+"component::assist_satellite::entity_component::_::state::responding" = "Responent";
+"component::assist_satellite::title" = "Satèl·lit d'Assist";
 "component::automation::entity_component::_::state::off" = "OFF";
 "component::automation::entity_component::_::state::on" = "ON";
 "component::automation::title" = "Automatització";
