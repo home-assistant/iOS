@@ -330,10 +330,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func checkForAlerts() {
+        let alerter = Current.serverAlerter
         firstly {
-            Current.serverAlerter.check(dueToUserInteraction: false)
+            alerter.check(dueToUserInteraction: false)
         }.done { [appCoordinator] alert in
+            // Counted once there is a window to show it in: a background launch never shows the banner.
             appCoordinator().done { controller in
+                alerter.markShown(alert: alert)
                 controller.show(alert: alert)
             }
         }.catch { error in

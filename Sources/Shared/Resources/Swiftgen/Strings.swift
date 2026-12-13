@@ -251,6 +251,10 @@ public enum L10n {
       /// OK
       public static var ok: String { return L10n.tr("Localizable", "alerts.prompt.ok") }
     }
+    public enum ServerAlert {
+      /// Security alert
+      public static var title: String { return L10n.tr("Localizable", "alerts.server_alert.title") }
+    }
   }
 
   public enum Announcement {
@@ -5463,6 +5467,16 @@ public enum L10n {
   }
 
   public enum Settings {
+    public enum Alerts {
+      /// Important notices from the Home Assistant project, such as security vulnerabilities.
+      public static var body: String { return L10n.tr("Localizable", "settings.alerts.body") }
+      /// There are no alerts.
+      public static var empty: String { return L10n.tr("Localizable", "settings.alerts.empty") }
+      /// Alerts couldn't be loaded. Check your connection and try again.
+      public static var error: String { return L10n.tr("Localizable", "settings.alerts.error") }
+      /// Alerts
+      public static var title: String { return L10n.tr("Localizable", "settings.alerts.title") }
+    }
     public enum AppIconShortcuts {
       /// This item is already in your shortcuts.
       public static var duplicateError: String { return L10n.tr("Localizable", "settings.app_icon_shortcuts.duplicate_error") }
@@ -6931,6 +6945,8 @@ public enum L10n {
       }
     }
     public enum SearchKeywords {
+      /// security, vulnerability, advisory, warning, notice
+      public static var alerts: String { return L10n.tr("Localizable", "settings.search_keywords.alerts") }
       /// quick actions, home screen, long press, launcher
       public static var appIconShortcuts: String { return L10n.tr("Localizable", "settings.search_keywords.app_icon_shortcuts") }
       /// experimental, beta, labs, features, testflight, sidebar
