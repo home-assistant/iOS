@@ -1,8 +1,8 @@
-"NFCReaderUsageDescription" = "Læsning og skrivning af NFC-tags giver dig mulighed for at udløse hændelser.";
-"NSCameraUsageDescription" = "Tag fotos og send dem til din Home Assistant-server.";
-"NSCrossWebsiteTrackingUsageDescription" = "Du kan vælge at aktivere sporing på tværs af websitet, hvis din konfiguration kræver det.";
+"NFCReaderUsageDescription" = "Du kan udløse hændelser ved at læse og skrive NFC-tags.";
+"NSCameraUsageDescription" = "Tag billeder, og send dem til din Home Assistant-server.";
+"NSCrossWebsiteTrackingUsageDescription" = "Du kan tillade sporing på tværs af websteder, hvis din opsætning kræver det.";
 "NSFocusStatusUsageDescription" = "Rapportér din fokusfunktion-status som en sensor.";
-"NSHealthShareUsageDescription" = "Læs valgte data fra Apple Sundhed, så de kan deles med Home Assistant som sensorer.";
+"NSHealthShareUsageDescription" = "Læs udvalgte målinger fra appen Sundhed, så de kan deles med Home Assistant som sensorer.";
 "NSHealthUpdateUsageDescription" = "Home Assistant skriver ikke nogen data til Apple Sundhed.";
 "NSLocalNetworkUsageDescription" = "Finde og kommunikere med din Home Assistant-installation.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Tillad adgang til placering \"Altid\", så appen kan opdatere din placering i Home Assistant og vælge mellem din lokale og eksterne forbindelse i baggrunden.";
