@@ -26,10 +26,15 @@ public protocol AssistServiceDelegate: AnyObject {
     func didReceiveGreenLightForAudioInput()
     func didReceiveTtsMediaUrl(_ mediaUrl: URL)
     func didReceiveError(code: String, message: String)
+    /// Whether the delegate plays response audio while the server is still producing it. When true,
+    /// `didReceiveTtsMediaUrl` arrives as soon as the server starts speaking the response, before
+    /// the agent has finished writing it, instead of once `tts-end` arrives.
+    var playsStreamedResponseAudio: Bool { get }
 }
 
 public extension AssistServiceDelegate {
     func didStartStreamResponseMessage() {}
+    var playsStreamedResponseAudio: Bool { false }
 }
 
 public enum AssistSource: Equatable {
@@ -67,6 +72,11 @@ public final class AssistService: AssistServiceProtocol {
     private var sttBinaryHandlerId: UInt8?
     /// Bumped by every new or cancelled run, so a pipeline refresh only starts the run that asked for it.
     private var runGeneration = 0
+    /// Where the response audio of the run in progress streams from, when `run-start` said the server
+    /// speaks it while the agent is still writing it.
+    private var streamedResponseAudioPath: String?
+    /// Whether the delegate already got the streamed response audio, so `tts-end` does not play it again.
+    private var deliveredStreamedResponseAudio = false
 
     /// Conversation Id that is provided after first interation if available, this keeps context
     private var conversationId: String?
@@ -184,8 +194,24 @@ public final class AssistService: AssistServiceProtocol {
         // A run still waiting on its pipeline refresh must not start once that refresh lands.
         runGeneration += 1
         sttBinaryHandlerId = nil
+        resetStreamedResponseAudio()
         cancellable?.cancel()
         cancellable = nil
+    }
+
+    /// Abandons the run in progress, which a new one replaces, and returns the new run's generation.
+    private func beginRun() -> Int {
+        cancellable?.cancel()
+        cancellable = nil
+        sttBinaryHandlerId = nil
+        shouldStartListeningAgainAfterPlaybackEnd = false
+        resetStreamedResponseAudio()
+        return runGeneration
+    }
+
+    private func resetStreamedResponseAudio() {
+        streamedResponseAudioPath = nil
+        deliveredStreamedResponseAudio = false
     }
 
     private func cachedPipeline(id pipelineId: String?) -> Pipeline? {
@@ -220,6 +246,7 @@ public final class AssistService: AssistServiceProtocol {
 
     private func assistWithAudio(pipelineId: String?, audioSampleRate: Double, tts: Bool) {
         lastPipelineIdUsed = pipelineId
+        let generation = beginRun()
         cancellable = Current.api(for: server)?.connection.subscribe(
             to: AssistRequests.assistByVoiceTypedSubscription(
                 preferredPipelineId: pipelineId,
@@ -229,10 +256,15 @@ public final class AssistService: AssistServiceProtocol {
                 tts: tts
             ),
             initiated: { [weak self] result in
-                self?.handleSubscriptionInitiated(result)
+                guard let self, generation == runGeneration else { return }
+                handleSubscriptionInitiated(result)
             },
             handler: { [weak self] cancellable, data in
-                guard let self else { return }
+                // A newer run replaced this one: its late events must not act on the new one.
+                guard let self, generation == runGeneration else {
+                    cancellable.cancel()
+                    return
+                }
                 self.cancellable = cancellable
                 handleAssistEvent(data: data, cancellable: cancellable)
             }
@@ -241,6 +273,7 @@ public final class AssistService: AssistServiceProtocol {
 
     private func assistWithText(input: String, pipelineId: String?, expectTTS: Bool) {
         lastPipelineIdUsed = pipelineId
+        let generation = beginRun()
         cancellable = Current.api(for: server)?.connection.subscribe(
             to: AssistRequests.assistByTextTypedSubscription(
                 preferredPipelineId: pipelineId,
@@ -250,10 +283,15 @@ public final class AssistService: AssistServiceProtocol {
                 tts: expectTTS
             ),
             initiated: { [weak self] result in
-                self?.handleSubscriptionInitiated(result)
+                guard let self, generation == runGeneration else { return }
+                handleSubscriptionInitiated(result)
             },
             handler: { [weak self] cancellable, data in
-                guard let self else { return }
+                // A newer run replaced this one: its late events must not act on the new one.
+                guard let self, generation == runGeneration else {
+                    cancellable.cancel()
+                    return
+                }
                 self.cancellable = cancellable
                 handleAssistEvent(data: data, cancellable: cancellable)
             }
@@ -292,7 +330,7 @@ public final class AssistService: AssistServiceProtocol {
         delegate?.didReceiveEvent(data.type)
         switch data.type {
         case .runStart:
-            runStart(sttBinaryHandlerId: data.data?.runnerData?.sttBinaryHandlerId)
+            runStart(data: data.data)
         case .runEnd:
             runEnd(cancellable: cancellable)
         case .sttEnd:
@@ -306,7 +344,7 @@ public final class AssistService: AssistServiceProtocol {
         case .ttsEnd:
             ttsEnd(mediaUrlPath: data.data?.ttsOutput?.urlPath)
         case .intentProgress:
-            intentProgress(delta: data.data?.chatLogDelta)
+            intentProgress(data: data.data)
         case .error:
             assistError(data: data, cancellable: cancellable)
         case .wakeWordStart, .wakeWordEnd, .sttStart, .sttVadStart, .sttVadEnd, .intentStart, .ttsStart:
@@ -324,9 +362,16 @@ public final class AssistService: AssistServiceProtocol {
 // MARK: - Handling Assist events
 
 extension AssistService {
-    private func runStart(sttBinaryHandlerId: Int?) {
-        guard let sttBinaryHandlerId else {
-            Current.Log.error("No sttBinaryHandlerId on runStart")
+    private func runStart(data: AssistResponse.AssistData?) {
+        // Servers that can speak the response while the agent writes it announce where that audio
+        // streams from up front. Playback still waits for `tts_start_streaming`: before then there
+        // is no audio to play, and a voice run is still recording.
+        if delegate?.playsStreamedResponseAudio == true, let ttsOutput = data?.ttsOutput, ttsOutput.streamResponse {
+            streamedResponseAudioPath = ttsOutput.urlPath
+        }
+        guard let sttBinaryHandlerId = data?.runnerData?.sttBinaryHandlerId else {
+            // Text runs have no speech-to-text stage to send audio to.
+            Current.Log.verbose("No sttBinaryHandlerId on runStart")
             return
         }
         Current.Log.info("sttBinaryHandlerId: \(sttBinaryHandlerId)")
@@ -345,14 +390,18 @@ extension AssistService {
 
     private func intentEnd(conversationId: String?, content: String?, continueConversation: Bool) {
         self.conversationId = conversationId
-        delegate?.didReceiveIntentEndContent(content.orEmpty)
+        // Set before the delegate hears the response, so it can already act on it.
         shouldStartListeningAgainAfterPlaybackEnd = continueConversation
+        delegate?.didReceiveIntentEndContent(content.orEmpty)
     }
 
     private func ttsEnd(mediaUrlPath: String?) {
-        // Evaluated against cached network information: this runs mid-pipeline over an active
-        // WebSocket connection (so the cache is fresh), and delegates rely on receiving the TTS
-        // URL synchronously, in order with the other pipeline events.
+        guard !deliveredStreamedResponseAudio else {
+            // The same audio is already playing from the stream; `tts-end` only marks that it is
+            // fully produced.
+            Current.Log.verbose("Assist response audio already streaming, ignoring tts-end")
+            return
+        }
         guard let mediaUrlPath else {
             Current.Log.error("Assist tts-end event did not include a media URL path")
             delegate?.didReceiveError(
@@ -361,9 +410,16 @@ extension AssistService {
             )
             return
         }
+        deliverTtsMediaUrl(path: mediaUrlPath)
+    }
+
+    private func deliverTtsMediaUrl(path mediaUrlPath: String) {
+        // Evaluated against cached network information: this runs mid-pipeline over an active
+        // WebSocket connection (so the cache is fresh), and delegates rely on receiving the TTS
+        // URL synchronously, in order with the other pipeline events.
         guard let mediaUrl = server.activeURLUsingLastKnownNetworkState()?
             .appendingPathComponent(mediaUrlPath) else {
-            Current.Log.error("Assist tts-end could not resolve an active server URL")
+            Current.Log.error("Assist could not resolve an active server URL for TTS playback")
             delegate?.didReceiveError(
                 code: "tts_no_active_url",
                 message: "Could not resolve the server URL for TTS playback"
@@ -373,11 +429,24 @@ extension AssistService {
         delegate?.didReceiveTtsMediaUrl(mediaUrl)
     }
 
-    private func intentProgress(delta: AssistResponse.AssistData.ChatLogDelta?) {
-        if delta?.role == .assistant {
+    private func intentProgress(data: AssistResponse.AssistData?) {
+        if data?.ttsStartStreaming == true {
+            startStreamedResponseAudio()
+        }
+        guard let delta = data?.chatLogDelta else { return }
+        if delta.role == .assistant {
             delegate?.didStartStreamResponseMessage()
         }
-        delegate?.didReceiveStreamResponseChunk((delta?.content).orEmpty)
+        delegate?.didReceiveStreamResponseChunk(delta.content.orEmpty)
+    }
+
+    /// The server started speaking the response while the agent is still writing it: hand the
+    /// delegate the audio now, so it plays alongside the streamed text instead of after the run.
+    private func startStreamedResponseAudio() {
+        guard let streamedResponseAudioPath, !deliveredStreamedResponseAudio else { return }
+        deliveredStreamedResponseAudio = true
+        Current.Log.info("Assist response audio started streaming")
+        deliverTtsMediaUrl(path: streamedResponseAudioPath)
     }
 
     private func assistError(data: AssistResponse, cancellable: HACancellable) {
