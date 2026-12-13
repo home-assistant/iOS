@@ -29,9 +29,14 @@ struct AppDelegateAlertsTests {
 
     private final class FakeServerAlerter: ServerAlerter {
         var result: Promise<ServerAlert> = .init(error: ServerAlerter.AlerterError.privacyDisabled)
+        var shown: [ServerAlert] = []
 
         override func check(dueToUserInteraction: Bool) -> Promise<ServerAlert> {
             result
+        }
+
+        override func markShown(alert: ServerAlert) {
+            shown.append(alert)
         }
     }
 
@@ -126,8 +131,39 @@ struct AppDelegateAlertsTests {
 
             try await waitUntil { !context.coordinator.shownAlerts.isEmpty }
             #expect(context.coordinator.shownAlerts == [alert])
+            // Showing it counts towards its launches and posts its notification.
+            #expect(alerter.shown == [alert])
             // Without notification categories there is no deprecation to warn about.
             #expect(context.coordinator.presentedViewControllers.isEmpty)
+        }
+    }
+
+    /// A background launch has no window to show the banner in, so it counts nothing.
+    @Test func anAlertIsNotCountedWithoutAWindowToShowItIn() async throws {
+        try await withDelegate { context in
+            let alerter = FakeServerAlerter()
+            alerter.result = .value(ServerAlert(
+                id: "alert",
+                date: Date(timeIntervalSince1970: 1_700_000_000),
+                url: URL(string: "http://127.0.0.1:9/alert")!,
+                message: "Something happened",
+                adminOnly: false,
+                ios: .init(min: nil, max: nil),
+                core: .init(min: nil, max: nil)
+            ))
+            Current.serverAlerter = alerter
+            var askedForAWindow = false
+            context.delegate.appCoordinator = {
+                askedForAWindow = true
+                return Guarantee<AppCoordinator>.pending().guarantee
+            }
+
+            context.delegate.checkForAlerts()
+
+            try await waitUntil { askedForAWindow }
+            #expect(askedForAWindow)
+            #expect(alerter.shown.isEmpty)
+            #expect(context.coordinator.shownAlerts.isEmpty)
         }
     }
 

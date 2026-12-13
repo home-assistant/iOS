@@ -10,6 +10,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
     case otherDevices
     case privacySecurity
     case helpSupport
+    case alerts
     case appLabs
 
     /// Nil for groups whose single entry already names itself, so the list shows no header.
@@ -22,7 +23,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .otherDevices: return L10n.Settings.Sections.OtherDevices.header
         case .privacySecurity: return L10n.Settings.Sections.PrivacySecurity.header
         case .helpSupport: return L10n.Settings.Sections.HelpSupport.header
-        case .appLabs: return nil
+        case .alerts, .appLabs: return nil
         }
     }
 
@@ -36,14 +37,33 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .otherDevices: return [.watch, .complications, .carPlay]
         case .privacySecurity: return [.permissions, .privacy]
         case .helpSupport: return [.help, .debugging]
+        case .alerts: return [.alerts]
         case .appLabs: return [.appLabs]
         }
     }
 
+    /// Groups rendered above the servers, at the very top of the list: Alerts, while an alert
+    /// published in the last week is out.
+    static func groupsAboveServers(hasRecentAlert: Bool) -> [SettingsSection] {
+        hasRecentAlert ? [.alerts] : []
+    }
+
     /// Groups rendered above the settings list's trailing rows (What's New, Beta Tester Updates,
-    /// About), so `appLabs` can be rendered below them and land at the very bottom of the list.
+    /// About), so `groupsBelowTrailingRows` can be rendered below them and land at the very bottom of
+    /// the list.
     static var groupsAboveTrailingRows: [SettingsSection] {
-        allCases.filter { $0 != .appLabs }
+        allCases.filter { ![.alerts, .appLabs].contains($0) }
+    }
+
+    /// Alerts, unless they moved to the top, then App Labs: experiments last.
+    static func groupsBelowTrailingRows(hasRecentAlert: Bool) -> [SettingsSection] {
+        hasRecentAlert ? [.appLabs] : [.alerts, .appLabs]
+    }
+
+    /// Every group in the order the Mac sidebar lists them below the servers.
+    static func groupsBelowServers(hasRecentAlert: Bool) -> [SettingsSection] {
+        let above = groupsAboveServers(hasRecentAlert: hasRecentAlert)
+        return allCases.filter { !above.contains($0) }
     }
 
     /// Entries visible on the current platform and device.
