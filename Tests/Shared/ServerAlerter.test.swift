@@ -4,10 +4,13 @@ import OHHTTPStubs
 import OHHTTPStubsSwift
 import PromiseKit
 @testable import Shared
+import UserNotifications
 import XCTest
 
 class ServerAlerterTests: XCTestCase {
     private var alerter: ServerAlerter!
+    private var postedRequests: [UNNotificationRequest] = []
+    private var schedulingError: Error?
     private var servers: [Server]!
     private var stubDescriptors: [HTTPStubsDescriptor] = []
 
@@ -17,7 +20,12 @@ class ServerAlerterTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        alerter = ServerAlerter()
+        postedRequests = []
+        schedulingError = nil
+        alerter = ServerAlerter(addRequest: { [unowned self] request, completion in
+            postedRequests.append(request)
+            completion(schedulingError)
+        })
 
         let serverManager = FakeServerManager(initial: 1)
         servers = serverManager.all
@@ -80,7 +88,7 @@ class ServerAlerterTests: XCTestCase {
         let result = try String(data: encoder.encode(alert), encoding: .utf8)
         XCTAssertEqual(
             result,
-            "{\"admin_only\":false,\"core\":{\"max\":\"20.0\",\"min\":null},\"date\":\"2021-01-16T22:54:43Z\",\"id\":\"id\",\"ios\":{\"max\":null,\"min\":\"100.1.0\"},\"message\":\"Some message\",\"url\":\"http:\\/\\/example.com\"}"
+            "{\"admin_only\":false,\"android\":{\"max\":null,\"min\":null},\"core\":{\"max\":\"20.0\",\"min\":null},\"date\":\"2021-01-16T22:54:43Z\",\"id\":\"id\",\"ios\":{\"max\":null,\"min\":\"100.1.0\"},\"message\":\"Some message\",\"url\":\"http:\\/\\/example.com\"}"
         )
     }
 
@@ -172,7 +180,11 @@ class ServerAlerterTests: XCTestCase {
         // trying again should still work
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
 
-        alerter.markHandled(alert: alert)
+        alerter.markShown(alert: alert)
+        // shown once, so it shows on one more launch
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+
+        alerter.markShown(alert: alert)
         XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
     }
 
@@ -211,7 +223,11 @@ class ServerAlerterTests: XCTestCase {
         // trying again should still work
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
 
-        alerter.markHandled(alert: alert)
+        alerter.markShown(alert: alert)
+        // shown once, so it shows on one more launch
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+
+        alerter.markShown(alert: alert)
         XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
     }
 
@@ -250,7 +266,11 @@ class ServerAlerterTests: XCTestCase {
         // trying again should still work
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
 
-        alerter.markHandled(alert: alert)
+        alerter.markShown(alert: alert)
+        // shown once, so it shows on one more launch
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+
+        alerter.markShown(alert: alert)
         XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
     }
 
@@ -323,7 +343,11 @@ class ServerAlerterTests: XCTestCase {
         // trying again should still work
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
 
-        alerter.markHandled(alert: alert)
+        alerter.markShown(alert: alert)
+        // shown once, so it shows on one more launch
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+
+        alerter.markShown(alert: alert)
         XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
     }
 
@@ -354,7 +378,8 @@ class ServerAlerterTests: XCTestCase {
 
         try setUp(response: .success(alerts))
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alerts[0])
-        alerter.markHandled(alert: alerts[0])
+        alerter.markShown(alert: alerts[0])
+        alerter.markShown(alert: alerts[0])
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alerts[1])
     }
 
@@ -364,5 +389,201 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false))) { error in
             XCTAssertEqual((error as? URLError)?.code, expectedError.code)
         }
+    }
+
+    func testTheFirstDisplayPostsTheAlertAsANotificationOnce() throws {
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "Update now",
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        alerter.markShown(alert: alert)
+        alerter.markShown(alert: alert)
+
+        XCTAssertEqual(postedRequests.count, 1)
+        let request = try XCTUnwrap(postedRequests.first)
+        XCTAssertEqual(request.identifier, "server-alert-\(alert.id)")
+        XCTAssertNil(request.trigger)
+        XCTAssertEqual(request.content.body, "Update now")
+        XCTAssertEqual(ServerAlerter.notificationURL(from: request.content), alert.url)
+    }
+
+    func testANotificationThatFailedToScheduleIsTriedAgain() {
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "Update now",
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        schedulingError = URLError(.unknown)
+        alerter.markShown(alert: alert)
+        schedulingError = nil
+        alerter.markShown(alert: alert)
+        alerter.markShown(alert: alert)
+
+        XCTAssertEqual(postedRequests.count, 2)
+    }
+
+    /// An alert that names versions only for Android, or only ones this app cannot read, does not
+    /// apply to everyone; one with no versions anywhere does.
+    func testOnlyAnAlertWithoutVersionsAnywhereAppliesToAllVersions() throws {
+        func decode(_ json: String) throws -> ServerAlert {
+            try with(JSONDecoder()) {
+                $0.dateDecodingStrategy = .iso8601
+                $0.keyDecodingStrategy = .convertFromSnakeCase
+            }.decode(ServerAlert.self, from: Data(json.utf8))
+        }
+        let base = #""id": "a", "date": "2026-12-11T00:00:00Z", "url": "https://example.com", "message": "m""#
+
+        XCTAssertTrue(try decode("{\(base)}").appliesToAllVersions)
+        XCTAssertTrue(
+            try decode(#"{\#(base), "ios": {"min": null, "max": null}, "android": {"min": null, "max": null}}"#)
+                .appliesToAllVersions
+        )
+        XCTAssertFalse(try decode(#"{\#(base), "android": {"min": null, "max": "2026.1.0"}}"#).appliesToAllVersions)
+        XCTAssertFalse(
+            try decode(#"{\#(base), "android": {"min": "not a version", "max": null}}"#)
+                .appliesToAllVersions
+        )
+        XCTAssertFalse(try decode(#"{\#(base), "core": {"min": null, "max": "2026.12.1"}}"#).appliesToAllVersions)
+    }
+
+    func testAnAlertAppliesToTheAppOrAnyServerInItsRange() {
+        let alert = ServerAlert(
+            id: "a",
+            date: Date(),
+            url: randomURL(),
+            message: "m",
+            adminOnly: false,
+            ios: .init(min: .init(major: 75), max: .init(major: 125)),
+            core: .init(min: nil, max: .init(major: 2026, minor: 12, patch: 1))
+        )
+        let app = Version(major: 100)
+        let oldApp = Version(major: 50)
+        let oldCore = Version(major: 2026, minor: 12, patch: 1)
+        let newCore = Version(major: 2026, minor: 12, patch: 2)
+
+        XCTAssertTrue(alert.applies(toAppVersion: app, serverVersions: []))
+        XCTAssertTrue(alert.applies(toAppVersion: oldApp, serverVersions: [newCore, oldCore]))
+        XCTAssertFalse(alert.applies(toAppVersion: oldApp, serverVersions: [newCore]))
+        XCTAssertFalse(alert.appliesToAllVersions)
+    }
+
+    /// At launch the network information is not loaded yet, so a server reached only through its
+    /// internal URL has no API. The check refreshes it before asking whether the user is an admin;
+    /// without that, admin-only alerts never showed at launch.
+    func testAdminOnlyAlertsShowForAServerOnlyReachableOnceTheNetworkIsKnown() throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+        }
+        let home = NetworkState(ssid: "Home")
+        servers[0].info.version = Version(major: 100, minor: 0, patch: 0)
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            // An http internal URL is only used on the home network.
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: .init(major: 75), max: .init(major: 125))
+        )
+        // The server's API and its user are set up while it is reachable.
+        Current.connectivity.lastKnownNetworkState = { home }
+        try setUp(response: .success([alert]))
+
+        // A cold launch: nothing is known about the network until it is refreshed.
+        Current.connectivity.lastKnownNetworkState = { NetworkState() }
+        XCTAssertNil(Current.api(for: servers[0]))
+        Current.connectivity.refreshNetworkInformation = {
+            Current.connectivity.lastKnownNetworkState = { home }
+        }
+
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+    }
+
+    func testOnlyAlertNotificationsCarryAnAlertURL() {
+        let content = UNMutableNotificationContent()
+        XCTAssertNil(ServerAlerter.notificationURL(from: content))
+        content.userInfo = ["url": "https://example.com"]
+        XCTAssertNil(ServerAlerter.notificationURL(from: content))
+    }
+
+    func testAllAlertsListsEveryAlertNewestFirstForAnAdmin() async throws {
+        let older = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -1000),
+            url: randomURL(),
+            message: "older",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        let newer = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "newer",
+            adminOnly: false,
+            ios: .init(min: .init(major: 200), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        try setUp(userIsAdmin: true, response: .success([older, newer]))
+        let alerts = try await alerter.allAlerts()
+        XCTAssertEqual(alerts, [newer, older])
+    }
+
+    /// Someone who administers none of their servers is not shown admin-only alerts.
+    func testAllAlertsLeavesAdminOnlyAlertsOutForOtherUsers() async throws {
+        Current.clientVersion = { Version(major: 100, minor: 0, patch: 0) }
+
+        let older = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -1000),
+            url: randomURL(),
+            message: "older",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        let newer = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "newer",
+            adminOnly: false,
+            ios: .init(min: .init(major: 200), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+
+        try setUp(userIsAdmin: false, response: .success([older, newer]))
+        let alerts = try await alerter.allAlerts()
+        XCTAssertEqual(alerts, [newer])
     }
 }
