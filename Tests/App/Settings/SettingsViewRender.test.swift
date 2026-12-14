@@ -27,6 +27,12 @@ struct SettingsViewRenderTests {
         work()
     }
 
+    /// Keeps the list off the network: the live alerts feed would move Alerts to the top whenever an
+    /// alert is less than a week old.
+    private static func noRecentAlerts() -> RecentServerAlertsObserver {
+        RecentServerAlertsObserver(fetch: { [] })
+    }
+
     /// Deliberately never becomes the key window: the snapshot helpers draw into whatever window
     /// is key, so stealing it here would reach into unrelated tests.
     private func render(_ view: some View) {
@@ -44,7 +50,7 @@ struct SettingsViewRenderTests {
     @Test func rendersTheListWithAppLabs() {
         withEnvironment(isTestFlight: true) {
             #expect(SettingsItem.appLabs.isVisible)
-            render(SettingsView())
+            render(SettingsView(recentAlerts: Self.noRecentAlerts()))
         }
     }
 
@@ -67,7 +73,7 @@ struct SettingsViewRenderTests {
         Current.servers = servers
         Current.isCatalyst = true
 
-        render(SettingsView(macSidebarSelection: .serverIdentity))
+        render(SettingsView(macSidebarSelection: .serverIdentity, recentAlerts: Self.noRecentAlerts()))
 
         #expect(ServersObserver().serverIdentityConflicts.map { $0.map(\.name) } == [["Home", "Chalet"]])
     }
@@ -77,8 +83,42 @@ struct SettingsViewRenderTests {
     @Test func rendersTheListWithoutAppLabs() {
         withEnvironment(isTestFlight: false) {
             #expect(!SettingsItem.appLabs.isVisible)
-            render(SettingsView())
+            render(SettingsView(recentAlerts: Self.noRecentAlerts()))
         }
+    }
+
+    /// An alert from the last week moves the Alerts row above the servers; without one it stays at
+    /// the bottom.
+    @Test(arguments: [true, false])
+    func alertsMoveToTheTopForARecentAlert(isRecent: Bool) async throws {
+        let previousServers = Current.servers
+        let settings = PrivateSettingsStore()
+        defer {
+            Current.servers = previousServers
+            settings.restore()
+        }
+        Current.servers = FakeServerManager(initial: 1)
+        let alert = ServerAlert.sample(id: "alert", day: isRecent ? 20 : 1)
+        let recentAlerts = RecentServerAlertsObserver(
+            fetch: { [alert] },
+            now: { ServerAlert.sample(id: "now", day: 20).date }
+        )
+
+        let driver = await SwiftUIScreenDriver.show(
+            SettingsView(recentAlerts: recentAlerts).injectingViewControllerProvider(),
+            size: CGSize(width: 390, height: 6000),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        _ = await driver.waitUntil { recentAlerts.hasRecentAlert == isRecent }
+
+        let labels = await driver.accessibilityLabels()
+        let alertsIndex = labels.firstIndex { $0.contains(L10n.Settings.Alerts.title) }
+        let serverName = try #require(Current.servers.all.first?.info.name)
+        let serversIndex = labels.firstIndex { $0.contains(serverName) }
+        let alerts = try #require(alertsIndex, "\(labels)")
+        let servers = try #require(serversIndex, "\(labels)")
+        #expect((alerts < servers) == isRecent, "\(labels)")
     }
 
     // MARK: - Search and the Mac split view
@@ -106,7 +146,7 @@ struct SettingsViewRenderTests {
         Current.isCatalyst = false
 
         let driver = await SwiftUIScreenDriver.show(
-            SettingsView().injectingViewControllerProvider(),
+            SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
             inNavigationStack: false
         )
         defer { driver.close() }
@@ -146,7 +186,7 @@ struct SettingsViewRenderTests {
         defer { Current.isTestFlight = previousTestFlight }
 
         let driver = await SwiftUIScreenDriver.show(
-            SettingsView().injectingViewControllerProvider(),
+            SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
             inNavigationStack: false
         )
         defer { driver.close() }
@@ -179,7 +219,7 @@ struct SettingsViewRenderTests {
 
         try await SettingsTestDatabase.with { _ in
             let driver = await SwiftUIScreenDriver.show(
-                SettingsView().injectingViewControllerProvider(),
+                SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
                 inNavigationStack: false
             )
             defer { driver.close() }
@@ -214,7 +254,7 @@ struct SettingsViewRenderTests {
         try await SettingsTestDatabase.with { _ in
             try await RecordingURLOpener.with { opener in
                 let driver = await SwiftUIScreenDriver.show(
-                    SettingsView().injectingViewControllerProvider(),
+                    SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
                     inNavigationStack: false
                 )
                 defer { driver.close() }
@@ -258,7 +298,8 @@ struct SettingsViewRenderTests {
 
         try await SettingsTestDatabase.with { _ in
             let host = UIHostingController(
-                rootView: SettingsView(macSidebarSelection: selection).injectingViewControllerProvider()
+                rootView: SettingsView(macSidebarSelection: selection, recentAlerts: Self.noRecentAlerts())
+                    .injectingViewControllerProvider()
             )
             if #available(iOS 17, *) { host.traitOverrides.horizontalSizeClass = .regular }
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1180, height: 1600))
@@ -309,7 +350,7 @@ struct SettingsViewRenderTests {
 
         try await SettingsTestDatabase.with { _ in
             let driver = await SwiftUIScreenDriver.show(
-                SettingsView().injectingViewControllerProvider(),
+                SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
                 inNavigationStack: false
             )
             defer { driver.close() }
