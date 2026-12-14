@@ -19,6 +19,12 @@ struct OnboardingPermissionsNavigationView: View {
     /// direction and only removed one update later.
     @State private var displayedStepIndex = 0
     @State private var isAdvancing = true
+    @State private var hasVerticalBar = false
+    @Environment(\.onboardingAssumesVerticalBar) private var assumesVerticalBar
+
+    private static let stepsWithActionsInVerticalBar: Set<OnboardingPermissionsNavigationViewModel.StepID> = [
+        .privacy, .localAccess, .homeNetwork,
+    ]
 
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.dismiss) private var dismiss
@@ -72,11 +78,18 @@ struct OnboardingPermissionsNavigationView: View {
             }
         }
         .toolbar(navigationBarVisibility, for: .navigationBar)
+        .background(VerticalBarObserver(hasVerticalBar: $hasVerticalBar).ignoresSafeArea())
     }
 
     private var navigationBarVisibility: Visibility {
         guard showsNavigationBarForBackOnly else { return .automatic }
-        return showsBackButton ? .visible : .hidden
+        return showsBackButton || showsActionsInVerticalBar ? .visible : .hidden
+    }
+
+    private var showsActionsInVerticalBar: Bool {
+        guard hasVerticalBar || assumesVerticalBar,
+              viewModel.steps.indices.contains(displayedStepIndex) else { return false }
+        return Self.stepsWithActionsInVerticalBar.contains(viewModel.steps[displayedStepIndex])
     }
 
     /// Follows the step on screen, so the bar changes together with the page instead of ahead of it.
