@@ -261,7 +261,9 @@ public class ServerAlerter {
 
         let content = UNMutableNotificationContent()
         content.body = alert.message
-        content.sound = .default
+        // The in-app toast is the active signal: the notification waits quietly on the Lock Screen and in
+        // Notification Center, without a sound or lighting up the screen.
+        content.interruptionLevel = .passive
         content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
         let request = UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil)
         addRequest(request) { error in

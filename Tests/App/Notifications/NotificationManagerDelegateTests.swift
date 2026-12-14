@@ -186,6 +186,17 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    /// The toast shows a security alert while the app is open, so its notification skips the banner.
+    @Test func aSecurityAlertGoesStraightToNotificationCenter() async throws {
+        try await withWorld { world in
+            let options = try await presentation(
+                world,
+                for: content(userInfo: [ServerAlerter.notificationURLKey: "https://example.com/alert"])
+            )
+            #expect(options == [.list])
+        }
+    }
+
     @Test func unknownCommandsFallBackToABanner() async throws {
         try await withWorld { world in
             let options = try await presentation(
