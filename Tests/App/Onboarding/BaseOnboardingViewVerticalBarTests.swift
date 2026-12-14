@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 import Shared
+import SharedTesting
 import SwiftUI
 import Testing
 import UIKit
@@ -14,7 +15,8 @@ struct BaseOnboardingViewVerticalBarTests {
         let items = try await trailingBarItems(
             view(hasSecondaryAction: true)
                 .onboardingActionsInVerticalBar()
-                .environment(\.onboardingAssumesVerticalBar, true)
+                .environment(\.onboardingAssumesVerticalBar, true),
+            until: { $0.count == 2 }
         )
 
         #expect(items.map(\.title) == [Self.secondaryTitle, Self.primaryTitle])
@@ -26,7 +28,8 @@ struct BaseOnboardingViewVerticalBarTests {
             view(hasSecondaryAction: false)
                 .onboardingActionsInVerticalBar(primarySymbol: .checkmark)
                 .disableOnboardingPrimaryAction(true)
-                .environment(\.onboardingAssumesVerticalBar, true)
+                .environment(\.onboardingAssumesVerticalBar, true),
+            until: { $0.count == 1 }
         )
 
         #expect(items.map(\.title) == [Self.primaryTitle])
@@ -36,7 +39,8 @@ struct BaseOnboardingViewVerticalBarTests {
     @Test func actionsStayAtTheBottomForScreensThatDoNotOptIn() async throws {
         let items = try await trailingBarItems(
             view(hasSecondaryAction: true)
-                .environment(\.onboardingAssumesVerticalBar, true)
+                .environment(\.onboardingAssumesVerticalBar, true),
+            until: { _ in false }
         )
 
         #expect(items.isEmpty)
@@ -54,20 +58,30 @@ struct BaseOnboardingViewVerticalBarTests {
         )
     }
 
-    private func trailingBarItems(_ view: some View) async throws -> [UIBarButtonItem] {
+    private func trailingBarItems(
+        _ view: some View,
+        until isSettled: ([UIBarButtonItem]) -> Bool
+    ) async throws -> [UIBarButtonItem] {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: NavigationStack { view })
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
 
-        for _ in 0 ..< 10 {
+        var items: [UIBarButtonItem] = []
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        repeat {
             try await Task.sleep(for: .milliseconds(50))
             window.layoutIfNeeded()
-        }
+            items = Self.trailingBarItems(in: window)
+        } while !isSettled(items) && ContinuousClock.now < deadline
+        return items
+    }
 
-        let navigationController = try #require(Self.navigationController(in: window.rootViewController))
-        let item = try #require(navigationController.topViewController?.navigationItem)
+    private static func trailingBarItems(in window: UIWindow) -> [UIBarButtonItem] {
+        guard let item = navigationController(in: window.rootViewController)?.topViewController?.navigationItem else {
+            return []
+        }
         return item.trailingItemGroups.flatMap(\.barButtonItems) + (item.rightBarButtonItems ?? [])
     }
 

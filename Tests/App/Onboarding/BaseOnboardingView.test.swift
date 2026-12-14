@@ -79,6 +79,24 @@ struct BaseOnboardingViewTests {
         assertOnboardingSnapshot(view, named: "no-secondary-action")
     }
 
+    @MainActor @Test func actionsInVerticalBar() async throws {
+        guard #available(iOS 18.0, *) else { return }
+
+        let view = BaseOnboardingView(
+            illustration: { Image(.Onboarding.lock) },
+            title: "What is your home network?",
+            primaryDescription: "For the best experience, Home Assistant needs to know when you're connected to your home network.",
+            primaryActionTitle: "Next",
+            primaryAction: {},
+            secondaryActionTitle: "Learn more",
+            secondaryAction: {}
+        )
+        .onboardingActionsInVerticalBar()
+        .environment(\.onboardingAssumesVerticalBar, true)
+
+        assertOnboardingSnapshot(view, named: "actions-in-vertical-bar")
+    }
+
     @MainActor @Test func withoutSecondaryDescription() async throws {
         guard #available(iOS 18.0, *) else { return }
 

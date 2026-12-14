@@ -2022,6 +2022,8 @@
 		42FD0000001200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.actions-in-vertical-bar-dark.png",
+				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.actions-in-vertical-bar-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-dark.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-description-dark.png",
