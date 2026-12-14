@@ -10,6 +10,8 @@ on:
     # Then onboarding through a proxy that requires a client certificate (mTLS), matching
     # home-assistant/android's `onboarding-mtls`.
     - cron: "0 7 * * *"
+    # Then the security alerts the app reads from alerts.home-assistant.io, fed a feed of the test's own.
+    - cron: "0 8 * * *"
   # Manual run on any branch carrying this workflow.
   workflow_dispatch:
     inputs:
@@ -26,6 +28,7 @@ on:
           - OnboardingE2ETests
           - RestoredDeviceE2ETests
           - MTLSOnboardingE2ETests
+          - ServerAlertsE2ETests
 
 # Keyed by flow as well, so a later scheduled run never cancels an earlier one that is still going.
 concurrency:
@@ -34,6 +37,7 @@ concurrency:
     github.ref,
     github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
     || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
+    || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
     || inputs.test || 'OnboardingE2ETests') }}
   cancel-in-progress: true
 
@@ -65,6 +69,7 @@ jobs:
     name: >-
       ${{ github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
       || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
+      || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
       || inputs.test || 'OnboardingE2ETests' }}
     runs-on: xcode-27
     timeout-minutes: 90
@@ -80,18 +85,19 @@ jobs:
       E2E_HOME_ASSISTANT_PASSWORD: "h7jk99&U"
       E2E_MTLS_URL: https://localhost:8443
       E2E_MTLS_P12_PASSWORD: e2ep12pass
-      # The 06:00 schedule runs the restored-device flow, 07:00 the mTLS one; a manual run takes
-      # the input.
+      # The 06:00 schedule runs the restored-device flow, 07:00 the mTLS one, 08:00 the security
+      # alerts; a manual run takes the input.
       E2E_TEST: >-
         ${{ github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
         || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
+        || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
         || inputs.test || 'OnboardingE2ETests' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7  # v1.348.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
         with:
           ruby-version: .ruby-version
 

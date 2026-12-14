@@ -47,6 +47,14 @@ struct SettingsSectionLayoutTests {
         #expect(!SettingsSection.appLabs.allItems.contains(.voiceToolsServer))
     }
 
+    /// UI tests find the Alerts row by its identifier; the other rows get one of their own.
+    @Test("Every entry's row has its own accessibility identifier")
+    func everyEntryHasItsOwnAccessibilityIdentifier() {
+        #expect(SettingsItem.alerts.accessibilityIdentifier == AccessibilityIdentifier.settingsAlerts.rawValue)
+        let identifiers = SettingsItem.allCases.map(\.accessibilityIdentifier)
+        #expect(Set(identifiers).count == identifiers.count)
+    }
+
     @Test("App Labs is the only entry carrying a static subtitle")
     func appLabsIsTheOnlyEntryWithASubtitle() {
         #expect(SettingsItem.appLabs.subtitle?.isEmpty == false)
