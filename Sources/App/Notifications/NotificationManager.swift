@@ -467,6 +467,13 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     ) {
         Messaging.messaging().appDidReceiveMessage(notification.request.content.userInfo)
 
+        // A security alert posted while the app is open already shows as a toast: its banner would only
+        // cover it, so it goes straight to Notification Center.
+        if ServerAlerter.notificationURL(from: notification.request.content) != nil {
+            completionHandler([.list])
+            return
+        }
+
         // Handle commands (including Live Activities) for foreground notifications.
         // didReceiveRemoteNotification handles background pushes via Firebase/APNs,
         // but willPresent fires when the app is in the foreground. Without this,
