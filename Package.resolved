@@ -106,6 +106,14 @@
         }
       },
       {
+        "package": "haauthkit",
+        "repositoryURL": "https://github.com/bgoncal/HAAuthKit.git",
+        "state": {
+          "revision": "3135cb7c4f5a0bef4718da57a4016e759f2ba7d5",
+          "version": "0.3.2"
+        }
+      },
+      {
         "package": "hakit",
         "repositoryURL": "https://github.com/home-assistant/HAKit.git",
         "state": {

@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "是否打開網址?";
 "alerts.prompt.cancel" = "取消";
 "alerts.prompt.ok" = "好";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "總是開放";
 "announcement.drop_support.button" = "繼續";
 "announcement.drop_support.subtitle" = "經過仔細考慮後、我們將在即將推出的更新中停止對 iOS 12、13 和 14 的支援。";
@@ -1634,6 +1635,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "server_identity.about.same_id.title" = "兩台伺服器具有相同的 ID";
 "server_identity.about.title" = "關於伺服器身分識別";
 "servers_selection.title" = "伺服器";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "新增項目";
 "settings.app_icon_shortcuts.duplicate_error" = "此項目已在捷徑中。";
 "settings.app_icon_shortcuts.footer.title" = "iOS 最多可在應用程式圖示快速操作選單中顯示四個捷徑。";
@@ -2107,6 +2112,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.search.no_results.subtitle" = "請檢查拼字，或嘗試使用不同的搜尋內容。";
 "settings.search.no_results.title" = "未找到 “%@” 相符結果";
 "settings.search.prompt" = "搜尋設定";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "快速操作、主畫面、長按、啟動器";
 "settings.search_keywords.app_labs" = "實驗性、測試版、實驗室、功能、TestFlight、側邊欄";
 "settings.search_keywords.car_play" = "汽車、車輛、駕駛、儀表板";
