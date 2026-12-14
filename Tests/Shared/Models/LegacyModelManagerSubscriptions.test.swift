@@ -2,29 +2,18 @@ import Foundation
 import GRDB
 import HAKit
 import HAKit_Mocks
-import ObjectMapper
-import PromiseKit
 @testable import Shared
 import SharedTesting
 import XCTest
 
-/// The default subscribe and fetch definitions of `LegacyModelManager`: zones come from the entity
-/// subscription, notification categories from the mobile app config, both stored in an in-memory
-/// database.
+/// The default subscribe definitions of `LegacyModelManager`: zones come from the entity
+/// subscription and are stored in an in-memory database.
 class LegacyModelManagerSubscriptionsTests: XCTestCase {
-    private final class ConfigAPI: HomeAssistantAPI {
-        var config = MobileAppConfig()
-
-        override func GetMobileAppConfig() -> Promise<MobileAppConfig> {
-            .value(config)
-        }
-    }
-
     private var snapshot: CurrentSnapshot!
     private var database: DatabaseQueue!
     private var testQueue: DispatchQueue!
     private var manager: LegacyModelManager!
-    private var api: ConfigAPI!
+    private var api: HomeAssistantAPI!
     private var connection: HAMockConnection!
 
     override func setUpWithError() throws {
@@ -33,7 +22,6 @@ class LegacyModelManagerSubscriptionsTests: XCTestCase {
 
         database = try DatabaseQueue()
         try AppZoneTable().createIfNeeded(database: database)
-        try NotificationCategoryTable().createIfNeeded(database: database)
         Current.database = { [database] in database! }
 
         testQueue = DispatchQueue(label: #file)
@@ -59,7 +47,7 @@ class LegacyModelManagerSubscriptionsTests: XCTestCase {
         var info = ServerInfo.fake()
         info.version = version
         let server = servers.add(identifier: "zones", serverInfo: info)
-        api = ConfigAPI(server: server)
+        api = HomeAssistantAPI(server: server)
         connection = HAMockConnection()
         api.connection = connection
         Current.servers = servers
@@ -148,41 +136,5 @@ class LegacyModelManagerSubscriptionsTests: XCTestCase {
         drain()
 
         XCTAssertEqual(try zoneIDs(), [])
-    }
-
-    func testFetchStoresTheServersNotificationCategories() throws {
-        useAPI(version: Version(major: 2026, minor: 1, patch: 0))
-        api.config = try MobileAppConfig(JSON: [
-            "push": [
-                "categories": [
-                    [
-                        "name": "Alarm",
-                        "identifier": "alarm",
-                        "actions": [["title": "Snooze", "identifier": "SNOOZE"]],
-                    ],
-                ],
-            ],
-        ])
-
-        let fetched = expectation(description: "fetched")
-        manager.fetch(apis: [api]).done { fetched.fulfill() }.catch { XCTFail("\($0)") }
-        wait(for: [fetched], timeout: 30)
-
-        let categories = try database.read { try NotificationCategory.fetchAll($0) }
-        XCTAssertEqual(categories.map(\.identifier), ["ALARM"])
-        XCTAssertEqual(categories.first?.name, "Alarm")
-        XCTAssertEqual(categories.first?.serverIdentifier, api.server.identifier.rawValue)
-        XCTAssertEqual(categories.first?.isServerControlled, true)
-        XCTAssertEqual(categories.first?.actions.map(\.identifier), ["SNOOZE"])
-    }
-
-    func testAFailedStoreRejectsTheFetch() throws {
-        useAPI(version: Version(major: 2026, minor: 1, patch: 0))
-        let empty = try DatabaseQueue()
-        Current.database = { empty }
-
-        let rejected = expectation(description: "rejected")
-        manager.fetch(apis: [api]).done { XCTFail("stored without a table") }.catch { _ in rejected.fulfill() }
-        wait(for: [rejected], timeout: 30)
     }
 }
