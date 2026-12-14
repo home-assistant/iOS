@@ -104,4 +104,62 @@ struct HomeAssistantStandByViewRenderTests {
         #expect(HomeAssistantStandByView.previewURL(for: .none) == nil)
         #expect(HomeAssistantStandByView.previewURL(for: .remoteUI) != nil)
     }
+
+    /// The animated logo hides while an empty state moves the logo up, and comes back once the view
+    /// returns to loading and the logo has settled in the center again.
+    @Test func returningToLoadingShowsTheAnimatedLogoAgain() async throws {
+        let server = HomeAssistantStandByView.previewServer(
+            name: "Home",
+            configuredURLTypes: [.external],
+            activeURLType: .external
+        )
+        let controller = UIHostingController(rootView: HomeAssistantStandByView(
+            server: server,
+            emptyState: HomeAssistantStandByView.previewEmptyState(style: .disconnected, server: server),
+            contentFadeAnimation: nil
+        ))
+        // On the host app's scene: SwiftUI only applies state changes made later (the restore runs
+        // after a delay) to a window that is actually on screen.
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        controller.view.layoutIfNeeded()
+        #expect(Self.logoOpacities(in: controller.view) == [0])
+
+        // Same view identity, so this is the move back from the empty state to loading.
+        controller.rootView = HomeAssistantStandByView(server: server, emptyState: nil, contentFadeAnimation: nil)
+        for _ in 0 ..< 20 where Self.logoOpacities(in: controller.view) != [1] {
+            try await Task.sleep(for: .milliseconds(100))
+            controller.view.layoutIfNeeded()
+        }
+
+        #expect(Self.logoOpacities(in: controller.view) == [1], "\(Self.logoChains(in: controller.view))")
+    }
+
+    private static func logoOpacities(in view: UIView) -> [Float] {
+        animatedLogos(in: view).map { effectiveOpacity(of: $0.layer) }
+    }
+
+    private static func logoChains(in view: UIView) -> [String] {
+        animatedLogos(in: view).map { opacityChain(of: $0.layer) }
+    }
+
+    private static func opacityChain(of layer: CALayer) -> String {
+        "\(type(of: layer.delegate.map { $0 as AnyObject } ?? layer)):\(layer.opacity) " +
+            (layer.superlayer.map(opacityChain) ?? "")
+    }
+
+    private static func animatedLogos(in view: UIView) -> [AnimatedSVGLayerView] {
+        (view as? AnimatedSVGLayerView).map { [$0] } ?? view.subviews.flatMap(animatedLogos)
+    }
+
+    private static func effectiveOpacity(of layer: CALayer) -> Float {
+        layer.opacity * (layer.superlayer.map(effectiveOpacity) ?? 1)
+    }
 }
