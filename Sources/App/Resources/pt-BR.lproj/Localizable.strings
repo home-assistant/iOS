@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Abrir URL?";
 "alerts.prompt.cancel" = "Cancelar";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Sempre aberto";
 "announcement.drop_support.button" = "Continuar";
 "announcement.drop_support.subtitle" = "Após consideração cuidadosa, descontinuaremos o suporte para iOS 12, 13 e 14 em nossas próximas atualizações.";
@@ -1634,6 +1635,10 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "server_identity.about.same_id.title" = "Dois servidores com o mesmo ID";
 "server_identity.about.title" = "Sobre a identidade do servidor";
 "servers_selection.title" = "Servidores";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Adicionar item";
 "settings.app_icon_shortcuts.duplicate_error" = "Este item já está em seus atalhos.";
 "settings.app_icon_shortcuts.footer.title" = "O iOS mostra até quatro atalhos no menu de ações rápidas do ícone do aplicativo.";
@@ -2107,6 +2112,7 @@ A importação substitui todas as categorias listadas nesta tela, incluindo as c
 "settings.search.no_results.subtitle" = "Verifique a ortografia ou tente uma pesquisa diferente.";
 "settings.search.no_results.title" = "Nenhum resultado para “%@”";
 "settings.search.prompt" = "Pesquisar configurações";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "ações rápidas, tela inicial, pressionamento longo, iniciador";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, recursos, testflight, barra lateral";
 "settings.search_keywords.car_play" = "carro, veículo, direção, dashboard";
