@@ -116,8 +116,13 @@ struct OcclusionRegionsReaderTests {
 
         let regions = UIView.reservedOcclusionRegions(of: reporter, kindClassName: "HATestReservedRegionKind")
 
-        #expect(regions == [camera])
-        #expect(reporter.requestedKinds == ["occlusion"])
+        if #available(iOS 27.1, *) {
+            #expect(regions == [camera])
+            #expect(reporter.requestedKinds == ["occlusion"])
+        } else {
+            #expect(regions.isEmpty)
+            #expect(reporter.requestedKinds.isEmpty)
+        }
         #expect(UIView.reservedOcclusionRegions(of: reporter, kindClassName: "HANoSuchRegionKind") == [])
         #expect(UIView.reservedOcclusionRegions(of: NSObject(), kindClassName: "HATestReservedRegionKind") == [])
     }
