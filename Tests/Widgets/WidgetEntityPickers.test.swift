@@ -126,6 +126,19 @@ struct WidgetEntityPickersTests {
         #expect(!String(describing: picked[0].displayRepresentation.title).isEmpty)
     }
 
+    /// A search used to return every match (thousands for "a") from the memory-limited widget extension.
+    /// It is capped, with names that start with the search first so the cap keeps the best matches.
+    @Test func theIconSearchIsCappedAndPutsPrefixMatchesFirst() async throws {
+        let query = IntentSFSymbolAppEntityQuery()
+        let broad = try await query.entities(matching: "a").sections.flatMap(\.items).map(\.value.id)
+        #expect(broad.count == 100)
+        let cars = try await query.entities(matching: "car").sections.flatMap(\.items).map(\.value.id)
+        #expect(cars.count == 100)
+        #expect(cars.allSatisfy { $0.hasPrefix("car") })
+        let garage = try await query.entities(matching: "garage").sections.flatMap(\.items).map(\.value.id)
+        #expect(garage.contains("door.garage.closed"))
+    }
+
     // MARK: - Sensors and entities
 
     @available(iOS 17, *)

@@ -1,3 +1,4 @@
+import SFSafeSymbols
 import SwiftUI
 
 /// A view modifier that conditionally hides the title in BaseOnboardingView
@@ -45,6 +46,14 @@ private struct DisableOnboardingPrimaryActionKey: EnvironmentKey {
     static let defaultValue: Bool = false
 }
 
+private struct OnboardingVerticalBarPrimarySymbolKey: EnvironmentKey {
+    static let defaultValue: SFSymbol? = nil
+}
+
+private struct OnboardingAssumesVerticalBarKey: EnvironmentKey {
+    static let defaultValue: Bool = false
+}
+
 extension EnvironmentValues {
     var hideOnboardingTitle: Bool {
         get { self[HideOnboardingTitleKey.self] }
@@ -59,6 +68,16 @@ extension EnvironmentValues {
     var disableOnboardingPrimaryAction: Bool {
         get { self[DisableOnboardingPrimaryActionKey.self] }
         set { self[DisableOnboardingPrimaryActionKey.self] = newValue }
+    }
+
+    var onboardingVerticalBarPrimarySymbol: SFSymbol? {
+        get { self[OnboardingVerticalBarPrimarySymbolKey.self] }
+        set { self[OnboardingVerticalBarPrimarySymbolKey.self] = newValue }
+    }
+
+    var onboardingAssumesVerticalBar: Bool {
+        get { self[OnboardingAssumesVerticalBarKey.self] }
+        set { self[OnboardingAssumesVerticalBarKey.self] = newValue }
     }
 }
 
@@ -82,5 +101,9 @@ public extension View {
     /// - Returns: A view with the primary action disabled state modifier applied
     func disableOnboardingPrimaryAction(_ isDisabled: Bool) -> some View {
         modifier(DisabledPrimaryActionModifier(isDisabled: isDisabled))
+    }
+
+    func onboardingActionsInVerticalBar(primarySymbol: SFSymbol = .chevronForward) -> some View {
+        environment(\.onboardingVerticalBarPrimarySymbol, primarySymbol)
     }
 }

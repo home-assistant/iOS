@@ -5,10 +5,15 @@
 //
 // `HAIconic` (MaterialDesignIcons + font) is cross-platform. `HAUtilities` is iOS-only (UIKit haptics)
 // and linked only into `Shared-iOS`, so its re-export is guarded to keep `Shared-watchOS` building.
+// The same goes for `HAAuthKitUI`, the login web view of the HAAuthKit package: the watch has no
+// WebKit. `HAAuthKit` itself (login and tokens, github.com/bgoncal/HAAuthKit) is cross-platform and
+// re-exported so the app can name its types where it plugs its own pieces into them.
+@_exported import HAAuthKit
 @_exported import HAIconic
 @_exported import HAModels
 @_exported import HANetworking
 @_exported import HAWatchCommunicationMessages
 #if os(iOS)
+@_exported import HAAuthKitUI
 @_exported import HAUtilities
 #endif

@@ -2,50 +2,40 @@ import Foundation
 import Shared
 
 class OnboardingAuthDetails: Equatable {
-    var url: URL
-    var scheme: String
+    /// The login page of the server, and the client the app logs in as.
+    let request: HAAuthorizationRequest
     var exceptions: SecurityExceptions = .init()
     var clientCertificate: ClientCertificate?
 
+    /// The login page.
+    var url: URL { request.url }
+
     init(baseURL: URL) throws {
-        guard var components = URLComponents(url: baseURL.serverBaseURL(), resolvingAgainstBaseURL: false) else {
+        let serverURL = baseURL.serverBaseURL()
+        guard var components = URLComponents(url: serverURL, resolvingAgainstBaseURL: false) else {
             throw OnboardingAuthError(kind: .invalidURL)
         }
 
-        let redirectURI: String
-        let scheme: String
-        let clientID: String
-
-        // swiftlint:disable prohibit_environment_assignment
-        if Current.appConfiguration == .debug {
-            clientID = "https://home-assistant.io/iOS/dev-auth"
-            redirectURI = "homeassistant-dev://auth-callback"
-            scheme = "homeassistant-dev"
-        } else {
-            clientID = "https://home-assistant.io/iOS"
-            redirectURI = "homeassistant://auth-callback"
-            scheme = "homeassistant"
-        }
-        // swiftlint:enable prohibit_environment_assignment
+        let client = HAAuthClient.homeAssistant(isDebug: Current.appConfiguration == .debug)
 
         components.path = "/auth/authorize"
         components.queryItems = [
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "client_id", value: client.clientID),
+            URLQueryItem(name: "redirect_uri", value: client.redirectURI),
         ]
 
         guard let authURL = components.url else {
             throw OnboardingAuthError(kind: .invalidURL)
         }
 
-        self.url = authURL
-        self.scheme = scheme
+        // The address is built here rather than by HAAuthKit, which refuses one without a host: what
+        // onboarding does with an address the user mistyped is decided by the steps that follow.
+        self.request = HAAuthorizationRequest(url: authURL, serverURL: serverURL, client: client)
     }
 
     static func == (lhs: OnboardingAuthDetails, rhs: OnboardingAuthDetails) -> Bool {
-        lhs.url == rhs.url &&
-            lhs.scheme == rhs.scheme &&
+        lhs.request == rhs.request &&
             lhs.exceptions == rhs.exceptions &&
             lhs.clientCertificate == rhs.clientCertificate
     }

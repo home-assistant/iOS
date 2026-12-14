@@ -12,6 +12,9 @@ import SwiftUI
 public struct BaseOnboardingView<Illustration: View, Content: View>: View, KeyboardReadable {
     @State private var isKeyboardVisible = false
     @Environment(\.disableOnboardingPrimaryAction) private var disablePrimaryAction
+    @Environment(\.onboardingVerticalBarPrimarySymbol) private var verticalBarPrimarySymbol
+    @Environment(\.onboardingAssumesVerticalBar) private var assumesVerticalBar
+    @State private var hasVerticalBar = false
 
     // MARK: - Inputs
 
@@ -159,12 +162,59 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) {
-            bottomActions
+            if !showsActionsInVerticalBar {
+                bottomActions
+            }
         }
         .background(Color(uiColor: .systemBackground))
+        .background {
+            if verticalBarPrimarySymbol != nil {
+                VerticalBarObserver(hasVerticalBar: $hasVerticalBar)
+                    .ignoresSafeArea()
+            }
+        }
+        .toolbar {
+            if showsActionsInVerticalBar {
+                verticalBarActions
+            }
+        }
         .onReceive(keyboardPublisher) { newIsKeyboardVisible in
             isKeyboardVisible = newIsKeyboardVisible
         }
+    }
+
+    // MARK: - Vertical bar actions
+
+    private var showsActionsInVerticalBar: Bool {
+        (hasVerticalBar || assumesVerticalBar) && verticalBarPrimarySymbol != nil
+    }
+
+    @ToolbarContentBuilder
+    private var verticalBarActions: some ToolbarContent {
+        if let secondaryActionTitle, let secondaryAction {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: secondaryAction) {
+                    Label(secondaryActionTitle, systemSymbol: .questionmark)
+                }
+                .accessibilityIdentifier(secondaryActionIdentifier ?? "")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if #available(iOS 26.0, *) {
+                verticalBarPrimaryButton
+            }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private var verticalBarPrimaryButton: some View {
+        Button(action: primaryAction) {
+            Label(primaryActionTitle, systemSymbol: verticalBarPrimarySymbol ?? .chevronForward)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(Color.haPrimary)
+        .disabled(disablePrimaryAction)
+        .accessibilityIdentifier(primaryActionIdentifier ?? "")
     }
 
     // MARK: - Bottom actions
@@ -245,5 +295,23 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             secondaryAction: {}
         )
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+#Preview("Actions in a vertical bar") {
+    NavigationStack {
+        BaseOnboardingView(
+            illustration: {
+                Image(.Onboarding.lock)
+            },
+            title: "What is your home network?",
+            primaryDescription: "For the best experience, Home Assistant needs to know when you're connected to your home network.",
+            primaryActionTitle: "Next",
+            primaryAction: {},
+            secondaryActionTitle: "Learn more",
+            secondaryAction: {}
+        )
+        .onboardingActionsInVerticalBar()
+        .environment(\.onboardingAssumesVerticalBar, true)
     }
 }

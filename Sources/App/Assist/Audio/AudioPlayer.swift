@@ -18,6 +18,7 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
     private let player = AVPlayer()
     private var dataPlayer: AVAudioPlayer?
     private var downloadTask: URLSessionDataTask?
+    private var itemStatusObservation: NSKeyValueObservation?
     private let outputVolume: () -> Float
 
     /// `outputVolume` reads the system output volume; tests pass a fixed one.
@@ -71,10 +72,15 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
         }
     }
 
+    /// Stops playback for good: an interrupted response is not resumed, and must not report later
+    /// that it finished or failed.
     func pause() {
-        player.pause()
-        dataPlayer?.pause()
-        downloadTask?.cancel()
+        stopCurrentPlayback()
+    }
+
+    /// Whether audio is playing now.
+    var isPlaying: Bool {
+        player.timeControlStatus == .playing || dataPlayer?.isPlaying == true
     }
 
     /// Stops whichever path is currently active so a new `play` never overlaps the previous
@@ -86,6 +92,7 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
         dataPlayer?.stop()
         dataPlayer = nil
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
+        itemStatusObservation = nil
         player.replaceCurrentItem(with: nil)
     }
 
@@ -108,6 +115,23 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
             name: .AVPlayerItemDidPlayToEndTime,
             object: playerItem
         )
+        // Streamed response audio is requested while the server is still producing it, so the
+        // connection can drop mid-way; a failed item must still end playback. `.initial`: the item
+        // may already have failed by the time it is observed.
+        itemStatusObservation = playerItem.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.streamingFailed(item: item)
+            }
+        }
+    }
+
+    private func streamingFailed(item: AVPlayerItem) {
+        // A failure queued before the item was replaced is not this response's.
+        guard player.currentItem === item else { return }
+        Current.Log.error("Failed to stream TTS audio: \(item.error?.localizedDescription ?? "unknown error")")
+        stopCurrentPlayback()
+        finishWithoutPlayback()
     }
 
     private func downloadAndPlay(url: URL, server: Server) {

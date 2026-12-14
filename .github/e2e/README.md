@@ -7,7 +7,8 @@ opening the app's **native** settings screen, which is what proves the external 
 end to end. An hour later it runs `Tests/UI/RestoredDeviceE2ETests.swift`, in a job of its own
 because every flow onboards from scratch on an erased simulator, and an hour after that
 `Tests/UI/MTLSOnboardingE2ETests.swift`, the same onboarding through a proxy that requires a client
-certificate (see [mTLS](#mtls) below). A manual run picks the flow through the `test` input.
+certificate (see [mTLS](#mtls) below), and at 08:00 `Tests/UI/ServerAlertsE2ETests.swift`, the security
+alerts (see [Security alerts](#security-alerts) below). A manual run picks the flow through the `test` input.
 
 ## The fixture
 
@@ -128,6 +129,24 @@ The iOS Simulator shares the host's network stack, so `http://localhost:8123` is
 type into onboarding by hand on a simulator running on the same machine. This is the one place iOS
 has it easier than Android, whose emulators need an egress tunnel and a DNS override to reach the
 same instance.
+
+## Security alerts
+
+`Tests/UI/ServerAlertsE2ETests.swift` covers the alerts the app reads from
+`https://alerts.home-assistant.io/mobile.json`: after onboarding, a cold launch shows an alert that
+applies to the server's Core version as a toast and posts it as a notification once, the toast's
+link opens, a second launch shows it again until it is swiped away and a third does not, and Settings
+lists the alert, badged with the server, with its entry above the servers.
+
+The test does not read the published feed, whose alerts come and go and apply to whichever Core
+versions were affected. It builds its own, dated the day before, and hands it to the app as a `data:`
+URL through `-E2E_ALERTS_URL`, a launch argument only the fastlane-snapshot configuration honours:
+one admin-only alert for every Core since 2020.1, which the fixture's administrator always matches,
+and one for Core 2020.1 and older, which must never show.
+
+```bash
+bundle exec fastlane e2e test:ServerAlertsE2ETests
+```
 
 ## Keeping the fixture in sync
 
