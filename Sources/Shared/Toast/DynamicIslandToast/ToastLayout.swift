@@ -17,7 +17,8 @@ struct ToastLayout: Equatable {
         case corner(camera: CGRect)
     }
 
-    static let cornerRadius: CGFloat = 30
+    /// The toast's corner radius, as `ToastView` draws it.
+    private static let cornerRadius: CGFloat = 30
     private static let maxWidth: CGFloat = 400
     private static let contentPadding: CGFloat = 20
     private static let cameraSpacing: CGFloat = 10

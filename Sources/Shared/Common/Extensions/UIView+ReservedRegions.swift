@@ -3,7 +3,7 @@ import UIKit
 #if os(iOS)
 
 public extension UIView {
-    private static let reservedRegionKindClassName = "UIViewReservedRegionKind"
+    internal static let reservedRegionKindClassName = "UIViewReservedRegionKind"
     private static let occlusionRegionKindSelector = "occlusionRegionKind"
     private static let reservedRegionsSelector = "reservedRegionsOfKind:"
 
@@ -23,13 +23,22 @@ public extension UIView {
     }
 
     private func reservedOcclusionRegions() -> [NSObject] {
+        Self.reservedOcclusionRegions(of: self)
+    }
+
+    /// The occlusion regions `object` reports through `reservedRegionsOfKind:`, for the kind the class named
+    /// `kindClassName` provides.
+    internal static func reservedOcclusionRegions(
+        of object: NSObject,
+        kindClassName: String = UIView.reservedRegionKindClassName
+    ) -> [NSObject] {
         guard #available(iOS 27.1, *),
-              let kindClass = NSClassFromString(Self.reservedRegionKindClassName) as? NSObject.Type,
-              kindClass.responds(to: NSSelectorFromString(Self.occlusionRegionKindSelector)),
-              responds(to: NSSelectorFromString(Self.reservedRegionsSelector)),
-              let kind = kindClass.perform(NSSelectorFromString(Self.occlusionRegionKindSelector))?
+              let kindClass = NSClassFromString(kindClassName) as? NSObject.Type,
+              kindClass.responds(to: NSSelectorFromString(occlusionRegionKindSelector)),
+              object.responds(to: NSSelectorFromString(reservedRegionsSelector)),
+              let kind = kindClass.perform(NSSelectorFromString(occlusionRegionKindSelector))?
               .takeUnretainedValue(),
-              let regions = perform(NSSelectorFromString(Self.reservedRegionsSelector), with: kind)?
+              let regions = object.perform(NSSelectorFromString(reservedRegionsSelector), with: kind)?
               .takeUnretainedValue() as? [NSObject] else {
             return []
         }

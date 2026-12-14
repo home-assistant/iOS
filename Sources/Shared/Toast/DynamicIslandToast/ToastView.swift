@@ -204,13 +204,10 @@ public struct ToastView: View {
             ZStack {
                 Group {
                     if #available(iOS 26.0, *) {
-                        ConcentricRectangle(
-                            corners: .concentric(minimum: .fixed(ToastLayout.cornerRadius)),
-                            isUniform: true
-                        )
-                        .fill(.black)
+                        ConcentricRectangle(corners: .concentric(minimum: .fixed(30)), isUniform: true)
+                            .fill(.black)
                     } else {
-                        RoundedRectangle(cornerRadius: ToastLayout.cornerRadius, style: .continuous)
+                        RoundedRectangle(cornerRadius: 30, style: .continuous)
                             .fill(.black)
                     }
                 }
