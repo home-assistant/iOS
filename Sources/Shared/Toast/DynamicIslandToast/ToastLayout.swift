@@ -23,6 +23,10 @@ struct ToastLayout: Equatable {
     private static let cameraSpacing: CGFloat = 10
     /// Room for the second line of the message and the action's link.
     private static let actionLinkHeight: CGFloat = 40
+    /// Height of a toast under a Dynamic Island at the top center, which leaves room below the island.
+    private static let islandToastHeight: CGFloat = 100
+    /// Room for the second line and the link under that island, which already leaves some above the text.
+    private static let islandActionLinkHeight: CGFloat = 30
 
     private static let islandSize = CGSize(width: 120, height: 36)
     private static let minimumIslandSafeAreaTop: CGFloat = 59
@@ -79,7 +83,14 @@ struct ToastLayout: Equatable {
             let top = Self.islandTop + safeAreaInsets.top - Self.minimumIslandSafeAreaTop
             self.island = .topCenter
             self.collapsed = Self.rect(centerX: centerX, top: top, size: Self.islandSize)
-            self.expanded = Self.rect(centerX: centerX, top: top, size: CGSize(width: width, height: 90 + extraHeight))
+            self.expanded = Self.rect(
+                centerX: centerX,
+                top: top,
+                size: CGSize(
+                    width: width,
+                    height: Self.islandToastHeight + (hasActionLink ? Self.islandActionLinkHeight : 0)
+                )
+            )
         } else {
             self.island = .none
             self.collapsed = Self.rect(centerX: centerX, top: Self.hiddenTop, size: Self.islandSize)

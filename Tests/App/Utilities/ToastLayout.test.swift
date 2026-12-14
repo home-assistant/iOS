@@ -26,7 +26,7 @@ struct ToastLayoutTests {
 
         #expect(layout.island == .topCenter)
         #expect(layout.collapsed == CGRect(x: 136.5, y: 14, width: 120, height: 36))
-        #expect(layout.expanded == CGRect(x: 10, y: 14, width: 373, height: 90))
+        #expect(layout.expanded == CGRect(x: 10, y: 14, width: 373, height: 100))
         #expect(layout.offset(of: layout.expanded, layoutDirection: .leftToRight) == CGSize(width: 0, height: 14))
         #expect(layout.contentInsets(layoutDirection: .leftToRight) == EdgeInsets(
             top: 0,
@@ -34,6 +34,17 @@ struct ToastLayoutTests {
             bottom: 0,
             trailing: 20
         ))
+    }
+
+    @Test func dynamicIslandToastWithAnActionLinkIsTaller() {
+        let layout = ToastLayout(
+            safeAreaSize: CGSize(width: 393, height: 758),
+            safeAreaInsets: UIEdgeInsets(top: 62, left: 0, bottom: 32, right: 0),
+            reservedRegions: ReservedRegions(),
+            hasActionLink: true
+        )
+
+        #expect(layout.expanded == CGRect(x: 10, y: 14, width: 373, height: 130))
     }
 
     @Test func toastWithoutDynamicIslandSlidesDownCenteredInTheSafeArea() {

@@ -248,10 +248,6 @@ public struct ToastView: View {
                     .frame(width: 50)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    if isIslandAbove {
-                        Spacer(minLength: 0)
-                    }
-
                     Text(toast.title)
                         .font(.callout)
                         .fontWeight(.semibold)
@@ -271,9 +267,12 @@ public struct ToastView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, isIslandAbove ? 12 : 0)
                 .lineLimit(1)
             }
+            // Below a Dynamic Island at the top center, the icon and text sit together under it, the icon
+            // centered on the text.
+            .frame(maxHeight: .infinity, alignment: isIslandAbove ? .bottom : .center)
+            .padding(.bottom, isIslandAbove ? 12 : 0)
             .padding(layout.contentInsets(layoutDirection: layoutDirection))
             // One element, so VoiceOver reads the toast as a whole and a toast with an action as a button.
             .accessibilityElement(children: .combine)

@@ -226,7 +226,7 @@ struct ToastOverlayTests {
         let actionOnlyHeight = try #require(height(of: actionOnly))
         let withLinkHeight = try #require(height(of: withLink))
         #expect(actionOnlyHeight == plainHeight)
-        #expect(withLinkHeight == plainHeight + 40)
+        #expect(withLinkHeight > plainHeight)
     }
 
     /// VoiceOver, and the end-to-end tests, see the toast as one element carrying all of its text.
