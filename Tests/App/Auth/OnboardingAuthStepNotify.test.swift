@@ -81,14 +81,3 @@ private class FakeOnboardingStateObserver: OnboardingStateObserver {
         }
     }
 }
-
-private class FakeModelManager: LegacyModelManager {
-    var fetchResult: Promise<Void> = .value(())
-
-    override func fetch(
-        definitions: [FetchDefinition] = FetchDefinition.defaults,
-        apis: [HomeAssistantAPI] = Current.apis
-    ) -> Promise<Void> {
-        fetchResult
-    }
-}

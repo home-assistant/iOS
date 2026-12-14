@@ -72,7 +72,6 @@ class OnboardingAuthTests: XCTestCase {
         XCTAssertTrue(post.contains(.init(OnboardingAuthStepDeviceNaming.self)))
         XCTAssertTrue(post.contains(.init(OnboardingAuthStepConfig.self)))
         XCTAssertTrue(post.contains(.init(OnboardingAuthStepSensors.self)))
-        XCTAssertTrue(post.contains(.init(OnboardingAuthStepModels.self)))
         XCTAssertTrue(post.contains(.init(OnboardingAuthStepRegister.self)))
         XCTAssertTrue(post.contains(.init(OnboardingAuthStepNotify.self)))
     }

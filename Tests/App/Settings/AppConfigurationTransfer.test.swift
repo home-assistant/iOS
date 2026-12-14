@@ -133,9 +133,6 @@ struct AppConfigurationTransferTests {
             let remindersConfigs = try await database.read { db in try RemindersSyncConfig.fetchAll(db) }
             #expect(remindersConfigs.map(\.id) == ["imported-reminders-valid"])
 
-            let categories = try await database.read { db in try NotificationCategory.fetchAll(db) }
-            #expect(categories.map(\.identifier) == ["imported-category-valid"])
-
             let storedKiosk = try await database.read { db in try KioskSettings.fetchOne(db) }
             let kiosk = try #require(storedKiosk)
             #expect(kiosk.serverId == validServerId)
@@ -173,6 +170,23 @@ struct AppConfigurationTransferTests {
         } catch AppConfigurationTransfer.TransferError.unsupportedSchema {
             // expected
         }
+    }
+
+    /// Files exported before notification categories were removed still carry them; the key is ignored.
+    @Test func inspectAcceptsAFileWithNotificationCategoriesFromAnOlderVersion() throws {
+        let url = try withConfigurationTestWorld { database in
+            try seedEveryCategory(in: database, serverId: validServerId)
+            return try AppConfigurationTransfer.exportURL(appSettings: AppSettingsSnapshot.capture())
+        }
+        defer { try? FileManager.default.removeItem(at: url) }
+        var payload = try jsonPayload(from: url)
+        payload["notificationCategories"] = [["identifier": "ALARM", "name": "Alarm", "actions": []]]
+        try JSONSerialization.data(withJSONObject: payload).write(to: url)
+
+        let counts = try AppConfigurationTransfer.inspectImportFile(from: url)
+
+        #expect(counts[.customWidgets] == 1)
+        #expect(counts[.nfcTags] == 1)
     }
 
     /// The watch's Assist pipeline and the kiosk's server are dropped when they belong to a server
@@ -390,11 +404,6 @@ struct AppConfigurationTransferTests {
             ).insert(db, onConflict: .replace)
             try KioskSettings(enabled: true, serverId: serverId, dashboard: "lovelace")
                 .insert(db, onConflict: .replace)
-            try NotificationCategory(
-                identifier: "\(itemPrefix)-category-valid",
-                serverIdentifier: serverId,
-                name: "Category"
-            ).insert(db, onConflict: .replace)
             try NotificationSnoozeAction(id: "\(itemPrefix)-snooze", minutes: 5, sortOrder: 0)
                 .insert(db, onConflict: .replace)
             try AllowedTag(tag: "\(itemPrefix)-tag").insert(db, onConflict: .replace)
@@ -409,11 +418,6 @@ struct AppConfigurationTransferTests {
             ).insert(db, onConflict: .replace)
 
             if let invalidServerId {
-                try NotificationCategory(
-                    identifier: "\(itemPrefix)-category-invalid",
-                    serverIdentifier: invalidServerId,
-                    name: "Invalid"
-                ).insert(db, onConflict: .replace)
                 try RemindersSyncConfig(
                     id: "\(itemPrefix)-reminders-invalid",
                     serverId: invalidServerId,
