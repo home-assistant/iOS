@@ -25,7 +25,7 @@ final class RestoredDeviceE2ETests: XCTestCase {
 
         app.terminate()
         app.launch()
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend after relaunch")
+        flow.waitForFrontend("frontend after relaunch")
         XCTAssertFalse(
             app.buttons[.restoredRegistrationsNewDevice].waitForExistence(timeout: E2EFlow.Timeout.optional),
             "The restored registrations screen came back after the device was set up as a new one"

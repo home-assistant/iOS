@@ -186,6 +186,17 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    /// The toast shows a security alert while the app is open, so its notification skips the banner.
+    @Test func aSecurityAlertGoesStraightToNotificationCenter() async throws {
+        try await withWorld { world in
+            let options = try await presentation(
+                world,
+                for: content(userInfo: [ServerAlerter.notificationURLKey: "https://example.com/alert"])
+            )
+            #expect(options == [.list])
+        }
+    }
+
     @Test func unknownCommandsFallBackToABanner() async throws {
         try await withWorld { world in
             let options = try await presentation(
@@ -285,6 +296,23 @@ struct NotificationManagerDelegateTests {
             let completed = try await respond(world, to: content(), action: UNNotificationDefaultActionIdentifier)
             #expect(completed)
             #expect(world.dispatcher.lastNotificationSent == nil)
+        }
+    }
+
+    /// A security alert the app posted itself belongs to no server: a tap opens the alert's link.
+    @Test func aTapOnAnAlertOpensItsLink() async throws {
+        let previousOpener = URLOpener.shared
+        let opener = MockURLOpener()
+        URLOpener.shared = opener
+        defer { URLOpener.shared = previousOpener }
+        try await withWorld { world in
+            let completed = try await respond(
+                world,
+                to: content(userInfo: [ServerAlerter.notificationURLKey: "https://example.com/alert"]),
+                action: UNNotificationDefaultActionIdentifier
+            )
+            #expect(completed)
+            #expect(opener.openedURLs.map(\.url.absoluteString) == ["https://example.com/alert"])
         }
     }
 

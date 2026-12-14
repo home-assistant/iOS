@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "URL openen?";
 "alerts.prompt.cancel" = "Annuleren";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Altijd open";
 "announcement.drop_support.button" = "Doorgaan";
 "announcement.drop_support.subtitle" = "Na zorgvuldige overweging zullen we de ondersteuning voor iOS 12, 13 en 14 in onze komende updates stopzetten.";
@@ -1634,6 +1635,10 @@ Home Assistant is open source, komt op voor privacy en draait lokaal bij jou in 
 "server_identity.about.same_id.title" = "Twee servers met dezelfde ID";
 "server_identity.about.title" = "Over serveridentiteit";
 "servers_selection.title" = "Servers";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Voeg item toe";
 "settings.app_icon_shortcuts.duplicate_error" = "Dit item staat al in je snelkoppelingen.";
 "settings.app_icon_shortcuts.footer.title" = "iOS toont maximaal vier snelkoppelingen in het snelmenu van het app-icoon.";
@@ -2107,6 +2112,7 @@ Door te importeren worden alle categorieën die op dit scherm worden weergegeven
 "settings.search.no_results.subtitle" = "Controleer de spelling of probeer een andere zoekopdracht.";
 "settings.search.no_results.title" = "Geen resultaten voor '%@'";
 "settings.search.prompt" = "Instellingen zoeken";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "snelle acties, startscherm, lang indrukken, launcher";
 "settings.search_keywords.app_labs" = "experimenteel, bèta, labs, functies, TestFlight, zijbalk";
 "settings.search_keywords.car_play" = "auto, voertuig, rijden, dashboard";

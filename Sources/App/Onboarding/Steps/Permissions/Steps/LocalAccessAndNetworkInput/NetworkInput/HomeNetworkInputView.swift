@@ -33,6 +33,7 @@ struct HomeNetworkInputView: View {
                 showLearnMore = true
             }
         )
+        .onboardingActionsInVerticalBar()
         .alert(L10n.Onboarding.NetworkInput.NoNetwork.Alert.title, isPresented: $showingEmptyNetworkAlert) {
             Button(L10n.okLabel) {}
         } message: {

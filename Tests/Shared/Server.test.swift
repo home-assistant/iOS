@@ -21,6 +21,34 @@ class ServerTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Two updates at the same moment must not both start from the same value, or the later write
+    /// undoes the earlier one: a token refresh finishing while a login is being stored.
+    func testConcurrentUpdatesDoNotLoseEachOther() {
+        let server = Server.fake(update: { $0.sortOrder = 0 })
+
+        DispatchQueue.concurrentPerform(iterations: 500) { _ in
+            server.update { $0.sortOrder += 1 }
+        }
+
+        XCTAssertEqual(server.info.sortOrder, 500)
+    }
+
+    /// A block that updates the server from inside an update must not wait for itself.
+    func testUpdateFromInsideAnUpdateGoesThrough() {
+        let server = Server.fake(update: { $0.sortOrder = 0 })
+
+        server.update { _ in
+            server.update { $0.sortOrder = 7 }
+        }
+
+        XCTAssertEqual(server.info.sortOrder, 0)
+        server.update { info in
+            info.sortOrder += 1
+            server.info = info
+        }
+        XCTAssertEqual(server.info.sortOrder, 1)
+    }
+
     private func setNetworkState(_ state: NetworkState) {
         Current.connectivity.currentNetworkState = { state }
         Current.connectivity.lastKnownNetworkState = { state }

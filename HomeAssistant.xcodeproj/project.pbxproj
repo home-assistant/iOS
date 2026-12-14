@@ -201,6 +201,7 @@
 		42E2E0000000000000000005 /* OnboardingE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000002 /* OnboardingE2ETests.swift */; };
 		42E2E000000000000000000D /* RestoredDeviceE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */; };
 		42E2E0000000000000000011 /* MTLSOnboardingE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */; };
+		42E2E0000000000000000021 /* ServerAlertsE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */; };
 		42E2E000000000000000000F /* RestoredDeviceFlowsRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */; };
 		42E2E000000000000000000B /* E2EFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000A /* E2EFlow.swift */; };
 		42ED095B30033B750051FC9B /* Dependencies in Frameworks */ = {isa = PBXBuildFile; productRef = 42ED095A30033B750051FC9B /* Dependencies */; };
@@ -285,6 +286,9 @@
 		DE51600000000000000000E5 /* HAModels in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000E4 /* HAModels */; };
 		DE51600000000000000000F3 /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000F2 /* HANetworking */; };
 		DE51600000000000000000F5 /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000F4 /* HANetworking */; };
+		DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001A2 /* HAAuthKitUI */; };
+		DE51600000000000000001B3 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001B2 /* HAAuthKit */; };
+		DE51600000000000000001B5 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001B4 /* HAAuthKit */; };
 		E33F645682064B22AC4CDFBB /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = C6ACD1840F0E4F5FBFDDE88B /* SFSafeSymbols */; };
 		FA11C0DE0000000000000101 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11C0DE0000000000000100 /* BackgroundRefreshManager.swift */; };
 		FF145C6710814841A155EF62 /* ForceCloseWarningManager.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74711C3AB8FE4BA7A9C3175D /* ForceCloseWarningManager.test.swift */; };
@@ -682,6 +686,7 @@
 		42E2E0000000000000000002 /* OnboardingE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingE2ETests.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredDeviceE2ETests.swift; sourceTree = "<group>"; };
 		42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTLSOnboardingE2ETests.swift; sourceTree = "<group>"; };
+		42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAlertsE2ETests.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredDeviceFlowsRecordingTests.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000A /* E2EFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2EFlow.swift; sourceTree = "<group>"; };
 		42EDE940300315A50051FC9B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -1395,7 +1400,6 @@
 				API/Steps/OnboardingAuthStepConfig.swift,
 				API/Steps/OnboardingAuthStepConnectivity.swift,
 				API/Steps/OnboardingAuthStepDeviceNaming.swift,
-				API/Steps/OnboardingAuthStepModels.swift,
 				API/Steps/OnboardingAuthStepNotify.swift,
 				API/Steps/OnboardingAuthStepRegister.swift,
 				API/Steps/OnboardingAuthStepSensors.swift,
@@ -1421,6 +1425,7 @@
 				Steps/ServerIdentity/ServerIdentityConflictingServer.swift,
 				Steps/ServerIdentity/ServerIdentityExplanationView.swift,
 				Steps/Servers/ManualURLEntry/ManualURLEntryView.swift,
+				Steps/Servers/OnboardingAutoConnectView.swift,
 				Steps/Servers/OnboardingScanningInstanceRow.swift,
 				Steps/Servers/OnboardingServersListView.swift,
 				Steps/Servers/OnboardingServersListViewModel.swift,
@@ -1452,6 +1457,10 @@
 				AboutView.swift,
 				AcknowledgementPackage.swift,
 				AcknowledgementsView.swift,
+				Alerts/RecentServerAlertsObserver.swift,
+				Alerts/ServerAlertListItem.swift,
+				Alerts/ServerAlertsView.swift,
+				Alerts/ServerAlertsViewModel.swift,
 				AppIcon.swift,
 				AppIcon/AppIconSelectorView.swift,
 				AppIconShortcuts/AppIconShortcutItemsUpdater.swift,
@@ -1626,9 +1635,6 @@
 				NFC/NFCWriter.swift,
 				NFC/SimulatorNFCManager.swift,
 				NFC/TagsView.swift,
-				Notifications/NotificationActionEditorView.swift,
-				Notifications/NotificationCategoryEditorView.swift,
-				Notifications/NotificationCategoryListView.swift,
 				Notifications/NotificationDebugNotificationsView.swift,
 				Notifications/NotificationDebugView.swift,
 				Notifications/NotificationDebugViewModel.swift,
@@ -1638,7 +1644,6 @@
 				Notifications/NotificationSettingsView.swift,
 				Notifications/NotificationSnoozeActionsView.swift,
 				Notifications/NotificationSoundsView.swift,
-				"Observation/NotificationCategory+Observation.swift",
 				PrivacyView.swift,
 				Sensors/Details/SensorDetailLabelRowView.swift,
 				Sensors/Details/SensorDetailsDecimalStepper.swift,
@@ -1698,6 +1703,10 @@
 				AboutView.swift,
 				AcknowledgementPackage.swift,
 				AcknowledgementsView.swift,
+				Alerts/RecentServerAlertsObserver.swift,
+				Alerts/ServerAlertListItem.swift,
+				Alerts/ServerAlertsView.swift,
+				Alerts/ServerAlertsViewModel.swift,
 				AppIcon.swift,
 				AppIcon/AppIconSelectorView.swift,
 				AppIconShortcuts/AppIconShortcutItemsUpdater.swift,
@@ -1872,9 +1881,6 @@
 				NFC/NFCWriter.swift,
 				NFC/SimulatorNFCManager.swift,
 				NFC/TagsView.swift,
-				Notifications/NotificationActionEditorView.swift,
-				Notifications/NotificationCategoryEditorView.swift,
-				Notifications/NotificationCategoryListView.swift,
 				Notifications/NotificationDebugNotificationsView.swift,
 				Notifications/NotificationDebugView.swift,
 				Notifications/NotificationDebugViewModel.swift,
@@ -1884,7 +1890,6 @@
 				Notifications/NotificationSettingsView.swift,
 				Notifications/NotificationSnoozeActionsView.swift,
 				Notifications/NotificationSoundsView.swift,
-				"Observation/NotificationCategory+Observation.swift",
 				PrivacyView.swift,
 				Sensors/Details/SensorDetailLabelRowView.swift,
 				Sensors/Details/SensorDetailsDecimalStepper.swift,
@@ -2020,6 +2025,8 @@
 		42FD0000001200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"__Snapshots__/BaseOnboardingView.test/actionsInVerticalBar.actions-in-vertical-bar-dark.png",
+				"__Snapshots__/BaseOnboardingView.test/actionsInVerticalBar.actions-in-vertical-bar-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-dark.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-description-dark.png",
@@ -2919,6 +2926,7 @@
 				DE51600000000000000000A5 /* HADesignSystem in Frameworks */,
 				DE51600000000000000000D5 /* HAIconic in Frameworks */,
 				DE51600000000000000000F5 /* HANetworking in Frameworks */,
+				DE51600000000000000001B5 /* HAAuthKit in Frameworks */,
 				DE51600000000000000000B5 /* WebhookCrypto in Frameworks */,
 				DE51600000000000000000E5 /* HAModels in Frameworks */,
 				CAFEBABE00000000000000A5 /* HAWatchCommunicationMessages in Frameworks */,
@@ -2953,6 +2961,8 @@
 				DE51600000000000000000A3 /* HADesignSystem in Frameworks */,
 				DE51600000000000000000D3 /* HAIconic in Frameworks */,
 				DE51600000000000000000F3 /* HANetworking in Frameworks */,
+				DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */,
+				DE51600000000000000001B3 /* HAAuthKit in Frameworks */,
 				DE51600000000000000000B3 /* WebhookCrypto in Frameworks */,
 				DE51600000000000000000E3 /* HAModels in Frameworks */,
 				CAFEBABE00000000000000A3 /* HAWatchCommunicationMessages in Frameworks */,
@@ -3190,6 +3200,7 @@
 				42E2E0000000000000000002 /* OnboardingE2ETests.swift */,
 				42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */,
 				42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */,
+				42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */,
 				42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */,
 				42E2E000000000000000000A /* E2EFlow.swift */,
 				42EDBC3A3002FBD90051FC9B /* Resources */,
@@ -3824,6 +3835,7 @@
 				DE51600000000000000000A4 /* HADesignSystem */,
 				DE51600000000000000000D4 /* HAIconic */,
 				DE51600000000000000000F4 /* HANetworking */,
+				DE51600000000000000001B4 /* HAAuthKit */,
 				DE51600000000000000000B4 /* WebhookCrypto */,
 				DE51600000000000000000E4 /* HAModels */,
 				CAFEBABE00000000000000A4 /* HAWatchCommunicationMessages */,
@@ -3941,6 +3953,8 @@
 				DE51600000000000000000A2 /* HADesignSystem */,
 				DE51600000000000000000D2 /* HAIconic */,
 				DE51600000000000000000F2 /* HANetworking */,
+				DE51600000000000000001A2 /* HAAuthKitUI */,
+				DE51600000000000000001B2 /* HAAuthKit */,
 				DE51600000000000000000B2 /* WebhookCrypto */,
 				DE51600000000000000000E2 /* HAModels */,
 				CAFEBABE00000000000000A2 /* HAWatchCommunicationMessages */,
@@ -4223,6 +4237,7 @@
 				DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */,
 				DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */,
 				DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */,
+				DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */,
 				DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */,
 				DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */,
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
@@ -4673,6 +4688,7 @@
 				42E2E0000000000000000005 /* OnboardingE2ETests.swift in Sources */,
 				42E2E000000000000000000D /* RestoredDeviceE2ETests.swift in Sources */,
 				42E2E0000000000000000011 /* MTLSOnboardingE2ETests.swift in Sources */,
+				42E2E0000000000000000021 /* ServerAlertsE2ETests.swift in Sources */,
 				42E2E000000000000000000F /* RestoredDeviceFlowsRecordingTests.swift in Sources */,
 				42E2E000000000000000000B /* E2EFlow.swift in Sources */,
 				B657A90C1CA646EB00121384 /* HomeAssistantUITests.swift in Sources */,
@@ -6333,6 +6349,14 @@
 				version = 8.2.0;
 			};
 		};
+		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HAAuthKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.2;
+			};
+		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/home-assistant/HAKit.git";
@@ -6362,7 +6386,7 @@
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 13.2.0;
+				minimumVersion = 13.3.0;
 			};
 		};
 		42B89EA62E05CC54000224A2 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
@@ -6370,7 +6394,7 @@
 			repositoryURL = "https://github.com/stasel/WebRTC.git";
 			requirement = {
 				kind = exactVersion;
-				version = 158.0.0;
+				version = 159.0.0;
 			};
 		};
 		42E1C80E2FFE4B8C008DAEE5 /* XCRemoteSwiftPackageReference "XCGLogger" */ = {
@@ -6880,6 +6904,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */;
 			productName = HANetworking;
+		};
+		DE51600000000000000001A2 /* HAAuthKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKitUI;
+		};
+		DE51600000000000000001B2 /* HAAuthKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKit;
+		};
+		DE51600000000000000001B4 /* HAAuthKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKit;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
 			isa = XCSwiftPackageProductDependency;

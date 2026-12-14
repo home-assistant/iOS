@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "是否打開網址?";
 "alerts.prompt.cancel" = "取消";
 "alerts.prompt.ok" = "好";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "總是開放";
 "announcement.drop_support.button" = "繼續";
 "announcement.drop_support.subtitle" = "經過仔細考慮後、我們將在即將推出的更新中停止對 iOS 12、13 和 14 的支援。";
@@ -1634,6 +1635,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "server_identity.about.same_id.title" = "兩台伺服器具有相同的 ID";
 "server_identity.about.title" = "關於伺服器身分識別";
 "servers_selection.title" = "伺服器";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "新增項目";
 "settings.app_icon_shortcuts.duplicate_error" = "此項目已在捷徑中。";
 "settings.app_icon_shortcuts.footer.title" = "iOS 最多可在應用程式圖示快速操作選單中顯示四個捷徑。";
@@ -2107,6 +2112,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.search.no_results.subtitle" = "請檢查拼字，或嘗試使用不同的搜尋內容。";
 "settings.search.no_results.title" = "未找到 “%@” 相符結果";
 "settings.search.prompt" = "搜尋設定";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "快速操作、主畫面、長按、啟動器";
 "settings.search_keywords.app_labs" = "實驗性、測試版、實驗室、功能、TestFlight、側邊欄";
 "settings.search_keywords.car_play" = "汽車、車輛、駕駛、儀表板";
@@ -2217,10 +2223,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.widgets.select.footer.title" = "選取小工具以新增此實體。";
 "settings.widgets.select.item_count.title" = "%li 個項目";
 "settings.widgets.select.title" = "新增至小工具";
-"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
-"settings.widgets.tile_actions.title" = "Entity tiles";
+"settings.widgets.tile_actions.footer" = "當各小工具上的實體資訊磚將點擊行為保留為預設時所執行的動作。無法執行所選行為的實體會保留原本的行為。";
+"settings.widgets.tile_actions.title" = "實體資訊磚";
 "settings.widgets.title" = "小工具";
-"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
+"settings.widgets.your_widgets.footer" = "從小工具庫新增小工具時，在此處建立的小工具可在 \"%@\" 小工具中使用。";
 "settings.widgets.your_widgets.title" = "你的小工具";
 "settings_details.actions.actions_synced.empty" = "無同步操作";
 "settings_details.actions.actions_synced.footer" = "於 .yaml 中定義的觸發無法於裝置上編輯。";

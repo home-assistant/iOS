@@ -87,7 +87,6 @@ public extension DatabaseQueue {
             WatchComplicationTable(),
             WatchComplicationConfigTable(),
             AppZoneTable(),
-            NotificationCategoryTable(),
             LocationHistoryTable(),
             LocationErrorTable(),
             RemindersSyncConfigTable(),
@@ -111,11 +110,14 @@ public extension DatabaseQueue {
          - appEntityRegistryListForDisplay and entityRegistry: both replaced by `displayEntityRegistry`,
            which is sourced from config/entity_registry/list_for_display. ("entityRegistry" was the
            former full-registry table; it has no enum case anymore, hence the string literal.)
+         - notificationCategory: notification categories were removed; actions now come from each
+           notification's payload.
          */
         let obsoleteTables = [
             GRDBDatabaseTable.clientEvent.rawValue,
             GRDBDatabaseTable.appEntityRegistryListForDisplay.rawValue,
             "entityRegistry",
+            GRDBDatabaseTable.notificationCategory.rawValue,
         ]
         // Check existence in a single read first: on a steady-state launch none of these tables
         // exist anymore, and this runs on the main thread as part of the first database access, so

@@ -276,6 +276,81 @@ final class AssistViewModelTests: XCTestCase {
         XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
     }
 
+    // MARK: - Streamed response audio
+
+    func testPlaysStreamedResponseAudio() {
+        XCTAssertTrue(sut.playsStreamedResponseAudio)
+    }
+
+    /// Streamed audio starts before the run ends, and the run must be over before the microphone
+    /// reopens: its late `run-end` would otherwise stop the new recording.
+    @MainActor
+    func testStreamedAudioEndingBeforeTheRunEndsListensAgainOnceItEnds() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText(expectingTTS: true)
+        sut.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/stream.mp3")!)
+        sut.audioPlayerDidFinishPlaying(AudioPlayer())
+        await Task.yield()
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        sut.didReceiveIntentEndContent("It is sunny. Anything else?")
+        await Task.yield()
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled, "listened before the run ended")
+
+        sut.didReceiveEvent(.runEnd)
+        await Task.yield()
+
+        XCTAssertTrue(mockAssistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+        XCTAssertTrue(mockAudioRecorder.startRecordingCalled)
+    }
+
+    @MainActor
+    func testRunEndWhileStreamedAudioStillPlaysDoesNotListenAgain() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText(expectingTTS: true)
+        sut.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/stream.mp3")!)
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        sut.didReceiveIntentEndContent("It is sunny. Anything else?")
+        sut.didReceiveEvent(.runEnd)
+        await Task.yield()
+
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
+    /// A failed run never ends, so audio ending after the failure cannot act on an earlier turn's
+    /// question.
+    @MainActor
+    func testAudioEndingAfterAFailedRunDoesNotListenAgain() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText(expectingTTS: true)
+        sut.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/stream.mp3")!)
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+        sut.didReceiveError(code: "intent-failed", message: "Failed")
+
+        sut.audioPlayerDidFinishPlaying(AudioPlayer())
+        await Task.yield()
+
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
+    @MainActor
+    func testErrorForgetsPlaybackThatEndedBeforeIt() async {
+        sut.inputText = "What is the weather?"
+        sut.assistWithText(expectingTTS: true)
+        sut.didReceiveTtsMediaUrl(URL(string: "https://example.com/api/tts_proxy/stream.mp3")!)
+        sut.volumeIsZero()
+        await Task.yield()
+        sut.didReceiveError(code: "intent-failed", message: "Failed")
+        mockAssistService.shouldStartListeningAgainAfterPlaybackEnd = true
+
+        sut.didReceiveEvent(.runEnd)
+        await Task.yield()
+
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
     // MARK: - On-Device STT
 
     @MainActor
@@ -618,6 +693,7 @@ final class AssistViewModelTests: XCTestCase {
         sut.assistWithText(expectingTTS: true)
 
         sut.didReceiveIntentEndContent("Done")
+        sut.didReceiveEvent(.runEnd)
         mockSynthesizer.simulateFinished()
         await Task.yield()
 
