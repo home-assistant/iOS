@@ -1425,6 +1425,7 @@
 				Steps/ServerIdentity/ServerIdentityConflictingServer.swift,
 				Steps/ServerIdentity/ServerIdentityExplanationView.swift,
 				Steps/Servers/ManualURLEntry/ManualURLEntryView.swift,
+				Steps/Servers/OnboardingAutoConnectView.swift,
 				Steps/Servers/OnboardingScanningInstanceRow.swift,
 				Steps/Servers/OnboardingServersListView.swift,
 				Steps/Servers/OnboardingServersListViewModel.swift,
