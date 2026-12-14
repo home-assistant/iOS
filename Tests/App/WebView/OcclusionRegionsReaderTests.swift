@@ -1,5 +1,6 @@
 import Foundation
 @testable import HomeAssistant
+import Shared
 import SwiftUI
 import Testing
 import UIKit
@@ -82,7 +83,7 @@ struct OcclusionRegionsReaderTests {
             FakeRegion(active: false, frame: CGRect(x: 9, y: 9, width: 9, height: 9)),
             NSObject(),
         ]
-        #expect(OcclusionRegionsReaderView.frames(ofActiveRegions: regions) == [active])
+        #expect(UIView.frames(ofActiveReservedRegions: regions) == [active])
     }
 
     @Test("The reader stays out of the way and reports once, with nothing to avoid on a flat screen")

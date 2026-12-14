@@ -1,0 +1,40 @@
+import UIKit
+
+#if os(iOS)
+
+public extension UIView {
+    private static let reservedRegionKindClassName = "UIViewReservedRegionKind"
+    private static let occlusionRegionKindSelector = "occlusionRegionKind"
+    private static let reservedRegionsSelector = "reservedRegionsOfKind:"
+
+    /// Frames, in this view's coordinates, of the active areas the system reserves over it, such as the
+    /// camera cutout and the Dynamic Island. Empty before iOS 27.1. The API is looked up at runtime so the
+    /// app still builds with SDKs that don't declare it.
+    var activeReservedOcclusionFrames: [CGRect] {
+        Self.frames(ofActiveReservedRegions: reservedOcclusionRegions())
+    }
+
+    static func frames(ofActiveReservedRegions regions: [NSObject]) -> [CGRect] {
+        regions.compactMap { region in
+            guard ["isActive", "frame"].allSatisfy({ region.responds(to: NSSelectorFromString($0)) }),
+                  region.value(forKey: "active") as? Bool == true else { return nil }
+            return (region.value(forKey: "frame") as? NSValue)?.cgRectValue
+        }
+    }
+
+    private func reservedOcclusionRegions() -> [NSObject] {
+        guard #available(iOS 27.1, *),
+              let kindClass = NSClassFromString(Self.reservedRegionKindClassName) as? NSObject.Type,
+              kindClass.responds(to: NSSelectorFromString(Self.occlusionRegionKindSelector)),
+              responds(to: NSSelectorFromString(Self.reservedRegionsSelector)),
+              let kind = kindClass.perform(NSSelectorFromString(Self.occlusionRegionKindSelector))?
+              .takeUnretainedValue(),
+              let regions = perform(NSSelectorFromString(Self.reservedRegionsSelector), with: kind)?
+              .takeUnretainedValue() as? [NSObject] else {
+            return []
+        }
+        return regions
+    }
+}
+
+#endif

@@ -152,6 +152,8 @@ private struct ToastWindowContent: View {
 @available(iOS 18, *)
 public struct ToastView: View {
     @Environment(\.layoutDirection) private var layoutDirection
+    /// Areas the system reserves over the toast, such as the camera.
+    @State private var reservedRegions = ReservedRegions()
 
     public let toast: Toast?
     public let isExpanded: Bool
@@ -171,66 +173,63 @@ public struct ToastView: View {
 
     public var body: some View {
         GeometryReader {
-            let safeArea = $0.safeAreaInsets
-            let size = $0.size
-            let leadingSafeAreaShift = (safeArea.leading - safeArea.trailing) / 2
-
-            /// Dynamic Island
-            let haveDynamicIsland: Bool = safeArea.top >= 59
-            let dynamicIslandWidth: CGFloat = 120
-            let dynamicIslandHeight: CGFloat = 36
-            let topOffset: CGFloat = 11 + max(safeArea.top - 59, 0)
-
-            /// Expanded Properties
-            let maxToastWidth: CGFloat = 400
-            let expandedWidth = min(size.width - 20, maxToastWidth)
-            /// Room for the second line of the message and the action's link.
-            let actionLinkHeight: CGFloat = toast?.hasActionLink == true ? 40 : 0
-            let expandedHeight: CGFloat = (haveDynamicIsland ? 90 : 70) + actionLinkHeight
-            let scaleX: CGFloat = isExpanded ? 1 : (dynamicIslandWidth / expandedWidth)
-            let scaleY: CGFloat = isExpanded ? 1 : (dynamicIslandHeight / expandedHeight)
+            let isRightToLeft = layoutDirection == .rightToLeft
+            let layout = ToastLayout(
+                safeAreaSize: $0.size,
+                safeAreaInsets: UIEdgeInsets(
+                    top: $0.safeAreaInsets.top,
+                    left: isRightToLeft ? $0.safeAreaInsets.trailing : $0.safeAreaInsets.leading,
+                    bottom: $0.safeAreaInsets.bottom,
+                    right: isRightToLeft ? $0.safeAreaInsets.leading : $0.safeAreaInsets.trailing
+                ),
+                reservedRegions: reservedRegions,
+                hasActionLink: toast?.hasActionLink == true
+            )
+            let frame = isExpanded ? layout.expanded : layout.collapsed
+            let hasDynamicIsland = layout.island != .none
 
             ZStack {
                 Group {
                     if #available(iOS 26.0, *) {
-                        ConcentricRectangle(corners: .concentric(minimum: .fixed(30)), isUniform: true)
-                            .fill(.black)
+                        ConcentricRectangle(
+                            corners: .concentric(minimum: .fixed(ToastLayout.cornerRadius)),
+                            isUniform: true
+                        )
+                        .fill(.black)
                     } else {
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
+                        RoundedRectangle(cornerRadius: ToastLayout.cornerRadius, style: .continuous)
                             .fill(.black)
                     }
                 }
                 .modifier(Rim(isVisible: isExpanded))
                 .overlay {
-                    ToastContent(haveDynamicIsland)
+                    ToastContent(layout)
                         /// Keeping the exact expanded size and using the scale to shrink and fit
                         /// Avoids any text wraps and other such things!
-                        .frame(width: expandedWidth, height: expandedHeight)
-                        .scaleEffect(x: scaleX, y: scaleY)
+                        .frame(width: layout.expanded.width, height: layout.expanded.height)
+                        .scaleEffect(
+                            x: frame.width / layout.expanded.width,
+                            y: frame.height / layout.expanded.height
+                        )
                 }
-                .frame(
-                    width: isExpanded ? expandedWidth : dynamicIslandWidth,
-                    height: isExpanded ? expandedHeight : dynamicIslandHeight
-                )
+                .frame(width: frame.width, height: frame.height)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { frame in
                     onFrameChange?(frame)
                 })
-                .offset(
-                    x: layoutDirection == .rightToLeft ? -leadingSafeAreaShift : leadingSafeAreaShift,
-                    y: haveDynamicIsland ? topOffset : (isExpanded ? safeArea.top + 10 : -80)
-                )
+                .offset(layout.offset(of: frame, layoutDirection: layoutDirection))
                 /// For Non Dynamic Island Based Phones!
-                .opacity(haveDynamicIsland ? 1 : (isExpanded ? 1 : 0))
+                .opacity(hasDynamicIsland ? 1 : (isExpanded ? 1 : 0))
                 /// For Dynamic Island Based Phones!
                 /// Showing capsule when the effect is active and hiding it when it's not
                 .animation(.linear(duration: 0.02).delay(isExpanded ? 0 : 0.28)) { content in
                     content
-                        .opacity(haveDynamicIsland ? isExpanded ? 1 : 0 : 1)
+                        .opacity(hasDynamicIsland ? isExpanded ? 1 : 0 : 1)
                 }
                 .geometryGroup()
                 .contentShape(.rect)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(ReservedRegionsReader(regions: $reservedRegions))
             .ignoresSafeArea()
             .animation(.bouncy(duration: 0.3, extraBounce: 0), value: isExpanded)
         }
@@ -238,8 +237,9 @@ public struct ToastView: View {
 
     /// Toast View Content
     @ViewBuilder
-    func ToastContent(_ haveDynamicIsland: Bool) -> some View {
+    func ToastContent(_ layout: ToastLayout) -> some View {
         if let toast {
+            let isIslandAbove = layout.island == .topCenter
             HStack(spacing: 10) {
                 Image(systemSymbol: toast.symbol)
                     .font(toast.symbolFont)
@@ -248,7 +248,7 @@ public struct ToastView: View {
                     .frame(width: 50)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    if haveDynamicIsland {
+                    if isIslandAbove {
                         Spacer(minLength: 0)
                     }
 
@@ -271,10 +271,10 @@ public struct ToastView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, haveDynamicIsland ? 12 : 0)
+                .padding(.bottom, isIslandAbove ? 12 : 0)
                 .lineLimit(1)
             }
-            .padding(.horizontal, 20)
+            .padding(layout.contentInsets(layoutDirection: layoutDirection))
             // One element, so VoiceOver reads the toast as a whole and a toast with an action as a button.
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(toast.action != nil ? .isButton : [])
