@@ -200,24 +200,21 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            verticalBarPrimaryButton
+            if #available(iOS 26.0, *) {
+                verticalBarPrimaryButton
+            }
         }
     }
 
-    @ViewBuilder
+    @available(iOS 26.0, *)
     private var verticalBarPrimaryButton: some View {
-        let button = Button(action: primaryAction) {
+        Button(action: primaryAction) {
             Label(primaryActionTitle, systemSymbol: verticalBarPrimarySymbol ?? .chevronForward)
         }
+        .buttonStyle(.glassProminent)
+        .tint(Color.haPrimary)
         .disabled(disablePrimaryAction)
         .accessibilityIdentifier(primaryActionIdentifier ?? "")
-        .tint(Color.haPrimary)
-
-        if #available(iOS 26.0, *) {
-            button.buttonStyle(.glassProminent)
-        } else {
-            button
-        }
     }
 
     // MARK: - Bottom actions
