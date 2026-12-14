@@ -25,22 +25,34 @@ struct ServerAlertsView: View {
                     Text(L10n.Settings.Alerts.error)
                         .font(.callout)
                         .foregroundColor(.secondary)
-                } else if viewModel.alerts.isEmpty {
+                } else if viewModel.items.isEmpty {
                     Text(L10n.Settings.Alerts.empty)
                         .font(.callout)
                         .foregroundColor(.secondary)
                 } else {
-                    ForEach(viewModel.alerts, id: \.id) { alert in
+                    ForEach(viewModel.items) { item in
                         Button {
-                            viewModel.open(alert)
+                            viewModel.open(item.alert)
                         } label: {
                             HStack(spacing: DesignSystem.Spaces.two) {
                                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                                    Text(alert.message)
+                                    Text(item.alert.message)
                                         .foregroundColor(.primary)
-                                    Text(alert.date.formatted(date: .abbreviated, time: .omitted))
+                                    Text(item.alert.date.formatted(date: .abbreviated, time: .omitted))
                                         .font(.footnote)
                                         .foregroundColor(.secondary)
+                                    if !item.affectedServerNames.isEmpty {
+                                        FlowLayout {
+                                            ForEach(item.affectedServerNames, id: \.self) { name in
+                                                // The row is the button: the badge only names the server.
+                                                HABadge(icon: .serverIcon) {
+                                                    Text(name)
+                                                        .foregroundStyle(Color.primary)
+                                                }
+                                            }
+                                        }
+                                        .padding(.top, DesignSystem.Spaces.half)
+                                    }
                                 }
                                 Spacer()
                                 MaterialDesignIconsImage(icon: .openInNewIcon, size: 18)
