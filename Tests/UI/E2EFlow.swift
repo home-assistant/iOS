@@ -110,7 +110,7 @@ final class E2EFlow {
             timeout: Timeout.frontend,
             "restored registrations screen"
         )
-        wait(for: app.webViews.firstMatch, timeout: Timeout.frontend, "frontend after registering")
+        waitForFrontend("frontend after registering")
     }
 
     func replaceOldDevice() {
@@ -121,7 +121,7 @@ final class E2EFlow {
             timeout: Timeout.frontend,
             "restored registrations screen"
         )
-        wait(for: app.webViews.firstMatch, timeout: Timeout.frontend, "frontend after replacing")
+        waitForFrontend("frontend after replacing")
     }
 
     func cancelSettingUpAsNewDevice() {
@@ -275,9 +275,9 @@ final class E2EFlow {
     }
 
     func grantNotificationPermission() {
-        // The sheet is posted a few seconds after the frontend paints, so the wait for it starts
-        // once that has happened rather than covering both and stalling if it never arrives.
-        wait(for: app.webViews.firstMatch, timeout: Timeout.frontend, "frontend")
+        // The sheet is posted once the frontend has loaded, so the wait for it starts once that has
+        // happened rather than covering both and stalling if it never arrives.
+        waitForFrontend("frontend")
 
         let request = app.buttons[.notificationPermissionRequestPrimary]
         guard request.waitForExistence(timeout: Timeout.screen) else { return }
@@ -329,6 +329,18 @@ final class E2EFlow {
     }
 
     // MARK: - Helpers
+
+    /// The web view is there from the first frame, behind the app's stand-by loader, so it says nothing
+    /// about the frontend. The loader only comes down once the frontend reports it has loaded, and goes
+    /// back up while the page reloads, as it does when its web content process is terminated.
+    func waitForFrontend(_ description: String) {
+        wait(for: app.webViews.firstMatch, timeout: Timeout.frontend, description)
+        waitUntilGone(
+            app.descendants(matching: .any)[.frontendStandBy],
+            timeout: Timeout.frontend,
+            "loader in front of the \(description)"
+        )
+    }
 
     func wait(for element: XCUIElement, timeout: TimeInterval, _ description: String) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Timed out waiting for the \(description)")
