@@ -262,6 +262,8 @@ public final class Server: Hashable, Comparable, CustomStringConvertible {
             getter()
         }
         set {
+            updateLock.lock()
+            defer { updateLock.unlock() }
             let oldValue = getter()
             let didUpdate = setter(newValue)
             if newValue != oldValue, didUpdate {
@@ -274,7 +276,12 @@ public final class Server: Hashable, Comparable, CustomStringConvertible {
         }
     }
 
+    /// Reads the info, lets `block` change it and writes it back as one step, so two updates at the
+    /// same moment cannot both start from the same value and have the later write undo the earlier
+    /// one: a token refresh finishing while a login is being stored, for instance.
     public func update(_ block: (inout ServerInfo) -> Void) {
+        updateLock.lock()
+        defer { updateLock.unlock() }
         var value = info
         block(&value)
         info = value
@@ -295,6 +302,8 @@ public final class Server: Hashable, Comparable, CustomStringConvertible {
     private let getter: Getter
     private let setter: Setter
     private var observers = [UUID: Observer]()
+    /// Recursive, since a block passed to `update` may itself update the server.
+    private let updateLock = NSRecursiveLock()
 
     public init(
         identifier: Identifier<Server>,

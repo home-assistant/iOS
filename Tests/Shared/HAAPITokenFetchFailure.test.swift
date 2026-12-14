@@ -1,6 +1,8 @@
 import Alamofire
 import HAKit
 import HAKit_Mocks
+import OHHTTPStubs
+import OHHTTPStubsSwift
 import PromiseKit
 @testable import Shared
 import XCTest
@@ -14,7 +16,7 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
 
     /// Websocket auth waits on token refresh, so token refresh must never depend on the async
     /// network-info path: here that path hangs outright, and the refresh must still settle.
-    func testRefreshTokenSettlesEvenWhenNetworkInfoRefreshHangs() {
+    func testRefreshTokenSettlesEvenWhenNetworkInfoRefreshHangs() async {
         let previousRefreshNetworkInformation = Current.connectivity.refreshNetworkInformation
         defer { Current.connectivity.refreshNetworkInformation = previousRefreshNetworkInformation }
         Current.connectivity.refreshNetworkInformation = {
@@ -26,13 +28,162 @@ class AuthenticationAPIActiveURLTests: XCTestCase {
         })
         let api = AuthenticationAPI(server: server)
 
-        let rejected = expectation(description: "refresh rejected without an active URL")
-        api.refreshTokenWith(tokenInfo: server.info.token).catch { error in
+        do {
+            _ = try await api.refreshedToken(for: server.info.token)
+            XCTFail("a refresh has nowhere to go without an active URL")
+        } catch {
+            XCTAssertTrue(error is ServerConnectionError)
+        }
+    }
+
+    /// Revoking resolves the address the same way, so it settles too when there is none.
+    func testRevokeTokenIsRejectedWithoutAnActiveURL() {
+        let server = Server.fake(update: { info in
+            info.connection.set(address: nil, for: .external)
+        })
+        let api = AuthenticationAPI(server: server)
+
+        let rejected = expectation(description: "revoke rejected without an active URL")
+        api.revokeToken(tokenInfo: server.info.token).catch { error in
             XCTAssertTrue(error is ServerConnectionError)
             rejected.fulfill()
         }
 
         wait(for: [rejected], timeout: 1)
+    }
+
+    func testInitialTokenNeedsAnAddressToExchangeTheCodeAt() async {
+        var connectionInfo = ServerInfo.fake().connection
+        connectionInfo.set(address: nil, for: .external)
+
+        do {
+            _ = try await TokenManager.initialToken(code: "code", connectionInfo: &connectionInfo)
+            XCTFail("a code cannot be exchanged without an address")
+        } catch {
+            XCTAssertTrue(error is ServerConnectionError)
+        }
+    }
+
+    /// The token manager reads a refused refresh as the server gave it, which is how it tells a
+    /// session that ended from a request that merely failed.
+    func testRefusedRefreshIsThrownAsTheServersReason() async {
+        let descriptor = stub(condition: { $0.url?.path == "/auth/token" }, response: { _ in
+            HTTPStubsResponse(jsonObject: ["error": "invalid_grant"], statusCode: 400, headers: nil)
+        })
+        defer { HTTPStubs.removeStub(descriptor) }
+        let server = Server.fake()
+        let api = AuthenticationAPI(server: server)
+
+        do {
+            _ = try await api.refreshedToken(for: server.info.token)
+            XCTFail("a refused refresh must not hand out a token")
+        } catch {
+            XCTAssertEqual(
+                error as? AuthenticationAPI.AuthenticationError,
+                .serverError(statusCode: 400, errorCode: "invalid_grant", error: nil)
+            )
+        }
+    }
+
+    /// Callers that predate async, logs and the onboarding error screen know a refused token request
+    /// as Alamofire's failed validation wrapping the server's reason.
+    func testRefusedExchangeIsReportedAsAFailedValidationWrappingTheReason() async throws {
+        let descriptor = stub(condition: { $0.url?.path == "/auth/token" }, response: { _ in
+            HTTPStubsResponse(jsonObject: ["error": "invalid_request"], statusCode: 400, headers: nil)
+        })
+        defer { HTTPStubs.removeStub(descriptor) }
+        let baseURL = try XCTUnwrap(URL(string: "http://127.0.0.1:8123"))
+
+        do {
+            _ = try await AuthenticationAPI.fetchToken(
+                authorizationCode: "code",
+                baseURL: baseURL,
+                exceptions: SecurityExceptions()
+            ).asyncValue()
+            XCTFail("a refused exchange must not hand out a token")
+        } catch {
+            guard case AFError.responseValidationFailed(reason: .customValidationFailed) = error else {
+                return XCTFail("expected Alamofire's failed validation, got \(error)")
+            }
+            XCTAssertEqual(
+                error.authenticationAPIError,
+                .serverError(statusCode: 400, errorCode: "invalid_request", error: nil)
+            )
+        }
+    }
+
+    func testTokenEndpointAnswersKeepTheirAlamofireErrors() {
+        let refusal = AuthenticationAPI.AuthenticationError.serverError(statusCode: 403, errorCode: nil, error: "No")
+        guard case AFError.responseValidationFailed(reason: .customValidationFailed) =
+            AuthenticationAPI.alamofireError(for: refusal) else {
+            return XCTFail("a refusal is a failed validation wrapping the reason")
+        }
+        XCTAssertEqual(AuthenticationAPI.alamofireError(for: refusal).authenticationAPIError, refusal)
+
+        // A refusal with nothing in it never carried a reason, so it is not read as one.
+        let empty = AuthenticationAPI.alamofireError(
+            for: AuthenticationAPI.AuthenticationError
+                .emptyResponse(statusCode: 401)
+        )
+        guard case AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 401)) = empty else {
+            return XCTFail("an empty refusal is an unacceptable status code")
+        }
+        XCTAssertNil(empty.authenticationAPIError)
+
+        let notAToken = AuthenticationAPI.alamofireError(
+            for: AuthenticationAPI.AuthenticationError
+                .invalidTokenResponse
+        )
+        guard case AFError.responseSerializationFailed(reason: .decodingFailed) = notAToken else {
+            return XCTFail("an answer that is not a token is a failed decoding")
+        }
+        XCTAssertEqual(notAToken.authenticationAPIError?.shouldRequireReauthentication, false)
+
+        let other = URLError(.timedOut)
+        XCTAssertEqual(AuthenticationAPI.alamofireError(for: other) as? URLError, other)
+
+        // The reason is read from the refusal itself as well as from Alamofire's wrapping of it.
+        XCTAssertEqual(refusal.authenticationAPIError, refusal)
+        XCTAssertNil(other.authenticationAPIError)
+    }
+
+    /// The token requests go out through the app's Alamofire session, and come back as the body with
+    /// the HTTP response whatever its status, or as the failure.
+    func testAFinishedRequestIsHandedOverAsItsAnswerOrItsFailure() throws {
+        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:9/auth/token"))
+        let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: nil))
+
+        let answered = try AlamofireAuthTransport.answer(from: .success(Data("No".utf8)), response: response).get()
+        XCTAssertEqual(answered.0, Data("No".utf8))
+        XCTAssertEqual(answered.1.statusCode, 403)
+
+        let empty = try AlamofireAuthTransport.answer(from: .success(nil), response: response).get()
+        XCTAssertEqual(empty.0, Data())
+
+        XCTAssertThrowsError(
+            try AlamofireAuthTransport.answer(from: .failure(.explicitlyCancelled), response: response).get()
+        ) { error in
+            XCTAssertTrue((error as? AFError)?.isExplicitlyCancelledError == true)
+        }
+        XCTAssertThrowsError(try AlamofireAuthTransport.answer(from: .success(Data()), response: nil).get()) { error in
+            XCTAssertEqual((error as? URLError)?.code, .badServerResponse)
+        }
+    }
+
+    /// Debug builds are a client of their own, with their own callback scheme, so a development build
+    /// and the App Store one can be installed side by side.
+    func testTheAppLogsInAsItsReleaseOrDebugClient() {
+        XCTAssertEqual(
+            HAAuthClient.homeAssistant(isDebug: false),
+            HAAuthClient(clientID: "https://home-assistant.io/iOS", redirectURI: "homeassistant://auth-callback")
+        )
+        XCTAssertEqual(
+            HAAuthClient.homeAssistant(isDebug: true),
+            HAAuthClient(
+                clientID: "https://home-assistant.io/iOS/dev-auth",
+                redirectURI: "homeassistant-dev://auth-callback"
+            )
+        )
     }
 }
 
