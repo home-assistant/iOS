@@ -7,7 +7,6 @@ struct SVGNode {
         case shape(CGPath, SVGPaint)
     }
 
-    var id: String?
     var content: Content
     /// The element's own `transform`, mapping its user space into its parent's.
     var transform: CGAffineTransform = .identity

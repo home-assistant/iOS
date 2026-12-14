@@ -25,7 +25,8 @@ struct SVGParserTests {
         #expect(document.viewBox == CGRect(x: 0, y: 0, width: 120, height: 120))
         #expect(document.masks.count == 1)
         let animated = animatedNodes(in: document.root)
-        #expect(animated.map(\.id) == ["eBNiluYIdSR11_ts", "eBNiluYIdSR13_ts", "eBNiluYIdSR15_ts"])
+        // One animated group per dot.
+        #expect(animated.count == 3)
         let first = try #require(animated.first?.animation)
         #expect(first.duration == 1.3)
         #expect(first.iterationCount == .infinity)

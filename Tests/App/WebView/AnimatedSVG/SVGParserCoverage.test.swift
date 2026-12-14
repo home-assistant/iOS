@@ -284,7 +284,6 @@ struct SVGParserCoverageTests {
     @Test func rootPropertiesApply() throws {
         let document = try parse(#"<svg viewBox="0 0 1 1" opacity="0.5" id="root"><rect/></svg>"#)
         #expect(document.root.opacity == 0.5)
-        #expect(document.root.id == "root")
         let hidden = try parse(#"<svg viewBox="0 0 1 1" display="none"><rect/></svg>"#)
         guard case let .group(children) = hidden.root.content else {
             Issue.record("Expected a group")

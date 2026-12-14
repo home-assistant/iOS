@@ -8,7 +8,7 @@ import WebKit
 /// exports in; it is only used here, never in the app.
 ///
 /// Both renderers draw into a window over the same opaque gray, are frozen at the same moment
-/// (`AnimatedSVGLayerView.showFrame(at:)`, `Animation.currentTime`), and the captures are compared
+/// (paused `SVGLayerRenderer` layers, `Animation.currentTime`), and the captures are compared
 /// pixel by pixel after downsampling to the view's point size. Captures are written to
 /// `tmp/AnimatedSVGFidelity` in the test host's container for inspection.
 @MainActor
@@ -37,7 +37,7 @@ struct AnimatedSVGFidelityTests {
 
         let window = try Self.makeWindow()
         defer { window.isHidden = true }
-        let native = Self.nativeContainer(document: document)
+        let native = Self.frozenContainer(document: document)
         window.addSubview(native.container)
         let webView = Self.webView(svg: svg)
         webView.frame.origin.y = Self.side
@@ -53,7 +53,7 @@ struct AnimatedSVGFidelityTests {
         let steps = Int((duration / 0.05).rounded(.down))
         for step in 0 ..< steps {
             let time = Double(step) * 0.05
-            native.view.showFrame(at: time)
+            native.showFrame(time)
             let nativeImage = Self.capture(native.container)
             let webImage = try await Self.capture(webView, at: time)
             let name = String(format: "t%04d", Int(time * 1000))
@@ -82,7 +82,7 @@ struct AnimatedSVGFidelityTests {
     }
 
     /// The frozen frames above prove the animations are right; this proves they actually play on
-    /// screen, in real time, without `showFrame(at:)`.
+    /// screen, in real time, in the view the app uses.
     @Test func liveViewAnimatesOnScreen() async throws {
         let url = try #require(Bundle.main.url(
             forResource: HomeAssistantStandByView.loadingLogoResourceName,
@@ -115,9 +115,38 @@ struct AnimatedSVGFidelityTests {
         return window
     }
 
-    private static func nativeContainer(document: SVGDocument) -> (container: UIView, view: AnimatedSVGLayerView) {
+    /// The renderer's layers, fitted the way `AnimatedSVGLayerView` fits them and paused, so any moment
+    /// of the timeline can be shown.
+    private static func frozenContainer(
+        document: SVGDocument
+    ) -> (container: UIView, showFrame: (TimeInterval) -> Void) {
+        let container = grayContainer()
+        let rendered = SVGLayerRenderer.render(document)
+        let root = rendered.rootLayer
+        let scale = min(side / document.viewBox.width, side / document.viewBox.height)
+        root.position = CGPoint(x: side / 2, y: side / 2)
+        root.transform = CATransform3DMakeScale(scale, scale, 1)
+        // Paused, the root's local time (and every sublayer's) is its `timeOffset`. The animations
+        // begin at 1 rather than 0, which Core Animation would read as "now".
+        root.speed = 0
+        container.layer.addSublayer(root)
+        return (container, { time in
+            root.timeOffset = 1 + time
+            for animation in rendered.animations {
+                animation.layer.removeAnimation(forKey: animation.key)
+                animation.start(at: 1)
+            }
+        })
+    }
+
+    private static func grayContainer() -> UIView {
         let container = UIView(frame: CGRect(x: 0, y: 0, width: side, height: side))
         container.backgroundColor = UIColor(red: 128 / 255, green: 128 / 255, blue: 128 / 255, alpha: 1)
+        return container
+    }
+
+    private static func nativeContainer(document: SVGDocument) -> (container: UIView, view: AnimatedSVGLayerView) {
+        let container = grayContainer()
         let view = AnimatedSVGLayerView(document: document, reduceMotion: { false })
         view.frame = container.bounds
         container.addSubview(view)

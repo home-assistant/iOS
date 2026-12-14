@@ -94,7 +94,6 @@ final class SVGParser {
 
         let paint = try paint(from: properties, inherited: inherited)
         var node = try SVGNode(content: content(of: element, paint: paint))
-        node.id = element.attributes["id"]
         let transformFunctions = try applyTransform(properties["transform"], of: element, to: &node)
         if let opacity = properties["opacity"] {
             node.opacity = try min(1, max(0, SVGValueParser.number(opacity)))

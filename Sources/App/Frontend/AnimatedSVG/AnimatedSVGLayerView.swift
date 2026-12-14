@@ -48,8 +48,7 @@ final class AnimatedSVGLayerView: UIView {
 
     var hasAnimations: Bool { !animations.isEmpty }
 
-    /// Whether every animation is attached. Running in the sense Core Animation knows about: a
-    /// frozen frame (`showFrame(at:)`) counts too.
+    /// Whether every animation is attached to its layer.
     var isAnimating: Bool { hasAnimations && animations.allSatisfy(\.isRunning) }
 
     override func layoutSubviews() {
@@ -69,22 +68,12 @@ final class AnimatedSVGLayerView: UIView {
     }
 
     @objc private func refreshAnimations() {
-        guard window != nil, contentLayer.speed != 0 else { return }
+        guard window != nil else { return }
         if reduceMotion() {
             stopAnimations()
         } else if !isAnimating {
             startAnimations(at: contentLayer.convertTime(CACurrentMediaTime(), from: nil))
         }
-    }
-
-    /// Freezes the document at `time` seconds into its timeline, for comparing frames in tests.
-    func showFrame(at time: TimeInterval) {
-        stopAnimations()
-        // With the root layer paused, its local time (and every sublayer's) is `timeOffset`. Starting
-        // at 1 rather than 0 avoids Core Animation treating a zero `beginTime` as "now".
-        contentLayer.speed = 0
-        contentLayer.timeOffset = 1 + time
-        startAnimations(at: 1)
     }
 
     private func startAnimations(at beginTime: CFTimeInterval) {
