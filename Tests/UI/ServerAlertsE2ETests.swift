@@ -2,7 +2,8 @@ import XCTest
 
 /// Drives the security alerts the app reads from alerts.home-assistant.io against a real Home
 /// Assistant: the toast and the notification an alert raises at launch, how many launches show it,
-/// where its link goes, and the Alerts entry in Settings.
+/// that it stays until tapped or swiped away, where its link goes, and the Alerts entry in Settings
+/// with its list of the alerts that concern the user's servers.
 ///
 /// The feed is the test's own, handed to the app as a `data:` URL through `-E2E_ALERTS_URL`, so a run
 /// depends neither on what the project publishes that day nor on which Core version is installed: one
@@ -25,14 +26,24 @@ final class ServerAlertsE2ETests: XCTestCase {
         super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = E2EFlow.launchArguments + ["-E2E_ALERTS_URL", feedURL()]
+        // Setting up runs with no alerts, so only the launches the test counts can show one.
+        app.launchArguments = E2EFlow.launchArguments + ["-E2E_ALERTS_URL", Self.emptyFeedURL]
         app.launch()
         flow = E2EFlow(app: app)
     }
 
     func testAnAlertForTheServersCoreIsShownTwiceNotifiedOnceAndListedFirstInSettings() {
         flow.onboard()
-        flow.grantNotificationPermission()
+        // The app asks for notification permission a few seconds after the frontend loads, on every launch
+        // until it is answered, but cannot when something else is on screen at that moment.
+        if !flow.answeredNotificationPermission {
+            relaunch()
+            XCTAssertTrue(
+                flow.grantNotificationPermission(timeout: E2EFlow.Timeout.frontend),
+                "The app never asked for notification permission, so the alert could not be notified"
+            )
+        }
+        app.launchArguments = E2EFlow.launchArguments + ["-E2E_ALERTS_URL", feedURL()]
         let toast = app.descendants(matching: .any)[applyingID]
         let otherToast = app.descendants(matching: .any)[notApplyingID]
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
@@ -66,9 +77,16 @@ final class ServerAlertsE2ETests: XCTestCase {
         relaunch()
         flow.wait(for: toast, timeout: E2EFlow.Timeout.frontend, "alert toast on the second launch")
         XCTAssertFalse(otherToast.exists, "The alert for other Core versions showed")
+        // It stays until the user deals with it, and swiping it up into the Dynamic Island puts it away.
+        XCTAssertFalse(toast.waitForNonExistence(timeout: 15), "The alert went away on its own")
+        toast.swipeUp()
+        XCTAssertTrue(
+            toast.waitForNonExistence(timeout: E2EFlow.Timeout.screen),
+            "Swiping the alert up did not dismiss it"
+        )
         assertNotNotifiedAgain("on the second launch")
         relaunch()
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend on the third launch")
+        flow.waitForFrontend("frontend on the third launch")
         XCTAssertFalse(toast.waitForExistence(timeout: E2EFlow.Timeout.screen), "The alert showed a third time")
         XCTAssertFalse(otherToast.exists, "The alert for other Core versions showed")
         assertNotNotifiedAgain("on the third launch")
@@ -81,13 +99,20 @@ final class ServerAlertsE2ETests: XCTestCase {
         flow.wait(for: alertsRow, timeout: E2EFlow.Timeout.screen, "Alerts row")
         flow.wait(for: serverRow, timeout: E2EFlow.Timeout.screen, "server row")
         XCTAssertLessThan(alertsRow.frame.minY, serverRow.frame.minY, "Alerts is not above the servers")
+        let serverRowLabel = serverRow.label
 
-        // The Alerts screen lists every alert, including the one for other versions.
+        // The Alerts screen lists the alert badged with the server it covers, and leaves out the one for
+        // other versions.
         flow.tap(alertsRow, timeout: E2EFlow.Timeout.screen, "Alerts row")
-        for message in [applyingMessage, notApplyingMessage] {
-            let row = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", message)).firstMatch
-            flow.wait(for: row, timeout: E2EFlow.Timeout.screen, "\"\(message)\" in the Alerts list")
-        }
+        let listed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", applyingMessage)).firstMatch
+        flow.wait(for: listed, timeout: E2EFlow.Timeout.screen, "the alert in the Alerts list")
+        // The badge's identifier reaches its icon and text alike: the text carries the server's name.
+        let badge = app.staticTexts[.alertsServerBadge]
+        flow.wait(for: badge, timeout: E2EFlow.Timeout.screen, "the affected server's badge")
+        XCTAssertFalse(badge.label.isEmpty)
+        XCTAssertTrue(serverRowLabel.contains(badge.label), "Badge \"\(badge.label)\" does not name the server")
+        let other = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", notApplyingMessage)).firstMatch
+        XCTAssertFalse(other.exists, "The alert for other Core versions is listed")
     }
 
     // MARK: - Helpers
@@ -125,6 +150,8 @@ final class ServerAlertsE2ETests: XCTestCase {
             )
         }
     }
+
+    private static let emptyFeedURL = "data:application/json;base64,\(Data("[]".utf8).base64EncodedString())"
 
     /// The feed, dated yesterday so the alert counts as recent.
     private func feedURL() -> String {

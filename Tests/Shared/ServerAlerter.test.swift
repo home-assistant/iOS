@@ -410,6 +410,9 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertEqual(request.identifier, "server-alert-\(alert.id)")
         XCTAssertNil(request.trigger)
         XCTAssertEqual(request.content.body, "Update now")
+        // Delivered quietly: the toast is what tells the user.
+        XCTAssertEqual(request.content.interruptionLevel, .passive)
+        XCTAssertNil(request.content.sound)
         XCTAssertEqual(ServerAlerter.notificationURL(from: request.content), alert.url)
     }
 
