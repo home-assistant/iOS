@@ -135,8 +135,8 @@ same instance.
 `Tests/UI/ServerAlertsE2ETests.swift` covers the alerts the app reads from
 `https://alerts.home-assistant.io/mobile.json`: after onboarding, a cold launch shows an alert that
 applies to the server's Core version as a toast and posts it as a notification once, the toast's
-link opens, a second launch shows it again and a third does not, and Settings lists the alert with
-its entry above the servers.
+link opens, a second launch shows it again until it is swiped away and a third does not, and Settings
+lists the alert, badged with the server, with its entry above the servers.
 
 The test does not read the published feed, whose alerts come and go and apply to whichever Core
 versions were affected. It builds its own, dated the day before, and hands it to the app as a `data:`

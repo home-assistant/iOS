@@ -610,10 +610,28 @@ struct DebugView: View {
             }
             .pickerStyle(.menu)
 
+            // Last, so the rows above keep their places.
+            Button {
+                simulateSecurityAlert()
+            } label: {
+                linkContent(
+                    image: .init(systemSymbol: .exclamationmarkTriangle),
+                    title: L10n.Settings.Developer.SimulateSecurityAlert.title
+                )
+            }
         } header: {
             Text(verbatim: L10n.Settings.Developer.header)
         } footer: {
             Text(verbatim: L10n.Settings.Developer.footer)
+        }
+    }
+
+    /// Shows a sample security alert the way a real one shows at launch, over the frontend.
+    func simulateSecurityAlert() {
+        let alert = ServerAlert.simulated(message: L10n.Settings.Developer.SimulateSecurityAlert.message)
+        dismissSettings()
+        Current.sceneManager.appCoordinator.done { coordinator in
+            coordinator.show(alert: alert)
         }
     }
 

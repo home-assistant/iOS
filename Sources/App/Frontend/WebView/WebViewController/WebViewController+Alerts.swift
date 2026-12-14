@@ -443,9 +443,6 @@ private final class BannerOverlayView: UIView {
 // MARK: - Alerts & Message Presentation
 
 extension WebViewController {
-    /// How long a server alert's toast stays up; its link stays reachable from Settings → Alerts.
-    static let serverAlertToastDuration: TimeInterval = 10
-
     func show(alert: ServerAlert) {
         Current.Log.info("showing alert \(alert)")
         if #available(iOS 18, *) {
@@ -459,9 +456,10 @@ extension WebViewController {
                     action: {
                         URLOpener.shared.open(alert.url, options: [:], completionHandler: nil)
                     },
-                    actionTitle: L10n.SettingsDetails.learnMore
-                ),
-                duration: Self.serverAlertToastDuration
+                    actionTitle: L10n.SettingsDetails.learnMore,
+                    // Stays until the user opens it or puts it away.
+                    style: .persistent
+                )
             )
             return
         }

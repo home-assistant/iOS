@@ -7166,6 +7166,12 @@ public enum L10n {
         /// Show log files in Finder
         public static var title: String { return L10n.tr("Localizable", "settings.developer.show_log_files.title") }
       }
+      public enum SimulateSecurityAlert {
+        /// This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.
+        public static var message: String { return L10n.tr("Localizable", "settings.developer.simulate_security_alert.message") }
+        /// Simulate security alert
+        public static var title: String { return L10n.tr("Localizable", "settings.developer.simulate_security_alert.title") }
+      }
       public enum SyncWatchContext {
         /// Sync Watch Context
         public static var title: String { return L10n.tr("Localizable", "settings.developer.sync_watch_context.title") }

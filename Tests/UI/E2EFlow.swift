@@ -274,17 +274,24 @@ final class E2EFlow {
         tap(app.buttons[.onboardingHomeNetworkNext], timeout: Timeout.screen, "home network screen")
     }
 
-    func grantNotificationPermission() {
+    /// Whether this run has answered the app's notification permission request.
+    private(set) var answeredNotificationPermission = false
+
+    /// Allows notifications when the app asks, waiting `timeout` for the request. Returns whether it asked.
+    @discardableResult
+    func grantNotificationPermission(timeout: TimeInterval = Timeout.screen) -> Bool {
         // The sheet is posted once the frontend has loaded, so the wait for it starts once that has
         // happened rather than covering both and stalling if it never arrives.
         waitForFrontend("frontend")
 
         let request = app.buttons[.notificationPermissionRequestPrimary]
-        guard request.waitForExistence(timeout: Timeout.screen) else { return }
+        guard request.waitForExistence(timeout: timeout) else { return false }
 
         dismiss(request, "notification permission sheet")
         // Both of the sheet's buttons ask iOS the same question, so the alert always follows.
         allowSystemAlert(timeout: Timeout.screen, "notification permission alert")
+        answeredNotificationPermission = true
+        return true
     }
 
     func openNativeSettingsFromFrontend() {

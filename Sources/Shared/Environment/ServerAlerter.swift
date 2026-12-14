@@ -101,6 +101,20 @@ public struct ServerAlert: Codable, Equatable {
         self.android = android
     }
 
+    /// An alert to see how alerts look, from Settings → Debugging. Unique each time, so showing it never
+    /// counts against a real alert.
+    public static func simulated(message: String) -> ServerAlert {
+        ServerAlert(
+            id: "simulated-\(UUID().uuidString)",
+            date: Current.date(),
+            url: URL(string: "https://alerts.home-assistant.io/")!,
+            message: message,
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+    }
+
     public static func == (lhs: ServerAlert, rhs: ServerAlert) -> Bool {
         lhs.id == rhs.id
             && abs(lhs.date.timeIntervalSince(rhs.date)) < 1
@@ -261,7 +275,9 @@ public class ServerAlerter {
 
         let content = UNMutableNotificationContent()
         content.body = alert.message
-        content.sound = .default
+        // The in-app toast is the active signal: the notification waits quietly on the Lock Screen and in
+        // Notification Center, without a sound or lighting up the screen.
+        content.interruptionLevel = .passive
         content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
         let request = UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil)
         addRequest(request) { error in
