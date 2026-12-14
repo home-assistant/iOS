@@ -240,6 +240,11 @@ public struct ToastView: View {
     func ToastContent(_ layout: ToastLayout) -> some View {
         if let toast {
             let isIslandAbove = layout.island == .topCenter
+            /// Under a Dynamic Island at the top center, a toast with a link moves only its text down below
+            /// the island, keeping the icon level with the title. Any other toast moves its icon and text
+            /// down together, the icon centered on the text.
+            let movesOnlyTextBelowIsland = isIslandAbove && toast.hasActionLink
+            let movesContentBelowIsland = isIslandAbove && !toast.hasActionLink
             HStack(spacing: 10) {
                 Image(systemSymbol: toast.symbol)
                     .font(toast.symbolFont)
@@ -248,6 +253,10 @@ public struct ToastView: View {
                     .frame(width: 50)
 
                 VStack(alignment: .leading, spacing: 4) {
+                    if movesOnlyTextBelowIsland {
+                        Spacer(minLength: 0)
+                    }
+
                     Text(toast.title)
                         .font(.callout)
                         .fontWeight(.semibold)
@@ -267,12 +276,11 @@ public struct ToastView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, movesOnlyTextBelowIsland ? 12 : 0)
                 .lineLimit(1)
             }
-            // Below a Dynamic Island at the top center, the icon and text sit together under it, the icon
-            // centered on the text.
-            .frame(maxHeight: .infinity, alignment: isIslandAbove ? .bottom : .center)
-            .padding(.bottom, isIslandAbove ? 12 : 0)
+            .frame(maxHeight: .infinity, alignment: movesContentBelowIsland ? .bottom : .center)
+            .padding(.bottom, movesContentBelowIsland ? 12 : 0)
             .padding(layout.contentInsets(layoutDirection: layoutDirection))
             // One element, so VoiceOver reads the toast as a whole and a toast with an action as a button.
             .accessibilityElement(children: .combine)
