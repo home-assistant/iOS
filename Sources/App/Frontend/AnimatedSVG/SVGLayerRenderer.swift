@@ -55,7 +55,7 @@ enum SVGLayerRenderer {
             }
             if let animation = node.animation, mode != .clip,
                let track = animation.tracks.first(where: { $0.property == .opacity }) {
-                outer.opacity = Float(Self.number(track.keyframes[0].value))
+                outer.opacity = Float(Self.number(Self.modelValue(of: track)))
                 animations.append(SVGLayerAnimation(
                     layer: outer,
                     animation: Self.keyframeAnimation("opacity", track: track, animation: animation) {
@@ -88,7 +88,7 @@ enum SVGLayerRenderer {
             track: SVGAnimationTrack,
             animation: SVGAnimation
         ) -> CALayer {
-            guard case let .transform(restingFunctions) = track.keyframes[0].value else { return outer }
+            guard case let .transform(restingFunctions) = Self.modelValue(of: track) else { return outer }
             var parent = outer
             for (index, resting) in restingFunctions.enumerated() {
                 let layer = CALayer()
@@ -172,14 +172,14 @@ enum SVGLayerRenderer {
             let layer = CAShapeLayer()
             Self.placeAtOrigin(layer)
             layer.path = path
-            layer.fillRule = paint.fillRuleEvenOdd ? .evenOdd : .nonZero
+            layer.fillRule = (mode == .clip ? paint.clipRuleEvenOdd : paint.fillRuleEvenOdd) ? .evenOdd : .nonZero
             switch mode {
             case .normal:
-                layer.fillColor = paint.fill
-                layer.strokeColor = paint.stroke
+                layer.fillColor = paint.resolvedFill
+                layer.strokeColor = paint.resolvedStroke
             case .luminanceMask:
-                layer.fillColor = paint.fill.map(Self.luminanceMaskColor)
-                layer.strokeColor = paint.stroke.map(Self.luminanceMaskColor)
+                layer.fillColor = paint.resolvedFill.map(Self.luminanceMaskColor)
+                layer.strokeColor = paint.resolvedStroke.map(Self.luminanceMaskColor)
             case .clip:
                 layer.fillColor = UIColor.white.cgColor
                 layer.strokeColor = nil
@@ -204,16 +204,17 @@ enum SVGLayerRenderer {
                 switch track.property {
                 case .fill:
                     let color: (SVGAnimatedValue) -> CGColor = { value in
-                        guard case let .color(color) = value else { return UIColor.clear.cgColor }
+                        guard case let .color(base) = value else { return UIColor.clear.cgColor }
+                        let color = SVGPaint.color(base, opacity: paint.fillOpacity)
                         return mode == .luminanceMask ? Self.luminanceMaskColor(color) : color
                     }
-                    layer.fillColor = color(track.keyframes[0].value)
+                    layer.fillColor = color(Self.modelValue(of: track))
                     animations.append(SVGLayerAnimation(
                         layer: layer,
                         animation: Self.keyframeAnimation("fillColor", track: track, animation: animation, value: color)
                     ))
                 case .strokeDashOffset:
-                    layer.lineDashPhase = Self.number(track.keyframes[0].value)
+                    layer.lineDashPhase = Self.number(Self.modelValue(of: track))
                     animations.append(SVGLayerAnimation(
                         layer: layer,
                         animation: Self.keyframeAnimation("lineDashPhase", track: track, animation: animation) {
@@ -231,6 +232,12 @@ enum SVGLayerRenderer {
 
         private static func luminanceMaskColor(_ color: CGColor) -> CGColor {
             CGColor(gray: 1, alpha: SVGValueParser.luminance(of: color) * color.alpha)
+        }
+
+        /// What the layer shows when no animation runs: before a delay, after a finite animation
+        /// without a forwards fill, and with Reduce Motion on.
+        private static func modelValue(of track: SVGAnimationTrack) -> SVGAnimatedValue {
+            track.resting ?? track.keyframes[0].value
         }
 
         private static func number(_ value: SVGAnimatedValue) -> CGFloat {
@@ -299,64 +306,5 @@ enum SVGLayerRenderer {
             result.beginTime = animation.delay
             return result
         }
-    }
-}
-
-/// One Core Animation animation and the layer it runs on. `beginTime` holds the CSS delay until the
-/// animation is started.
-struct SVGLayerAnimation {
-    let layer: CALayer
-    let animation: CAKeyframeAnimation
-    let key: String
-
-    init(layer: CALayer, animation: CAKeyframeAnimation) {
-        self.layer = layer
-        self.animation = animation
-        self.key = UUID().uuidString
-    }
-
-    /// Starts the animation at `beginTime` (in the layer's time space) plus its delay. Animations
-    /// started with the same `beginTime` stay in step, which staggered keyframes rely on.
-    @MainActor
-    func start(at beginTime: CFTimeInterval) {
-        let delay = animation.beginTime
-        animation.beginTime = beginTime + delay
-        // `add` copies the animation, so the template can be reset for the next start.
-        layer.add(animation, forKey: key)
-        animation.beginTime = delay
-    }
-
-    @MainActor
-    var isRunning: Bool {
-        layer.animation(forKey: key) != nil
-    }
-}
-
-/// Conservative user-space extents, used to size layers that carry masks.
-enum SVGBounds {
-    static func extent(of node: SVGNode) -> CGRect {
-        var extent: CGRect
-        switch node.content {
-        case let .group(children):
-            extent = children.reduce(CGRect.null) { $0.union(Self.extent(of: $1)) }
-        case let .shape(path, paint):
-            extent = path.boundingBoxOfPath
-            if paint.stroke != nil {
-                // Miter joins can reach past half the stroke width; this covers the default limit.
-                let outset = paint.strokeWidth * max(0.5, paint.miterLimit / 2)
-                extent = extent.insetBy(dx: -outset, dy: -outset)
-            }
-        }
-        guard !extent.isNull else { return extent }
-        let transformTrack = node.animation?.tracks.first { $0.property == .transform }
-        guard let transformTrack else {
-            return extent.applying(node.transform)
-        }
-        // Union of every keyframe's transform, padded for what happens between keyframes.
-        let animated = transformTrack.keyframes.reduce(CGRect.null) { result, keyframe in
-            guard case let .transform(functions) = keyframe.value else { return result }
-            return result.union(extent.applying(SVGValueParser.affineTransform(functions)))
-        }
-        return animated.insetBy(dx: -animated.width * 0.1, dy: -animated.height * 0.1)
     }
 }

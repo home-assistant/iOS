@@ -94,7 +94,7 @@ struct SVGRendererTests {
         #spin {animation: spin 1s infinite} @keyframes spin {0% {transform: rotate(0deg)} 100% {transform: rotate(90deg)}}
         #tint {animation: tint 1s infinite} @keyframes tint {0% {fill: #fff} 100% {fill: #000}}
         </style>
-        <mask id="m"><g><rect width="4" height="4" fill="#fff"/></g><path d="M0,10L10,10" stroke="#808080"/>
+        <mask id="m"><g><rect width="4" height="4" fill="#fff"/></g><path d="M0,10L10,10" fill="none" stroke="#808080"/>
         <rect id="spin" width="2" height="2" fill="#fff"/><rect id="tint" x="5" width="2" height="2"/></mask>
         <clipPath id="c"><rect width="8" height="8" fill="#f00" stroke="#00f"/></clipPath>
         <rect width="20" height="20" fill="#18bcf2" mask="url(#m)" clip-path="url(#c)"/>
@@ -117,6 +117,48 @@ struct SVGRendererTests {
         // The mask's extent covers its stroke and its rotating child.
         #expect(masked[0].bounds.contains(CGRect(x: 0, y: 0, width: 10, height: 10.5)))
         #expect(Set(rendered.animations.compactMap(\.animation.keyPath)) == ["transform.rotation.z", "fillColor"])
+    }
+
+    /// Outside the animation (after a finite one without a forwards fill, or with Reduce Motion on) a
+    /// layer shows the element's own value, not the first keyframe.
+    @Test func layersRestOnTheElementsOwnValues() throws {
+        let rendered = try render("""
+        <svg viewBox="0 0 10 10"><style>
+        #a {animation: fade 1s} #b {animation: move 1s} #c {animation: tint 1s}
+        @keyframes fade {0% {opacity: 0} 100% {opacity: 1}}
+        @keyframes move {0% {transform: translate(1px, 2px)} 100% {transform: translate(3px, 4px)}}
+        @keyframes tint {0% {fill: #fff} 100% {fill: #000}}
+        </style><rect id="a" opacity="0.8"/><rect id="b"/><rect id="c" fill="#f00" fill-opacity="0.5"/></svg>
+        """)
+        let byKeyPath = Dictionary(uniqueKeysWithValues: rendered.animations.map {
+            ($0.animation.keyPath ?? "", $0.layer)
+        })
+        #expect(byKeyPath["opacity"]?.opacity == 0.8)
+        #expect(byKeyPath["transform.translation"].map { CATransform3DIsIdentity($0.transform) } == true)
+        let tinted = try #require(byKeyPath["fillColor"] as? CAShapeLayer)
+        let red = try SVGValueParser.color("#f00")
+        #expect(tinted.fillColor == SVGPaint.color(red, opacity: 0.5))
+    }
+
+    @Test func rootOpacityAndClipRuleApply() throws {
+        let rendered = try render("""
+        <svg viewBox="0 0 10 10" opacity="0.5"><clipPath id="c" clip-rule="evenodd"><rect width="5" height="5"/></clipPath>
+        <rect width="10" height="10" clip-rule="evenodd" clip-path="url(#c)"/></svg>
+        """)
+        #expect(rendered.rootLayer.sublayers?.first?.opacity == 0.5)
+        let masked = try #require(allLayers(in: rendered.rootLayer).first { $0.mask != nil })
+        let clip = try #require(masked.mask)
+        #expect(shapeLayers(in: clip).first?.fillRule == .evenOdd)
+        // `clip-rule` only applies inside a clip path.
+        #expect(shapeLayers(in: rendered.rootLayer).first?.fillRule == .nonZero)
+    }
+
+    @Test func whiteOverOtherShapesIsAValidLuminanceMask() throws {
+        let rendered = try render("""
+        <svg viewBox="0 0 10 10"><mask id="m"><g transform="translate(1 1)"><rect width="8" height="8" fill="#888"/>
+        <circle cx="4" cy="4" r="2" fill="#fff" stroke="#fff"/></g></mask><rect width="10" height="10" mask="url(#m)"/></svg>
+        """)
+        #expect(allLayers(in: rendered.rootLayer).contains { $0.mask != nil })
     }
 
     @Test func missingResourceRendersAnEmptyView() {

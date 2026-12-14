@@ -4,18 +4,45 @@ import Foundation
 /// rules and `@keyframes`. Any other selector or at-rule throws, since applying it partially would
 /// render something different from a browser.
 struct SVGStyleSheet {
-    typealias Declarations = [(property: String, value: String)]
+    struct Declaration: Equatable {
+        var property: String
+        var value: String
+        var isImportant: Bool
+    }
+
+    typealias Declarations = [Declaration]
+
+    enum Selector: Equatable {
+        case id(String)
+        case className(String)
+    }
+
+    struct Rule {
+        var selector: Selector
+        var declarations: Declarations
+    }
 
     struct KeyframeBlock {
         var offsets: [Double]
         var declarations: Declarations
     }
 
-    private(set) var idRules: [String: Declarations] = [:]
-    private(set) var classRules: [String: Declarations] = [:]
+    /// Rules in source order, one per selector of a selector list.
+    private(set) var rules: [Rule] = []
     private(set) var keyframes: [String: [KeyframeBlock]] = [:]
 
     init() {}
+
+    /// The declarations of the rules matching an element, in cascade order: `.class` rules, then the
+    /// more specific `#id` rules, each in source order, so a later declaration wins.
+    func declarations(id: String?, classNames: [String]) -> Declarations {
+        let classRules = rules.filter { rule in
+            guard case let .className(name) = rule.selector else { return false }
+            return classNames.contains(name)
+        }
+        let idRules = rules.filter { $0.selector == .id(id ?? "") && id != nil }
+        return (classRules + idRules).flatMap(\.declarations)
+    }
 
     mutating func append(css: String) throws {
         var remaining = Substring(Self.removingComments(css))
@@ -41,9 +68,12 @@ struct SVGStyleSheet {
                 for selector in prelude.split(separator: ",") {
                     let selector = selector.trimmingCharacters(in: .whitespacesAndNewlines)
                     if selector.hasPrefix("#"), Self.isSimpleName(selector.dropFirst()) {
-                        idRules[String(selector.dropFirst()), default: []] += declarations
+                        rules.append(Rule(selector: .id(String(selector.dropFirst())), declarations: declarations))
                     } else if selector.hasPrefix("."), Self.isSimpleName(selector.dropFirst()) {
-                        classRules[String(selector.dropFirst()), default: []] += declarations
+                        rules.append(Rule(
+                            selector: .className(String(selector.dropFirst())),
+                            declarations: declarations
+                        ))
                     } else {
                         throw SVGParser.Error.unsupported("CSS selector \"\(selector)\"")
                     }
@@ -52,19 +82,19 @@ struct SVGStyleSheet {
         }
     }
 
-    /// Splits `a: b; c: d` into declarations, dropping `!important` (the subset has no cascade
-    /// conflicts for it to resolve).
+    /// Splits `a: b; c: d` into declarations, noting which are `!important`.
     static func declarations(in block: String) -> Declarations {
         block.split(separator: ";").compactMap { declaration in
             guard let colon = declaration.firstIndex(of: ":") else { return nil }
             let property = declaration[..<colon].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             var value = declaration[declaration.index(after: colon)...]
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            if value.hasSuffix("!important") {
+            let isImportant = value.hasSuffix("!important")
+            if isImportant {
                 value = value.dropLast("!important".count).trimmingCharacters(in: .whitespaces)
             }
             guard !property.isEmpty else { return nil }
-            return (property, value)
+            return Declaration(property: property, value: value, isImportant: isImportant)
         }
     }
 
@@ -91,10 +121,9 @@ struct SVGStyleSheet {
                     return percent / 100
                 }
             }
-            blocks.append(KeyframeBlock(
-                offsets: offsets,
-                declarations: declarations(in: String(remaining[remaining.index(after: open) ..< close]))
-            ))
+            // CSS ignores `!important` declarations inside keyframes.
+            let declarations = declarations(in: String(remaining[remaining.index(after: open) ..< close]))
+            blocks.append(KeyframeBlock(offsets: offsets, declarations: declarations.filter { !$0.isImportant }))
             remaining = remaining[remaining.index(after: close)...]
         }
         return blocks

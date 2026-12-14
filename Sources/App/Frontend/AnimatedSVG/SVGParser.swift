@@ -43,12 +43,8 @@ final class SVGParser {
             try styleSheet.append(css: style.text)
         }
         let viewBox = try viewBox(of: root)
-        let properties = try properties(of: root)
-        try checkSupported(properties, on: root)
-        let rootNode = try SVGNode(
-            id: root.attributes["id"],
-            content: .group(children(of: root, inherited: paint(from: properties, inherited: SVGPaint())))
-        )
+        // The root is a group like any other: its opacity, transform, mask and animation apply.
+        let rootNode = try node(from: root, inherited: SVGPaint(), isRoot: true) ?? SVGNode(content: .group([]))
         return SVGDocument(viewBox: viewBox, root: rootNode, masks: masks)
     }
 
@@ -79,15 +75,15 @@ final class SVGParser {
         "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
     ]
 
-    private func node(from element: SVGXMLTree.Element, inherited: SVGPaint) throws -> SVGNode? {
-        if try registersWithoutRendering(element) {
+    private func node(from element: SVGXMLTree.Element, inherited: SVGPaint, isRoot: Bool = false) throws -> SVGNode? {
+        if try registersWithoutRendering(element, inherited: inherited) {
             return nil
         }
-        guard element.name == "g" || Self.shapeElements.contains(element.name) else {
+        guard element.name == "g" || isRoot || Self.shapeElements.contains(element.name) else {
             throw Error.unsupported("<\(element.name)> element")
         }
 
-        let properties = try properties(of: element)
+        let properties = properties(of: element)
         try checkSupported(properties, on: element)
         if properties["display"] == "none" {
             return nil
@@ -115,18 +111,19 @@ final class SVGParser {
 
     /// Handles elements that never render themselves: metadata is skipped, and definitions (which may
     /// sit anywhere, even inside the element they mask) are registered for later reference.
-    private func registersWithoutRendering(_ element: SVGXMLTree.Element) throws -> Bool {
+    private func registersWithoutRendering(_ element: SVGXMLTree.Element, inherited: SVGPaint) throws -> Bool {
         if Self.ignoredElements.contains(element.name) || element.isForeignNamespace {
             return true
         }
         switch element.name {
         case "defs":
+            let paint = try paint(from: properties(of: element), inherited: inherited)
             for child in element.children {
-                try registerDefinition(child)
+                try registerDefinition(child, inherited: paint)
             }
             return true
         case "mask", "clipPath":
-            try registerDefinition(element)
+            try registerDefinition(element, inherited: inherited)
             return true
         default:
             return false
@@ -134,7 +131,7 @@ final class SVGParser {
     }
 
     private func content(of element: SVGXMLTree.Element, paint: SVGPaint) throws -> SVGNode.Content {
-        if element.name == "g" {
+        if element.name == "g" || element.name == "svg" {
             return try .group(children(of: element, inherited: paint))
         }
         // Shapes have no children that render; anything there (SMIL `<animate>`, say) would be lost.
@@ -165,11 +162,12 @@ final class SVGParser {
         return functions
     }
 
-    private func registerDefinition(_ element: SVGXMLTree.Element) throws {
+    private func registerDefinition(_ element: SVGXMLTree.Element, inherited: SVGPaint) throws {
         switch element.name {
         case "mask", "clipPath":
             guard let id = element.attributes["id"] else { return }
-            let properties = try properties(of: element)
+            let properties = properties(of: element)
+            try checkSupported(properties, on: element)
             if element.name == "mask" {
                 if let units = properties["maskcontentunits"], units != "userSpaceOnUse" {
                     throw Error.unsupported("maskContentUnits \(units)")
@@ -187,8 +185,14 @@ final class SVGParser {
             case (_, nil), (_, "luminance"): kind = .luminance
             case let (_, type?): throw Error.unsupported("mask-type \(type)")
             }
-            // Mask content does not inherit paint from where the mask is defined in the tree.
-            masks[id] = try SVGMask(kind: kind, children: children(of: element, inherited: SVGPaint()))
+            // Mask content inherits from the mask and its ancestors where it is defined, not from the
+            // element it masks.
+            let paint = try paint(from: properties, inherited: inherited)
+            let mask = try SVGMask(kind: kind, children: children(of: element, inherited: paint))
+            if kind == .luminance {
+                try SVGMaskValidator.checkLuminanceMask(mask)
+            }
+            masks[id] = mask
         case "title", "desc", "metadata", "style":
             break
         default:
@@ -209,25 +213,24 @@ final class SVGParser {
 
     // MARK: - Properties
 
-    /// Presentation attributes, then `.class` rules, then `#id` rules, then the `style` attribute:
-    /// the CSS cascade for the selectors the subset allows.
-    private func properties(of element: SVGXMLTree.Element) throws -> [String: String] {
+    /// Presentation attributes, then the stylesheet's matching rules, then the `style` attribute, with
+    /// `!important` declarations applied after all the others: the CSS cascade for the selectors the
+    /// subset allows.
+    private func properties(of element: SVGXMLTree.Element) -> [String: String] {
         var properties: [String: String] = [:]
         for (name, value) in element.attributes where !name.contains(":") {
             properties[Self.presentationAttributeAliases[name] ?? name] = value
         }
-        for className in (element.attributes["class"] ?? "").split(separator: " ") {
-            for (property, value) in styleSheet.classRules[String(className)] ?? [] {
-                properties[property] = value
+        let declarations = styleSheet.declarations(
+            id: element.attributes["id"],
+            classNames: (element.attributes["class"] ?? "").split(separator: " ").map(String.init)
+        ) + SVGStyleSheet.declarations(in: element.attributes["style"] ?? "")
+        for declaration in declarations.filter({ !$0.isImportant }) + declarations.filter(\.isImportant) {
+            // The `animation` shorthand resets every `animation-*` longhand declared before it.
+            if declaration.property == "animation" {
+                properties = properties.filter { !$0.key.hasPrefix("animation-") }
             }
-        }
-        if let id = element.attributes["id"] {
-            for (property, value) in styleSheet.idRules[id] ?? [] {
-                properties[property] = value
-            }
-        }
-        for (property, value) in SVGStyleSheet.declarations(in: element.attributes["style"] ?? "") {
-            properties[property] = value
+            properties[declaration.property] = declaration.value
         }
         return properties
     }
@@ -258,17 +261,20 @@ final class SVGParser {
         if let fill = properties["fill"] {
             paint.fill = try SVGValueParser.paint(fill)
         }
-        if let fillOpacity = properties["fill-opacity"], let fill = paint.fill {
-            paint.fill = try fill.copy(alpha: fill.alpha * SVGValueParser.number(fillOpacity))
+        if let fillOpacity = properties["fill-opacity"] {
+            paint.fillOpacity = try min(1, max(0, SVGValueParser.number(fillOpacity)))
         }
-        if let rule = properties["fill-rule"] ?? properties["clip-rule"] {
+        if let rule = properties["fill-rule"] {
             paint.fillRuleEvenOdd = rule == "evenodd"
+        }
+        if let rule = properties["clip-rule"] {
+            paint.clipRuleEvenOdd = rule == "evenodd"
         }
         if let stroke = properties["stroke"] {
             paint.stroke = try SVGValueParser.paint(stroke)
         }
-        if let strokeOpacity = properties["stroke-opacity"], let stroke = paint.stroke {
-            paint.stroke = try stroke.copy(alpha: stroke.alpha * SVGValueParser.number(strokeOpacity))
+        if let strokeOpacity = properties["stroke-opacity"] {
+            paint.strokeOpacity = try min(1, max(0, SVGValueParser.number(strokeOpacity)))
         }
         try applyStrokeGeometry(from: properties, to: &paint)
         return paint
@@ -306,137 +312,5 @@ final class SVGParser {
         guard !dashes.allSatisfy({ $0 == 0 }) else { return [] }
         // An odd list repeats to make it even, as in CSS.
         return dashes.count.isMultiple(of: 2) ? dashes : dashes + dashes
-    }
-}
-
-/// Geometry of the basic shapes, as a path in the element's user space.
-enum SVGShapeGeometry {
-    static func path(for element: SVGXMLTree.Element) throws -> CGPath {
-        /// A missing geometry attribute is 0, as in SVG.
-        func value(_ name: String) throws -> CGFloat {
-            try element.attributes[name].map(SVGValueParser.length) ?? 0
-        }
-
-        switch element.name {
-        case "path":
-            return try SVGPathParser.path(from: element.attributes["d"] ?? "")
-        case "rect":
-            let rect = try CGRect(x: value("x"), y: value("y"), width: value("width"), height: value("height"))
-            var rx = try element.attributes["rx"].map(SVGValueParser.length)
-            var ry = try element.attributes["ry"].map(SVGValueParser.length)
-            rx = rx ?? ry
-            ry = ry ?? rx
-            let cornerWidth = min(rx ?? 0, rect.width / 2)
-            let cornerHeight = min(ry ?? 0, rect.height / 2)
-            guard cornerWidth > 0, cornerHeight > 0 else { return CGPath(rect: rect, transform: nil) }
-            return CGPath(roundedRect: rect, cornerWidth: cornerWidth, cornerHeight: cornerHeight, transform: nil)
-        case "circle":
-            let radius = try value("r")
-            return try CGPath(
-                ellipseIn: CGRect(
-                    x: value("cx") - radius,
-                    y: value("cy") - radius,
-                    width: 2 * radius,
-                    height: 2 * radius
-                ),
-                transform: nil
-            )
-        case "ellipse":
-            let rx = try value("rx")
-            let ry = try value("ry")
-            return try CGPath(
-                ellipseIn: CGRect(x: value("cx") - rx, y: value("cy") - ry, width: 2 * rx, height: 2 * ry),
-                transform: nil
-            )
-        case "line":
-            let path = CGMutablePath()
-            try path.move(to: CGPoint(x: value("x1"), y: value("y1")))
-            try path.addLine(to: CGPoint(x: value("x2"), y: value("y2")))
-            return path
-        default:
-            // `polyline` or `polygon`: the parser only asks for the shapes in `shapeElements`.
-            var scanner = SVGNumberScanner(element.attributes["points"] ?? "")
-            let numbers = try scanner.scanNumbers()
-            let points = stride(from: 0, to: numbers.count - 1, by: 2).map {
-                CGPoint(x: numbers[$0], y: numbers[$0 + 1])
-            }
-            let path = CGMutablePath()
-            path.addLines(between: points)
-            if element.name == "polygon" {
-                path.closeSubpath()
-            }
-            return path
-        }
-    }
-}
-
-/// A minimal DOM: `XMLParser` events folded into a tree, keeping only what the parser reads.
-enum SVGXMLTree {
-    final class Element {
-        let name: String
-        let attributes: [String: String]
-        var children: [Element] = []
-        var text = ""
-
-        init(name: String, attributes: [String: String]) {
-            self.name = name
-            self.attributes = attributes
-        }
-
-        /// Editor metadata such as `sodipodi:namedview`, which never renders.
-        var isForeignNamespace: Bool { name.contains(":") }
-
-        func descendants(named name: String) -> [Element] {
-            children.flatMap { ($0.name == name ? [$0] : []) + $0.descendants(named: name) }
-        }
-    }
-
-    static func parse(_ data: Data) throws -> Element {
-        let builder = Builder()
-        let parser = XMLParser(data: data)
-        parser.delegate = builder
-        guard parser.parse(), let root = builder.root else {
-            let reason = parser.parserError?.localizedDescription ?? "empty document"
-            throw SVGParser.Error.invalid("XML: \(reason)")
-        }
-        return root
-    }
-
-    private final class Builder: NSObject, XMLParserDelegate {
-        var root: Element?
-        private var stack: [Element] = []
-
-        func parser(
-            _ parser: XMLParser,
-            didStartElement elementName: String,
-            namespaceURI: String?,
-            qualifiedName qName: String?,
-            attributes attributeDict: [String: String] = [:]
-        ) {
-            let element = Element(name: elementName, attributes: attributeDict)
-            if let parent = stack.last {
-                parent.children.append(element)
-            } else {
-                root = element
-            }
-            stack.append(element)
-        }
-
-        func parser(
-            _ parser: XMLParser,
-            didEndElement elementName: String,
-            namespaceURI: String?,
-            qualifiedName qName: String?
-        ) {
-            stack.removeLast()
-        }
-
-        func parser(_ parser: XMLParser, foundCharacters string: String) {
-            stack.last?.text += string
-        }
-
-        func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
-            stack.last?.text += String(decoding: CDATABlock, as: UTF8.self)
-        }
     }
 }

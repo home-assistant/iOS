@@ -45,9 +45,11 @@ struct SVGParserCoverageTests {
         """)
         let paints = shapes(in: document.root).map(\.paint)
         let paint = try #require(paints.first)
-        #expect(paint.fill?.alpha == 0.5)
+        #expect(paint.fillOpacity == 0.5)
+        #expect(paint.resolvedFill?.alpha == 0.5)
         #expect(paint.fillRuleEvenOdd)
-        #expect(paint.stroke?.alpha == 0.5)
+        #expect(paint.strokeOpacity == 0.5)
+        #expect(paint.resolvedStroke?.alpha == 0.5)
         #expect(paint.strokeWidth == 2)
         #expect(paint.lineJoin == .bevel)
         #expect(paint.miterLimit == 8)
@@ -112,13 +114,20 @@ struct SVGParserCoverageTests {
         #expect(animation.iterationCount == .infinity)
         #expect(animation.direction == .alternateReverse)
         #expect(animation.fillMode == .backwards)
-        #expect(
-            try self.animation(
-                rule: "animation-iteration-count: infinite; animation: s 1s",
-                keyframes: "to {opacity: 0}"
-            )
-            .iterationCount == .infinity
+    }
+
+    /// The shorthand resets the longhands declared before it, and longhands after it override it.
+    @Test func animationShorthandAndLonghandsFollowDeclarationOrder() throws {
+        let reset = try animation(
+            rule: "animation-iteration-count: infinite; animation: s 1s",
+            keyframes: "to {opacity: 0}"
         )
+        #expect(reset.iterationCount == 1)
+        let overridden = try animation(
+            rule: "animation: s 1s; animation-iteration-count: infinite",
+            keyframes: "to {opacity: 0}"
+        )
+        #expect(overridden.iterationCount == .infinity)
     }
 
     @Test func zeroDurationAnimationsAreIgnored() throws {
@@ -229,8 +238,106 @@ struct SVGParserCoverageTests {
     @Test func styleSheetCommentsAndImportant() throws {
         var styleSheet = SVGStyleSheet()
         try styleSheet.append(css: "/* a */ .c, #i { fill: red !important; : x; bare } /* never closed")
-        #expect(styleSheet.classRules["c"]?.first?.value == "red")
-        #expect(styleSheet.idRules["i"]?.count == 1)
+        #expect(styleSheet.declarations(id: nil, classNames: ["c"]) == [
+            SVGStyleSheet.Declaration(property: "fill", value: "red", isImportant: true),
+        ])
+        #expect(styleSheet.declarations(id: "i", classNames: []).count == 1)
+        #expect(styleSheet.declarations(id: nil, classNames: ["other"]).isEmpty)
+    }
+
+    /// Equal-specificity rules apply in stylesheet order, whatever the order of the `class` attribute.
+    @Test func classRulesFollowStylesheetOrder() throws {
+        let document = try parse("""
+        <svg viewBox="0 0 1 1"><style>.a {fill: #f00} .b {fill: #00f}</style><rect class="b a"/></svg>
+        """)
+        #expect(shapes(in: document.root).first?.paint.fill == color("#00f"))
+    }
+
+    @Test func importantDeclarationsWin() throws {
+        let document = try parse("""
+        <svg viewBox="0 0 1 1"><style>.c {fill: #f00 !important} #i {fill: #0f0}
+        @keyframes s {0% {opacity: 0.5 !important} 100% {opacity: 1}}
+        #k {animation: s 1s infinite}</style>
+        <rect id="i" class="c" style="fill: #00f"/><rect id="k" opacity="0.25"/></svg>
+        """)
+        let found = shapes(in: document.root)
+        #expect(found.first?.paint.fill == color("#f00"))
+        // An `!important` declaration in a keyframe is ignored, so 0% falls back to the resting value.
+        let keyframes = found.last?.node.animation?.tracks.first?.keyframes ?? []
+        #expect(keyframes.compactMap { keyframe -> CGFloat? in
+            guard case let .number(value) = keyframe.value else { return nil }
+            return value
+        } == [0.25, 1])
+    }
+
+    @Test func paintOpacityInheritsOnItsOwn() throws {
+        let document = try parse("""
+        <svg viewBox="0 0 1 1"><g fill-opacity="0.5" stroke="#000" stroke-opacity="0.5">
+        <rect fill="#f00"/><rect fill-opacity="0.5" stroke="#fff"/></g></svg>
+        """)
+        let paints = shapes(in: document.root).map(\.paint)
+        // A child changing its color keeps the inherited opacity, and repeating it doesn't square it.
+        #expect(paints.map(\.resolvedFill?.alpha) == [0.5, 0.5])
+        #expect(paints.map(\.resolvedStroke?.alpha) == [0.5, 0.5])
+    }
+
+    @Test func rootPropertiesApply() throws {
+        let document = try parse(#"<svg viewBox="0 0 1 1" opacity="0.5" id="root"><rect/></svg>"#)
+        #expect(document.root.opacity == 0.5)
+        #expect(document.root.id == "root")
+        let hidden = try parse(#"<svg viewBox="0 0 1 1" display="none"><rect/></svg>"#)
+        guard case let .group(children) = hidden.root.content else {
+            Issue.record("Expected a group")
+            return
+        }
+        #expect(children.isEmpty)
+    }
+
+    @Test func maskContentInheritsFromTheMask() throws {
+        let document = try parse("""
+        <svg viewBox="0 0 10 10"><g fill="#0f0"><defs fill-opacity="0.5">
+        <mask id="m" fill="#fff"><rect width="10" height="10"/></mask>
+        <clipPath id="c" clip-rule="evenodd"><rect width="10" height="10"/></clipPath></defs></g></svg>
+        """)
+        let mask = try #require(document.masks["m"]?.children.first)
+        guard case let .shape(_, maskPaint) = mask.content else {
+            Issue.record("Expected a shape")
+            return
+        }
+        #expect(maskPaint.fill == color("#fff"))
+        #expect(maskPaint.fillOpacity == 0.5)
+        let clip = try #require(document.masks["c"]?.children.first)
+        guard case let .shape(_, clipPaint) = clip.content else {
+            Issue.record("Expected a shape")
+            return
+        }
+        #expect(clipPaint.clipRuleEvenOdd)
+        #expect(!clipPaint.fillRuleEvenOdd)
+    }
+
+    @Test func restingValuesUseTheKeyframesFunctions() throws {
+        let document = try parse("""
+        <svg viewBox="0 0 1 1"><style>
+        #a {animation: t 1s} #b {animation: t 1s infinite} #c {animation: f 1s}
+        @keyframes t {0% {transform: translate(1px, 1px)} 100% {transform: translate(2px, 2px)}}
+        @keyframes f {0% {fill: #fff} 100% {fill: #000}}
+        </style><rect id="a"/><rect id="b" transform="rotate(5)"/><rect id="c" fill="none"/></svg>
+        """)
+        let tracks = shapes(in: document.root).map { $0.node.animation?.tracks.first }
+        // No transform of its own: the identity, written with the keyframes' functions.
+        guard case let .transform(identity)? = tracks[0]?.resting else {
+            Issue.record("Expected a resting transform")
+            return
+        }
+        #expect(identity == [.translate(0, 0)])
+        // A rotation can't be written as a translation; that's fine while the animation never ends.
+        #expect(tracks[1]?.resting == nil)
+        // No fill shows as a transparent one.
+        guard case let .color(transparent)? = tracks[2]?.resting else {
+            Issue.record("Expected a resting color")
+            return
+        }
+        #expect(transparent.alpha == 0)
     }
 
     // MARK: - Rejected input
@@ -287,10 +394,32 @@ struct SVGParserCoverageTests {
         (#"<svg viewBox="0 0 1 1"><rect style="animation-timing-function: steps(2)"/></svg>"#, "steps longhand"),
         (
             """
-            <svg viewBox="0 0 1 1"><style>#a {animation: s 1s 1s}
-            @keyframes s {to {opacity: 0}}</style><rect id="a"/></svg>
+            <svg viewBox="0 0 1 1"><style>#a {animation: s 1s 1s infinite}
+            @keyframes s {0% {transform: scale(1)} 100% {transform: scale(2)}}</style>
+            <rect id="a" transform="matrix(1 0 0 1 0 0)"/></svg>
             """,
-            "delay without backwards fill"
+            "matrix transform shown before a delay"
+        ),
+        (
+            """
+            <svg viewBox="0 0 1 1"><style>#a {animation: s 1s}
+            @keyframes s {0% {transform: scale(1)} 100% {transform: scale(2)}}</style>
+            <rect id="a" transform="skewX(10)"/></svg>
+            """,
+            "matrix transform shown after a finite animation"
+        ),
+        (
+            """
+            <svg viewBox="0 0 10 10"><mask id="m"><rect width="10" height="10" fill="#fff"/>
+            <circle cx="5" cy="5" r="2" fill="#000"/></mask></svg>
+            """,
+            "black shape over white in a luminance mask"
+        ),
+        (
+            """
+            <svg viewBox="0 0 10 10"><mask id="m"><rect width="10" height="10" fill="#888" stroke="#fff"/></mask></svg>
+            """,
+            "fill and stroke on one luminance mask shape"
         ),
         (
             """
@@ -336,6 +465,10 @@ struct SVGParserCoverageTests {
     }
 
     // MARK: - Helpers
+
+    private func color(_ value: String) -> CGColor? {
+        try? SVGValueParser.color(value)
+    }
 
     private func parse(_ svg: String) throws -> SVGDocument {
         try SVGParser.parse(data: Data(svg.utf8))

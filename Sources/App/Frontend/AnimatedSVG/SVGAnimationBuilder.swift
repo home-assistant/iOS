@@ -32,15 +32,17 @@ struct SVGAnimationBuilder {
         guard let blocks = styleSheet.keyframes[name] else {
             throw SVGParser.Error.invalid("animation \(name) has no @keyframes")
         }
-        if settings.delay > 0, settings.fillMode != .backwards, settings.fillMode != .both {
-            // Before a positive delay the element shows its un-animated value, which for a transform
-            // may be a matrix the renderer can't animate from.
-            throw SVGParser.Error.unsupported("animation-delay without a backwards fill-mode")
-        }
-
         let resting = RestingValues(node: node, transform: restingTransform)
         let tracks = try tracks(from: blocks, defaultTiming: settings.timing, resting: resting)
         guard !tracks.isEmpty else { return nil }
+        // The element shows its own value before a delay without a backwards fill, and after a finite
+        // animation without a forwards fill. A matrix transform can't be shown by the per-function
+        // transform layers the renderer animates.
+        let showsResting = (settings.delay > 0 && ![.backwards, .both].contains(settings.fillMode))
+            || (settings.iterationCount.isFinite && ![.forwards, .both].contains(settings.fillMode))
+        if showsResting, tracks.contains(where: { $0.resting == nil }) {
+            throw SVGParser.Error.unsupported("an animation that shows the element's own matrix transform")
+        }
         return SVGAnimation(
             duration: settings.duration,
             delay: settings.delay,
@@ -187,6 +189,25 @@ struct SVGAnimationBuilder {
             }
         }
 
+        /// The element's own value in the keyframes' terms, for the layer to show when the animation
+        /// isn't applied, or `nil` for a transform that can't be written with the keyframes'
+        /// functions.
+        func modelValue(for property: SVGAnimatedProperty, keyframes: [SVGKeyframe]) throws -> SVGAnimatedValue? {
+            switch property {
+            case .transform:
+                guard case let .transform(animated) = keyframes[0].value else { return nil }
+                if transform == [] {
+                    return .transform(animated.map(\.identity))
+                }
+                return transform?.map(\.kind) == animated.map(\.kind) ? transform.map { .transform($0) } : nil
+            case .fill:
+                // `fill="none"` draws nothing, like a transparent fill.
+                return try .color(paint(for: property).fill ?? CGColor(gray: 0, alpha: 0))
+            case .opacity, .strokeDashOffset:
+                return try value(for: property)
+            }
+        }
+
         /// Paint properties animate on shapes only: on a group they'd have to be inherited into every
         /// descendant, keyframe by keyframe.
         func paint(for property: SVGAnimatedProperty) throws -> SVGPaint {
@@ -206,8 +227,11 @@ struct SVGAnimationBuilder {
         for block in blocks {
             let timing = try block.declarations.last(where: { $0.property == "animation-timing-function" })
                 .map { try SVGValueParser.timingFunction($0.value) } ?? defaultTiming
-            for (property, value) in block.declarations where property != "animation-timing-function" {
-                let (animated, parsed) = try Self.keyframeValue(property: property, value: value)
+            for declaration in block.declarations where declaration.property != "animation-timing-function" {
+                let (animated, parsed) = try Self.keyframeValue(
+                    property: declaration.property,
+                    value: declaration.value
+                )
                 for offset in block.offsets {
                     keyframesByProperty[animated, default: [:]][offset] = SVGKeyframe(
                         offset: offset,
@@ -236,7 +260,11 @@ struct SVGAnimationBuilder {
             if property == .transform {
                 try Self.checkMatchingTransforms(keyframes)
             }
-            return SVGAnimationTrack(property: property, keyframes: keyframes)
+            return try SVGAnimationTrack(
+                property: property,
+                keyframes: keyframes,
+                resting: resting.modelValue(for: property, keyframes: keyframes)
+            )
         }
     }
 
