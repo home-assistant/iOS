@@ -33,7 +33,7 @@ final class RestoredDeviceFlowsRecordingTests: XCTestCase {
         flow.setUpAsNewDevice()
         flow.pause()
         flow.relaunch(asDevice: device("a"))
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend after relaunch")
+        flow.waitForFrontend("frontend after relaunch")
         flow.pause()
     }
 
@@ -42,7 +42,7 @@ final class RestoredDeviceFlowsRecordingTests: XCTestCase {
         flow.replaceOldDevice()
         flow.pause()
         flow.relaunch(asDevice: device("b"))
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend after relaunch")
+        flow.waitForFrontend("frontend after relaunch")
         flow.pause()
     }
 
@@ -61,7 +61,7 @@ final class RestoredDeviceFlowsRecordingTests: XCTestCase {
             flow.tap(flow.confirmationButton(labelContaining: "Replace"), timeout: E2EFlow.Timeout.screen, "replace")
             flow.waitUntilGone(app.buttons[.restoredRegistrationsReplace], timeout: E2EFlow.Timeout.frontend, "prompt")
         }
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend")
+        flow.waitForFrontend("frontend")
         flow.openNativeSettingsFromFrontend()
         flow.addServer(at: E2EFlow.Instance.secondURL)
         flow.relaunch(asDevice: device("d"))

@@ -29,6 +29,7 @@ enum AccessibilityIdentifier: String {
     case onboardingServerIdentityAddSeparate = "onboarding.serverIdentity.addSeparate"
     case onboardingServerIdentityReplace = "onboarding.serverIdentity.replace"
     case onboardingServerIdentityWhy = "onboarding.serverIdentity.why"
+    case frontendStandBy = "frontend.standBy"
     case notificationPermissionRequestPrimary = "notificationPermission.request.primary"
     case notificationPermissionRequestSecondary = "notificationPermission.request.secondary"
     case settingsList = "settings.list"
