@@ -98,6 +98,7 @@ struct LocalAccessPermissionView: View {
                 showLearnMore = true
             }
         )
+        .onboardingActionsInVerticalBar(primarySymbol: hasInitialSelection ? .checkmark : .chevronForward)
         .sheet(isPresented: $showLearnMore) {
             SafariWebView(url: AppConstants.WebURLs.companionAppConnectionSecurityLevel)
         }
