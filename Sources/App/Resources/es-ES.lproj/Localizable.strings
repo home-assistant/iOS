@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "¿Abrir URL?";
 "alerts.prompt.cancel" = "Cancelar";
 "alerts.prompt.ok" = "Vale";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Siempre abierto";
 "announcement.drop_support.button" = "Continuar";
 "announcement.drop_support.subtitle" = "Tras un análisis minucioso, dejaremos de ofrecer compatibilidad con iOS 12, 13 y 14 en nuestras próximas actualizaciones.";
@@ -1634,6 +1635,10 @@ Home Assistant es un software de código abierto, defiende la privacidad y se ej
 "server_identity.about.same_id.title" = "Dos servidores con el mismo ID";
 "server_identity.about.title" = "Acerca de la identidad del servidor";
 "servers_selection.title" = "Servidores";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Añadir elemento";
 "settings.app_icon_shortcuts.duplicate_error" = "Este elemento ya está en tus accesos directos.";
 "settings.app_icon_shortcuts.footer.title" = "iOS muestra hasta cuatro accesos directos en el menú de acciones rápidas del icono de la aplicación.";
@@ -2107,6 +2112,7 @@ La importación sustituye todas las categorías que aparecen en esta pantalla, i
 "settings.search.no_results.subtitle" = "Comprueba la ortografía o prueba con otra búsqueda.";
 "settings.search.no_results.title" = "No se han encontrado resultados para «%@».";
 "settings.search.prompt" = "Buscar ajustes";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "acciones rápidas, pantalla de inicio, pulsación prolongada, lanzador";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, funciones, TestFlight, barra lateral";
 "settings.search_keywords.car_play" = "coche, vehículo, conducción, salpicadero";

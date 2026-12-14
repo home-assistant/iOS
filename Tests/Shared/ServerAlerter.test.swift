@@ -527,6 +527,24 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
     }
 
+    /// The end-to-end tests hand the app their own feed, which only their configuration honours.
+    func testOnlyTheEndToEndConfigurationReadsAFeedOverride() throws {
+        let suiteName = "ServerAlerterTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let published = URL(string: "https://alerts.home-assistant.io/mobile.json")
+
+        XCTAssertEqual(ServerAlerter.feedURL(defaults: defaults, configuration: .fastlaneSnapshot), published)
+
+        defaults.set("data:application/json;base64,W10=", forKey: ServerAlerter.e2eFeedURLKey)
+        XCTAssertEqual(
+            ServerAlerter.feedURL(defaults: defaults, configuration: .fastlaneSnapshot).absoluteString,
+            "data:application/json;base64,W10="
+        )
+        XCTAssertEqual(ServerAlerter.feedURL(defaults: defaults, configuration: .debug), published)
+        XCTAssertEqual(ServerAlerter.feedURL(defaults: defaults, configuration: .release), published)
+    }
+
     func testOnlyAlertNotificationsCarryAnAlertURL() {
         let content = UNMutableNotificationContent()
         XCTAssertNil(ServerAlerter.notificationURL(from: content))

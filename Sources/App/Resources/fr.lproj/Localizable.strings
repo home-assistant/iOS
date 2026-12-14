@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Ouvrir le lien ?";
 "alerts.prompt.cancel" = "Annuler";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Toujours ouvrir";
 "announcement.drop_support.button" = "Continuer";
 "announcement.drop_support.subtitle" = "Après mûre réflexion, nous mettrons fin à la prise en charge d'iOS 12, 13 et 14 dans nos prochaines mises à jour.";
@@ -1634,6 +1635,10 @@ Home Assistant est open source, défend la confidentialité et fonctionne locale
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "Serveurs";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Ajouter un élément";
 "settings.app_icon_shortcuts.duplicate_error" = "Cet élément est déjà dans vos raccourcis.";
 "settings.app_icon_shortcuts.footer.title" = "iOS affiche jusqu'à quatre raccourcis dans le menu d'actions rapides de l'icône de l'app.";
@@ -2107,6 +2112,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search.no_results.subtitle" = "Vérifiez l'orthographe ou essayez une autre recherche.";
 "settings.search.no_results.title" = "Aucun résultat pour « %@ »";
 "settings.search.prompt" = "Rechercher dans les réglages";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "actions rapides, écran d'accueil, appui long, lanceur";
 "settings.search_keywords.app_labs" = "expérimental, bêta, labs, fonctionnalités, testflight, barre latérale";
 "settings.search_keywords.car_play" = "voiture, véhicule, conduite, tableau de bord";
