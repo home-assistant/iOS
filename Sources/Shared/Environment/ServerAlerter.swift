@@ -123,7 +123,22 @@ public class ServerAlerter {
     /// How long a server gets to say whether the user is an administrator before it counts as "no".
     static let userTimeout: TimeInterval = 10
 
-    private var apiUrl: URL { URL(string: "https://alerts.home-assistant.io/mobile.json")! }
+    /// The launch argument the end-to-end tests pass their own feed in with (`-E2E_ALERTS_URL <url>`).
+    static let e2eFeedURLKey = "E2E_ALERTS_URL"
+
+    private var apiUrl: URL {
+        Self.feedURL(defaults: Current.settingsStore.prefs, configuration: Current.appConfiguration)
+    }
+
+    /// The published feed, or in the end-to-end tests' configuration the one they hand the app, so a
+    /// run never depends on what alerts.home-assistant.io happens to publish that day.
+    static func feedURL(defaults: UserDefaults, configuration: AppConfiguration) -> URL {
+        if configuration == .fastlaneSnapshot,
+           let override = defaults.string(forKey: e2eFeedURLKey).flatMap(URL.init(string:)) {
+            return override
+        }
+        return URL(string: "https://alerts.home-assistant.io/mobile.json")!
+    }
 
     private let addRequest: (UNNotificationRequest, @escaping (Error?) -> Void) -> Void
 

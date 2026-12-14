@@ -63,6 +63,11 @@ enum SettingsItem: String, Hashable, CaseIterable {
         }
     }
 
+    /// Identifies the entry's row for UI tests.
+    var accessibilityIdentifier: String {
+        self == .alerts ? AccessibilityIdentifier.settingsAlerts.rawValue : "settings.item.\(rawValue)"
+    }
+
     /// Explanatory text shown under the title in the settings list, for entries whose
     /// title alone does not convey what they are.
     var subtitle: String? {

@@ -202,6 +202,7 @@
 		42E2E0000000000000000009 /* E2EDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000007 /* E2EDriver.swift */; };
 		42E2E000000000000000000D /* RestoredDeviceE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */; };
 		42E2E0000000000000000011 /* MTLSOnboardingE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */; };
+		42E2E0000000000000000021 /* ServerAlertsE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */; };
 		42E2E000000000000000000F /* RestoredDeviceFlowsRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */; };
 		42E2E000000000000000000B /* E2EFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E2E000000000000000000A /* E2EFlow.swift */; };
 		42ED095B30033B750051FC9B /* Dependencies in Frameworks */ = {isa = PBXBuildFile; productRef = 42ED095A30033B750051FC9B /* Dependencies */; };
@@ -684,6 +685,7 @@
 		42E2E0000000000000000007 /* E2EDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2EDriver.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredDeviceE2ETests.swift; sourceTree = "<group>"; };
 		42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTLSOnboardingE2ETests.swift; sourceTree = "<group>"; };
+		42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAlertsE2ETests.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoredDeviceFlowsRecordingTests.swift; sourceTree = "<group>"; };
 		42E2E000000000000000000A /* E2EFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2EFlow.swift; sourceTree = "<group>"; };
 		42EDE940300315A50051FC9B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -3265,6 +3267,7 @@
 				42E2E0000000000000000007 /* E2EDriver.swift */,
 				42E2E000000000000000000C /* RestoredDeviceE2ETests.swift */,
 				42E2E0000000000000000010 /* MTLSOnboardingE2ETests.swift */,
+				42E2E0000000000000000020 /* ServerAlertsE2ETests.swift */,
 				42E2E000000000000000000E /* RestoredDeviceFlowsRecordingTests.swift */,
 				42E2E000000000000000000A /* E2EFlow.swift */,
 				42EDBC3A3002FBD90051FC9B /* Resources */,
@@ -4765,6 +4768,7 @@
 				42E2E0000000000000000009 /* E2EDriver.swift in Sources */,
 				42E2E000000000000000000D /* RestoredDeviceE2ETests.swift in Sources */,
 				42E2E0000000000000000011 /* MTLSOnboardingE2ETests.swift in Sources */,
+				42E2E0000000000000000021 /* ServerAlertsE2ETests.swift in Sources */,
 				42E2E000000000000000000F /* RestoredDeviceFlowsRecordingTests.swift in Sources */,
 				42E2E000000000000000000B /* E2EFlow.swift in Sources */,
 				B657A90C1CA646EB00121384 /* HomeAssistantUITests.swift in Sources */,

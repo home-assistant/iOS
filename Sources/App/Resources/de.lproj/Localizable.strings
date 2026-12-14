@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Adresse öffnen?";
 "alerts.prompt.cancel" = "Abbrechen";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Immer geöffnet";
 "announcement.drop_support.button" = "Weiter";
 "announcement.drop_support.subtitle" = "Nach sorgfältiger Überlegung werden wir in unseren kommenden Updates den Support für iOS 12, 13 und 14 einstellen.";
@@ -1634,6 +1635,10 @@ Home Assistant ist Open Source, setzt sich für Datenschutz ein und läuft lokal
 "server_identity.about.same_id.title" = "Zwei Server mit derselben ID";
 "server_identity.about.title" = "Über Serveridentitäten";
 "servers_selection.title" = "Server";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Eintrag hinzufügen";
 "settings.app_icon_shortcuts.duplicate_error" = "Dieser Eintrag befindet sich bereits in deinen Kurzbefehlen.";
 "settings.app_icon_shortcuts.footer.title" = "iOS zeigt bis zu vier Kurzbefehle im Schnellaktionsmenü des App-Symbols an.";
@@ -2107,6 +2112,7 @@ Durch den Import werden alle auf diesem Bildschirm aufgeführten Kategorien, ein
 "settings.search.no_results.subtitle" = "Überprüfe die Schreibweise oder versuche es mit einer anderen Suche.";
 "settings.search.no_results.title" = "Keine Ergebnisse für „%@“";
 "settings.search.prompt" = "Sucheinstellungen";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "Schnellaktionen, Startbildschirm, langes Drücken, Launcher";
 "settings.search_keywords.app_labs" = "experimentell, Beta, Labs, Funktionen, TestFlight, Seitenleiste";
 "settings.search_keywords.car_play" = "Auto, Fahrzeug, Fahren, Armaturenbrett";
