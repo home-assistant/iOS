@@ -32,8 +32,9 @@ public extension UIView {
         of object: NSObject,
         kindClassName: String = UIView.reservedRegionKindClassName
     ) -> [NSObject] {
-        guard #available(iOS 27.1, *),
-              let kindClass = NSClassFromString(kindClassName) as? NSObject.Type,
+        // Checked by looking the API up rather than by OS version: before iOS 27.1 the class and the method
+        // don't exist.
+        guard let kindClass = NSClassFromString(kindClassName) as? NSObject.Type,
               kindClass.responds(to: NSSelectorFromString(occlusionRegionKindSelector)),
               object.responds(to: NSSelectorFromString(reservedRegionsSelector)),
               let kind = kindClass.perform(NSSelectorFromString(occlusionRegionKindSelector))?
