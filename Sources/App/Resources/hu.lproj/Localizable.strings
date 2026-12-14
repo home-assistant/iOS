@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Megnyitja az URL-t?";
 "alerts.prompt.cancel" = "Mégse";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Megnyitás mindig";
 "announcement.drop_support.button" = "Tovább";
 "announcement.drop_support.subtitle" = "Alapos mérlegelés után a következő frissítéseinkben megszüntetjük az iOS 12, 13 és 14 támogatását.";
@@ -1633,6 +1634,10 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "server_identity.about.same_id.title" = "Két szerver azonos azonosítóval";
 "server_identity.about.title" = "A szerver azonosságáról";
 "servers_selection.title" = "Szerverek";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Elem hozzáadása";
 "settings.app_icon_shortcuts.duplicate_error" = "Ez az elem már szerepel a parancsikonjai között.";
 "settings.app_icon_shortcuts.footer.title" = "Az iOS legfeljebb négy parancsikont jelenít meg az alkalmazás ikon gyorsművelet menüjében.";
@@ -2106,6 +2111,7 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.search.no_results.subtitle" = "Ellenőrizze a helyesírást, vagy próbálkozzon másik keresőkifejezéssel.";
 "settings.search.no_results.title" = "Nincs találat a(z) „%@” kifejezésre";
 "settings.search.prompt" = "Keresés a beállításokban";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "gyorsműveletek, kezdőképernyő, hosszú nyomás, indító";
 "settings.search_keywords.app_labs" = "kísérleti, béta, labs, funkciók, testflight, oldalsáv";
 "settings.search_keywords.car_play" = "autó, jármű, vezetés, irányítópult";

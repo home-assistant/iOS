@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Åbn webadresse?";
 "alerts.prompt.cancel" = "Annuller";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Åbn altid";
 "announcement.drop_support.button" = "Fortsæt";
 "announcement.drop_support.subtitle" = "I en kommende opdatering ophører understøttelsen af iOS 12, 13 og 14.";
@@ -1634,6 +1635,10 @@ Home Assistant er open source-software, der beskytter dit privatliv og kører lo
 "server_identity.about.same_id.title" = "To servere med samme id";
 "server_identity.about.title" = "Om server-id'er";
 "servers_selection.title" = "Servere";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Tilføj element";
 "settings.app_icon_shortcuts.duplicate_error" = "Dette element findes allerede i dine genveje.";
 "settings.app_icon_shortcuts.footer.title" = "iOS viser op til fire genveje fra appikonets menu med hurtige handlinger.";
@@ -2107,6 +2112,7 @@ Importen erstatter alle kategorier, der vises på denne skærm, herunder appinds
 "settings.search.no_results.subtitle" = "Kontrollér stavningen, eller prøv en anden søgning.";
 "settings.search.no_results.title" = "Ingen resultater for “%@”";
 "settings.search.prompt" = "Søg i indstillinger";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "hurtige handlinger, startskærm, langt tryk, launcher";
 "settings.search_keywords.app_labs" = "eksperimentel, eksperimenter, beta, labs, funktioner, testflight, sidebar, sidepanel";
 "settings.search_keywords.car_play" = "bil, køretøj, kørsel, instrumentbræt";
