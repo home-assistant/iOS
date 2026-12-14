@@ -153,7 +153,8 @@ private struct ToastWindowContent: View {
 public struct ToastView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     /// Areas the system reserves over the toast, such as the camera.
-    @State private var reservedRegions = ReservedRegions()
+    @State private var reservedRegions: ReservedRegions
+    private let readsReservedRegions: Bool
 
     public let toast: Toast?
     public let isExpanded: Bool
@@ -169,6 +170,18 @@ public struct ToastView: View {
         self.toast = toast
         self.isExpanded = isExpanded
         self.onFrameChange = onFrameChange
+        self._reservedRegions = State(initialValue: ReservedRegions())
+        self.readsReservedRegions = true
+    }
+
+    /// Lays the toast out around `reservedRegions` instead of the areas the screen reserves, to show how it
+    /// looks on another device, such as iPhone Duo.
+    init(toast: Toast?, isExpanded: Bool, reservedRegions: ReservedRegions) {
+        self.toast = toast
+        self.isExpanded = isExpanded
+        self.onFrameChange = nil
+        self._reservedRegions = State(initialValue: reservedRegions)
+        self.readsReservedRegions = false
     }
 
     public var body: some View {
@@ -229,7 +242,11 @@ public struct ToastView: View {
                 .contentShape(.rect)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(ReservedRegionsReader(regions: $reservedRegions))
+            .background {
+                if readsReservedRegions {
+                    ReservedRegionsReader(regions: $reservedRegions)
+                }
+            }
             .ignoresSafeArea()
             .animation(.bouncy(duration: 0.3, extraBounce: 0), value: isExpanded)
         }
