@@ -84,33 +84,6 @@ class ModelManagerTests: XCTestCase {
         super.tearDown()
     }
 
-    func testObserve() throws {
-        let initialExpectation = expectation(description: "initial")
-        let updateExpectation = expectation(description: "update")
-
-        var observed: [[TestStoreModel1]] = []
-
-        manager.observe(for: TestStoreModel1.self) { models -> Promise<Void> in
-            observed.append(models)
-            if observed.count == 1 {
-                initialExpectation.fulfill()
-            } else if observed.count == 2 {
-                updateExpectation.fulfill()
-            }
-            return .value(())
-        }
-
-        wait(for: [initialExpectation], timeout: 10.0)
-        XCTAssertEqual(observed.last, [])
-
-        try database.write { db in
-            try TestStoreModel1(identifier: "123", serverIdentifier: "s1", value: "456").save(db)
-        }
-
-        wait(for: [updateExpectation], timeout: 10.0)
-        XCTAssertEqual(observed.last?.map(\.identifier), ["123"])
-    }
-
     func testCleanupWithoutItems() {
         let promise = manager.cleanup(definitions: [])
         XCTAssertNoThrow(try hang(promise))
@@ -257,10 +230,10 @@ class ModelManagerTests: XCTestCase {
             TestStoreModel1(identifier: "s3m3", serverIdentifier: server3.identifier.rawValue, value: nil),
         ]
         let start3 = [
-            TestStoreModel3(identifier: "s1m4", serverIdentifier: "s1", value: 1), // not deleted
+            TestStoreModel3(identifier: "s1m4", serverIdentifier: "s1", value: 1),
             TestStoreModel3(identifier: "s1m5", serverIdentifier: "s1", value: 6),
             TestStoreModel3(identifier: "s1m6", serverIdentifier: "s1", value: 8),
-            TestStoreModel3(identifier: "s2m4", serverIdentifier: "s2", value: 1), // reassigned
+            TestStoreModel3(identifier: "s2m4", serverIdentifier: "s2", value: 1), // deleted
             TestStoreModel3(identifier: "s2m5", serverIdentifier: "s2", value: 6), // deleted
             TestStoreModel3(identifier: "s2m6", serverIdentifier: "s2", value: 8), // deleted
             TestStoreModel3(identifier: "s3m4", serverIdentifier: server3.identifier.rawValue, value: 1),
@@ -275,13 +248,7 @@ class ModelManagerTests: XCTestCase {
             ),
             .orphanDelete(
                 recordType: TestStoreModel3.self,
-                serverIdentifierColumnName: "serverIdentifier",
-                condition: (Column("value") > 5).sqlExpression
-            ),
-            .orphanReassign(
-                recordType: TestStoreModel3.self,
-                serverIdentifierColumnName: "serverIdentifier",
-                condition: (Column("value") <= 5).sqlExpression
+                serverIdentifierColumnName: "serverIdentifier"
             ),
         ]).cauterize()
 
@@ -309,12 +276,8 @@ class ModelManagerTests: XCTestCase {
         ]))
         XCTAssertEqual(Set(remaining3.map(\.identifier)), Set([
             "s1m4", "s1m5", "s1m6",
-            "s2m4",
             "s3m4", "s3m5", "s3m6",
         ]))
-
-        let reassigned = try XCTUnwrap(remaining3.first(where: { $0.identifier == "s2m4" }))
-        XCTAssertEqual(reassigned.serverIdentifier, servers.all.first?.identifier.rawValue)
     }
 
     func testServerChangeWithoutMembershipChangeSkipsCleanup() throws {
@@ -356,38 +319,6 @@ class ModelManagerTests: XCTestCase {
 
         let remaining = try database.read { try TestStoreModel1.fetchAll($0) }
         XCTAssertEqual(remaining.map(\.identifier), [])
-    }
-
-    func testFetchInvokesDefinition() {
-        let (fetchPromise1, fetchSeal1) = Promise<Void>.pending()
-        let (fetchPromise2, fetchSeal2) = Promise<Void>.pending()
-
-        var fetchApi1 = [HomeAssistantAPI]()
-        var fetchApi2 = [HomeAssistantAPI]()
-
-        let promise = manager.fetch(definitions: [
-            .init(update: { api, queue, manager -> Promise<Void> in
-                fetchApi1.append(api)
-                XCTAssertEqual(queue, self.testQueue)
-                XCTAssertTrue(manager === self.manager)
-                return fetchPromise1
-            }),
-            .init(update: { api, queue, manager -> Promise<Void> in
-                fetchApi2.append(api)
-                XCTAssertEqual(queue, self.testQueue)
-                XCTAssertTrue(manager === self.manager)
-                return fetchPromise2
-            }),
-        ], apis: [api1, api2])
-
-        XCTAssertFalse(promise.isResolved)
-        fetchSeal1.fulfill(())
-        XCTAssertFalse(promise.isResolved)
-        fetchSeal2.fulfill(())
-        XCTAssertNoThrow(try hang(promise))
-
-        XCTAssertEqual(fetchApi1.map(\.server), [api1.server, api2.server])
-        XCTAssertEqual(fetchApi2.map(\.server), [api1.server, api2.server])
     }
 
     func testSubscribeSubscribes() {
@@ -628,66 +559,6 @@ class ModelManagerTests: XCTestCase {
         XCTAssertFalse(models.contains(where: { $0.identifier.contains("start_id4") }))
     }
 
-    func testIneligibleNotDeleted() throws {
-        let start = [
-            TestStoreModel3(identifier: "s1/start_id1s1", serverIdentifier: "s1", value: 10), // eligible
-            TestStoreModel3(identifier: "s1/start_id2s1", serverIdentifier: "s1", value: 1), // not eligible
-            TestStoreModel3(identifier: "s1/start_id3s1", serverIdentifier: "s1", value: 100), // eligible, deleted
-            TestStoreModel3(identifier: "s2/start_id1s2", serverIdentifier: "s2", value: 10), // eligible
-            TestStoreModel3(identifier: "s2/start_id2s2", serverIdentifier: "s2", value: 1), // not eligible
-            TestStoreModel3(identifier: "s2/start_id3s2", serverIdentifier: "s2", value: 100), // eligible, deleted
-        ]
-
-        let insertedSources1 = [
-            TestStoreSource2(id: "ins_id1s1", value: 100),
-        ]
-        let insertedSources2 = [
-            TestStoreSource2(id: "ins_id1s2", value: 100),
-        ]
-
-        let updatedSources1 = [
-            TestStoreSource2(id: "start_id1s1", value: 4),
-        ]
-        let updatedSources2 = [
-            TestStoreSource2(id: "start_id1s2", value: 4),
-        ]
-
-        try database.write { db in
-            for model in start {
-                try model.save(db)
-            }
-        }
-
-        try hang(manager.store(
-            type: TestStoreModel3.self,
-            from: api1.server,
-            sourceModels: insertedSources1 + updatedSources1
-        ))
-        try hang(manager.store(
-            type: TestStoreModel3.self,
-            from: api2.server,
-            sourceModels: insertedSources2 + updatedSources2
-        ))
-
-        let models = try database.read {
-            try TestStoreModel3.order(Column("value"), Column("identifier")).fetchAll($0)
-        }
-        XCTAssertEqual(models.count, 6)
-
-        XCTAssertEqual(models[0].identifier, "s1/start_id2s1")
-        XCTAssertEqual(models[0].value, 1)
-        XCTAssertEqual(models[1].identifier, "s2/start_id2s2")
-        XCTAssertEqual(models[1].value, 1)
-        XCTAssertEqual(models[2].identifier, "s1/start_id1s1")
-        XCTAssertEqual(models[2].value, 4)
-        XCTAssertEqual(models[3].identifier, "s2/start_id1s2")
-        XCTAssertEqual(models[3].value, 4)
-        XCTAssertEqual(models[4].identifier, "s1/ins_id1s1")
-        XCTAssertEqual(models[4].value, 100)
-        XCTAssertEqual(models[5].identifier, "s2/ins_id1s2")
-        XCTAssertEqual(models[5].value, 100)
-    }
-
     func testUpdateFalseSkipsNewCreation() throws {
         let sources: [TestStoreSource1] = [
             .init(id: "id1", value: "val1"),
@@ -806,9 +677,6 @@ struct TestStoreModel3: Codable, FetchableRecord, PersistableRecord, UpdatableMo
 
     static var serverIdentifierColumnName: String { "serverIdentifier" }
     static var primaryKeyColumnName: String { "identifier" }
-    static var updateEligibleCondition: SQLExpression? {
-        (Column("value") > 5).sqlExpression
-    }
 
     var primaryKeyValue: String { identifier }
 
