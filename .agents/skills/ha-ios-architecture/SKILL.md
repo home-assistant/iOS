@@ -59,6 +59,10 @@ fastlane/             # Fastlane automation (build, test, deploy)
 Tools/                # Build tools, icon generation
 ```
 
+### Login and tokens live in `HAAuthKit`
+
+The login and token layer (login page address, token exchange, refresh and revoke, token storage, `HATokenManager`, and the login web view in `HAAuthKitUI`) is the [HAAuthKit](https://github.com/bgoncal/HAAuthKit) package, a remote dependency with no dependencies of its own that other projects use as is. `HANetworking` does not know it exists: the two are put together in `Sources/Shared/API/Authentication` (`TokenManager`, `AuthenticationAPI`), which is where the app plugs in its own pieces (the server's stored token, the Alamofire session with its TLS trust and client certificates, the re-authentication prompt, logging), and in the onboarding login view model. `TokenInfo` stays HANetworking's own type, converted to and from `HATokenInfo` at that boundary. A change to the rules themselves (when a token is refreshed, what a refusal means) belongs in the HAAuthKit repository, with its tests, followed by a version bump of the package reference in the Xcode project.
+
 ## The "World" Pattern (Dependency Injection)
 
 This project uses the **"World" pattern** for dependency injection, inspired by [Point-Free's "How to Control the World"](https://www.pointfree.co/blog/posts/21-how-to-control-the-world). This is the most important architectural concept in the codebase.
