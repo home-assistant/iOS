@@ -44,6 +44,20 @@ public final class KioskModeManager: ObservableObject {
         screensaverCommandSubject.send(command)
     }
 
+    /// Emits each screen brightness set on purpose, before it is applied, so the screensaver can keep it
+    /// instead of dimming over it.
+    public var screenBrightnessCommandPublisher: AnyPublisher<CGFloat, Never> {
+        screenBrightnessCommandSubject.eraseToAnyPublisher()
+    }
+
+    #if os(iOS)
+    /// Sets the screen brightness on purpose, such as for `kiosk_set_brightness`. Call on the main queue.
+    public func setScreenBrightness(_ level: CGFloat) {
+        screenBrightnessCommandSubject.send(level)
+        Current.setScreenBrightness(level)
+    }
+    #endif
+
     public func setScreensaverMode(_ mode: KioskScreensaverMode) {
         do {
             try Current.database().write { db in
@@ -78,6 +92,7 @@ public final class KioskModeManager: ObservableObject {
     }
 
     private let screensaverCommandSubject = PassthroughSubject<KioskScreensaverCommand, Never>()
+    private let screenBrightnessCommandSubject = PassthroughSubject<CGFloat, Never>()
     private var observation: AnyDatabaseCancellable?
     /// The kiosk `enabled` flag the sensor sync last saw, used to detect actual transitions.
     private var lastSyncedKioskEnabled: Bool

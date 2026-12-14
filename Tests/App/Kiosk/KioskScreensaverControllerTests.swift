@@ -236,6 +236,44 @@ final class KioskScreensaverControllerTests: XCTestCase {
         XCTAssertEqual(screen.brightness, 0.5, accuracy: 0.001)
     }
 
+    /// A brightness command while the screensaver is dimmed is kept even when it is the brightness from
+    /// before dimming, which the screen being put back otherwise looks like.
+    func testBrightnessCommandMatchingEarlierBrightnessIsKept() throws {
+        let screen = FakeScreen(brightness: 0.8, ignoresNextChange: false)
+        defer { screen.restore() }
+        let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 0.2)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.3, accuracy: 0.001)
+
+        kiosk.setScreenBrightness(0.8)
+        NotificationCenter.default.post(name: UIScreen.brightnessDidChangeNotification, object: nil)
+        // A short wait for something that must not happen, spanning several periodic checks.
+        pumpMainQueue(for: 1)
+        XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
+    }
+
+    /// Dismissing the screensaver keeps a brightness command it got while dimmed, instead of going back to
+    /// the brightness from before dimming.
+    func testDismissalKeepsBrightnessCommand() throws {
+        let screen = FakeScreen(brightness: 0.8, ignoresNextChange: false)
+        defer { screen.restore() }
+        let controller = try makeController(dimLevel: 0.3, dimCheckInterval: 0.2)
+
+        kiosk.requestScreensaver(.show)
+        waitUntil("screensaver active") { controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.3, accuracy: 0.001)
+
+        kiosk.setScreenBrightness(0.5)
+        pumpMainQueue(for: 0.5)
+        XCTAssertEqual(screen.brightness, 0.5, accuracy: 0.001)
+
+        kiosk.requestScreensaver(.hide)
+        waitUntil("screensaver hidden") { !controller.isActive }
+        XCTAssertEqual(screen.brightness, 0.5, accuracy: 0.001)
+    }
+
     /// Stands in for the screen through the environment's brightness hooks, optionally ignoring the first
     /// change it is asked for, as iOS sometimes does.
     private final class FakeScreen {

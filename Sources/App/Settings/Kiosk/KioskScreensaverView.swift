@@ -216,6 +216,10 @@ final class KioskScreensaverController: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.dimAgainIfScreenDidNotFollow() }
             .store(in: &cancellables)
+        // Synchronous, so that it is handled before the brightness changes.
+        kiosk.screenBrightnessCommandPublisher
+            .sink { [weak self] level in self?.keepBrightnessSetOnPurpose(level) }
+            .store(in: &cancellables)
 
         kiosk.cameraOverlayVisiblePublisher
             .removeDuplicates()
@@ -365,16 +369,28 @@ final class KioskScreensaverController: ObservableObject {
 
     /// While the screensaver has the screen dimmed, dims it again if it is back at the brightness it had
     /// before dimming: iOS either never applied the dim level or put the screen back. Any other brightness
-    /// was set on purpose, such as with `kiosk_set_brightness`, and is left alone. A change the user makes
-    /// in Control Center makes the app inactive, which restores the brightness and ends dimming first.
+    /// was set on purpose and is left alone; one set with `KioskModeManager.setScreenBrightness(_:)` ends
+    /// the check. A change the user makes in Control Center makes the app inactive, which restores the
+    /// brightness and ends dimming first.
     private func dimAgainIfScreenDidNotFollow() {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        guard let brightnessBeforeDimming, shouldDimBrightness else { return }
+        guard dimCheckTimer != nil, let brightnessBeforeDimming, shouldDimBrightness else { return }
         let current = Current.screenBrightness()
         guard abs(current - dimLevel) > Self.dimLevelTolerance,
               abs(current - brightnessBeforeDimming) <= Self.dimLevelTolerance else { return }
         Current.Log.info("Kiosk: screen brightness is back at \(current), not the dim level \(dimLevel), dimming again")
         Current.setScreenBrightness(dimLevel)
+        #endif
+    }
+
+    /// A brightness set on purpose while the screen is dimmed, such as with `kiosk_set_brightness`, is kept,
+    /// also when it is the brightness from before dimming: it is what dismissing the screensaver restores,
+    /// and the screen is not dimmed again until the screensaver next dims it.
+    private func keepBrightnessSetOnPurpose(_ level: CGFloat) {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        guard brightnessBeforeDimming != nil else { return }
+        brightnessBeforeDimming = level
+        stopDimCheck()
         #endif
     }
 
