@@ -132,7 +132,7 @@ private final class ToastWindow: UIWindow {
 }
 
 @available(iOS 18, *)
-private struct ToastWindowContent: View {
+struct ToastWindowContent: View {
     @ObservedObject private var presenter = ToastPresenter.shared
     /// How far a swipe has pulled a persistent toast up so far.
     @GestureState private var dragOffset: CGFloat = 0

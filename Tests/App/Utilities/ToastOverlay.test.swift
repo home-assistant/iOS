@@ -346,6 +346,33 @@ struct ToastOverlayTests {
     }
 
     @available(iOS 18, *)
+    @Test func windowContentReportsItsFrameAndClosesPersistentToast() async {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        presenter.toastFrame = .zero
+        Current.isCatalyst = false
+        defer { presenter.hideCurrent() }
+        presenter.show(toast: Toast(
+            id: "window-content",
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "Update now",
+            style: .persistent
+        ))
+
+        let driver = await SwiftUIScreenDriver.show(ToastWindowContent(), inNavigationStack: false)
+        defer { driver.close() }
+
+        await #expect(driver.waitUntil { presenter.toastFrame.width > 0 })
+        let actions = await driver.accessibilityActionNames()
+        #expect(actions.contains(L10n.closeLabel))
+        let performed = await driver.performAccessibilityAction(L10n.closeLabel)
+        #expect(performed)
+        #expect(presenter.toast == nil)
+    }
+
+    @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)
         defer { tearDown(window) }
