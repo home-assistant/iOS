@@ -15,7 +15,6 @@ enum AppConfigurationCategory: String, CaseIterable, Codable, Identifiable {
     case appQuickActions
     case macToolbar
     case kiosk
-    case notificationCategories
     case notificationSnoozeActions
     case nfcTags
     case remindersSync
@@ -29,7 +28,7 @@ enum AppConfigurationCategory: String, CaseIterable, Codable, Identifiable {
         case .appSettings, .kiosk:
             return true
         case .watchConfiguration, .watchComplications, .carPlayConfiguration, .customWidgets, .appQuickActions,
-             .macToolbar, .notificationCategories, .notificationSnoozeActions, .nfcTags, .remindersSync:
+             .macToolbar, .notificationSnoozeActions, .nfcTags, .remindersSync:
             return false
         }
     }
@@ -52,8 +51,6 @@ enum AppConfigurationCategory: String, CaseIterable, Codable, Identifiable {
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.MacToolbar.title
         case .kiosk:
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.Kiosk.title
-        case .notificationCategories:
-            return L10n.Settings.Debugging.ConfigurationTransfer.Category.NotificationCategories.title
         case .notificationSnoozeActions:
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.NotificationSnoozeActions.title
         case .nfcTags:
@@ -83,8 +80,6 @@ enum AppConfigurationCategory: String, CaseIterable, Codable, Identifiable {
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.MacToolbar.explanation
         case .kiosk:
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.Kiosk.explanation
-        case .notificationCategories:
-            return L10n.Settings.Debugging.ConfigurationTransfer.Category.NotificationCategories.explanation
         case .notificationSnoozeActions:
             return L10n.Settings.Debugging.ConfigurationTransfer.Category.NotificationSnoozeActions.explanation
         case .nfcTags:
@@ -112,8 +107,6 @@ enum AppConfigurationCategory: String, CaseIterable, Codable, Identifiable {
             return .menubarRectangle
         case .kiosk:
             return .lockFill
-        case .notificationCategories:
-            return .bell
         case .notificationSnoozeActions:
             return .clockArrowCirclepath
         case .nfcTags:

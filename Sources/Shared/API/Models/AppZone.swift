@@ -350,7 +350,6 @@ public extension AppZone {
 extension AppZone: UpdatableModel {
     static var serverIdentifierColumnName: String { DatabaseTables.AppZone.serverIdentifier.rawValue }
     static var primaryKeyColumnName: String { DatabaseTables.AppZone.identifier.rawValue }
-    static var updateEligibleCondition: SQLExpression? { nil }
 
     var primaryKeyValue: String { identifier }
 
