@@ -323,6 +323,21 @@ final class SwiftUIScreenDriver {
         return false
     }
 
+    /// Performs VoiceOver's escape gesture (a two-finger scrub) on the first element whose label contains
+    /// `text` and handles it. Returns whether one did.
+    @discardableResult
+    func performAccessibilityEscape(onElementLabelledContaining text: String) async -> Bool {
+        Self.enableAccessibility()
+        await settle()
+        for element in accessibilityElements(in: window) where element.accessibilityLabel?.contains(text) == true {
+            if element.accessibilityPerformEscape() {
+                await settle()
+                return true
+            }
+        }
+        return false
+    }
+
     private static let enableAccessibility: () -> Void = {
         guard let handle = dlopen("/usr/lib/libAccessibility.dylib", RTLD_LOCAL),
               let symbol = dlsym(handle, "_AXSApplicationAccessibilitySetEnabled") else {

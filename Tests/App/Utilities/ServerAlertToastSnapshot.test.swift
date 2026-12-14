@@ -22,8 +22,20 @@ struct ServerAlertToastSnapshotTests {
         ])
     )
 
+    /// A Mac window: no Dynamic Island, and a close button since there is no swipe to dismiss with.
+    private static let macWindow = ViewImageConfig(
+        safeArea: UIEdgeInsets(top: 28, left: 0, bottom: 0, right: 0),
+        size: CGSize(width: 600, height: 240),
+        traits: UITraitCollection(traitsFrom: [.init(displayScale: 2), .init(userInterfaceIdiom: .mac)])
+    )
+
     @available(iOS 18, *)
     private var toast: some View {
+        toastView(showsCloseButton: false)
+    }
+
+    @available(iOS 18, *)
+    private func toastView(showsCloseButton: Bool) -> some View {
         ToastView(
             toast: Toast(
                 id: "orjson",
@@ -32,15 +44,24 @@ struct ServerAlertToastSnapshotTests {
                 title: L10n.Alerts.ServerAlert.title,
                 message: "Update Home Assistant Core to 2026.12.2 or later as soon as possible to address critical security vulnerabilities in orjson.",
                 action: {},
-                actionTitle: L10n.SettingsDetails.learnMore
+                actionTitle: L10n.SettingsDetails.learnMore,
+                style: .persistent
             ),
-            isExpanded: true
+            isExpanded: true,
+            onFrameChange: nil,
+            onDismiss: {},
+            showsCloseButton: showsCloseButton
         )
     }
 
     @available(iOS 18, *)
     @Test func testServerAlertToastWithDynamicIsland() {
         assertLightDarkSnapshots(of: toast, layout: .device(config: Self.dynamicIslandPhone))
+    }
+
+    @available(iOS 18, *)
+    @Test func testServerAlertToastOnMac() {
+        assertLightDarkSnapshots(of: toastView(showsCloseButton: true), layout: .device(config: Self.macWindow))
     }
 
     @available(iOS 18, *)
