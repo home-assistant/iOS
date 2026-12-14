@@ -12,10 +12,10 @@ import SwiftUI
 ///
 /// Keyboard handling is left to SwiftUI: the scroll view shrinks above the keyboard and keeps the
 /// focused field visible, the bottom actions ride on top of the keyboard, and dragging the content
-/// down dismisses it. While the keyboard covers the screen only the primary action stays, so the
-/// field keeps as much room as possible.
+/// down dismisses it. While a field in the content is being edited only the primary action stays,
+/// so the field keeps as much room as possible above the keyboard.
 public struct BaseOnboardingView<Illustration: View, Content: View>: View {
-    @State private var keyboardOverlap: CGFloat = 0
+    @FocusState private var isEditingContent: Bool
     @Environment(\.disableOnboardingPrimaryAction) private var disablePrimaryAction
     @Environment(\.onboardingVerticalBarPrimarySymbol) private var verticalBarPrimarySymbol
     @Environment(\.onboardingAssumesVerticalBar) private var assumesVerticalBar
@@ -143,6 +143,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
 
                     if let content {
                         content()
+                            .focused($isEditingContent)
                     }
                 }
                 .padding(.horizontal, DesignSystem.Spaces.two)
@@ -157,19 +158,6 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
         .safeAreaInset(edge: .bottom) {
             if !showsActionsInVerticalBar {
                 bottomActions
-            }
-        }
-        .background {
-            // The keyboard is the only safe area the second reader ignores, so the difference
-            // between their heights is how much of the screen the keyboard covers.
-            GeometryReader { avoidingKeyboard in
-                GeometryReader { ignoringKeyboard in
-                    Color.clear
-                        .task(id: ignoringKeyboard.size.height - avoidingKeyboard.size.height) {
-                            keyboardOverlap = ignoringKeyboard.size.height - avoidingKeyboard.size.height
-                        }
-                }
-                .ignoresSafeArea(.keyboard)
             }
         }
         .background(Color(uiColor: .systemBackground))
@@ -222,10 +210,6 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
 
     // MARK: - Bottom actions
 
-    static func showsSecondaryAction(keyboardOverlap: CGFloat) -> Bool {
-        keyboardOverlap < 1
-    }
-
     @ViewBuilder
     private var bottomActions: some View {
         VStack(spacing: DesignSystem.Spaces.one) {
@@ -236,8 +220,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
             .disabled(disablePrimaryAction)
             .accessibilityIdentifier(primaryActionIdentifier ?? "")
 
-            if let secondaryActionTitle, let secondaryAction,
-               Self.showsSecondaryAction(keyboardOverlap: keyboardOverlap) {
+            if let secondaryActionTitle, let secondaryAction, !isEditingContent {
                 Button(action: secondaryAction) {
                     Text(secondaryActionTitle)
                 }
@@ -246,7 +229,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
                 .accessibilityIdentifier(secondaryActionIdentifier ?? "")
             }
         }
-        .animation(.easeInOut, value: Self.showsSecondaryAction(keyboardOverlap: keyboardOverlap))
+        .animation(.easeInOut, value: isEditingContent)
         .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : DesignSystem.Spaces.one)
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding([.horizontal, .top], DesignSystem.Spaces.two)

@@ -277,6 +277,18 @@ final class SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Puts the cursor in the first text field on the screen on top, as a tap on it would.
+    func beginEditing() async {
+        views(of: UITextField.self, in: topView).first?.becomeFirstResponder()
+        await settle()
+    }
+
+    /// Ends editing on the screen on top, as dragging the keyboard away would.
+    func endEditing() async {
+        topView.endEditing(true)
+        await settle()
+    }
+
     /// Activates the element labelled `title` (the `occurrence`-th one, counting from 0, when several
     /// are), as VoiceOver does, searching `root` (the whole window by default; pass a presented sheet's
     /// view to skip the screen underneath it). Returns whether there was one.

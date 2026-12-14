@@ -114,12 +114,4 @@ struct BaseOnboardingViewTests {
 
         assertOnboardingSnapshot(view, named: "no-secondary-description")
     }
-
-    @Test(arguments: [(CGFloat(0), true), (0.5, true), (291, false)])
-    func secondaryActionMakesRoomForTheKeyboard(keyboardOverlap: CGFloat, shows: Bool) {
-        #expect(
-            BaseOnboardingView<EmptyView, EmptyView>
-                .showsSecondaryAction(keyboardOverlap: keyboardOverlap) == shows
-        )
-    }
 }

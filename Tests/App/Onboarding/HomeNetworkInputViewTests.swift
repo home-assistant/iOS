@@ -73,6 +73,19 @@ struct HomeNetworkInputViewTests {
         }
     }
 
+    @Test func learnMoreMakesRoomForTheKeyboard() async throws {
+        try await withScreen(network: NetworkState()) { driver, _ in
+            let learnMore = L10n.SettingsDetails.learnMore
+            await #expect(driver.accessibilityLabels().contains(learnMore))
+
+            await driver.beginEditing()
+            await #expect(!driver.accessibilityLabels().contains(learnMore))
+
+            await driver.endEditing()
+            await #expect(driver.accessibilityLabels().contains(learnMore))
+        }
+    }
+
     @Test func anEmptyNameAsksForOne() async throws {
         try await withScreen(network: NetworkState()) { driver, submissions in
             await driver.type("   ")
