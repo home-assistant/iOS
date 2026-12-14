@@ -261,8 +261,8 @@
         "package": "webrtc",
         "repositoryURL": "https://github.com/stasel/WebRTC.git",
         "state": {
-          "revision": "3b7fca3bf68209386d7c9818235bd178281f90af",
-          "version": "158.0.0"
+          "revision": "bd2581ba9b7303ce058fc29bf8b387736991a930",
+          "version": "159.0.0"
         }
       },
       {
