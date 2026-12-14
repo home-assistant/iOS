@@ -2098,6 +2098,8 @@
 				"Migration/__Snapshots__/AppMigrationScreens.test/openingPreviousApp.new-04-open-check-light.png",
 				"Migration/__Snapshots__/AppMigrationScreens.test/welcomeWithTransfer.new-01-welcome-dark.png",
 				"Migration/__Snapshots__/AppMigrationScreens.test/welcomeWithTransfer.new-01-welcome-light.png",
+				"__Snapshots__/BaseOnboardingView.test/actionsInVerticalBar.actions-in-vertical-bar-dark.png",
+				"__Snapshots__/BaseOnboardingView.test/actionsInVerticalBar.actions-in-vertical-bar-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-dark.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-action-light.png",
 				"__Snapshots__/BaseOnboardingView.test/assertOnboardingSnapshot-_-named.no-secondary-description-dark.png",

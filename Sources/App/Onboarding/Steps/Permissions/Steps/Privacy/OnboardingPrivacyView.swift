@@ -79,6 +79,7 @@ struct OnboardingPrivacyView: View {
             primaryActionIdentifier: AccessibilityIdentifier.onboardingPrivacyNext.rawValue
         )
         .disableOnboardingPrimaryAction(!viewModel.canSubmit)
+        .onboardingActionsInVerticalBar()
     }
 }
 
