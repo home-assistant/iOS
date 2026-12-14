@@ -15,6 +15,7 @@ struct ClientCertificateOnboardingView: View {
     let onImport: (ClientCertificate) -> Void
     let onCancel: () -> Void
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var showFilePicker = false
     @State private var showPasswordPrompt = false
     @State private var password = ""
@@ -28,10 +29,12 @@ struct ClientCertificateOnboardingView: View {
             headerView
             Spacer()
         }
+        .frame(maxWidth: .infinity)
         .interactiveDismissDisabled()
         .safeAreaInset(edge: .bottom, content: {
             buttons
         })
+        .ignoresSafeArea(.container, edges: verticalSizeClass == .compact ? [] : .horizontal)
         .fileImporter(
             isPresented: $showFilePicker,
             allowedContentTypes: ClientCertificateFile.allowedFormats,

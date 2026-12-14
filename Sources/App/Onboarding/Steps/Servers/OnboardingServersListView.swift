@@ -211,41 +211,14 @@ struct OnboardingServersListView: View {
     }
 
     private var autoConnectPage: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                autoConnectViewContent(instance: autoConnectInstance)
-                    .padding(.horizontal, DesignSystem.Spaces.two)
-                    .padding(.bottom, DesignSystem.Spaces.two)
-                    .frame(minHeight: proxy.size.height)
-            }
+        OnboardingAutoConnectView(url: autoConnectInstance?.internalOrExternalURL) {
+            pendingAutoConnectInstance = autoConnectInstance
+            isAutoConnectPresented = false
         }
     }
 
     private func hideCenterLoader() {
         viewModel.showCenterLoader = false
-    }
-
-    private func autoConnectViewContent(instance: DiscoveredHomeAssistant?) -> some View {
-        VStack(spacing: DesignSystem.Spaces.three) {
-            Spacer()
-            Image(systemSymbol: .externaldriveConnectedToLineBelow)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 240, height: 100)
-                .foregroundStyle(.haPrimary)
-                .padding(.bottom, DesignSystem.Spaces.four)
-            Text(instance?.internalOrExternalURL.absoluteString ?? "--")
-                .font(DesignSystem.Font.body.weight(.light))
-                .foregroundStyle(.secondary)
-                .screenCaptureProtected()
-            Button {
-                pendingAutoConnectInstance = instance
-                isAutoConnectPresented = false
-            } label: {
-                Text(L10n.Onboarding.Servers.AutoConnect.button)
-            }
-            .buttonStyle(.primaryButton)
-        }
     }
 
     private func scheduleAutoConnect() {
