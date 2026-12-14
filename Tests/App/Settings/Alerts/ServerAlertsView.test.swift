@@ -79,7 +79,7 @@ struct ServerAlertsViewTests {
 
         let driver = await SwiftUIScreenDriver.show(ServerAlertsView(viewModel: ServerAlertsViewModel(fetch: {
             Self.alerts
-        })))
+        }, servers: { [Self.home] })))
         defer { driver.close() }
         let listed = await driver.waitUntil { driver.rowCount(inSection: 1) == Self.alerts.count }
         #expect(listed)

@@ -43,7 +43,11 @@ struct ServerAlertsView: View {
                                         .foregroundColor(.secondary)
                                     if !item.affectedServerNames.isEmpty {
                                         FlowLayout {
-                                            ForEach(item.affectedServerNames, id: \.self) { name in
+                                            // By position: two servers can share a name.
+                                            ForEach(
+                                                Array(item.affectedServerNames.enumerated()),
+                                                id: \.offset
+                                            ) { _, name in
                                                 // The row is the button: the badge only names the server.
                                                 HABadge(icon: .serverIcon) {
                                                     Text(name)
