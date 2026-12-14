@@ -455,6 +455,7 @@ struct SettingsView: View {
             NavigationLink(value: item) {
                 settingsItemLabel(item, subtitle: subtitle)
             }
+            .accessibilityIdentifier(item.accessibilityIdentifier)
         }
     }
 

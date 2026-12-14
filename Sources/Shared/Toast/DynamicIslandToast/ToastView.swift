@@ -275,6 +275,10 @@ public struct ToastView: View {
                 .lineLimit(1)
             }
             .padding(.horizontal, 20)
+            // One element, so VoiceOver reads the toast as a whole and a toast with an action as a button.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(toast.action != nil ? .isButton : [])
+            .accessibilityIdentifier(toast.id)
             .compositingGroup()
             .blur(radius: isExpanded ? 0 : 5)
             .opacity(isExpanded ? 1 : 0)

@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Открыть URL?";
 "alerts.prompt.cancel" = "Отмена";
 "alerts.prompt.ok" = "ОК";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Всегда открыто";
 "announcement.drop_support.button" = "Продолжить";
 "announcement.drop_support.subtitle" = "После тщательного рассмотрения мы прекратим поддержку iOS 12, 13 и 14 в наших предстоящих обновлениях.";
@@ -1634,6 +1635,10 @@ Home Assistant — это приложение с открытым исходн�
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "Серверы";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Добавить элемент";
 "settings.app_icon_shortcuts.duplicate_error" = "Этот элемент уже есть в ваших ярлыках.";
 "settings.app_icon_shortcuts.footer.title" = "iOS отображает до четырех ярлыков в меню быстрых действий в значке приложения.";
@@ -2107,6 +2112,7 @@ Home Assistant — это приложение с открытым исходн�
 "settings.search.no_results.subtitle" = "Проверьте написание или попробуйте другой поиск.";
 "settings.search.no_results.title" = "Нет результатов для “%@“";
 "settings.search.prompt" = "Поиск настроек";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "quick actions, home screen, long press, launcher";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, features, testflight, sidebar";
 "settings.search_keywords.car_play" = "car, vehicle, driving, dashboard";
