@@ -15,7 +15,9 @@ struct ServerAlertsViewTests {
     }
 
     private static let alerts = [
-        ServerAlert.sample(id: "orjson"),
+        with(ServerAlert.sample(id: "orjson")) {
+            $0.core = .init(min: nil, max: Version(major: 2026, minor: 12, patch: 1))
+        },
         ServerAlert.sample(
             id: "custom-components",
             message: "Your version of Home Assistant does not protect against a recently discovered vulnerability in custom components.",
@@ -23,8 +25,14 @@ struct ServerAlertsViewTests {
         ),
     ]
 
+    /// The server the first alert's Core versions cover, so its row carries a badge.
+    private static let home = FakeServerManager().add(identifier: "home", serverInfo: with(ServerInfo.fake()) {
+        $0.remoteName = "Home"
+        $0.version = Version(major: 2026, minor: 12, patch: 0)
+    })
+
     private func loaded(_ fetch: @escaping () async throws -> [ServerAlert]) async -> ServerAlertsViewModel {
-        let viewModel = ServerAlertsViewModel(fetch: fetch)
+        let viewModel = ServerAlertsViewModel(fetch: fetch, servers: { [Self.home] })
         await viewModel.load()
         return viewModel
     }
