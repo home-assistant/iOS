@@ -251,6 +251,153 @@ struct ToastOverlayTests {
         )
     }
 
+    /// A persistent toast stays until the user deals with it, whatever duration it is shown with, and takes
+    /// touches around itself even without an action, so it can be swiped away.
+    @available(iOS 18, *)
+    @Test func aPersistentToastStaysAndTakesTouchesAroundItself() async throws {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+        presenter.toastFrame = CGRect(x: 10, y: 10, width: 380, height: 90)
+        let persistent = Toast(
+            id: "persistent",
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "A",
+            message: "",
+            style: .persistent
+        )
+
+        presenter.show(toast: persistent, duration: 0.05)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(presenter.toast?.style == .persistent)
+        // Its close button straddles the corner, just outside the frame.
+        #expect(presenter.acceptsTouch(at: CGPoint(x: 5, y: 5)))
+        #expect(!presenter.acceptsTouch(at: CGPoint(x: 200, y: 400)))
+
+        presenter.hideCurrent()
+        #expect(presenter.toast == nil)
+    }
+
+    /// A standard toast shown over a persistent one covers it only until it goes.
+    @available(iOS 18, *)
+    @Test func aStandardToastOnlyCoversAPersistentOne() {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        defer { presenter.hideCurrent() }
+        let persistent = Toast(
+            id: "persistent",
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "",
+            style: .persistent
+        )
+
+        presenter.show(toast: persistent)
+        presenter.show(toast: Toast(
+            id: "standard",
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Saved",
+            message: ""
+        ))
+        #expect(presenter.toast?.title == "Saved")
+
+        presenter.hide(id: "standard")
+        #expect(presenter.toast?.title == "Alert")
+
+        // Dismissing the persistent toast itself leaves nothing behind.
+        presenter.hideCurrent()
+        #expect(presenter.toast == nil)
+    }
+
+    /// A short pull or a quick flick upwards puts a persistent toast away; a nudge does not.
+    @available(iOS 18, *)
+    @Test func aSwipeUpDismissesLikeAnExpandedIsland() {
+        #expect(ToastView.isDismissSwipe(translation: -40, predictedEndTranslation: -40))
+        #expect(ToastView.isDismissSwipe(translation: -10, predictedEndTranslation: -120))
+        #expect(!ToastView.isDismissSwipe(translation: -10, predictedEndTranslation: -20))
+        #expect(!ToastView.isDismissSwipe(translation: 60, predictedEndTranslation: 120))
+    }
+
+    /// VoiceOver can put a persistent toast away too, through a "Close" action.
+    @available(iOS 18, *)
+    @Test func voiceOverCanCloseAPersistentToast() async {
+        var dismissed = 0
+        let toast = Toast(
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "Update now",
+            style: .persistent
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            ToastView(toast: toast, isExpanded: true, onFrameChange: nil, onDismiss: { dismissed += 1 }),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let actions = await driver.accessibilityActionNames()
+        #expect(actions.contains(L10n.closeLabel))
+        let performed = await driver.performAccessibilityAction(L10n.closeLabel)
+        #expect(performed)
+        #expect(dismissed == 1)
+    }
+
+    /// VoiceOver's escape gesture puts a persistent toast away too.
+    @available(iOS 18, *)
+    @Test func voiceOverEscapeClosesAPersistentToast() async {
+        var dismissed = 0
+        let toast = Toast(
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "Update now",
+            style: .persistent
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            ToastView(toast: toast, isExpanded: true, onFrameChange: nil, onDismiss: { dismissed += 1 }),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let escaped = await driver.performAccessibilityEscape(onElementLabelledContaining: "Update now")
+        #expect(escaped)
+        #expect(dismissed == 1)
+    }
+
+    @available(iOS 18, *)
+    @Test func windowContentReportsItsFrameAndClosesPersistentToast() async {
+        let presenter = ToastPresenter.shared
+        presenter.hideCurrent()
+        presenter.toastFrame = .zero
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = false
+        defer {
+            presenter.hideCurrent()
+            Current.isCatalyst = previousCatalyst
+        }
+        presenter.show(toast: Toast(
+            id: "window-content",
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "Update now",
+            style: .persistent
+        ))
+
+        let driver = await SwiftUIScreenDriver.show(ToastWindowContent(), inNavigationStack: false)
+        defer { driver.close() }
+
+        await #expect(driver.waitUntil { presenter.toastFrame.width > 0 })
+        let actions = await driver.accessibilityActionNames()
+        #expect(actions.contains(L10n.closeLabel))
+        let performed = await driver.performAccessibilityAction(L10n.closeLabel)
+        #expect(performed)
+        #expect(presenter.toast == nil)
+    }
+
     @available(iOS 18, *)
     @Test func overlayOutsideAWindowSceneStaysInert() {
         let window = host(Color.clear.toastOverlay(), inScene: false)
