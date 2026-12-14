@@ -250,10 +250,10 @@ final class KioskScreensaverControllerTests: XCTestCase {
             Current.screenBrightness = { [weak self] in self?.brightness ?? 0 }
             Current.setScreenBrightness = { [weak self] level in
                 guard let self else { return }
-                if ignoresNextChange {
-                    ignoresNextChange = false
+                if self.ignoresNextChange {
+                    self.ignoresNextChange = false
                 } else {
-                    brightness = level
+                    self.brightness = level
                 }
             }
         }
