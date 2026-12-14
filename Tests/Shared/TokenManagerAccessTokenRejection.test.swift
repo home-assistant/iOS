@@ -117,6 +117,42 @@ class TokenManagerAccessTokenRejectionTests: XCTestCase {
         wait(for: [adapted], timeout: 5)
     }
 
+    /// Only a 401 says the token was not accepted; any other failure is the request's own.
+    func testInterceptorTreatsOnlyUnauthorizedAsAnAuthenticationFailure() throws {
+        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:9/api/"))
+        let tokenManager = TokenManager(server: Server.fake())
+        func response(_ statusCode: Int) throws -> HTTPURLResponse {
+            try XCTUnwrap(HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: nil))
+        }
+
+        XCTAssertTrue(try tokenManager.didRequest(
+            URLRequest(url: url),
+            with: response(401),
+            failDueToAuthenticationError: URLError(.userAuthenticationRequired)
+        ))
+        XCTAssertFalse(try tokenManager.didRequest(
+            URLRequest(url: url),
+            with: response(403),
+            failDueToAuthenticationError: URLError(.userAuthenticationRequired)
+        ))
+    }
+
+    /// A 401 for a request that carried a superseded token is retried with the stored one rather than
+    /// taken as a rejection of it.
+    func testInterceptorRecognizesRequestsSignedWithTheStoredToken() throws {
+        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:9/api/"))
+        let server = Server.fake()
+        let tokenManager = TokenManager(server: server)
+
+        var signed = URLRequest(url: url)
+        tokenManager.apply(server.info.token, to: &signed)
+        var superseded = URLRequest(url: url)
+        superseded.headers.add(.authorization(bearerToken: "SupersededAccessToken"))
+
+        XCTAssertTrue(tokenManager.isRequest(signed, authenticatedWith: server.info.token))
+        XCTAssertFalse(tokenManager.isRequest(superseded, authenticatedWith: server.info.token))
+    }
+
     /// A `Server` whose setter behaves like `ServerManagerImpl`'s: a value that compares equal to the
     /// stored one is discarded, which is what makes an expiration-only update a no-op in the app.
     private static func serverDroppingWritesThatCompareEqual() -> Server {

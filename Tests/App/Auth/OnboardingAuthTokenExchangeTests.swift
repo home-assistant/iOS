@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// Exchanging the login's authorization code for tokens, against a listener on the loopback
@@ -24,6 +25,51 @@ struct OnboardingAuthTokenExchangeTests {
 
         #expect(token.accessToken == "access-1")
         #expect(token.refreshToken == "refresh-1")
+    }
+
+    /// A server set up for mutual TLS only answers a client that presents its certificate, so the
+    /// exchange has to present the one onboarding imported. The keychain entry is keyed by the
+    /// certificate, which other suites import too.
+    @Test(.sharedState) func exchangesTheCodeWithAServerThatAsksForTheClientCertificate() async throws {
+        let body = #"{"access_token":"access-2","refresh_token":"refresh-2","expires_in":1800,"token_type":"Bearer"}"#
+        let server = try ClientCertificateRequestingTLSServer(
+            response: CannedHTTPResponseServer.httpResponse(status: "200 OK", body: body)
+        )
+        defer { server.stop() }
+        let portValue = await server.waitForPort()
+        let port = try #require(portValue)
+        let baseURL = try #require(URL(string: "https://127.0.0.1:\(port)"))
+
+        // The server's certificate is self-signed, so the user would have been asked to trust it.
+        var serverTrust: SecTrust?
+        try SecTrustCreateWithCertificates(
+            ClientCertificateRequestingTLSServer.certificate(),
+            SecPolicyCreateSSL(true, "127.0.0.1" as CFString),
+            &serverTrust
+        )
+        let trust = try #require(serverTrust)
+        _ = SecTrustEvaluateWithError(trust, nil)
+        var exceptions = SecurityExceptions()
+        exceptions.add(for: trust)
+
+        let certificate = try ClientCertificateManager.shared.importP12(
+            data: ClientCertificateFixture.data,
+            password: ClientCertificateFixture.password,
+            identifier: UUID().uuidString
+        )
+        defer { try? ClientCertificateManager.shared.delete(certificate: certificate) }
+
+        // The way signing in again to a server that has a certificate asks for it.
+        let token = try await AuthenticationAPI.fetchToken(
+            authorizationCode: "auth-code",
+            baseURL: baseURL,
+            exceptions: exceptions,
+            clientCertificate: certificate
+        ).asyncValue()
+
+        #expect(token.accessToken == "access-2")
+        #expect(token.refreshToken == "refresh-2")
+        #expect(server.presentedClientCertificates == [ClientCertificateFixture.displayName])
     }
 
     @Test func aRefusedExchangeFails() async throws {

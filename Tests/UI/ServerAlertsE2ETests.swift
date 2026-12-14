@@ -86,7 +86,7 @@ final class ServerAlertsE2ETests: XCTestCase {
         )
         assertNotNotifiedAgain("on the second launch")
         relaunch()
-        flow.wait(for: app.webViews.firstMatch, timeout: E2EFlow.Timeout.frontend, "frontend on the third launch")
+        flow.waitForFrontend("frontend on the third launch")
         XCTAssertFalse(toast.waitForExistence(timeout: E2EFlow.Timeout.screen), "The alert showed a third time")
         XCTAssertFalse(otherToast.exists, "The alert for other Core versions showed")
         assertNotNotifiedAgain("on the third launch")
