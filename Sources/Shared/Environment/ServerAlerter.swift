@@ -101,6 +101,20 @@ public struct ServerAlert: Codable, Equatable {
         self.android = android
     }
 
+    /// An alert to see how alerts look, from Settings → Debugging. Unique each time, so showing it never
+    /// counts against a real alert.
+    public static func simulated(message: String) -> ServerAlert {
+        ServerAlert(
+            id: "simulated-\(UUID().uuidString)",
+            date: Current.date(),
+            url: URL(string: "https://alerts.home-assistant.io/")!,
+            message: message,
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+    }
+
     public static func == (lhs: ServerAlert, rhs: ServerAlert) -> Bool {
         lhs.id == rhs.id
             && abs(lhs.date.timeIntervalSince(rhs.date)) < 1

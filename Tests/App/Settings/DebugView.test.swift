@@ -61,6 +61,33 @@ struct DebugViewTests {
         #expect(restored == [server])
     }
 
+    /// The developer section can show a sample security alert, through the same path a real one takes.
+    @Test func simulatingASecurityAlertShowsOne() async throws {
+        let previousCoordinator: AppCoordinator? = Current.sceneManager.appCoordinator.isFulfilled
+            ? await withCheckedContinuation { continuation in
+                Current.sceneManager.appCoordinator.done { continuation.resume(returning: $0) }
+            }
+            : nil
+        let coordinator = MockAppCoordinator()
+        Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
+
+        DebugView().simulateSecurityAlert()
+
+        let deadline = Date().addingTimeInterval(30)
+        while coordinator.shownAlerts.isEmpty, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let alert = try #require(coordinator.shownAlerts.first)
+        #expect(alert.message == L10n.Settings.Developer.SimulateSecurityAlert.message)
+        #expect(alert.id.hasPrefix("simulated-"))
+        #expect(!alert.adminOnly)
+    }
+
     @Test func theLocalPushStateToggleReadsAndWritesThePreference() {
         let original = Current.settingsStore.notifyOnLocalPushStateChanges
         defer { Current.settingsStore.notifyOnLocalPushStateChanges = original }
