@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Öppna URL?";
 "alerts.prompt.cancel" = "Avbryt";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Alltid öppen";
 "announcement.drop_support.button" = "Fortsätt";
 "announcement.drop_support.subtitle" = "Efter noggrant övervägande kommer vi att upphöra med stödet för iOS 12, 13 och 14 i våra kommande uppdateringar.";
@@ -1629,6 +1630,10 @@ Home Assistant är öppen källkod, förespråkar integritet och körs lokalt i 
 "server_identity.about.same_id.title" = "Två servrar med samma ID";
 "server_identity.about.title" = "Om serveridentitet";
 "servers_selection.title" = "Servrar";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Lägg till objekt";
 "settings.app_icon_shortcuts.duplicate_error" = "Det här objektet finns redan i dina genvägar.";
 "settings.app_icon_shortcuts.footer.title" = "iOS visar upp till fyra genvägar från appikonens snabbåtgärdsmeny.";
@@ -2102,6 +2107,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.search.no_results.subtitle" = "Kontrollera stavningen eller prova en annan sökning.";
 "settings.search.no_results.title" = "Inga resultat för ”%@”";
 "settings.search.prompt" = "Sökinställningar";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "snabba åtgärder, startskärm, långt tryck, startprogram";
 "settings.search_keywords.app_labs" = "experimentellt, beta, Labs, Labb, funktioner, TestFlight, sidofält";
 "settings.search_keywords.car_play" = "bil, fordon, körning, instrumentbräda";

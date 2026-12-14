@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Kas avada URL?";
 "alerts.prompt.cancel" = "Loobu";
 "alerts.prompt.ok" = "Sobib";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Alati avatud";
 "announcement.drop_support.button" = "Jätka";
 "announcement.drop_support.subtitle" = "Pärast hoolikat kaalumist lõpetame oma tulevastes värskendustes iOS 12, 13 ja 14 toe.";
@@ -1634,6 +1635,10 @@ Sildid toimivad igas seadmes, kuhu on paigaldatud Home Assistant, millel on nend
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "Serverid";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Lisa üksus";
 "settings.app_icon_shortcuts.duplicate_error" = "See üksus on juba otseteede hulgas.";
 "settings.app_icon_shortcuts.footer.title" = "iOS kuvab rakenduse ikooni kiirtoimingute menüüst kuni neli otseteed.";
@@ -2107,6 +2112,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search.no_results.subtitle" = "Kontrolli õigekirja või proovi teistsugust otsingut.";
 "settings.search.no_results.title" = "Pole tulemusi päringule „%@\"";
 "settings.search.prompt" = "Otsingu seaded";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "kiirtoimingud, avakuva, pikk vajutus, käivitusrakendus";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, features, testflight, sidebar";
 "settings.search_keywords.car_play" = "auto, sõiduk, juhtimine, kuvapaneel";

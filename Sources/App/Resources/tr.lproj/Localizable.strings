@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "URL Aç?";
 "alerts.prompt.cancel" = "İptal";
 "alerts.prompt.ok" = "Tamam";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Daima açık";
 "announcement.drop_support.button" = "Devam et";
 "announcement.drop_support.subtitle" = "Dikkatli bir değerlendirmenin ardından gelecek güncellemelerimizde iOS 12, 13 ve 14 desteğine son vereceğiz.";
@@ -1634,6 +1635,10 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "server_identity.about.same_id.title" = "Aynı kimliğe sahip iki sunucu";
 "server_identity.about.title" = "Sunucu kimliği hakkında";
 "servers_selection.title" = "Sunucular";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Öğe ekle";
 "settings.app_icon_shortcuts.duplicate_error" = "Bu öğe zaten kısayollarınızda bulunuyor.";
 "settings.app_icon_shortcuts.footer.title" = "iOS, uygulama simgesinin hızlı işlem menüsünden en fazla dört kısayol gösterir.";
@@ -2107,6 +2112,7 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.search.no_results.subtitle" = "Yazımını kontrol edin veya farklı bir arama yapmayı deneyin.";
 "settings.search.no_results.title" = "“%@” için sonuç bulunamadı";
 "settings.search.prompt" = "Arayın";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "hızlı işlemler, ana ekran, uzun basma, başlatıcı";
 "settings.search_keywords.app_labs" = "deneysel, beta, laboratuvarlar, özellikler, test uçuşu, kenar çubuğu";
 "settings.search_keywords.car_play" = "araba, araç, sürüş, gösterge paneli";
