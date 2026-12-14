@@ -61,7 +61,8 @@ struct DebugViewTests {
         #expect(restored == [server])
     }
 
-    /// The developer section can show a sample security alert, through the same path a real one takes.
+    /// The developer section's last row shows a sample security alert, through the same path a real one
+    /// takes.
     @Test func simulatingASecurityAlertShowsOne() async throws {
         let previousCoordinator: AppCoordinator? = Current.sceneManager.appCoordinator.isFulfilled
             ? await withCheckedContinuation { continuation in
@@ -76,7 +77,10 @@ struct DebugViewTests {
             }
         }
 
-        DebugView().simulateSecurityAlert()
+        let driver = await SwiftUIScreenDriver.show(DebugView())
+        defer { driver.close() }
+        let section = try await unlockDeveloperSection(driver)
+        await driver.tapRow(IndexPath(item: driver.rowCount(inSection: section) - 1, section: section))
 
         let deadline = Date().addingTimeInterval(30)
         while coordinator.shownAlerts.isEmpty, Date() < deadline {

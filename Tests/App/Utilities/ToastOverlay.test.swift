@@ -345,13 +345,39 @@ struct ToastOverlayTests {
         #expect(dismissed == 1)
     }
 
+    /// VoiceOver's escape gesture puts a persistent toast away too.
+    @available(iOS 18, *)
+    @Test func voiceOverEscapeClosesAPersistentToast() async {
+        var dismissed = 0
+        let toast = Toast(
+            symbol: .wifi,
+            symbolForegroundStyle: (.white, .blue),
+            title: "Alert",
+            message: "Update now",
+            style: .persistent
+        )
+        let driver = await SwiftUIScreenDriver.show(
+            ToastView(toast: toast, isExpanded: true, onFrameChange: nil, onDismiss: { dismissed += 1 }),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let escaped = await driver.performAccessibilityEscape(onElementLabelledContaining: "Update now")
+        #expect(escaped)
+        #expect(dismissed == 1)
+    }
+
     @available(iOS 18, *)
     @Test func windowContentReportsItsFrameAndClosesPersistentToast() async {
         let presenter = ToastPresenter.shared
         presenter.hideCurrent()
         presenter.toastFrame = .zero
+        let previousCatalyst = Current.isCatalyst
         Current.isCatalyst = false
-        defer { presenter.hideCurrent() }
+        defer {
+            presenter.hideCurrent()
+            Current.isCatalyst = previousCatalyst
+        }
         presenter.show(toast: Toast(
             id: "window-content",
             symbol: .wifi,
