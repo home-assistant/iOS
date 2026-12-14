@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Voleu obrir l'URL?";
 "alerts.prompt.cancel" = "Cancel·la";
 "alerts.prompt.ok" = "D'acord";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Sempre obert";
 "announcement.drop_support.button" = "Continua";
 "announcement.drop_support.subtitle" = "Després d'una acurada consideració, deixarem de donar suport a iOS 12, 13 i 14 en les nostres properes actualitzacions.";
@@ -1634,6 +1635,10 @@ Home Assistant és de codi obert, defensa la privadesa i s'executa localment a c
 "server_identity.about.same_id.title" = "Dos servidors amb el mateix identificador";
 "server_identity.about.title" = "Quant a la identitat del servidor";
 "servers_selection.title" = "Servidors";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Afegeix un element";
 "settings.app_icon_shortcuts.duplicate_error" = "Aquest element ja és a les vostres dreceres.";
 "settings.app_icon_shortcuts.footer.title" = "iOS mostra fins a quatre dreceres al menú d'accions ràpides de la icona de l'aplicació.";
@@ -2107,6 +2112,7 @@ En importar-lo, se substitueixen totes les categories que apareixen en aquesta p
 "settings.search.no_results.subtitle" = "Comproveu l'ortografia o proveu una cerca diferent.";
 "settings.search.no_results.title" = "No hi ha resultats per a «%@»";
 "settings.search.prompt" = "Cerca a la configuració";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "accions ràpides, pantalla d'inici, pulsació llarga, llançador";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, laboratori, funcionalitats, testflight, barra lateral";
 "settings.search_keywords.car_play" = "cotxe, vehicle, conducció, tauler";

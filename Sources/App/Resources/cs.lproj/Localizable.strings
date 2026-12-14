@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Otevřít URL?";
 "alerts.prompt.cancel" = "Zrušit";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Vždy otevřeno";
 "announcement.drop_support.button" = "Pokračovat";
 "announcement.drop_support.subtitle" = "Po pečlivém zvážení ukončíme podporu pro iOS 12, 13 a 14 v našich nadcházejících aktualizacích.";
@@ -1634,6 +1635,10 @@ Home Assistant je open source, chrání soukromí a běží lokálně u vás dom
 "server_identity.about.same_id.title" = "Dva servery se stejným ID";
 "server_identity.about.title" = "O identitě serveru";
 "servers_selection.title" = "Servery";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Přidat položku";
 "settings.app_icon_shortcuts.duplicate_error" = "Tato položka je již ve vašich zkratkách.";
 "settings.app_icon_shortcuts.footer.title" = "iOS zobrazuje v nabídce rychlých akcí ikony aplikace až čtyři zkratky.";
@@ -2107,6 +2112,7 @@ Import nahradí všechny kategorie uvedené na této obrazovce, včetně nastave
 "settings.search.no_results.subtitle" = "Zkontrolujte pravopis nebo zkuste jiné vyhledávání.";
 "settings.search.no_results.title" = "Žádné výsledky pro \"%@\"";
 "settings.search.prompt" = "Nastavení vyhledávání";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "rychlé akce, domovská obrazovka, dlouhé stisknutí, spouštěč";
 "settings.search_keywords.app_labs" = "experimentální, beta, laboratoře, funkce, testovací verze, postranní panel";
 "settings.search_keywords.car_play" = "auto, vozidlo, řízení, palubní deska";
