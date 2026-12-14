@@ -117,4 +117,17 @@ struct OnboardingAuthStepClientCertificateTests {
             #expect(presenter.clientCertificateRequest == nil)
         }
     }
+
+    /// A server that asks for a certificate during the TLS handshake rather than in an HTTP response.
+    @Test func detectsAServerThatAsksForACertificateDuringTheHandshake() async throws {
+        let server = try ClientCertificateRequestingTLSServer()
+        defer { server.stop() }
+        let portValue = await server.waitForPort()
+        let port = try #require(portValue)
+        let url = try #require(URL(string: "https://127.0.0.1:\(port)/auth/authorize"))
+
+        let requires = try await value(OnboardingAuthStepClientCertificate.requiresClientCertificate(at: url))
+
+        #expect(requires)
+    }
 }

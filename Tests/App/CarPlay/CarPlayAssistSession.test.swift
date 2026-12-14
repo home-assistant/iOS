@@ -832,6 +832,48 @@ final class CarPlayAssistSessionTests: XCTestCase {
         sut.stop()
         NotificationCenter.default.post(name: .AVPlayerItemDidPlayToEndTime, object: item)
     }
+
+    /// A streamed answer that plays to its end without a follow-up question leaves the session idle.
+    func testAStreamedAnswerPlayingToItsEndGoesIdle() throws {
+        useDebugSettings { $0.ttsPlaybackStrategy = .avPlayer }
+        let sut = makeSut(prompt: "Turn on the lights")
+        sut.start()
+        sut.didReceiveIntentEndContent("Done")
+
+        sut.didReceiveTtsMediaUrl(missingFile)
+        let item = try XCTUnwrap(sut.ttsPlayer.currentItem)
+        NotificationCenter.default.post(name: .AVPlayerItemDidPlayToEndTime, object: item)
+
+        XCTAssertEqual(sut.currentState, .idle)
+        XCTAssertFalse(mockAssistService.resetShouldStartListeningAgainAfterPlaybackEndCalled)
+        sut.stop()
+    }
+
+    /// Runs a voice control button's handler the way CarPlay does when the driver presses it.
+    private func press(_ button: CPButton) throws {
+        typealias Handler = @convention(block) (CPButton) -> Void
+        let block = try XCTUnwrap(button.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(button)
+    }
+
+    /// The voice screen's buttons listen again and open the playback help.
+    func testTheVoiceScreenButtonsListenAgainAndOfferHelp() throws {
+        navigator = FakeCarPlayNavigator()
+        let sut = makeSut()
+        sut.start()
+        let voiceTemplate = try XCTUnwrap(navigator?.presentedTemplates.first as? CPVoiceControlTemplate)
+        let idle = try XCTUnwrap(voiceTemplate.voiceControlStates.first { $0.identifier == "idle" })
+        let buttons = try XCTUnwrap(idle.actionButtons)
+        XCTAssertEqual(buttons.count, 2, "record and help")
+        guard buttons.count == 2 else { return }
+
+        sut.didReceiveError(code: "x", message: "failed")
+        try press(buttons[0])
+        XCTAssertEqual(sut.currentState, .recording)
+
+        try press(buttons[1])
+        XCTAssertTrue(navigator?.pushedTemplates.last is CPInformationTemplate)
+    }
 }
 
 /// Answers the session's TTS download with fixed bytes or an error, from a background queue as

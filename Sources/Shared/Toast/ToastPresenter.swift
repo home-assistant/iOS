@@ -24,6 +24,9 @@ public final class ToastPresenter: ObservableObject {
 
     @Published public private(set) var toast: Toast?
 
+    /// Where the toast is drawn, in its window's coordinates, as `ToastView` last laid it out.
+    var toastFrame: CGRect = .zero
+
     private var autoDismissTask: Task<Void, Never>?
 
     public init() {}
@@ -66,6 +69,19 @@ public final class ToastPresenter: ObservableObject {
     public func hide(id: String) {
         guard toast?.id == id else { return }
         hideCurrent()
+    }
+
+    /// Whether a touch at `point` belongs to the toast: only a toast with an action takes touches, and
+    /// only on itself.
+    func acceptsTouch(at point: CGPoint) -> Bool {
+        toast?.action != nil && toastFrame.contains(point)
+    }
+
+    /// Runs the tapped toast's action and dismisses it.
+    public func performAction() {
+        guard let action = toast?.action else { return }
+        hideCurrent()
+        action()
     }
 
     public func hideCurrent() {

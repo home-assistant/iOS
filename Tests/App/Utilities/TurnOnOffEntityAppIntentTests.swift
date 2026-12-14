@@ -15,6 +15,55 @@ struct TurnOnOffEntityAppIntentTests {
         #expect(TurnOnOffEntityAppIntent().action == .toggle)
     }
 
+    /// What can't be switched is refused before anything is sent: an entity whose server is gone, a
+    /// domain with no on and off services, and a scene asked for anything but turning it on.
+    @Test func whatCannotBeSwitchedIsRefusedBeforeSending() async throws {
+        try await withMockedServer { server, connection in
+            await #expect(throws: ShortcutAppIntentError.self) {
+                try await ControlEntityIntentRunner.callService(.turnOn, on: Self.entity(serverId: "gone"))
+            }
+            await #expect(throws: ShortcutAppIntentError.self) {
+                try await ControlEntityIntentRunner.callService(
+                    .turnOn,
+                    on: Self.entity(serverId: server.identifier.rawValue, entityId: "sensor.temperature")
+                )
+            }
+            await #expect(throws: ShortcutAppIntentError.self) {
+                try await ControlEntityIntentRunner.callService(
+                    .turnOff,
+                    on: Self.entity(serverId: server.identifier.rawValue, entityId: "scene.movie")
+                )
+            }
+            #expect(connection.pendingRequests.isEmpty)
+        }
+    }
+
+    /// A toggle reads the state first, and turns an entity that is on off.
+    @Test func aToggleReadsTheStateToPickTheDirection() async throws {
+        try await withMockedServer { server, connection in
+            let entity = Self.entity(serverId: server.identifier.rawValue)
+            let task = Task { try await ControlEntityIntentRunner.callService(.toggle, on: entity) }
+            var answered = 0
+            var waited = 0
+            var requests: [HARequest] = []
+            while answered < 2, waited < 6000 {
+                if connection.pendingRequests.count > answered {
+                    let pending = connection.pendingRequests[answered]
+                    requests.append(pending.request)
+                    pending.completion(.success(Self.stateResponse(entityId: entity.entityId)))
+                    answered += 1
+                    continue
+                }
+                try await Task.sleep(nanoseconds: 5_000_000)
+                waited += 1
+            }
+            let service = try await task.value
+            #expect(service == .turnOff)
+            #expect(requests.first?.type.command == "states/light.kitchen")
+            #expect(requests.last?.data["service"] as? String == "turn_off")
+        }
+    }
+
     private static func entity(serverId: String, entityId: String = "light.kitchen") -> ControllableEntityAppEntity {
         .init(
             id: "\(serverId)-\(entityId)",

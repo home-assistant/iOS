@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 @testable import Shared
 import SharedTesting
@@ -98,6 +99,23 @@ struct SettingsStoreOptionsTests {
         let background = store.isLocationEnabled(for: .background)
         #expect(active == inactive)
         #expect(!background || active)
+    }
+
+    /// "Always" works in every state, "when in use" only while the app is in front, anything else never.
+    @Test func locationAvailabilityForEachAuthorization() {
+        let previous = Current.location.permissionStatus
+        defer { Current.location.permissionStatus = previous }
+        let states: [UIApplication.State] = [.active, .inactive, .background]
+        func enabled(_ status: CLAuthorizationStatus) -> [Bool] {
+            Current.location.permissionStatus = { status }
+            return states.map { store.isLocationEnabled(for: $0) }
+        }
+
+        #expect(enabled(.authorizedAlways) == [true, true, true])
+        #expect(enabled(.authorizedWhenInUse) == [true, true, false])
+        #expect(enabled(.denied) == [false, false, false])
+        #expect(enabled(.notDetermined) == [false, false, false])
+        #expect(enabled(.restricted) == [false, false, false])
     }
 
     @Test func matterNetworkDetailsRoundTripThroughTheKeychain() {

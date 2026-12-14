@@ -7,6 +7,7 @@ import PromiseKit
 @testable import Shared
 import SharedTesting
 import Testing
+import UIKit
 
 /// Drives the private message handlers of `WatchCommunicatorService` through the dispatch closure
 /// `setupMessages()` registers, the same entry point WatchConnectivity uses.
@@ -476,6 +477,342 @@ struct WatchCommunicatorMessageRoutingTests {
             let reply = try await harness.send(.assistPipelinesFetch, ["serverId": harness.server.identifier.rawValue])
             #expect(reply.identifier == InteractiveImmediateResponses.assistPipelinesFetchResponse.rawValue)
             #expect(reply.content["error"] as? Bool == true || reply.content["pipelines"] != nil)
+        }
+    }
+
+    // MARK: - Failures the phone still answers
+
+    /// Swaps in a database without any tables, so every read and write the handlers make fails.
+    private func withBrokenDatabase(_ body: () async throws -> Void) async rethrows {
+        let previous = Current.database
+        let broken = try! DatabaseQueue()
+        Current.database = { broken }
+        defer { Current.database = previous }
+        try await body()
+    }
+
+    @Test func pushActionWithoutActionInfoRepliesNotFired() async throws {
+        try await withHarness { harness in
+            let reply = try await harness.send(.pushAction)
+            #expect(reply.identifier == InteractiveImmediateResponses.pushActionResponse.rawValue)
+            #expect(reply.content["fired"] as? Bool == false)
+            #expect(reply.content["error"] as? String == "iPhone could not read the notification action")
+        }
+    }
+
+    @Test func watchConfigThatCannotBeReadIsNotAnswered() async throws {
+        try await withHarness { harness in
+            try await withBrokenDatabase {
+                let reply = try await harness.send(
+                    InteractiveImmediateMessages.watchConfig.rawValue,
+                    expectReply: false
+                )
+                #expect(reply == nil)
+            }
+        }
+    }
+
+    @Test func watchConfigUpdateThatCannotBeStoredFallsBackToTheStoredConfig() async throws {
+        try await withHarness { harness in
+            let encoded = try WatchConfig(id: "edited-on-watch", hideAreas: true).encodeForWatch()
+            try await withBrokenDatabase {
+                let reply = try await harness.send(
+                    InteractiveImmediateMessages.watchConfigUpdate.rawValue,
+                    ["config": encoded],
+                    expectReply: false
+                )
+                // The fallback read fails too, so the watch keeps its cached config.
+                #expect(reply == nil)
+            }
+            #expect(harness.mirrorPushes.all.isEmpty)
+        }
+    }
+
+    @Test func databaseMirrorThatCannotBeBuiltRepliesError() async throws {
+        try await withHarness { harness in
+            try await withBrokenDatabase {
+                let reply = try await harness.send(.watchDatabaseMirror)
+                #expect(reply.identifier == InteractiveImmediateResponses.watchDatabaseMirrorResponse.rawValue)
+                #expect(reply.content["error"] as? Bool == true)
+            }
+        }
+    }
+
+    /// A mirror larger than one chunk is kept until every chunk went out, whatever the order the
+    /// watch pulls them in.
+    @Test func databaseMirrorChunksCanBePulledInAnyOrder() async throws {
+        try await withHarness { harness in
+            let serverId = harness.server.identifier.rawValue
+            try await harness.database.write { db in
+                for index in 0 ..< 600 {
+                    try HAAppEntity(
+                        id: "\(serverId)-light.lamp_\(index)",
+                        entityId: "light.lamp_\(index)",
+                        serverId: serverId,
+                        domain: "light",
+                        name: "Lamp number \(index) in the long hallway upstairs",
+                        icon: "mdi:lightbulb",
+                        rawDeviceClass: nil
+                    ).insert(db)
+                }
+            }
+
+            let start = try await harness.send(.watchDatabaseMirror)
+            let transferId = try #require(start.content["transferId"] as? String)
+            let totalChunks = try #require(start.content["totalChunks"] as? Int)
+            try #require(totalChunks >= 2)
+
+            for index in (0 ..< totalChunks).reversed() {
+                let chunk = try await harness.send(
+                    .watchDatabaseMirrorChunk,
+                    ["transferId": transferId, "index": index]
+                )
+                #expect(chunk.content["index"] as? Int == index)
+            }
+            let again = try await harness.send(.watchDatabaseMirrorChunk, ["transferId": transferId, "index": 0])
+            #expect(again.content["error"] as? Bool == true)
+        }
+    }
+
+    @Test func magicItemPressForAServerWithoutAURLReportsNoConnection() async throws {
+        try await withHarness { harness in
+            var info = ServerInfo.fake()
+            info.connection.set(address: nil, for: .external)
+            let offline = harness.servers.add(identifier: .init(rawValue: "offline"), serverInfo: info)
+
+            let content = try await press(harness, type: "script", serverId: offline.identifier.rawValue)
+            #expect(failureCode(content) == .noConnection)
+            #expect(content["error"] as? String == "iPhone has no usable connection for this server")
+        }
+    }
+
+    @Test func assistPipelinesFallBackToTheCachedPipelines() async throws {
+        try await withHarness { harness in
+            let serverId = harness.server.identifier.rawValue
+            try await harness.database.write { db in
+                try AssistPipelines(
+                    serverId: serverId,
+                    preferredPipeline: "cached",
+                    pipelines: [Pipeline(id: "cached", name: "Cached", sttEngine: nil, ttsEngine: nil)]
+                ).insert(db)
+            }
+            harness.service.makeAssistService = { _ in MockAssistService() }
+
+            let reply = try await harness.send(.assistPipelinesFetch, ["serverId": serverId])
+            #expect(reply.content["error"] == nil)
+            #expect(reply.content["preferredPipeline"] as? String == "cached")
+            #expect(reply.content["pipelines"] as? [[String: String]] == [["name": "Cached", "id": "cached"]])
+        }
+    }
+
+    // MARK: - Available items
+
+    private final class EntitiesProvider: MagicItemProviderProtocol {
+        let entities: [String: [HAAppEntity]]
+        let contextSubtitle: String?
+
+        init(entities: [String: [HAAppEntity]], contextSubtitle: String?) {
+            self.entities = entities
+            self.contextSubtitle = contextSubtitle
+        }
+
+        func loadInformation(completion: @escaping ([String: [HAAppEntity]]) -> Void) {
+            completion(entities)
+        }
+
+        func loadInformation() async -> [String: [HAAppEntity]] {
+            entities
+        }
+
+        func getInfo(for item: MagicItem) -> MagicItem.Info? {
+            guard item.id != "light.unknown" else { return nil }
+            return .init(
+                id: item.serverUniqueId,
+                name: item.id,
+                iconName: "mdi:lightbulb",
+                contextSubtitle: contextSubtitle
+            )
+        }
+
+        func getAreaName(for item: MagicItem) -> String? {
+            "Hallway"
+        }
+    }
+
+    @Test func watchConfigAvailableItemsListsTheWatchCompatibleEntities() async throws {
+        let serverId = "available-items-server"
+        func entity(_ entityId: String, domain: String) -> HAAppEntity {
+            HAAppEntity(
+                id: "\(serverId)-\(entityId)",
+                entityId: entityId,
+                serverId: serverId,
+                domain: domain,
+                name: entityId,
+                icon: nil,
+                rawDeviceClass: nil
+            )
+        }
+        let provider = EntitiesProvider(
+            entities: [serverId: [
+                entity("light.kitchen", domain: "light"),
+                entity("light.unknown", domain: "light"),
+                entity("not_watch_addable.thing", domain: "not_watch_addable"),
+            ]],
+            contextSubtitle: "Fake Server\(EntityContextSubtitle.separator)Hallway"
+        )
+        try await withHarness(provider: provider) { harness in
+            harness.servers.removeAll()
+            _ = harness.servers.add(identifier: .init(rawValue: serverId), serverInfo: ServerInfo.fake())
+
+            let reply = try await harness.send(.watchConfigAvailableItems)
+            let data = try #require(reply.content["availableItems"] as? Data)
+            let available = try #require(WatchConfigAvailableItems.decodeForWatch(data))
+            let group = try #require(available.servers.first)
+            #expect(available.servers.count == 1)
+            #expect(group.serverId == serverId)
+            #expect(group.candidates.map(\.item.id) == ["light.kitchen"])
+            // The server prefix is dropped: the user already picked the server.
+            #expect(group.candidates.first?.contextSubtitle == "Hallway")
+            #expect(group.candidates.first?.areaName == "Hallway")
+        }
+    }
+
+    // MARK: - Client certificates
+
+    /// The transfer material the iPhone keeps for a certificate, written where
+    /// `ClientCertificateManager.transferMaterial(for:)` reads it.
+    private func storeTransferMaterial(_ item: ClientCertificateTransferItem) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.ha-ios.mtls.p12",
+            kSecAttrAccount as String: item.keychainIdentifier,
+        ]
+        SecItemDelete(query as CFDictionary)
+        var add = query
+        add[kSecValueData as String] = try JSONEncoder().encode(item)
+        try #require(SecItemAdd(add as CFDictionary, nil) == errSecSuccess)
+    }
+
+    private func deleteTransferMaterial(identifier: String) {
+        SecItemDelete([
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.ha-ios.mtls.p12",
+            kSecAttrAccount as String: identifier,
+        ] as CFDictionary)
+    }
+
+    @Test func serversConfigSyncIncludesTheClientCertificatesOnce() async throws {
+        try await withHarness { harness in
+            let identifier = "cov-watch-sync-\(UUID().uuidString)"
+            let item = ClientCertificateTransferItem(
+                keychainIdentifier: identifier,
+                displayName: "Home",
+                p12Data: Data([1, 2, 3]),
+                password: "secret"
+            )
+            try storeTransferMaterial(item)
+            defer { deleteTransferMaterial(identifier: identifier) }
+            let certificate = ClientCertificate(keychainIdentifier: identifier, displayName: "Home")
+            harness.server.update { $0.connection.clientCertificate = certificate }
+            // The same certificate on a second server travels once.
+            _ = harness.servers.add(identifier: .init(rawValue: "second"), serverInfo: with(ServerInfo.fake()) {
+                $0.connection.clientCertificate = certificate
+            })
+
+            let reply = try await harness.send(.serversConfigSync)
+            let data = try #require(reply.content["clientCertificates"] as? Data)
+            let items = try JSONDecoder().decode([ClientCertificateTransferItem].self, from: data)
+            #expect(items == [item])
+        }
+    }
+
+    private func drainMainQueue() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    @Test func certImportForAnUnknownServerIsForgotten() async throws {
+        try #require(UIApplication.shared.applicationState == .active)
+        try await withHarness { harness in
+            var presenterRequests = 0
+            harness.service.topViewController = {
+                presenterRequests += 1
+                return nil
+            }
+            _ = try await harness.send(.clientCertImportRequest, ["serverId": "unknown-server"])
+
+            await drainMainQueue()
+            #expect(harness.service.pendingCertImportServerId == nil)
+            #expect(presenterRequests == 0)
+        }
+    }
+
+    @Test func certImportWaitsForAControllerToPresentOver() async throws {
+        try #require(UIApplication.shared.applicationState == .active)
+        try await withHarness { harness in
+            harness.service.topViewController = { nil }
+            let serverId = harness.server.identifier.rawValue
+            _ = try await harness.send(.clientCertImportRequest, ["serverId": serverId])
+
+            await drainMainQueue()
+            // Kept for the next activation.
+            #expect(harness.service.pendingCertImportServerId == serverId)
+        }
+    }
+
+    @Test func certImportIsPresentedOverTheTopController() async throws {
+        try #require(UIApplication.shared.applicationState == .active)
+        try await withHarness { harness in
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let presenter = UIViewController()
+            window.rootViewController = presenter
+            window.isHidden = false
+            defer {
+                presenter.dismiss(animated: false)
+                window.isHidden = true
+            }
+            harness.service.topViewController = { presenter }
+            _ = try await harness.send(.clientCertImportRequest, ["serverId": harness.server.identifier.rawValue])
+
+            let deadline = Date().addingTimeInterval(30)
+            while presenter.presentedViewController == nil, Date() < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let presented = try #require(presenter.presentedViewController)
+            #expect(presented.modalPresentationStyle == .formSheet)
+            #expect(harness.service.pendingCertImportServerId == nil)
+        }
+    }
+
+    @Test func importedCertificateIsStoredOnTheServerAndTheSheetCloses() throws {
+        let harness = try Harness()
+        defer { harness.tearDown() }
+        let presenter = DismissRecordingViewController()
+        let view = harness.service.clientCertImportView(server: harness.server, presenter: presenter)
+
+        let certificate = ClientCertificate(keychainIdentifier: "imported", displayName: "Imported")
+        view.onImport(certificate)
+        #expect(harness.server.info.connection.clientCertificate == certificate)
+        #expect(presenter.dismissCount == 1)
+
+        view.onCancel()
+        #expect(presenter.dismissCount == 2)
+    }
+
+    @Test func topViewControllerIsTheFrontmostPresentedController() {
+        let top = WatchCommunicatorService.topViewController()
+        #expect(top?.presentedViewController == nil)
+        // Unless a test replaces it, the import is presented over that controller.
+        #expect(WatchCommunicatorService().topViewController() === top)
+    }
+
+    private final class DismissRecordingViewController: UIViewController {
+        private(set) var dismissCount = 0
+
+        override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+            dismissCount += 1
+            completion?()
         }
     }
 

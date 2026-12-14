@@ -82,4 +82,22 @@ struct GesturesSetupViewTests {
         #expect(viewModel.settings == [AppGesture: HAGestureAction].defaultGestures)
         #expect(Current.settingsStore.gestures == [AppGesture: HAGestureAction].defaultGestures)
     }
+
+    /// Confirming Reset in the toolbar puts every gesture back to its default.
+    @MainActor
+    @Test func confirmingResetRestoresTheDefaults() async throws {
+        let previous = Current.settingsStore.gestures
+        defer { Current.settingsStore.gestures = previous }
+        let gesture = try #require(AppGesture.allCases.first)
+        var changed = [AppGesture: HAGestureAction].defaultGestures
+        changed[gesture] = HAGestureAction.none
+        Current.settingsStore.gestures = changed
+
+        let driver = await SwiftUIScreenDriver.show(GesturesSetupView())
+        defer { driver.close() }
+        try await #require(driver.tapBarButton(titled: L10n.Gestures.Reset.title))
+        await #expect(driver.waitUntil { driver.alert != nil })
+        await driver.tapAlertButton(L10n.yesLabel)
+        #expect(Current.settingsStore.gestures == [AppGesture: HAGestureAction].defaultGestures)
+    }
 }

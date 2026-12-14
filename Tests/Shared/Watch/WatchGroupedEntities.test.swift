@@ -99,6 +99,23 @@ struct WatchGroupedEntitiesTests {
         #expect(grouped.deviceGroups.map(\.deviceId) == ["strip-a", "outlet-a", "strip-b", "outlet-b"])
     }
 
+    @Test("Children of one parent sort by their own name, then by id")
+    func sortsSiblingChildSections() {
+        func child(_ id: String, _ name: String) -> WatchEntityEntry.Device {
+            .init(id: id, name: name, parentId: "strip", parentName: "Power strip")
+        }
+        let grouped = WatchGroupedEntities.make([
+            entry("switch.outlet_b1", device: child("outlet-b", "Outlet")),
+            entry("switch.outlet_b2", device: child("outlet-b", "Outlet")),
+            entry("switch.outlet_a1", device: child("outlet-a", "Outlet")),
+            entry("switch.outlet_a2", device: child("outlet-a", "Outlet")),
+            entry("switch.usb_1", device: child("usb", "Charger")),
+            entry("switch.usb_2", device: child("usb", "Charger")),
+        ])
+
+        #expect(grouped.deviceGroups.map(\.id) == ["usb", "outlet-a", "outlet-b"])
+    }
+
     @Test("Nothing to group yields an empty result")
     func emptyInputIsEmpty() {
         #expect(WatchGroupedEntities.make([]).isEmpty)

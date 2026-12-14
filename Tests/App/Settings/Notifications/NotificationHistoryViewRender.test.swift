@@ -67,6 +67,33 @@ struct NotificationHistoryViewRenderTests {
     }
 
     /// Opens every entry's detail screen, which flattens its JSON payload into rows, and copies it.
+    /// The kind pills narrow the list to one kind; remote Live Activities explain why none are listed.
+    /// Cancelling the clear confirmation keeps the history.
+    @Test func kindPillsFilterTheHistory() async throws {
+        try await withStore(Array(Self.entries.prefix(3))) { store in
+            let driver = await SwiftUIScreenDriver.show(NotificationHistoryView())
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 3 })
+
+            try await #require(driver.tapButton(titled: NotificationHistoryEntry.Kind.local.displayText))
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 1 })
+
+            try await #require(driver.tapButton(titled: NotificationHistoryEntry.Kind.liveActivityRemote.displayText))
+            let unavailable = L10n.SettingsDetails.Notifications.History.remoteLiveActivityUnavailable
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 1 })
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains(unavailable))
+
+            try await #require(driver.tapButton(titled: L10n.SettingsDetails.Notifications.History.Kind.all))
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 1) == 3 })
+
+            await driver.tapBarButton(titled: L10n.SettingsDetails.Notifications.History.clear)
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.cancelLabel)
+            #expect(store.entries.count == 3)
+        }
+    }
+
     @Test func opensEveryEntry() async throws {
         try await withStore(Self.entries) { _ in
             let driver = await SwiftUIScreenDriver.show(NotificationHistoryView())

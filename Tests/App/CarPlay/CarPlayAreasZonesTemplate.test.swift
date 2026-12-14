@@ -114,6 +114,36 @@ struct CarPlayAreasZonesTemplateTests {
         }
     }
 
+    /// The plain rows used before iOS 26: one per area, opening its entity list once states arrived.
+    @Test func plainAreaRowsOpenTheirEntityList() async throws {
+        try await withHarness { harness in
+            let server = try #require(harness.servers.all.first)
+            let kitchen = AppArea(
+                id: "\(harness.serverId)-kitchen", serverId: harness.serverId, areaId: "kitchen", name: "Kitchen",
+                aliases: [], picture: nil, icon: "mdi:fridge", sortOrder: nil, entities: ["light.kitchen"]
+            )
+            let hall = AppArea(
+                id: "\(harness.serverId)-hall", serverId: harness.serverId, areaId: "hall", name: "Hall",
+                aliases: [], picture: nil, icon: nil, sortOrder: nil, entities: ["light.hall"]
+            )
+            let rows = harness.viewModel.listItems(areas: [kitchen, hall], server: server)
+                .compactMap { $0 as? CPListItem }
+            #expect(rows.map(\.text) == ["Kitchen", "Hall"])
+            #expect(rows.allSatisfy { $0.accessoryType == .disclosureIndicator })
+
+            // Without states yet there is nothing to open.
+            CarPlayTestRows.tap(rows.first)
+            #expect(harness.viewModel.entitiesListTemplate == nil)
+
+            try harness.viewModel.entitiesStateChange(
+                serverId: harness.serverId,
+                entities: states([("light.kitchen", "on")])
+            )
+            CarPlayTestRows.tap(rows.first)
+            #expect(harness.viewModel.entitiesListTemplate?.template.title == "Kitchen")
+        }
+    }
+
     @Test func withoutAServerTheTabIsEmpty() async throws {
         try await withHarness(serverCount: 0) { harness in
             harness.sut.template.updateSections([CPListSection(items: [CPListItem(text: "stale", detailText: nil)])])

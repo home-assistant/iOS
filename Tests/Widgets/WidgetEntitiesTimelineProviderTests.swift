@@ -61,6 +61,26 @@ struct WidgetEntitiesTimelineProviderTests {
         }
     }
 
+    /// The timeline WidgetKit asks for carries the entry for the family, and the gallery gets the
+    /// sample entities instead.
+    @available(iOS 17, *)
+    @Test func theTimelineAndTheGalleryEntriesComeFromTheFamily() async throws {
+        await withFakes { server in
+            let configuration = Self.configuration(serverId: server.identifier.rawValue, entityIds: [])
+            let context = WidgetTestTimelineContext(family: .systemLarge)
+
+            let snapshot = await WidgetEntitiesTimelineProvider().snapshot(for: configuration, in: context)
+            #expect(snapshot.serverName == server.info.name)
+            let timeline = await WidgetEntitiesTimelineProvider().timeline(for: configuration, in: context)
+            #expect(timeline.entries.first?.serverName == server.info.name)
+
+            let preview = WidgetEntitiesTimelineProvider()
+                .placeholder(in: WidgetTestTimelineContext(family: .systemSmall))
+            #expect(preview.items == WidgetEntitiesTimelineProvider.previewEntry(for: .systemSmall).items)
+            #expect(preview.serverName == nil)
+        }
+    }
+
     /// Runs `body` with one fake server registered and the preview item info provider standing in
     /// for the database-backed one, restoring both afterwards.
     private func withFakes(_ body: (Server) async -> Void) async {

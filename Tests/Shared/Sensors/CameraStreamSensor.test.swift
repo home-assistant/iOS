@@ -56,6 +56,30 @@ class CameraStreamSensorTests: XCTestCase {
         }
     }
 
+    func testSettingsDisplayTheirValues() throws {
+        motionDetection.overrideCanDetectMotion = true
+        server.overrideIsStreaming = false
+
+        let sensors = try hang(CameraStreamSensor(request: request).sensors())
+        let values = try displays(of: XCTUnwrap(sensors.first)).map { $0(5) }
+
+        XCTAssertTrue(values.contains("5 fps"))
+    }
+
+    /// The `displayValueFor` of every setting, in order, for whatever kind of control it is.
+    private func displays(of sensor: WebhookSensor) -> [(Double?) -> String?] {
+        sensor.Settings.compactMap { setting -> ((Double?) -> String?)? in
+            switch setting.type {
+            case let .stepper(_, _, _, _, _, display), let .slider(_, _, _, _, _, display):
+                return display
+            case let .options(_, _, _, display):
+                return { value in value.flatMap(display) }
+            default:
+                return nil
+            }
+        }
+    }
+
     func testIdle() throws {
         motionDetection.overrideCanDetectMotion = true
         server.overrideIsStreaming = false

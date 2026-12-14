@@ -55,6 +55,28 @@ struct SafeScriptMessageHandlerTests {
         #expect(!handler.shouldAllowMessage(isMainFrame: true, scheme: "http", host: "external.example.com", port: 443))
     }
 
+    @Test @MainActor func passesOnAMainFrameMessageFromTheServerAndDropsAnIframeOne() throws {
+        ServerFixture.reset()
+        let delegate = RecordingScriptMessageHandler()
+        let handler = SafeScriptMessageHandler(server: ServerFixture.withRemoteConnection, delegate: delegate)
+        let origin = try #require(StubSecurityOrigin.make())
+        let request = try URLRequest(url: #require(URL(string: "https://external.example.com/lovelace")))
+        let mainFrame = FramedScriptMessage(
+            body: ["type": "config/get"],
+            frameInfo: StubFrameInfo(isMainFrame: true, request: request, origin: origin)
+        )
+        let iframe = FramedScriptMessage(
+            body: ["type": "config/get"],
+            frameInfo: StubFrameInfo(isMainFrame: false, request: request, origin: origin)
+        )
+
+        handler.userContentController(WKUserContentController(), didReceive: iframe)
+        handler.userContentController(WKUserContentController(), didReceive: mainFrame)
+
+        #expect(delegate.receivedMessages.count == 1)
+        #expect(delegate.receivedMessages.first === mainFrame)
+    }
+
     @Test func rejectsIframeMessageEvenWhenHostIsAllowed() {
         ServerFixture.reset()
         let handler = SafeScriptMessageHandler(

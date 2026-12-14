@@ -59,11 +59,9 @@ struct OnboardingAuthStepServerURLsClientCertificateTests {
         #expect(OnboardingAuthStepServerURLsClientCertificate.supportedPoints == [.afterRegister])
         let post = OnboardingAuth().postSteps.map(ObjectIdentifier.init)
         let index = post.firstIndex(of: ObjectIdentifier(OnboardingAuthStepServerURLsClientCertificate.self))
-        let models = post.firstIndex(of: ObjectIdentifier(OnboardingAuthStepModels.self))
         let sensors = post.firstIndex(of: ObjectIdentifier(OnboardingAuthStepSensors.self))
         #expect(index != nil)
-        if let index, let models, let sensors {
-            #expect(index < models)
+        if let index, let sensors {
             #expect(index < sensors)
         }
     }

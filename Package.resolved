@@ -45,8 +45,8 @@
         "package": "firebase-ios-sdk",
         "repositoryURL": "https://github.com/firebase/firebase-ios-sdk.git",
         "state": {
-          "revision": "efad2b784dfae43404dc1fcfdf272981b235e71f",
-          "version": "13.2.0"
+          "revision": "5ecd830ad336a187db05d245ac33297ba863942a",
+          "version": "13.3.0"
         }
       },
       {
@@ -103,6 +103,14 @@
         "state": {
           "revision": "724a52eea6329b7e12d3ad8300d76ca9f3895fcc",
           "version": "5.3.1"
+        }
+      },
+      {
+        "package": "haauthkit",
+        "repositoryURL": "https://github.com/bgoncal/HAAuthKit.git",
+        "state": {
+          "revision": "3135cb7c4f5a0bef4718da57a4016e759f2ba7d5",
+          "version": "0.3.2"
         }
       },
       {

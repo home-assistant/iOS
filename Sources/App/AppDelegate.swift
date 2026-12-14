@@ -59,6 +59,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     private var watchCommunicatorService: WatchCommunicatorService?
 
+    /// Where the delegate's alerts and menu links are shown. Injectable so tests hand them to a
+    /// coordinator of their own instead of the app's window.
+    lazy var appCoordinator: () -> Guarantee<AppCoordinator> = { [sceneManager] in sceneManager.appCoordinator }
+
     func application(
         _ application: UIApplication,
         willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -192,7 +196,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         // The primary window is SwiftUI-hosted now, so route through the coordinator (like the other
         // `webViewWindowControllerPromise` consumers) instead of looking up a UIKit scene delegate.
-        sceneManager.appCoordinator.done { coordinator in
+        appCoordinator().done { coordinator in
             IncomingURLHandler(coordinator: coordinator).handle(url: url)
         }
     }
@@ -202,11 +206,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
-        if connectingSceneSession.role == UISceneSession.Role.carTemplateApplication {
+        Self.sceneConfiguration(
+            role: connectingSceneSession.role,
+            activityTypes: options.userActivities.map(\.activityType)
+        )
+    }
+
+    static func sceneConfiguration(role: UISceneSession.Role, activityTypes: [String]) -> UISceneConfiguration {
+        if role == UISceneSession.Role.carTemplateApplication {
             return SceneActivity.carPlay.configuration
         } else {
-            let activity = options.userActivities
-                .compactMap { SceneActivity(activityIdentifier: $0.activityType) }
+            let activity = activityTypes
+                .compactMap { SceneActivity(activityIdentifier: $0) }
                 .first ?? .webView
 
             if activity == .webView {
@@ -217,7 +228,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 // scene; it restores quick-action handling lost when `WebViewSceneDelegate` was removed.
                 let configuration = UISceneConfiguration(
                     name: "WebView",
-                    sessionRole: connectingSceneSession.role
+                    sessionRole: role
                 )
                 configuration.delegateClass = QuickActionWindowSceneDelegate.self
                 return configuration
@@ -225,6 +236,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
             return activity.configuration
         }
+    }
+
+    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+        WebViewController.noteDiscardedSceneSessions(
+            withIdentifiers: Set(sceneSessions.map(\.persistentIdentifier))
+        )
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -276,7 +293,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         let dueToUserInteraction = sender != nil
 
-        Current.updater.check(dueToUserInteraction: dueToUserInteraction).done { [sceneManager] update in
+        Current.updater.check(dueToUserInteraction: dueToUserInteraction).done { [appCoordinator] update in
             let alert = UIAlertController(
                 title: L10n.Updater.UpdateAvailable.title,
                 message: nil,
@@ -291,10 +308,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ))
             alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: nil))
 
-            sceneManager.appCoordinator.done {
+            appCoordinator().done {
                 $0.present(alert, animated: true, completion: nil)
             }
-        }.catch { [sceneManager] error in
+        }.catch { [appCoordinator] error in
             Current.Log.error("check error: \(error)")
 
             if dueToUserInteraction {
@@ -305,67 +322,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 )
                 alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: nil))
 
-                sceneManager.appCoordinator.done {
+                appCoordinator().done {
                     $0.present(alert, animated: true, completion: nil)
                 }
             }
         }
     }
 
-    private func checkForAlerts() {
+    func checkForAlerts() {
+        let alerter = Current.serverAlerter
         firstly {
-            Current.serverAlerter.check(dueToUserInteraction: false)
-        }.done { [sceneManager] alert in
-            sceneManager.appCoordinator.done { controller in
+            alerter.check(dueToUserInteraction: false)
+        }.done { [appCoordinator] alert in
+            // Counted once there is a window to show it in: a background launch never shows the banner.
+            appCoordinator().done { controller in
+                alerter.markShown(alert: alert)
                 controller.show(alert: alert)
             }
         }.catch { error in
             Current.Log.error("check error: \(error)")
         }
-
-        showNotificationCategoryAlertIfNeeded()
-    }
-
-    private func showNotificationCategoryAlertIfNeeded() {
-        guard NotificationCategory.all().isEmpty == false else {
-            return
-        }
-
-        let userDefaults = UserDefaults.standard
-        let seenKey = "category-deprecation-3-" + Current.clientVersion().description
-
-        guard !userDefaults.bool(forKey: seenKey) else {
-            return
-        }
-
-        when(fulfilled: Current.apis.compactMap { $0.connection.caches.user.once().promise })
-            .done { [sceneManager] users in
-                guard users.contains(where: \.isAdmin) else {
-                    Current.Log.info("not showing because not an admin anywhere")
-                    return
-                }
-
-                let alert = UIAlertController(
-                    title: L10n.Alerts.Deprecations.NotificationCategory.title,
-                    message: L10n.Alerts.Deprecations.NotificationCategory.message("iOS-2022.4"),
-                    preferredStyle: .alert
-                )
-                alert.addAction(UIAlertAction(title: L10n.Nfc.List.learnMore, style: .default, handler: { _ in
-                    userDefaults.set(true, forKey: seenKey)
-                    openURLInBrowser(
-                        URL(string: "https://companion.home-assistant.io/app/ios/actionable-notifications")!,
-                        nil
-                    )
-                }))
-                alert.addAction(UIAlertAction(title: L10n.okLabel, style: .cancel, handler: { _ in
-                    userDefaults.set(true, forKey: seenKey)
-                }))
-                sceneManager.appCoordinator.done {
-                    $0.present(alert)
-                }
-            }.catch { error in
-                Current.Log.error("couldn't check for if user: \(error)")
-            }
     }
 
     private func setupWatchCommunicator() {
@@ -445,7 +421,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     private func setupModels() {
-        NotificationCategory.setupObserver()
         // Start the server-state subscriptions that keep GRDB models in sync
         // (zones via the states cache); without this, appZone is never populated
         // and region monitoring has nothing to track.
@@ -488,7 +463,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         AppIconShortcutItemsUpdater.start()
     }
 
-    private func migrateIfNeeded() {
+    func migrateIfNeeded() {
         resetLocalPush()
         resetShakeGesture()
         migrateRestoreLastURL()

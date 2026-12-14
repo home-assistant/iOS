@@ -39,6 +39,14 @@ struct IntentServerAppEntity: AppEntity, Sendable {
 
     static let defaultQuery = IntentServerAppEntityQuery()
 
+    /// The server whose entities a widget's pickers offer: the one picked in the configuration or,
+    /// while the configuration holds none, the one its server row shows by default, which is the
+    /// query's `defaultResult()`. A parameter that only shows its default has no value yet, so a
+    /// dependency on it reads nil, and the pickers would otherwise mix every server's entities.
+    static func pickerServerId(selected: String?) -> String? {
+        selected ?? Current.servers.all.first?.identifier.rawValue
+    }
+
     var id: String
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(

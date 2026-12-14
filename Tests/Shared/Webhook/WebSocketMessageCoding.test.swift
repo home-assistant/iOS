@@ -57,6 +57,18 @@ struct WebSocketMessageCodingTests {
         #expect(message.description.contains("type: result"))
     }
 
+    @Test func aReplyAnswersTheIncomingMessage() throws {
+        let incoming = try #require(WebSocketMessage(["type": "call_service", "id": 42, "command": "ping"]))
+
+        let reply = WebSocketMessage(incoming, ["answer": 1])
+
+        #expect(reply.ID == 42)
+        #expect(reply.MessageType == "result")
+        #expect(reply.Result?["answer"] as? Int == 1)
+        #expect(reply.Success == true)
+        #expect(reply.command == nil)
+    }
+
     @Test func encodingWritesOnlyPresentFields() throws {
         let decoded = try JSONDecoder().decode(
             WebSocketMessage.self,

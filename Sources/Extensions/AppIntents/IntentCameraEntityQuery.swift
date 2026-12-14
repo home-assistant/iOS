@@ -8,7 +8,13 @@ struct IntentCameraEntityQuery: EntityQuery, EntityStringQuery {
     var intent
 
     func entities(for identifiers: [String]) async throws -> [IntentCameraEntity] {
-        let cameras = try await cameraEntities().flatMap(\.1)
+        try await Self.entities(for: identifiers, server: intent?.server.shortcutServer())
+    }
+
+    /// Takes the server rather than reading the intent's, which only the system can fill in, so the
+    /// lookup can be tested.
+    static func entities(for identifiers: [String], server: Server?) async throws -> [IntentCameraEntity] {
+        let cameras = try await cameraEntities(server: server).flatMap(\.1)
         let matchedCameras = cameras.filter { identifiers.contains($0.id) }
         let matchedIdentifiers = Set(matchedCameras.map(\.id))
         let fallbackCameras = identifiers
@@ -18,16 +24,16 @@ struct IntentCameraEntityQuery: EntityQuery, EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<IntentCameraEntity> {
-        try await cameraCollection(matching: string)
+        try await Self.cameraCollection(server: intent?.server.shortcutServer(), matching: string)
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<IntentCameraEntity> {
-        try await cameraCollection()
+        try await Self.cameraCollection(server: intent?.server.shortcutServer())
     }
 
-    private func cameraCollection(matching string: String? = nil) async throws
+    static func cameraCollection(server: Server?, matching string: String? = nil) async throws
         -> IntentItemCollection<IntentCameraEntity> {
-        let sections = try await cameraEntities().map { server, cameras in
+        let sections = try await cameraEntities(server: server).map { server, cameras in
             let filteredCameras: [IntentCameraEntity]
             if let string, string.isEmpty == false {
                 filteredCameras = cameras.filter {
@@ -45,8 +51,8 @@ struct IntentCameraEntityQuery: EntityQuery, EntityStringQuery {
         return .init(sections: sections)
     }
 
-    private func cameraEntities() async throws -> [(Server, [IntentCameraEntity])] {
-        guard let server = intent?.server.shortcutServer() else {
+    private static func cameraEntities(server: Server?) async throws -> [(Server, [IntentCameraEntity])] {
+        guard let server else {
             return []
         }
 

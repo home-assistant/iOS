@@ -26,6 +26,15 @@ class LocationPermissionSensorTests: XCTestCase {
         super.tearDown()
     }
 
+    func testEveryStatusIsDescribed() {
+        XCTAssertEqual(CLAuthorizationStatus.notDetermined.description, "Not determined")
+        XCTAssertEqual(CLAuthorizationStatus.restricted.description, "Restricted")
+        XCTAssertEqual(CLAuthorizationStatus.denied.description, "Denied")
+        XCTAssertEqual(CLAuthorizationStatus.authorizedAlways.description, "Authorized Always")
+        XCTAssertEqual(CLAuthorizationStatus.authorizedWhenInUse.description, "Authorized when in use")
+        XCTAssertEqual(CLAuthorizationStatus(rawValue: 99)?.description, "Unknown")
+    }
+
     func testSensorReportsInjectedStatus() throws {
         Current.location.permissionStatus = { .authorizedAlways }
 

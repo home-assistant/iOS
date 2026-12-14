@@ -11,25 +11,28 @@ struct WidgetCustom: Widget {
         AppIntentConfiguration(
             kind: WidgetsKind.custom.rawValue,
             provider: WidgetCustomTimelineProvider()
-        ) { timelineEntry in
-            if let widget = timelineEntry.widget {
-                WidgetBasicContainerView(emptyViewGenerator: {
-                    AnyView(emptyView)
-                }, contents: modelsForWidget(
-                    widget,
-                    infoProvider: timelineEntry.magicItemInfoProvider,
-                    states: timelineEntry.entitiesState,
-                    showStates: timelineEntry.showStates
-                ), type: .custom, showLastUpdate: timelineEntry.showLastUpdateTime, widgetKind: .custom)
-            } else {
-                emptyView
-                    .widgetBackground(Color.clear)
-            }
+        ) { content(for: $0) }
+            .contentMarginsDisabledIfAvailable()
+            .configurationDisplayName(L10n.Widgets.Preview.Custom.title)
+            .description(L10n.Widgets.Preview.Custom.description)
+            .supportedFamilies(WidgetCustomSupportedFamilies.families)
+    }
+
+    @ViewBuilder
+    func content(for timelineEntry: WidgetCustomEntry) -> some View {
+        if let widget = timelineEntry.widget {
+            WidgetBasicContainerView(emptyViewGenerator: {
+                AnyView(emptyView)
+            }, contents: modelsForWidget(
+                widget,
+                infoProvider: timelineEntry.magicItemInfoProvider,
+                states: timelineEntry.entitiesState,
+                showStates: timelineEntry.showStates
+            ), type: .custom, showLastUpdate: timelineEntry.showLastUpdateTime, widgetKind: .custom)
+        } else {
+            emptyView
+                .widgetBackground(Color.clear)
         }
-        .contentMarginsDisabledIfAvailable()
-        .configurationDisplayName(L10n.Widgets.Preview.Custom.title)
-        .description(L10n.Widgets.Preview.Custom.description)
-        .supportedFamilies(WidgetCustomSupportedFamilies.families)
     }
 
     private var emptyView: some View {

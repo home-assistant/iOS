@@ -331,7 +331,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
         return item
     }
 
-    private func stepItem(
+    func stepItem(
         text: String,
         icon: MaterialDesignIcons,
         action: @escaping () -> Void

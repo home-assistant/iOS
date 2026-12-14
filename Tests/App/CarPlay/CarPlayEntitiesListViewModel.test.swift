@@ -205,6 +205,50 @@ final class CarPlayEntitiesListViewModelTests: XCTestCase {
         XCTAssertEqual(connection.pendingRequests.count, 1)
     }
 
+    /// A tap on a condensed row outside its elements releases CarPlay without running anything.
+    @available(iOS 26.0, *)
+    func testACondensedRowTapOutsideItsElementsRunsNothing() throws {
+        connectAPI()
+        try makeSut()
+        drainMainQueue()
+        let items = template.template.sections.flatMap(\.items)
+        let row = try XCTUnwrap(items.compactMap { $0 as? CPListImageRowItem }.first)
+        let released = expectation(description: "row handler released")
+
+        row.listImageRowHandler?(row, 99) { released.fulfill() }
+
+        wait(for: [released], timeout: 30)
+        XCTAssertTrue(connection.pendingRequests.isEmpty)
+    }
+
+    /// The plain rows used before iOS 26 run their entity, mark it executing until the server
+    /// answers, and refuse a repeat tap meanwhile.
+    func testAPlainRowRunsItsEntityOnceWhileItsCallIsInFlight() throws {
+        connectAPI()
+        try makeSut()
+        let provider = CarPlayEntityListItem(serverId: server.identifier.rawValue, entity: entity)
+        let row = try XCTUnwrap(template.listItems(entityProviders: [provider]).first)
+        let handler = try XCTUnwrap(row.handler)
+
+        let firstReleased = expectation(description: "first tap released")
+        handler(row) { firstReleased.fulfill() }
+        wait(for: [firstReleased], timeout: 30)
+        XCTAssertTrue(provider.isOperationInFlight)
+
+        let repeatReleased = expectation(description: "repeat tap released")
+        handler(row) { repeatReleased.fulfill() }
+        wait(for: [repeatReleased], timeout: 30)
+        XCTAssertEqual(connection.pendingRequests.count, 1)
+
+        let request = try XCTUnwrap(connection.pendingRequests.first)
+        request.completion(.success(.empty))
+        let deadline = Date().addingTimeInterval(30)
+        while provider.isOperationInFlight, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        XCTAssertFalse(provider.isOperationInFlight)
+    }
+
     /// `CarPlayPaginatedListTemplate` applies its rows asynchronously.
     private func drainMainQueue(cycles: Int = 3) {
         let drained = expectation(description: "main queue drained")

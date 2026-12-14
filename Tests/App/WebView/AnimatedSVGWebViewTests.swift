@@ -102,6 +102,74 @@ final class AnimatedSVGWebViewTests: XCTestCase {
         XCTAssertTrue(resumed, "Re-attaching the view should get the logo animating again")
     }
 
+    /// WebKit may stop the page while the app is in the background, so coming back restarts it.
+    func testReturningToTheForegroundResumesAStoppedAnimation() async throws {
+        let webView = AnimatedSVGWebView(resourceName: HomeAssistantStandByView.loadingLogoResourceName)
+        window.addSubview(webView)
+        let startedAnimating = await waitUntilAnimating(webView)
+        XCTAssertTrue(startedAnimating)
+        _ = try await webView.evaluateJavaScript(Self.pauseAnimationsScript)
+
+        NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        let resumed = await waitUntilAnimating(webView)
+        XCTAssertTrue(resumed)
+    }
+
+    /// A document whose SVG is gone answers the resume with nothing to animate, which reloads it.
+    func testADocumentWithNothingToAnimateIsReloaded() async throws {
+        let webView = AnimatedSVGWebView(resourceName: HomeAssistantStandByView.loadingLogoResourceName)
+        window.addSubview(webView)
+        let startedAnimating = await waitUntilAnimating(webView)
+        XCTAssertTrue(startedAnimating)
+        _ = try await webView.evaluateJavaScript(Self.emptyDocumentScript)
+        let emptied = try await webView.evaluateJavaScript(Self.isAnimatingScript) as? Bool
+        XCTAssertEqual(emptied, false, "Precondition: nothing is left to animate")
+
+        webView.removeFromSuperview()
+        window.addSubview(webView)
+
+        let reloaded = await waitUntilAnimating(webView)
+        XCTAssertTrue(reloaded)
+    }
+
+    func testALostOrFailedPageIsLoadedAgainWhileOnScreen() async throws {
+        let webView = AnimatedSVGWebView(resourceName: HomeAssistantStandByView.loadingLogoResourceName)
+        window.addSubview(webView)
+        let failures: [(AnimatedSVGWebView) -> Void] = [
+            { $0.webViewWebContentProcessDidTerminate($0) },
+            { $0.webView($0, didFail: nil, withError: URLError(.networkConnectionLost)) },
+            { $0.webView($0, didFailProvisionalNavigation: nil, withError: URLError(.cancelled)) },
+        ]
+
+        for fail in failures {
+            let animating = await waitUntilAnimating(webView)
+            XCTAssertTrue(animating)
+            _ = try await webView.evaluateJavaScript(Self.emptyDocumentScript)
+
+            fail(webView)
+
+            let reloaded = await waitUntilAnimating(webView)
+            XCTAssertTrue(reloaded)
+        }
+    }
+
+    func testAFailedPageOffScreenWaitsToBeShownBeforeReloading() async throws {
+        let webView = AnimatedSVGWebView(resourceName: HomeAssistantStandByView.loadingLogoResourceName)
+        window.addSubview(webView)
+        let animating = await waitUntilAnimating(webView)
+        XCTAssertTrue(animating)
+        _ = try await webView.evaluateJavaScript(Self.emptyDocumentScript)
+        webView.removeFromSuperview()
+
+        webView.webViewWebContentProcessDidTerminate(webView)
+        XCTAssertFalse(webView.isLoading)
+
+        window.addSubview(webView)
+        let reloaded = await waitUntilAnimating(webView)
+        XCTAssertTrue(reloaded)
+    }
+
     /// Polls the document instead of waiting a fixed delay: both the initial load and the resume run
     /// asynchronously inside WebKit, so there is no notification to await.
     private func waitUntilAnimating(_ webView: AnimatedSVGWebView, attempts: Int = 100) async -> Bool {
@@ -121,6 +189,13 @@ final class AnimatedSVGWebViewTests: XCTestCase {
         return animations.length > 0 && animations.every(function(animation) {
             return animation.playState === 'running';
         });
+    })()
+    """
+
+    private static let emptyDocumentScript = """
+    (function() {
+        document.body.innerHTML = '';
+        return true;
     })()
     """
 

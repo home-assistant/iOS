@@ -14,8 +14,11 @@ final class AssistSettingsViewModel: ObservableObject {
     @Published private(set) var selectedVoiceDisplayName = L10n.Assist.Settings.OnDeviceTts.defaultVoice
 
     private var cancellables = Set<AnyCancellable>()
+    private let speechLocales: SupportedSpeechLocales
 
-    init() {
+    /// Tests pass a locale list with a stubbed probe; the app uses the shared one.
+    init(speechLocales: SupportedSpeechLocales = .shared) {
+        self.speechLocales = speechLocales
         self.configuration = AssistConfiguration.config
 
         $configuration
@@ -31,7 +34,7 @@ final class AssistSettingsViewModel: ObservableObject {
     func loadSupportedSTTLocales() async {
         // On-device transcription is an iOS 17 feature, so older versions never show the list.
         guard #available(iOS 17.0, *) else { return }
-        supportedSTTLocales = await SupportedSpeechLocales.shared.locales()
+        supportedSTTLocales = await speechLocales.locales()
         selectDefaultSTTLocaleIfNeeded()
     }
 

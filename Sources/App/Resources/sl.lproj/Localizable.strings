@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Open URL?";
 "alerts.prompt.cancel" = "Prekliči";
 "alerts.prompt.ok" = "v redu";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Always Open";
 "announcement.drop_support.button" = "Continue";
 "announcement.drop_support.subtitle" = "After careful consideration, we will be discontinuing support for iOS 12, 13 and 14 in our upcoming updates.";
@@ -1634,6 +1635,10 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "Servers";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Add item";
 "settings.app_icon_shortcuts.duplicate_error" = "This item is already in your shortcuts.";
 "settings.app_icon_shortcuts.footer.title" = "iOS shows up to four shortcuts from the app icon quick actions menu.";
@@ -2107,6 +2112,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search.no_results.subtitle" = "Check the spelling or try a different search.";
 "settings.search.no_results.title" = "No results for “%@”";
 "settings.search.prompt" = "Search settings";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "quick actions, home screen, long press, launcher";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, features, testflight, sidebar";
 "settings.search_keywords.car_play" = "car, vehicle, driving, dashboard";
@@ -2217,7 +2223,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings.widgets.select.footer.title" = "Select a widget to add this entity to.";
 "settings.widgets.select.item_count.title" = "%li items";
 "settings.widgets.select.title" = "Add to Widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Your widgets";
 "settings_details.actions.actions_synced.empty" = "No Synced Actions";
 "settings_details.actions.actions_synced.footer" = "Actions defined in .yaml are not editable on device.";

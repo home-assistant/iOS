@@ -1,11 +1,6 @@
 import Shared
 import SwiftUI
 
-enum LocalAccessPermissionOptions: String {
-    case secure
-    case lessSecure
-}
-
 struct LocalAccessPermissionViewInNavigationView: View {
     @Environment(\.dismiss) private var dismiss
     let initialSelection: ConnectionSecurityLevel?

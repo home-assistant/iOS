@@ -223,6 +223,127 @@ final class WebViewControllerRetirementTests: XCTestCase {
         XCTAssertNil(sut.userActivity)
     }
 
+    /// The model that wired them is what they reach, and a retired controller can outlive it by a long
+    /// way: on the Mac the scene manager and SwiftUI both hold on to a closed window's controller.
+    func testRetiringLetsGoOfTheCallbacksIntoItsOwner() {
+        let sut = makeSUT()
+        weak var droppedOwner: NSObject?
+        autoreleasepool {
+            let owner = NSObject()
+            droppedOwner = owner
+            sut.resetFrontendAction = { _ = owner }
+            sut.onWebViewLoaded = { _ in _ = owner }
+        }
+
+        sut.retireFrontend()
+
+        XCTAssertNil(droppedOwner)
+        XCTAssertNil(sut.resetFrontendAction)
+        XCTAssertNil(sut.onWebViewLoaded)
+    }
+
+    /// The reconnect manager belongs to the model and can still hold the retired controller's recovery,
+    /// which would otherwise reload a page that must stay down.
+    func testARetiredControllerRecoversNothing() {
+        let (sut, webView) = makeSUTWithRecordingWebView()
+        var resetCount = 0
+        sut.resetFrontendAction = { resetCount += 1 }
+        sut.retireFrontend()
+
+        sut.recoverDisconnectedFrontend()
+
+        XCTAssertEqual(resetCount, 0)
+        XCTAssertEqual(webView.loadedURLs, [WebViewController.blankPageURLString])
+        XCTAssertEqual(webView.reloadCount, 0)
+    }
+
+    /// Resetting the frontend retires this controller from inside its own reset action.
+    func testRetiringFromInsideTheResetActionIsSafe() {
+        let sut = makeSUT()
+        var resetCount = 0
+        sut.resetFrontendAction = { [weak sut] in
+            resetCount += 1
+            sut?.retireFrontend()
+        }
+
+        sut.recoverDisconnectedFrontend()
+
+        XCTAssertEqual(resetCount, 1)
+        XCTAssertTrue(sut.isRetired)
+    }
+
+    /// The scene manager can hold a retired controller for as long as no other window takes its place.
+    func testRetiringStopsTheKioskAutoReload() {
+        let sut = makeSUT()
+        sut.applyAutoReload(.minutes10)
+
+        sut.retireFrontend()
+
+        XCTAssertNil(sut.autoReloadTimer)
+    }
+
+    /// Closing a Mac window discards its scene session. SwiftUI only dismantles the controller of a closed
+    /// window once the next one closes, and opening the app again builds a new one in a new session.
+    func testDiscardingTheSceneSessionOfAFrontendRetiresIt() {
+        let sut = makeSUT()
+        sut.observeConnectionNotifications()
+        sut.frontendSceneSessionIdentifier = "closed-window"
+
+        WebViewController.noteDiscardedSceneSessions(withIdentifiers: ["some-other-window", "closed-window"])
+
+        XCTAssertTrue(sut.isRetired)
+    }
+
+    func testDiscardingAnotherSceneSessionLeavesAFrontendRunning() {
+        let sut = makeSUT()
+        sut.observeConnectionNotifications()
+        sut.frontendSceneSessionIdentifier = "open-window"
+
+        WebViewController.noteDiscardedSceneSessions(withIdentifiers: ["closed-window"])
+
+        XCTAssertFalse(sut.isRetired)
+    }
+
+    /// A frontend that was never in a window has no session to lose.
+    func testDiscardingSceneSessionsLeavesAFrontendThatWasNeverShownRunning() {
+        let sut = makeSUT()
+        sut.observeConnectionNotifications()
+
+        WebViewController.noteDiscardedSceneSessions(withIdentifiers: ["closed-window"])
+
+        XCTAssertNil(sut.frontendSceneSessionIdentifier)
+        XCTAssertFalse(sut.isRetired)
+    }
+
+    /// The session has to be remembered while the view is in a window: once the scene lets go of its
+    /// windows, the frontend can no longer tell which session it was shown in.
+    func testAFrontendRemembersTheSceneSessionItIsShownIn() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let sut = makeSUT()
+        let window = UIWindow(windowScene: scene)
+        window.addSubview(sut.view)
+
+        sut.rememberFrontendSceneSession()
+        sut.view.removeFromSuperview()
+        sut.rememberFrontendSceneSession()
+
+        XCTAssertEqual(sut.frontendSceneSessionIdentifier, scene.session.persistentIdentifier)
+    }
+
+    /// The system reports discarded scene sessions to the app delegate, and the frontends hear of them
+    /// from there.
+    func testTheAppDelegatePassesDiscardedSceneSessionsOnToTheFrontends() throws {
+        let appDelegate = try XCTUnwrap(AppDelegate.shared)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let sut = makeSUT()
+        sut.observeConnectionNotifications()
+        sut.frontendSceneSessionIdentifier = scene.session.persistentIdentifier
+
+        appDelegate.application(UIApplication.shared, didDiscardSceneSessions: [scene.session])
+
+        XCTAssertTrue(sut.isRetired)
+    }
+
     private func makeSUT() -> WebViewController {
         makeSUTWithRecordingWebView().controller
     }

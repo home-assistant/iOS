@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "URL openen?";
 "alerts.prompt.cancel" = "Annuleren";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Altijd open";
 "announcement.drop_support.button" = "Doorgaan";
 "announcement.drop_support.subtitle" = "Na zorgvuldige overweging zullen we de ondersteuning voor iOS 12, 13 en 14 in onze komende updates stopzetten.";
@@ -1634,6 +1635,10 @@ Home Assistant is open source, komt op voor privacy en draait lokaal bij jou in 
 "server_identity.about.same_id.title" = "Twee servers met dezelfde ID";
 "server_identity.about.title" = "Over serveridentiteit";
 "servers_selection.title" = "Servers";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Voeg item toe";
 "settings.app_icon_shortcuts.duplicate_error" = "Dit item staat al in je snelkoppelingen.";
 "settings.app_icon_shortcuts.footer.title" = "iOS toont maximaal vier snelkoppelingen in het snelmenu van het app-icoon.";
@@ -2107,6 +2112,7 @@ Door te importeren worden alle categorieën die op dit scherm worden weergegeven
 "settings.search.no_results.subtitle" = "Controleer de spelling of probeer een andere zoekopdracht.";
 "settings.search.no_results.title" = "Geen resultaten voor '%@'";
 "settings.search.prompt" = "Instellingen zoeken";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "snelle acties, startscherm, lang indrukken, launcher";
 "settings.search_keywords.app_labs" = "experimenteel, bèta, labs, functies, TestFlight, zijbalk";
 "settings.search_keywords.car_play" = "auto, voertuig, rijden, dashboard";
@@ -2217,7 +2223,10 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "settings.widgets.select.footer.title" = "Selecteer een widget om deze entiteit aan toe te voegen.";
 "settings.widgets.select.item_count.title" = "%li items";
 "settings.widgets.select.title" = "Voeg toe aan widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Jouw widgets";
 "settings_details.actions.actions_synced.empty" = "Geen gesynchroniseerde acties";
 "settings_details.actions.actions_synced.footer" = "Acties die zijn gedefinieerd in .yaml, kunnen niet op het apparaat worden gewijzigd.";

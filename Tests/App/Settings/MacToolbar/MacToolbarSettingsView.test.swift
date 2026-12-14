@@ -93,4 +93,24 @@ struct MacToolbarSettingsViewTests {
             #expect(viewModel.items.isEmpty)
         }
     }
+
+    /// An item's trash button asks first; confirming removes the item from the toolbar.
+    @Test func confirmingTheTrashButtonRemovesTheItem() async throws {
+        let previous = Current.servers
+        Current.servers = FakeServerManager(initial: 0)
+        defer { Current.servers = previous }
+        let items = Self.items(serverId: "server")
+        try await SettingsTestDatabase.with({ db in try MacToolbarConfig(items: items).insert(db) }) { database in
+            let driver = await SwiftUIScreenDriver.show(MacToolbarSettingsView())
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 2) == 2 })
+
+            try await #require(driver.tapButton(titled: L10n.Settings.MacToolbar.removeAccessibilityLabel("Open gate")))
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Settings.MacToolbar.remove)
+            await #expect(driver.waitUntil { driver.rowCount(inSection: 2) == 1 })
+            let stored = try await database.read { db in try MacToolbarConfig.fetchOne(db)?.items.map(\.id) }
+            #expect(stored == ["light.kitchen"])
+        }
+    }
 }

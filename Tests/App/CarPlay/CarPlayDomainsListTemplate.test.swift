@@ -77,6 +77,25 @@ struct CarPlayDomainsListTemplateTests {
         }
     }
 
+    /// The plain rows used before iOS 26: one per domain, opening its entity list.
+    @Test func plainDomainRowsOpenTheirEntities() async throws {
+        try await withServers(1) { servers in
+            let viewModel = CarPlayDomainsListViewModel()
+            let sut = CarPlayDomainsListTemplate(viewModel: viewModel)
+            try sut.entitiesStateChange(
+                serverId: servers.all[0].identifier.rawValue,
+                entities: states(["light.kitchen"])
+            )
+
+            let rows = viewModel.listItems(domains: [.cover, .light]).compactMap { $0 as? CPListItem }
+            #expect(rows.map(\.text) == [Domain.cover.localizedDescription, Domain.light.localizedDescription])
+            #expect(rows.allSatisfy { $0.accessoryType == .disclosureIndicator })
+
+            CarPlayTestRows.tap(rows.last)
+            #expect(viewModel.entitiesListTemplate?.template.title == Domain.light.localizedDescription)
+        }
+    }
+
     @Test func withoutServersTheListIsEmptied() async throws {
         try await withServers(0) { _ in
             let viewModel = CarPlayDomainsListViewModel()

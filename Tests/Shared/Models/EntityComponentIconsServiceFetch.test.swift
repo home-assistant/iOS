@@ -72,4 +72,14 @@ struct EntityComponentIconsServiceFetchTests {
         // swiftformat:disable:next hoistTry
         #expect(try EntityComponentIconsResponse(data: .dictionary(["resources": ["light": "nope"]])).resources.isEmpty)
     }
+
+    /// A server without a usable URL has no connection to ask.
+    @Test func aServerWithoutAURLIsNeverAsked() async {
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.version = .init(major: 2026, minor: 1, patch: 0, prerelease: nil, build: nil)
+        }
+        let map = await EntityComponentIconsService().fetch(for: server)
+        #expect(map == nil)
+    }
 }

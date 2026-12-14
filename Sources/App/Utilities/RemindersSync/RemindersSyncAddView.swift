@@ -3,7 +3,11 @@ import SwiftUI
 
 struct RemindersSyncAddView: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var viewModel = RemindersSyncAddViewModel()
+    @StateObject private var viewModel: RemindersSyncAddViewModel
+
+    init(viewModel: RemindersSyncAddViewModel? = nil) {
+        self._viewModel = StateObject(wrappedValue: viewModel ?? RemindersSyncAddViewModel())
+    }
 
     var body: some View {
         NavigationView {

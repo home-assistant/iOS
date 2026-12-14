@@ -4,6 +4,7 @@ import GRDB
 import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// Walks the kiosk settings: the main screen, the screensaver settings with their clock and dimming
 /// pages, the sensors and the settings-entry customization, flipping every toggle on the way.
@@ -144,6 +145,108 @@ struct KioskSettingsViewRenderTests {
 
             let unreadable = KioskSettingsViewModel()
             #expect(!unreadable.settings.enabled)
+        }
+    }
+
+    // MARK: - Authentication and servers
+
+    /// `withKiosk`, with two loopback servers instead.
+    private func withLoopbackKiosk(_ settings: KioskSettings, _ body: () async throws -> Void) async throws {
+        let previousDatabase = Current.database
+        let previousKiosk = Current.kiosk
+        let previousSensors = Current.sensors
+        let previousServers = Current.servers
+        defer {
+            Current.database = previousDatabase
+            Current.kiosk = previousKiosk
+            Current.sensors = previousSensors
+            Current.servers = previousServers
+        }
+
+        Current.sensors = SensorContainer()
+        Current.servers = LoopbackServers.manager(count: 2)
+        let database = try SettingsTestDatabase.make()
+        Current.database = { database }
+        var settings = settings
+        settings.serverId = Current.servers.all.first?.identifier.rawValue
+        try await database.write { db in
+            try settings.insert(db, onConflict: .replace)
+        }
+        Current.kiosk = KioskModeManager()
+        try await body()
+    }
+
+    /// Without a passcode on the device there is nothing to authenticate with, so the screen opens.
+    @Test func authenticationUnavailableUnlocks() async throws {
+        try await withLoopbackKiosk(KioskSettings(enabled: true, requireAuthentication: true)) {
+            let context = ScriptedAuthenticationContext()
+            context.canAuthenticate = false
+            let viewModel = KioskSettingsViewModel { context }
+            #expect(!viewModel.isUnlocked)
+
+            viewModel.authenticateIfNeeded()
+
+            #expect(viewModel.isUnlocked)
+            #expect(context.evaluations == 0)
+        }
+    }
+
+    /// The locked screen asks for the device owner as it appears; a cancelled prompt keeps it locked,
+    /// and its unlock button asks again, which opens it once the owner is confirmed.
+    @Test func theLockedScreenUnlocksOnceTheOwnerIsConfirmed() async throws {
+        try await withLoopbackKiosk(KioskSettings(enabled: true, requireAuthentication: true)) {
+            let context = ScriptedAuthenticationContext()
+            context.succeeds = false
+            let viewModel = KioskSettingsViewModel { context }
+            let driver = await SwiftUIScreenDriver.show(KioskSettingsView(viewModel: viewModel))
+            defer { driver.close() }
+
+            try await #require(driver.waitUntil { context.evaluations == 1 })
+            await driver.settle()
+            #expect(!viewModel.isUnlocked)
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains(L10n.Kiosk.Authentication.lockedTitle))
+
+            context.succeeds = true
+            try await #require(driver.tapButton(titled: L10n.Kiosk.Authentication.unlockButton))
+
+            await #expect(driver.waitUntil { viewModel.isUnlocked })
+            #expect(context.evaluations == 2)
+        }
+    }
+
+    /// The settings entry's color pickers store the colors picked for it.
+    @Test func entryCustomizationStoresThePickedColors() async throws {
+        try await withLoopbackKiosk(KioskSettings(enabled: true)) {
+            let viewModel = KioskSettingsViewModel()
+            let driver = await SwiftUIScreenDriver.show(KioskSettingsEntryCustomizationView(viewModel: viewModel))
+            defer { driver.close() }
+
+            let wells = driver.views(of: UIColorWell.self)
+            try #require(wells.count == 2)
+            for well in wells {
+                well.selectedColor = .red
+                well.sendActions(for: .valueChanged)
+            }
+            await driver.settle()
+
+            #expect(viewModel.settings.settingsEntryBackgroundColor?.uppercased() == "FF0000")
+            #expect(viewModel.settings.settingsEntryIconColor?.uppercased() == "FF0000")
+        }
+    }
+
+    /// Picking another server for the kiosk clears the dashboard picked on the previous one.
+    @Test func pickingAnotherServerClearsTheDashboard() async throws {
+        try await withLoopbackKiosk(KioskSettings(enabled: true, dashboard: "lovelace-kiosk")) {
+            let viewModel = KioskSettingsViewModel()
+            #expect(viewModel.settings.dashboard == "lovelace-kiosk")
+            let driver = await SwiftUIScreenDriver.show(KioskSettingsView(viewModel: viewModel))
+            defer { driver.close() }
+
+            try await #require(driver.selectMenuItem("Loopback 1"))
+
+            await #expect(driver.waitUntil { viewModel.settings.serverId == "loopback-1" })
+            await #expect(driver.waitUntil { viewModel.settings.dashboard == nil })
         }
     }
 

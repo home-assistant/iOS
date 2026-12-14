@@ -24,7 +24,6 @@ final class NotificationTapActionPresenterTests: XCTestCase {
     @MainActor
     override func setUp() async throws {
         database = try DatabaseQueue()
-        try NotificationCategoryTable().createIfNeeded(database: database)
         try NotificationSnoozeActionTable().createIfNeeded(database: database)
         previousDatabase = Current.database
         Current.database = { self.database }
@@ -98,31 +97,12 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertEqual(alert.actions.last?.style, .cancel)
     }
 
+    /// Actions come from the payload alone: naming a category brings none of its own.
     @MainActor
-    func testOffersTheActionsTheNotificationsCategoryWasConfiguredWith() throws {
-        save(category: "ALARM", actions: [
-            NotificationAction(identifier: "DISARM", title: "Disarm"),
-        ])
-
-        // Payloads spell the category however they like; the app stores it uppercased.
-        let alert = try presentedAlert(for: content(category: "alarm"))
-
-        XCTAssertEqual(alert.actions.map(\.title), ["Disarm", L10n.cancelLabel])
-    }
-
-    @MainActor
-    func testPrefersThePayloadsActionsOverTheCategorys() {
-        save(category: "ALARM", actions: [NotificationAction(identifier: "DISARM", title: "Disarm")])
-
-        let actions = NotificationTapActionPresenter.actions(
-            for: content(
-                category: "ALARM",
-                userInfo: ["actions": [["identifier": "OPEN", "title": "Open the gate"]]]
-            ),
-            server: server
-        )
-
-        XCTAssertEqual(actions.map(\.identifier), ["OPEN"])
+    func testOffersNothingForANotificationThatOnlyNamesACategory() {
+        XCTAssertTrue(NotificationTapActionPresenter.actions(for: content(category: "ALARM")).isEmpty)
+        XCTAssertFalse(sut.present(for: content(category: "ALARM"), server: server))
+        XCTAssertTrue(coordinator.presentedViewControllers.isEmpty)
     }
 
     @MainActor
@@ -138,33 +118,7 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         let content = content(category: "UNKNOWN")
 
         XCTAssertFalse(content.userInfoActions.isEmpty, "the system does put snooze presets on this one")
-        XCTAssertTrue(NotificationTapActionPresenter.actions(for: content, server: server).isEmpty)
-    }
-
-    /// A category is stored under its identifier alone, so the row on file may belong to a different
-    /// server — whose actions would be fired against this notification's server.
-    @MainActor
-    func testIgnoresACategoryThatBelongsToAnotherServer() {
-        save(category: "ALARM", serverIdentifier: "another-server", actions: [
-            NotificationAction(identifier: "DISARM", title: "Disarm"),
-        ])
-
-        let content = content(category: "ALARM")
-
-        XCTAssertTrue(NotificationTapActionPresenter.actions(for: content, server: server).isEmpty)
-        XCTAssertFalse(sut.present(for: content, server: server))
-    }
-
-    /// A category made on the device belongs to every server, so it still has actions to offer.
-    @MainActor
-    func testOffersACategoryThatBelongsToNoServer() {
-        save(category: "ALARM", serverIdentifier: "", actions: [
-            NotificationAction(identifier: "DISARM", title: "Disarm"),
-        ])
-
-        let actions = NotificationTapActionPresenter.actions(for: content(category: "ALARM"), server: server)
-
-        XCTAssertEqual(actions.map(\.identifier), ["DISARM"])
+        XCTAssertTrue(NotificationTapActionPresenter.actions(for: content).isEmpty)
     }
 
     /// The app cannot reproduce the unlock gate the system puts on an action that requires
@@ -183,11 +137,11 @@ final class NotificationTapActionPresenterTests: XCTestCase {
 
     @MainActor
     func testOffersNothingWhenEveryActionRequiresAuthentication() {
-        save(category: "ALARM", actions: [
-            NotificationAction(identifier: "DISARM", title: "Disarm", authenticationRequired: true),
+        let content = content(userInfo: [
+            "actions": [["identifier": "DISARM", "title": "Disarm", "authenticationRequired": true]],
         ])
 
-        XCTAssertFalse(sut.present(for: content(category: "ALARM"), server: server))
+        XCTAssertFalse(sut.present(for: content, server: server))
         XCTAssertTrue(coordinator.presentedViewControllers.isEmpty)
     }
 
@@ -323,6 +277,45 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         XCTAssertNil(api.receivedInfo, "nothing is sent until there is something to send")
     }
 
+    /// Runs what tapping `title` in `alert` would run.
+    private func tap(_ title: String, in alert: UIAlertController) throws {
+        let action = try XCTUnwrap(alert.actions.first { $0.title == title })
+        typealias Handler = @convention(block) (UIAlertAction) -> Void
+        let block = try XCTUnwrap(action.value(forKey: "handler"))
+        unsafeBitCast(block as AnyObject, to: Handler.self)(action)
+    }
+
+    @MainActor
+    func testTappingAnActionInTheAlertRunsIt() throws {
+        let alert = sut.makeAlert(
+            for: [NotificationAction(identifier: "OPEN", title: "Open the gate")],
+            content: content(category: "GATE"),
+            server: server
+        )
+
+        try tap("Open the gate", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "OPEN")
+        XCTAssertEqual(api.receivedInfo?.category, "GATE")
+    }
+
+    @MainActor
+    func testTappingSendInTheReplyAlertSendsWhatWasTyped() throws {
+        let action = NotificationAction(
+            identifier: "REPLY",
+            title: "Reply",
+            textInput: true,
+            textInputButtonTitle: "Send"
+        )
+        let alert = sut.makeTextInputAlert(for: action, content: content(), server: server)
+        alert.textFields?.first?.text = "five minutes"
+
+        try tap("Send", in: alert)
+
+        XCTAssertEqual(api.receivedInfo?.identifier, "REPLY")
+        XCTAssertEqual(api.receivedInfo?.textInput, "five minutes")
+    }
+
     /// The reply alert is where the text comes from, so sending reads it back out of that alert.
     @MainActor
     func testSendsWhatWasTypedIntoTheReplyAlert() {
@@ -427,19 +420,6 @@ final class NotificationTapActionPresenterTests: XCTestCase {
         content.categoryIdentifier = category
         content.userInfo = userInfo
         return content
-    }
-
-    private func save(
-        category identifier: String,
-        serverIdentifier: String? = nil,
-        actions: [NotificationAction]
-    ) {
-        NotificationCategory(
-            identifier: identifier,
-            serverIdentifier: serverIdentifier ?? server.identifier.rawValue,
-            name: identifier,
-            actions: actions
-        ).save()
     }
 
     /// Offers `content`'s actions and returns the alert that reached the screen. Presentation goes

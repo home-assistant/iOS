@@ -12,24 +12,50 @@ import Foundation
 public enum CoreStrings {
   /// Active
   public static var commonStateActive: String { return CoreStrings.tr("Core", "common::state::active") }
+  /// Auto
+  public static var commonStateAuto: String { return CoreStrings.tr("Core", "common::state::auto") }
+  /// Charging
+  public static var commonStateCharging: String { return CoreStrings.tr("Core", "common::state::charging") }
   /// Closed
   public static var commonStateClosed: String { return CoreStrings.tr("Core", "common::state::closed") }
+  /// Closing
+  public static var commonStateClosing: String { return CoreStrings.tr("Core", "common::state::closing") }
   /// Connected
   public static var commonStateConnected: String { return CoreStrings.tr("Core", "common::state::connected") }
   /// Disabled
   public static var commonStateDisabled: String { return CoreStrings.tr("Core", "common::state::disabled") }
+  /// Discharging
+  public static var commonStateDischarging: String { return CoreStrings.tr("Core", "common::state::discharging") }
   /// Disconnected
   public static var commonStateDisconnected: String { return CoreStrings.tr("Core", "common::state::disconnected") }
+  /// Empty
+  public static var commonStateEmpty: String { return CoreStrings.tr("Core", "common::state::empty") }
   /// Enabled
   public static var commonStateEnabled: String { return CoreStrings.tr("Core", "common::state::enabled") }
+  /// Error
+  public static var commonStateError: String { return CoreStrings.tr("Core", "common::state::error") }
+  /// Fault
+  public static var commonStateFault: String { return CoreStrings.tr("Core", "common::state::fault") }
+  /// Full
+  public static var commonStateFull: String { return CoreStrings.tr("Core", "common::state::full") }
+  /// High
+  public static var commonStateHigh: String { return CoreStrings.tr("Core", "common::state::high") }
   /// Home
   public static var commonStateHome: String { return CoreStrings.tr("Core", "common::state::home") }
   /// Idle
   public static var commonStateIdle: String { return CoreStrings.tr("Core", "common::state::idle") }
   /// Locked
   public static var commonStateLocked: String { return CoreStrings.tr("Core", "common::state::locked") }
+  /// Low
+  public static var commonStateLow: String { return CoreStrings.tr("Core", "common::state::low") }
+  /// Manual
+  public static var commonStateManual: String { return CoreStrings.tr("Core", "common::state::manual") }
+  /// Medium
+  public static var commonStateMedium: String { return CoreStrings.tr("Core", "common::state::medium") }
   /// No
   public static var commonStateNo: String { return CoreStrings.tr("Core", "common::state::no") }
+  /// Normal
+  public static var commonStateNormal: String { return CoreStrings.tr("Core", "common::state::normal") }
   /// Away
   public static var commonStateNotHome: String { return CoreStrings.tr("Core", "common::state::not_home") }
   /// Off
@@ -38,26 +64,66 @@ public enum CoreStrings {
   public static var commonStateOn: String { return CoreStrings.tr("Core", "common::state::on") }
   /// Open
   public static var commonStateOpen: String { return CoreStrings.tr("Core", "common::state::open") }
+  /// Opening
+  public static var commonStateOpening: String { return CoreStrings.tr("Core", "common::state::opening") }
   /// Paused
   public static var commonStatePaused: String { return CoreStrings.tr("Core", "common::state::paused") }
   /// Standby
   public static var commonStateStandby: String { return CoreStrings.tr("Core", "common::state::standby") }
+  /// Stopped
+  public static var commonStateStopped: String { return CoreStrings.tr("Core", "common::state::stopped") }
   /// Unlocked
   public static var commonStateUnlocked: String { return CoreStrings.tr("Core", "common::state::unlocked") }
+  /// Very high
+  public static var commonStateVeryHigh: String { return CoreStrings.tr("Core", "common::state::very_high") }
+  /// Very low
+  public static var commonStateVeryLow: String { return CoreStrings.tr("Core", "common::state::very_low") }
   /// Yes
   public static var commonStateYes: String { return CoreStrings.tr("Core", "common::state::yes") }
   /// AI task
   public static var componentAiTaskTitle: String { return CoreStrings.tr("Core", "component::ai_task::title") }
   /// Off
   public static var componentAirzoneEntitySelectSleepTimesStateOff: String { return CoreStrings.tr("Core", "component::airzone::entity::select::sleep_times::state::off") }
+  /// Armed
+  public static var componentAlarmControlPanelEntityComponentStateArmed: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed") }
+  /// Armed away
+  public static var componentAlarmControlPanelEntityComponentStateArmedAway: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed_away") }
+  /// Armed custom bypass
+  public static var componentAlarmControlPanelEntityComponentStateArmedCustomBypass: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed_custom_bypass") }
+  /// Armed home
+  public static var componentAlarmControlPanelEntityComponentStateArmedHome: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed_home") }
+  /// Armed night
+  public static var componentAlarmControlPanelEntityComponentStateArmedNight: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed_night") }
+  /// Armed vacation
+  public static var componentAlarmControlPanelEntityComponentStateArmedVacation: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::armed_vacation") }
+  /// Arming
+  public static var componentAlarmControlPanelEntityComponentStateArming: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::arming") }
+  /// Disarmed
+  public static var componentAlarmControlPanelEntityComponentStateDisarmed: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::disarmed") }
+  /// Disarming
+  public static var componentAlarmControlPanelEntityComponentStateDisarming: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::disarming") }
+  /// Pending
+  public static var componentAlarmControlPanelEntityComponentStatePending: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::pending") }
+  /// Triggered
+  public static var componentAlarmControlPanelEntityComponentStateTriggered: String { return CoreStrings.tr("Core", "component::alarm_control_panel::entity_component::_::state::triggered") }
   /// Alarm control panel
   public static var componentAlarmControlPanelTitle: String { return CoreStrings.tr("Core", "component::alarm_control_panel::title") }
   /// Idle
   public static var componentAlertEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::alert::entity_component::_::state::idle") }
+  /// Acknowledged
+  public static var componentAlertEntityComponentStateOff: String { return CoreStrings.tr("Core", "component::alert::entity_component::_::state::off") }
   /// Active
   public static var componentAlertEntityComponentStateOn: String { return CoreStrings.tr("Core", "component::alert::entity_component::_::state::on") }
   /// Alert
   public static var componentAlertTitle: String { return CoreStrings.tr("Core", "component::alert::title") }
+  /// Idle
+  public static var componentAssistSatelliteEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::assist_satellite::entity_component::_::state::idle") }
+  /// Listening
+  public static var componentAssistSatelliteEntityComponentStateListening: String { return CoreStrings.tr("Core", "component::assist_satellite::entity_component::_::state::listening") }
+  /// Processing
+  public static var componentAssistSatelliteEntityComponentStateProcessing: String { return CoreStrings.tr("Core", "component::assist_satellite::entity_component::_::state::processing") }
+  /// Responding
+  public static var componentAssistSatelliteEntityComponentStateResponding: String { return CoreStrings.tr("Core", "component::assist_satellite::entity_component::_::state::responding") }
   /// Assist satellite
   public static var componentAssistSatelliteTitle: String { return CoreStrings.tr("Core", "component::assist_satellite::title") }
   /// Off
@@ -114,12 +180,28 @@ public enum CoreStrings {
   public static var componentCalendarTitle: String { return CoreStrings.tr("Core", "component::calendar::title") }
   /// Idle
   public static var componentCameraEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::camera::entity_component::_::state::idle") }
+  /// Recording
+  public static var componentCameraEntityComponentStateRecording: String { return CoreStrings.tr("Core", "component::camera::entity_component::_::state::recording") }
+  /// Streaming
+  public static var componentCameraEntityComponentStateStreaming: String { return CoreStrings.tr("Core", "component::camera::entity_component::_::state::streaming") }
   /// Disabled
   public static var componentCameraEntityComponentStateAttributesMotionDetectionStateFalse: String { return CoreStrings.tr("Core", "component::camera::entity_component::_::state_attributes::motion_detection::state::false") }
   /// Enabled
   public static var componentCameraEntityComponentStateAttributesMotionDetectionStateTrue: String { return CoreStrings.tr("Core", "component::camera::entity_component::_::state_attributes::motion_detection::state::true") }
   /// Camera
   public static var componentCameraTitle: String { return CoreStrings.tr("Core", "component::camera::title") }
+  /// Auto
+  public static var componentClimateEntityComponentStateAuto: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::auto") }
+  /// Cool
+  public static var componentClimateEntityComponentStateCool: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::cool") }
+  /// Dry
+  public static var componentClimateEntityComponentStateDry: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::dry") }
+  /// Fan only
+  public static var componentClimateEntityComponentStateFanOnly: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::fan_only") }
+  /// Heat
+  public static var componentClimateEntityComponentStateHeat: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::heat") }
+  /// Heat/Cool
+  public static var componentClimateEntityComponentStateHeatCool: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::heat_cool") }
   /// Off
   public static var componentClimateEntityComponentStateOff: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state::off") }
   /// Off
@@ -138,6 +220,10 @@ public enum CoreStrings {
   public static var componentClimateEntityComponentStateAttributesSwingModeStateOn: String { return CoreStrings.tr("Core", "component::climate::entity_component::_::state_attributes::swing_mode::state::on") }
   /// Climate
   public static var componentClimateTitle: String { return CoreStrings.tr("Core", "component::climate::title") }
+  /// Configure
+  public static var componentConfiguratorEntityComponentStateConfigure: String { return CoreStrings.tr("Core", "component::configurator::entity_component::_::state::configure") }
+  /// Configured
+  public static var componentConfiguratorEntityComponentStateConfigured: String { return CoreStrings.tr("Core", "component::configurator::entity_component::_::state::configured") }
   /// Configurator
   public static var componentConfiguratorTitle: String { return CoreStrings.tr("Core", "component::configurator::title") }
   /// Counter
@@ -148,8 +234,14 @@ public enum CoreStrings {
   public static var componentCounterEntityComponentStateAttributesEditableStateTrue: String { return CoreStrings.tr("Core", "component::counter::entity_component::_::state_attributes::editable::state::true") }
   /// Closed
   public static var componentCoverEntityComponentStateClosed: String { return CoreStrings.tr("Core", "component::cover::entity_component::_::state::closed") }
+  /// Closing
+  public static var componentCoverEntityComponentStateClosing: String { return CoreStrings.tr("Core", "component::cover::entity_component::_::state::closing") }
   /// Open
   public static var componentCoverEntityComponentStateOpen: String { return CoreStrings.tr("Core", "component::cover::entity_component::_::state::open") }
+  /// Opening
+  public static var componentCoverEntityComponentStateOpening: String { return CoreStrings.tr("Core", "component::cover::entity_component::_::state::opening") }
+  /// Stopped
+  public static var componentCoverEntityComponentStateStopped: String { return CoreStrings.tr("Core", "component::cover::entity_component::_::state::stopped") }
   /// Cover
   public static var componentCoverTitle: String { return CoreStrings.tr("Core", "component::cover::title") }
   /// Date
@@ -204,10 +296,14 @@ public enum CoreStrings {
   public static var componentGroupEntityComponentStateNotHome: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::not_home") }
   /// Off
   public static var componentGroupEntityComponentStateOff: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::off") }
+  /// OK
+  public static var componentGroupEntityComponentStateOk: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::ok") }
   /// On
   public static var componentGroupEntityComponentStateOn: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::on") }
   /// Open
   public static var componentGroupEntityComponentStateOpen: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::open") }
+  /// Problem
+  public static var componentGroupEntityComponentStateProblem: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::problem") }
   /// Unlocked
   public static var componentGroupEntityComponentStateUnlocked: String { return CoreStrings.tr("Core", "component::group::entity_component::_::state::unlocked") }
   /// Group
@@ -326,8 +422,18 @@ public enum CoreStrings {
   public static var componentInputTextTitle: String { return CoreStrings.tr("Core", "component::input_text::title") }
   /// Idle
   public static var componentIppEntitySensorPrinterStateIdle: String { return CoreStrings.tr("Core", "component::ipp::entity::sensor::printer::state::idle") }
+  /// Docked
+  public static var componentLawnMowerEntityComponentStateDocked: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::docked") }
+  /// Error
+  public static var componentLawnMowerEntityComponentStateError: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::error") }
+  /// Idle
+  public static var componentLawnMowerEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::idle") }
+  /// Mowing
+  public static var componentLawnMowerEntityComponentStateMowing: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::mowing") }
   /// Paused
   public static var componentLawnMowerEntityComponentStatePaused: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::paused") }
+  /// Returning
+  public static var componentLawnMowerEntityComponentStateReturning: String { return CoreStrings.tr("Core", "component::lawn_mower::entity_component::_::state::returning") }
   /// Lawn mower
   public static var componentLawnMowerTitle: String { return CoreStrings.tr("Core", "component::lawn_mower::title") }
   /// Off
@@ -346,16 +452,28 @@ public enum CoreStrings {
   public static var componentLitterrobotPlatformSensorStateLitterrobotStatusCodeP: String { return CoreStrings.tr("Core", "component::litterrobot::platform::sensor::state::litterrobot__status_code::p") }
   /// Enabled
   public static var componentLitterrobotServicesSetSleepModeFieldsEnabledName: String { return CoreStrings.tr("Core", "component::litterrobot::services::set_sleep_mode::fields::enabled::name") }
+  /// Jammed
+  public static var componentLockEntityComponentStateJammed: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::jammed") }
   /// Locked
   public static var componentLockEntityComponentStateLocked: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::locked") }
+  /// Locking
+  public static var componentLockEntityComponentStateLocking: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::locking") }
+  /// Open
+  public static var componentLockEntityComponentStateOpen: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::open") }
+  /// Opening
+  public static var componentLockEntityComponentStateOpening: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::opening") }
   /// Unlocked
   public static var componentLockEntityComponentStateUnlocked: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::unlocked") }
+  /// Unlocking
+  public static var componentLockEntityComponentStateUnlocking: String { return CoreStrings.tr("Core", "component::lock::entity_component::_::state::unlocking") }
   /// Lock
   public static var componentLockTitle: String { return CoreStrings.tr("Core", "component::lock::title") }
   /// Off
   public static var componentLutronCasetaDeviceAutomationTriggerSubtypeOff: String { return CoreStrings.tr("Core", "component::lutron_caseta::device_automation::trigger_subtype::off") }
   /// On
   public static var componentLutronCasetaDeviceAutomationTriggerSubtypeOn: String { return CoreStrings.tr("Core", "component::lutron_caseta::device_automation::trigger_subtype::on") }
+  /// Buffering
+  public static var componentMediaPlayerEntityComponentStateBuffering: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::buffering") }
   /// Idle
   public static var componentMediaPlayerEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::idle") }
   /// Off
@@ -364,6 +482,8 @@ public enum CoreStrings {
   public static var componentMediaPlayerEntityComponentStateOn: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::on") }
   /// Paused
   public static var componentMediaPlayerEntityComponentStatePaused: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::paused") }
+  /// Playing
+  public static var componentMediaPlayerEntityComponentStatePlaying: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::playing") }
   /// Standby
   public static var componentMediaPlayerEntityComponentStateStandby: String { return CoreStrings.tr("Core", "component::media_player::entity_component::_::state::standby") }
   /// No
@@ -406,6 +526,10 @@ public enum CoreStrings {
   public static var componentPersonEntityComponentStateNotHome: String { return CoreStrings.tr("Core", "component::person::entity_component::_::state::not_home") }
   /// Person
   public static var componentPersonTitle: String { return CoreStrings.tr("Core", "component::person::title") }
+  /// OK
+  public static var componentPlantEntityComponentStateOk: String { return CoreStrings.tr("Core", "component::plant::entity_component::_::state::ok") }
+  /// Problem
+  public static var componentPlantEntityComponentStateProblem: String { return CoreStrings.tr("Core", "component::plant::entity_component::_::state::problem") }
   /// Plant Monitor
   public static var componentPlantTitle: String { return CoreStrings.tr("Core", "component::plant::title") }
   /// Home
@@ -530,6 +654,10 @@ public enum CoreStrings {
   public static var componentSirenTitle: String { return CoreStrings.tr("Core", "component::siren::title") }
   /// Sleep
   public static var componentStarlinkEntityBinarySensorPowerSaveIdleName: String { return CoreStrings.tr("Core", "component::starlink::entity::binary_sensor::power_save_idle::name") }
+  /// Above horizon
+  public static var componentSunEntityComponentStateAboveHorizon: String { return CoreStrings.tr("Core", "component::sun::entity_component::_::state::above_horizon") }
+  /// Below horizon
+  public static var componentSunEntityComponentStateBelowHorizon: String { return CoreStrings.tr("Core", "component::sun::entity_component::_::state::below_horizon") }
   /// Sun
   public static var componentSunTitle: String { return CoreStrings.tr("Core", "component::sun::title") }
   /// Off
@@ -608,6 +736,10 @@ public enum CoreStrings {
   public static var componentTuyaPlatformSelectStateTuyaRelayStatusPowerOn: String { return CoreStrings.tr("Core", "component::tuya::platform::select::state::tuya__relay_status::power_on") }
   /// Closed
   public static var componentTuyaPlatformSelectStateTuyaVacuumCisternClosed: String { return CoreStrings.tr("Core", "component::tuya::platform::select::state::tuya__vacuum_cistern::closed") }
+  /// Up-to-date
+  public static var componentUpdateEntityComponentStateOff: String { return CoreStrings.tr("Core", "component::update::entity_component::_::state::off") }
+  /// Update available
+  public static var componentUpdateEntityComponentStateOn: String { return CoreStrings.tr("Core", "component::update::entity_component::_::state::on") }
   /// No
   public static var componentUpdateEntityComponentStateAttributesAutoUpdateStateFalse: String { return CoreStrings.tr("Core", "component::update::entity_component::_::state_attributes::auto_update::state::false") }
   /// Yes
@@ -618,6 +750,12 @@ public enum CoreStrings {
   public static var componentUpdateEntityComponentStateAttributesInProgressStateTrue: String { return CoreStrings.tr("Core", "component::update::entity_component::_::state_attributes::in_progress::state::true") }
   /// Update
   public static var componentUpdateTitle: String { return CoreStrings.tr("Core", "component::update::title") }
+  /// Cleaning
+  public static var componentVacuumEntityComponentStateCleaning: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::cleaning") }
+  /// Docked
+  public static var componentVacuumEntityComponentStateDocked: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::docked") }
+  /// Error
+  public static var componentVacuumEntityComponentStateError: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::error") }
   /// Idle
   public static var componentVacuumEntityComponentStateIdle: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::idle") }
   /// Off
@@ -626,22 +764,72 @@ public enum CoreStrings {
   public static var componentVacuumEntityComponentStateOn: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::on") }
   /// Paused
   public static var componentVacuumEntityComponentStatePaused: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::paused") }
+  /// Returning to dock
+  public static var componentVacuumEntityComponentStateReturning: String { return CoreStrings.tr("Core", "component::vacuum::entity_component::_::state::returning") }
   /// Vacuum
   public static var componentVacuumTitle: String { return CoreStrings.tr("Core", "component::vacuum::title") }
   /// Closed
   public static var componentValveEntityComponentStateClosed: String { return CoreStrings.tr("Core", "component::valve::entity_component::_::state::closed") }
+  /// Closing
+  public static var componentValveEntityComponentStateClosing: String { return CoreStrings.tr("Core", "component::valve::entity_component::_::state::closing") }
   /// Open
   public static var componentValveEntityComponentStateOpen: String { return CoreStrings.tr("Core", "component::valve::entity_component::_::state::open") }
+  /// Opening
+  public static var componentValveEntityComponentStateOpening: String { return CoreStrings.tr("Core", "component::valve::entity_component::_::state::opening") }
+  /// Stopped
+  public static var componentValveEntityComponentStateStopped: String { return CoreStrings.tr("Core", "component::valve::entity_component::_::state::stopped") }
   /// Valve
   public static var componentValveTitle: String { return CoreStrings.tr("Core", "component::valve::title") }
+  /// Eco
+  public static var componentWaterHeaterEntityComponentStateEco: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::eco") }
+  /// Electric
+  public static var componentWaterHeaterEntityComponentStateElectric: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::electric") }
+  /// Gas
+  public static var componentWaterHeaterEntityComponentStateGas: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::gas") }
+  /// Heat pump
+  public static var componentWaterHeaterEntityComponentStateHeatPump: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::heat_pump") }
+  /// High demand
+  public static var componentWaterHeaterEntityComponentStateHighDemand: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::high_demand") }
   /// Off
   public static var componentWaterHeaterEntityComponentStateOff: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::off") }
+  /// Performance
+  public static var componentWaterHeaterEntityComponentStatePerformance: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state::performance") }
   /// Off
   public static var componentWaterHeaterEntityComponentStateAttributesAwayModeStateOff: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state_attributes::away_mode::state::off") }
   /// On
   public static var componentWaterHeaterEntityComponentStateAttributesAwayModeStateOn: String { return CoreStrings.tr("Core", "component::water_heater::entity_component::_::state_attributes::away_mode::state::on") }
   /// Water heater
   public static var componentWaterHeaterTitle: String { return CoreStrings.tr("Core", "component::water_heater::title") }
+  /// Clear, night
+  public static var componentWeatherEntityComponentStateClearNight: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::clear-night") }
+  /// Cloudy
+  public static var componentWeatherEntityComponentStateCloudy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::cloudy") }
+  /// Exceptional
+  public static var componentWeatherEntityComponentStateExceptional: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::exceptional") }
+  /// Fog
+  public static var componentWeatherEntityComponentStateFog: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::fog") }
+  /// Hail
+  public static var componentWeatherEntityComponentStateHail: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::hail") }
+  /// Lightning
+  public static var componentWeatherEntityComponentStateLightning: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::lightning") }
+  /// Lightning, rainy
+  public static var componentWeatherEntityComponentStateLightningRainy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::lightning-rainy") }
+  /// Partly cloudy
+  public static var componentWeatherEntityComponentStatePartlycloudy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::partlycloudy") }
+  /// Pouring
+  public static var componentWeatherEntityComponentStatePouring: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::pouring") }
+  /// Rainy
+  public static var componentWeatherEntityComponentStateRainy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::rainy") }
+  /// Snowy
+  public static var componentWeatherEntityComponentStateSnowy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::snowy") }
+  /// Snowy, rainy
+  public static var componentWeatherEntityComponentStateSnowyRainy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::snowy-rainy") }
+  /// Sunny
+  public static var componentWeatherEntityComponentStateSunny: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::sunny") }
+  /// Windy
+  public static var componentWeatherEntityComponentStateWindy: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::windy") }
+  /// Windy, cloudy
+  public static var componentWeatherEntityComponentStateWindyVariant: String { return CoreStrings.tr("Core", "component::weather::entity_component::_::state::windy-variant") }
   /// Weather
   public static var componentWeatherTitle: String { return CoreStrings.tr("Core", "component::weather::title") }
   /// Paused

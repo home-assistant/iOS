@@ -23,7 +23,11 @@ private final class FakeLocationManager: LocationManagerProtocol {
     var currentPermissionState: LocationPermissionState { permissionState }
     var accuracyAuthorization: CLAccuracyAuthorization { accuracy }
     var isLocationServicesEnabled: Bool { true }
-    func requestLocationPermission() {}
+    private(set) var permissionRequests = 0
+    func requestLocationPermission() {
+        permissionRequests += 1
+    }
+
     func requestTemporaryFullAccuracyAuthorization(purposeKey: String, completion: @escaping (Error?) -> Void) {
         completion(nil)
     }
@@ -313,6 +317,128 @@ struct ConnectionURLViewTests {
 
         #expect(controller.presentedViewController != nil)
         #expect(!(controller.presentedViewController is UIAlertController))
+    }
+
+    // MARK: - Home network rows, security level and failed checks
+
+    /// Runs `body` with no servers, a granted location permission and URL checks held for the test,
+    /// against an internal URL editor for a server on a closed loopback port.
+    private func withLoopbackEditor(
+        _ body: (Server, ConnectionURLViewModel, HeldSendTestWebhookManager) async throws -> Void
+    ) async throws {
+        let previousServers = Current.servers
+        let previousWebhooks = Current.webhooks
+        let previousLocationManager = Current.locationManager
+        let webhooks = HeldSendTestWebhookManager()
+        defer {
+            Current.servers = previousServers
+            Current.webhooks = previousWebhooks
+            Current.locationManager = previousLocationManager
+        }
+        Current.servers = FakeServerManager(initial: 0)
+        Current.webhooks = webhooks
+        Current.locationManager = FakeLocationManager(permissionState: .authorizedAlways, accuracy: .fullAccuracy)
+        let server = server(internalURL: "http://127.0.0.1:9/internal", externalURL: "http://127.0.0.1:9/external")
+        try await body(server, ConnectionURLViewModel(server: server, urlType: .internal), webhooks)
+    }
+
+    private enum Sections {
+        static let url = 1
+        static let homeNetwork = 2
+    }
+
+    /// A home network can be swiped away, and the security level picker stores the level picked in it.
+    @Test func homeNetworksAreSwipedAwayAndTheSecurityLevelPicked() async throws {
+        try await withLoopbackEditor { _, viewModel, _ in
+            let driver = await SwiftUIScreenDriver.show(ConnectionURLView(viewModel: viewModel))
+            defer { driver.close() }
+            #expect(viewModel.ssids == ["MyWifi"])
+
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: Sections.homeNetwork)))
+            #expect(viewModel.ssids.isEmpty)
+
+            await driver.tapRow(IndexPath(item: 1, section: Sections.url))
+            await #expect(driver.waitUntil { driver.presented != nil })
+            let sheet = try #require(driver.presented?.view)
+            try await #require(driver.tapButton(titled: L10n.Onboarding.LocalAccess.LessSecureOption.title, in: sheet))
+            try await #require(driver.tapButton(titled: L10n.saveLabel, in: sheet))
+            await #expect(driver.waitUntil { driver.presented == nil })
+            #expect(viewModel.securityLevel == .lessSecure)
+        }
+    }
+
+    /// A URL whose check fails can still be saved with "Use anyway".
+    @Test func aURLThatFailsItsCheckCanBeUsedAnyway() async throws {
+        try await withLoopbackEditor { server, viewModel, webhooks in
+            let driver = await SwiftUIScreenDriver.show(ConnectionURLView(viewModel: viewModel))
+            defer { driver.close() }
+
+            await driver.type("http://127.0.0.1:9/elsewhere")
+            await driver.tapBarButton(0)
+            await #expect(driver.waitUntil { webhooks.pendingCheck != nil })
+            webhooks.pendingCheck?.reject(URLError(.cannotConnectToHost))
+            await #expect(driver.waitUntil(timeout: 30) { driver.alert != nil })
+            #expect(viewModel.canCommitAnyway)
+
+            await driver.tapAlertButton(L10n.Settings.ConnectionSection.ValidateError.useAnyway)
+            #expect(server.info.connection.address(for: .internal)?.absoluteString == "http://127.0.0.1:9/elsewhere")
+        }
+    }
+
+    /// The network detection card asks for location access the first time, and sends the user to
+    /// Settings once it has been turned down.
+    @Test(arguments: [false, true])
+    func theNetworkDetectionCardAsksForLocationAccess(alreadyDenied: Bool) async throws {
+        let permission: LocationPermissionState = alreadyDenied ? .denied : .notDetermined
+        try await withLoopbackEditor { _, viewModel, _ in
+            let locationManager = FakeLocationManager(permissionState: permission, accuracy: .fullAccuracy)
+            Current.locationManager = locationManager
+            try await RecordingURLOpener.with { opener in
+                let driver = await SwiftUIScreenDriver.show(ConnectionURLView(viewModel: viewModel))
+                defer { driver.close() }
+
+                try await #require(driver.tapButton(
+                    titled: L10n.Settings.ConnectionSection.NetworkDetectionPermission.allow
+                ))
+                if !alreadyDenied {
+                    #expect(locationManager.permissionRequests == 1)
+                    #expect(opener.openSettingsDestination == nil)
+                } else {
+                    #expect(locationManager.permissionRequests == 0)
+                    #expect(opener.openSettingsDestination == .location)
+                }
+            }
+        }
+    }
+
+    /// On the Mac the router addresses have their own screen, whose rows can be swiped away; a
+    /// malformed address is refused when saving.
+    @Test func macRouterAddressesAreEditedAndValidated() async throws {
+        let previousCatalyst = HANetworkingEnvironment.current.isCatalyst
+        HANetworkingEnvironment.current.isCatalyst = true
+        defer { HANetworkingEnvironment.current.isCatalyst = previousCatalyst }
+
+        try await withLoopbackEditor { server, viewModel, _ in
+            let driver = await SwiftUIScreenDriver.show(ConnectionURLView(viewModel: viewModel))
+            defer { driver.close() }
+            #expect(viewModel.hardwareAddresses == ["aa:bb:cc:dd:ee:ff"])
+
+            // The router addresses row follows the networks and "Add".
+            let row = driver.rowCount(inSection: Sections.homeNetwork) - 1
+            try await #require(driver.push(IndexPath(item: row, section: Sections.homeNetwork)))
+            let addresses = try #require((0 ..< driver.sectionCount).last { driver.rowCount(inSection: $0) == 2 })
+            try await #require(driver.swipeToDelete(IndexPath(item: 0, section: addresses)))
+            #expect(viewModel.hardwareAddresses.isEmpty)
+            await driver.pop()
+
+            viewModel.hardwareAddresses = ["not-an-address"]
+            viewModel.save(onSuccess: {})
+            await #expect(driver.waitUntil { driver.alert != nil })
+            #expect(driver.alert?.message == L10n.Settings.ConnectionSection.InternalUrlHardwareAddresses.invalid)
+            #expect(!viewModel.canCommitAnyway)
+            await driver.tapAlertButton()
+            #expect(server.info.connection.internalHardwareAddresses == ["aa:bb:cc:dd:ee:ff"])
+        }
     }
 }
 

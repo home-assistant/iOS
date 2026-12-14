@@ -158,21 +158,14 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
     /// Request permission for microphone and speech recognition
     /// - Throws: TranscriberError if a required permission is denied
     public func requestPermission() async throws {
-        // Request microphone permission
-        let micStatus = await withCheckedContinuation { continuation in
-            AVAudioApplication.requestRecordPermission { granted in
-                continuation.resume(returning: granted)
-            }
-        }
-
-        guard micStatus else {
+        guard await requestMicrophoneAccess() else {
             errorMessage = "Microphone permission required"
             throw TranscriberError.microphoneNotAuthorized
         }
 
         // Request speech recognition permission
         let speechStatus = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
+            requestSpeechRecognitionAuthorization { status in
                 continuation.resume(returning: status == .authorized)
             }
         }
@@ -182,6 +175,17 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             throw TranscriberError.speechRecognitionNotAuthorized
         }
     }
+
+    /// Creates the engine a session records with. Replaced by tests, which have no microphone and
+    /// feed an engine in manual rendering mode instead.
+    var makeAudioEngine: @MainActor () -> AVAudioEngine = { AVAudioEngine() }
+
+    /// Asks for microphone access. Replaced by tests, which can't answer the system prompt.
+    var requestMicrophoneAccess: @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() }
+
+    /// Asks for speech recognition access. Replaced by tests, which can't answer the system prompt.
+    var requestSpeechRecognitionAuthorization: (@escaping @Sendable (SFSpeechRecognizerAuthorizationStatus) -> Void)
+        -> Void = SFSpeechRecognizer.requestAuthorization
 
     /// Start listening and transcribing speech
     /// - Throws: TranscriberError if unable to start
@@ -237,7 +241,7 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
         }
 
         // Create audio engine
-        audioEngine = AVAudioEngine()
+        audioEngine = makeAudioEngine()
         guard let audioEngine else {
             throw TranscriberError.audioEngineError
         }
@@ -271,14 +275,7 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             guard now - lastLevelEmission >= Constants.levelInterval else { return }
             lastLevelEmission = now
 
-            guard let channelData = buffer.floatChannelData?[0] else { return }
-            let frameCount = vDSP_Length(buffer.frameLength)
-            guard frameCount > 0 else { return }
-            var meanSquare: Float = 0
-            vDSP_measqv(channelData, 1, &meanSquare, frameCount)
-            let decibels = 20 * log10(max(sqrt(meanSquare), .leastNormalMagnitude))
-            let range = Constants.powerCeiling - Constants.powerFloor
-            let level = max(0, min(1, (decibels - Constants.powerFloor) / range))
+            guard let level = Self.normalizedLevel(of: buffer) else { return }
             Task { @MainActor in
                 self?.onAudioLevelUpdate?(level)
             }
@@ -286,8 +283,10 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
 
         // Start recognition task
         recognitionTask = speechRecognizer.recognitionTask(with: recognitionRequest) { [weak self] result, error in
+            let transcript = result?.bestTranscription.formattedString
+            let isFinal = result?.isFinal == true
             Task { @MainActor in
-                self?.handleRecognitionResult(result, error: error)
+                self?.handleRecognition(transcript: transcript, isFinal: isFinal, error: error)
             }
         }
 
@@ -329,10 +328,13 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
 
     // MARK: - Private Methods
 
-    private func handleRecognitionResult(_ result: SFSpeechRecognitionResult?, error: Error?) {
-        if let result {
-            transcript = result.bestTranscription.formattedString
-            if result.isFinal {
+    /// Handles one callback of the recognition task: the best transcription so far (nil when the
+    /// callback carries no result), whether it is final, and the error that ended the task, if any.
+    /// Internal for tests, which can't produce recognition results.
+    func handleRecognition(transcript newTranscript: String?, isFinal: Bool, error: Error?) {
+        if let newTranscript {
+            transcript = newTranscript
+            if isFinal {
                 reportFinalIfNeeded()
             } else {
                 onTranscriptUpdate?(transcript, false)
@@ -360,7 +362,7 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             stopListening()
         }
 
-        if result?.isFinal == true {
+        if newTranscript != nil, isFinal {
             stopListening()
         }
     }
@@ -388,6 +390,19 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             self.reportFinalIfNeeded()
             self.stopListening()
         }
+    }
+
+    /// The buffer's RMS power mapped onto the 0...1 voice level, or nil for a buffer without float
+    /// samples. Runs on the real-time audio thread.
+    nonisolated static func normalizedLevel(of buffer: AVAudioPCMBuffer) -> Float? {
+        guard let channelData = buffer.floatChannelData?[0] else { return nil }
+        let frameCount = vDSP_Length(buffer.frameLength)
+        guard frameCount > 0 else { return nil }
+        var meanSquare: Float = 0
+        vDSP_measqv(channelData, 1, &meanSquare, frameCount)
+        let decibels = 20 * log10(max(sqrt(meanSquare), .leastNormalMagnitude))
+        let range = Constants.powerCeiling - Constants.powerFloor
+        return max(0, min(1, (decibels - Constants.powerFloor) / range))
     }
 
     private func createRecognizer(locale: Locale?) -> SFSpeechRecognizer? {
