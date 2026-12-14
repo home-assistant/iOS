@@ -337,6 +337,8 @@ struct DefaultBannerPresenterTests {
         #expect(toast.message == "Update now")
         #expect(toast.symbol == .exclamationmarkTriangleFill)
         #expect(toast.actionTitle == L10n.SettingsDetails.learnMore)
+        // It stays until the user opens it or puts it away.
+        #expect(toast.style == .persistent)
         #expect(toast.hasActionLink)
 
         toasts.performAction()
