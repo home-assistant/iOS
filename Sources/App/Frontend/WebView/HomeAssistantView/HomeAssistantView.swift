@@ -215,6 +215,8 @@ struct HomeAssistantView: View, WebFrontendView {
             .transition(.opacity)
             .opacity(viewModel.standByOpacity)
             .allowsHitTesting(viewModel.standByOpacity > 0)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityIdentifier.frontendStandBy.rawValue)
         }
     }
 }
