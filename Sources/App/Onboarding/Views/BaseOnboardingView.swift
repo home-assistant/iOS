@@ -9,8 +9,13 @@ import SwiftUI
 /// - Optional list of selectable choices (radio-style)
 /// - Optional informational callout below choices
 /// - Bottom area with primary button and optional secondary button
-public struct BaseOnboardingView<Illustration: View, Content: View>: View, KeyboardReadable {
-    @State private var isKeyboardVisible = false
+///
+/// Keyboard handling is left to SwiftUI: the scroll view shrinks above the keyboard and keeps the
+/// focused field visible, the bottom actions ride on top of the keyboard, and dragging the content
+/// down dismisses it. While the keyboard covers the screen only the primary action stays, so the
+/// field keeps as much room as possible.
+public struct BaseOnboardingView<Illustration: View, Content: View>: View {
+    @State private var keyboardOverlap: CGFloat = 0
     @Environment(\.disableOnboardingPrimaryAction) private var disablePrimaryAction
     @Environment(\.onboardingVerticalBarPrimarySymbol) private var verticalBarPrimarySymbol
     @Environment(\.onboardingAssumesVerticalBar) private var assumesVerticalBar
@@ -37,7 +42,6 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
     // Layout tuning
     private let verticalSpacing: CGFloat
     private let maxContentWidth: CGFloat = Sizes.maxWidthForLargerScreens
-    private let bottomAnchor = "bottom-anchor"
 
     // MARK: - Inits
 
@@ -104,66 +108,68 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
 
     public var body: some View {
         ScrollView {
-            ScrollViewReader { proxy in
-                VStack(spacing: verticalSpacing) {
-                    Group {
-                        if let image = illustration() as? Image {
-                            image
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(height: 130)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        } else {
-                            illustration()
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        }
+            VStack(spacing: verticalSpacing) {
+                Group {
+                    if let image = illustration() as? Image {
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(height: 130)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    } else {
+                        illustration()
+                            .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    .padding(.top, DesignSystem.Spaces.two)
+                }
+                .padding(.top, DesignSystem.Spaces.two)
 
-                    Text(title)
-                        .font(DesignSystem.Font.largeTitle.bold())
+                Text(title)
+                    .font(DesignSystem.Font.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, DesignSystem.Spaces.two)
+
+                VStack(spacing: DesignSystem.Spaces.two) {
+                    Text(primaryDescription)
+                        .font(DesignSystem.Font.body)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, DesignSystem.Spaces.two)
 
-                    VStack(spacing: DesignSystem.Spaces.two) {
-                        Text(primaryDescription)
+                    if let secondaryDescription {
+                        Text(secondaryDescription)
                             .font(DesignSystem.Font.body)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
-
-                        if let secondaryDescription {
-                            Text(secondaryDescription)
-                                .font(DesignSystem.Font.body)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-
-                        if let content {
-                            content()
-                        }
                     }
-                    .padding(.horizontal, DesignSystem.Spaces.two)
 
-                    Spacer(minLength: DesignSystem.Spaces.four)
-
-                    // Bottom anchor to scroll when keyboard appears
-                    Text("")
-                        .frame(height: 100)
-                        .id(bottomAnchor)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .frame(maxWidth: maxContentWidth)
-                .onChange(of: isKeyboardVisible) { newValue in
-                    if newValue {
-                        proxy.scrollTo(bottomAnchor)
+                    if let content {
+                        content()
                     }
                 }
+                .padding(.horizontal, DesignSystem.Spaces.two)
             }
+            .padding(.bottom, DesignSystem.Spaces.four)
+            .frame(maxWidth: maxContentWidth)
+            .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) {
             if !showsActionsInVerticalBar {
                 bottomActions
+            }
+        }
+        .background {
+            // The keyboard is the only safe area the second reader ignores, so the difference
+            // between their heights is how much of the screen the keyboard covers.
+            GeometryReader { avoidingKeyboard in
+                GeometryReader { ignoringKeyboard in
+                    Color.clear
+                        .task(id: ignoringKeyboard.size.height - avoidingKeyboard.size.height) {
+                            keyboardOverlap = ignoringKeyboard.size.height - avoidingKeyboard.size.height
+                        }
+                }
+                .ignoresSafeArea(.keyboard)
             }
         }
         .background(Color(uiColor: .systemBackground))
@@ -177,9 +183,6 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             if showsActionsInVerticalBar {
                 verticalBarActions
             }
-        }
-        .onReceive(keyboardPublisher) { newIsKeyboardVisible in
-            isKeyboardVisible = newIsKeyboardVisible
         }
     }
 
@@ -219,6 +222,10 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
 
     // MARK: - Bottom actions
 
+    static func showsSecondaryAction(keyboardOverlap: CGFloat) -> Bool {
+        keyboardOverlap < 1
+    }
+
     @ViewBuilder
     private var bottomActions: some View {
         VStack(spacing: DesignSystem.Spaces.one) {
@@ -229,7 +236,8 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             .disabled(disablePrimaryAction)
             .accessibilityIdentifier(primaryActionIdentifier ?? "")
 
-            if let secondaryActionTitle, let secondaryAction {
+            if let secondaryActionTitle, let secondaryAction,
+               Self.showsSecondaryAction(keyboardOverlap: keyboardOverlap) {
                 Button(action: secondaryAction) {
                     Text(secondaryActionTitle)
                 }
@@ -238,6 +246,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
                 .accessibilityIdentifier(secondaryActionIdentifier ?? "")
             }
         }
+        .animation(.easeInOut, value: Self.showsSecondaryAction(keyboardOverlap: keyboardOverlap))
         .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : DesignSystem.Spaces.one)
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding([.horizontal, .top], DesignSystem.Spaces.two)

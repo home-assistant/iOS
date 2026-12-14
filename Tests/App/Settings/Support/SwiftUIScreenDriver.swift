@@ -266,6 +266,17 @@ final class SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Presses the keyboard's return key in the first text field on the screen on top.
+    func pressReturn() async {
+        if let field = views(of: UITextField.self, in: topView).first {
+            field.becomeFirstResponder()
+            await settle(1)
+            _ = field.delegate?.textFieldShouldReturn?(field)
+            field.sendActions(for: .editingDidEndOnExit)
+        }
+        await settle()
+    }
+
     /// Activates the element labelled `title` (the `occurrence`-th one, counting from 0, when several
     /// are), as VoiceOver does, searching `root` (the whole window by default; pass a presented sheet's
     /// view to skip the screen underneath it). Returns whether there was one.

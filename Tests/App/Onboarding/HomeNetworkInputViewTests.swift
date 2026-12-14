@@ -64,6 +64,15 @@ struct HomeNetworkInputViewTests {
         }
     }
 
+    @Test func returnSubmitsTheTypedName() async throws {
+        try await withScreen(network: NetworkState()) { driver, submissions in
+            await driver.type("Typed Network")
+            await driver.pressReturn()
+
+            #expect(submissions.contexts.first?.networkName == "Typed Network")
+        }
+    }
+
     @Test func anEmptyNameAsksForOne() async throws {
         try await withScreen(network: NetworkState()) { driver, submissions in
             await driver.type("   ")
