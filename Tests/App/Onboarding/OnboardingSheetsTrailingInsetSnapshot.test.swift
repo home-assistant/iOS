@@ -79,7 +79,14 @@ final class OnboardingSheetsTrailingInsetSnapshotTests: XCTestCase {
         return diffing.diff(withoutInset, withInset) != nil
     }
 
-    private func render(_ view: some View, size: CGSize, additionalSafeAreaInsets: UIEdgeInsets) async -> UIImage {
+    private func render(
+        _ view: some View,
+        size: CGSize,
+        additionalSafeAreaInsets: UIEdgeInsets,
+        timeout: TimeInterval = 5,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async -> UIImage {
         let controller = UIHostingController(rootView: view)
         controller.additionalSafeAreaInsets = additionalSafeAreaInsets
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
@@ -87,14 +94,32 @@ final class OnboardingSheetsTrailingInsetSnapshotTests: XCTestCase {
         window.frame = CGRect(origin: .zero, size: size)
         window.rootViewController = controller
         window.isHidden = false
-        window.layoutIfNeeded()
-        try? await Task.sleep(for: .milliseconds(500))
-        window.layoutIfNeeded()
         defer {
             window.isHidden = true
             window.rootViewController = nil
         }
-        return UIGraphicsImageRenderer(bounds: window.bounds).image { context in
+
+        let deadline = Date().addingTimeInterval(timeout)
+        var previous: Data?
+        while true {
+            window.layoutIfNeeded()
+            let image = capture(window)
+            let hasDrawn = controller.view.layer.sublayers?.isEmpty == false
+            let data = image.pngData()
+            if hasDrawn, data != nil, data == previous {
+                return image
+            }
+            if Date() > deadline {
+                XCTFail("The sheet did not settle within \(timeout) seconds", file: file, line: line)
+                return image
+            }
+            previous = data
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    private func capture(_ window: UIWindow) -> UIImage {
+        UIGraphicsImageRenderer(bounds: window.bounds).image { context in
             window.layer.render(in: context.cgContext)
         }
     }
