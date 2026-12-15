@@ -49,7 +49,7 @@
 "alerts.open_url_from_notification.title" = "是否打開網址?";
 "alerts.prompt.cancel" = "取消";
 "alerts.prompt.ok" = "好";
-"alerts.server_alert.title" = "Security alert";
+"alerts.server_alert.title" = "安全性警告";
 "always_open_label" = "總是開放";
 "announcement.drop_support.button" = "繼續";
 "announcement.drop_support.subtitle" = "經過仔細考慮後、我們將在即將推出的更新中停止對 iOS 12、13 和 14 的支援。";
@@ -1635,10 +1635,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "server_identity.about.same_id.title" = "兩台伺服器具有相同的 ID";
 "server_identity.about.title" = "關於伺服器身分識別";
 "servers_selection.title" = "伺服器";
-"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
-"settings.alerts.empty" = "There are no alerts.";
-"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
-"settings.alerts.title" = "Alerts";
+"settings.alerts.body" = "來自 Home Assistant 專案的重要通知，例如安全漏洞。";
+"settings.alerts.empty" = "目前沒有警告。";
+"settings.alerts.error" = "無法載入警告。請檢查連線，然後再試一次。";
+"settings.alerts.title" = "警告";
 "settings.app_icon_shortcuts.add_item.title" = "新增項目";
 "settings.app_icon_shortcuts.duplicate_error" = "此項目已在捷徑中。";
 "settings.app_icon_shortcuts.footer.title" = "iOS 最多可在應用程式圖示快速操作選單中顯示四個捷徑。";
@@ -2083,6 +2083,8 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.developer.map_notification.title" = "顯示地圖通知內容擴充";
 "settings.developer.mock_thread_credentials_sharing.title" = "模擬器 Thread 憑證分享";
 "settings.developer.show_log_files.title" = "於 Finder 顯示日誌檔案";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "同步手錶內容";
 "settings.developer.web_view_below_status_bar.title" = "一律在狀態列下方顯示網頁檢視";
 "settings.event_log.title" = "事件日誌";
@@ -2112,7 +2114,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.search.no_results.subtitle" = "請檢查拼字，或嘗試使用不同的搜尋內容。";
 "settings.search.no_results.title" = "未找到 “%@” 相符結果";
 "settings.search.prompt" = "搜尋設定";
-"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
+"settings.search_keywords.alerts" = "安全性、漏洞、公告、警告、通知";
 "settings.search_keywords.app_icon_shortcuts" = "快速操作、主畫面、長按、啟動器";
 "settings.search_keywords.app_labs" = "實驗性、測試版、實驗室、功能、TestFlight、側邊欄";
 "settings.search_keywords.car_play" = "汽車、車輛、駕駛、儀表板";

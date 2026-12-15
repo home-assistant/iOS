@@ -2083,6 +2083,8 @@ Home Assistant — это приложение с открытым исходн�
 "settings.developer.map_notification.title" = "Показать расширение контента уведомлений на карте";
 "settings.developer.mock_thread_credentials_sharing.title" = "Симулятор обмена учётными данными Thread";
 "settings.developer.show_log_files.title" = "Показать файлы журнала в Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Синхронизировать контекст с Watch";
 "settings.developer.web_view_below_status_bar.title" = "Always draw web view below status bar";
 "settings.event_log.title" = "Журнал событий";

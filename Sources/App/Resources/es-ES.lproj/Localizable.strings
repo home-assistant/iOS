@@ -2083,6 +2083,8 @@ La importación sustituye todas las categorías que aparecen en esta pantalla, i
 "settings.developer.map_notification.title" = "Mostrar la extensión de contenido de las notificaciones del mapa";
 "settings.developer.mock_thread_credentials_sharing.title" = "Compartir credenciales de Thread del simulador";
 "settings.developer.show_log_files.title" = "Mostrar archivos de registro en el Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Contexto de sincronización del reloj";
 "settings.developer.web_view_below_status_bar.title" = "Dibujar siempre la vista web por debajo de la barra de estado";
 "settings.event_log.title" = "Registro de eventos";

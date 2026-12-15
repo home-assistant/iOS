@@ -2083,6 +2083,8 @@ Importen erstatter alle kategorier, der vises på denne skærm, herunder appinds
 "settings.developer.map_notification.title" = "Vis indholdsudvidelse til kortnotifikationer";
 "settings.developer.mock_thread_credentials_sharing.title" = "Deling af Thread-oplysninger i simulatoren";
 "settings.developer.show_log_files.title" = "Vis logfiler i Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Synkroniser urets kontekst";
 "settings.developer.web_view_below_status_bar.title" = "Vis altid webvisningen under statuslinjen";
 "settings.event_log.title" = "Hændelseslog";
