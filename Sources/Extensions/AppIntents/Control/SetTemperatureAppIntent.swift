@@ -28,16 +28,12 @@ struct SetTemperatureAppIntent: AppIntent {
     )
     var entity: ThermostatAppEntity
 
-    /// Bounded so a slip of the tongue cannot ask for something absurd. The literals mirror
-    /// `ClimateControlState.defaultMinTemperature` and `defaultMaxTemperature`, which App Intents
-    /// cannot reference here because the range must be a compile-time constant; a test pins them.
     @Parameter(
         title: .init("app_intents.set_temperature.parameter.temperature", defaultValue: "Temperature"),
         description: .init(
             "app_intents.set_temperature.parameter.temperature.description",
             defaultValue: "The target temperature, as a number in the unit the home uses"
-        ),
-        inclusiveRange: (7, 35)
+        )
     )
     var temperature: Double
 
