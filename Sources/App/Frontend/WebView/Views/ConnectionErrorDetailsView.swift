@@ -34,6 +34,7 @@ struct ConnectionErrorDetailsView: View {
                     CloseButton {
                         dismiss()
                     }
+                    .accessibilityIdentifier(AccessibilityIdentifier.connectionErrorClose.rawValue)
                 }
             }
             .shareSheet(item: $logsShare)
