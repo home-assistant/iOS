@@ -49,7 +49,7 @@
 "alerts.open_url_from_notification.title" = "URLを開く？";
 "alerts.prompt.cancel" = "キャンセル";
 "alerts.prompt.ok" = "OK";
-"alerts.server_alert.title" = "Security alert";
+"alerts.server_alert.title" = "セキュリティアラート";
 "always_open_label" = "常に開く";
 "announcement.drop_support.button" = "続行";
 "announcement.drop_support.subtitle" = "慎重に検討した結果、今後のアップデートで iOS 12、13、14 のサポートを終了する予定です。";
@@ -1634,10 +1634,10 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "server_identity.about.same_id.title" = "同じIDを持つ2つのサーバー";
 "server_identity.about.title" = "サーバーの識別情報について";
 "servers_selection.title" = "サーバー";
-"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
-"settings.alerts.empty" = "There are no alerts.";
-"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
-"settings.alerts.title" = "Alerts";
+"settings.alerts.body" = "セキュリティの脆弱性など、Home Assistant プロジェクトからの重要なお知らせ";
+"settings.alerts.empty" = "アラートはありません";
+"settings.alerts.error" = "アラートを読み込めませんでした。接続を確認して再試行してください";
+"settings.alerts.title" = "アラート";
 "settings.app_icon_shortcuts.add_item.title" = "アイテムを追加";
 "settings.app_icon_shortcuts.duplicate_error" = "このアイテムは既にショートカットに登録されています。";
 "settings.app_icon_shortcuts.footer.title" = "iOSでは、アプリのアイコンのクイックアクションメニューから最大4つのショートカットが表示されます。";
@@ -2082,6 +2082,8 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.developer.map_notification.title" = "地図通知内容を表示するエクステンション";
 "settings.developer.mock_thread_credentials_sharing.title" = "シミュレータのThread 認証情報の共有";
 "settings.developer.show_log_files.title" = "ファインダーでログファイルを表示する";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "ウォッチコンテキストの同期";
 "settings.developer.web_view_below_status_bar.title" = "Webビューは常にステータスバーの下に表示する";
 "settings.event_log.title" = "イベントログ";
@@ -2111,7 +2113,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.search.no_results.subtitle" = "スペルを確認するか、別の検索語を試してみてください。";
 "settings.search.no_results.title" = "「%@」の検索結果はありません";
 "settings.search.prompt" = "検索設定";
-"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
+"settings.search_keywords.alerts" = "セキュリティ, 脆弱性, アドバイザリ, 警告, 通知";
 "settings.search_keywords.app_icon_shortcuts" = "クイックアクション、ホーム画面、長押し、ランチャー";
 "settings.search_keywords.app_labs" = "実験的、ベータ版、ラボ、機能、TestFlight、サイドバー";
 "settings.search_keywords.car_play" = "車、自動車、運転、ダッシュボード";

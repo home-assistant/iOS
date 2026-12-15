@@ -2083,6 +2083,8 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.developer.map_notification.title" = "Afficher l'extension de contenu de notification de la carte";
 "settings.developer.mock_thread_credentials_sharing.title" = "Partage des identifiants Thread du simulateur";
 "settings.developer.show_log_files.title" = "Afficher les fichiers journaux dans Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Synchronisation du contexte de la montre";
 "settings.developer.web_view_below_status_bar.title" = "Toujours afficher la vue web sous la barre d'état";
 "settings.event_log.title" = "Journal des événements";

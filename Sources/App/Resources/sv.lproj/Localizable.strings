@@ -2078,6 +2078,8 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.developer.map_notification.title" = "Visa tillägg för kartaviseringsinnehåll";
 "settings.developer.mock_thread_credentials_sharing.title" = "Dela inloggningsuppgifter för simulatortråd";
 "settings.developer.show_log_files.title" = "Visa loggfiler i Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Sync Watch Context";
 "settings.developer.web_view_below_status_bar.title" = "Rita alltid webbvyn under statusfältet";
 "settings.event_log.title" = "Händelselogg";
