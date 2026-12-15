@@ -7,7 +7,19 @@ import SwiftUI
 final class SceneAppIntent: AppIntent, @unchecked Sendable {
     static let title: LocalizedStringResource = .init("widgets.scene.activate.title", defaultValue: "Activate scene")
 
-    @Parameter(title: LocalizedStringResource("app_intents.scenes.parameter.scene.title", defaultValue: "Scene"))
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let description = IntentDescription(.init(
+        "app_intents.scenes.description",
+        defaultValue: "Activates a Home Assistant scene, which sets several devices to a saved state at once"
+    ))
+
+    @Parameter(
+        title: LocalizedStringResource("app_intents.scenes.parameter.scene.title", defaultValue: "Scene"),
+        description: LocalizedStringResource(
+            "app_intents.scenes.parameter.scene.description",
+            defaultValue: "The scene to activate, by the name it has in Home Assistant"
+        )
+    )
     var scene: IntentSceneEntity
 
     @Parameter(
@@ -27,6 +39,10 @@ final class SceneAppIntent: AppIntent, @unchecked Sendable {
         title: LocalizedStringResource(
             "app_intents.haptic_confirmation.title",
             defaultValue: "Haptic confirmation"
+        ),
+        description: LocalizedStringResource(
+            "app_intents.haptic_confirmation.description",
+            defaultValue: "Whether the device plays a haptic tap once it has run"
         ),
         default: false
     )
@@ -79,3 +95,8 @@ final class SceneAppIntent: AppIntent, @unchecked Sendable {
         return .result(value: success, dialog: .init(stringLiteral: dialog))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension SceneAppIntent: ToolIntent {}
+#endif

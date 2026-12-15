@@ -55,3 +55,16 @@ struct LockAppEntityQuery: EntityQuery, EntityStringQuery {
             }
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension LockAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.lock.description",
+        defaultValue: "Finds your locks by name, area, device, floor or server"
+    ))
+
+    func allEntities() async throws -> IntentItemCollection<LockAppEntity> {
+        try await suggestedEntities()
+    }
+}

@@ -16,10 +16,10 @@ struct ThermostatAppEntity: AppEntity, EntityContextRepresentable {
     var id: String
     var serverId: String
     var iconName: String
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayString: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
     @Property(title: .init("app_intents.entity.property.area", defaultValue: "Area"))
     var areaName: String?
     @Property(title: .init("app_intents.entity.property.device", defaultValue: "Device"))
