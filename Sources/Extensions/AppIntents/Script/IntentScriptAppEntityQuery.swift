@@ -69,3 +69,10 @@ struct IntentScriptAppEntityQuery: EntityQuery, EntityStringQuery {
         return scriptEntities
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension IntentScriptAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<IntentScriptEntity> {
+        try await suggestedEntities()
+    }
+}

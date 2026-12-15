@@ -18,8 +18,17 @@ struct ShowEntityDetailsAppIntent: OpenIntent {
         defaultValue: "Show Entity Details"
     )
 
+    static let description = IntentDescription(.init(
+        "app_intents.show_entity_details.description",
+        defaultValue: "Opens a device or sensor in Home Assistant to show its details and controls, without changing it"
+    ))
+
     @Parameter(
         title: .init("app_intents.show_entity_details.parameter.entity", defaultValue: "Entity"),
+        description: .init(
+            "app_intents.show_entity_details.parameter.entity.description",
+            defaultValue: "The device or sensor to show, such as a light, a door, a thermostat or a camera"
+        ),
         optionsProvider: ReadableEntityOptionsProvider()
     )
     var target: HAAppEntityAppIntentEntity
@@ -37,3 +46,8 @@ struct ShowEntityDetailsAppIntent: OpenIntent {
         return .result()
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension ShowEntityDetailsAppIntent: ToolIntent {}
+#endif

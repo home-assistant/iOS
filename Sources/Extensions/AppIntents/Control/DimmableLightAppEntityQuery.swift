@@ -55,3 +55,10 @@ struct DimmableLightAppEntityQuery: EntityQuery, EntityStringQuery {
             }
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension DimmableLightAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<DimmableLightAppEntity> {
+        try await suggestedEntities()
+    }
+}

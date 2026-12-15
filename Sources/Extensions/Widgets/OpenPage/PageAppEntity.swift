@@ -92,3 +92,10 @@ struct PageAppEntityQuery: EntityQuery, EntityStringQuery {
         try AppPanel.panelsPerServer()
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension PageAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<PageAppEntity> {
+        try await suggestedEntities()
+    }
+}

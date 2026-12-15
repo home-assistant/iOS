@@ -92,3 +92,10 @@ struct IntentServerAppEntity: AppEntity, Sendable {
         return allServers.count == 1 ? allServers.first : nil
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *)
+extension IntentServerAppEntity.IntentServerAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> [IntentServerAppEntity] {
+        try await suggestedEntities()
+    }
+}

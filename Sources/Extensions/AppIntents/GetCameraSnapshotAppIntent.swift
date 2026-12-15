@@ -25,10 +25,22 @@ struct GetCameraSnapshotAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         }
     }
 
-    @Parameter(title: .init("app_intents.server.title", defaultValue: "Server"))
+    @Parameter(
+        title: .init("app_intents.server.title", defaultValue: "Server"),
+        description: .init(
+            "app_intents.get_camera_snapshot.server.description",
+            defaultValue: "The Home Assistant server the camera belongs to"
+        )
+    )
     var server: IntentServerAppEntity
 
-    @Parameter(title: .init("app_intents.get_camera_snapshot.camera.title", defaultValue: "Camera"))
+    @Parameter(
+        title: .init("app_intents.get_camera_snapshot.camera.title", defaultValue: "Camera"),
+        description: .init(
+            "app_intents.get_camera_snapshot.camera.description",
+            defaultValue: "The camera to take the picture from"
+        )
+    )
     var camera: IntentCameraEntity
 
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
@@ -48,3 +60,8 @@ struct GetCameraSnapshotAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         return .result(value: .init(data: pngData, filename: filename, type: .png))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension GetCameraSnapshotAppIntent: ToolIntent {}
+#endif

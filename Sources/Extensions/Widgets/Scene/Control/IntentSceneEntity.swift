@@ -110,3 +110,10 @@ struct IntentSceneAppEntityQuery: EntityQuery, EntityStringQuery {
         return sceneEntities
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension IntentSceneAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<IntentSceneEntity> {
+        try await suggestedEntities()
+    }
+}

@@ -10,10 +10,21 @@ final class AutomationAppIntent: AppIntent, @unchecked Sendable {
         defaultValue: "Trigger automation"
     )
 
-    @Parameter(title: LocalizedStringResource(
-        "app_intents.automations.parameter.automation.title",
-        defaultValue: "Automation"
+    static let description = IntentDescription(.init(
+        "app_intents.automations.description",
+        defaultValue: "Runs the actions of a Home Assistant automation now"
     ))
+
+    @Parameter(
+        title: LocalizedStringResource(
+            "app_intents.automations.parameter.automation.title",
+            defaultValue: "Automation"
+        ),
+        description: LocalizedStringResource(
+            "app_intents.automations.parameter.automation.description",
+            defaultValue: "The automation to trigger, by the name it has in Home Assistant"
+        )
+    )
     var automation: IntentAutomationEntity
 
     @Parameter(
@@ -33,6 +44,10 @@ final class AutomationAppIntent: AppIntent, @unchecked Sendable {
         title: LocalizedStringResource(
             "app_intents.haptic_confirmation.title",
             defaultValue: "Haptic confirmation"
+        ),
+        description: LocalizedStringResource(
+            "app_intents.haptic_confirmation.description",
+            defaultValue: "Whether the device plays a haptic tap once it has run"
         ),
         default: false
     )
@@ -86,3 +101,8 @@ final class AutomationAppIntent: AppIntent, @unchecked Sendable {
         return .result(value: success, dialog: .init(stringLiteral: dialog))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension AutomationAppIntent: ToolIntent {}
+#endif

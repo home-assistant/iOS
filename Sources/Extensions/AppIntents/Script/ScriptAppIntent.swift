@@ -7,7 +7,18 @@ import Shared
 final class ScriptAppIntent: AppIntent, @unchecked Sendable {
     static let title: LocalizedStringResource = .init("widgets.script.description.title", defaultValue: "Run Script")
 
-    @Parameter(title: LocalizedStringResource("app_intents.scripts.script.title", defaultValue: "Run Script"))
+    static let description = IntentDescription(.init(
+        "app_intents.scripts.description",
+        defaultValue: "Runs a Home Assistant script, a saved sequence of actions"
+    ))
+
+    @Parameter(
+        title: LocalizedStringResource("app_intents.scripts.script.title", defaultValue: "Run Script"),
+        description: LocalizedStringResource(
+            "app_intents.scripts.script.description",
+            defaultValue: "The script to run, by the name it has in Home Assistant"
+        )
+    )
     var script: IntentScriptEntity
 
     @Parameter(
@@ -27,6 +38,10 @@ final class ScriptAppIntent: AppIntent, @unchecked Sendable {
         title: LocalizedStringResource(
             "app_intents.scripts.haptic_confirmation.title",
             defaultValue: "Haptic confirmation"
+        ),
+        description: LocalizedStringResource(
+            "app_intents.haptic_confirmation.description",
+            defaultValue: "Whether the device plays a haptic tap once it has run"
         ),
         default: false
     )
@@ -80,3 +95,8 @@ final class ScriptAppIntent: AppIntent, @unchecked Sendable {
         return .result(value: success, dialog: .init(stringLiteral: dialog))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension ScriptAppIntent: ToolIntent {}
+#endif

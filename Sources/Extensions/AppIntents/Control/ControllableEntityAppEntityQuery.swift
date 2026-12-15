@@ -125,3 +125,10 @@ struct ControllableEntityAppEntityQuery: EntityQuery, EntityStringQuery {
             }
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension ControllableEntityAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<ControllableEntityAppEntity> {
+        try await suggestedEntities()
+    }
+}

@@ -92,3 +92,10 @@ struct OpenableEntityAppEntityQuery: EntityQuery, EntityStringQuery {
             }
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension OpenableEntityAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<OpenableEntityAppEntity> {
+        try await suggestedEntities()
+    }
+}

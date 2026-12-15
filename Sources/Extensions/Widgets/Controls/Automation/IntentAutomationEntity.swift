@@ -110,3 +110,10 @@ struct IntentAutomationAppEntityQuery: EntityQuery, EntityStringQuery {
         return automationEntities
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension IntentAutomationAppEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> IntentItemCollection<IntentAutomationEntity> {
+        try await suggestedEntities()
+    }
+}

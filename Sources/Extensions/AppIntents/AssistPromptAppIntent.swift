@@ -13,11 +13,17 @@ struct AssistPromptAppIntent: AppIntent, CustomIntentMigratedAppIntent {
     )
 
     static var description = IntentDescription(.init(
-        "app_intents.assist_prompt.description",
-        defaultValue: "Send a text prompt to Assist"
+        "app_intents.assist_prompt.description.v2",
+        defaultValue: "Sends a request in plain words to Assist, the assistant built into Home Assistant, and returns its answer"
     ))
 
-    @Parameter(title: .init("app_intents.assist_prompt.prompt.title", defaultValue: "Prompt"))
+    @Parameter(
+        title: .init("app_intents.assist_prompt.prompt.title", defaultValue: "Prompt"),
+        description: .init(
+            "app_intents.assist_prompt.prompt.description",
+            defaultValue: "What to ask or tell Assist, in plain words"
+        )
+    )
     var prompt: String
 
     /// Optional so a Siri phrase runs without a follow-up; nil uses the first server's preferred pipeline.
@@ -61,3 +67,8 @@ struct AssistPromptAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         return .result(value: result)
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension AssistPromptAppIntent: ToolIntent {}
+#endif

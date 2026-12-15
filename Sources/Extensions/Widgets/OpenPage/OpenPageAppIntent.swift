@@ -14,13 +14,22 @@ struct OpenPageAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         defaultValue: "Open Page"
     )
 
+    static var description = IntentDescription(.init(
+        "app_intents.open_page.description",
+        defaultValue: "Opens a Home Assistant dashboard or page in the app"
+    ))
+
     static var openAppWhenRun: Bool = true
     // `openAppWhenRun` is deprecated from iOS 26; both stay until the deployment target passes 26.
     @available(iOS 26.0, watchOS 26.0, *)
     static var supportedModes: IntentModes { .foreground }
 
     @Parameter(
-        title: .init("widgets.controls.open_page.configuration.parameter.page", defaultValue: "Page")
+        title: .init("widgets.controls.open_page.configuration.parameter.page", defaultValue: "Page"),
+        description: .init(
+            "app_intents.open_page.parameter.page.description",
+            defaultValue: "The dashboard or page to open, by its name in the Home Assistant sidebar"
+        )
     )
     var page: PageAppEntity?
 
@@ -42,3 +51,8 @@ struct OpenPageAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         return .result()
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension OpenPageAppIntent: ToolIntent {}
+#endif
