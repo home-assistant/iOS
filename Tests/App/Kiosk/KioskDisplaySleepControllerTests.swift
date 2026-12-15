@@ -150,6 +150,31 @@ struct KioskDisplaySleepControllerTests {
         #expect(beginCount == 1)
     }
 
+    @Test func catalystDefaultActivityClosuresAcquireAndReleaseOnPlatformSwitch() {
+        let previousCatalyst = Current.isCatalyst
+        let previousIdleTimer = UIApplication.shared.isIdleTimerDisabled
+        Current.isCatalyst = true
+        defer {
+            Current.isCatalyst = previousCatalyst
+            UIApplication.shared.isIdleTimerDisabled = previousIdleTimer
+        }
+
+        let controller = KioskDisplaySleepController(
+            notificationCenter: NotificationCenter(),
+            distributedNotificationCenter: NotificationCenter(),
+            initialIsAppActive: true
+        )
+
+        controller.update(shouldKeepScreenOn: true)
+        #expect(controller.isHoldingDisplaySleepActivity)
+
+        // Switching to the non-Catalyst branch while an activity is held releases it cleanly.
+        Current.isCatalyst = false
+        controller.update(shouldKeepScreenOn: false)
+        #expect(!controller.isHoldingDisplaySleepActivity)
+        #expect(!UIApplication.shared.isIdleTimerDisabled)
+    }
+
     private func waitUntil(condition: @escaping @MainActor () -> Bool) async {
         _ = await LoadTolerantDeadline.waitUntil(condition)
     }

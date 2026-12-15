@@ -114,7 +114,7 @@ struct KioskScreensaverView: View {
         return weights[min(max(index, 0), weights.count - 1)]
     }
 
-    private struct MacInputWakeOverlay: UIViewRepresentable {
+    struct MacInputWakeOverlay: UIViewRepresentable {
         let onWake: () -> Void
 
         func makeUIView(context: Context) -> UIView {
@@ -127,7 +127,7 @@ struct KioskScreensaverView: View {
             (uiView as? MacInputWakeView)?.onWake = onWake
         }
 
-        private final class MacInputWakeView: UIView {
+        final class MacInputWakeView: UIView {
             private static let wakeDistanceThreshold: CGFloat = 12
             var onWake: (() -> Void)?
             private var initialHoverPoint: CGPoint?
@@ -159,7 +159,7 @@ struct KioskScreensaverView: View {
                 onWake?()
             }
 
-            @objc private func handleHover(_ recognizer: UIHoverGestureRecognizer) {
+            @objc func handleHover(_ recognizer: UIHoverGestureRecognizer) {
                 let point = recognizer.location(in: self)
                 switch recognizer.state {
                 case .began:
@@ -552,7 +552,7 @@ struct KioskActivityDetector: UIViewRepresentable {
     }
 }
 
-private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
+final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
     private static let hoverActivityThreshold: CGFloat = 4
     var onActivity: (() -> Void)?
     private weak var hoverRecognizer: UIHoverGestureRecognizer?
@@ -629,13 +629,13 @@ private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
         self.recognizer = recognizer
     }
 
-    @objc private func handleScroll(_ recognizer: UIPanGestureRecognizer) {
+    @objc func handleScroll(_ recognizer: UIPanGestureRecognizer) {
         if recognizer.state == .began || recognizer.state == .changed {
             onActivity?()
         }
     }
 
-    @objc private func handleHover(_ recognizer: UIHoverGestureRecognizer) {
+    @objc func handleHover(_ recognizer: UIHoverGestureRecognizer) {
         guard let window else { return }
         let point = recognizer.location(in: window)
         switch recognizer.state {

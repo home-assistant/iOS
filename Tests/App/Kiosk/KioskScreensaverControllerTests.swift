@@ -208,6 +208,30 @@ final class KioskScreensaverControllerTests: XCTestCase {
         kiosk.setCameraOverlayVisible(false, source: windowASource)
         waitUntil("window A idle timer rearmed after camera dismissed") { controllerA.isIdleTimerArmed }
         XCTAssertTrue(controllerB.isActive)
+
+        // Calling setCameraOverlayVisible(false, source:) again is a no-op.
+        kiosk.setCameraOverlayVisible(false, source: windowASource)
+        XCTAssertFalse(kiosk.isCameraOverlayVisible)
+
+        // Unscoped controller with observeAggregateCameraOverlayWhenUnscoped == false ignores aggregate overlays
+        // until bound to its own window source via setCameraOverlaySource(_:).
+        let deferredController = KioskScreensaverController(
+            kiosk: kiosk,
+            observeAggregateCameraOverlayWhenUnscoped: false
+        )
+        waitUntil("deferred controller loaded settings") { deferredController.screensaver.enabled }
+        deferredController.show()
+        XCTAssertTrue(deferredController.isActive)
+
+        kiosk.setCameraOverlayVisible(true, source: windowBSource)
+        pumpMainQueue(for: 0.1)
+        XCTAssertTrue(deferredController.isActive)
+
+        // Binding to window B immediately suppresses the screensaver; setting the same source again is a no-op.
+        deferredController.setCameraOverlaySource(windowBSource)
+        deferredController.setCameraOverlaySource(windowBSource)
+        waitUntil("deferred controller dismissed after binding to window B") { !deferredController.isActive }
+        kiosk.setCameraOverlayVisible(false, source: windowBSource)
         _ = (windowA, windowB)
     }
 

@@ -881,6 +881,23 @@ class LocalPushManagerTests: XCTestCase {
         XCTAssertEqual(scheduled.0.content.body, "Motion detected")
         scheduled.1.fulfill(())
     }
+
+    func testDefaultDelegateDoesNotSuppressNotification() {
+        setUpManager(webhookID: "webhook1")
+        let delegate = DefaultLocalPushDelegate()
+        let content = UNMutableNotificationContent()
+        content.body = "kiosk_show_screensaver"
+        XCTAssertFalse(
+            delegate.localPushManager(manager, shouldSuppressNotification: content, identifier: "default-1")
+        )
+    }
+}
+
+private final class DefaultLocalPushDelegate: LocalPushManagerDelegate {
+    func localPushManager(
+        _ manager: LocalPushManager,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any]
+    ) {}
 }
 
 private final class SpyLocalPushDelegate: LocalPushManagerDelegate {
