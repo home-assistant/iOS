@@ -42,7 +42,7 @@ static let title: LocalizedStringResource = .init(
 )
 ```
 
-A bare literal such as `TypeDisplayRepresentation(name: "Scene")` is not localized. When you change existing copy, use a new key (see the `ha-ios-localization` skill).
+A bare literal such as `TypeDisplayRepresentation(name: "Scene")` is not localized. When you change existing copy, the `ha-ios-localization` skill says when it needs a new key.
 
 **User friendly** means:
 
