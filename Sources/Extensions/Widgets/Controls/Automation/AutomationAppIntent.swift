@@ -10,6 +10,7 @@ final class AutomationAppIntent: AppIntent, @unchecked Sendable {
         defaultValue: "Trigger automation"
     )
 
+    // periphery:ignore - App Intents reads it when the app is built, no code does
     static let description = IntentDescription(.init(
         "app_intents.automations.description",
         defaultValue: "Runs the actions of a Home Assistant automation now"

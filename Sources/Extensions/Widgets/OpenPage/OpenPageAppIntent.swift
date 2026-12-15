@@ -14,6 +14,7 @@ struct OpenPageAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         defaultValue: "Open Page"
     )
 
+    // periphery:ignore - App Intents reads it when the app is built, no code does
     static var description = IntentDescription(.init(
         "app_intents.open_page.description",
         defaultValue: "Opens a Home Assistant dashboard or page in the app"

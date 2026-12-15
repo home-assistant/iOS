@@ -7,6 +7,7 @@ import SwiftUI
 final class SceneAppIntent: AppIntent, @unchecked Sendable {
     static let title: LocalizedStringResource = .init("widgets.scene.activate.title", defaultValue: "Activate scene")
 
+    // periphery:ignore - App Intents reads it when the app is built, no code does
     static let description = IntentDescription(.init(
         "app_intents.scenes.description",
         defaultValue: "Activates a Home Assistant scene, which sets several devices to a saved state at once"

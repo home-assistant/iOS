@@ -18,6 +18,7 @@ struct ShowEntityDetailsAppIntent: OpenIntent {
         defaultValue: "Show Entity Details"
     )
 
+    // periphery:ignore - App Intents reads it when the app is built, no code does
     static let description = IntentDescription(.init(
         "app_intents.show_entity_details.description",
         defaultValue: "Opens a device or sensor in Home Assistant to show its details and controls, without changing it"

@@ -7,6 +7,7 @@ import Shared
 final class ScriptAppIntent: AppIntent, @unchecked Sendable {
     static let title: LocalizedStringResource = .init("widgets.script.description.title", defaultValue: "Run Script")
 
+    // periphery:ignore - App Intents reads it when the app is built, no code does
     static let description = IntentDescription(.init(
         "app_intents.scripts.description",
         defaultValue: "Runs a Home Assistant script, a saved sequence of actions"
