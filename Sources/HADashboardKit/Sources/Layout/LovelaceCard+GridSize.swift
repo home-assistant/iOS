@@ -45,8 +45,17 @@ public extension LovelaceCard {
             // show, which is what keeps a large text size from being cut off.
             let isLarge = button.showsIcon && (button.showsName || button.showsState)
             return LovelaceGridOptions(columns: .count(isLarge ? 6 : 3), rows: .auto, minColumns: 2)
-        case .entity, .sensor:
-            return LovelaceGridOptions(columns: .count(6), rows: .auto, minColumns: 6)
+        case .entity:
+            return LovelaceGridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2)
+        case let .sensor(sensor):
+            // Two rows in the frontend, which squeezes the graph into what the value leaves of
+            // them. Here a card with a graph is as tall as both need.
+            return LovelaceGridOptions(
+                columns: .count(6),
+                rows: sensor.showsGraph ? .auto : .count(2),
+                minColumns: 6,
+                minRows: 2
+            )
         case .thermostat, .weatherForecast:
             return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
         case .clock:

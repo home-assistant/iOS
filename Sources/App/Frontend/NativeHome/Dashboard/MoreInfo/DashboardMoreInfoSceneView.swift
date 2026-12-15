@@ -18,6 +18,13 @@ struct DashboardMoreInfoSceneView: View {
             lastChanged: entity.lastChanged,
             now: now,
             unavailableState: entity.state == "unavailable" ? context.presenter.stateText(entity) : nil,
+            actionLabel: {
+                switch entity.domain {
+                case "script": L10n.NativeHome.MoreInfo.run
+                case "button", "input_button": L10n.NativeHome.MoreInfo.press
+                default: HADesignSystemEnvironment.current.strings.sceneActivate
+                }
+            }(),
             onActivate: {
                 // The domain's main action: activate a scene, run a script, press a button.
                 context.perform(.toggle(entityId: entity.entityId))

@@ -32,8 +32,10 @@ struct DashboardFanSpeedFeatureView: View {
                 }
             ),
             scale: HASliderScale(min: 0, max: 100, step: max(step, 1)),
+            showsHandle: state?.state == "on",
             isDisabled: state == nil || state?.state == "unavailable",
-            tint: context.presenter.color(entity: state)
+            tint: context.presenter.color(entity: state),
+            trackColor: context.presenter.color(entity: state)
         )
         .onAppear { control.sync(percentage) }
         .onChange(of: percentage) { control.sync($0) }

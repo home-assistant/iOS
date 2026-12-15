@@ -86,6 +86,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                     onOpenFrontendDialog: { viewModel.showFrontendMoreInfo(entityId: target.entityId) }
                 )
                 .environmentObject(viewModel.context)
+                .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
             }
             // The user's dashboards are only known once the server has been asked, which the home
             // dashboard may never get to do when the app opens on another tab.

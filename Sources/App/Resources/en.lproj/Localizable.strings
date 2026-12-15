@@ -1369,6 +1369,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.history_and_settings" = "History and settings";
 "native_home.more_info.mode" = "Mode";
 "native_home.more_info.preset" = "Preset";
+"native_home.more_info.press" = "Press";
+"native_home.more_info.run" = "Run";
 "native_home.more_info.source" = "Source";
 "native_home.other_areas" = "Other areas";
 "native_home.other_devices.all_organized.content" = "There are no unassigned devices left. All devices are organized into areas.";

@@ -11,6 +11,9 @@ struct DashboardEntityPresenter {
     let hass: HomeAssistantSnapshot
     /// The server's `entity_component` icons, when they have been fetched.
     let iconsMap: EntityComponentIconsMap?
+    /// The icons each integration gives its own entities, by platform, domain and translation
+    /// key: the `resources` of the server's `frontend/get_icons` for the `entity` category.
+    var platformIcons: LovelaceValue?
     /// Lets numeric states be shown with the precision the entity registry holds.
     let serverId: String?
     /// The server's temperature unit, for the attributes that carry none of their own.
@@ -27,12 +30,37 @@ struct DashboardEntityPresenter {
             return MaterialDesignIcons(serversideValueNamed: override, fallback: .helpCircleOutlineIcon)
         }
         if let entity {
+            // As in the frontend: an icon set on the entity itself, then the one its integration
+            // gives it, then the one its domain has for the state it is in.
+            if entity.attributes.icon == nil, let icon = platformIcon(entityId: entityId, state: entity.state) {
+                return MaterialDesignIcons(
+                    serversideValueNamed: icon,
+                    fallback: entity.getMDI(componentIcons: iconsMap)
+                )
+            }
             return entity.getMDI(componentIcons: iconsMap)
         }
         if let icon = hass.entities[entityId]?.icon, !icon.isEmpty {
             return MaterialDesignIcons(serversideValueNamed: icon, fallback: .helpCircleOutlineIcon)
         }
         return Domain(rawValue: DashboardEntityState.domain(of: entityId))?.icon() ?? .helpCircleOutlineIcon
+    }
+
+    /// The colour the frontend's theme gives one state of one domain, when it has one. It shows
+    /// whether or not the state counts as active: a locked lock is at rest, and green.
+    func stateColor(_ entity: HAEntity?) -> Color? {
+        guard let entity, !["unavailable", "unknown"].contains(entity.state) else {
+            return nil
+        }
+        return FrontendColors(rawValue: "--state-\(entity.domain)-\(entity.state)-color")?.color
+    }
+
+    private func platformIcon(entityId: String, state: String) -> String? {
+        guard let entry = hass.entities[entityId], let platform = entry.platform, let key = entry.translationKey else {
+            return nil
+        }
+        let icons = platformIcons?[platform]?[DashboardEntityState.domain(of: entityId)]?[key]
+        return icons?["state"]?[state]?.stringValue ?? icons?["default"]?.stringValue
     }
 
     func isActive(_ entity: HAEntity?) -> Bool {
@@ -49,6 +77,12 @@ struct DashboardEntityPresenter {
             return .haDisabled
         }
         if isActive(entity), let color = DashboardColor.color(named: override) {
+            return color
+        }
+        // A colour the frontend's theme has for this very state of this domain (a locked lock is
+        // green, an armed alarm is its mode's colour) comes before what the domain has for being
+        // active or not.
+        if let color = stateColor(entity) {
             return color
         }
         return EntityIconColorProvider.iconColor(

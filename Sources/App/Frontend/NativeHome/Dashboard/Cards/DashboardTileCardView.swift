@@ -21,12 +21,20 @@ struct DashboardTileCardView: View {
         "fan", "input_boolean", "light", "switch", "group", "automation", "humidifier", "valve",
     ]
 
+    /// The domains with nothing to toggle whose icon still acts: a tap on it is a press.
+    private static let pressDomains: Set<String> = ["button", "input_button", "scene"]
+
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
         let domain = DashboardEntityState.domain(of: card.entity)
         // An icon without an action of its own is part of the tile, and a tap on it is the tile's.
-        let iconAction = card.iconTapAction ?? (Self.toggleDomains.contains(domain) ? .toggle : LovelaceAction.none)
+        let iconAction = card.iconTapAction
+            ??
+            (
+                Self.toggleDomains.contains(domain) || Self.pressDomains.contains(domain) ? .toggle : LovelaceAction
+                    .none
+            )
         HATileCard(
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
             color: presenter.color(entity: state, override: card.color),
@@ -43,7 +51,8 @@ struct DashboardTileCardView: View {
                 entity: state
             ),
             vertical: card.isVertical,
-            isActive: presenter.isActive(state),
+            // A colour the theme has for the state itself shows on a tile at rest too.
+            isActive: presenter.isActive(state) || (card.color == nil && presenter.stateColor(state) != nil),
             onTap: {
                 context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
             },

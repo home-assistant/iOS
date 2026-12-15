@@ -14,6 +14,7 @@ public struct HASensorCard: View {
     private let color: Color
     private let value: String
     private let unit: String?
+    private let graphColor: Color?
     private let history: [Double]
     private let onTap: (() -> Void)?
 
@@ -26,6 +27,7 @@ public struct HASensorCard: View {
         value: String,
         unit: String? = nil,
         history: [Double] = [],
+        graphColor: Color? = nil,
         onTap: (() -> Void)? = nil
     ) {
         self.name = name
@@ -33,6 +35,7 @@ public struct HASensorCard: View {
         self.color = color
         self.value = value
         self.unit = unit
+        self.graphColor = graphColor
         self.history = history
         self.onTap = onTap
     }
@@ -44,7 +47,7 @@ public struct HASensorCard: View {
                 if history.count > 1 {
                     // Flush to the card's edges: the frontend's graph footer bleeds to the sides,
                     // which is what makes it read as a footer rather than as another row.
-                    HASparkline(values: history, color: color, height: 60)
+                    HASparkline(values: history, color: graphColor ?? color, height: 60)
                 }
             }
         }

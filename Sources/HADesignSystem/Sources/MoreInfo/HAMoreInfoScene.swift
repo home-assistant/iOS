@@ -12,10 +12,14 @@ public struct HAMoreInfoScene: View {
     private let lastChanged: Date
     private let now: Date
     private let unavailableState: String?
+    private let actionLabel: String
     private let onActivate: () -> Void
 
-    /// - Parameter unavailableState: The state to show instead of the button ("Unavailable"), or
-    ///   `nil` while the scene can be activated.
+    /// - Parameters:
+    ///   - unavailableState: The state to show instead of the button ("Unavailable"), or `nil`
+    ///     while the scene can be activated.
+    ///   - actionLabel: What the button says, for the siblings of a scene the frontend draws the
+    ///     same way: a script is run and a button is pressed.
     public init(
         name: String,
         icon: MaterialDesignIcons = .paletteIcon,
@@ -23,6 +27,7 @@ public struct HAMoreInfoScene: View {
         lastChanged: Date,
         now: Date,
         unavailableState: String? = nil,
+        actionLabel: String = HADesignSystemEnvironment.current.strings.sceneActivate,
         onActivate: @escaping () -> Void
     ) {
         self.name = name
@@ -31,6 +36,7 @@ public struct HAMoreInfoScene: View {
         self.lastChanged = lastChanged
         self.now = now
         self.unavailableState = unavailableState
+        self.actionLabel = actionLabel
         self.onActivate = onActivate
     }
 
@@ -45,7 +51,7 @@ public struct HAMoreInfoScene: View {
             if let unavailableState {
                 Text(unavailableState)
             } else {
-                Button(HADesignSystemEnvironment.current.strings.sceneActivate, action: onActivate)
+                Button(actionLabel, action: onActivate)
                     .foregroundStyle(Color.haPrimary)
             }
         }

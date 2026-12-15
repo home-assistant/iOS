@@ -93,8 +93,16 @@ public struct HADashboardGrid: Layout {
 
         // Each row is as tall as the tallest single-row child in it. A child that takes several
         // rows then stretches them, if they are not already tall enough to hold it.
+        //
+        // Which rows it stretches is CSS grid's rule for `grid-auto-rows: auto`: a row that a
+        // single-row child has already sized is at its limit, so the space a taller child is
+        // missing goes to the rows nothing has sized yet, and is only shared out among all of them
+        // when every one has been. Sharing it equally from the start gives a tile two rows tall
+        // beside a tile one row tall a first row of 84pt and a second of 28pt, where the frontend
+        // has 56pt and 56pt.
         let rowCount = placements.map { $0.row + $0.rowSpan }.max() ?? 0
         var rowHeights = [CGFloat](repeating: 0, count: rowCount)
+        var isSized = [Bool](repeating: false, count: rowCount)
         var measured = [CGFloat](repeating: 0, count: placements.count)
         for (index, placement) in placements.enumerated() {
             if placement.hasFixedRows {
@@ -105,6 +113,7 @@ public struct HADashboardGrid: Layout {
             }
             if placement.rowSpan == 1 {
                 rowHeights[placement.row] = max(rowHeights[placement.row], measured[index])
+                isSized[placement.row] = true
             }
         }
         for (index, placement) in placements.enumerated() where placement.rowSpan > 1 {
@@ -112,8 +121,10 @@ public struct HADashboardGrid: Layout {
             let current = rows.reduce(0) { $0 + rowHeights[$1] } + CGFloat(placement.rowSpan - 1) * rowSpacing
             let missing = measured[index] - current
             if missing > 0 {
-                for row in rows {
-                    rowHeights[row] += missing / CGFloat(placement.rowSpan)
+                let unsized = rows.filter { !isSized[$0] }
+                let growing = unsized.isEmpty ? Array(rows) : unsized
+                for row in growing {
+                    rowHeights[row] += missing / CGFloat(growing.count)
                 }
             }
         }

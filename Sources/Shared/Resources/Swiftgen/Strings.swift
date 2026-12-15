@@ -4637,6 +4637,10 @@ public enum L10n {
       public static var mode: String { return L10n.tr("Localizable", "native_home.more_info.mode") }
       /// Preset
       public static var preset: String { return L10n.tr("Localizable", "native_home.more_info.preset") }
+      /// Press
+      public static var press: String { return L10n.tr("Localizable", "native_home.more_info.press") }
+      /// Run
+      public static var run: String { return L10n.tr("Localizable", "native_home.more_info.run") }
       /// Source
       public static var source: String { return L10n.tr("Localizable", "native_home.more_info.source") }
     }

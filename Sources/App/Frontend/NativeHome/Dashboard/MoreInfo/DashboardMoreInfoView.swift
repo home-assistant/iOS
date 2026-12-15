@@ -33,6 +33,17 @@ struct DashboardMoreInfoView: View {
         "scene", "script", "button", "input_button", "number", "input_number",
     ]
 
+    /// The domains whose details are a row or a button, which half a screen holds.
+    private static let compactDomains: Set<String> = [
+        "scene", "script", "button", "input_button", "number", "input_number",
+    ]
+
+    /// How tall the sheet of an entity's details can be: a dial or a tall slider takes the screen,
+    /// a single row starts at half of it.
+    static func detents(forEntityId entityId: String) -> Set<PresentationDetent> {
+        compactDomains.contains(DashboardEntityState.domain(of: entityId)) ? [.medium, .large] : [.large]
+    }
+
     /// Whether an entity's details can be shown natively, as it is now.
     static func isNative(_ entity: HAEntity?) -> Bool {
         guard let entity, nativeDomains.contains(entity.domain) else {

@@ -35,9 +35,13 @@ struct DashboardLightBrightnessFeatureView: View {
                 }
             ),
             scale: HASliderScale(min: 1, max: 100, step: 1),
+            // The grip shows on a light that is on, and the track is the light's own colour,
+            // faint, as in the frontend's feature.
+            showsHandle: state?.state == "on",
             isDisabled: state == nil || state?.state == "unavailable",
             label: HADesignSystemEnvironment.current.strings.lightBrightness,
-            tint: context.presenter.color(entity: state)
+            tint: context.presenter.color(entity: state),
+            trackColor: context.presenter.color(entity: state)
         )
         .onAppear { control.sync(brightness ?? 0) }
         .onChange(of: brightness) { control.sync($0 ?? 0) }

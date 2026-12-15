@@ -72,6 +72,8 @@ final class NativeHomeViewModel: ObservableObject {
     /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
     private var systemData: [String: LovelaceValue] = [:]
     private var iconsMap: EntityComponentIconsMap?
+    /// The icons integrations give their own entities, as `frontend/get_icons` answers.
+    private var platformIcons: LovelaceValue?
 
     /// The registries change in bursts (a device added is a device and a dozen entities), so
     /// reading them again waits for the burst to end.
@@ -237,6 +239,7 @@ final class NativeHomeViewModel: ObservableObject {
         async let devicesValue = connection.value("config/device_registry/list")
         async let entitiesValue = connection.value("config/entity_registry/list_for_display")
         async let panelsValue = connection.value("get_panels")
+        async let platformIconsValue = connection.value("frontend/get_icons", data: ["category": "entity"])
         // Asking for these on a server that does not run the integration is an error in its log.
         let hasEnergy = components.contains("energy")
         let hasUsagePrediction = components.contains("usage_prediction")
@@ -269,6 +272,7 @@ final class NativeHomeViewModel: ObservableObject {
         predictedCommonControls = await predictionValue?["entities"]?.stringArrayValue
         systemData = await savedSettings
         iconsMap = await icons
+        platformIcons = await platformIconsValue?["resources"] ?? platformIcons
         hasLoadedRegistries = true
         regenerate()
 
@@ -411,7 +415,12 @@ final class NativeHomeViewModel: ObservableObject {
             energyPreferences: energyPreferences,
             predictedCommonControls: predictedCommonControls
         )
-        context.update(hass: hass, iconsMap: iconsMap, temperatureUnit: temperatureUnit)
+        context.update(
+            hass: hass,
+            iconsMap: iconsMap,
+            platformIcons: platformIcons,
+            temperatureUnit: temperatureUnit
+        )
         resolvedViews = [:]
         dashboard = resolver.homeDashboard(options: strategyOptions)
         // An area that was removed takes its view with it.

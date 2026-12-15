@@ -31,13 +31,11 @@ struct DashboardLightCardView: View {
             name: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
                 ?? presenter.name(entityId: card.entity, entity: state),
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
-            color: presenter.color(entity: state),
-            secondary: presenter.text(
-                nil,
-                defaultParts: DashboardEntityPresenter.defaultStateParts(forDomain: "light"),
-                entityId: card.entity,
-                entity: state
-            ),
+            // A light that is off is the colour of an icon that stands for no state, not greyed
+            // out: the card is still its switch.
+            color: state?.state == "off" ? FrontendColors.stateIconColor.color : presenter.color(entity: state),
+            // The frontend only says what the light is doing when it cannot be reached.
+            secondary: state.flatMap { $0.state == "unavailable" ? presenter.stateText($0) : nil },
             onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .toggle) },
             onMore: { context.run(.moreInfo(entityId: card.entity)) },
             brightness: state == nil || modes.isSubset(of: Self.modesWithoutBrightness) ? nil : Binding(

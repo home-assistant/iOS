@@ -59,10 +59,16 @@ final class DashboardContext: ObservableObject {
     }
 
     /// Takes the registries a dashboard was just generated from.
-    func update(hass: HomeAssistantSnapshot, iconsMap: EntityComponentIconsMap?, temperatureUnit: String) {
+    func update(
+        hass: HomeAssistantSnapshot,
+        iconsMap: EntityComponentIconsMap?,
+        platformIcons: LovelaceValue? = nil,
+        temperatureUnit: String
+    ) {
         presenter = DashboardEntityPresenter(
             hass: hass,
             iconsMap: iconsMap,
+            platformIcons: platformIcons,
             serverId: presenter.serverId,
             temperatureUnit: temperatureUnit
         )

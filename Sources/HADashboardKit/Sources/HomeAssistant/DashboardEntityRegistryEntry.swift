@@ -16,6 +16,8 @@ public struct DashboardEntityRegistryEntry: Equatable, Sendable {
     public let hasEntityName: Bool
     public let icon: String?
     public let displayPrecision: Int?
+    /// The key the entity's integration names it by, which is also what its icons are filed under.
+    public let translationKey: String?
 
     public init(
         entityId: String,
@@ -28,7 +30,8 @@ public struct DashboardEntityRegistryEntry: Equatable, Sendable {
         name: String? = nil,
         hasEntityName: Bool = false,
         icon: String? = nil,
-        displayPrecision: Int? = nil
+        displayPrecision: Int? = nil,
+        translationKey: String? = nil
     ) {
         self.entityId = entityId
         self.deviceId = deviceId
@@ -41,6 +44,7 @@ public struct DashboardEntityRegistryEntry: Equatable, Sendable {
         self.hasEntityName = hasEntityName
         self.icon = icon
         self.displayPrecision = displayPrecision
+        self.translationKey = translationKey
     }
 
     /// Reads the reply to `config/entity_registry/list_for_display`, which abbreviates its keys and
@@ -62,7 +66,8 @@ public struct DashboardEntityRegistryEntry: Equatable, Sendable {
                 name: entry["en"]?.stringValue,
                 hasEntityName: entry["hn"]?.boolValue ?? false,
                 icon: entry["ic"]?.stringValue,
-                displayPrecision: entry["dp"]?.intValue
+                displayPrecision: entry["dp"]?.intValue,
+                translationKey: entry["tk"]?.stringValue
             )
         }
     }
