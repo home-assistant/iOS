@@ -33,7 +33,13 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
         sender: NotificationSenderInfo,
         api: HomeAssistantAPI?
     ) async -> UNNotificationContent {
-        let intent = await buildIntent(sender: sender, title: sender.senderName, body: content.body, api: api)
+        let intent = await buildIntent(
+            sender: sender,
+            title: sender.senderName,
+            subtitle: content.subtitle,
+            body: content.body,
+            api: api
+        )
         do {
             return try content.updating(from: intent)
         } catch {
@@ -45,6 +51,7 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
     func buildIntent(
         sender: NotificationSenderInfo,
         title: String,
+        subtitle: String = "",
         body: String,
         api: HomeAssistantAPI?
     ) async -> INSendMessageIntent {
@@ -61,16 +68,20 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
             contactIdentifier: nil,
             customIdentifier: conversationID
         )
+        let groupName = subtitle.isEmpty ? nil : INSpeakableString(spokenPhrase: subtitle)
         let intent = INSendMessageIntent(
-            recipients: nil,
+            recipients: groupName == nil ? nil : [Self.makeCurrentUser(), person],
             outgoingMessageType: .outgoingMessageText,
             content: body,
-            speakableGroupName: nil,
-            conversationIdentifier: conversationID,
+            speakableGroupName: groupName,
+            conversationIdentifier: groupName == nil ? conversationID : "\(conversationID):\(subtitle)",
             serviceName: "HomeAssistant",
             sender: person,
             attachments: nil
         )
+        if groupName != nil {
+            intent.setImage(image, forParameterNamed: \.speakableGroupName)
+        }
         await withCheckedContinuation { continuation in
             let interaction = INInteraction(intent: intent, response: nil)
             interaction.direction = .incoming
@@ -132,6 +143,18 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
             iconKey = url.absoluteString
         }
         return "ha-sender:\(sender.senderName.lowercased()):\(iconKey)"
+    }
+
+    private static func makeCurrentUser() -> INPerson {
+        INPerson(
+            personHandle: INPersonHandle(value: "ha-recipient:me", type: .unknown),
+            nameComponents: nil,
+            displayName: nil,
+            image: nil,
+            contactIdentifier: nil,
+            customIdentifier: nil,
+            isMe: true
+        )
     }
 
     private static func fileSize(at url: URL) -> Int64? {

@@ -221,7 +221,7 @@ extension CarPlayServerListViewModel: ServerObserver {
             for: Identifier<Server>(rawValue: CarPlayPreferredServer.id)
         ) else {
             if interfaceController?.presentedTemplate != nil {
-                interfaceController?.dismissTemplate(animated: true, completion: nil)
+                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             } else {
                 templateProvider?.showNoServerAlert()
             }
