@@ -103,6 +103,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadHistory = { [weak self] entityId, hours in
             await self?.history(of: entityId, hours: hours) ?? []
         }
+        context.forecasts = { [weak self] entityId, type in
+            self?.forecasts(of: entityId, type: type) ?? AsyncStream { $0.finish() }
+        }
         // Switched off, there is nothing left to keep in step with the server for.
         self.featureObservation = NativeHomeState.shared.$isEnabled
             .removeDuplicates()
@@ -770,6 +773,28 @@ final class NativeHomeViewModel: ObservableObject {
         }
         let stride = Double(numbers.count) / Double(Self.historyPointLimit)
         return (0 ..< Self.historyPointLimit).map { numbers[Int(Double($0) * stride)] }
+    }
+
+    // MARK: - Forecasts
+
+    /// A weather entity's forecast, which the server only gives to a subscription. It lasts as
+    /// long as the stream is read.
+    private func forecasts(of entityId: String, type: String) -> AsyncStream<[LovelaceValue]> {
+        AsyncStream { continuation in
+            guard let connection else {
+                continuation.finish()
+                return
+            }
+            let token = connection.subscribe(
+                "weather/subscribe_forecast",
+                data: ["entity_id": entityId, "forecast_type": type]
+            ) { message in
+                continuation.yield(message["forecast"]?.arrayValue ?? [])
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
     }
 
     // MARK: - Pictures

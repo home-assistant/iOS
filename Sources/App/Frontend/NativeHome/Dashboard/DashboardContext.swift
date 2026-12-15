@@ -27,6 +27,12 @@ final class DashboardContext: ObservableObject {
     /// Reads the numbers an entity's state went through over the last hours, oldest first. Set by
     /// whoever hosts the dashboard.
     var loadHistory: (_ entityId: String, _ hours: Int) async -> [Double] = { _, _ in [] }
+    /// Follows a weather entity's forecast of one type (`daily`, `hourly`, `twice_daily`) for as
+    /// long as the stream is read: each element is the whole forecast, as the server sends it. Set
+    /// by whoever hosts the dashboard.
+    var forecasts: (_ entityId: String, _ type: String) -> AsyncStream<[LovelaceValue]> = { _, _ in
+        AsyncStream { $0.finish() }
+    }
 
     private var updateEntityIds: [String] = []
 

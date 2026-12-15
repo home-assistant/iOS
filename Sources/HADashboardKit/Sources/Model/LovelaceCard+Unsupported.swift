@@ -27,6 +27,8 @@ public extension LovelaceCard {
             return glance.unsupportedRowTypes.map { "\(type):\($0)" }
         case let .clock(clock):
             return clock.isAnalog ? ["\(type):analog"] : []
+        case let .weatherForecast(weather):
+            return weather.showsCurrent ? [] : ["\(type):forecast-only"]
         default:
             return []
         }
