@@ -5,7 +5,10 @@ import PromiseKit
 
 @available(macOS 13.0, *)
 struct PageAppEntity: AppEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Page")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.page.type_name",
+        defaultValue: "Page"
+    ))
 
     static let defaultQuery = PageAppEntityQuery()
 
@@ -90,5 +93,28 @@ struct PageAppEntityQuery: EntityQuery, EntityStringQuery {
 
     private func panels() async throws -> [Server: [AppPanel]] {
         try AppPanel.panelsPerServer()
+    }
+}
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension PageAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.page.description",
+        defaultValue: "Finds the dashboards and pages in your Home Assistant sidebar"
+    ))
+
+    func allEntities() async throws -> IntentItemCollection<PageAppEntity> {
+        let hidden = SiriServerExposure.hiddenServerIds()
+        let exposed = try await panels().filter { !hidden.contains($0.key.identifier.rawValue) }
+        return .init(sections: exposed.map { server, panels in
+            .init(.init(stringLiteral: server.info.name), items: panels.map { panel in
+                PageAppEntity(
+                    id: id(for: panel, server: server),
+                    panel: toHAPanel(appPanel: panel),
+                    serverId: server.identifier.rawValue
+                )
+            })
+        })
     }
 }

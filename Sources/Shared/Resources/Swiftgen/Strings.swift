@@ -252,6 +252,10 @@ public enum L10n {
       public static var ok: String { return L10n.tr("Localizable", "alerts.prompt.ok") }
     }
     public enum ServerAlert {
+      /// (%1$@) %2$@
+      public static func bodyWithServers(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "alerts.server_alert.body_with_servers", String(describing: p1), String(describing: p2))
+      }
       /// Security alert
       public static var title: String { return L10n.tr("Localizable", "alerts.server_alert.title") }
     }
@@ -319,6 +323,8 @@ public enum L10n {
       /// Add entity to
       public static var title: String { return L10n.tr("Localizable", "app_intents.add_to.title") }
       public enum Destination {
+        /// Where to add it: the Apple Watch, CarPlay quick access or the Mac toolbar
+        public static var description: String { return L10n.tr("Localizable", "app_intents.add_to.destination.description") }
         /// Destination
         public static var name: String { return L10n.tr("Localizable", "app_intents.add_to.destination.name") }
       }
@@ -333,6 +339,8 @@ public enum L10n {
         }
       }
       public enum Entity {
+        /// The device or sensor to add, such as a light, a switch or a scene
+        public static var description: String { return L10n.tr("Localizable", "app_intents.add_to.entity.description") }
         /// Entity
         public static var name: String { return L10n.tr("Localizable", "app_intents.add_to.entity.name") }
       }
@@ -444,16 +452,28 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "app_intents.assist_prompt.description") }
       /// Assist prompt
       public static var title: String { return L10n.tr("Localizable", "app_intents.assist_prompt.title") }
+      public enum Description {
+        /// Sends a request in plain words to Assist, the assistant built into Home Assistant, and returns its answer
+        public static var v2: String { return L10n.tr("Localizable", "app_intents.assist_prompt.description.v2") }
+      }
       public enum Pipeline {
         /// Leave empty to use the preferred pipeline of your first server
         public static var description: String { return L10n.tr("Localizable", "app_intents.assist_prompt.pipeline.description") }
       }
       public enum Prompt {
+        /// What to ask or tell Assist, in plain words
+        public static var description: String { return L10n.tr("Localizable", "app_intents.assist_prompt.prompt.description") }
         /// Prompt
         public static var title: String { return L10n.tr("Localizable", "app_intents.assist_prompt.prompt.title") }
       }
     }
+    public enum Automation {
+      /// Automation
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.automation.type_name") }
+    }
     public enum Automations {
+      /// Runs the actions of a Home Assistant automation now
+      public static var description: String { return L10n.tr("Localizable", "app_intents.automations.description") }
       public enum Automation {
         /// Automation
         public static var title: String { return L10n.tr("Localizable", "app_intents.automations.automation.title") }
@@ -470,6 +490,8 @@ public enum L10n {
       }
       public enum Parameter {
         public enum Automation {
+          /// The automation to trigger, by the name it has in Home Assistant
+          public static var description: String { return L10n.tr("Localizable", "app_intents.automations.parameter.automation.description") }
           /// Automation
           public static var title: String { return L10n.tr("Localizable", "app_intents.automations.parameter.automation.title") }
         }
@@ -639,6 +661,10 @@ public enum L10n {
         public static var yearly: String { return L10n.tr("Localizable", "app_intents.calendar.repeat.yearly") }
       }
     }
+    public enum Camera {
+      /// Camera
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.camera.type_name") }
+    }
     public enum ClosedStateIcon {
       /// Icon for closed state
       public static var title: String { return L10n.tr("Localizable", "app_intents.closed_state_icon.title") }
@@ -656,6 +682,8 @@ public enum L10n {
       }
     }
     public enum ControllableEntity {
+      /// Entity to turn on or off
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.controllable_entity.type_name") }
       public enum Entity {
         /// Controllable Entity
         public static var name: String { return L10n.tr("Localizable", "app_intents.controllable_entity.entity.name") }
@@ -663,6 +691,10 @@ public enum L10n {
       public enum Parameter {
         /// Entity
         public static var entity: String { return L10n.tr("Localizable", "app_intents.controllable_entity.parameter.entity") }
+        public enum Entity {
+          /// The device to switch, such as a light, a switch or a fan
+          public static var description: String { return L10n.tr("Localizable", "app_intents.controllable_entity.parameter.entity.description") }
+        }
       }
     }
     public enum Controls {
@@ -718,6 +750,8 @@ public enum L10n {
       }
     }
     public enum DimmableLight {
+      /// Dimmable light
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.dimmable_light.type_name") }
       public enum Entity {
         /// Light
         public static var name: String { return L10n.tr("Localizable", "app_intents.dimmable_light.entity.name") }
@@ -744,9 +778,15 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "app_intents.entity_state.description") }
       /// Get entity state
       public static var title: String { return L10n.tr("Localizable", "app_intents.entity_state.title") }
+      /// Entity with a state
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.entity_state.type_name") }
       public enum Attributes {
         /// Attributes (JSON)
         public static var title: String { return L10n.tr("Localizable", "app_intents.entity_state.attributes.title") }
+      }
+      public enum Description {
+        /// Tells whether a light, switch, fan, blind, door or other device in the home is on or off, open or closed, or what a sensor reads
+        public static var v2: String { return L10n.tr("Localizable", "app_intents.entity_state.description.v2") }
       }
       public enum DeviceClass {
         /// Device class
@@ -785,6 +825,10 @@ public enum L10n {
       public enum Parameter {
         /// Entity
         public static var entity: String { return L10n.tr("Localizable", "app_intents.entity_state.parameter.entity") }
+        public enum Entity {
+          /// The device or sensor to read, such as a light, a door, a thermostat or a temperature sensor
+          public static var description: String { return L10n.tr("Localizable", "app_intents.entity_state.parameter.entity.description") }
+        }
       }
       public enum State {
         /// State
@@ -825,6 +869,56 @@ public enum L10n {
       public enum OnStateIcon {
         /// Icon for on state
         public static var title: String { return L10n.tr("Localizable", "app_intents.fan.on_state_icon.title") }
+      }
+    }
+    public enum Find {
+      public enum Automation {
+        /// Finds your automations by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.automation.description") }
+      }
+      public enum Camera {
+        /// Finds your cameras by name or entity ID
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.camera.description") }
+      }
+      public enum Cover {
+        /// Finds your covers, such as blinds, curtains and garage doors, and whole areas of them, by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.cover.description") }
+      }
+      public enum DimmableLight {
+        /// Finds the lights you can set the brightness of, by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.dimmable_light.description") }
+      }
+      public enum EntityWithState {
+        /// Finds the entities you can read the state of, such as sensors, lights and switches, by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.entity_with_state.description") }
+      }
+      public enum Lock {
+        /// Finds your locks by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.lock.description") }
+      }
+      public enum Page {
+        /// Finds the dashboards and pages in your Home Assistant sidebar
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.page.description") }
+      }
+      public enum Scene {
+        /// Finds your scenes by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.scene.description") }
+      }
+      public enum Script {
+        /// Finds your scripts by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.script.description") }
+      }
+      public enum Server {
+        /// Finds the Home Assistant servers you set up in the app
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.server.description") }
+      }
+      public enum SwitchableEntity {
+        /// Finds the lights, switches, fans and other entities you can turn on or off, and whole areas of them, by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.switchable_entity.description") }
+      }
+      public enum Thermostat {
+        /// Finds your thermostats by name, area, device, floor or server
+        public static var description: String { return L10n.tr("Localizable", "app_intents.find.thermostat.description") }
       }
     }
     public enum FireEvent {
@@ -875,6 +969,8 @@ public enum L10n {
       /// Get camera snapshot
       public static var title: String { return L10n.tr("Localizable", "app_intents.get_camera_snapshot.title") }
       public enum Camera {
+        /// The camera to take the picture from
+        public static var description: String { return L10n.tr("Localizable", "app_intents.get_camera_snapshot.camera.description") }
         /// Camera
         public static var title: String { return L10n.tr("Localizable", "app_intents.get_camera_snapshot.camera.title") }
       }
@@ -882,8 +978,14 @@ public enum L10n {
         /// Image could not be converted to PNG
         public static var pngConversion: String { return L10n.tr("Localizable", "app_intents.get_camera_snapshot.error.png_conversion") }
       }
+      public enum Server {
+        /// The Home Assistant server the camera belongs to
+        public static var description: String { return L10n.tr("Localizable", "app_intents.get_camera_snapshot.server.description") }
+      }
     }
     public enum HapticConfirmation {
+      /// Whether the device plays a haptic tap once it has run
+      public static var description: String { return L10n.tr("Localizable", "app_intents.haptic_confirmation.description") }
       /// Haptic confirmation
       public static var title: String { return L10n.tr("Localizable", "app_intents.haptic_confirmation.title") }
     }
@@ -937,6 +1039,10 @@ public enum L10n {
       public enum Parameter {
         /// Lock
         public static var entity: String { return L10n.tr("Localizable", "app_intents.lock.parameter.entity") }
+        public enum Entity {
+          /// The lock to lock, such as a door lock
+          public static var description: String { return L10n.tr("Localizable", "app_intents.lock.parameter.entity.description") }
+        }
       }
     }
     public enum NotifyWhenRun {
@@ -950,6 +1056,10 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "app_intents.open_app_settings.description") }
       /// Open app settings
       public static var title: String { return L10n.tr("Localizable", "app_intents.open_app_settings.title") }
+      public enum Description {
+        /// Opens the settings of the Home Assistant app
+        public static var v2: String { return L10n.tr("Localizable", "app_intents.open_app_settings.description.v2") }
+      }
     }
     public enum OpenClose {
       /// Opens or closes a Home Assistant cover
@@ -959,6 +1069,8 @@ public enum L10n {
       public enum Action {
         /// Close
         public static var close: String { return L10n.tr("Localizable", "app_intents.open_close.action.close") }
+        /// Whether to open it or close it
+        public static var description: String { return L10n.tr("Localizable", "app_intents.open_close.action.description") }
         /// Action
         public static var name: String { return L10n.tr("Localizable", "app_intents.open_close.action.name") }
         /// Open
@@ -975,6 +1087,8 @@ public enum L10n {
         }
       }
       public enum Entity {
+        /// The cover to move, such as a blind, a curtain, a garage door or a gate
+        public static var description: String { return L10n.tr("Localizable", "app_intents.open_close.entity.description") }
         /// Cover
         public static var name: String { return L10n.tr("Localizable", "app_intents.open_close.entity.name") }
       }
@@ -991,9 +1105,23 @@ public enum L10n {
       /// Open Home Assistant
       public static var title: String { return L10n.tr("Localizable", "app_intents.open_home_assistant.title") }
     }
+    public enum OpenPage {
+      /// Opens a Home Assistant dashboard or page in the app
+      public static var description: String { return L10n.tr("Localizable", "app_intents.open_page.description") }
+      public enum Parameter {
+        public enum Page {
+          /// The dashboard or page to open, by its name in the Home Assistant sidebar
+          public static var description: String { return L10n.tr("Localizable", "app_intents.open_page.parameter.page.description") }
+        }
+      }
+    }
     public enum OpenStateIcon {
       /// Icon for open state
       public static var title: String { return L10n.tr("Localizable", "app_intents.open_state_icon.title") }
+    }
+    public enum Page {
+      /// Page
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.page.type_name") }
     }
     public enum PerformAction {
       /// Which action?
@@ -1056,8 +1184,14 @@ public enum L10n {
         /// Get to-do items
         public static var title: String { return L10n.tr("Localizable", "app_intents.reminders.get_items.title") }
         public enum IncludeCompleted {
+          /// Whether to also return the items already marked as done
+          public static var description: String { return L10n.tr("Localizable", "app_intents.reminders.get_items.include_completed.description") }
           /// Include completed
           public static var title: String { return L10n.tr("Localizable", "app_intents.reminders.get_items.include_completed.title") }
+        }
+        public enum List {
+          /// The Home Assistant to-do list to read, such as a shopping list
+          public static var description: String { return L10n.tr("Localizable", "app_intents.reminders.get_items.list.description") }
         }
       }
       public enum List {
@@ -1087,7 +1221,13 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_intents.render_template.template.title") }
       }
     }
+    public enum Scene {
+      /// Scene
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.scene.type_name") }
+    }
     public enum Scenes {
+      /// Activates a Home Assistant scene, which sets several devices to a saved state at once
+      public static var description: String { return L10n.tr("Localizable", "app_intents.scenes.description") }
       /// Run Scene
       public static var title: String { return L10n.tr("Localizable", "app_intents.scenes.title") }
       public enum FailureMessage {
@@ -1102,6 +1242,8 @@ public enum L10n {
       }
       public enum Parameter {
         public enum Scene {
+          /// The scene to activate, by the name it has in Home Assistant
+          public static var description: String { return L10n.tr("Localizable", "app_intents.scenes.parameter.scene.description") }
           /// Scene
           public static var title: String { return L10n.tr("Localizable", "app_intents.scenes.parameter.scene.title") }
         }
@@ -1123,7 +1265,13 @@ public enum L10n {
         }
       }
     }
+    public enum Script {
+      /// Script
+      public static var typeName: String { return L10n.tr("Localizable", "app_intents.script.type_name") }
+    }
     public enum Scripts {
+      /// Runs a Home Assistant script, a saved sequence of actions
+      public static var description: String { return L10n.tr("Localizable", "app_intents.scripts.description") }
       public enum FailureMessage {
         /// Script "%@" failed to execute, please check your logs.
         public static func content(_ p1: Any) -> String {
@@ -1145,6 +1293,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_intents.scripts.requires_confirmation_before_run.title") }
       }
       public enum Script {
+        /// The script to run, by the name it has in Home Assistant
+        public static var description: String { return L10n.tr("Localizable", "app_intents.scripts.script.description") }
         /// Run Script
         public static var title: String { return L10n.tr("Localizable", "app_intents.scripts.script.title") }
       }
@@ -1173,6 +1323,14 @@ public enum L10n {
       public enum Parameter {
         /// Brightness
         public static var brightness: String { return L10n.tr("Localizable", "app_intents.set_brightness.parameter.brightness") }
+        public enum Brightness {
+          /// The brightness as a percentage, from 1 to 100
+          public static var description: String { return L10n.tr("Localizable", "app_intents.set_brightness.parameter.brightness.description") }
+        }
+        public enum Light {
+          /// The light to dim or brighten
+          public static var description: String { return L10n.tr("Localizable", "app_intents.set_brightness.parameter.light.description") }
+        }
       }
     }
     public enum SetTemperature {
@@ -1185,6 +1343,14 @@ public enum L10n {
         public static var entity: String { return L10n.tr("Localizable", "app_intents.set_temperature.parameter.entity") }
         /// Temperature
         public static var temperature: String { return L10n.tr("Localizable", "app_intents.set_temperature.parameter.temperature") }
+        public enum Entity {
+          /// The thermostat to adjust
+          public static var description: String { return L10n.tr("Localizable", "app_intents.set_temperature.parameter.entity.description") }
+        }
+        public enum Temperature {
+          /// The target temperature, as a number in the unit the home uses
+          public static var description: String { return L10n.tr("Localizable", "app_intents.set_temperature.parameter.temperature.description") }
+        }
       }
     }
     public enum ShowConfirmationDialog {
@@ -1194,11 +1360,17 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "app_intents.show_confirmation_dialog.title") }
     }
     public enum ShowEntityDetails {
+      /// Opens a device or sensor in Home Assistant to show its details and controls, without changing it
+      public static var description: String { return L10n.tr("Localizable", "app_intents.show_entity_details.description") }
       /// Show Entity Details
       public static var title: String { return L10n.tr("Localizable", "app_intents.show_entity_details.title") }
       public enum Parameter {
         /// Entity
         public static var entity: String { return L10n.tr("Localizable", "app_intents.show_entity_details.parameter.entity") }
+        public enum Entity {
+          /// The device or sensor to show, such as a light, a door, a thermostat or a camera
+          public static var description: String { return L10n.tr("Localizable", "app_intents.show_entity_details.parameter.entity.description") }
+        }
       }
     }
     public enum State {
@@ -1241,6 +1413,8 @@ public enum L10n {
       /// Turn on or off
       public static var title: String { return L10n.tr("Localizable", "app_intents.turn_on_off.title") }
       public enum Action {
+        /// Whether to turn it on, turn it off, or switch it to the opposite of what it is now
+        public static var description: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.description") }
         /// Action
         public static var name: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.name") }
         /// Turn off
@@ -1249,6 +1423,10 @@ public enum L10n {
         public static var on: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.on") }
         /// Toggle
         public static var toggle: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.toggle") }
+      }
+      public enum Description {
+        /// Turns a light, switch, fan or other device on or off
+        public static var v2: String { return L10n.tr("Localizable", "app_intents.turn_on_off.description.v2") }
       }
     }
     public enum UpdateLocation {

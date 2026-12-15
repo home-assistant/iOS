@@ -35,3 +35,10 @@ struct ReminderListSchemaEntityQuery: EntityQuery, EntityStringQuery {
         return lists().first { defaults.contains($0.id) }
     }
 }
+
+@available(iOS 27.0, macOS 14.0, *)
+extension ReminderListSchemaEntityQuery: EnumerableEntityQuery {
+    func allEntities() async throws -> [ReminderListSchemaEntity] {
+        try await suggestedEntities()
+    }
+}

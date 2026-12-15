@@ -37,7 +37,7 @@ final class KioskScreensaverSensorUpdateSignaler: BaseSensorUpdateSignaler, Sens
 
 /// Reports whether the kiosk screensaver is currently visible: on while the screensaver is on screen,
 /// off otherwise. Enabled only while kiosk mode is enabled, iOS/iPadOS only.
-final class KioskScreensaverSensor: SensorProvider {
+final class KioskScreensaverSensor: AppProcessSensorProvider {
     let request: SensorProviderRequest
     init(request: SensorProviderRequest) {
         self.request = request
