@@ -11,6 +11,7 @@ import Shared
 @AppEntity(schema: .calendar.event)
 struct CalendarEventSchemaEntity: IndexedEntity {
     static let defaultQuery = CalendarEventSchemaEntityQuery()
+    static let isAssistantOnly = true
 
     var id: String
     var title: String

@@ -26,11 +26,21 @@ struct GetRemindersAppIntent: AppIntent {
         }
     }
 
-    @Parameter(title: .init("app_intents.reminders.list.name", defaultValue: "List"))
+    @Parameter(
+        title: .init("app_intents.reminders.list.name", defaultValue: "List"),
+        description: .init(
+            "app_intents.reminders.get_items.list.description",
+            defaultValue: "The Home Assistant to-do list to read, such as a shopping list"
+        )
+    )
     var list: ReminderListSchemaEntity
 
     @Parameter(
         title: .init("app_intents.reminders.get_items.include_completed.title", defaultValue: "Include completed"),
+        description: .init(
+            "app_intents.reminders.get_items.include_completed.description",
+            defaultValue: "Whether to also return the items already marked as done"
+        ),
         default: false
     )
     var includeCompleted: Bool
@@ -45,3 +55,8 @@ struct GetRemindersAppIntent: AppIntent {
         return .result(value: includeCompleted ? items : items.filter { !$0.isCompleted })
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension GetRemindersAppIntent: ToolIntent {}
+#endif

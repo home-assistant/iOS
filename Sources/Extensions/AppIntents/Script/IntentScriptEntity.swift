@@ -3,11 +3,16 @@ import Shared
 
 @available(macOS 13.0, watchOS 9.4, *)
 struct IntentScriptEntity: AppEntity, EntityContextRepresentable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Script")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.script.type_name",
+        defaultValue: "Script"
+    ))
 
     static let defaultQuery = IntentScriptAppEntityQuery()
 
     var id: String
+    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
+    var displayString: String
     @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
     var entityId: String
     var serverId: String
@@ -21,8 +26,6 @@ struct IntentScriptEntity: AppEntity, EntityContextRepresentable {
     var contextReach: EntityContextReach = .device
     @Property(title: .init("app_intents.entity.property.floor", defaultValue: "Floor"))
     var floorName: String?
-    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
-    var displayString: String
     var iconName: String
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(

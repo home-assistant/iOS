@@ -391,6 +391,74 @@ class ServerAlerterTests: XCTestCase {
         }
     }
 
+    private func server(_ name: String, _ version: Version, in manager: FakeServerManager) -> Server {
+        manager.add(identifier: .init(rawValue: name), serverInfo: with(ServerInfo.fake()) {
+            $0.remoteName = name
+            $0.version = version
+        })
+    }
+
+    private func coreAlert(maxCore: Version) -> ServerAlert {
+        ServerAlert(
+            id: UUID().uuidString,
+            date: Date(),
+            url: randomURL(),
+            message: "Update now",
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: maxCore)
+        )
+    }
+
+    /// With more than one server, the notification says which of them the alert covers.
+    func testTheNotificationNamesTheAffectedServersWhenThereAreSeveral() {
+        let manager = FakeServerManager()
+        let affectedVersion = Version(major: 2026, minor: 12, patch: 0)
+        let servers = [
+            server("Home", affectedVersion, in: manager),
+            server("Cabin", affectedVersion, in: manager),
+            server("Beach", Version(major: 2026, minor: 12, patch: 2), in: manager),
+        ]
+        let alert = coreAlert(maxCore: Version(major: 2026, minor: 12, patch: 1))
+
+        let body = ServerAlerter.notificationBody(for: alert, servers: servers)
+
+        XCTAssertEqual(
+            body,
+            L10n.Alerts.ServerAlert.bodyWithServers(
+                ListFormatter.localizedString(byJoining: ["Home", "Cabin"]),
+                "Update now"
+            )
+        )
+        XCTAssertTrue(body.hasPrefix("(Home"), body)
+        XCTAssertFalse(body.contains("Beach"), body)
+    }
+
+    /// With a single server there is no question which one it is, and an alert that covers none of the
+    /// servers (only this app) names none.
+    func testTheNotificationIsJustTheMessageOtherwise() {
+        let manager = FakeServerManager()
+        let affected = server("Home", Version(major: 2026, minor: 12, patch: 0), in: manager)
+        let unaffected = server("Beach", Version(major: 2026, minor: 12, patch: 2), in: manager)
+        let alert = coreAlert(maxCore: Version(major: 2026, minor: 12, patch: 1))
+
+        XCTAssertEqual(ServerAlerter.notificationBody(for: alert, servers: [affected]), "Update now")
+        XCTAssertEqual(ServerAlerter.notificationBody(for: alert, servers: [unaffected, unaffected]), "Update now")
+    }
+
+    /// The posted notification carries the servers' names.
+    func testThePostedNotificationNamesTheAffectedServer() throws {
+        let manager = FakeServerManager()
+        _ = server("Home", Version(major: 2026, minor: 12, patch: 0), in: manager)
+        _ = server("Beach", Version(major: 2026, minor: 12, patch: 2), in: manager)
+        Current.servers = manager
+
+        alerter.markShown(alert: coreAlert(maxCore: Version(major: 2026, minor: 12, patch: 1)))
+
+        let request = try XCTUnwrap(postedRequests.first)
+        XCTAssertEqual(request.content.body, L10n.Alerts.ServerAlert.bodyWithServers("Home", "Update now"))
+    }
+
     func testTheFirstDisplayPostsTheAlertAsANotificationOnce() throws {
         let alert = ServerAlert(
             id: UUID().uuidString,

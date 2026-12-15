@@ -4,7 +4,10 @@ import Shared
 
 @available(macOS 13.0, tvOS 16.0, *)
 struct IntentServerAppEntity: AppEntity, Sendable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "MaterialDesignIcons")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.server.title",
+        defaultValue: "Server"
+    ))
 
     struct IntentServerAppEntityQuery: EntityQuery, EntityStringQuery {
         func entities(for identifiers: [IntentServerAppEntity.ID]) async throws -> [IntentServerAppEntity] {
@@ -90,5 +93,21 @@ struct IntentServerAppEntity: AppEntity, Sendable {
 
         let allServers = Current.servers.all
         return allServers.count == 1 ? allServers.first : nil
+    }
+}
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *)
+extension IntentServerAppEntity.IntentServerAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.server.description",
+        defaultValue: "Finds the Home Assistant servers you set up in the app"
+    ))
+
+    func allEntities() async throws -> [IntentServerAppEntity] {
+        let hidden = SiriServerExposure.hiddenServerIds()
+        return Current.servers.all
+            .filter { !hidden.contains($0.identifier.rawValue) }
+            .map { IntentServerAppEntity(from: $0) }
     }
 }

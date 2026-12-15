@@ -69,3 +69,22 @@ struct IntentCameraEntityQuery: EntityQuery, EntityStringQuery {
         )]
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension IntentCameraEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.camera.description",
+        defaultValue: "Finds your cameras by name or entity ID"
+    ))
+
+    func allEntities() async throws -> IntentItemCollection<IntentCameraEntity> {
+        var sections: [IntentItemSection<IntentCameraEntity>] = []
+        for server in Current.servers.all where SiriServerExposure.isExposed(serverId: server.identifier.rawValue) {
+            if let collection = try? await Self.cameraCollection(server: server) {
+                sections += collection.sections
+            }
+        }
+        return .init(sections: sections)
+    }
+}
