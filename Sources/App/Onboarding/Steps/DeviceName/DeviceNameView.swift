@@ -18,6 +18,8 @@ struct DeviceNameView: View {
             content: {
                 VStack(spacing: DesignSystem.Spaces.one) {
                     HATextField(placeholder: L10n.DeviceName.Textfield.placeholder, text: $deviceName)
+                        .submitLabel(.done)
+                        .onSubmit(save)
                         .disabled(request.isSaving)
                     if let errorMessage = request.errorMessage {
                         Text(errorMessage)
@@ -34,12 +36,10 @@ struct DeviceNameView: View {
                 .frame(maxWidth: DesignSystem.List.rowMaxWidth)
             },
             primaryActionTitle: L10n.DeviceName.PrimaryButton.title,
-            primaryAction: {
-                request.save(deviceName)
-            },
+            primaryAction: save,
             primaryActionIdentifier: AccessibilityIdentifier.onboardingDeviceNameSave.rawValue
         )
-        .disableOnboardingPrimaryAction(deviceName.count < 3 || request.isSaving)
+        .disableOnboardingPrimaryAction(!canSave)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -59,6 +59,15 @@ struct DeviceNameView: View {
         .onDisappear {
             request.cancel()
         }
+    }
+
+    private var canSave: Bool {
+        deviceName.count >= 3 && !request.isSaving
+    }
+
+    private func save() {
+        guard canSave else { return }
+        request.save(deviceName)
     }
 
     #if DEBUG

@@ -39,6 +39,21 @@ struct DeviceNameViewTests {
         #expect(!request.isSaving)
     }
 
+    @Test func returnSavesAValidName() async throws {
+        let calls = Calls()
+        let request = OnboardingDeviceNameRequest(onSave: { name, _ in calls.saved.append(name) }, onCancel: {})
+        let driver = await show(request)
+        defer { driver.close() }
+
+        await driver.type("TV")
+        await driver.pressReturn()
+        #expect(calls.saved.isEmpty)
+
+        await driver.type("Living room TV")
+        await driver.pressReturn()
+        #expect(calls.saved == ["Living room TV"])
+    }
+
     @Test func cancelEndsTheFlow() async throws {
         let calls = Calls()
         let request = OnboardingDeviceNameRequest(onSave: { _, _ in }, onCancel: { calls.cancelled += 1 })

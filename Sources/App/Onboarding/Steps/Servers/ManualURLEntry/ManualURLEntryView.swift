@@ -1,13 +1,11 @@
-import Combine
 import Shared
 import SwiftUI
 
-struct ManualURLEntryView: View, KeyboardReadable {
+struct ManualURLEntryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var urlString: String
-    @FocusState private var focused: Bool?
+    @FocusState private var isFieldFocused: Bool
     @State private var showInvalidURLError = false
-    @State private var isKeyboardVisible = false
 
     let connectAction: (URL) -> Void
 
@@ -46,43 +44,55 @@ struct ManualURLEntryView: View, KeyboardReadable {
     }
 
     private var content: some View {
-        BaseOnboardingView(illustration: {
-            Image(.Onboarding.pencil)
-        }, title: L10n.Onboarding.ManualUrlEntry.title, primaryDescription: "", content: {
-            VStack {
-                HATextField(placeholder: L10n.Onboarding.ManualSetup.TextField.placeholder, text: $urlString)
+        BaseOnboardingView(
+            illustration: {
+                Image(.Onboarding.pencil)
+            },
+            title: L10n.Onboarding.ManualUrlEntry.title,
+            primaryDescription: "",
+            content: {
+                VStack {
+                    HATextField(
+                        placeholder: L10n.Onboarding.ManualSetup.TextField.placeholder,
+                        text: $urlString,
+                        isFocused: $isFieldFocused
+                    )
                     .keyboardType(.URL)
+                    .textContentType(.URL)
                     .autocorrectionDisabled()
-                    .autocapitalization(.none)
-                    .focused($focused, equals: true)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
+                    .onSubmit(connect)
                     .onAppear {
-                        focused = true
+                        isFieldFocused = true
                     }
 
-                httpOrHttpsSection
-            }
-        }, primaryActionTitle: L10n.Onboarding.ManualUrlEntry.PrimaryAction.title, primaryAction: {
-            guard !urlString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-            if let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                connectAction(url)
-                dismiss()
-            } else {
-                showInvalidURLError = true
-            }
-        }, primaryActionIdentifier: AccessibilityIdentifier.onboardingManualEntryConnect.rawValue)
-            .hideOnboardingTitle(isKeyboardVisible)
-            .hideOnboardingIcon(isKeyboardVisible)
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(isPresented: $showInvalidURLError) {
-                Alert(
-                    title: Text(verbatim: L10n.Onboarding.ManualSetup.InputError.title),
-                    message: Text(verbatim: L10n.Onboarding.ManualSetup.InputError.message),
-                    dismissButton: .default(Text(verbatim: L10n.okLabel))
-                )
-            }
-            .onReceive(keyboardPublisher) { newIsKeyboardVisible in
-                isKeyboardVisible = newIsKeyboardVisible
-            }
+                    httpOrHttpsSection
+                }
+            },
+            primaryActionTitle: L10n.Onboarding.ManualUrlEntry.PrimaryAction.title,
+            primaryAction: connect,
+            primaryActionIdentifier: AccessibilityIdentifier.onboardingManualEntryConnect.rawValue
+        )
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(isPresented: $showInvalidURLError) {
+            Alert(
+                title: Text(verbatim: L10n.Onboarding.ManualSetup.InputError.title),
+                message: Text(verbatim: L10n.Onboarding.ManualSetup.InputError.message),
+                dismissButton: .default(Text(verbatim: L10n.okLabel))
+            )
+        }
+    }
+
+    private func connect() {
+        let trimmedURL = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedURL.isEmpty else { return }
+        if let url = URL(string: trimmedURL) {
+            connectAction(url)
+            dismiss()
+        } else {
+            showInvalidURLError = true
+        }
     }
 
     // View which displays helpers to add http or https to the URL
@@ -124,24 +134,4 @@ struct ManualURLEntryView: View, KeyboardReadable {
             ManualURLEntryView { _ in
             }
         }
-}
-
-/// Publisher to read keyboard changes.
-protocol KeyboardReadable {
-    var keyboardPublisher: AnyPublisher<Bool, Never> { get }
-}
-
-extension KeyboardReadable {
-    var keyboardPublisher: AnyPublisher<Bool, Never> {
-        Publishers.Merge(
-            NotificationCenter.default
-                .publisher(for: UIResponder.keyboardWillShowNotification)
-                .map { _ in true },
-
-            NotificationCenter.default
-                .publisher(for: UIResponder.keyboardWillHideNotification)
-                .map { _ in false }
-        )
-        .eraseToAnyPublisher()
-    }
 }
