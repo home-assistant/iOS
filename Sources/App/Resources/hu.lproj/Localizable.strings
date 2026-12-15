@@ -2082,6 +2082,8 @@ Az importálás felülírja a képernyőn felsorolt összes kategóriát, az alk
 "settings.developer.map_notification.title" = "Térképi értesítés tartalmi kiterjesztés megjelenítése";
 "settings.developer.mock_thread_credentials_sharing.title" = "Thread hitelesítő adatainak szimulációja";
 "settings.developer.show_log_files.title" = "Naplófájlok megjelenítése a Finderben";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Watch kontextus szinkronizálása";
 "settings.developer.web_view_below_status_bar.title" = "Webnézet megjelenítése mindig az állapotsor alatt";
 "settings.event_log.title" = "Eseménynapló";
