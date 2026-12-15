@@ -252,6 +252,10 @@ public enum L10n {
       public static var ok: String { return L10n.tr("Localizable", "alerts.prompt.ok") }
     }
     public enum ServerAlert {
+      /// (%1$@) %2$@
+      public static func bodyWithServers(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "alerts.server_alert.body_with_servers", String(describing: p1), String(describing: p2))
+      }
       /// Security alert
       public static var title: String { return L10n.tr("Localizable", "alerts.server_alert.title") }
     }

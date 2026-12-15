@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "Open URL?";
 "alerts.prompt.cancel" = "Cancel";
 "alerts.prompt.ok" = "OK";
+"alerts.server_alert.body_with_servers" = "(%1$@) %2$@";
 "alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Always Open";
 "announcement.drop_support.button" = "Continue";
