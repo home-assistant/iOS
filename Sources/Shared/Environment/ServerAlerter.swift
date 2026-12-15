@@ -274,7 +274,7 @@ public class ServerAlerter {
         guard prefs.stringArray(forKey: notifiedKey)?.contains(alert.id) != true else { return }
 
         let content = UNMutableNotificationContent()
-        content.body = alert.message
+        content.body = Self.notificationBody(for: alert, servers: Current.servers.all)
         // The in-app toast is the active signal: the notification waits quietly on the Lock Screen and in
         // Notification Center, without a sound or lighting up the screen.
         content.interruptionLevel = .passive
@@ -287,6 +287,18 @@ public class ServerAlerter {
             }
             prefs.set((prefs.stringArray(forKey: notifiedKey) ?? []) + [alert.id], forKey: notifiedKey)
         }
+    }
+
+    /// The alert's message, led by the names of the servers it covers when the app has more than one, so
+    /// the notification says which server needs updating: "(Home) Update Home Assistant Core…".
+    static func notificationBody(for alert: ServerAlert, servers: [Server]) -> String {
+        guard servers.count > 1 else { return alert.message }
+        let affected = servers.filter { alert.core.shouldTrigger(for: $0.info.version) }.map(\.info.name)
+        guard !affected.isEmpty else { return alert.message }
+        return L10n.Alerts.ServerAlert.bodyWithServers(
+            ListFormatter.localizedString(byJoining: affected),
+            alert.message
+        )
     }
 
     /// The URL a tap on an alert's notification opens, or nil for any other notification.
