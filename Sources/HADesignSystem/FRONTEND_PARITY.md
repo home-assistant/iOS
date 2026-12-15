@@ -556,3 +556,25 @@ Accounting for the last few by name, so nobody has to re-derive them: `ha-icon-n
 are chevrons, which SwiftUI flips for RTL on its own; `ha-icon-overflow-menu` is `Menu`;
 `voice-assistant-brand-icon` is an app asset; and `buttons/ha-call-service-button` is
 `HAProgressButton` wired to a service call, which is app work.
+
+## What drawing real dashboards found
+
+On 2026-12-15 the app started drawing dashboards with these components (`Sources/App/Frontend/NativeHome`),
+and the same dashboard was put next to the web frontend on a simulator. Four components changed:
+
+- `HAControlCircularSlider` took touches across its whole face. In a scroll view that made a card
+  with a dial impossible to scroll past, and every attempt set the target instead. Only the ring
+  takes touches now, as in the frontend, whose pointer events are on the track.
+- `HAWeatherForecastCard` had its two columns swapped. The condition leads over the name, and the
+  temperature answers from the trailing edge over the secondary attribute.
+- `HAGauge` filled its arc in the primary colour whatever the card's severity. It takes the colour
+  to fill with, which is the severity's colour for the value when the card has no needle.
+- `HALightCard` was a bulb and a name. It takes a brightness binding and draws the ring that sets it
+  around the bulb.
+
+Two things the comparison showed and left alone. A tile's name is set in the frontend's 14px, where
+San Francisco runs wider than Roboto, so a name the browser fits ("Devices discovered") can be cut
+short here. And `HAStateControlCircularSlider` draws its step buttons below its own frame, into the
+gap of the arc, so whatever holds it has to leave room underneath.
+
+None of the four has a gallery case or a snapshot for its new form yet.

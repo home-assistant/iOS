@@ -3,6 +3,8 @@ import SwiftUI
 
 /// One view of a dashboard, scrolling: the app's side of the frontend's `hui-view`.
 struct DashboardViewScreen: View {
+    @Environment(\.dashboardIsObscured) private var isObscured
+
     let view: LovelaceView
 
     /// The widest a column of cards grows in the layouts that have a single one.
@@ -39,6 +41,7 @@ struct DashboardViewScreen: View {
             }
         }
         .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+        .accessibilityHidden(isObscured)
     }
 }
 

@@ -74,6 +74,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 .opacity(isSteppingAside ? 0 : 1)
                 .allowsHitTesting(!isSteppingAside)
                 .accessibilityHidden(isSteppingAside)
+                .environment(\.dashboardIsObscured, isSteppingAside)
                 .transition(.opacity)
             }
             .animation(DesignSystem.Animation.easeInOutFaster, value: isSteppingAside)

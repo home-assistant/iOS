@@ -4798,6 +4798,10 @@ public enum L10n {
       /// Weather
       public static var weather: String { return L10n.tr("Localizable", "native_home.summary.weather") }
     }
+    public enum Tile {
+      /// Details
+      public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
+    }
     public enum UnsupportedCard {
       /// The "%@" card has no native version yet.
       public static func message(_ p1: Any) -> String {

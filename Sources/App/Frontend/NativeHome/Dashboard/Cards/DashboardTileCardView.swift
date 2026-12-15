@@ -1,3 +1,4 @@
+import SFSafeSymbols
 import Shared
 import SwiftUI
 
@@ -50,6 +51,29 @@ struct DashboardTileCardView: View {
             showsIconBackground: iconAction.isActionable
         ) {
             DashboardCardFeaturesView(features: card.features, entity: entity)
+        }
+        // Held, a tile offers what a tap on it and on its icon do, as a menu of the system's. A
+        // tile with features is left alone: a hold on one of its sliders is the start of a drag.
+        .contextMenu {
+            if card.features.isEmpty {
+                Button {
+                    context.run(.moreInfo(entityId: card.entity))
+                } label: {
+                    Label(L10n.NativeHome.Tile.details, systemSymbol: .infoCircle)
+                }
+                if Self.toggleDomains.contains(domain), state != nil {
+                    Button {
+                        context.run(.toggle, entityId: card.entity)
+                    } label: {
+                        Label(
+                            presenter.isActive(state)
+                                ? HADesignSystemEnvironment.current.strings.turnOff
+                                : HADesignSystemEnvironment.current.strings.turnOn,
+                            systemSymbol: .power
+                        )
+                    }
+                }
+            }
         }
     }
 }
