@@ -78,6 +78,8 @@ struct HomeNetworkInputView: View {
             )
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .submitLabel(.next)
+            .onSubmit(handlePrimaryAction)
         }
     }
 
@@ -96,6 +98,8 @@ struct HomeNetworkInputView: View {
                 )
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .submitLabel(.next)
+                .onSubmit(handlePrimaryAction)
             }
         }
     }
