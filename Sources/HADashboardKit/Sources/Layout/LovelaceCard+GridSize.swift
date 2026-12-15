@@ -40,8 +40,19 @@ public extension LovelaceCard {
             return conditional.card.gridOptions.merged(over: conditional.card.defaultGridOptions)
         case .entities:
             return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case let .button(button):
+            // The frontend gives these cards a number of rows; here they are as tall as what they
+            // show, which is what keeps a large text size from being cut off.
+            let isLarge = button.showsIcon && (button.showsName || button.showsState)
+            return LovelaceGridOptions(columns: .count(isLarge ? 6 : 3), rows: .auto, minColumns: 2)
+        case .entity, .sensor:
+            return LovelaceGridOptions(columns: .count(6), rows: .auto, minColumns: 6)
+        case .thermostat, .weatherForecast:
+            return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
+        case .clock:
+            return LovelaceGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
-             .starting, .recoveryMode, .unsupported:
+             .picture, .glance, .gauge, .light, .starting, .recoveryMode, .unsupported:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
             // tall as the content.
             return LovelaceGridOptions()

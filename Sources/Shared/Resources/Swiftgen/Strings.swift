@@ -4524,6 +4524,8 @@ public enum L10n {
     public static var areas: String { return L10n.tr("Localizable", "native_home.areas") }
     /// Automations
     public static var automations: String { return L10n.tr("Localizable", "native_home.automations") }
+    /// Back
+    public static var back: String { return L10n.tr("Localizable", "native_home.back") }
     /// Devices
     public static var devices: String { return L10n.tr("Localizable", "native_home.devices") }
     /// Entity not found
@@ -4611,6 +4613,8 @@ public enum L10n {
       public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
       /// Edit area
       public static var editArea: String { return L10n.tr("Localizable", "native_home.menu.edit_area") }
+      /// Edit dashboard
+      public static var editDashboard: String { return L10n.tr("Localizable", "native_home.menu.edit_dashboard") }
       /// Edit overview
       public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
       /// More
@@ -6026,7 +6030,7 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.title") }
       }
       public enum NativeHome {
-        /// Draws the Home dashboard with native controls instead of the web page, and replaces the Home Assistant sidebar with the native tab bar. Every other dashboard and page still opens in the web view.
+        /// Draws the Home dashboard with native controls instead of the web page, along with the views of your own dashboards whose cards all have a native version. Replaces the Home Assistant sidebar with the native tab bar. Everything else still opens in the web view.
         public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
         /// Native Home
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }

@@ -72,6 +72,26 @@ struct DashboardCardView: View {
                     DashboardCardView(card: card)
                 }
             }
+        case let .button(button):
+            DashboardButtonCardView(card: button, entity: states.observable(for: button.entity ?? ""))
+        case let .entity(entity):
+            DashboardEntityCardView(card: entity, entity: states.observable(for: entity.entity))
+        case let .glance(glance):
+            DashboardGlanceCardView(card: glance, states: states)
+        case let .gauge(gauge):
+            DashboardGaugeCardView(card: gauge, entity: states.observable(for: gauge.entity))
+        case let .light(light):
+            DashboardLightCardView(card: light, entity: states.observable(for: light.entity))
+        case let .thermostat(thermostat):
+            DashboardThermostatCardView(card: thermostat, entity: states.observable(for: thermostat.entity))
+        case let .sensor(sensor):
+            DashboardSensorCardView(card: sensor, entity: states.observable(for: sensor.entity))
+        case let .weatherForecast(weather):
+            DashboardWeatherForecastCardView(card: weather, entity: states.observable(for: weather.entity))
+        case let .clock(clock):
+            DashboardClockCardView(card: clock)
+        case let .picture(picture):
+            DashboardPictureCardView(card: picture, entity: states.observable(for: picture.imageEntity ?? ""))
         case .starting:
             HAStartingCard(message: L10n.NativeHome.Starting.message)
         case .recoveryMode:

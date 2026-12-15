@@ -39,10 +39,14 @@ enum WebViewJavascriptCommands {
     })();
     """
 
-    /// Whether the frontend has a dialog up. Most dialogs push a history entry naming them; the
+    /// Whether the frontend has something up that a native view over it has to make room for: a
+    /// dialog, or a dashboard in edit mode. Most dialogs push a history entry naming them; the
     /// quick bar does not, so it is asked itself.
     static let isFrontendDialogOpen = """
     (function() {
+        if (window.location.search.indexOf('edit=1') !== -1) {
+            return true;
+        }
         if (window.history.state && window.history.state.dialog) {
             return true;
         }

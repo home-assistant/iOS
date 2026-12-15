@@ -9,14 +9,17 @@ public struct HAGaugeCard: View {
     private let max: Double
     private let valueText: String?
     private let levels: [HAGaugeLevel]
+    private let color: Color
 
+    /// - Parameter color: What the arc is filled with when it has no `levels`.
     public init(
         name: String? = nil,
         value: Double,
         min: Double = 0,
         max: Double = 100,
         valueText: String? = nil,
-        levels: [HAGaugeLevel] = []
+        levels: [HAGaugeLevel] = [],
+        color: Color = .haPrimary
     ) {
         self.name = name
         self.value = value
@@ -24,6 +27,7 @@ public struct HAGaugeCard: View {
         self.max = max
         self.valueText = valueText
         self.levels = levels
+        self.color = color
     }
 
     public var body: some View {
@@ -35,6 +39,7 @@ public struct HAGaugeCard: View {
                 label: name,
                 valueText: valueText,
                 levels: levels,
+                color: color,
                 diameter: 160
             )
             .frame(maxWidth: .infinity)

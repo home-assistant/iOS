@@ -24,6 +24,9 @@ final class DashboardContext: ObservableObject {
     var perform: (DashboardActionRequest) -> Void = { _ in }
     /// Fetches a picture from the server. Set by whoever shows the dashboard.
     var loadImage: (DashboardImageSource) async -> UIImage? = { _ in nil }
+    /// Reads the numbers an entity's state went through over the last hours, oldest first. Set by
+    /// whoever hosts the dashboard.
+    var loadHistory: (_ entityId: String, _ hours: Int) async -> [Double] = { _, _ in [] }
 
     private var updateEntityIds: [String] = []
 

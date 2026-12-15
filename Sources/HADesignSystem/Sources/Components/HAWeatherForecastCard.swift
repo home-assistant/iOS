@@ -36,18 +36,25 @@ public struct HAWeatherForecastCard: View {
                 HStack(alignment: .top, spacing: DesignSystem.Spaces.two) {
                     MaterialDesignIconsImage(icon: icon, size: 48)
                         .foregroundStyle(.haPrimary)
+                    // The condition leads, over the name; the temperature answers it from the
+                    // trailing edge, over what else the card was asked to show. Checked against
+                    // the rendered `hui-weather-forecast-card`.
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
-                        Text(temperature)
+                        Text(condition ?? temperature)
                             .font(.system(size: 28))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                         Text(name)
                             .font(DesignSystem.Font.body)
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                     Spacer(minLength: .zero)
                     VStack(alignment: .trailing, spacing: DesignSystem.Spaces.micro) {
-                        if let condition {
-                            Text(condition)
-                                .font(DesignSystem.Font.body)
+                        if condition != nil {
+                            Text(temperature)
+                                .font(.system(size: 28))
+                                .lineLimit(1)
                         }
                         ForEach(attributes, id: \.self) { attribute in
                             Text(attribute)
@@ -110,7 +117,7 @@ private let sampleForecast = [
 
 extension HAWeatherForecastCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-weather-forecast-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-15" }
 }
 
 #endif

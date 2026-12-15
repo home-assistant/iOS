@@ -2,12 +2,13 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// The "more" menu of a native home screen: what the frontend's dashboard header offers in its
-/// own overflow menu. Search and the editors are the frontend's; Assist is the app's.
+/// What the frontend keeps in a dashboard's overflow menu: its search, Assist, and the editor of
+/// the page on screen. Each opens in the frontend, over the page the native view is showing.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
-    /// The view of the home dashboard the menu is shown on, which decides what "Edit" edits.
-    let viewPath: String
+    /// What the editor of the page on screen is called, or `nil` when there is none to open.
+    let editTitle: String?
+    let onEdit: () -> Void
 
     var body: some View {
         Menu {
@@ -23,10 +24,8 @@ struct NativeHomeActionsMenu: View {
                     Label(L10n.NativeHome.Menu.assist, systemSymbol: .bubbleLeft)
                 }
             }
-            if let editTitle = viewModel.editTitle(forViewPath: viewPath) {
-                Button {
-                    viewModel.edit()
-                } label: {
+            if let editTitle {
+                Button(action: onEdit) {
                     Label(editTitle, systemSymbol: .pencil)
                 }
             }
@@ -44,7 +43,8 @@ struct NativeHomeActionsMenu: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     NativeHomeActionsMenu(
                         viewModel: NativeHomeViewModel(server: ServerFixture.standard),
-                        viewPath: NativeHomePath.overview
+                        editTitle: "Edit overview",
+                        onEdit: {}
                     )
                 }
             }

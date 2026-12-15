@@ -136,7 +136,18 @@ public struct HAControlCircularSlider: View {
             }
         }
         .frame(width: diameter, height: diameter)
-        .contentShape(Circle())
+        // Only the ring takes touches, as in the frontend, whose pointer events are on the track
+        // alone. A dial that took them across its whole face could not be scrolled past: every
+        // drag that started on a card with one would set its target instead of moving the page.
+        .contentShape(
+            Path(ellipseIn: CGRect(
+                x: lineWidth / 2,
+                y: lineWidth / 2,
+                width: diameter - lineWidth,
+                height: diameter - lineWidth
+            ))
+            .strokedPath(StrokeStyle(lineWidth: Swift.max(lineWidth * 2, 44)))
+        )
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { drag in

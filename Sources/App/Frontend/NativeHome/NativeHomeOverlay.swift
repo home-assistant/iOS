@@ -1,15 +1,13 @@
 import Shared
 import SwiftUI
 
-/// Puts the native home over the web frontend while the frontend is on the home dashboard.
+/// Covers the web frontend with a native view while the frontend is on a dashboard the app can
+/// draw: the built-in home dashboard, or a view of one of the user's own whose cards all have a
+/// native version.
 ///
-/// Covering rather than replacing is deliberate. The web view stays the one that knows where the
-/// user is: a link, a notification or the tab bar moves it, and the native home shows whenever
-/// that lands on the home dashboard. What the native home does not draw (another panel, an
-/// entity's details) it hands to the page underneath and steps aside for.
-///
-/// It lives inside the native tab bar's tabs, which the native home always comes with: the web
-/// frontend's own sidebar is under the cover, so the bar is the way to every other page.
+/// The web view stays underneath and stays the router: everything the native view does not draw
+/// itself is opened there, and shows as soon as the frontend's address is one the app does not
+/// cover.
 struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     @ObservedObject private var state = NativeHomeState.shared
     @ObservedObject private var overlayState: WebFrontendOverlayState
@@ -19,11 +17,6 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     private let isActive: Bool
     private let barItems: BarItems
 
-    /// - Parameters:
-    ///   - isActive: whether the frontend this covers is the one on screen. The tabs share one
-    ///     frontend and one native home, and only the selected tab shows either.
-    ///   - barItems: what the tab puts in its bar. The native home's own bar covers the tab's, so
-    ///     it shows them itself.
     init(
         viewModel: NativeHomeViewModel,
         overlayState: WebFrontendOverlayState,
@@ -39,37 +32,86 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let viewPath = state.isEnabled && isActive
-            ? NativeHomePath.viewPath(forFrontendPath: overlayState.currentPath)
-            : nil
+        let isOn = state.isEnabled && isActive
+        let location = isOn ? viewModel.location(forFrontendPath: overlayState.currentPath) : nil
+        // The dashboard of the user's the frontend is on, whether or not it can be drawn: it has to
+        // be read to know.
+        let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location { urlPath } else { nil }
+        let isDrawing: Bool = switch location {
+        case .home: true
+        case let .dashboard(urlPath, viewPath): viewModel.userView(urlPath: urlPath, viewPath: viewPath) != nil
+        case nil: false
+        }
         // The frontend's dialogs (an entity's details, its search, an editor) open over the page
-        // underneath, so the native home hides while one is up. It stays in place, to come back as
+        // underneath, so the native view hides while one is up. It stays in place, to come back as
         // it was.
         let isSteppingAside = overlayState.isMoreInfoDialogOpen || viewModel.isFrontendDialogOpen
-        let isCovering = viewPath != nil && !isSteppingAside
+        let isCovering = isDrawing && !isSteppingAside
         content
             .overlay {
-                if let viewPath {
-                    NativeHomeView(viewModel: viewModel, frontendViewPath: viewPath) {
-                        barItems
+                Group {
+                    switch location {
+                    case let .home(viewPath):
+                        NativeHomeView(viewModel: viewModel, frontendViewPath: viewPath) {
+                            barItems
+                        }
+                    case let .dashboard(urlPath, viewPath):
+                        if let dashboard = viewModel.userDashboards[urlPath],
+                           let view = viewModel.userView(urlPath: urlPath, viewPath: viewPath) {
+                            NativeDashboardView(
+                                viewModel: viewModel,
+                                urlPath: urlPath,
+                                dashboard: dashboard,
+                                view: view
+                            ) {
+                                barItems
+                            }
+                        }
+                    case nil:
+                        EmptyView()
                     }
-                    .opacity(isSteppingAside ? 0 : 1)
-                    .allowsHitTesting(!isSteppingAside)
-                    .accessibilityHidden(isSteppingAside)
-                    .transition(.opacity)
                 }
+                .opacity(isSteppingAside ? 0 : 1)
+                .allowsHitTesting(!isSteppingAside)
+                .accessibilityHidden(isSteppingAside)
+                .transition(.opacity)
             }
             .animation(DesignSystem.Animation.easeInOutFaster, value: isSteppingAside)
-            .task(id: viewPath != nil) {
-                if viewPath != nil {
+            // An entity's details, over whichever dashboard asked for them.
+            .sheet(item: $viewModel.moreInfo) { target in
+                DashboardMoreInfoView(
+                    entity: viewModel.context.states.observable(for: target.entityId),
+                    onClose: { viewModel.moreInfo = nil },
+                    onOpenFrontendDialog: { viewModel.showFrontendMoreInfo(entityId: target.entityId) }
+                )
+                .environmentObject(viewModel.context)
+            }
+            // The user's dashboards are only known once the server has been asked, which the home
+            // dashboard may never get to do when the app opens on another tab.
+            .task(id: isOn) {
+                if isOn {
+                    await viewModel.start()
+                }
+            }
+            .task(id: userDashboardPath) {
+                if let userDashboardPath {
+                    await viewModel.loadDashboard(urlPath: userDashboardPath)
+                }
+            }
+            .task(id: isDrawing) {
+                if isDrawing {
                     await viewModel.watchFrontendDialogs()
                 }
             }
             .onChange(of: isCovering) { isCovering in
                 viewModel.setFrontendCovered(isCovering)
             }
+            .onChange(of: overlayState.currentPath) { path in
+                viewModel.frontendPath = path
+            }
             .onAppear {
                 viewModel.webViewController = webViewController
+                viewModel.frontendPath = overlayState.currentPath
                 viewModel.setFrontendCovered(isCovering)
             }
             // The action of this form of `onChange` is the one built before the change, so it is
@@ -82,8 +124,8 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
 }
 
 extension View {
-    /// Covers this view, the web frontend, with the native home while the App Labs feature is on
-    /// and the frontend is on the home dashboard.
+    /// Draws the dashboards the app has a native version of over this view, which is the web
+    /// frontend showing the same server.
     func nativeHome(
         viewModel: NativeHomeViewModel,
         overlayState: WebFrontendOverlayState,

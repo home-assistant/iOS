@@ -35,16 +35,23 @@ document is not a dashboard at all.
 renderer only looks at one: a tile's `name`, `hide_state` and `state_content` arrive as `primary`
 and `secondary`.
 
-The cards with a model are the ones the home dashboard is made of: `heading`, `tile`, `area`,
+The cards with a model are the ones the home dashboard is made of (`heading`, `tile`, `area`,
 `home-summary`, `shortcut`, `repairs`, `updates`, `discovered-devices`, `markdown`, `empty-state`,
 `conditional`, `picture-entity`, `media-control`, `entities`, the three stacks, `starting` and
-`recovery-mode`. To add one:
+`recovery-mode`) and the most common ones of a dashboard written by hand: `button`, `entity`,
+`glance`, `gauge`, `light`, `thermostat`, `sensor`, `weather-forecast`, `clock` and `picture`. To
+add one:
 
 1. Add its configuration struct under `Sources/Model/Cards`, with an `init(value:)`.
 2. Add a case to `LovelaceCardContent` and map its `type` there.
 3. Give it its default size in `Layout/LovelaceCard+GridSize.swift`, from the frontend card's
    `getGridOptions`.
 4. Draw it in the app (`Sources/App/Frontend/NativeHome/Dashboard`).
+
+A renderer that would rather leave a view to the web frontend than draw it with a hole in it asks
+`LovelaceView.unsupportedCardTypes`. It names every card type with no model, and every part of a
+modelled card that has none (`tile:climate-hvac-modes`, `entities:divider`, `clock:analog`). The
+app draws a view of a user's dashboard natively only when that list is empty.
 
 Visibility conditions are evaluated here too (`LovelaceCondition.isMet(in:)`), against a
 `LovelaceConditionContext` the app fills with live states.

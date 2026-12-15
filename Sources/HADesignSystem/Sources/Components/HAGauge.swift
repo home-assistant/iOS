@@ -14,12 +14,15 @@ public struct HAGauge: View {
     private let label: String?
     private let valueText: String?
     private let levels: [HAGaugeLevel]
+    private let color: Color
     private let diameter: CGFloat
 
     /// - Parameters:
     ///   - valueText: Overrides the formatted number under the dial, for a value that reads better
     ///     as words — the frontend's `valueText`.
     ///   - levels: Colour bands. Passing any switches the gauge to its needle form.
+    ///   - color: What the arc is filled with when it has no bands: the frontend's severity colour
+    ///     for the value, when the card has one.
     ///   - diameter: How wide the dial is; it is half as tall. Taken explicitly rather than grown
     ///     from the offered width, because the arcs are shapes with no size of their own — asking
     ///     for an aspect ratio around them collapses to nothing under an unbounded proposal.
@@ -30,6 +33,7 @@ public struct HAGauge: View {
         label: String? = nil,
         valueText: String? = nil,
         levels: [HAGaugeLevel] = [],
+        color: Color = .haPrimary,
         diameter: CGFloat = 180
     ) {
         self.value = value
@@ -38,6 +42,7 @@ public struct HAGauge: View {
         self.label = label
         self.valueText = valueText
         self.levels = levels
+        self.color = color
         self.diameter = diameter
     }
 
@@ -86,7 +91,7 @@ public struct HAGauge: View {
                     // The unfilled arc is barely there in the rendered gauge — a hint of the track,
                     // not a second ring competing with the reading.
                     arc(from: 0, to: 1, diameter: diameter, color: Color.haDisabled.opacity(0.1))
-                    arc(from: 0, to: fraction(for: value), diameter: diameter, color: .haPrimary)
+                    arc(from: 0, to: fraction(for: value), diameter: diameter, color: color)
                 } else {
                     ForEach(Array(sortedLevels.enumerated()), id: \.element.id) { index, level in
                         let next = index + 1 < sortedLevels.count ? sortedLevels[index + 1].level : max

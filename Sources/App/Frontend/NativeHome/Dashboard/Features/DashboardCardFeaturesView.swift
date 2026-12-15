@@ -23,7 +23,9 @@ struct DashboardCardFeaturesView: View {
                 DashboardAlarmModesFeatureView(entity: entity)
             case .lockCommands:
                 DashboardLockCommandsFeatureView(entity: entity)
-            case .toggle, .unsupported:
+            case .toggle:
+                DashboardToggleFeatureView(entity: entity)
+            case .unsupported:
                 EmptyView()
             }
         }

@@ -23,6 +23,16 @@ public enum LovelaceCardContent: Equatable, Sendable {
     case horizontalStack(LovelaceStackCard)
     case grid(LovelaceStackCard)
     /// Shown instead of the dashboard while Home Assistant is still starting.
+    case button(LovelaceButtonCard)
+    case entity(LovelaceEntityCard)
+    case glance(LovelaceGlanceCard)
+    case gauge(LovelaceGaugeCard)
+    case light(LovelaceLightCard)
+    case thermostat(LovelaceThermostatCard)
+    case sensor(LovelaceSensorCard)
+    case weatherForecast(LovelaceWeatherForecastCard)
+    case clock(LovelaceClockCard)
+    case picture(LovelacePictureCard)
     case starting
     /// Shown instead of the dashboard while Home Assistant is in recovery mode.
     case recoveryMode
@@ -49,6 +59,16 @@ public enum LovelaceCardContent: Equatable, Sendable {
         case "vertical-stack": .verticalStack(LovelaceStackCard(value: value))
         case "horizontal-stack": .horizontalStack(LovelaceStackCard(value: value))
         case "grid": .grid(LovelaceStackCard(value: value))
+        case "button": .button(LovelaceButtonCard(value: value))
+        case "entity": LovelaceEntityCard(value: value).map(LovelaceCardContent.entity)
+        case "glance": .glance(LovelaceGlanceCard(value: value))
+        case "gauge": LovelaceGaugeCard(value: value).map(LovelaceCardContent.gauge)
+        case "light": LovelaceLightCard(value: value).map(LovelaceCardContent.light)
+        case "thermostat": LovelaceThermostatCard(value: value).map(LovelaceCardContent.thermostat)
+        case "sensor": LovelaceSensorCard(value: value).map(LovelaceCardContent.sensor)
+        case "weather-forecast": LovelaceWeatherForecastCard(value: value).map(LovelaceCardContent.weatherForecast)
+        case "clock": .clock(LovelaceClockCard(value: value))
+        case "picture": .picture(LovelacePictureCard(value: value))
         case "starting": .starting
         case "recovery-mode": .recoveryMode
         default: nil

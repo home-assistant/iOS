@@ -14,16 +14,21 @@ public struct HALightCard: View {
     private let secondary: String?
     private let onTap: (() -> Void)?
     private let onMore: (() -> Void)?
+    private let brightness: Binding<Double>?
 
-    /// - Parameter secondary: A line under the name, which the frontend uses to say "Unavailable"
-    ///   above the entity's name.
+    /// - Parameters:
+    ///   - secondary: A line under the name, which the frontend uses to say "Unavailable" above
+    ///     the entity's name.
+    ///   - brightness: 1 to 100, for a light that can be dimmed: the bulb then sits inside a ring
+    ///     that sets it, as in the frontend.
     public init(
         name: String,
         icon: MaterialDesignIcons = .lightbulbIcon,
         color: Color = .haWarningColor,
         secondary: String? = nil,
         onTap: (() -> Void)? = nil,
-        onMore: (() -> Void)? = nil
+        onMore: (() -> Void)? = nil,
+        brightness: Binding<Double>? = nil
     ) {
         self.name = name
         self.icon = icon
@@ -31,7 +36,10 @@ public struct HALightCard: View {
         self.secondary = secondary
         self.onTap = onTap
         self.onMore = onMore
+        self.brightness = brightness
     }
+
+    private static let ringDiameter: CGFloat = 200
 
     public var body: some View {
         HACard {
@@ -45,8 +53,25 @@ public struct HALightCard: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .accessibilityLabel(Text(HADesignSystemEnvironment.current.strings.moreInformation))
                 }
-                MaterialDesignIconsImage(icon: icon, size: 80)
-                    .foregroundStyle(color)
+                if let brightness {
+                    HAControlCircularSlider(
+                        value: brightness,
+                        scale: HACircularSliderScale(min: 1, max: 100, step: 1),
+                        diameter: Self.ringDiameter,
+                        activeColor: color,
+                        label: HADesignSystemEnvironment.current.strings.lightBrightness
+                    )
+                    .overlay {
+                        MaterialDesignIconsImage(icon: icon, size: 80)
+                            .foregroundStyle(color)
+                            .contentShape(Circle())
+                            .onTapGesture { onTap?() }
+                            .accessibilityHidden(true)
+                    }
+                } else {
+                    MaterialDesignIconsImage(icon: icon, size: 80)
+                        .foregroundStyle(color)
+                }
                 VStack(spacing: .zero) {
                     if let secondary {
                         Text(secondary)
@@ -81,7 +106,7 @@ public struct HALightCard: View {
 
 extension HALightCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-light-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-15" }
 }
 
 #endif
