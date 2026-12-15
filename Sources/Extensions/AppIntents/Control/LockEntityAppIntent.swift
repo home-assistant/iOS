@@ -16,7 +16,13 @@ struct LockEntityAppIntent: AppIntent {
         Summary("Lock \(\.$entity)")
     }
 
-    @Parameter(title: .init("app_intents.lock.parameter.entity", defaultValue: "Lock"))
+    @Parameter(
+        title: .init("app_intents.lock.parameter.entity", defaultValue: "Lock"),
+        description: .init(
+            "app_intents.lock.parameter.entity.description",
+            defaultValue: "The lock to lock, such as a door lock"
+        )
+    )
     var entity: LockAppEntity
 
     #if os(watchOS)
@@ -59,3 +65,8 @@ struct LockEntityAppIntent: AppIntent {
         return L10n.AppIntents.Dialog.locked(entity.displayString)
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension LockEntityAppIntent: ToolIntent {}
+#endif

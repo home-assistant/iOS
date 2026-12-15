@@ -125,3 +125,16 @@ struct ControllableEntityAppEntityQuery: EntityQuery, EntityStringQuery {
             }
     }
 }
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+extension ControllableEntityAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.switchable_entity.description",
+        defaultValue: "Finds the lights, switches, fans and other entities you can turn on or off, and whole areas of them, by name, area, device, floor or server"
+    ))
+
+    func allEntities() async throws -> IntentItemCollection<ControllableEntityAppEntity> {
+        try await suggestedEntities()
+    }
+}

@@ -13,8 +13,8 @@ import Shared
 @available(macOS 13.0, watchOS 9.4, *)
 struct ControllableEntityAppEntity: AppEntity, EntityContextRepresentable {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
-        "app_intents.controllable_entity.parameter.entity",
-        defaultValue: "Entity"
+        "app_intents.controllable_entity.type_name",
+        defaultValue: "Entity to turn on or off"
     ))
 
     static let defaultQuery = ControllableEntityAppEntityQuery()
@@ -25,10 +25,10 @@ struct ControllableEntityAppEntity: AppEntity, EntityContextRepresentable {
     /// Set when this stands for a whole area's worth of one domain rather than a single entity, in
     /// which case `entityId` is empty and the command targets the area instead.
     var areaTarget: AreaTarget?
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayString: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
     @Property(title: .init("app_intents.entity.property.area", defaultValue: "Area"))
     var areaName: String?
     @Property(title: .init("app_intents.entity.property.device", defaultValue: "Device"))

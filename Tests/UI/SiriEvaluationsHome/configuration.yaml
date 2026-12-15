@@ -1,0 +1,53 @@
+default_config:
+
+homeassistant:
+  name: Siri Evaluations
+
+demo:
+
+input_boolean:
+  side_door_locked:
+    name: Side Door Locked
+  good_night_ran:
+    name: Good Night Ran
+  vacation_mode_ran:
+    name: Vacation Mode Ran
+
+template:
+  - lock:
+      - name: Side Door
+        unique_id: siri_evaluations_side_door
+        state: "{{ is_state('input_boolean.side_door_locked', 'on') }}"
+        lock:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.side_door_locked
+        unlock:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.side_door_locked
+
+scene:
+  - id: siri_evaluations_movie_night
+    name: Movie Night
+    entities:
+      light.bed_light: "off"
+
+script:
+  good_night:
+    alias: Good Night
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.good_night_ran
+
+automation:
+  - id: siri_evaluations_vacation_mode
+    alias: Vacation Mode
+    triggers:
+      - trigger: event
+        event_type: siri_evaluations_never
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.vacation_mode_ran

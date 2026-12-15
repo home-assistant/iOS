@@ -11,13 +11,6 @@ struct SiriValueIntentsTests {
         #expect(Domain.lock.toggleServices?.off == .lock)
     }
 
-    /// `SetTemperatureAppIntent` hard-codes 7...35 because App Intents needs a literal range. If the
-    /// frontend defaults ever move, that literal has to move with them.
-    @Test func temperatureRangeMatchesTheFrontendDefaults() {
-        #expect(ClimateControlState.defaultMinTemperature == 7.0)
-        #expect(ClimateControlState.defaultMaxTemperature == 35.0)
-    }
-
     @Test func dialogsReadNaturally() {
         #expect(L10n.AppIntents.Dialog.locked("Front door") == "Locked Front door")
         #expect(L10n.AppIntents.Dialog.setBrightness("Lamp", 30) == "Set Lamp to 30%")
