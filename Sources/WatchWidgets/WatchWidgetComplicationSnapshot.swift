@@ -351,7 +351,9 @@ struct WatchWidgetComplicationSnapshot: Codable {
         // `target` — the size the archiver measures.
         UIGraphicsBeginImageContextWithOptions(target, false, 1)
         defer { UIGraphicsEndImageContext() }
-        image.draw(in: CGRect(origin: .zero, size: target))
+        // Draw the original pixels: a template image (such as the `Logo` asset) would otherwise be
+        // drawn as a black silhouette, invisible on the black watch face.
+        image.withRenderingMode(.alwaysOriginal).draw(in: CGRect(origin: .zero, size: target))
         return UIGraphicsGetImageFromCurrentImageContext() ?? image
     }
 
