@@ -1,0 +1,27 @@
+{
+    "input": {
+        "message": "kiosk_set_keep_screen_on",
+        "data": {
+            "enabled": true
+        },
+        "registration_info": {
+            "app_id": "io.robbie.HomeAssistant.dev",
+            "os_version": "10.15",
+            "app_version": "2021.5"
+        }
+    },
+    "rate_limit": true,
+    "headers": {
+        "apns-push-type": "alert"
+    },
+    "payload": {
+        "aps": {
+            "alert": {
+                "body": "kiosk_set_keep_screen_on"
+            },
+            "mutable-content": true,
+            "sound": "default"
+        },
+        "enabled": true
+    }
+}
