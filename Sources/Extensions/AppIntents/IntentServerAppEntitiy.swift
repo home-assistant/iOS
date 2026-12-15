@@ -4,7 +4,10 @@ import Shared
 
 @available(macOS 13.0, tvOS 16.0, *)
 struct IntentServerAppEntity: AppEntity, Sendable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "MaterialDesignIcons")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.server.title",
+        defaultValue: "Server"
+    ))
 
     struct IntentServerAppEntityQuery: EntityQuery, EntityStringQuery {
         func entities(for identifiers: [IntentServerAppEntity.ID]) async throws -> [IntentServerAppEntity] {
