@@ -2083,6 +2083,8 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.developer.map_notification.title" = "Harita bildirimi içerik uzantısını göster";
 "settings.developer.mock_thread_credentials_sharing.title" = "Simülatör İş Parçacığı Kimlik Bilgileri Paylaşımı";
 "settings.developer.show_log_files.title" = "Finder'da günlük dosyalarını göster";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Eşitleme İzleme Bağlamı";
 "settings.developer.web_view_below_status_bar.title" = "Web görünümünü her zaman durum çubuğunun altına çizin";
 "settings.event_log.title" = "Olay Günlüğü";

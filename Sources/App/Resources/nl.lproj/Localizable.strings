@@ -2083,6 +2083,8 @@ Door te importeren worden alle categorieën die op dit scherm worden weergegeven
 "settings.developer.map_notification.title" = "Toon inhoudsextensie voor kaartnotificaties";
 "settings.developer.mock_thread_credentials_sharing.title" = "Simulator Thread-referenties delen";
 "settings.developer.show_log_files.title" = "Toon logbestanden in Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Synchroniseer Watch-context";
 "settings.developer.web_view_below_status_bar.title" = "Plaats de webweergave altijd onder de statusbalk";
 "settings.event_log.title" = "Gebeurtenislogboek";

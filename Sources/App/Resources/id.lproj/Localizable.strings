@@ -2082,6 +2082,8 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.developer.map_notification.title" = "Memperlihatkan ekstensi konten notifikasi peta";
 "settings.developer.mock_thread_credentials_sharing.title" = "Simulator Berbagi Kredensial Thread";
 "settings.developer.show_log_files.title" = "Tampilkan file log di Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Selaraskan Konteks Watch";
 "settings.developer.web_view_below_status_bar.title" = "Always draw web view below status bar";
 "settings.event_log.title" = "Log Peristiwa";

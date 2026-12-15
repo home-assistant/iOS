@@ -33,3 +33,8 @@ struct UpdateSensorsAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         return .result(value: L10n.AppIntents.Error.failedServers(failedServers.joined(separator: ", ")))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension UpdateSensorsAppIntent: ToolIntent {}
+#endif

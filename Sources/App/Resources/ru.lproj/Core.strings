@@ -20,7 +20,7 @@
 "common::state::manual" = "Ручной";
 "common::state::medium" = "Средний";
 "common::state::no" = "Нет";
-"common::state::normal" = "Нормальное";
+"common::state::normal" = "Нормальный";
 "common::state::not_home" = "Не дома";
 "common::state::off" = "Выключено";
 "common::state::on" = "Включено";

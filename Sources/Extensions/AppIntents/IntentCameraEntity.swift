@@ -3,15 +3,18 @@ import Shared
 
 @available(iOS 17.0, watchOS 10.0, *)
 struct IntentCameraEntity: AppEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Camera")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.camera.type_name",
+        defaultValue: "Camera"
+    ))
     static let defaultQuery = IntentCameraEntityQuery()
 
     let id: String
     let serverId: String
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayName: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
 
     var displayRepresentation: DisplayRepresentation {
         .init(

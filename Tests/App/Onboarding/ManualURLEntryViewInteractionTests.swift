@@ -38,6 +38,17 @@ struct ManualURLEntryViewInteractionTests {
         await #expect(driver.waitUntil { driver.presented == nil })
     }
 
+    @Test func returnConnects() async throws {
+        let connections = Connections()
+        let driver = await present(connections, initialURL: "http://homeassistant.local:8123")
+        defer { close(driver) }
+
+        await driver.pressReturn()
+
+        #expect(connections.urls.map(\.absoluteString) == ["http://homeassistant.local:8123"])
+        await #expect(driver.waitUntil { driver.presented == nil })
+    }
+
     @Test func anEmptyAddressDoesNothing() async throws {
         let connections = Connections()
         let driver = await present(connections, initialURL: "   ")

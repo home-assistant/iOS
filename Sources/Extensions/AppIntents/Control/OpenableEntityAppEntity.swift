@@ -24,10 +24,10 @@ struct OpenableEntityAppEntity: AppEntity, EntityContextRepresentable {
     /// Set when this stands for a whole area's worth of one domain rather than a single entity, in
     /// which case `entityId` is empty and the command targets the area instead.
     var areaTarget: AreaTarget?
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayString: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
     @Property(title: .init("app_intents.entity.property.area", defaultValue: "Area"))
     var areaName: String?
     @Property(title: .init("app_intents.entity.property.device", defaultValue: "Device"))
