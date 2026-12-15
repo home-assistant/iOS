@@ -30,6 +30,20 @@ struct ServerAlertToastSnapshotTests {
     )
 
     @available(iOS 18, *)
+    private var alert: Toast {
+        Toast(
+            id: "orjson",
+            symbol: .exclamationmarkTriangleFill,
+            symbolForegroundStyle: (.white, .orange),
+            title: L10n.Alerts.ServerAlert.title,
+            message: "Update Home Assistant Core to 2026.12.2 or later as soon as possible to address critical security vulnerabilities in orjson.",
+            action: {},
+            actionTitle: L10n.SettingsDetails.learnMore,
+            style: .persistent
+        )
+    }
+
+    @available(iOS 18, *)
     private var toast: some View {
         toastView(showsCloseButton: false)
     }
@@ -37,16 +51,7 @@ struct ServerAlertToastSnapshotTests {
     @available(iOS 18, *)
     private func toastView(showsCloseButton: Bool) -> some View {
         ToastView(
-            toast: Toast(
-                id: "orjson",
-                symbol: .exclamationmarkTriangleFill,
-                symbolForegroundStyle: (.white, .orange),
-                title: L10n.Alerts.ServerAlert.title,
-                message: "Update Home Assistant Core to 2026.12.2 or later as soon as possible to address critical security vulnerabilities in orjson.",
-                action: {},
-                actionTitle: L10n.SettingsDetails.learnMore,
-                style: .persistent
-            ),
+            toast: alert,
             isExpanded: true,
             onFrameChange: nil,
             onDismiss: {},
@@ -67,5 +72,13 @@ struct ServerAlertToastSnapshotTests {
     @available(iOS 18, *)
     @Test func testServerAlertToastWithoutDynamicIsland() {
         assertLightDarkSnapshots(of: toast, layout: .device(config: .iPhoneSe))
+    }
+
+    @available(iOS 18, *)
+    @Test func testServerAlertToastOnIPhoneDuo() {
+        assertLightDarkSnapshots(
+            of: ToastView(toast: alert, isExpanded: true, reservedRegions: ToastSnapshotTests.duoRegions),
+            layout: .device(config: ToastSnapshotTests.duoOuterDisplay)
+        )
     }
 }
