@@ -582,6 +582,20 @@ final class CarPlayAssistSessionTests: XCTestCase {
         XCTAssertEqual(stops, 1)
     }
 
+    /// Without its screen there is no way to stop the session, so a rejected presentation ends it.
+    func testARejectedVoiceScreenEndsTheSessionWithoutDismissing() {
+        navigator = FakeCarPlayNavigator()
+        navigator?.presentError = NSError(domain: "test", code: 1)
+        let sut = makeSut(prompt: "Turn on the lights")
+        var stops = 0
+        sut.onStop = { stops += 1 }
+        sut.start()
+
+        XCTAssertEqual(navigator?.presentedTemplates.count, 1)
+        XCTAssertEqual(stops, 1)
+        XCTAssertEqual(navigator?.dismissCount, 0)
+    }
+
     /// The help button ends the session, then shows how to change the playback strategy.
     func testPlaybackHelpReplacesTheSessionWithTheHelpScreen() {
         navigator = FakeCarPlayNavigator()

@@ -169,6 +169,23 @@ struct CarPlayEditItemFlowTests {
         }
     }
 
+    /// CarPlay refusing to show an item's action sheet is only logged; the list stays as it was.
+    @Test func aRejectedActionSheetLeavesTheListOnScreen() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.presentError = NSError(domain: "CarPlay", code: 3)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+
+            #expect(harness.navigator.presentedTemplates.count == 1)
+            #expect(harness.navigator.presentedTemplate == nil)
+            #expect(harness.navigator.popToRootCount == 0)
+            #expect(harness.finishCount == 0)
+        }
+    }
+
     @Test func theConfirmationSettingCanBeTurnedOnAndOff() throws {
         try withHarness { harness in
             try harness.save(CarPlayConfig(quickAccessItems: [item("switch.fan", .entity)]))

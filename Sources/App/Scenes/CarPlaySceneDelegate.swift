@@ -139,9 +139,8 @@ class CarPlaySceneDelegate: UIResponder {
             templateProvider.template
         })
         setInterfaceControllerForChildren()
-        interfaceController?.setRootTemplate(tabBar, animated: true) { [weak self] _, error in
-            self?.handleRootTemplateCompletion(error: error, config: config, isRetry: isRetry)
-        }
+        let completion = rootTemplateCompletion(config: config, isRetry: isRetry)
+        interfaceController?.setRootTemplate(tabBar, animated: true, completion: completion)
         updateTemplates()
         // The selected-server subscription may already have usable data when tabs are rebuilt.
         // Replay it so controls/areas do not flash empty while waiting for the next cache event.
@@ -149,6 +148,12 @@ class CarPlaySceneDelegate: UIResponder {
         // Folder tabs consume the quick access per-server snapshots; replay them so freshly built
         // folder tabs don't flash empty entity rows.
         replayQuickAccessStates()
+    }
+
+    func rootTemplateCompletion(config: CarPlayConfig?, isRetry: Bool) -> (Bool, Error?) -> Void {
+        { [weak self] _, error in
+            self?.handleRootTemplateCompletion(error: error, config: config, isRetry: isRetry)
+        }
     }
 
     func handleRootTemplateCompletion(error: Error?, config: CarPlayConfig?, isRetry: Bool) {

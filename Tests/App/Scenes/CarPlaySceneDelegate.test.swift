@@ -132,16 +132,33 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         sut = CarPlaySceneDelegate()
         sut.setup()
         spinUntil { self.sut.allTemplates.count == 2 }
-        let previousTemplates = sut.allTemplates.map(\.template)
+        let previousTemplates = sut.allTemplates.map { provider in provider.template }
 
         sut.handleRootTemplateCompletion(error: NSError(domain: "CarPlay", code: 1), config: config, isRetry: false)
 
         spinUntil {
-            let templates = self.sut.allTemplates.map(\.template)
+            let templates = self.sut.allTemplates.map { provider in provider.template }
             return templates.count == 2 && templates.contains { template in
                 !previousTemplates.contains { $0 === template }
             }
         }
+    }
+
+    /// The completion handed to CarPlay ignores a success, and a rejected retry is not retried again.
+    func testTheRootTemplateCompletionRetriesOnlyOnce() throws {
+        let config = CarPlayConfig(tabs: [.domains, .settings], quickAccessItems: [])
+        try save(config)
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        spinUntil { self.sut.allTemplates.count == 2 }
+        let domainsTab = { self.sut.allTemplates.first { $0 is CarPlayDomainsListTemplate }?.template }
+        let initial = try XCTUnwrap(domainsTab())
+
+        sut.rootTemplateCompletion(config: config, isRetry: false)(true, nil)
+        sut.rootTemplateCompletion(config: config, isRetry: true)(false, NSError(domain: "CarPlay", code: 1))
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+
+        XCTAssertIdentical(domainsTab(), initial)
     }
 
     /// Every configured tab is built, a folder tab whose folder is gone is skipped, and a content
