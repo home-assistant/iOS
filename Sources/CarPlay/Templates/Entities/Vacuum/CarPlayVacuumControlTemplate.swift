@@ -248,7 +248,7 @@ final class CarPlayVacuumControlTemplate: CarPlayTemplateProvider {
             )
             startItem.handler = { [weak self] _, completion in
                 self?.viewModel.startCleaningSelectedAreas()
-                self?.navigator?.popTemplate(animated: true, completion: nil)
+                self?.navigator?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                 completion()
             }
             sections.append(CPListSection(items: [startItem]))
@@ -268,7 +268,7 @@ final class CarPlayVacuumControlTemplate: CarPlayTemplateProvider {
             )
             item.handler = { [weak self] _, completion in
                 self?.viewModel.setFanSpeed(speed)
-                self?.navigator?.popTemplate(animated: true, completion: nil)
+                self?.navigator?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                 completion()
             }
             return item
