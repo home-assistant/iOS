@@ -11,8 +11,8 @@ import Shared
 @available(macOS 13.0, watchOS 9.4, *)
 struct ReadableEntityAppEntity: AppEntity, EntityContextRepresentable {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
-        "app_intents.entity_state.parameter.entity",
-        defaultValue: "Entity"
+        "app_intents.entity_state.type_name",
+        defaultValue: "Entity with a state"
     ))
 
     static let defaultQuery = ReadableEntityAppEntityQuery()
@@ -20,10 +20,10 @@ struct ReadableEntityAppEntity: AppEntity, EntityContextRepresentable {
     var id: String
     var serverId: String
     var iconName: String
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayString: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
     @Property(title: .init("app_intents.entity.property.area", defaultValue: "Area"))
     var areaName: String?
     @Property(title: .init("app_intents.entity.property.device", defaultValue: "Device"))

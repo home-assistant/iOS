@@ -13,9 +13,10 @@ struct WidgetDetails: Widget {
             provider: WidgetDetailsAppIntentTimelineProvider()
         ) { timelineEntry in
             if timelineEntry.runScript, let intent = intent(for: timelineEntry) {
+                // No `invalidatableContent()` on the label: with it a tap opens the app and the script
+                // never runs (#6391).
                 Button(intent: intent) {
                     WidgetDetailsView(entry: timelineEntry)
-                        .invalidatableContent()
                         .widgetBackground(Color.clear)
                 }
                 .buttonStyle(.plain)

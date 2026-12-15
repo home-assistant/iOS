@@ -42,6 +42,35 @@ struct ComplicationsRootViewModelTests {
         }
     }
 
+    /// The reload reports how it went: done, no watch to reach, or why it failed.
+    @Test func theReloadReportsItsOutcome() async {
+        let viewModel = ComplicationsRootViewModel()
+        let outcomes: [(HomeAssistantAPI.WatchReloadOutcome, String, String)] = [
+            (
+                .success,
+                L10n.Watch.Complications.Root.reloadSuccessTitle,
+                L10n.Watch.Complications.Root.reloadSuccessMessage
+            ),
+            (
+                .watchUnavailable,
+                L10n.Watch.Complications.Root.reloadUnavailableTitle,
+                L10n.Watch.Complications.Root.reloadUnavailableMessage
+            ),
+            (.failed("The watch went away"), L10n.Watch.Complications.Root.reloadFailedTitle, "The watch went away"),
+        ]
+        for (outcome, title, message) in outcomes {
+            var wasReloading = false
+            await viewModel.reload {
+                wasReloading = viewModel.isReloading
+                return outcome
+            }
+            #expect(wasReloading)
+            #expect(!viewModel.isReloading)
+            #expect(viewModel.reloadAlert?.title == title)
+            #expect(viewModel.reloadAlert?.message == message)
+        }
+    }
+
     /// Without a paired watch the reload reports that it could not reach one (or why it failed).
     /// A duplicate that cannot be written leaves the list as it was.
     @Test func aDuplicateThatCannotBeSavedChangesNothing() throws {

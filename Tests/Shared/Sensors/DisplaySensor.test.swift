@@ -100,6 +100,11 @@ class DeviceSensorTests: XCTestCase {
         NotificationCenter.default.post(name: DisplaySensorUpdateSignaler.notificationName, object: nil)
 
         await fulfillment(of: [expectation2], timeout: 10)
+
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
     }
 
     func testUpdateSignalerCreated() throws {

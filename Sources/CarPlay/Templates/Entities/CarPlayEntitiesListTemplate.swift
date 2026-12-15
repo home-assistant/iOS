@@ -88,7 +88,7 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
         )
     }
 
-    private func listItems(entityProviders: [CarPlayEntityListItem]) -> [CPListItem] {
+    func listItems(entityProviders: [CarPlayEntityListItem]) -> [CPListItem] {
         entityProviders.map { entityProvider in
             entityProvider.template.handler = { [weak self] _, completion in
                 // A repeat tap while the first call is still in flight would run the action twice.

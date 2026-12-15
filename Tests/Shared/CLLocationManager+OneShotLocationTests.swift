@@ -744,6 +744,55 @@ class OneShotLocationTests: XCTestCase {
         )
     }
 
+    func testErrorDescriptions() {
+        let clError = CLError(.denied)
+        XCTAssertEqual(OneShotError.clError(clError).errorDescription, clError.localizedDescription)
+        XCTAssertEqual(OneShotError.outOfTime.errorDescription, L10n.ClError.Description.locationUnknown)
+        XCTAssertNotEqual(OneShotError.clError(clError), OneShotError.outOfTime)
+    }
+
+    func testPotentialLocationsAreEqualWhenTheirLocationsAre() {
+        let location = CLLocation(latitude: 1, longitude: 2)
+        XCTAssertEqual(
+            PotentialLocation(location: location, accuracyAuthorization: .fullAccuracy),
+            PotentialLocation(location: location, accuracyAuthorization: .reducedAccuracy)
+        )
+        XCTAssertNotEqual(
+            PotentialLocation(location: location, accuracyAuthorization: .fullAccuracy),
+            PotentialLocation(location: CLLocation(latitude: 1, longitude: 2), accuracyAuthorization: .fullAccuracy)
+        )
+    }
+
+    func testDefaultExecutorReadsCachedLocationOffTheMainThread() throws {
+        let (timeoutPromise, timeoutSeal) = Guarantee<Void>.pending()
+        locationManager.cachedLocation = CLLocation(latitude: 1, longitude: 2)
+
+        let promise = OneShotLocationProxy(locationManager: locationManager, timeout: timeoutPromise).promise
+
+        let deadline = Date().addingTimeInterval(30)
+        while locationManager.locationReadOnMainThread == nil, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+        }
+        XCTAssertEqual(locationManager.locationReadOnMainThread, false)
+
+        timeoutSeal(())
+        _ = try? hang(promise)
+    }
+
+    func testOneShotLocationFromABackgroundThreadSettles() {
+        // A test process has no location background mode, which the app's own query would need.
+        let previousIsAppExtension = Current.isAppExtension
+        Current.isAppExtension = true
+        defer { Current.isAppExtension = previousIsAppExtension }
+        let settled = expectation(description: "settled")
+        DispatchQueue.global().async {
+            CLLocationManager.oneShotLocation(timeout: 0.2).ensure {
+                settled.fulfill()
+            }.cauterize()
+        }
+        wait(for: [settled], timeout: 30)
+    }
+
     func perform(testCase: LocationTestCase, forward: Bool) {
         let locations = forward ? [testCase.location1, testCase.location2] : [testCase.location2, testCase.location1]
 
@@ -781,8 +830,11 @@ class OneShotLocationTests: XCTestCase {
 
 private class FakeLocationManager: CLLocationManager {
     var cachedLocation: CLLocation?
+    /// Whether the last read of `location` happened on the main thread; nil until it is read.
+    private(set) var locationReadOnMainThread: Bool?
     override var location: CLLocation? {
-        cachedLocation
+        locationReadOnMainThread = Thread.isMainThread
+        return cachedLocation
     }
 
     var overrideDelegate: CLLocationManagerDelegate?

@@ -51,6 +51,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
 
     func setupNotifications() {
         UNUserNotificationCenter.current().delegate = self
+        NotificationCategoryRegistrar.register()
         _ = localPushManager
         if Manager.shared.callbackURLScheme == nil {
             Manager.shared.callbackURLScheme = Manager.urlSchemes?.first
@@ -167,7 +168,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     private func setScreenBrightness(_ level: Float) {
         let clamped = CGFloat(min(max(level, 0), 1))
         DispatchQueue.main.async {
-            Current.setScreenBrightness(clamped)
+            Current.kiosk.setScreenBrightness(clamped)
             Current.Log.info("Kiosk set screen brightness to \(clamped)")
         }
     }
@@ -426,6 +427,14 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return
         }
 
+        // An alert the app posted itself (see `ServerAlerter`) belongs to no server: open its link, which
+        // is external, so it needs no frontend window.
+        if let alertURL = ServerAlerter.notificationURL(from: response.notification.request.content) {
+            URLOpener.shared.open(alertURL, options: [:], completionHandler: nil)
+            completionHandler()
+            return
+        }
+
         let userInfo = response.notification.request.content.userInfo
 
         Current.Log.verbose("User info in incoming notification \(userInfo) with response \(response)")
@@ -471,8 +480,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 NotificationActionFailureNotifier.notify(
                     actionTitle: NotificationActionFailureNotifier.actionTitle(
                         forActionIdentifier: response.actionIdentifier,
-                        content: content,
-                        server: server
+                        content: content
                     )
                 )
             }.finally {
@@ -489,6 +497,13 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         Messaging.messaging().appDidReceiveMessage(notification.request.content.userInfo)
+
+        // A security alert posted while the app is open already shows as a toast: its banner would only
+        // cover it, so it goes straight to Notification Center.
+        if ServerAlerter.notificationURL(from: notification.request.content) != nil {
+            completionHandler([.list])
+            return
+        }
 
         // Handle commands (including Live Activities) for foreground notifications.
         // didReceiveRemoteNotification handles background pushes via Firebase/APNs,

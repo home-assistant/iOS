@@ -11,6 +11,12 @@ final class NotificationDebugViewModel: ObservableObject {
 
     var pushID: String? { Current.settingsStore.pushID }
 
+    private let requestNewPushID: () -> Promise<String>
+
+    init(requestNewPushID: @escaping () -> Promise<String> = { Current.notificationManager.resetPushID() }) {
+        self.requestNewPushID = requestNewPushID
+    }
+
     private static func displayForPushID(_ id: String?) -> String {
         id ?? L10n.SettingsDetails.Notifications.PushIdSection.notRegistered
     }
@@ -19,7 +25,7 @@ final class NotificationDebugViewModel: ObservableObject {
     func resetPushID(completion: @escaping (Swift.Result<Void, Error>) -> Void) {
         Current.Log.verbose("Resetting push token!")
         firstly {
-            Current.notificationManager.resetPushID()
+            requestNewPushID()
         }.done { [weak self] newToken in
             self?.pushIDDisplay = Self.displayForPushID(newToken)
         }.then { _ in

@@ -9,10 +9,6 @@ final class CarPlayEntitiesListViewModel {
         case areaId(entityIds: [String])
     }
 
-    enum CPEntityError: Error {
-        case unknown
-    }
-
     private let filterType: FilterType
     private var server: Server
     private var entitiesCachedStates: HACachedStates

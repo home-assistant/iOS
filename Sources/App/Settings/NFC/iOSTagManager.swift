@@ -90,12 +90,20 @@ class TagActivityManager: TagManager {
 
 #if !targetEnvironment(macCatalyst)
 class iOSTagManager: TagActivityManager {
+    /// Starts reading a tag; tests pass a reader whose session they drive.
+    var makeReader: () -> NFCReader = { NFCReader() }
+    /// Starts writing the required and optional records to a tag, showing the alert message; tests pass
+    /// a writer whose session they drive.
+    var makeWriter: ([NFCNDEFPayload], [NFCNDEFPayload], String) -> NFCWriter = {
+        NFCWriter(requiredPayload: $0, optionalPayload: $1, alertMessage: $2)
+    }
+
     override var isNFCAvailable: Bool {
         NFCNDEFReaderSession.readingAvailable
     }
 
     override func readNFC() -> Promise<String> {
-        let reader = NFCReader()
+        let reader = makeReader()
         var readerRetain: NFCReader? = reader
 
         return firstly {
@@ -115,10 +123,10 @@ class iOSTagManager: TagActivityManager {
             return .init(error: TagManagerError.notHomeAssistantTag)
         }
 
-        let writer = NFCWriter(
-            requiredPayload: [uriPayload],
-            optionalPayload: [aarPayload],
-            alertMessage: L10n.Nfc.Write.startMessage(Current.device.inspecificModel())
+        let writer = makeWriter(
+            [uriPayload],
+            [aarPayload],
+            L10n.Nfc.Write.startMessage(Current.device.inspecificModel())
         )
         var writerRetain: NFCWriter? = writer
 
@@ -151,7 +159,7 @@ class iOSTagManager: TagActivityManager {
             return .init(error: TagManagerError.invalidURL)
         }
 
-        let writer = NFCWriter(requiredPayload: [uriPayload], optionalPayload: [], alertMessage: alertMessage)
+        let writer = makeWriter([uriPayload], [], alertMessage)
         var writerRetain: NFCWriter? = writer
 
         return firstly {

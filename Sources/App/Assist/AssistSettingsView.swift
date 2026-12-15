@@ -6,8 +6,12 @@ import SwiftUI
 // MARK: - Settings View
 
 struct AssistSettingsView: View {
-    @StateObject private var viewModel = AssistSettingsViewModel()
+    @StateObject private var viewModel: AssistSettingsViewModel
     @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: AssistSettingsViewModel? = nil) {
+        self._viewModel = StateObject(wrappedValue: viewModel ?? AssistSettingsViewModel())
+    }
 
     private var onDeviceSTTLocaleBinding: Binding<String> {
         Binding(

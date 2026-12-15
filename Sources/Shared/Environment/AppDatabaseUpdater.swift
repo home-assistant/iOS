@@ -41,10 +41,6 @@ public enum AppDatabaseUpdaterUserInfo {
 }
 
 final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
-    enum UpdateError: Error {
-        case noAPI
-    }
-
     private enum DatabaseUpdatePhase {
         case entities
         case devices

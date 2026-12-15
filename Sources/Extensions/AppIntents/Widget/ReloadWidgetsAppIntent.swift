@@ -23,3 +23,8 @@ struct ReloadWidgetsAppIntent: AppIntent {
         return .result()
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension ReloadWidgetsAppIntent: ToolIntent {}
+#endif

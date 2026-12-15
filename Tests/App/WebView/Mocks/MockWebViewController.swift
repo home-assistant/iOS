@@ -82,8 +82,9 @@ final class MockWebViewController: WebViewControllerProtocol {
         openInBrowserCalled = true
     }
 
+    private(set) var styleUICallCount = 0
     func styleUI() {
-        // Simulate styling UI
+        styleUICallCount += 1
     }
 
     func presentOverlayController(controller: UIViewController, animated: Bool) {

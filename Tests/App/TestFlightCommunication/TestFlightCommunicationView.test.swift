@@ -60,4 +60,29 @@ struct TestFlightCommunicationViewTests {
         let viewed = await render(message(callToAction: nil))
         #expect(viewed == 1)
     }
+
+    /// Presents the sheet over a host of its own, taps `title` in it, and reports whether it closed.
+    private func sheetCloses(_ message: TestFlightMessage, tapping title: String) async -> Bool {
+        let driver = await SwiftUIScreenDriver.show(
+            Color.clear,
+            size: CGSize(width: 390, height: 1400),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let sheet = UIHostingController(rootView: TestFlightCommunicationView(message: message, onViewed: {}))
+        driver.host.present(sheet, animated: false)
+        _ = await driver.waitUntil { sheet.presentingViewController != nil }
+
+        await driver.tapButton(titled: title)
+        return await driver.waitUntil { sheet.presentingViewController == nil }
+    }
+
+    @Test func continueClosesTheSheet() async throws {
+        let url = try #require(URL(string: "http://127.0.0.1:9/beta"))
+        await #expect(sheetCloses(message(callToAction: nil), tapping: L10n.continueLabel))
+        await #expect(sheetCloses(
+            message(callToAction: .init(title: "Give feedback", url: url)),
+            tapping: L10n.continueLabel
+        ))
+    }
 }

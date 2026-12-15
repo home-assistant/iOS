@@ -124,4 +124,32 @@ struct ClientEventsLogViewTests {
             await #expect(driver.waitUntil { driver.rows.filter { $0.section > 0 }.count == 3 })
         }
     }
+
+    /// The type pills narrow the list to one kind of event, also while searching; "All" lifts it.
+    /// Cancelling the clear confirmation keeps the events.
+    @Test func typePillsFilterTheEvents() async throws {
+        let store = FakeClientEventStore(events: Self.events)
+        try await withStore(store) {
+            let driver = await SwiftUIScreenDriver.show(ClientEventsLogView())
+            defer { driver.close() }
+            let eventRows = { driver.rows.filter { $0.section > 0 }.count }
+            await #expect(driver.waitUntil { eventRows() == 3 })
+
+            try await #require(driver.tapButton(titled: ClientEvent.EventType.notification.displayText))
+            await #expect(driver.waitUntil { eventRows() == 1 })
+
+            try await #require(driver.tapButton(titled: ClientEvent.EventType.networkRequest.displayText))
+            await driver.search("request")
+            await #expect(driver.waitUntil { eventRows() == 1 })
+            await driver.search("")
+
+            try await #require(driver.tapButton(titled: L10n.ClientEvents.EventType.all))
+            await #expect(driver.waitUntil { eventRows() == 3 })
+
+            await driver.tapBarButton()
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.cancelLabel)
+            #expect(store.clearCount == 0)
+        }
+    }
 }

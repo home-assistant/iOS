@@ -61,6 +61,37 @@ struct DebugViewTests {
         #expect(restored == [server])
     }
 
+    /// The developer section's last row shows a sample security alert, through the same path a real one
+    /// takes.
+    @Test func simulatingASecurityAlertShowsOne() async throws {
+        let previousCoordinator: AppCoordinator? = Current.sceneManager.appCoordinator.isFulfilled
+            ? await withCheckedContinuation { continuation in
+                Current.sceneManager.appCoordinator.done { continuation.resume(returning: $0) }
+            }
+            : nil
+        let coordinator = MockAppCoordinator()
+        Current.sceneManager.registerAppCoordinator(coordinator)
+        defer {
+            if let previousCoordinator {
+                Current.sceneManager.registerAppCoordinator(previousCoordinator)
+            }
+        }
+
+        let driver = await SwiftUIScreenDriver.show(DebugView())
+        defer { driver.close() }
+        let section = try await unlockDeveloperSection(driver)
+        await driver.tapRow(IndexPath(item: driver.rowCount(inSection: section) - 1, section: section))
+
+        let deadline = Date().addingTimeInterval(30)
+        while coordinator.shownAlerts.isEmpty, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let alert = try #require(coordinator.shownAlerts.first)
+        #expect(alert.message == L10n.Settings.Developer.SimulateSecurityAlert.message)
+        #expect(alert.id.hasPrefix("simulated-"))
+        #expect(!alert.adminOnly)
+    }
+
     @Test func theLocalPushStateToggleReadsAndWritesThePreference() {
         let original = Current.settingsStore.notifyOnLocalPushStateChanges
         defer { Current.settingsStore.notifyOnLocalPushStateChanges = original }
@@ -310,5 +341,160 @@ struct DebugViewTests {
             let entities = try await database.read { db in try HAAppEntity.fetchCount(db) }
             #expect(entities == 1)
         }
+    }
+
+    // MARK: - Confirmations
+
+    /// Confirming the cached entity alert empties the app entity table.
+    @Test func confirmingTheCachedEntityAlertDeletesEveryEntity() async throws {
+        try await SettingsTestDatabase.with({ db in
+            try HAAppEntity(
+                id: "server-light.kitchen",
+                entityId: "light.kitchen",
+                serverId: "server",
+                domain: "light",
+                name: "Kitchen",
+                icon: nil,
+                rawDeviceClass: nil
+            ).insert(db)
+        }) { database in
+            let driver = await SwiftUIScreenDriver.show(DebugView())
+            defer { driver.close() }
+            await driver.tapRow(IndexPath(item: 0, section: driver.sectionCount - 2))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Settings.Debugging.CachedEntityData.deleteButton)
+
+            let entities = try await database.read { db in try HAAppEntity.fetchCount(db) }
+            #expect(entities == 0)
+        }
+    }
+
+    /// Confirming the web cache alert clears the website data store.
+    @Test func confirmingTheWebCacheAlertCleansTheWebsiteDataStore() async throws {
+        let previous = Current.websiteDataStoreHandler
+        let handler = ImmediateWebsiteDataStoreHandler()
+        Current.websiteDataStoreHandler = handler
+        defer { Current.websiteDataStoreHandler = previous }
+
+        let driver = await SwiftUIScreenDriver.show(DebugView())
+        defer { driver.close() }
+        await driver.tapRow(IndexPath(item: 1, section: driver.sectionCount - 2))
+        try await #require(driver.waitUntil { driver.alert != nil })
+        #expect(handler.lastDataTypes == nil)
+        await driver.tapAlertButton(L10n.Settings.Debugging.ClearWebCache.clearButton)
+
+        await #expect(driver.waitUntil { handler.lastDataTypes?.isEmpty == false })
+    }
+
+    /// Confirming the allowed tags alert forgets every approved tag.
+    @Test func confirmingTheAllowedTagsAlertForgetsEveryTag() async throws {
+        try await SettingsTestDatabase.with({ db in
+            try AllowedTag(tag: "front-door").insert(db)
+        }) { _ in
+            #expect(AllowedTag.contains("front-door"))
+            let driver = await SwiftUIScreenDriver.show(DebugView())
+            defer { driver.close() }
+            let section = try await unlockDeveloperSection(driver)
+            await driver.tapRow(IndexPath(item: 10, section: section))
+            try await #require(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.Settings.Debugging.ClearAllowedTags.clearButton)
+
+            #expect(!AllowedTag.contains("front-door"))
+        }
+    }
+
+    /// Deleting the saved credentials needs today's date typed in: anything else only raises an error
+    /// naming the date it expects, and cancelling deletes nothing either.
+    @Test func deletingCredentialsWithTheWrongDateOnlyShowsAnError() async throws {
+        let driver = await SwiftUIScreenDriver.show(DebugView())
+        defer { driver.close() }
+        let section = try await unlockDeveloperSection(driver)
+
+        await driver.tapRow(IndexPath(item: 11, section: section))
+        try await #require(driver.waitUntil { driver.alert?.textFields?.isEmpty == false })
+        driver.alert?.textFields?.first?.text = "not-a-date"
+        driver.alert?.textFields?.first?.sendActions(for: .editingChanged)
+        await driver.settle()
+        // The error replaces the prompt straight away, so the prompt's button is pressed without
+        // waiting for nothing to be presented.
+        let delete = try #require(driver.alert?.actions.first {
+            $0.title == L10n.Settings.Debugging.DeleteSavedCredentials.deleteButton
+        })
+        delete.ha_handler(delete)
+        driver.host.dismiss(animated: false)
+
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let expected = L10n.Settings.Debugging.DeleteKeychain.invalidDateFormat(formatter.string(from: Date()))
+        try await #require(driver.waitUntil { driver.alert?.title == expected })
+        await driver.tapAlertButton(L10n.okLabel)
+        #expect(driver.alert == nil)
+
+        await driver.tapRow(IndexPath(item: 11, section: section))
+        try await #require(driver.waitUntil { driver.alert?.textFields?.isEmpty == false })
+        await driver.tapAlertButton(L10n.cancelLabel)
+        await driver.settle()
+        #expect(driver.alert == nil)
+    }
+
+    /// The CarPlay debug screen's reset, once confirmed, puts every setting back to its default.
+    @Test func confirmingTheCarPlayResetRestoresTheDefaults() async throws {
+        let saved = SavedDeveloperSettings()
+        defer { saved.restore() }
+        Current.settingsStore.carPlayAssistDebugSettings = .default
+
+        let driver = await SwiftUIScreenDriver.show(DebugView())
+        defer { driver.close() }
+        let section = try await unlockDeveloperSection(driver)
+        try await #require(driver.push(IndexPath(item: 5, section: section)))
+        await driver.toggleSwitches()
+        try await #require(driver.waitUntil { Current.settingsStore.carPlayAssistDebugSettings != .default })
+
+        await driver.tapRow(IndexPath(item: 0, section: 3))
+        try await #require(driver.waitUntil { driver.alert != nil })
+        await driver.tapAlertButton(L10n.CarPlay.Debug.Settings.reset)
+
+        await #expect(driver.waitUntil { Current.settingsStore.carPlayAssistDebugSettings == .default })
+    }
+
+    /// Resetting the app, once confirmed, revokes each server's token, removes the servers, wipes the
+    /// local data, starts a new push registration and sends the app back to onboarding.
+    @Test func confirmingTheResetWipesTheAppAndReturnsToOnboarding() async throws {
+        let previousServers = Current.servers
+        let previousObservation = Current.onboardingObservation
+        let servers = LoopbackServers.manager()
+        let observation = OnboardingStateObservation()
+        let observer = RecordingOnboardingStateObserver()
+        observation.register(observer: observer)
+        Current.servers = servers
+        Current.onboardingObservation = observation
+        defer {
+            Current.resetAPICache(for: servers.all.map(\.identifier))
+            Current.servers = previousServers
+            Current.onboardingObservation = previousObservation
+        }
+        #expect(servers.all.count == 1)
+
+        var clearedLocalData = 0
+        var resetPushRegistrations = 0
+        var view = DebugView()
+        view.clearLocalData = { clearedLocalData += 1 }
+        view.resetPushRegistration = { resetPushRegistrations += 1 }
+        view.serverDisconnectDelay = 0
+
+        let driver = await SwiftUIScreenDriver.show(view)
+        defer { driver.close() }
+        await driver.tapRow(IndexPath(item: 2, section: driver.sectionCount - 2))
+        try await #require(driver.waitUntil { driver.alert != nil })
+        #expect(clearedLocalData == 0)
+        await driver.tapAlertButton(L10n.Settings.Debugging.ResetApp.deleteButton)
+
+        // The reset keeps its progress toast up for a few seconds before it finishes.
+        await #expect(driver.waitUntil(timeout: 30) { observer.states == [.needed(.logout)] })
+        #expect(clearedLocalData == 1)
+        #expect(resetPushRegistrations == 1)
+        #expect(servers.all.isEmpty)
     }
 }

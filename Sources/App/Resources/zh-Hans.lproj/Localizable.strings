@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "打开网址 ？";
 "alerts.prompt.cancel" = "取消";
 "alerts.prompt.ok" = "确定";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "始终打开";
 "announcement.drop_support.button" = "继续";
 "announcement.drop_support.subtitle" = "经过深思熟虑，我们在即将到来的更新中将停止对 iOS 12 、13 和 14 的支持。";
@@ -1631,6 +1632,10 @@ Home Assistant 是开源的，倡导隐私保护，并在您的家中本地运�
 "server_identity.about.same_id.title" = "Two servers with the same ID";
 "server_identity.about.title" = "About server identity";
 "servers_selection.title" = "服务器";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "添加项目";
 "settings.app_icon_shortcuts.duplicate_error" = "此项目已添加到您的快捷方式中。";
 "settings.app_icon_shortcuts.footer.title" = "iOS 会在应用图标的快捷操作菜单中显示最多四个快捷方式。";
@@ -2075,6 +2080,8 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.developer.map_notification.title" = "展示地图通知内容扩展";
 "settings.developer.mock_thread_credentials_sharing.title" = "模拟器 Thread 凭据共享";
 "settings.developer.show_log_files.title" = "在 Finder 中显示日志文件";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "同步";
 "settings.developer.web_view_below_status_bar.title" = "Always draw web view below status bar";
 "settings.event_log.title" = "事件日志";
@@ -2104,6 +2111,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search.no_results.subtitle" = "Check the spelling or try a different search.";
 "settings.search.no_results.title" = "No results for “%@”";
 "settings.search.prompt" = "Search settings";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "quick actions, home screen, long press, launcher";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, features, testflight, sidebar";
 "settings.search_keywords.car_play" = "car, vehicle, driving, dashboard";
@@ -2214,7 +2222,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "settings.widgets.select.footer.title" = "选择要添加此实体的小部件。";
 "settings.widgets.select.item_count.title" = "%li 项";
 "settings.widgets.select.title" = "添加到小部件";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "小组件";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "您的小部件";
 "settings_details.actions.actions_synced.empty" = "没有已同步的动作";
 "settings_details.actions.actions_synced.footer" = "设备上不可编辑在 .yaml 中定义的动作。";

@@ -60,7 +60,7 @@ struct HomeAssistantView: View, WebFrontendView {
                     webViewController: viewModel.webViewController,
                     frontendOpacity: viewModel.webViewContentOpacity,
                     frontendIgnoredSafeAreaEdges: viewModel.webViewIgnoredSafeAreaEdges,
-                    onNeedsWebViewController: viewModel.ensureWebViewController
+                    onNeedsWebViewController: { [weak viewModel] in viewModel?.ensureWebViewController() }
                 )
             }
             // The frontend chrome keeps one structural identity whichever App Labs layout is on, so its
@@ -164,17 +164,9 @@ struct HomeAssistantView: View, WebFrontendView {
     }
 
     private var homeAssistant: some View {
-        FrontendView(
-            server: viewModel.server,
-            initialPath: viewModel.initialPath,
-            onWebViewController: viewModel.handleWebViewController,
-            onWebViewLoaded: viewModel.handleWebViewLoaded,
-            resetFrontendAction: viewModel.resetWebFrontend,
-            reconnectManager: viewModel.reconnectManager,
-            overlayState: viewModel.overlayState
-        )
-        .id(viewModel.webViewResetID)
-        .ignoresSafeArea(edges: viewModel.webViewIgnoredSafeAreaEdges)
+        viewModel.makeFrontendView()
+            .id(viewModel.webViewResetID)
+            .ignoresSafeArea(edges: viewModel.webViewIgnoredSafeAreaEdges)
     }
 
     @ViewBuilder
@@ -232,6 +224,8 @@ struct HomeAssistantView: View, WebFrontendView {
             .transition(.opacity)
             .opacity(viewModel.standByOpacity)
             .allowsHitTesting(viewModel.standByOpacity > 0)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityIdentifier.frontendStandBy.rawValue)
         }
     }
 }

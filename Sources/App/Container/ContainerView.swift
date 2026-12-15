@@ -87,19 +87,8 @@ struct ContainerView: View {
     }
 
     private func bindCoordinator() {
-        let coordinator = coordinator
-        coordinator.onOpenServer = { state.showWebView(for: $0) }
-        coordinator.onSetup = { state.reevaluate() }
-        state.onApplyKioskDashboard = { [weak coordinator] in
-            (coordinator?.frontend as? WebViewController)?.applyKioskDashboard()
-        }
+        coordinator.bind(state: state, viewModel: viewModel, appSettings: appSettings)
         onCameraOverlaySourceChange?(ObjectIdentifier(coordinator.windowCameraOverlayPresenter))
-        coordinator.settingsPresenter = appSettings
-        appSettings.appCoordinator = coordinator
-        coordinator.onShowSettings = { appSettings.presentSettings() }
-        coordinator.onShowAssistSettings = { viewModel.presentAssistSettings() }
-        coordinator.onShowDownloadManager = { viewModel.presentDownloadManager($0) }
-        coordinator.onShowOnboardingPermissions = { viewModel.presentOnboardingPermissions(server: $0, steps: $1) }
         Current.sceneManager.registerAppCoordinator(coordinator)
     }
 

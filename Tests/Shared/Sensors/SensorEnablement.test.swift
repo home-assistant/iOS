@@ -281,6 +281,18 @@ class SensorEnablementTests: XCTestCase {
         XCTAssertTrue(isEnabledEverywhere(dynamicSensorID))
     }
 
+    /// The version that seeded first-time installs with defaults left them in their own state; they
+    /// keep what those defaults turned on and pick up nothing new.
+    func testAnInstallLeftByTheFirstRunDefaultsSeedsNoDynamicSensors() throws {
+        SensorEnablementStore.seedLegacyStateForTesting(disabledSensorIDs: [])
+        settingsStore.prefs.set("freshInstallAwaitingDynamicIDs", forKey: "sensorEnablementMigrationState")
+
+        try generateSensors(withUniqueIDs: [dynamicSensorID])
+
+        XCTAssertFalse(container.isEnabled(uniqueID: dynamicSensorID, for: server))
+        XCTAssertEqual(settingsStore.prefs.string(forKey: "sensorEnablementMigrationState"), "complete")
+    }
+
     func testDynamicSensorIDsTheUserHadDisabledStayOff() throws {
         SensorEnablementStore.seedLegacyStateForTesting(disabledSensorIDs: [dynamicSensorID])
 

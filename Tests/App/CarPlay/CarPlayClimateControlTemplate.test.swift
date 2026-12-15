@@ -136,6 +136,20 @@ final class CarPlayClimateControlTemplateTests: XCTestCase {
         XCTAssertNotNil(humidity?.detailText)
     }
 
+    /// The plain step rows used before iOS 26 run their action and release CarPlay.
+    func testAPlainStepRowRunsItsAction() throws {
+        try makeSut()
+        var steps = 0
+        let row = sut.stepItem(text: "Increase", icon: .plusIcon) { steps += 1 }
+        XCTAssertEqual(row.text, "Increase")
+
+        var released = false
+        row.handler?(row) { released = true }
+
+        XCTAssertEqual(steps, 1)
+        XCTAssertTrue(released)
+    }
+
     func testAnEntityWithoutCapabilitiesShowsNoSections() throws {
         try makeSut(attributes: ["hvac_modes": [String]()])
 

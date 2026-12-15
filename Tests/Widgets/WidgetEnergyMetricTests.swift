@@ -20,6 +20,16 @@ struct WidgetEnergyMetricTests {
         #expect(metrics.map(\.direction) == [.up, .up])
     }
 
+    /// The accessory layouts that can't stack the unit under the value put it after it, and a
+    /// figure without a unit reads on its own.
+    @available(iOS 17, *)
+    @Test func valueWithUnitJoinsTheUnitWhenThereIsOne() {
+        let withUnit = WidgetEnergyMetric(kind: .grid, value: "12.4", unit: "kWh", direction: .up)
+        let withoutUnit = WidgetEnergyMetric(kind: .gas, value: "3", unit: nil, direction: .none)
+        #expect(withUnit.valueWithUnit == "12.4 kWh")
+        #expect(withoutUnit.valueWithUnit == "3")
+    }
+
     @available(iOS 17, *)
     @Test func livePowerIsPreferredOverPeriodTotals() {
         let entry = WidgetEnergyEntry(

@@ -1,6 +1,7 @@
 import Foundation
 import PromiseKit
 @testable import Shared
+import UIKit
 import XCTest
 
 class HomeAssistantBackgroundTaskTests: XCTestCase {
@@ -43,6 +44,52 @@ class HomeAssistantBackgroundTaskTests: XCTestCase {
         XCTAssertThrowsError(try hang(promise)) { error in
             XCTAssertEqual(error as? BackgroundTaskError, BackgroundTaskError.outOfTime)
         }
+    }
+
+    func testExpiredUIKitTaskEndsItsIdentifier() {
+        var expire: (() -> Void)?
+        var ended: [UIBackgroundTaskIdentifier] = []
+        let pending = Promise<String>.pending()
+
+        let promise: Promise<String> = HomeAssistantBackgroundTask.execute(
+            withName: "name",
+            beginBackgroundTask: { _, inExpire -> (UIBackgroundTaskIdentifier?, TimeInterval?) in
+                expire = inExpire
+                return (UIBackgroundTaskIdentifier(rawValue: 7), nil)
+            }, endBackgroundTask: { ended.append($0) },
+            wrapping: { _ in pending.promise }
+        )
+
+        expire?()
+
+        XCTAssertThrowsError(try hang(promise)) { error in
+            XCTAssertEqual(error as? BackgroundTaskError, BackgroundTaskError.outOfTime)
+        }
+        XCTAssertEqual(ended, [UIBackgroundTaskIdentifier(rawValue: 7)])
+        pending.resolver.fulfill("late")
+    }
+
+    func testExpiredTaskWithoutIdentifierEndsNothing() {
+        var expire: (() -> Void)?
+        var ended: [Int] = []
+        let pending = Promise<String>.pending()
+
+        let promise: Promise<String> = HomeAssistantBackgroundTask.execute(
+            withName: "name",
+            beginBackgroundTask: { _, inExpire -> (Int?, TimeInterval?) in
+                expire = inExpire
+                return (nil, nil)
+            }, endBackgroundTask: { ended.append($0) },
+            wrapping: { _ in pending.promise }
+        )
+
+        expire?()
+
+        XCTAssertThrowsError(try hang(promise)) { error in
+            XCTAssertEqual(error as? BackgroundTaskError, BackgroundTaskError.outOfTime)
+        }
+        XCTAssertTrue(ended.isEmpty)
+        pending.resolver.fulfill("late")
     }
 
     func testRejectedDeliversError() {

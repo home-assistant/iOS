@@ -12,10 +12,6 @@ struct WebhookPersisted: Codable {
         case identifier
     }
 
-    enum CodingError: Error {
-        case requestFailure
-    }
-
     init(server: Identifier<Server>, request: WebhookRequest, identifier: WebhookResponseIdentifier) {
         self.server = server
         self.request = request

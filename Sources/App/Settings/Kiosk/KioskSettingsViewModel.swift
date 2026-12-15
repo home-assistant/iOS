@@ -20,8 +20,11 @@ final class KioskSettingsViewModel: ObservableObject {
     private var syncedSettings = KioskSettings()
     private var pendingLocalSaveCount = 0
     private var hasAuthenticatedSession = false
+    /// Makes the context that asks for the device owner; tests pass one that answers by itself.
+    private let makeAuthenticationContext: () -> LAContext
 
-    init() {
+    init(makeAuthenticationContext: @escaping () -> LAContext = { LAContext() }) {
+        self.makeAuthenticationContext = makeAuthenticationContext
         load()
         setupAutoSave()
         observeExternalUpdates()
@@ -111,7 +114,7 @@ final class KioskSettingsViewModel: ObservableObject {
     }
 
     func authenticate() {
-        let context = LAContext()
+        let context = makeAuthenticationContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
             Current.Log.error("Kiosk authentication unavailable: \(error?.localizedDescription ?? "unknown")")

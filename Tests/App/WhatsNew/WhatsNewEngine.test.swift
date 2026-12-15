@@ -369,6 +369,27 @@ struct WhatsNewEngineTests {
         #expect(Set(ids).count == ids.count)
     }
 
+    /// Marking a release seen stores it where the engine's default lookup reads it.
+    @Test func markingAReleaseSeenHidesItFromTheDefaultLookup() {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        let release = Self.release(
+            id: WhatsNewReleaseId("mark-seen"),
+            version: .init(major: 2026, minor: 6, patch: 0),
+            targetPlatforms: [.iPhone, .iPad, .mac]
+        )
+        let engine = WhatsNewEngine(
+            releases: [release],
+            currentVersion: { Version(major: 2026, minor: 6, patch: 0) }
+        )
+        #expect(engine.releaseToShow() == release)
+
+        engine.markSeen(release)
+
+        #expect(Current.settingsStore.hasSeenWhatsNew(releaseID: "mark-seen"))
+        #expect(engine.releaseToShow() == nil)
+    }
+
     private static func release(
         id: WhatsNewReleaseId = WhatsNewReleaseId("test-release"),
         version: WhatsNewAppVersion,

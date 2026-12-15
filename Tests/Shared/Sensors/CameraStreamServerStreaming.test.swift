@@ -57,6 +57,15 @@ struct CameraStreamServerStreamingTests {
     /// stop to finish before restoring the settings and the keychain password the server shares with
     /// the app.
     private func withServer(_ body: (CameraStreamServer, Int) async throws -> Void) async throws {
+        // The server keeps its port and credentials in the settings, and a change there signals the
+        // sensors: on the app's container, that updates every API in the process on the main queue.
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        Current.sensors = SensorContainer()
+        // An active server registers with the motion manager, whose sensor reports to the app's
+        // container: a manager of its own keeps that registration away from the app's sensors.
+        let previousMotionDetection = Current.motionDetection
+        Current.motionDetection = MotionDetectionManager()
         let prefs = Current.settingsStore.prefs
         let previous = Self.keys.map { prefs.object(forKey: $0) }
         let server = CameraStreamServer()
@@ -76,6 +85,8 @@ struct CameraStreamServerStreamingTests {
         }
 
         await shutDown(server)
+        // Only once the stop has unregistered the server from it.
+        Current.motionDetection = previousMotionDetection
         server.password = previousPassword
         for (key, value) in zip(Self.keys, previous) {
             prefs.set(value, forKey: key)
@@ -183,6 +194,30 @@ struct CameraStreamServerStreamingTests {
             server.setActive(false)
             try await waitUntil { !server.isActive && server.clientCount == 0 }
             try await waitUntil { stateChanges.value >= 2 }
+        }
+    }
+
+    /// A client that hangs up is dropped once the server notices, and the server keeps running.
+    @Test func aClientThatHangsUpIsDropped() async throws {
+        try await withServer { server, port in
+            server.username = ""
+            server.setActive(true)
+            try await waitUntil { server.isActive }
+
+            let client = Client(port: port)
+            client.send("GET /camera HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+            try await waitUntil { server.clientCount == 1 }
+            client.connection.cancel()
+
+            // Sending frames to the closed connection is what surfaces the hang-up.
+            let pixels = try frame()
+            let deadline = Date().addingTimeInterval(30)
+            while server.clientCount > 0, Date() < deadline {
+                server.handle(frame: pixels)
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            #expect(server.clientCount == 0)
+            #expect(server.isActive)
         }
     }
 

@@ -23,6 +23,8 @@ final class RemindersSyncManager: ObservableObject {
     @Published private(set) var isSyncing = false
 
     private var eventStore: EKEventStore
+    private let reminderAuthorizationStatus: () -> EKAuthorizationStatus
+    private let notificationCenter: NotificationCenter
     private var notificationObservers: [NSObjectProtocol] = []
     /// The scheduled (debounced or on-demand) sync. Readable by tests.
     private(set) var pendingSyncTask: Task<Void, Never>?
@@ -31,9 +33,17 @@ final class RemindersSyncManager: ObservableObject {
     /// shortly after) a sync is running so it doesn't feed back into itself.
     private var suppressStoreChangeSync = false
 
-    /// The app uses `shared`; tests create their own instance, optionally with a stand-in store.
-    init(eventStore: EKEventStore = EKEventStore()) {
+    /// The app uses `shared`; tests create their own instance, optionally with a stand-in store,
+    /// authorization status and notification center.
+    init(
+        eventStore: EKEventStore = EKEventStore(),
+        authorizationStatus: @escaping ()
+            -> EKAuthorizationStatus = { EKEventStore.authorizationStatus(for: .reminder) },
+        notificationCenter: NotificationCenter = .default
+    ) {
         self.eventStore = eventStore
+        self.reminderAuthorizationStatus = authorizationStatus
+        self.notificationCenter = notificationCenter
     }
 
     /// Installs the foreground and Reminders-change observers. Called once at app launch; cheap
@@ -41,7 +51,7 @@ final class RemindersSyncManager: ObservableObject {
     func start() {
         guard notificationObservers.isEmpty else { return }
 
-        notificationObservers.append(NotificationCenter.default.addObserver(
+        notificationObservers.append(notificationCenter.addObserver(
             forName: .EKEventStoreChanged,
             object: nil,
             queue: .main
@@ -52,7 +62,7 @@ final class RemindersSyncManager: ObservableObject {
             }
         })
 
-        notificationObservers.append(NotificationCenter.default.addObserver(
+        notificationObservers.append(notificationCenter.addObserver(
             forName: UIApplication.willEnterForegroundNotification,
             object: nil,
             queue: .main
@@ -63,7 +73,7 @@ final class RemindersSyncManager: ObservableObject {
             }
         })
 
-        notificationObservers.append(NotificationCenter.default.addObserver(
+        notificationObservers.append(notificationCenter.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,
             object: nil,
             queue: .main
@@ -81,7 +91,7 @@ final class RemindersSyncManager: ObservableObject {
     /// scheduled and periodic syncs, returning once they have finished.
     func stopForTesting() async {
         for observer in notificationObservers {
-            NotificationCenter.default.removeObserver(observer)
+            notificationCenter.removeObserver(observer)
         }
         notificationObservers = []
         let tasks = [pendingSyncTask, periodicRefreshTask].compactMap { $0 }
@@ -137,7 +147,7 @@ final class RemindersSyncManager: ObservableObject {
     }
 
     var authorizationState: AuthorizationState {
-        switch EKEventStore.authorizationStatus(for: .reminder) {
+        switch reminderAuthorizationStatus() {
         case .notDetermined:
             return .notDetermined
         case .authorized, .fullAccess:

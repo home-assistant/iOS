@@ -49,6 +49,7 @@
 "alerts.open_url_from_notification.title" = "¿Abrir URL?";
 "alerts.prompt.cancel" = "Cancelar";
 "alerts.prompt.ok" = "Vale";
+"alerts.server_alert.title" = "Security alert";
 "always_open_label" = "Siempre abierto";
 "announcement.drop_support.button" = "Continuar";
 "announcement.drop_support.subtitle" = "Tras un análisis minucioso, dejaremos de ofrecer compatibilidad con iOS 12, 13 y 14 en nuestras próximas actualizaciones.";
@@ -1634,6 +1635,10 @@ Home Assistant es un software de código abierto, defiende la privacidad y se ej
 "server_identity.about.same_id.title" = "Dos servidores con el mismo ID";
 "server_identity.about.title" = "Acerca de la identidad del servidor";
 "servers_selection.title" = "Servidores";
+"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
+"settings.alerts.empty" = "There are no alerts.";
+"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
+"settings.alerts.title" = "Alerts";
 "settings.app_icon_shortcuts.add_item.title" = "Añadir elemento";
 "settings.app_icon_shortcuts.duplicate_error" = "Este elemento ya está en tus accesos directos.";
 "settings.app_icon_shortcuts.footer.title" = "iOS muestra hasta cuatro accesos directos en el menú de acciones rápidas del icono de la aplicación.";
@@ -2078,6 +2083,8 @@ La importación sustituye todas las categorías que aparecen en esta pantalla, i
 "settings.developer.map_notification.title" = "Mostrar la extensión de contenido de las notificaciones del mapa";
 "settings.developer.mock_thread_credentials_sharing.title" = "Compartir credenciales de Thread del simulador";
 "settings.developer.show_log_files.title" = "Mostrar archivos de registro en el Finder";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Contexto de sincronización del reloj";
 "settings.developer.web_view_below_status_bar.title" = "Dibujar siempre la vista web por debajo de la barra de estado";
 "settings.event_log.title" = "Registro de eventos";
@@ -2107,6 +2114,7 @@ La importación sustituye todas las categorías que aparecen en esta pantalla, i
 "settings.search.no_results.subtitle" = "Comprueba la ortografía o prueba con otra búsqueda.";
 "settings.search.no_results.title" = "No se han encontrado resultados para «%@».";
 "settings.search.prompt" = "Buscar ajustes";
+"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
 "settings.search_keywords.app_icon_shortcuts" = "acciones rápidas, pantalla de inicio, pulsación prolongada, lanzador";
 "settings.search_keywords.app_labs" = "experimental, beta, labs, funciones, TestFlight, barra lateral";
 "settings.search_keywords.car_play" = "coche, vehículo, conducción, salpicadero";
@@ -2217,7 +2225,10 @@ El servidor solo responde mientras la aplicación está abierta y deja de hacerl
 "settings.widgets.select.footer.title" = "Selecciona un widget al que añadir esta entidad.";
 "settings.widgets.select.item_count.title" = "%li elementos";
 "settings.widgets.select.title" = "Añadir al widget";
+"settings.widgets.tile_actions.footer" = "What entity tiles on every widget do when their tap behaviors are left on Default. Entities that can't do the chosen behavior keep their own.";
+"settings.widgets.tile_actions.title" = "Entity tiles";
 "settings.widgets.title" = "Widgets";
+"settings.widgets.your_widgets.footer" = "Widgets created here are available in the \"%@\" widget when you add a widget from the widget gallery.";
 "settings.widgets.your_widgets.title" = "Tus widgets";
 "settings_details.actions.actions_synced.empty" = "No hay acciones sincronizadas";
 "settings_details.actions.actions_synced.footer" = "Las acciones definidas en el archivo .yaml no se pueden editar en el dispositivo.";

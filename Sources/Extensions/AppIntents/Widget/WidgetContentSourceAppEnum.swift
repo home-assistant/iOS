@@ -24,4 +24,13 @@ enum WidgetContentSourceAppEnum: String, Codable, Sendable, AppEnum {
         )),
         .template: DisplayRepresentation(title: .init("widgets.content_source.template", defaultValue: "Template")),
     ]
+
+    /// The server whose scripts the Details and Gauge widgets offer: with the template source, the
+    /// configuration's server (the default one until another is picked); with the other sources,
+    /// which pick no server, none, so every server's scripts are offered. An unset source is the
+    /// default one, the entity source.
+    static func scriptsServerId(source: Self?, selectedServerId: String?) -> String? {
+        guard source == .template else { return nil }
+        return IntentServerAppEntity.pickerServerId(selected: selectedServerId)
+    }
 }

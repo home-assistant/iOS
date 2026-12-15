@@ -92,7 +92,7 @@ final class CarPlayDomainsListViewModel {
         }
     }
 
-    private func listItems(domains: [Domain]) -> [any CPListTemplateItem] {
+    func listItems(domains: [Domain]) -> [any CPListTemplateItem] {
         domains.map { domain in
             let listItem = CPListItem(
                 text: domain.localizedDescription,

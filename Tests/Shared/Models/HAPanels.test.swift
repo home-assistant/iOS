@@ -27,6 +27,11 @@ struct HAPanelsTests {
         return value
     }
 
+    @Test("A response that isn't a dictionary of panels is rejected")
+    func rejectsANonDictionaryResponse() {
+        #expect(throws: HADataError.self) { try HAPanels(data: .array([])) }
+    }
+
     @Test("Keeps dashboards that are hidden from the sidebar")
     func keepsDashboardsHiddenFromTheSidebar() throws {
         let panels = try HAPanels(data: HAData(value: [

@@ -50,7 +50,11 @@ struct MainWindowGroupCommands: Commands {
     /// event, hanging the main thread on large setups.
     private static let showsEntitiesMenu: Bool = Current.isCatalyst || UIDevice.current.userInterfaceIdiom == .pad
 
-    @StateObject private var dataSource = DataSource()
+    @StateObject private var dataSource: DataSource
+
+    init(dataSource: @escaping @autoclosure () -> DataSource = DataSource()) {
+        _dataSource = StateObject(wrappedValue: dataSource())
+    }
 
     var body: some Commands {
         if Self.showsEntitiesMenu {
@@ -61,7 +65,7 @@ struct MainWindowGroupCommands: Commands {
     }
 
     @ViewBuilder
-    private var areasCommandMenu: some View {
+    var areasCommandMenu: some View {
         let servers = dataSource.servers
 
         if servers.isEmpty {
@@ -78,7 +82,7 @@ struct MainWindowGroupCommands: Commands {
     }
 
     @ViewBuilder
-    private func areaMenus(for server: AreasCommandServer) -> some View {
+    func areaMenus(for server: AreasCommandServer) -> some View {
         if server.floors.isEmpty {
             Text(L10n.MainWindowGroupCommands.Areas.empty)
         } else {
@@ -95,7 +99,7 @@ struct MainWindowGroupCommands: Commands {
     }
 
     @ViewBuilder
-    private func deviceMenus(for area: AreasCommandArea, server: AreasCommandServer) -> some View {
+    func deviceMenus(for area: AreasCommandArea, server: AreasCommandServer) -> some View {
         if area.devices.isEmpty {
             Text(L10n.MainWindowGroupCommands.Entities.empty)
         } else {
@@ -117,7 +121,7 @@ struct MainWindowGroupCommands: Commands {
     }
 
     @ViewBuilder
-    private func domainSections(for device: AreasCommandDevice, server: AreasCommandServer) -> some View {
+    func domainSections(for device: AreasCommandDevice, server: AreasCommandServer) -> some View {
         ForEach(device.domains) { domain in
             Section(domain.name) {
                 entityButtons(domain.entities, serverId: server.id)
@@ -126,7 +130,7 @@ struct MainWindowGroupCommands: Commands {
     }
 
     @ViewBuilder
-    private func entityButtons(_ entities: [AreasCommandEntity], serverId: String) -> some View {
+    func entityButtons(_ entities: [AreasCommandEntity], serverId: String) -> some View {
         ForEach(entities) { entity in
             Button(entity.name) {
                 openEntity(entity.entityId, serverId: serverId)
@@ -134,7 +138,7 @@ struct MainWindowGroupCommands: Commands {
         }
     }
 
-    private func openEntity(_ entityId: String, serverId: String) {
+    func openEntity(_ entityId: String, serverId: String) {
         guard let url = AppConstants.openEntityDeeplinkURL(entityId: entityId, serverId: serverId) else {
             Current.Log.error("Failed to build entity URL for \(entityId) on server \(serverId)")
             return
@@ -202,10 +206,13 @@ struct MainWindowGroupCommands: Commands {
         private let notificationCenter: NotificationCenter
         private var observer: NSObjectProtocol?
 
-        init(notificationCenter: NotificationCenter = .default) {
+        init(
+            notificationCenter: NotificationCenter = .default,
+            showsEntitiesMenu: Bool = MainWindowGroupCommands.showsEntitiesMenu
+        ) {
             self.notificationCenter = notificationCenter
 
-            guard MainWindowGroupCommands.showsEntitiesMenu else { return }
+            guard showsEntitiesMenu else { return }
 
             self.observer = notificationCenter.addObserver(
                 forName: .appDatabaseUpdaterDidFinishRoutine,

@@ -311,8 +311,9 @@ class IncomingURLHandler {
             case HAApplicationShortcutItem.openSettings.rawValue:
                 if Current.isCatalyst, Current.settingsStore.macNativeFeaturesOnly {
                     // Close window to avoid empty window left behind
-                    for scene in UIApplication.shared.connectedScenes where scene is UIWindowScene {
-                        UIApplication.shared.requestSceneSessionDestruction(
+                    let application = Current.sceneManager.application()
+                    for scene in application.connectedScenes where scene is UIWindowScene {
+                        application.requestSceneSessionDestruction(
                             scene.session,
                             options: nil,
                             errorHandler: nil

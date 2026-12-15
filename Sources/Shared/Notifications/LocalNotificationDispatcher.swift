@@ -76,7 +76,7 @@ public final class LocalNotificationDispatcher: LocalNotificationDispatcherProto
             content: copy,
             trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
         )
-        UNUserNotificationCenter.current().add(request) { error in
+        addRequest(request) { error in
             if let error {
                 Current.Log.error("Error rescheduling snoozed notification, error: \(error.localizedDescription)")
             }

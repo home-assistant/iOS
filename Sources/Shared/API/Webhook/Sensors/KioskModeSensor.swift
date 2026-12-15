@@ -37,7 +37,7 @@ final class KioskModeSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProvi
 }
 
 /// Reports whether the app is currently running in kiosk mode. iOS/iPadOS/macOS.
-final class KioskModeSensor: SensorProvider {
+final class KioskModeSensor: AppProcessSensorProvider {
     let request: SensorProviderRequest
     init(request: SensorProviderRequest) {
         self.request = request
