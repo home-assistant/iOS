@@ -106,6 +106,7 @@
 "app_intents.assist_prompt.prompt.description" = "What to ask or tell Assist, in plain words";
 "app_intents.assist_prompt.prompt.title" = "Prompt";
 "app_intents.assist_prompt.title" = "Assist prompt";
+"app_intents.automation.type_name" = "Automation";
 "app_intents.automations.automation.title" = "Automation";
 "app_intents.automations.description" = "Runs the actions of a Home Assistant automation now";
 "app_intents.automations.failure_message.content" = "Automation \"%@\" failed to execute, please check your logs.";
@@ -161,12 +162,14 @@
 "app_intents.calendar.repeat.none" = "No repeat";
 "app_intents.calendar.repeat.weekly" = "Weekly";
 "app_intents.calendar.repeat.yearly" = "Yearly";
+"app_intents.camera.type_name" = "Camera";
 "app_intents.closed_state_icon.title" = "Icon for closed state";
 "app_intents.control.error.only_turns_on" = "%@ can only be turned on";
 "app_intents.control.error.unsupported" = "%@ can't be turned on or off";
 "app_intents.controllable_entity.entity.name" = "Controllable Entity";
 "app_intents.controllable_entity.parameter.entity" = "Entity";
 "app_intents.controllable_entity.parameter.entity.description" = "The device to switch, such as a light, a switch or a fan";
+"app_intents.controllable_entity.type_name" = "Entity to turn on or off";
 "app_intents.controls.assist.parameter.with_voice" = "With voice";
 "app_intents.controls.assist.title" = "Assist in app";
 "app_intents.cover.title" = "Cover";
@@ -180,6 +183,7 @@
 "app_intents.dialog.turned_off" = "Turned off %@";
 "app_intents.dialog.turned_on" = "Turned on %@";
 "app_intents.dimmable_light.entity.name" = "Light";
+"app_intents.dimmable_light.type_name" = "Dimmable light";
 "app_intents.entity.property.area" = "Area";
 "app_intents.entity.property.device" = "Device";
 "app_intents.entity.property.entity_id" = "Entity ID";
@@ -201,6 +205,7 @@
 "app_intents.entity_state.parameter.entity.description" = "The device or sensor to read, such as a light, a door, a thermostat or a temperature sensor";
 "app_intents.entity_state.state.title" = "State";
 "app_intents.entity_state.title" = "Get entity state";
+"app_intents.entity_state.type_name" = "Entity with a state";
 "app_intents.entity_state.unit.title" = "Unit of measurement";
 "app_intents.error.failed_servers" = "Failed servers: %@";
 "app_intents.error.http_status" = "Home Assistant returned HTTP %li";
@@ -211,6 +216,18 @@
 "app_intents.fan.off_state_icon.title" = "Icon for off state";
 "app_intents.fan.on_state_icon.title" = "Icon for on state";
 "app_intents.fan.title" = "Fan";
+"app_intents.find.automation.description" = "Finds your automations by name, area, device, floor or server";
+"app_intents.find.camera.description" = "Finds your cameras by name or entity ID";
+"app_intents.find.cover.description" = "Finds your covers, such as blinds, curtains and garage doors, and whole areas of them, by name, area, device, floor or server";
+"app_intents.find.dimmable_light.description" = "Finds the lights you can set the brightness of, by name, area, device, floor or server";
+"app_intents.find.entity_with_state.description" = "Finds the entities you can read the state of, such as sensors, lights and switches, by name, area, device, floor or server";
+"app_intents.find.lock.description" = "Finds your locks by name, area, device, floor or server";
+"app_intents.find.page.description" = "Finds the dashboards and pages in your Home Assistant sidebar";
+"app_intents.find.scene.description" = "Finds your scenes by name, area, device, floor or server";
+"app_intents.find.script.description" = "Finds your scripts by name, area, device, floor or server";
+"app_intents.find.server.description" = "Finds the Home Assistant servers you set up in the app";
+"app_intents.find.switchable_entity.description" = "Finds the lights, switches, fans and other entities you can turn on or off, and whole areas of them, by name, area, device, floor or server";
+"app_intents.find.thermostat.description" = "Finds your thermostats by name, area, device, floor or server";
 "app_intents.fire_event.description" = "Fire an event on a Home Assistant server";
 "app_intents.fire_event.error.invalid_payload" = "Unable to parse event data";
 "app_intents.fire_event.event_data.description" = "JSON data to send with the event";
@@ -267,6 +284,7 @@
 "app_intents.open_page.description" = "Opens a Home Assistant dashboard or page in the app";
 "app_intents.open_page.parameter.page.description" = "The dashboard or page to open, by its name in the Home Assistant sidebar";
 "app_intents.open_state_icon.title" = "Icon for open state";
+"app_intents.page.type_name" = "Page";
 "app_intents.perform_action.action.title" = "Action";
 "app_intents.perform_action.action_parameter_configuration" = "Which action?";
 "app_intents.perform_action.action_parameter_confirmation" = "Just to confirm, you wanted ‘%@’?";
@@ -296,6 +314,7 @@
 "app_intents.render_template.description" = "Render a Home Assistant template. Only users with the admin role can perform this action.";
 "app_intents.render_template.template.title" = "Template";
 "app_intents.render_template.title" = "Render template";
+"app_intents.scene.type_name" = "Scene";
 "app_intents.scenes.description" = "Activates a Home Assistant scene, which sets several devices to a saved state at once";
 "app_intents.scenes.failure_message.content" = "Scene \"%@\" failed to execute, please check your logs.";
 "app_intents.scenes.icon.title" = "Icon";
@@ -306,6 +325,7 @@
 "app_intents.scenes.scene.title" = "Scene";
 "app_intents.scenes.success_message.content" = "Scene \"%@\" executed.";
 "app_intents.scenes.title" = "Run Scene";
+"app_intents.script.type_name" = "Script";
 "app_intents.scripts.description" = "Runs a Home Assistant script, a saved sequence of actions";
 "app_intents.scripts.failure_message.content" = "Script \"%@\" failed to execute, please check your logs.";
 "app_intents.scripts.haptic_confirmation.title" = "Haptic confirmation";

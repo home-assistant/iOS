@@ -72,6 +72,12 @@ struct IntentScriptAppEntityQuery: EntityQuery, EntityStringQuery {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension IntentScriptAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.script.description",
+        defaultValue: "Finds your scripts by name, area, device, floor or server"
+    ))
+
     func allEntities() async throws -> IntentItemCollection<IntentScriptEntity> {
         try await suggestedEntities()
     }

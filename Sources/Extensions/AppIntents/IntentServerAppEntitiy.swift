@@ -98,6 +98,12 @@ struct IntentServerAppEntity: AppEntity, Sendable {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *)
 extension IntentServerAppEntity.IntentServerAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.server.description",
+        defaultValue: "Finds the Home Assistant servers you set up in the app"
+    ))
+
     func allEntities() async throws -> [IntentServerAppEntity] {
         let hidden = SiriServerExposure.hiddenServerIds()
         return Current.servers.all

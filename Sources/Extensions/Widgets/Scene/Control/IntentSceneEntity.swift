@@ -6,11 +6,16 @@ import Shared
 
 @available(macOS 13.0, *)
 struct IntentSceneEntity: AppEntity, EntityContextRepresentable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Scene")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.scene.type_name",
+        defaultValue: "Scene"
+    ))
 
     static let defaultQuery = IntentSceneAppEntityQuery()
 
     var id: String
+    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
+    var displayString: String
     @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
     var entityId: String
     var serverId: String
@@ -24,8 +29,6 @@ struct IntentSceneEntity: AppEntity, EntityContextRepresentable {
     var contextReach: EntityContextReach = .device
     @Property(title: .init("app_intents.entity.property.floor", defaultValue: "Floor"))
     var floorName: String?
-    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
-    var displayString: String
     var iconName: String
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -119,6 +122,12 @@ struct IntentSceneAppEntityQuery: EntityQuery, EntityStringQuery {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension IntentSceneAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.scene.description",
+        defaultValue: "Finds your scenes by name, area, device, floor or server"
+    ))
+
     func allEntities() async throws -> IntentItemCollection<IntentSceneEntity> {
         .init(sections: getSceneEntities(exposedToSiri: true).map { server, value in
             .init(.init(stringLiteral: server.info.name), items: value)

@@ -95,6 +95,12 @@ struct OpenableEntityAppEntityQuery: EntityQuery, EntityStringQuery {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension OpenableEntityAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.cover.description",
+        defaultValue: "Finds your covers, such as blinds, curtains and garage doors, and whole areas of them, by name, area, device, floor or server"
+    ))
+
     func allEntities() async throws -> IntentItemCollection<OpenableEntityAppEntity> {
         try await suggestedEntities()
     }

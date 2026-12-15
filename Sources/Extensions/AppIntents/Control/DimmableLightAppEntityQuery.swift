@@ -58,6 +58,12 @@ struct DimmableLightAppEntityQuery: EntityQuery, EntityStringQuery {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension DimmableLightAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.dimmable_light.description",
+        defaultValue: "Finds the lights you can set the brightness of, by name, area, device, floor or server"
+    ))
+
     func allEntities() async throws -> IntentItemCollection<DimmableLightAppEntity> {
         try await suggestedEntities()
     }

@@ -6,11 +6,16 @@ import Shared
 
 @available(macOS 13.0, *)
 struct IntentAutomationEntity: AppEntity, EntityContextRepresentable {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Automation")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
+        "app_intents.automation.type_name",
+        defaultValue: "Automation"
+    ))
 
     static let defaultQuery = IntentAutomationAppEntityQuery()
 
     var id: String
+    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
+    var displayString: String
     @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
     var entityId: String
     var serverId: String
@@ -24,8 +29,6 @@ struct IntentAutomationEntity: AppEntity, EntityContextRepresentable {
     var contextReach: EntityContextReach = .device
     @Property(title: .init("app_intents.entity.property.floor", defaultValue: "Floor"))
     var floorName: String?
-    @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
-    var displayString: String
     var iconName: String
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -119,6 +122,12 @@ struct IntentAutomationAppEntityQuery: EntityQuery, EntityStringQuery {
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension IntentAutomationAppEntityQuery: EnumerableEntityQuery {
+    // periphery:ignore - App Intents reads it when the app is built, no code does
+    static let findIntentDescription: IntentDescription? = IntentDescription(.init(
+        "app_intents.find.automation.description",
+        defaultValue: "Finds your automations by name, area, device, floor or server"
+    ))
+
     func allEntities() async throws -> IntentItemCollection<IntentAutomationEntity> {
         .init(sections: getAutomationEntities(exposedToSiri: true).map { server, value in
             .init(.init(stringLiteral: server.info.name), items: value)
