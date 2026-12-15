@@ -49,7 +49,7 @@
 "alerts.open_url_from_notification.title" = "Adresse öffnen?";
 "alerts.prompt.cancel" = "Abbrechen";
 "alerts.prompt.ok" = "OK";
-"alerts.server_alert.title" = "Security alert";
+"alerts.server_alert.title" = "Sicherheitswarnung";
 "always_open_label" = "Immer geöffnet";
 "announcement.drop_support.button" = "Weiter";
 "announcement.drop_support.subtitle" = "Nach sorgfältiger Überlegung werden wir in unseren kommenden Updates den Support für iOS 12, 13 und 14 einstellen.";
@@ -1635,10 +1635,10 @@ Home Assistant ist Open Source, setzt sich für Datenschutz ein und läuft lokal
 "server_identity.about.same_id.title" = "Zwei Server mit derselben ID";
 "server_identity.about.title" = "Über Serveridentitäten";
 "servers_selection.title" = "Server";
-"settings.alerts.body" = "Important notices from the Home Assistant project, such as security vulnerabilities.";
-"settings.alerts.empty" = "There are no alerts.";
-"settings.alerts.error" = "Alerts couldn't be loaded. Check your connection and try again.";
-"settings.alerts.title" = "Alerts";
+"settings.alerts.body" = "Wichtige Hinweise des Home-Assistant-Projekts, beispielsweise zu Sicherheitslücken.";
+"settings.alerts.empty" = "Es liegen keine Warnmeldungen vor.";
+"settings.alerts.error" = "Warnmeldungen konnten nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut.";
+"settings.alerts.title" = "Warnmeldungen";
 "settings.app_icon_shortcuts.add_item.title" = "Eintrag hinzufügen";
 "settings.app_icon_shortcuts.duplicate_error" = "Dieser Eintrag befindet sich bereits in deinen Kurzbefehlen.";
 "settings.app_icon_shortcuts.footer.title" = "iOS zeigt bis zu vier Kurzbefehle im Schnellaktionsmenü des App-Symbols an.";
@@ -2083,6 +2083,8 @@ Durch den Import werden alle auf diesem Bildschirm aufgeführten Kategorien, ein
 "settings.developer.map_notification.title" = "Karteninhalt in Benachrichtigung einblenden";
 "settings.developer.mock_thread_credentials_sharing.title" = "Teilen von Simulator-Thread-Zugangsdaten";
 "settings.developer.show_log_files.title" = "Log-Dateien in Finder anzeigen";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Watch-Kontext synchronisieren";
 "settings.developer.web_view_below_status_bar.title" = "Webansicht immer unterhalb der Statusleiste anzeigen";
 "settings.event_log.title" = "Ereignisprotokoll";
@@ -2112,7 +2114,7 @@ Durch den Import werden alle auf diesem Bildschirm aufgeführten Kategorien, ein
 "settings.search.no_results.subtitle" = "Überprüfe die Schreibweise oder versuche es mit einer anderen Suche.";
 "settings.search.no_results.title" = "Keine Ergebnisse für „%@“";
 "settings.search.prompt" = "Sucheinstellungen";
-"settings.search_keywords.alerts" = "security, vulnerability, advisory, warning, notice";
+"settings.search_keywords.alerts" = "Sicherheit, Sicherheitslücke, Sicherheitshinweis, Warnung, Mitteilung";
 "settings.search_keywords.app_icon_shortcuts" = "Schnellaktionen, Startbildschirm, langes Drücken, Launcher";
 "settings.search_keywords.app_labs" = "experimentell, Beta, Labs, Funktionen, TestFlight, Seitenleiste";
 "settings.search_keywords.car_play" = "Auto, Fahrzeug, Fahren, Armaturenbrett";

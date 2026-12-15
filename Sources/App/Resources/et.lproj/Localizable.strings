@@ -2083,6 +2083,8 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.developer.map_notification.title" = "Kuva kaarditeatiste sisulaiend";
 "settings.developer.mock_thread_credentials_sharing.title" = "Threadi simulaatori volituste jagamine";
 "settings.developer.show_log_files.title" = "Kuva logifailid Finderis";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "Sync Watch Context";
 "settings.developer.web_view_below_status_bar.title" = "Veebivaade kuvatakse alati olekuriba all";
 "settings.event_log.title" = "Sündmuste ajalugu";

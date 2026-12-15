@@ -2083,6 +2083,8 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.developer.map_notification.title" = "지도 알림 콘텐츠 확장 표시";
 "settings.developer.mock_thread_credentials_sharing.title" = "시뮬레이터 스레드 자격 증명 공유";
 "settings.developer.show_log_files.title" = "Finder에서 로그 파일 보기";
+"settings.developer.simulate_security_alert.message" = "This is a simulated security alert. Real alerts ask you to update Home Assistant when a vulnerability affects your version.";
+"settings.developer.simulate_security_alert.title" = "Simulate security alert";
 "settings.developer.sync_watch_context.title" = "시계 컨텍스트 동기화";
 "settings.developer.web_view_below_status_bar.title" = "항상 상태 표시줄 아래에 웹 보기를 표시";
 "settings.event_log.title" = "이벤트 로그";
