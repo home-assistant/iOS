@@ -63,23 +63,53 @@ final class E2EFlow {
     }
 
     func onboard(importingClientCertificate: Bool = false) {
-        connectToInstance()
-        if importingClientCertificate {
-            importClientCertificate()
+        tap(app.buttons[.onboardingWelcomeContinue], timeout: Timeout.screen, "welcome screen")
+        logInThroughManualEntry(importingClientCertificate: importingClientCertificate)
+        if !reachedDeviceNameScreen() {
+            retryAfterConnectionError()
+            logInThroughManualEntry(importingClientCertificate: importingClientCertificate)
+            XCTAssertTrue(reachedDeviceNameScreen(), "Onboarding failed to connect twice in a row")
         }
-        logIn()
         nameDevice()
         answerPermissions()
         grantNotificationPermission()
     }
 
+    private func logInThroughManualEntry(importingClientCertificate: Bool) {
+        connectThroughManualEntry()
+        if importingClientCertificate {
+            importClientCertificate()
+        }
+        logIn()
+    }
+
+    private func reachedDeviceNameScreen() -> Bool {
+        let identifiers = [AccessibilityIdentifier.onboardingDeviceNameSave, .connectionErrorClose].map(\.rawValue)
+        let outcome = app.buttons.matching(NSPredicate(format: "identifier IN %@", identifiers)).firstMatch
+        let deadline = Date().addingTimeInterval(Timeout.frontend)
+        while !outcome.exists, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(2))
+        }
+        guard outcome.exists else {
+            XCTFail("Timed out waiting for the device name screen")
+            return true
+        }
+        return outcome.identifier != AccessibilityIdentifier.connectionErrorClose.rawValue
+    }
+
+    private func retryAfterConnectionError() {
+        XCTContext.runActivity(named: "Onboarding stopped on a connection error; connecting again") { activity in
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "Onboarding connection error"
+            screenshot.lifetime = .keepAlways
+            activity.add(screenshot)
+            dismiss(app.buttons[.connectionErrorClose], "onboarding connection error")
+        }
+    }
+
     func addServer(at url: String) {
         tap(app.buttons[.settingsAddServer], timeout: Timeout.screen, "add server button")
-        tap(app.buttons[.onboardingServersManualEntry], timeout: Timeout.screen, "servers list")
-        let urlField = app.textFields.firstMatch
-        wait(for: urlField, timeout: Timeout.screen, "manual URL entry field")
-        type(url, into: urlField, "manual URL entry field")
-        tap(app.buttons[.onboardingManualEntryConnect], timeout: Timeout.screen, "connect button")
+        connectThroughManualEntry(to: url)
         logIn(in: webViewShowingLogin(timeout: Timeout.frontend))
         nameDevice()
         tapIfPresent(app.buttons[.onboardingLocalOnlyDisclaimerContinue], timeout: Timeout.screen)
@@ -183,13 +213,12 @@ final class E2EFlow {
 
     // MARK: - Steps
 
-    func connectToInstance() {
-        tap(app.buttons[.onboardingWelcomeContinue], timeout: Timeout.screen, "welcome screen")
+    func connectThroughManualEntry(to url: String = Instance.url) {
         tap(app.buttons[.onboardingServersManualEntry], timeout: Timeout.screen, "servers list")
 
         let urlField = app.textFields.firstMatch
         wait(for: urlField, timeout: Timeout.screen, "manual URL entry field")
-        type(Instance.url, into: urlField, "manual URL entry field")
+        type(url, into: urlField, "manual URL entry field")
 
         tap(app.buttons[.onboardingManualEntryConnect], timeout: Timeout.screen, "connect button")
     }
@@ -227,8 +256,6 @@ final class E2EFlow {
 
         // Return submits the form; its button renders inside a shadow root and cannot be tapped.
         password.typeText("\n")
-
-        tapIfPresent(webElement(labelContaining: "authorize", in: webView), timeout: Timeout.optional)
     }
 
     func nameDevice() {
@@ -430,9 +457,9 @@ final class E2EFlow {
         element.exists && !element.frame.isEmpty && element.isHittable
     }
 
-    func webElement(labelContaining text: String, in webView: XCUIElement? = nil) -> XCUIElement {
+    func webElement(labelContaining text: String) -> XCUIElement {
         let predicate = NSPredicate(format: "label CONTAINS[c] %@", text)
-        let webView = webView ?? app.webViews.firstMatch
+        let webView = app.webViews.firstMatch
 
         // Links and buttons first: a row's label usually also matches the static text inside it,
         // and tapping that does not activate the row.
