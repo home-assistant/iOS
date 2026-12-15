@@ -1,5 +1,6 @@
 import Foundation
 @testable import HomeAssistant
+@testable import Shared
 import SwiftUI
 import Testing
 import UIKit
@@ -13,6 +14,29 @@ struct OcclusionRegionsReaderTests {
         init(active: Bool, frame: CGRect) {
             self.isActive = active
             self.frame = frame
+        }
+    }
+
+    /// Stands in for `UIViewReservedRegionKind`, handing out the occlusion kind.
+    @objc(HATestReservedRegionKind)
+    private final class FakeRegionKind: NSObject {
+        @objc class func occlusionRegionKind() -> NSString {
+            "occlusion"
+        }
+    }
+
+    /// Stands in for a view that reports its reserved regions, remembering the kind it was asked for.
+    private final class FakeRegionsReporter: NSObject {
+        let regions: [NSObject]
+        private(set) var requestedKinds: [String] = []
+
+        init(regions: [NSObject]) {
+            self.regions = regions
+        }
+
+        @objc func reservedRegionsOfKind(_ kind: NSString) -> NSArray {
+            requestedKinds.append(kind as String)
+            return regions as NSArray
         }
     }
 
@@ -82,7 +106,20 @@ struct OcclusionRegionsReaderTests {
             FakeRegion(active: false, frame: CGRect(x: 9, y: 9, width: 9, height: 9)),
             NSObject(),
         ]
-        #expect(OcclusionRegionsReaderView.frames(ofActiveRegions: regions) == [active])
+        #expect(UIView.frames(ofActiveReservedRegions: regions) == [active])
+    }
+
+    @Test("The occlusion regions come from asking the view for the occlusion kind")
+    func occlusionRegionsLookup() {
+        let camera = FakeRegion(active: true, frame: CGRect(x: 1, y: 2, width: 3, height: 4))
+        let reporter = FakeRegionsReporter(regions: [camera])
+
+        let regions = UIView.reservedOcclusionRegions(of: reporter, kindClassName: "HATestReservedRegionKind")
+
+        #expect(regions == [camera])
+        #expect(reporter.requestedKinds == ["occlusion"])
+        #expect(UIView.reservedOcclusionRegions(of: reporter, kindClassName: "HANoSuchRegionKind") == [])
+        #expect(UIView.reservedOcclusionRegions(of: NSObject(), kindClassName: "HATestReservedRegionKind") == [])
     }
 
     @Test("The reader stays out of the way and reports once, with nothing to avoid on a flat screen")
