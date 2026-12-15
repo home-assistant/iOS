@@ -31,6 +31,7 @@ Each item below caught real review comments or follow-up PRs. Go through all of 
 - [ ] One type per file, tests included. No new PromiseKit code.
 - [ ] User-facing text goes through `L10n`, error messages included, and copy next to the changed behavior still describes it.
 - [ ] Nothing secret reaches a log (see the `ha-ios-code-style` skill).
+- [ ] App Intents the change adds, updates or removes are listed in the PR description, their copy is localized, and none that shipped is removed without a deprecation (see the `ha-ios-app-intents` skill).
 - [ ] The PR's `Documentation:` line links a docs PR, or the PR says why none is needed.
 - [ ] The PR description matches the diff, and no temporary code, test or workflow is left in.
 
