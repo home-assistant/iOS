@@ -140,16 +140,7 @@ class CarPlaySceneDelegate: UIResponder {
         })
         setInterfaceControllerForChildren()
         interfaceController?.setRootTemplate(tabBar, animated: true) { [weak self] _, error in
-            guard let error, let self else { return }
-            Current.Log.error("CarPlay failed to replace the root template: \(error)")
-            // The previous root is still on screen, and the cached config would make the same config look
-            // unchanged. Forget it and retry once, after whatever transition was in the way has settled.
-            cachedConfig = nil
-            guard !isRetry else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                guard let self, cachedConfig == nil else { return }
-                setTemplates(config: config, isRetry: true)
-            }
+            self?.handleRootTemplateCompletion(error: error, config: config, isRetry: isRetry)
         }
         updateTemplates()
         // The selected-server subscription may already have usable data when tabs are rebuilt.
@@ -158,6 +149,19 @@ class CarPlaySceneDelegate: UIResponder {
         // Folder tabs consume the quick access per-server snapshots; replay them so freshly built
         // folder tabs don't flash empty entity rows.
         replayQuickAccessStates()
+    }
+
+    private func handleRootTemplateCompletion(error: Error?, config: CarPlayConfig?, isRetry: Bool) {
+        guard let error else { return }
+        Current.Log.error("CarPlay failed to replace the root template: \(error)")
+        // The previous root is still on screen, and the cached config would make the same config look
+        // unchanged. Forget it and retry once, after whatever transition was in the way has settled.
+        cachedConfig = nil
+        guard !isRetry else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, cachedConfig == nil else { return }
+            setTemplates(config: config, isRetry: true)
+        }
     }
 
     /// `CarPlayConfig`'s synthesized equality compares `MagicItem`s by identity only, which misses
