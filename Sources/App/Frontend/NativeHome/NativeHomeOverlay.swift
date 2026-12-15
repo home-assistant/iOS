@@ -42,9 +42,10 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
         let viewPath = state.isEnabled && isActive
             ? NativeHomePath.viewPath(forFrontendPath: overlayState.currentPath)
             : nil
-        // The frontend's dialog with an entity's details opens over the page underneath, so the
-        // native home hides while it is up. It stays in place, to come back as it was.
-        let isSteppingAside = overlayState.isMoreInfoDialogOpen
+        // The frontend's dialogs (an entity's details, its search, an editor) open over the page
+        // underneath, so the native home hides while one is up. It stays in place, to come back as
+        // it was.
+        let isSteppingAside = overlayState.isMoreInfoDialogOpen || viewModel.isFrontendDialogOpen
         let isCovering = viewPath != nil && !isSteppingAside
         content
             .overlay {
@@ -59,6 +60,11 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 }
             }
             .animation(DesignSystem.Animation.easeInOutFaster, value: isSteppingAside)
+            .task(id: viewPath != nil) {
+                if viewPath != nil {
+                    await viewModel.watchFrontendDialogs()
+                }
+            }
             .onChange(of: isCovering) { isCovering in
                 viewModel.setFrontendCovered(isCovering)
             }

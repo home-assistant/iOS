@@ -19,6 +19,11 @@ final class NativeHomeViewModel: ObservableObject {
     @Published var path: [String] = []
     /// True when the server could not be reached for what the dashboard is generated from.
     @Published private(set) var hasFailed = false
+    /// True while the frontend underneath has a dialog up (its search, an editor, an entity's
+    /// details). The native home steps aside for it and comes back when it closes.
+    @Published private(set) var isFrontendDialogOpen = false
+    /// The entity whose details are shown natively, over the dashboard.
+    @Published var moreInfo: DashboardMoreInfoTarget?
 
     let context: DashboardContext
     let server: Server
@@ -38,6 +43,8 @@ final class NativeHomeViewModel: ObservableObject {
     private var discoveredFlowIds: Set<String> = []
     private let subscriptions = NativeHomeSubscriptions()
     private var featureObservation: AnyCancellable?
+    /// Until when a dialog the native home asked the frontend for is waited for.
+    private var expectedDialogDeadline: ContinuousClock.Instant?
 
     // What the dashboard is generated from, as last read from the server.
     private var areas: [DashboardArea] = []
@@ -435,10 +442,122 @@ final class NativeHomeViewModel: ObservableObject {
         webViewController?.openSidebarPath(path)
     }
 
+    // MARK: - The frontend's dialogs
+
+    /// How often the frontend is asked whether it has a dialog up.
+    private static let dialogPollInterval: Duration = .milliseconds(350)
+    /// How long a dialog the native home asked for is given to appear before it is given up on.
+    private static let dialogOpenTimeout: Duration = .seconds(3)
+
+    /// Follows the frontend's dialogs for as long as the task it is called from lives, which is
+    /// for as long as the frontend is on the home dashboard.
+    ///
+    /// A dialog can be opened from outside the native home too (the tab bar's search), and the
+    /// frontend reports none of them but an entity's details, so it is asked.
+    func watchFrontendDialogs() async {
+        while !Task.isCancelled {
+            let isOpen = await frontendHasDialog()
+            if isOpen {
+                expectedDialogDeadline = nil
+            }
+            // A dialog the native home just asked for counts as open until it shows or times out.
+            let isExpected = expectedDialogDeadline.map { $0 > ContinuousClock.now } ?? false
+            if isFrontendDialogOpen != (isOpen || isExpected) {
+                isFrontendDialogOpen = isOpen || isExpected
+            }
+            try? await Task.sleep(for: Self.dialogPollInterval)
+        }
+        isFrontendDialogOpen = false
+    }
+
+    private func frontendHasDialog() async -> Bool {
+        guard let webViewController else {
+            return false
+        }
+        return await withCheckedContinuation { continuation in
+            webViewController.evaluateJavaScript(WebViewJavascriptCommands.isFrontendDialogOpen) { result, _ in
+                continuation.resume(returning: result as? Bool ?? false)
+            }
+        }
+    }
+
+    /// Steps aside at once for a dialog the native home is about to ask the frontend for, rather
+    /// than when the next poll notices it.
+    private func expectFrontendDialog() {
+        expectedDialogDeadline = ContinuousClock.now + Self.dialogOpenTimeout
+        isFrontendDialogOpen = true
+    }
+
+    /// Opens the frontend's search.
+    func showSearch() {
+        guard let webViewController else {
+            return
+        }
+        expectFrontendDialog()
+        webViewController.webViewGestureHandler.handleGestureAction(.quickSearch)
+    }
+
+    /// Whether the server has Assist to open.
+    var hasAssist: Bool {
+        context.hass.components.contains("conversation")
+    }
+
+    func showAssist() {
+        guard let webViewController else {
+            return
+        }
+        webViewController.webViewExternalMessageHandler.showAssist(
+            server: server,
+            pipeline: "",
+            autoStartRecording: false
+        )
+    }
+
+    /// What the frontend's "Edit" entry is for a view of the home dashboard, when the user may
+    /// edit it: the overview and each area have an editor, the other views do not.
+    func editTitle(forViewPath viewPath: String) -> String? {
+        guard context.hass.user?.isAdmin == true else {
+            return nil
+        }
+        if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
+            return L10n.NativeHome.Menu.editOverview
+        }
+        return viewPath.hasPrefix("areas-") ? L10n.NativeHome.Menu.editArea : nil
+    }
+
+    /// Opens the frontend's editor for the view on screen. The editors are the frontend's dialogs,
+    /// so the native home steps aside for them like for any other.
+    func edit() {
+        guard let webViewController else {
+            return
+        }
+        expectFrontendDialog()
+        webViewController.evaluateJavaScript(WebViewJavascriptCommands.editHomePanel) { [weak self] result, _ in
+            guard result as? Bool != true else {
+                return
+            }
+            Current.Log.error("Native home: the frontend's home editor could not be opened")
+            Task { @MainActor [weak self] in
+                self?.expectedDialogDeadline = nil
+            }
+        }
+    }
+
     /// Takes the page underneath out of the accessibility tree while the native home covers it.
     /// It shows the same dashboard, so VoiceOver would otherwise read every card twice.
     func setFrontendCovered(_ isCovered: Bool) {
         webViewController?.view.accessibilityElementsHidden = isCovered
+    }
+
+    // MARK: - An entity's details
+
+    /// Opens the frontend's dialog for an entity, over the page the native home is showing: for
+    /// the domains with no native details, and for what the native ones leave to it (history, the
+    /// entity's settings). The native home steps aside while it is open.
+    func showFrontendMoreInfo(entityId: String) {
+        moreInfo = nil
+        let page = NativeHomePath.frontendPath(forViewPath: currentViewPath)
+        openFrontendPath("\(page)?\(AppConstants.QueryItems.openMoreInfoDialog.rawValue)=\(entityId)")
     }
 
     // MARK: - Acting on a tap
@@ -449,10 +568,11 @@ final class NativeHomeViewModel: ObservableObject {
         case let .navigate(navigationPath):
             navigate(to: navigationPath)
         case let .moreInfo(entityId):
-            // The details of an entity are the frontend's dialog, over the page the native home is
-            // showing. The native home steps aside while it is open.
-            let page = NativeHomePath.frontendPath(forViewPath: currentViewPath)
-            openFrontendPath("\(page)?\(AppConstants.QueryItems.openMoreInfoDialog.rawValue)=\(entityId)")
+            if DashboardMoreInfoView.isNative(context.states.entity(entityId)) {
+                moreInfo = DashboardMoreInfoTarget(entityId: entityId)
+            } else {
+                showFrontendMoreInfo(entityId: entityId)
+            }
         case let .toggle(entityId):
             toggle(entityId: entityId)
         case let .performAction(call):
@@ -464,13 +584,7 @@ final class NativeHomeViewModel: ObservableObject {
                 UIApplication.shared.open(url)
             }
         case .assist:
-            if let webViewController {
-                webViewController.webViewExternalMessageHandler.showAssist(
-                    server: server,
-                    pipeline: "",
-                    autoStartRecording: false
-                )
-            }
+            showAssist()
         case let .homePanel(event):
             switch event["home_panel"]?["type"]?.stringValue {
             case "add_integration":

@@ -4606,6 +4606,36 @@ public enum L10n {
         return L10n.tr("Localizable", "native_home.lights.turn_on_area", String(describing: p1))
       }
     }
+    public enum Menu {
+      /// Assist
+      public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
+      /// Edit area
+      public static var editArea: String { return L10n.tr("Localizable", "native_home.menu.edit_area") }
+      /// Edit overview
+      public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
+      /// More
+      public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
+      /// Search Home Assistant
+      public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
+    }
+    public enum MoreInfo {
+      /// Current humidity
+      public static var currentHumidity: String { return L10n.tr("Localizable", "native_home.more_info.current_humidity") }
+      /// Current temperature
+      public static var currentTemperature: String { return L10n.tr("Localizable", "native_home.more_info.current_temperature") }
+      /// Effect
+      public static var effect: String { return L10n.tr("Localizable", "native_home.more_info.effect") }
+      /// Fan mode
+      public static var fanMode: String { return L10n.tr("Localizable", "native_home.more_info.fan_mode") }
+      /// History and settings
+      public static var historyAndSettings: String { return L10n.tr("Localizable", "native_home.more_info.history_and_settings") }
+      /// Mode
+      public static var mode: String { return L10n.tr("Localizable", "native_home.more_info.mode") }
+      /// Preset
+      public static var preset: String { return L10n.tr("Localizable", "native_home.more_info.preset") }
+      /// Source
+      public static var source: String { return L10n.tr("Localizable", "native_home.more_info.source") }
+    }
     public enum OtherDevices {
       /// Assign area
       public static var assignArea: String { return L10n.tr("Localizable", "native_home.other_devices.assign_area") }

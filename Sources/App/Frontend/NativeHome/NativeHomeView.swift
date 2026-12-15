@@ -51,6 +51,9 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
             .navigationTitle(L10n.NativeHome.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NativeHomeActionsMenu(viewModel: viewModel, viewPath: NativeHomePath.overview)
+                }
                 barItems
             }
             .navigationDestination(for: String.self) { viewPath in
@@ -67,12 +70,23 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NativeHomeActionsMenu(viewModel: viewModel, viewPath: viewPath)
+                    }
                     barItems
                 }
                 .environmentObject(viewModel.context)
             }
         }
         .environmentObject(viewModel.context)
+        .sheet(item: $viewModel.moreInfo) { target in
+            DashboardMoreInfoView(
+                entity: viewModel.context.states.observable(for: target.entityId),
+                onClose: { viewModel.moreInfo = nil },
+                onOpenFrontendDialog: { viewModel.showFrontendMoreInfo(entityId: target.entityId) }
+            )
+            .environmentObject(viewModel.context)
+        }
         .task {
             await viewModel.start()
         }
