@@ -16,10 +16,14 @@ enum SiriEvaluationHome {
     static let movieNight = SiriEvaluationLanguage.say("Movie Night", "Noite de Cinema")
     static let goodNight = SiriEvaluationLanguage.say("Good Night", "Boa Noite")
     static let vacationMode = SiriEvaluationLanguage.say("Vacation Mode", "Modo Férias")
-    static let frontDoor = SiriEvaluationLanguage.say("Front Door", "Porta da Frente")
+    static let sideDoor = SiriEvaluationLanguage.say("Side Door", "Porta Lateral")
     static let familyCalendar = SiriEvaluationLanguage.say("Family", "Família")
 
     static func requireOnlyEvaluationServer() async throws {
+        let configured = try await SiriEvaluationApp.server.suggestedEntities()
+        guard configured.count == 1 else {
+            throw SiriEvaluationServerMismatch(expected: serverName, found: ["\(configured.count) servers"])
+        }
         let offered = try await SiriEvaluationApp.controllableEntity.suggestedEntities()
         let servers = try Set(offered.map { entity -> String in try entity.serverName })
         guard servers == [serverName] else {

@@ -82,9 +82,15 @@ struct IntentSceneAppEntityQuery: EntityQuery, EntityStringQuery {
         })
     }
 
-    private func getSceneEntities(matching string: String? = nil) -> [(Server, [IntentSceneEntity])] {
+    private func getSceneEntities(
+        matching string: String? = nil,
+        exposedToSiri: Bool = false
+    ) -> [(Server, [IntentSceneEntity])] {
         var sceneEntities: [(Server, [IntentSceneEntity])] = []
-        let entities = ControlEntityProvider(domains: [.scene]).getEntities(matching: string)
+        let provider = ControlEntityProvider(domains: [.scene])
+        let entities = exposedToSiri
+            ? provider.getEntitiesExposedToSiri(matching: string)
+            : provider.getEntities(matching: string)
 
         for (server, values) in entities {
             let deviceContexts = values.deviceContexts(for: server.identifier.rawValue)
@@ -114,6 +120,8 @@ struct IntentSceneAppEntityQuery: EntityQuery, EntityStringQuery {
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension IntentSceneAppEntityQuery: EnumerableEntityQuery {
     func allEntities() async throws -> IntentItemCollection<IntentSceneEntity> {
-        try await suggestedEntities()
+        .init(sections: getSceneEntities(exposedToSiri: true).map { server, value in
+            .init(.init(stringLiteral: server.info.name), items: value)
+        })
     }
 }

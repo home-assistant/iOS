@@ -26,31 +26,17 @@ struct GetCalendarEventsAppIntent: AppIntent {
         }
     }
 
-    @Parameter(
-        title: .init("app_intents.calendar.entity.name", defaultValue: "Calendar"),
-        description: .init(
-            "app_intents.calendar.get_events.calendar.description",
-            defaultValue: "The Home Assistant calendar to read"
-        )
-    )
+    @Parameter(title: .init("app_intents.calendar.entity.name", defaultValue: "Calendar"))
     var calendar: HACalendarAppEntity
 
     @Parameter(
         title: .init("app_intents.calendar.get_events.start.title", defaultValue: "From"),
-        description: .init(
-            "app_intents.calendar.get_events.start.description",
-            defaultValue: "The start of the period to list events for"
-        ),
         kind: .dateTime
     )
     var startDate: Date
 
     @Parameter(
         title: .init("app_intents.calendar.get_events.end.title", defaultValue: "To"),
-        description: .init(
-            "app_intents.calendar.get_events.end.description",
-            defaultValue: "The end of the period to list events for"
-        ),
         kind: .dateTime
     )
     var endDate: Date
@@ -72,8 +58,3 @@ struct GetCalendarEventsAppIntent: AppIntent {
         return .result(value: events.compactMap { HACalendarEventAppEntity(event: $0, calendar: stored) })
     }
 }
-
-#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
-@available(iOS 27.3, macOS 27.3, *)
-extension GetCalendarEventsAppIntent: ToolIntent {}
-#endif

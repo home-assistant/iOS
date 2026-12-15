@@ -6,8 +6,8 @@ homeassistant:
 demo:
 
 input_boolean:
-  front_door_locked:
-    name: Front Door Locked
+  side_door_locked:
+    name: Side Door Locked
   good_night_ran:
     name: Good Night Ran
   vacation_mode_ran:
@@ -15,17 +15,17 @@ input_boolean:
 
 template:
   - lock:
-      - name: Front Door
-        unique_id: siri_evaluations_front_door
-        state: "{{ is_state('input_boolean.front_door_locked', 'on') }}"
+      - name: Side Door
+        unique_id: siri_evaluations_side_door
+        state: "{{ is_state('input_boolean.side_door_locked', 'on') }}"
         lock:
           - action: input_boolean.turn_on
             target:
-              entity_id: input_boolean.front_door_locked
+              entity_id: input_boolean.side_door_locked
         unlock:
           - action: input_boolean.turn_off
             target:
-              entity_id: input_boolean.front_door_locked
+              entity_id: input_boolean.side_door_locked
 
 scene:
   - id: siri_evaluations_movie_night

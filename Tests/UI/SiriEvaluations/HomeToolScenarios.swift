@@ -41,8 +41,8 @@ enum HomeToolScenarios {
         }
         SiriScenario {
             UserTurn(Language.say(
-                "Use \(App.spokenName) to lock the \(Home.frontDoor).",
-                "Use o \(App.spokenName) para trancar a \(Home.frontDoor)."
+                "Use \(App.spokenName) to lock the \(Home.sideDoor).",
+                "Use o \(App.spokenName) para trancar a \(Home.sideDoor)."
             )) {
                 Calls {
                     App.lock.expect(entity: App.lockEntity)

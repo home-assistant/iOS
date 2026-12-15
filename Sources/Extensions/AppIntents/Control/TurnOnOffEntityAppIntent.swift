@@ -14,8 +14,8 @@ struct TurnOnOffEntityAppIntent: AppIntent {
     )
 
     static let description = IntentDescription(.init(
-        "app_intents.turn_on_off.description",
-        defaultValue: "Turns a light, switch or fan on or off, or opens and closes a cover"
+        "app_intents.turn_on_off.description.v2",
+        defaultValue: "Turns a light, switch, fan or other device on or off"
     ))
 
     static var parameterSummary: some ParameterSummary {

@@ -4,6 +4,30 @@ import AppIntents
 import Testing
 
 struct SiriToolIntentsTests {
+    @available(iOS 27.0, *)
+    private static var tools: [any AppIntent] {
+        [
+            GetEntityStateAppIntent(),
+            ShowEntityDetailsAppIntent(),
+            TurnOnOffEntityAppIntent(),
+            OpenCloseEntityAppIntent(),
+            SetBrightnessAppIntent(),
+            SetTemperatureAppIntent(),
+            LockEntityAppIntent(),
+            SceneAppIntent(),
+            ScriptAppIntent(),
+            AutomationAppIntent(),
+            AssistPromptAppIntent(),
+            GetCameraSnapshotAppIntent(),
+            GetRemindersAppIntent(),
+            OpenPageAppIntent(),
+            AddEntityToAppIntent(),
+            UpdateSensorsAppIntent(),
+            ReloadWidgetsAppIntent(),
+            OpenAppSettingsAppIntent(),
+        ]
+    }
+
     @Test func everyToolSaysWhatItDoes() {
         guard #available(iOS 27.0, *) else { return }
         let descriptions: [IntentDescription] = [
@@ -19,7 +43,6 @@ struct SiriToolIntentsTests {
             AutomationAppIntent.description,
             AssistPromptAppIntent.description,
             GetCameraSnapshotAppIntent.description,
-            GetCalendarEventsAppIntent.description,
             GetRemindersAppIntent.description,
             OpenPageAppIntent.description,
             AddEntityToAppIntent.description,
@@ -35,30 +58,25 @@ struct SiriToolIntentsTests {
 
     @Test func everyToolIsNamedAndBuildsWithoutValues() {
         guard #available(iOS 27.0, *) else { return }
-        let tools: [any AppIntent] = [
-            GetEntityStateAppIntent(),
-            ShowEntityDetailsAppIntent(),
-            TurnOnOffEntityAppIntent(),
-            OpenCloseEntityAppIntent(),
-            SetBrightnessAppIntent(),
-            SetTemperatureAppIntent(),
-            LockEntityAppIntent(),
-            SceneAppIntent(),
-            ScriptAppIntent(),
-            AutomationAppIntent(),
-            AssistPromptAppIntent(),
-            GetCameraSnapshotAppIntent(),
-            GetCalendarEventsAppIntent(),
-            GetRemindersAppIntent(),
-            OpenPageAppIntent(),
-            AddEntityToAppIntent(),
-            UpdateSensorsAppIntent(),
-            ReloadWidgetsAppIntent(),
-            OpenAppSettingsAppIntent(),
-        ]
-        let titles = tools.map { String(localized: type(of: $0).title) }
+        let titles = Self.tools.map { String(localized: type(of: $0).title) }
 
+        #expect(titles.count == 18)
         #expect(titles.allSatisfy { !$0.isEmpty })
         #expect(Set(titles).count == titles.count)
+    }
+
+    @Test func everyToolIsOfferedToSiri() {
+        #if canImport(AppIntents, _version: 301.2.12)
+        guard #available(iOS 27.3, *) else { return }
+        let offered = Self.tools.filter { $0 is any ToolIntent }
+
+        #expect(offered.count == Self.tools.count)
+        #endif
+    }
+
+    @Test func switchingDoesNotClaimToMoveCovers() {
+        let text = String(localized: TurnOnOffEntityAppIntent.description.descriptionText)
+
+        #expect(!text.localizedCaseInsensitiveContains("cover"))
     }
 }

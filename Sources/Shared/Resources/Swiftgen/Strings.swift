@@ -631,19 +631,11 @@ public enum L10n {
         public static var description: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.description") }
         /// Get calendar events
         public static var title: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.title") }
-        public enum Calendar {
-          /// The Home Assistant calendar to read
-          public static var description: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.calendar.description") }
-        }
         public enum End {
-          /// The end of the period to list events for
-          public static var description: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.end.description") }
           /// To
           public static var title: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.end.title") }
         }
         public enum Start {
-          /// The start of the period to list events for
-          public static var description: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.start.description") }
           /// From
           public static var title: String { return L10n.tr("Localizable", "app_intents.calendar.get_events.start.title") }
         }
@@ -1351,6 +1343,10 @@ public enum L10n {
         public static var on: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.on") }
         /// Toggle
         public static var toggle: String { return L10n.tr("Localizable", "app_intents.turn_on_off.action.toggle") }
+      }
+      public enum Description {
+        /// Turns a light, switch, fan or other device on or off
+        public static var v2: String { return L10n.tr("Localizable", "app_intents.turn_on_off.description.v2") }
       }
     }
     public enum UpdateLocation {

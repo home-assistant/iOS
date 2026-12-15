@@ -41,6 +41,7 @@ enum SiriEvaluationApp {
     static let script = definitions.entities["IntentScriptEntity"]
     static let automation = definitions.entities["IntentAutomationEntity"]
     static let lockEntity = definitions.entities["LockAppEntity"]
+    static let server = definitions.entities["IntentServerAppEntity"]
     static let reminderList = definitions.entities["ReminderListSchemaEntity"]
     static let calendar = definitions.entities["CalendarSchemaEntity"]
 }

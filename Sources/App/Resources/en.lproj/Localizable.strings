@@ -152,11 +152,8 @@
 "app_intents.calendar.event_status.cancelled" = "Cancelled";
 "app_intents.calendar.event_status.confirmed" = "Confirmed";
 "app_intents.calendar.event_status.tentative" = "Tentative";
-"app_intents.calendar.get_events.calendar.description" = "The Home Assistant calendar to read";
 "app_intents.calendar.get_events.description" = "Get the events on a Home Assistant calendar between two dates";
-"app_intents.calendar.get_events.end.description" = "The end of the period to list events for";
 "app_intents.calendar.get_events.end.title" = "To";
-"app_intents.calendar.get_events.start.description" = "The start of the period to list events for";
 "app_intents.calendar.get_events.start.title" = "From";
 "app_intents.calendar.get_events.title" = "Get calendar events";
 "app_intents.calendar.repeat.daily" = "Daily";
@@ -354,6 +351,7 @@
 "app_intents.turn_on_off.action.on" = "Turn on";
 "app_intents.turn_on_off.action.toggle" = "Toggle";
 "app_intents.turn_on_off.description" = "Turns a light, switch or fan on or off, or opens and closes a cover";
+"app_intents.turn_on_off.description.v2" = "Turns a light, switch, fan or other device on or off";
 "app_intents.turn_on_off.title" = "Turn on or off";
 "app_intents.update_location.description" = "Send a location update to Home Assistant";
 "app_intents.update_location.location.title" = "Location";

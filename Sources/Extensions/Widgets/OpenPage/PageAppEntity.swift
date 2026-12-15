@@ -96,6 +96,16 @@ struct PageAppEntityQuery: EntityQuery, EntityStringQuery {
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension PageAppEntityQuery: EnumerableEntityQuery {
     func allEntities() async throws -> IntentItemCollection<PageAppEntity> {
-        try await suggestedEntities()
+        let hidden = SiriServerExposure.hiddenServerIds()
+        let exposed = try await panels().filter { !hidden.contains($0.key.identifier.rawValue) }
+        return .init(sections: exposed.map { server, panels in
+            .init(.init(stringLiteral: server.info.name), items: panels.map { panel in
+                PageAppEntity(
+                    id: id(for: panel, server: server),
+                    panel: toHAPanel(appPanel: panel),
+                    serverId: server.identifier.rawValue
+                )
+            })
+        })
     }
 }

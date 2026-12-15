@@ -79,8 +79,8 @@ whose owner agreed to that.
 
 ## The evaluation home
 
-The scenarios talk to a fictional home. Before each one the suite reads the entities the debug app
-offers and stops unless every one of them belongs to a single server named **Siri Evaluations**.
+The scenarios talk to a fictional home. Before each one the suite stops unless the debug app has
+exactly one server configured and every entity it offers belongs to one named **Siri Evaluations**.
 That check covers the debug app only; it is no substitute for the dedicated device above.
 
 `Tests/UI/SiriEvaluationsHome` builds that server. It is the [E2E fixture](../../.github/e2e/README.md)
@@ -120,7 +120,7 @@ It ends by checking the entities the scenarios name:
 | Movie Night | `scene.movie_night`, turns the bed light off | Living Room |
 | Good Night | `script.good_night`, switches `input_boolean.good_night_ran` on | Bedroom |
 | Vacation Mode | `automation.vacation_mode`, switches `input_boolean.vacation_mode_ran` on | none needed |
-| Front Door | `lock.front_door`, a template lock over `input_boolean.front_door_locked` | Entrance |
+| Side Door | `lock.side_door`, a template lock over `input_boolean.side_door_locked` | Entrance |
 
 The last four come from `configuration.yaml`, since the demo integration has no scene, script,
 automation or lock; each leaves a trace on the server that shows whether it really ran. Each sits in an area because the app only offers entities that sit in a room. A few more demo

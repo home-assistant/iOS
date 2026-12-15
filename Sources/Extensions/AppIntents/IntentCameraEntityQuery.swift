@@ -73,6 +73,12 @@ struct IntentCameraEntityQuery: EntityQuery, EntityStringQuery {
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 extension IntentCameraEntityQuery: EnumerableEntityQuery {
     func allEntities() async throws -> IntentItemCollection<IntentCameraEntity> {
-        try await suggestedEntities()
+        var sections: [IntentItemSection<IntentCameraEntity>] = []
+        for server in Current.servers.all where SiriServerExposure.isExposed(serverId: server.identifier.rawValue) {
+            if let collection = try? await Self.cameraCollection(server: server) {
+                sections += collection.sections
+            }
+        }
+        return .init(sections: sections)
     }
 }

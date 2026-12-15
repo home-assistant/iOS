@@ -41,12 +41,14 @@ struct AssistPromptAppIntent: AppIntent, CustomIntentMigratedAppIntent {
         // A saved pipeline outlives its server, and its id means nothing to a different one.
         let server: Server
         if let pipeline {
-            guard let pipelineServer = Current.servers.server(for: .init(rawValue: pipeline.serverId)) else {
+            guard let pipelineServer = Current.servers.server(for: .init(rawValue: pipeline.serverId)),
+                  SiriServerExposure.isExposed(serverId: pipeline.serverId) else {
                 throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
             }
             server = pipelineServer
         } else {
-            guard let firstServer = Current.servers.all.first else {
+            let hidden = SiriServerExposure.hiddenServerIds()
+            guard let firstServer = Current.servers.all.first(where: { !hidden.contains($0.identifier.rawValue) }) else {
                 throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
             }
             server = firstServer

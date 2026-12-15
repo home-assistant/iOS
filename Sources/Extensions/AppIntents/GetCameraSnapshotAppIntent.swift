@@ -46,6 +46,7 @@ struct GetCameraSnapshotAppIntent: AppIntent, CustomIntentMigratedAppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
         await Current.connectivity.refreshNetworkInformation()
         guard let server = server.shortcutServer(),
+              SiriServerExposure.isExposed(serverId: server.identifier.rawValue),
               IntentServerAppEntity.shortcutServer(for: camera.serverId)?.identifier == server.identifier,
               let api = Current.api(for: server) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)

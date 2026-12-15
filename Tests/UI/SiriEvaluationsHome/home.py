@@ -32,7 +32,7 @@ CONFIGURED = [
     ("scene.movie_night", "Movie Night", "Living Room"),
     ("script.good_night", "Good Night", "Bedroom"),
     ("automation.vacation_mode", "Vacation Mode", None),
-    ("lock.front_door", "Front Door", "Entrance"),
+    ("lock.side_door", "Side Door", "Entrance"),
 ]
 TRANSLATIONS = {
     "en": {},
@@ -56,7 +56,7 @@ TRANSLATIONS = {
         "Movie Night": "Noite de Cinema",
         "Good Night": "Boa Noite",
         "Vacation Mode": "Modo Férias",
-        "Front Door": "Porta da Frente",
+        "Side Door": "Porta Lateral",
         "Family": "Família",
     },
 }

@@ -96,6 +96,9 @@ struct IntentServerAppEntity: AppEntity, Sendable {
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *)
 extension IntentServerAppEntity.IntentServerAppEntityQuery: EnumerableEntityQuery {
     func allEntities() async throws -> [IntentServerAppEntity] {
-        try await suggestedEntities()
+        let hidden = SiriServerExposure.hiddenServerIds()
+        return Current.servers.all
+            .filter { !hidden.contains($0.identifier.rawValue) }
+            .map { IntentServerAppEntity(from: $0) }
     }
 }
