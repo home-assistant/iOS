@@ -15,9 +15,9 @@ enum CarPlayOperationAlert {
         guard interfaceController.presentedTemplate == nil else { return }
 
         let alert = makeAlertTemplate(for: error) {
-            interfaceController.dismissTemplate(animated: true, completion: nil)
+            interfaceController.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
-        interfaceController.presentTemplate(alert, animated: true, completion: nil)
+        interfaceController.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     static func makeAlertTemplate(
