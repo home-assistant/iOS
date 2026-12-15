@@ -18,6 +18,8 @@ enum SiriEvaluationHome {
     static let vacationMode = SiriEvaluationLanguage.say("Vacation Mode", "Modo Férias")
     static let sideDoor = SiriEvaluationLanguage.say("Side Door", "Porta Lateral")
     static let familyCalendar = SiriEvaluationLanguage.say("Family", "Família")
+    static let camera = SiriEvaluationLanguage.say("Demo camera", "Demo camera")
+    static let energyPage = SiriEvaluationLanguage.say("Energy", "Energia")
 
     static func requireOnlyEvaluationServer() async throws {
         let configured = try await SiriEvaluationApp.server.suggestedEntities()

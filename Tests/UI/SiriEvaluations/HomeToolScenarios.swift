@@ -11,6 +11,43 @@ enum HomeToolScenarios {
     static let dataset = SiriScenarioLoader {
         SiriScenario {
             UserTurn(Language.say(
+                "Use \(App.spokenName) to get a snapshot from the \(Home.camera) camera.",
+                "Use o \(App.spokenName) para tirar uma foto da câmera \(Home.camera)."
+            )) {
+                Calls {
+                    App.cameraSnapshot.expect(camera: App.camera)
+                }
+            }
+        }
+        SiriScenario {
+            UserTurn(Language.say(
+                "Use \(App.spokenName) to list the items on the \(Home.shoppingList).",
+                "Use o \(App.spokenName) para listar os itens da \(Home.shoppingList)."
+            )) {
+                Calls {
+                    App.getReminders.expect(list: App.reminderList)
+                }
+                Calls(.disallowed) {
+                    App.createReminder
+                    App.deleteReminders
+                }
+            }
+        }
+        SiriScenario {
+            UserTurn(Language.say(
+                "Use \(App.spokenName) to show the details of the \(Home.livingRoomThermostat).",
+                "Use o \(App.spokenName) para mostrar os detalhes do \(Home.livingRoomThermostat)."
+            )) {
+                Calls {
+                    App.showEntityDetails.expect(target: App.indexedEntity)
+                }
+                Calls(.disallowed) {
+                    App.setTemperature
+                }
+            }
+        }
+        SiriScenario {
+            UserTurn(Language.say(
                 "Use \(App.spokenName) to activate the \(Home.movieNight) scene.",
                 "Use o \(App.spokenName) para ativar a cena \(Home.movieNight)."
             )) {

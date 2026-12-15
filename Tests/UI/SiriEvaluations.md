@@ -16,8 +16,8 @@ nothing on an older Xcode.
 | ---- | --------- | ----------- |
 | `entityControlByApp` | Requests to switch, dim, set a temperature, open and close, worded "Use Home Assistant to…" | every call matches and Siri's reply names the entity |
 | `entityControl` | The same requests worded "In Home Assistant, …" | every call matches and Siri's reply names the entity |
-| `homeTools` | Activating a scene, running a script, triggering an automation, locking a lock | every call matches |
-| `appTools` | Tools beyond devices: updating sensors, opening the app's settings, asking Assist | every call matches |
+| `homeTools` | Activating a scene, running a script, triggering an automation, locking a lock, taking a camera snapshot, reading a to-do list, showing an entity's details | every call matches |
+| `appTools` | Tools beyond devices: updating sensors, opening the app's settings, reloading widgets, opening a page, adding an entity to the Apple Watch, asking Assist | every call matches |
 | `entityState` | Questions about an entity, and "show", which must not change anything | every call matches and Siri's reply names the entity |
 | `shortcutPhrases` | The read-only App Shortcut phrases, word for word, under each name the app answers to | every call matches and Siri's reply names the entity |
 | `reminders` | Adding to a to-do list, a follow-up answer, marking an item done | every call matches |
@@ -128,6 +128,9 @@ devices are placed too (Ceiling Lights, Office Lights, Entrance Lights, Kitchen 
 "kitchen" and "lights" each match more than one thing, the way they do in a real home. The names
 live in `SiriEvaluationHome.swift` and in `home.py`; change them in both.
 
+Two scenarios use what the server already has, under the name it comes with: the camera snapshot
+asks for the demo integration's "Demo camera", and opening a page asks for the Energy page.
+
 On the device, remove any other server from the debug app and onboard it to this one. It announces
 itself on the local network as Siri Evaluations, and is reachable at `http://<this Mac's address>:8124`.
 Stop the instance when the run is over.
@@ -184,6 +187,8 @@ the averages, so read the report as well as the score.
 
 Add a `SiriScenario` to the matching file, or a new `*Scenarios.swift` with its own test in
 `SiriEvaluationTests.swift`. Intents and entities are looked up by type name in
-`SiriEvaluationApp.swift`; an expectation names a parameter by its property name. Where an intent must
+`SiriEvaluationApp.swift`, except an intent migrated from a custom intent, which is looked up by its
+`intentClassName` (`OpenPageIntent`, not `OpenPageAppIntent`); under the wrong name the report says
+"not called" even when Siri ran it. An expectation names a parameter by its property name. Where an intent must
 not run, say so with `Calls(.disallowed)`: a question that switches a light is worse than a question
 that goes unanswered.
