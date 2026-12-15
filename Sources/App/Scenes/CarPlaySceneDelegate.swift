@@ -50,7 +50,7 @@ class CarPlaySceneDelegate: UIResponder {
         subscribeToEntitiesChanges()
     }
 
-    private func setTemplates(config: CarPlayConfig?) {
+    private func setTemplates(config: CarPlayConfig?, isRetry: Bool = false) {
         var visibleTemplates: [any CarPlayTemplateProvider] = []
         if let config {
             let tabFolders: [MagicItem] = config.tabFolders ?? []
@@ -139,7 +139,8 @@ class CarPlaySceneDelegate: UIResponder {
             templateProvider.template
         })
         setInterfaceControllerForChildren()
-        interfaceController?.setRootTemplate(tabBar, animated: true, completion: nil)
+        let completion = rootTemplateCompletion(config: config, isRetry: isRetry)
+        interfaceController?.setRootTemplate(tabBar, animated: true, completion: completion)
         updateTemplates()
         // The selected-server subscription may already have usable data when tabs are rebuilt.
         // Replay it so controls/areas do not flash empty while waiting for the next cache event.
@@ -147,6 +148,25 @@ class CarPlaySceneDelegate: UIResponder {
         // Folder tabs consume the quick access per-server snapshots; replay them so freshly built
         // folder tabs don't flash empty entity rows.
         replayQuickAccessStates()
+    }
+
+    func rootTemplateCompletion(config: CarPlayConfig?, isRetry: Bool) -> (Bool, Error?) -> Void {
+        { [weak self] _, error in
+            self?.handleRootTemplateCompletion(error: error, config: config, isRetry: isRetry)
+        }
+    }
+
+    func handleRootTemplateCompletion(error: Error?, config: CarPlayConfig?, isRetry: Bool) {
+        guard let error else { return }
+        Current.Log.error("CarPlay failed to replace the root template: \(error)")
+        // The previous root is still on screen, and the cached config would make the same config look
+        // unchanged. Forget it and retry once, after whatever transition was in the way has settled.
+        cachedConfig = nil
+        guard !isRetry else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, cachedConfig == nil else { return }
+            setTemplates(config: config, isRetry: true)
+        }
     }
 
     /// `CarPlayConfig`'s synthesized equality compares `MagicItem`s by identity only, which misses

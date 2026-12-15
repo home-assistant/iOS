@@ -138,6 +138,54 @@ struct CarPlayEditItemFlowTests {
         }
     }
 
+    @Test func dismissalFailureStillPopsAndFinishes() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.dismissError = NSError(domain: "CarPlay", code: 1)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+            Rows.run(Rows.action(harness.navigator.presentedTemplates.last, L10n.delete))
+
+            #expect(harness.navigator.popToRootCount == 1)
+            #expect(harness.finishCount == 1)
+        }
+    }
+
+    @Test func popFailureKeepsTheFlowAlive() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.popToRootError = NSError(domain: "CarPlay", code: 2)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+            Rows.run(Rows.action(harness.navigator.presentedTemplates.last, L10n.delete))
+
+            #expect(harness.navigator.popToRootCount == 1)
+            #expect(harness.navigator.templates.contains { $0 === flow.template })
+            #expect(harness.finishCount == 0)
+        }
+    }
+
+    /// CarPlay refusing to show an item's action sheet is only logged; the list stays as it was.
+    @Test func aRejectedActionSheetLeavesTheListOnScreen() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.presentError = NSError(domain: "CarPlay", code: 3)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+
+            #expect(harness.navigator.presentedTemplates.count == 1)
+            #expect(harness.navigator.presentedTemplate == nil)
+            #expect(harness.navigator.popToRootCount == 0)
+            #expect(harness.finishCount == 0)
+        }
+    }
+
     @Test func theConfirmationSettingCanBeTurnedOnAndOff() throws {
         try withHarness { harness in
             try harness.save(CarPlayConfig(quickAccessItems: [item("switch.fan", .entity)]))
