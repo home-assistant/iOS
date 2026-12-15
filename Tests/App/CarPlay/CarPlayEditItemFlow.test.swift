@@ -138,6 +138,37 @@ struct CarPlayEditItemFlowTests {
         }
     }
 
+    @Test func dismissalFailureStillPopsAndFinishes() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.dismissError = NSError(domain: "CarPlay", code: 1)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+            Rows.run(Rows.action(harness.navigator.presentedTemplates.last, L10n.delete))
+
+            #expect(harness.navigator.popToRootCount == 1)
+            #expect(harness.finishCount == 1)
+        }
+    }
+
+    @Test func popFailureKeepsTheFlowAlive() throws {
+        try withHarness { harness in
+            try harness.save(CarPlayConfig(quickAccessItems: [item("light.a", .entity)]))
+            harness.navigator.popToRootError = NSError(domain: "CarPlay", code: 2)
+            let flow = harness.makeFlow()
+            flow.start()
+
+            Rows.tap(Rows.row(flow.template, "light.a"))
+            Rows.run(Rows.action(harness.navigator.presentedTemplates.last, L10n.delete))
+
+            #expect(harness.navigator.popToRootCount == 1)
+            #expect(harness.navigator.templates.contains { $0 === flow.template })
+            #expect(harness.finishCount == 0)
+        }
+    }
+
     @Test func theConfirmationSettingCanBeTurnedOnAndOff() throws {
         try withHarness { harness in
             try harness.save(CarPlayConfig(quickAccessItems: [item("switch.fan", .entity)]))

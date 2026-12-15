@@ -126,6 +126,24 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         XCTAssertFalse(entitySubscriptions().isEmpty, "the selected server's states are subscribed to")
     }
 
+    func testFailedRootReplacementRetriesTheSameConfiguration() throws {
+        let config = CarPlayConfig(tabs: [.quickAccess, .settings], quickAccessItems: [])
+        try save(config)
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        spinUntil { self.sut.allTemplates.count == 2 }
+        let previousTemplates = sut.allTemplates.map(\.template)
+
+        sut.handleRootTemplateCompletion(error: NSError(domain: "CarPlay", code: 1), config: config, isRetry: false)
+
+        spinUntil {
+            let templates = self.sut.allTemplates.map(\.template)
+            return templates.count == 2 && templates.contains { template in
+                !previousTemplates.contains { $0 === template }
+            }
+        }
+    }
+
     /// Every configured tab is built, a folder tab whose folder is gone is skipped, and a content
     /// change keeps the same tab instances.
     func testTheConfiguredTabsAreBuiltAndKeptAcrossContentChanges() throws {

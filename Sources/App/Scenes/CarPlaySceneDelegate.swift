@@ -151,7 +151,7 @@ class CarPlaySceneDelegate: UIResponder {
         replayQuickAccessStates()
     }
 
-    private func handleRootTemplateCompletion(error: Error?, config: CarPlayConfig?, isRetry: Bool) {
+    func handleRootTemplateCompletion(error: Error?, config: CarPlayConfig?, isRetry: Bool) {
         guard let error else { return }
         Current.Log.error("CarPlay failed to replace the root template: \(error)")
         // The previous root is still on screen, and the cached config would make the same config look
