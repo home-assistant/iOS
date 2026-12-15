@@ -891,35 +891,35 @@ class LocalPushManagerTests: XCTestCase {
             delegate.localPushManager(manager, shouldSuppressNotification: content, identifier: "default-1")
         )
     }
-}
 
-private final class DefaultLocalPushDelegate: LocalPushManagerDelegate {
-    func localPushManager(
-        _ manager: LocalPushManager,
-        didReceiveRemoteNotification userInfo: [AnyHashable: Any]
-    ) {}
-}
-
-private final class SpyLocalPushDelegate: LocalPushManagerDelegate {
-    let shouldSuppress: Bool
-    private(set) var suppressedIdentifiers: [String] = []
-
-    init(shouldSuppress: Bool) {
-        self.shouldSuppress = shouldSuppress
+    private final class DefaultLocalPushDelegate: LocalPushManagerDelegate {
+        func localPushManager(
+            _ manager: LocalPushManager,
+            didReceiveRemoteNotification userInfo: [AnyHashable: Any]
+        ) {}
     }
 
-    func localPushManager(
-        _ manager: LocalPushManager,
-        didReceiveRemoteNotification userInfo: [AnyHashable: Any]
-    ) {}
+    private final class SpyLocalPushDelegate: LocalPushManagerDelegate {
+        let shouldSuppress: Bool
+        private(set) var suppressedIdentifiers: [String] = []
 
-    func localPushManager(
-        _ manager: LocalPushManager,
-        shouldSuppressNotification content: UNNotificationContent,
-        identifier: String
-    ) -> Bool {
-        suppressedIdentifiers.append(identifier)
-        return shouldSuppress
+        init(shouldSuppress: Bool) {
+            self.shouldSuppress = shouldSuppress
+        }
+
+        func localPushManager(
+            _ manager: LocalPushManager,
+            didReceiveRemoteNotification userInfo: [AnyHashable: Any]
+        ) {}
+
+        func localPushManager(
+            _ manager: LocalPushManager,
+            shouldSuppressNotification content: UNNotificationContent,
+            identifier: String
+        ) -> Bool {
+            suppressedIdentifiers.append(identifier)
+            return shouldSuppress
+        }
     }
 }
 

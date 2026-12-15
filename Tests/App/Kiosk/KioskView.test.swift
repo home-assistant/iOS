@@ -171,6 +171,14 @@ struct KioskViewTests {
         detector.handleHover(hover)
         #expect(activity == 4)
 
+        let touchRecognizer = try #require(
+            installedRecognizers.first { !($0 is UIHoverGestureRecognizer) && !($0 is UIPanGestureRecognizer) }
+        )
+        touchRecognizer.touchesBegan([], with: UIEvent())
+        touchRecognizer.touchesMoved([], with: UIEvent())
+        #expect(activity == 6)
+        #expect(detector.gestureRecognizer(scroll, shouldRecognizeSimultaneouslyWith: hover))
+
         driver.close()
         await driver.settle()
         #expect((window.gestureRecognizers ?? []).allSatisfy { $0.delegate !== detector })
@@ -191,9 +199,7 @@ struct KioskViewTests {
         )
         defer { driver.close() }
 
-        let wakeView = try #require(
-            findSubview(ofType: KioskScreensaverView.MacInputWakeOverlay.MacInputWakeView.self, in: driver.window)
-        )
+        let wakeView = try #require(findSubview(ofType: MacInputWakeView.self, in: driver.window))
         #expect(wakeView.canBecomeFirstResponder)
         await LoadTolerantDeadline.mainQueueTurn()
 
@@ -231,22 +237,16 @@ struct KioskViewTests {
         // Trigger updateUIView path as well.
         var updatedWakes = 0
         let overlayDriver = await SwiftUIScreenDriver.show(
-            KioskScreensaverView.MacInputWakeOverlay { updatedWakes += 1 },
+            MacInputWakeOverlay { updatedWakes += 1 },
             size: CGSize(width: 100, height: 100),
             inNavigationStack: false
         )
         defer { overlayDriver.close() }
-        if let hosting = overlayDriver.window.rootViewController
-            as? UIHostingController<KioskScreensaverView.MacInputWakeOverlay> {
-            hosting.rootView = KioskScreensaverView.MacInputWakeOverlay { updatedWakes += 10 }
+        if let hosting = overlayDriver.window.rootViewController as? UIHostingController<MacInputWakeOverlay> {
+            hosting.rootView = MacInputWakeOverlay { updatedWakes += 10 }
             await overlayDriver.settle()
         }
-        let hostedWakeView = try #require(
-            findSubview(
-                ofType: KioskScreensaverView.MacInputWakeOverlay.MacInputWakeView.self,
-                in: overlayDriver.window
-            )
-        )
+        let hostedWakeView = try #require(findSubview(ofType: MacInputWakeView.self, in: overlayDriver.window))
         hostedWakeView.pressesBegan([], with: nil)
         #expect(updatedWakes > 0)
     }
@@ -262,27 +262,27 @@ struct KioskViewTests {
         }
         return nil
     }
-}
 
-private final class FakeHoverRecognizer: UIHoverGestureRecognizer {
-    var stubState: UIGestureRecognizer.State = .possible
-    var stubLocation: CGPoint = .zero
+    private final class FakeHoverRecognizer: UIHoverGestureRecognizer {
+        var stubState: UIGestureRecognizer.State = .possible
+        var stubLocation: CGPoint = .zero
 
-    override var state: UIGestureRecognizer.State {
-        get { stubState }
-        set { stubState = newValue }
+        override var state: UIGestureRecognizer.State {
+            get { stubState }
+            set { stubState = newValue }
+        }
+
+        override func location(in view: UIView?) -> CGPoint {
+            stubLocation
+        }
     }
 
-    override func location(in view: UIView?) -> CGPoint {
-        stubLocation
-    }
-}
+    private final class FakePanRecognizer: UIPanGestureRecognizer {
+        var stubState: UIGestureRecognizer.State = .possible
 
-private final class FakePanRecognizer: UIPanGestureRecognizer {
-    var stubState: UIGestureRecognizer.State = .possible
-
-    override var state: UIGestureRecognizer.State {
-        get { stubState }
-        set { stubState = newValue }
+        override var state: UIGestureRecognizer.State {
+            get { stubState }
+            set { stubState = newValue }
+        }
     }
 }
