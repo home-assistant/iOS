@@ -362,13 +362,22 @@ final class CarPlayAssistSession: NSObject {
         configureAudioSessionForAssist()
         activateVoiceControlState(for: .recording)
         if presentTemplate {
-            interfaceController?.presentTemplate(template, animated: true, completion: nil)
+            presentSessionTemplate()
         }
         if assistConfiguration.enableOnDeviceSTT {
             startOnDeviceTranscription()
         } else {
             audioRecorder.delegate = self
             audioRecorder.startRecording()
+        }
+    }
+
+    /// Without its template on screen the session has no stop control, so it must not keep listening.
+    private func presentSessionTemplate() {
+        interfaceController?.presentTemplate(template, animated: true) { [weak self] _, error in
+            guard let error else { return }
+            Current.Log.error("CarPlay Assist failed to present template: \(error.localizedDescription)")
+            self?.stop(dismissTemplate: false)
         }
     }
 
@@ -387,7 +396,7 @@ final class CarPlayAssistSession: NSObject {
         configureAudioSessionForAssist()
         activateVoiceControlState(for: .processing)
         if presentTemplate {
-            interfaceController?.presentTemplate(template, animated: true, completion: nil)
+            presentSessionTemplate()
         }
         playProcessingIndicatorToneIfNeeded()
         assistService.assist(source: .text(

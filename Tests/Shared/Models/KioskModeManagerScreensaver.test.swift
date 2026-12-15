@@ -41,6 +41,25 @@ struct KioskModeManagerScreensaverTests {
         #expect(manager.settings.screensaver.mode == .blank)
     }
 
+    @Test func keepScreenOnIsPersistedAndObserved() async throws {
+        let database = try installDatabase()
+        try await database.write { db in try KioskSettings(enabled: true).insert(db, onConflict: .replace) }
+        let manager = KioskModeManager()
+        #expect(!manager.shouldKeepScreenOn)
+
+        manager.setKeepScreenOn(true)
+        let stored = try await database.read { db in try KioskSettings.fetchOne(db) }
+        #expect(stored?.keepScreenOn == true)
+        // Only this setting changed.
+        #expect(stored?.enabled == true)
+        let kept = await waitUntil { manager.shouldKeepScreenOn }
+        #expect(kept)
+
+        manager.setKeepScreenOn(false)
+        let released = await waitUntil { !manager.shouldKeepScreenOn }
+        #expect(released)
+    }
+
     @Test func transientStateIsPublished() async throws {
         _ = try installDatabase()
         let manager = KioskModeManager()
@@ -71,6 +90,8 @@ struct KioskModeManagerScreensaverTests {
         let manager = KioskModeManager()
         manager.setScreensaverMode(.clock)
         manager.setScreensaverDimLevel(0.5)
+        manager.setKeepScreenOn(true)
+        #expect(!manager.settings.keepScreenOn)
         #expect(manager.settings.screensaver.mode == KioskSettings().screensaver.mode)
     }
 }

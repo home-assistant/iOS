@@ -33,14 +33,21 @@ extension CarPlayNavigationPresenting {
 
     /// `pushTemplate` that refuses what CarPlay would raise on and take the app down with: a sixth
     /// template on the stack (a double tap on a slow head unit got there) or one already on it.
-    /// Returns whether the push was handed to CarPlay, so a caller commits the state behind the
-    /// screen only once it is actually on its way.
+    /// A push is also refused while another is still in flight, so a second tap can't replace the
+    /// state behind a screen CarPlay may still reject. Returns whether the push was handed to
+    /// CarPlay, so a caller commits the state behind the screen only once it is actually on its way.
     @discardableResult
     func pushTemplateWithinDepthLimit(
         _ templateToPush: CPTemplate,
         animated: Bool,
         completion: ((Bool, Error?) -> Void)? = nil
     ) -> Bool {
+        let pendingPushes = CarPlayPendingTemplatePushes.of(self)
+        guard pendingPushes.templates.isEmpty else {
+            Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): another push is in flight")
+            completion?(false, nil)
+            return false
+        }
         let templates = templates
         guard templates.count < Self.maximumTemplateDepth else {
             Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): \(templates.count) already stacked")
@@ -52,7 +59,14 @@ extension CarPlayNavigationPresenting {
             completion?(false, nil)
             return false
         }
-        pushTemplate(templateToPush, animated: animated, completion: completion)
+        pendingPushes.add(templateToPush)
+        pushTemplate(templateToPush, animated: animated) { success, error in
+            pendingPushes.remove(templateToPush)
+            if let error {
+                Current.Log.error("CarPlay failed to push \(type(of: templateToPush)): \(error)")
+            }
+            completion?(success, error)
+        }
         return true
     }
 }
