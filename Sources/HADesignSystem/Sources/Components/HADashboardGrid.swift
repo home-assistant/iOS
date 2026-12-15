@@ -1,0 +1,240 @@
+import SwiftUI
+
+/// The grid a dashboard section lays its cards out on, and a dashboard view its sections. The
+/// SwiftUI counterpart of the CSS grid in the frontend's `hui-grid-section` and `hui-sections-view`.
+///
+/// Children are placed in order, left to right and top to bottom, each taking the number of columns
+/// and rows it asks for with `haDashboardGridCell(columns:rows:)`. A child that
+/// does not fit in what is left of a row starts the next one. Nothing is moved back to fill a gap,
+/// which is the CSS grid's default placement and what keeps cards in the order they were written.
+public struct HADashboardGrid: Layout {
+    private let columns: Int
+    private let columnSpacing: CGFloat
+    private let rowSpacing: CGFloat
+    private let rowHeight: CGFloat
+
+    /// - Parameters:
+    ///   - columns: How many columns the grid has. A section has twelve for each column of the view
+    ///     it spans.
+    ///   - rowHeight: The height of one row, for a child that asks for a number of rows. A child
+    ///     that asks for none is as tall as its content.
+    public init(
+        columns: Int = HADashboardGrid.sectionColumns,
+        columnSpacing: CGFloat = DesignSystem.Spaces.one,
+        rowSpacing: CGFloat = DesignSystem.Spaces.one,
+        rowHeight: CGFloat = HADashboardGrid.sectionRowHeight
+    ) {
+        self.columns = max(1, columns)
+        self.columnSpacing = columnSpacing
+        self.rowSpacing = rowSpacing
+        self.rowHeight = rowHeight
+    }
+
+    /// `--base-column-count`: the columns of a section that spans one column of its view.
+    public static var sectionColumns: Int { 12 }
+    /// `--row-height`: the height of a tile, which every other card is measured in.
+    public static var sectionRowHeight: CGFloat { 56 }
+
+    /// The width a layout falls back to when it is asked for its size with no width to fit.
+    private static var unproposedWidth: CGFloat { 320 }
+
+    public struct Cache {
+        var width: CGFloat = -1
+        var subviewCount = -1
+        var frames: [CGRect] = []
+        var height: CGFloat = 0
+    }
+
+    public func makeCache(subviews: Subviews) -> Cache {
+        Cache()
+    }
+
+    public func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        let width = proposal.width.map { $0.isFinite ? $0 : Self.unproposedWidth } ?? Self.unproposedWidth
+        resolve(width: width, subviews: subviews, cache: &cache)
+        return CGSize(width: width, height: cache.height)
+    }
+
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        resolve(width: bounds.width, subviews: subviews, cache: &cache)
+        for (subview, frame) in zip(subviews, cache.frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: frame.width, height: frame.height)
+            )
+        }
+    }
+
+    // MARK: - Placement
+
+    private struct Placement {
+        let row: Int
+        let column: Int
+        let columnSpan: Int
+        let rowSpan: Int
+        /// Whether the child asked for a number of rows, and so has a height of its own.
+        let hasFixedRows: Bool
+    }
+
+    private func resolve(width: CGFloat, subviews: Subviews, cache: inout Cache) {
+        guard cache.width != width || cache.subviewCount != subviews.count else {
+            return
+        }
+        let placements = place(subviews)
+        let columnWidth = max(0, (width - CGFloat(columns - 1) * columnSpacing) / CGFloat(columns))
+        func span(_ count: Int, of size: CGFloat, spacing: CGFloat) -> CGFloat {
+            CGFloat(count) * size + CGFloat(count - 1) * spacing
+        }
+
+        // Each row is as tall as the tallest single-row child in it. A child that takes several
+        // rows then stretches them, if they are not already tall enough to hold it.
+        let rowCount = placements.map { $0.row + $0.rowSpan }.max() ?? 0
+        var rowHeights = [CGFloat](repeating: 0, count: rowCount)
+        var measured = [CGFloat](repeating: 0, count: placements.count)
+        for (index, placement) in placements.enumerated() {
+            if placement.hasFixedRows {
+                measured[index] = span(placement.rowSpan, of: rowHeight, spacing: rowSpacing)
+            } else {
+                let itemWidth = span(placement.columnSpan, of: columnWidth, spacing: columnSpacing)
+                measured[index] = subviews[index].sizeThatFits(ProposedViewSize(width: itemWidth, height: nil)).height
+            }
+            if placement.rowSpan == 1 {
+                rowHeights[placement.row] = max(rowHeights[placement.row], measured[index])
+            }
+        }
+        for (index, placement) in placements.enumerated() where placement.rowSpan > 1 {
+            let rows = placement.row ..< placement.row + placement.rowSpan
+            let current = rows.reduce(0) { $0 + rowHeights[$1] } + CGFloat(placement.rowSpan - 1) * rowSpacing
+            let missing = measured[index] - current
+            if missing > 0 {
+                for row in rows {
+                    rowHeights[row] += missing / CGFloat(placement.rowSpan)
+                }
+            }
+        }
+
+        var rowOffsets = [CGFloat](repeating: 0, count: rowCount)
+        var offset: CGFloat = 0
+        for row in 0 ..< rowCount {
+            rowOffsets[row] = offset
+            offset += rowHeights[row] + rowSpacing
+        }
+
+        cache.frames = placements.enumerated().map { index, placement in
+            CGRect(
+                x: CGFloat(placement.column) * (columnWidth + columnSpacing),
+                y: rowOffsets[placement.row],
+                width: span(placement.columnSpan, of: columnWidth, spacing: columnSpacing),
+                height: measured[index]
+            )
+        }
+        cache.height = rowCount == 0 ? 0 : offset - rowSpacing
+        cache.width = width
+        cache.subviewCount = subviews.count
+    }
+
+    /// Gives every child its cell, the way a CSS grid auto-places items in rows.
+    private func place(_ subviews: Subviews) -> [Placement] {
+        var occupied: [[Bool]] = []
+        var cursor = (row: 0, column: 0)
+
+        func isFree(row: Int, column: Int, columnSpan: Int, rowSpan: Int) -> Bool {
+            for candidateRow in row ..< row + rowSpan where candidateRow < occupied.count {
+                for candidateColumn in column ..< column + columnSpan where occupied[candidateRow][candidateColumn] {
+                    return false
+                }
+            }
+            return true
+        }
+
+        return subviews.map { subview in
+            let cell = subview[CellKey.self]
+            let columnSpan = min(max(1, cell.columns ?? columns), columns)
+            let rowSpan = max(1, cell.rows ?? 1)
+
+            var row = cursor.row
+            var column = cursor.column
+            while column + columnSpan > columns || !isFree(
+                row: row,
+                column: column,
+                columnSpan: columnSpan,
+                rowSpan: rowSpan
+            ) {
+                column += 1
+                if column + columnSpan > columns {
+                    column = 0
+                    row += 1
+                }
+            }
+            while occupied.count < row + rowSpan {
+                occupied.append([Bool](repeating: false, count: columns))
+            }
+            for occupiedRow in row ..< row + rowSpan {
+                for occupiedColumn in column ..< column + columnSpan {
+                    occupied[occupiedRow][occupiedColumn] = true
+                }
+            }
+            cursor = (row, column + columnSpan)
+            return Placement(
+                row: row,
+                column: column,
+                columnSpan: columnSpan,
+                rowSpan: rowSpan,
+                hasFixedRows: cell.rows != nil
+            )
+        }
+    }
+
+    // MARK: - Cell
+
+    fileprivate struct Cell: Equatable {
+        var columns: Int?
+        var rows: Int?
+    }
+
+    fileprivate struct CellKey: LayoutValueKey {
+        static let defaultValue = Cell()
+    }
+}
+
+public extension View {
+    /// The cell this view takes in an ``HADashboardGrid``.
+    ///
+    /// - Parameters:
+    ///   - columns: How many columns wide. `nil` is the whole width of the grid.
+    ///   - rows: How many rows tall. `nil` is as tall as the view's content.
+    func haDashboardGridCell(columns: Int?, rows: Int?) -> some View {
+        layoutValue(key: HADashboardGrid.CellKey.self, value: HADashboardGrid.Cell(columns: columns, rows: rows))
+    }
+}
+
+#Preview {
+    ScrollView {
+        HADashboardGrid {
+            Text("Full width, as tall as its content")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .haDashboardGridCell(columns: nil, rows: nil)
+            ForEach(0 ..< 3) { index in
+                Color.haPrimary.opacity(0.3)
+                    .overlay(Text("6 × 1 (\(index))"))
+                    .haDashboardGridCell(columns: 6, rows: 1)
+            }
+            ForEach(0 ..< 4) { index in
+                Color.haWarningColor.opacity(0.3)
+                    .overlay(Text("4 × 2 (\(index))"))
+                    .haDashboardGridCell(columns: 4, rows: 2)
+            }
+        }
+        .padding()
+    }
+}
+
+extension HADashboardGrid: FrontendComponent {
+    public static var frontendComponentName: String { "hui-grid-section" }
+    public static var frontendComponentVersion: String { "2026-12-15" }
+}

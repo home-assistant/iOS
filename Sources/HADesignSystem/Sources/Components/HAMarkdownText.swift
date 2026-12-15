@@ -39,7 +39,8 @@ public struct HAMarkdownText: View {
         switch block {
         case let .heading(level, text):
             Text(Self.inline(text))
-                .font(Self.headingFont(level: level))
+                // Bold, as a browser draws every heading and `ha-markdown` restates for `h2`.
+                .font(Self.headingFont(level: level).weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
         case let .paragraph(text):
             Text(Self.inline(text))

@@ -1,0 +1,72 @@
+import Foundation
+
+public extension LovelaceCard {
+    /// The size the card takes in a section's grid: its own `grid_options` over what its type asks
+    /// for, which is each frontend card's `getGridOptions`.
+    var gridSize: LovelaceCardGridSize {
+        LovelaceCardGridSize(options: gridOptions.merged(over: defaultGridOptions))
+    }
+
+    /// What the card's type asks for when the configuration says nothing.
+    private var defaultGridOptions: LovelaceGridOptions {
+        switch content {
+        case .heading:
+            return LovelaceGridOptions(columns: .full, rows: .auto, minColumns: 3)
+        case let .tile(tile):
+            return Self.tileGridOptions(
+                isVertical: tile.isVertical,
+                featureCount: tile.features.count,
+                isInline: tile.featuresPosition == .inline && !tile.isVertical
+            )
+        case let .area(area):
+            var options = Self.tileGridOptions(
+                isVertical: area.isVertical,
+                featureCount: area.features.count,
+                isInline: false
+            )
+            if area.displayType != .compact, case let .count(rows) = options.rows {
+                // The picture takes two more rows.
+                options.rows = .count(rows + 2)
+                options.minRows = rows + 2
+            }
+            return options
+        case let .homeSummary(card):
+            return Self.tileGridOptions(isVertical: card.isVertical)
+        case let .shortcut(card):
+            return Self.tileGridOptions(isVertical: card.isVertical)
+        case let .repairs(card), let .updates(card), let .discoveredDevices(card):
+            return Self.tileGridOptions(isVertical: card.isVertical)
+        case let .conditional(conditional):
+            return conditional.card.gridOptions.merged(over: conditional.card.defaultGridOptions)
+        case .entities:
+            return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
+             .starting, .recoveryMode, .unsupported:
+            // No `getGridOptions` in the frontend: the full width of one section column, and as
+            // tall as the content.
+            return LovelaceGridOptions()
+        }
+    }
+
+    /// `hui-tile-card`'s sizing, which every tile-shaped card repeats.
+    private static func tileGridOptions(
+        isVertical: Bool,
+        featureCount: Int = 0,
+        isInline: Bool = false
+    ) -> LovelaceGridOptions {
+        var rows = 1
+        var minColumns = 6
+        if featureCount > 0 {
+            if isInline {
+                minColumns = 12
+            } else {
+                rows += featureCount
+            }
+        }
+        if isVertical {
+            rows += 1
+            minColumns = 3
+        }
+        return LovelaceGridOptions(columns: .count(6), rows: .count(rows), minColumns: minColumns, minRows: rows)
+    }
+}

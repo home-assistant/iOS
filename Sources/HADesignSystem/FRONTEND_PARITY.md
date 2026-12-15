@@ -372,6 +372,51 @@ Decisions worth knowing before changing them:
 - **`HAColorTemperature`** is `temperature2rgb` and `generateColorTemperatureGradient`, unit tested
   against the frontend's numbers; `HAStateControlSlider.slats` is the cover tilt's track.
 
+### 12 — Dashboard layout ✅
+
+What the native home needed and nothing here drew yet. The cards themselves were already ported;
+what was missing is what puts them on a page.
+
+`hui-grid-section` and `hui-sections-view` as `HADashboardGrid`, one `Layout` for both: a section
+places its cards on twelve columns of 56pt rows, and a view places its sections on one to four
+columns. It is the CSS grid's default auto-placement, written out: children are placed in order and
+nothing is moved back to fill a gap, which is what keeps cards in the order a dashboard lists them.
+A child states its cell with `haDashboardGridCell(columns:rows:)`; `nil` columns is the full width
+and `nil` rows is the height of its content.
+
+`HADashboardColumns` is the arithmetic of `hui-sections-view` (how many 320pt columns fit, the
+narrow gap under 600pt, the 500pt cap past which a view centers), apart from the drawing for the
+same reason the slider scales are.
+
+`hui-button-heading-badge` as `HAHeadingButtonBadge`, the pill a heading puts a control in ("On",
+"Assign area"). `HAHeadingBadge` stays what it was, the plain reading of an entity.
+
+`hui-starting-card` as `HAStartingCard`. `hui-recovery-mode-card` needs no type: it is an `HACard`
+with a header and a paragraph.
+
+`hui-repairs-card` and `hui-discovered-devices-card` turned out to be tiles too, like the summary
+cards before them: a `ha-tile-container`, an icon and two lines. They are `HATileCard`.
+
+Two existing components grew, with defaults that leave everything already drawn with them alone:
+
+- `HACard` fills the height it is offered when `\.haCardFillsHeight` is set in the environment. A
+  grid gives a card a number of rows, and the card's surface has to cover them whatever its content
+  measures. Without the environment value the card hugs its content as before.
+- `HATileCard` takes `onIconTap`, the frontend's `icon_tap_action`: on a light the icon toggles
+  while the rest of the tile opens its details. A vertical tile given more height than it needs
+  centers its content, as `ha-tile-container` does.
+
+Two ports were corrected against the frontend while they were on screen next to it, and their
+recorded gallery images change with them:
+
+- `HAHeadingCard` drew a title at 20pt with 8pt above and below. The element is
+  `--ha-font-size-l` (16pt) at normal weight for a title and `--ha-font-size-m` (14pt) at medium
+  weight for a subtitle, in a 24pt row.
+- `HAMarkdownText` drew headings at regular weight. They are bold.
+
+**Not in the gallery yet.** `HADashboardGrid`, `HAHeadingButtonBadge` and `HAStartingCard` are to be
+added to `DesignSystemComponent` together with their snapshots.
+
 ## Every card a user can add to a dashboard is covered
 
 `LovelaceCardCoverageTests` pins all **71** card types from the frontend's

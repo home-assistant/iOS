@@ -4519,6 +4519,291 @@ public enum L10n {
     }
   }
 
+  public enum NativeHome {
+    /// Areas
+    public static var areas: String { return L10n.tr("Localizable", "native_home.areas") }
+    /// Automations
+    public static var automations: String { return L10n.tr("Localizable", "native_home.automations") }
+    /// Devices
+    public static var devices: String { return L10n.tr("Localizable", "native_home.devices") }
+    /// Entity not found
+    public static var entityNotFound: String { return L10n.tr("Localizable", "native_home.entity_not_found") }
+    /// Favorites
+    public static var favorites: String { return L10n.tr("Localizable", "native_home.favorites") }
+    /// Other areas
+    public static var otherAreas: String { return L10n.tr("Localizable", "native_home.other_areas") }
+    /// Others
+    public static var others: String { return L10n.tr("Localizable", "native_home.others") }
+    /// Scenes
+    public static var scenes: String { return L10n.tr("Localizable", "native_home.scenes") }
+    /// Summaries
+    public static var summaries: String { return L10n.tr("Localizable", "native_home.summaries") }
+    /// Overview
+    public static var title: String { return L10n.tr("Localizable", "native_home.title") }
+    /// Unnamed device
+    public static var unnamedDevice: String { return L10n.tr("Localizable", "native_home.unnamed_device") }
+    public enum Area {
+      /// Area not found
+      public static var notFound: String { return L10n.tr("Localizable", "native_home.area.not_found") }
+      public enum NoDevices {
+        /// Add new device
+        public static var addDevice: String { return L10n.tr("Localizable", "native_home.area.no_devices.add_device") }
+        /// Assign existing device
+        public static var assignDevice: String { return L10n.tr("Localizable", "native_home.area.no_devices.assign_device") }
+        /// Add your smart lights, switches, or sensors to this area to get started.
+        public static var content: String { return L10n.tr("Localizable", "native_home.area.no_devices.content") }
+        /// This is a blank canvas
+        public static var title: String { return L10n.tr("Localizable", "native_home.area.no_devices.title") }
+      }
+    }
+    public enum CommonControls {
+      /// This place will soon fill up with the entities you use most often, based on your activity.
+      public static var noData: String { return L10n.tr("Localizable", "native_home.common_controls.no_data") }
+      /// Usage Prediction integration is not loaded.
+      public static var notLoaded: String { return L10n.tr("Localizable", "native_home.common_controls.not_loaded") }
+    }
+    public enum Cover {
+      /// Close
+      public static var close: String { return L10n.tr("Localizable", "native_home.cover.close") }
+      /// Open
+      public static var `open`: String { return L10n.tr("Localizable", "native_home.cover.open") }
+      /// Stop
+      public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
+    }
+    public enum DiscoveredDevices {
+      /// No devices to add
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered_devices.none") }
+      /// Devices discovered
+      public static var title: String { return L10n.tr("Localizable", "native_home.discovered_devices.title") }
+      public enum Count {
+        /// %li device to add
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.discovered_devices.count.one", p1)
+        }
+        /// %li devices to add
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.discovered_devices.count.other", p1)
+        }
+      }
+    }
+    public enum Error {
+      /// Try again
+      public static var retry: String { return L10n.tr("Localizable", "native_home.error.retry") }
+      /// Could not load your home
+      public static var title: String { return L10n.tr("Localizable", "native_home.error.title") }
+    }
+    public enum Lights {
+      /// Off
+      public static var off: String { return L10n.tr("Localizable", "native_home.lights.off") }
+      /// On
+      public static var on: String { return L10n.tr("Localizable", "native_home.lights.on") }
+      /// On, turn off all lights in %@
+      public static func turnOffArea(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.lights.turn_off_area", String(describing: p1))
+      }
+      /// Off, turn on all lights in %@
+      public static func turnOnArea(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.lights.turn_on_area", String(describing: p1))
+      }
+    }
+    public enum OtherDevices {
+      /// Assign area
+      public static var assignArea: String { return L10n.tr("Localizable", "native_home.other_devices.assign_area") }
+      public enum AllOrganized {
+        /// There are no unassigned devices left. All devices are organized into areas.
+        public static var content: String { return L10n.tr("Localizable", "native_home.other_devices.all_organized.content") }
+        /// All devices are organized
+        public static var title: String { return L10n.tr("Localizable", "native_home.other_devices.all_organized.title") }
+      }
+    }
+    public enum RecoveryMode {
+      /// Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.
+      public static var description: String { return L10n.tr("Localizable", "native_home.recovery_mode.description") }
+      /// Recovery mode activated
+      public static var header: String { return L10n.tr("Localizable", "native_home.recovery_mode.header") }
+    }
+    public enum Repairs {
+      /// No issues
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.repairs.none") }
+      /// Repairs
+      public static var title: String { return L10n.tr("Localizable", "native_home.repairs.title") }
+      public enum Count {
+        /// %li issue
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.repairs.count.one", p1)
+        }
+        /// %li issues
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.repairs.count.other", p1)
+        }
+      }
+    }
+    public enum Starting {
+      /// Home Assistant is starting, please wait…
+      public static var message: String { return L10n.tr("Localizable", "native_home.starting.message") }
+    }
+    public enum Status {
+      public enum Alerts {
+        public enum CountActive {
+          /// %li active alert
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.alerts.count_active.one", p1)
+          }
+          /// %li active alerts
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.alerts.count_active.other", p1)
+          }
+        }
+      }
+      public enum Lights {
+        /// All off
+        public static var allOff: String { return L10n.tr("Localizable", "native_home.status.lights.all_off") }
+        /// %li on
+        public static func countOn(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.status.lights.count_on", p1)
+        }
+      }
+      public enum Maintenance {
+        /// All good
+        public static var allGood: String { return L10n.tr("Localizable", "native_home.status.maintenance.all_good") }
+        public enum LowBattery {
+          /// %li low battery
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.low_battery.one", p1)
+          }
+          /// %li low batteries
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.low_battery.other", p1)
+          }
+        }
+        public enum Problem {
+          /// %li problem
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.problem.one", p1)
+          }
+          /// %li problems
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.problem.other", p1)
+          }
+        }
+        public enum Unavailable {
+          /// %li unavailable device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.unavailable.one", p1)
+          }
+          /// %li unavailable devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.maintenance.unavailable.other", p1)
+          }
+        }
+      }
+      public enum Media {
+        /// %li playing
+        public static func countPlaying(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.status.media.count_playing", p1)
+        }
+        /// No media playing
+        public static var nonePlaying: String { return L10n.tr("Localizable", "native_home.status.media.none_playing") }
+      }
+      public enum Persons {
+        /// No one home
+        public static var nobodyHome: String { return L10n.tr("Localizable", "native_home.status.persons.nobody_home") }
+        public enum CountHome {
+          /// %li person home
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.persons.count_home.one", p1)
+          }
+          /// %li people home
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.persons.count_home.other", p1)
+          }
+        }
+      }
+      public enum Security {
+        /// All secure
+        public static var allSecure: String { return L10n.tr("Localizable", "native_home.status.security.all_secure") }
+        /// %li disarmed
+        public static func countDisarmed(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.status.security.count_disarmed", p1)
+        }
+        /// %li unlocked
+        public static func countUnlocked(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.status.security.count_unlocked", p1)
+        }
+        public enum CountWarnings {
+          /// %li warning
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.security.count_warnings.one", p1)
+          }
+          /// %li warnings
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.status.security.count_warnings.other", p1)
+          }
+        }
+      }
+    }
+    public enum Summary {
+      /// Alerts
+      public static var alerts: String { return L10n.tr("Localizable", "native_home.summary.alerts") }
+      /// Climate
+      public static var climate: String { return L10n.tr("Localizable", "native_home.summary.climate") }
+      /// Today's energy
+      public static var energy: String { return L10n.tr("Localizable", "native_home.summary.energy") }
+      /// Lights
+      public static var lights: String { return L10n.tr("Localizable", "native_home.summary.lights") }
+      /// Maintenance
+      public static var maintenance: String { return L10n.tr("Localizable", "native_home.summary.maintenance") }
+      /// Media players
+      public static var mediaPlayers: String { return L10n.tr("Localizable", "native_home.summary.media_players") }
+      /// Other media players
+      public static var otherMediaPlayers: String { return L10n.tr("Localizable", "native_home.summary.other_media_players") }
+      /// Presence
+      public static var persons: String { return L10n.tr("Localizable", "native_home.summary.persons") }
+      /// Security
+      public static var security: String { return L10n.tr("Localizable", "native_home.summary.security") }
+      /// Weather
+      public static var weather: String { return L10n.tr("Localizable", "native_home.summary.weather") }
+    }
+    public enum UnsupportedCard {
+      /// The "%@" card has no native version yet.
+      public static func message(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported_card.message", String(describing: p1))
+      }
+      /// Card not available
+      public static var title: String { return L10n.tr("Localizable", "native_home.unsupported_card.title") }
+    }
+    public enum Updates {
+      /// Up to date
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.updates.none") }
+      /// Updates
+      public static var title: String { return L10n.tr("Localizable", "native_home.updates.title") }
+      public enum Count {
+        /// %li update available
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.updates.count.one", p1)
+        }
+        /// %li updates available
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.updates.count.other", p1)
+        }
+      }
+    }
+    public enum Welcome {
+      /// Add new device
+      public static var addDevice: String { return L10n.tr("Localizable", "native_home.welcome.add_device") }
+      /// Add lights, switches, sensors, or other smart home devices to get started.
+      public static var content: String { return L10n.tr("Localizable", "native_home.welcome.content") }
+      /// Edit areas
+      public static var editAreas: String { return L10n.tr("Localizable", "native_home.welcome.edit_areas") }
+      /// No devices here yet
+      public static var title: String { return L10n.tr("Localizable", "native_home.welcome.title") }
+      /// Welcome %@
+      public static func user(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.welcome.user", String(describing: p1))
+      }
+    }
+  }
+
   public enum NavBar {
     /// Close
     public static var close: String { return L10n.tr("Localizable", "navBar.close") }
@@ -5709,6 +5994,12 @@ public enum L10n {
         public static var footer: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.footer") }
         /// Native sidebar
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.title") }
+      }
+      public enum NativeHome {
+        /// Draws the Home dashboard with native controls instead of the web page, and replaces the Home Assistant sidebar with the native tab bar. Every other dashboard and page still opens in the web view.
+        public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
+        /// Native Home
+        public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }
       }
       public enum SettingsRow {
         /// TestFlight-only experiments. They have no planned release and can be removed at any time.

@@ -19,17 +19,7 @@ struct NativeTabBarFrontendTabView: View {
                 NavigationStack {
                     Color.clear
                         .toolbar {
-                            if let profile = viewModel.profileItem {
-                                NativeTabBarProfileToolbarItem(viewModel: viewModel, profile: profile, avatar: avatar)
-                            }
-                            if let notifications = viewModel.notificationsItem {
-                                NativeTabBarNotificationsToolbarItem(
-                                    viewModel: viewModel,
-                                    notifications: notifications,
-                                    badgeColor: viewModel.badgeColor,
-                                    badgeTextColor: viewModel.badgeTextColor
-                                )
-                            }
+                            NativeTabBarBarItems(viewModel: viewModel, avatar: avatar, isShown: true)
                         }
                         .toolbarBackground(.hidden, for: .navigationBar)
                 }
@@ -41,6 +31,16 @@ struct NativeTabBarFrontendTabView: View {
             )
             .opacity(frontendOpacity)
             .ignoresSafeArea(edges: frontendIgnoredSafeAreaEdges)
+            // App Labs: the native home covers the frontend while this tab shows the home dashboard.
+            .nativeHome(
+                viewModel: viewModel.nativeHome,
+                overlayState: viewModel.overlayState,
+                webViewController: webViewController,
+                isActive: viewModel.selection == item.tab
+            ) {
+                // The native home has a bar of its own over this tab's, so it carries the same items.
+                NativeTabBarBarItems(viewModel: viewModel, avatar: avatar, isShown: showsBarItems)
+            }
         }
     }
 }

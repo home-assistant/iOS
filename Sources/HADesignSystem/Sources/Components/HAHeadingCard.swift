@@ -41,12 +41,16 @@ public struct HAHeadingCard<Badges: View>: View {
                     .foregroundStyle(.secondary)
             }
             Text(heading)
-                .font(style == .title ? DesignSystem.Font.title3 : DesignSystem.Font.subheadline)
+                // `--ha-font-size-l` at normal weight for a title, `--ha-font-size-m` at medium
+                // weight for a subtitle: a heading is a label over its cards, not a page title.
+                .font(style == .title ? .system(size: 16) : .system(size: 14, weight: .medium))
                 .foregroundStyle(style == .title ? Color(uiColor: .label) : .secondary)
             Spacer(minLength: DesignSystem.Spaces.one)
             badges
         }
-        .padding(.vertical, DesignSystem.Spaces.one)
+        // `min-height: 24px` with the card's own 4pt inset either side.
+        .frame(minHeight: 24)
+        .padding(.horizontal, DesignSystem.Spaces.half)
         .contentShape(Rectangle())
         .onTapGesture { onTap?() }
         .accessibilityAddTraits(onTap == nil ? .isHeader : [.isHeader, .isButton])
@@ -79,7 +83,7 @@ public extension HAHeadingCard where Badges == EmptyView {
 
 extension HAHeadingCard: FrontendComponent {
     public static var frontendComponentName: String { "hui-heading-card" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentVersion: String { "2026-12-15" }
 }
 
 #endif

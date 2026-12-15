@@ -18,13 +18,22 @@ public struct HATileCard<Features: View>: View {
     private let vertical: Bool
     private let isActive: Bool
     private let onTap: (() -> Void)?
+    private let onIconTap: (() -> Void)?
+    private let showsIconBackground: Bool
     private let features: Features
+    @Environment(\.haCardFillsHeight) private var fillsHeight
 
     /// - Parameters:
     ///   - isActive: Lets the tile's colour through to the icon. Inactive, the icon falls back to
     ///     the disabled grey and `color` is ignored. The card itself is *not* tinted: checked
     ///     against the rendered `hui-tile-card`, whose `active` class only redirects `--tile-color`
     ///     at `ha-tile-icon`, leaving the card white.
+    ///   - onIconTap: What a tap on the icon alone does, the frontend's `icon_tap_action`: on a
+    ///     light the icon toggles while the rest of the tile opens its details. Without one the
+    ///     icon is part of the tile and a tap on it is the tile's.
+    ///   - showsIconBackground: Fills the circle behind the icon. The frontend draws it only for
+    ///     an icon that takes taps of its own, so a tile whose icon is decoration (a summary, an
+    ///     area) passes `false`.
     ///   - features: Controls drawn under the tile's row, e.g. a slider or a mode select.
     public init(
         icon: MaterialDesignIcons,
@@ -34,6 +43,8 @@ public struct HATileCard<Features: View>: View {
         vertical: Bool = false,
         isActive: Bool = false,
         onTap: (() -> Void)? = nil,
+        onIconTap: (() -> Void)? = nil,
+        showsIconBackground: Bool = true,
         @ViewBuilder features: () -> Features
     ) {
         self.icon = icon
@@ -43,6 +54,8 @@ public struct HATileCard<Features: View>: View {
         self.vertical = vertical
         self.isActive = isActive
         self.onTap = onTap
+        self.onIconTap = onIconTap
+        self.showsIconBackground = showsIconBackground
         self.features = features()
     }
 
@@ -54,6 +67,11 @@ public struct HATileCard<Features: View>: View {
         isActive ? color : .haDisabled
     }
 
+    /// The icon only takes taps of its own when it has something of its own to do with them.
+    private var iconGestureMask: GestureMask {
+        onIconTap == nil ? .subviews : .all
+    }
+
     public var body: some View {
         HACard {
             VStack(spacing: .zero) {
@@ -63,12 +81,17 @@ public struct HATileCard<Features: View>: View {
                 Group {
                     if vertical {
                         VStack(spacing: DesignSystem.Spaces.one) {
-                            HATileIcon(icon: icon, color: iconColor)
+                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground)
+                                .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
                             HATileInfo(primary: primary, secondary: secondary, alignment: .center)
                         }
+                        // Given more height than it needs (two grid rows), a vertical tile sits in
+                        // the middle of it, as `ha-tile-container` centers its column.
+                        .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
                     } else {
                         HStack(spacing: DesignSystem.Spaces.oneAndMicro) {
-                            HATileIcon(icon: icon, color: iconColor)
+                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground)
+                                .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
                             HATileInfo(primary: primary, secondary: secondary, alignment: .leading)
                         }
                     }
@@ -106,7 +129,9 @@ public extension HATileCard where Features == EmptyView {
         secondary: String? = nil,
         vertical: Bool = false,
         isActive: Bool = false,
-        onTap: (() -> Void)? = nil
+        onTap: (() -> Void)? = nil,
+        onIconTap: (() -> Void)? = nil,
+        showsIconBackground: Bool = true
     ) {
         self.init(
             icon: icon,
@@ -116,6 +141,8 @@ public extension HATileCard where Features == EmptyView {
             vertical: vertical,
             isActive: isActive,
             onTap: onTap,
+            onIconTap: onIconTap,
+            showsIconBackground: showsIconBackground,
             features: { EmptyView() }
         )
     }

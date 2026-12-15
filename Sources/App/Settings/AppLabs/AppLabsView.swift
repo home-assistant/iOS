@@ -44,11 +44,15 @@ struct AppLabsView: View {
                 Section {
                     Toggle(isOn: .init(get: {
                         feature.isEnabled(in: appLabs.enabledFeatureIds)
+                            || feature.isImplied(in: appLabs.enabledFeatureIds)
                     }, set: { newValue in
                         feature.isEnabled = newValue
                     })) {
                         Text(feature.title)
                     }
+                    // A feature another one brings along is on whatever its own switch says, so
+                    // the switch shows that and cannot be turned.
+                    .disabled(feature.isImplied(in: appLabs.enabledFeatureIds))
                 } header: {
                     if feature == features.first {
                         Text(L10n.Settings.AppLabs.FeaturesSection.header)

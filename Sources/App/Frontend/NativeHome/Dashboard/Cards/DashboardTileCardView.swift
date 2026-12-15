@@ -1,0 +1,74 @@
+import Shared
+import SwiftUI
+
+/// A tile for one entity: the app's side of the frontend's `hui-tile-card`, which maps the entity's
+/// state onto ``HATileCard``.
+struct DashboardTileCardView: View {
+    @EnvironmentObject private var context: DashboardContext
+    @ObservedObject private var entity: DashboardEntityObservable
+
+    private let card: LovelaceTileCard
+
+    init(card: LovelaceTileCard, entity: DashboardEntityObservable) {
+        self.card = card
+        self.entity = entity
+    }
+
+    /// `DOMAINS_TOGGLE`: the domains whose tile icon toggles the entity unless the card says
+    /// otherwise.
+    private static let toggleDomains: Set<String> = [
+        "fan", "input_boolean", "light", "switch", "group", "automation", "humidifier", "valve",
+    ]
+
+    var body: some View {
+        let presenter = context.presenter
+        let state = entity.entity
+        let domain = DashboardEntityState.domain(of: card.entity)
+        // An icon without an action of its own is part of the tile, and a tap on it is the tile's.
+        let iconAction = card.iconTapAction ?? (Self.toggleDomains.contains(domain) ? .toggle : LovelaceAction.none)
+        HATileCard(
+            icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
+            color: presenter.color(entity: state, override: card.color),
+            primary: presenter.text(
+                card.primary,
+                defaultParts: [],
+                entityId: card.entity,
+                entity: state
+            ) ?? presenter.name(entityId: card.entity, entity: state),
+            secondary: presenter.text(
+                card.secondary,
+                defaultParts: DashboardEntityPresenter.defaultStateParts(forDomain: domain),
+                entityId: card.entity,
+                entity: state
+            ),
+            vertical: card.isVertical,
+            isActive: presenter.isActive(state),
+            onTap: {
+                context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
+            },
+            onIconTap: iconAction.isActionable ? { context.run(iconAction, entityId: card.entity) } : nil,
+            showsIconBackground: iconAction.isActionable
+        ) {
+            DashboardCardFeaturesView(features: card.features, entity: entity)
+        }
+    }
+}
+
+#Preview {
+    VStack {
+        DashboardTileCardView(
+            card: DashboardPreviewFixtures.tile("light.ceiling", features: ["light-brightness"]),
+            entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling")
+        )
+        DashboardTileCardView(
+            card: DashboardPreviewFixtures.tile("climate.living_room", features: ["target-temperature"]),
+            entity: DashboardPreviewFixtures.context.states.observable(for: "climate.living_room")
+        )
+        DashboardTileCardView(
+            card: DashboardPreviewFixtures.tile("lock.front_door"),
+            entity: DashboardPreviewFixtures.context.states.observable(for: "lock.front_door")
+        )
+    }
+    .padding()
+    .environmentObject(DashboardPreviewFixtures.context)
+}

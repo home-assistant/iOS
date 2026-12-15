@@ -1,0 +1,88 @@
+import Foundation
+import HAKit
+
+/// The live states a dashboard draws from.
+///
+/// It is read two ways. A card about one entity observes that entity through
+/// ``observable(for:)``. A card that counts across many ("3 lights on") observes the store itself,
+/// whose ``revision`` moves at most once a second however often states change.
+@MainActor
+final class DashboardStateStore: ObservableObject {
+    /// Counts up while states are changing, throttled, for the views that read many entities.
+    @Published private(set) var revision = 0
+
+    private var states: HACachedStates
+    private var observables: [String: DashboardEntityObservable] = [:]
+    private var revisionTask: Task<Void, Never>?
+    private var hasPendingRevision = false
+
+    private static let revisionInterval: Duration = .seconds(1)
+
+    init(entities: [HAEntity] = []) {
+        self.states = HACachedStates(
+            entitiesDictionary: Dictionary(entities.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
+        )
+    }
+
+    var all: Set<HAEntity> {
+        states.all
+    }
+
+    /// The states as they are now, as a value: for code that reads them outside the main actor's
+    /// reach, such as a condition's closures.
+    var snapshot: HACachedStates {
+        states
+    }
+
+    func entity(_ entityId: String) -> HAEntity? {
+        states[entityId]
+    }
+
+    func state(_ entityId: String) -> String? {
+        states[entityId]?.state
+    }
+
+    /// The observable for an entity. The same object every time, so a view that is rebuilt keeps
+    /// observing the one it already had.
+    func observable(for entityId: String) -> DashboardEntityObservable {
+        if let observable = observables[entityId] {
+            return observable
+        }
+        let observable = DashboardEntityObservable(entityId: entityId, entity: states[entityId])
+        observables[entityId] = observable
+        return observable
+    }
+
+    /// Takes the server's latest states and tells whoever is watching an entity that changed.
+    func update(_ newStates: HACachedStates) {
+        states = newStates
+        for (entityId, observable) in observables {
+            let entity = newStates[entityId]
+            if observable.entity != entity {
+                observable.entity = entity
+            }
+        }
+        scheduleRevision()
+    }
+
+    /// Moves `revision` right away for a first change, then no more than once per interval while
+    /// changes keep coming.
+    private func scheduleRevision() {
+        guard revisionTask == nil else {
+            hasPendingRevision = true
+            return
+        }
+        revision += 1
+        revisionTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.revisionInterval)
+            guard let self else {
+                return
+            }
+            revisionTask = nil
+            if hasPendingRevision {
+                hasPendingRevision = false
+                scheduleRevision()
+            }
+        }
+    }
+}

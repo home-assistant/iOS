@@ -1,5 +1,5 @@
 {
-  "originHash" : "fde80a33b114422d2c28b688e8733b4d2c8f33c483fc6794740d9f5f29d3cf0f",
+  "originHash" : "0e811529998c2acdcf702314b320e74014f510f65a2b26a475a6a351d5a407ea",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -314,6 +314,15 @@
       "state" : {
         "revision" : "4def3c1c772ca90ad5e7bfc8ac437c3b0b4276cf",
         "version" : "7.1.5"
+      }
+    },
+    {
+      "identity" : "yams",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpsim/Yams.git",
+      "state" : {
+        "revision" : "a2bfbce1e81b25c497111762e8082d1062c9cee0",
+        "version" : "6.3.0"
       }
     },
     {

@@ -1,0 +1,144 @@
+import HAKit
+import Shared
+import SwiftUI
+
+/// Everything the cards of a native dashboard draw from and act through: the live states, the
+/// registries, and the way out for a tap.
+///
+/// It is injected into the environment once, at the top of a dashboard. Whoever shows the dashboard
+/// feeds it and carries out what it is asked, so a card never talks to the server itself and the
+/// whole tree renders from fixtures in a preview.
+@MainActor
+final class DashboardContext: ObservableObject {
+    let states: DashboardStateStore
+    /// The registries as of the last time the dashboard was generated.
+    @Published private(set) var hass: HomeAssistantSnapshot
+    @Published private(set) var presenter: DashboardEntityPresenter
+    @Published private(set) var summaries: HomeSummaryCalculator
+    /// How many repair issues are open. `nil` until the server has answered.
+    @Published var repairsCount: Int?
+    /// How many discovered devices wait to be set up. `nil` until the server has answered.
+    @Published var discoveredDevicesCount: Int?
+
+    /// Carries out a tap. Set by whoever shows the dashboard.
+    var perform: (DashboardActionRequest) -> Void = { _ in }
+    /// Fetches a picture from the server. Set by whoever shows the dashboard.
+    var loadImage: (DashboardImageSource) async -> UIImage? = { _ in nil }
+
+    private var updateEntityIds: [String] = []
+
+    /// `UpdateEntityFeature.INSTALL`.
+    private static let updateInstallFeature = 1
+
+    init(
+        hass: HomeAssistantSnapshot = HomeAssistantSnapshot(),
+        states: DashboardStateStore? = nil,
+        serverId: String? = nil,
+        iconsMap: EntityComponentIconsMap? = nil,
+        temperatureUnit: String = "°C"
+    ) {
+        self.states = states ?? DashboardStateStore()
+        self.hass = hass
+        self.presenter = DashboardEntityPresenter(
+            hass: hass,
+            iconsMap: iconsMap,
+            serverId: serverId,
+            temperatureUnit: temperatureUnit
+        )
+        self.summaries = HomeSummaryCalculator(hass: hass)
+        self.updateEntityIds = Self.updateEntityIds(in: hass)
+    }
+
+    /// Takes the registries a dashboard was just generated from.
+    func update(hass: HomeAssistantSnapshot, iconsMap: EntityComponentIconsMap?, temperatureUnit: String) {
+        presenter = DashboardEntityPresenter(
+            hass: hass,
+            iconsMap: iconsMap,
+            serverId: presenter.serverId,
+            temperatureUnit: temperatureUnit
+        )
+        summaries = HomeSummaryCalculator(hass: hass)
+        updateEntityIds = Self.updateEntityIds(in: hass)
+        self.hass = hass
+    }
+
+    // MARK: - Acting on a tap
+
+    /// Runs what a card's configuration says a tap does.
+    ///
+    /// - Parameters:
+    ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
+    ///   - entityId: the card's entity, for the actions that are about "this entity".
+    func run(_ action: LovelaceAction?, entityId: String? = nil, fallback: LovelaceAction = .none) {
+        switch action ?? fallback {
+        case .none, .unknown:
+            break
+        case let .moreInfo(actionEntityId):
+            if let entityId = actionEntityId ?? entityId {
+                perform(.moreInfo(entityId: entityId))
+            }
+        case .toggle:
+            if let entityId {
+                perform(.toggle(entityId: entityId))
+            }
+        case let .navigate(path, _):
+            perform(.navigate(path: path))
+        case let .url(path):
+            perform(.openURL(path))
+        case let .performAction(call):
+            perform(.performAction(call))
+        case .assist:
+            perform(.assist)
+        case let .fireDomEvent(event):
+            perform(.homePanel(event))
+        }
+    }
+
+    /// Calls an action on one entity, which is what a card's own controls do.
+    func callService(domain: String, service: String, entityId: String, data: [String: LovelaceValue] = [:]) {
+        perform(.performAction(LovelaceServiceCall(
+            domain: domain,
+            service: service,
+            target: ["entity_id": .string(entityId)],
+            data: data.isEmpty ? nil : .object(data)
+        )))
+    }
+
+    // MARK: - Reading the home
+
+    /// What visibility conditions are checked against.
+    ///
+    /// - Parameter viewColumns: how many columns the view the condition sits in has room for.
+    func conditionContext(viewColumns: Int?, entityId: String? = nil) -> LovelaceConditionContext {
+        let states = states.snapshot
+        return LovelaceConditionContext(
+            state: { states[$0]?.state },
+            attribute: { entityId, attribute in
+                guard let value = states[entityId]?.attributes.dictionary[attribute], !(value is NSNull) else {
+                    return nil
+                }
+                return LovelaceValue(any: value).stringValue ?? String(describing: value)
+            },
+            viewColumns: viewColumns,
+            userId: hass.user?.id,
+            entityId: entityId
+        )
+    }
+
+    /// How many updates are waiting to be installed: the frontend's `countInstallableUpdates`.
+    var installableUpdateCount: Int {
+        updateEntityIds.filter { entityId in
+            guard let entity = states.entity(entityId), entity.state == "on" else {
+                return false
+            }
+            let features = (entity.attributes.dictionary["supported_features"] as? NSNumber)?.intValue ?? 0
+            return features & Self.updateInstallFeature != 0
+        }.count
+    }
+
+    private static func updateEntityIds(in hass: HomeAssistantSnapshot) -> [String] {
+        hass.entityIds.filter { entityId in
+            DashboardEntityState.domain(of: entityId) == "update" && hass.entities[entityId]?.isHidden != true
+        }
+    }
+}

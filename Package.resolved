@@ -282,6 +282,14 @@
         }
       },
       {
+        "package": "yams",
+        "repositoryURL": "https://github.com/jpsim/Yams.git",
+        "state": {
+          "revision": "a2bfbce1e81b25c497111762e8082d1062c9cee0",
+          "version": "6.3.0"
+        }
+      },
+      {
         "package": "zipfoundation",
         "repositoryURL": "https://github.com/weichsel/ZIPFoundation.git",
         "state": {

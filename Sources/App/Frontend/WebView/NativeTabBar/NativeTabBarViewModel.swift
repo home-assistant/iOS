@@ -28,6 +28,11 @@ final class NativeTabBarViewModel: ObservableObject {
     @Published private(set) var badgeTextColor: Color = .white
 
     let sidebar: MacSidebarViewModel
+    /// What the frontend reports about itself, for what is layered over it inside a tab.
+    let overlayState: WebFrontendOverlayState
+    /// The App Labs native home, which covers the frontend in whichever tab shows the home
+    /// dashboard. One for the whole bar, so moving between tabs does not load it again.
+    private(set) lazy var nativeHome = NativeHomeViewModel(server: sidebar.server)
     /// Opens the frontend's own quick search; the Search tab is an action, never a selected tab.
     var onQuickSearch: (() -> Void)?
     /// Opens Assist, zooming out of the given window frame when the tap has one.
@@ -60,6 +65,7 @@ final class NativeTabBarViewModel: ObservableObject {
         let tabBarState = tabBarState ?? .shared
         let extrasStore = extrasStore ?? .shared
         self.sidebar = sidebar
+        self.overlayState = overlayState
         self.allServers = servers
         self.extrasStore = extrasStore
         self.extras = extrasStore.extras(for: sidebar.server.identifier.rawValue)

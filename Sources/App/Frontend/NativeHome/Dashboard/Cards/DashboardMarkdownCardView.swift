@@ -1,0 +1,34 @@
+import Shared
+import SwiftUI
+
+/// Markdown text: the app's side of the frontend's `hui-markdown-card`.
+///
+/// The frontend renders the content as a template on the server. The only template the home
+/// dashboard writes is `{{ user }}`, which is filled in here; anything else is shown as written.
+struct DashboardMarkdownCardView: View {
+    @EnvironmentObject private var context: DashboardContext
+
+    let card: LovelaceMarkdownCard
+
+    var body: some View {
+        let content = card.content.replacingOccurrences(of: "{{ user }}", with: context.hass.user?.name ?? "")
+        if card.isTextOnly {
+            HAMarkdownText(content)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HAMarkdownCard(title: card.title, content: content)
+        }
+    }
+}
+
+#Preview {
+    VStack {
+        DashboardMarkdownCardView(card: LovelaceMarkdownCard(value: [
+            "content": "## Welcome {{ user }}",
+            "text_only": true,
+        ]))
+        DashboardMarkdownCardView(card: LovelaceMarkdownCard(value: ["content": "Some **bold** words in a card."]))
+    }
+    .padding()
+    .environmentObject(DashboardPreviewFixtures.context)
+}

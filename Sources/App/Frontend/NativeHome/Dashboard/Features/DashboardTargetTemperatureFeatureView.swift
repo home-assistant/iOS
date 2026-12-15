@@ -1,0 +1,66 @@
+import Shared
+import SwiftUI
+
+/// A thermostat's target temperature with its minus and plus buttons: the app's side of the
+/// frontend's `hui-target-temperature-card-feature`.
+///
+/// Only a single target is drawn. A thermostat set to a range (heat and cool at once) shows
+/// nothing here and is set from its details.
+struct DashboardTargetTemperatureFeatureView: View {
+    @EnvironmentObject private var context: DashboardContext
+    @ObservedObject private var entity: DashboardEntityObservable
+    /// The frontend waits a second after the last press, so stepping five times is one call.
+    @StateObject private var control = DashboardControlValue(delay: .seconds(1))
+
+    init(entity: DashboardEntityObservable) {
+        self.entity = entity
+    }
+
+    var body: some View {
+        let state = entity.entity
+        let attributes = state?.attributes.dictionary ?? [:]
+        let number: (String) -> Double? = { key in
+            (attributes[key] as? NSNumber)?.doubleValue
+        }
+        let target = number("temperature")
+        let isWaterHeater = DashboardEntityState.domain(of: entity.entityId) == "water_heater"
+        // The server's unit decides the step an entity without one of its own moves in.
+        let unit = context.presenter.temperatureUnit
+        let step = number("target_temp_step") ?? (unit.hasSuffix("F") ? 1 : 0.5)
+        if let target {
+            HAControlNumberButtons(
+                value: Binding(
+                    get: { control.value },
+                    set: { newValue in
+                        control.set(newValue) { value in
+                            context.callService(
+                                domain: isWaterHeater ? "water_heater" : "climate",
+                                service: "set_temperature",
+                                entityId: entity.entityId,
+                                data: ["temperature": .number(value)]
+                            )
+                        }
+                    }
+                ),
+                scale: HASliderScale(
+                    min: number("min_temp") ?? ClimateControlState.defaultMinTemperature,
+                    max: number("max_temp") ?? ClimateControlState.defaultMaxTemperature,
+                    step: step
+                ),
+                unit: unit,
+                fractionLength: step.rounded() == step ? 0 : 1,
+                isDisabled: state?.state == "unavailable"
+            )
+            .onAppear { control.sync(target) }
+            .onChange(of: target) { control.sync($0) }
+        }
+    }
+}
+
+#Preview {
+    DashboardTargetTemperatureFeatureView(
+        entity: DashboardPreviewFixtures.context.states.observable(for: "climate.living_room")
+    )
+    .padding()
+    .environmentObject(DashboardPreviewFixtures.context)
+}

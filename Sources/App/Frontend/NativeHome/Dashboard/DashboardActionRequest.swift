@@ -1,0 +1,20 @@
+import Foundation
+import Shared
+
+/// What a tap on a dashboard asks its host to do, once the action's own details are settled.
+///
+/// Cards do not know how to open a page or call the server; they hand one of these to the
+/// ``DashboardContext``, and whoever shows the dashboard carries it out.
+enum DashboardActionRequest: Equatable {
+    /// Open a path: another view of the dashboard, or another page of the frontend.
+    case navigate(path: String)
+    /// Show the details of an entity.
+    case moreInfo(entityId: String)
+    /// Run the entity's main action: toggle a light, press a button, lock or unlock a lock.
+    case toggle(entityId: String)
+    case performAction(LovelaceServiceCall)
+    case openURL(String)
+    case assist
+    /// An event for the home panel: "add a device", "assign an area to this device".
+    case homePanel(LovelaceValue)
+}

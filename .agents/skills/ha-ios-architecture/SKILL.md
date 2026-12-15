@@ -63,6 +63,16 @@ Tools/                # Build tools, icon generation
 
 The login and token layer (login page address, token exchange, refresh and revoke, token storage, `HATokenManager`, and the login web view in `HAAuthKitUI`) is the [HAAuthKit](https://github.com/bgoncal/HAAuthKit) package, a remote dependency with no dependencies of its own that other projects use as is. `HANetworking` does not know it exists: the two are put together in `Sources/Shared/API/Authentication` (`TokenManager`, `AuthenticationAPI`), which is where the app plugs in its own pieces (the server's stored token, the Alamofire session with its TLS trust and client certificates, the re-authentication prompt, logging), and in the onboarding login view model. `TokenInfo` stays HANetworking's own type, converted to and from `HATokenInfo` at that boundary. A change to the rules themselves (when a token is refreshed, what a refusal means) belongs in the HAAuthKit repository, with its tests, followed by a version bump of the package reference in the Xcode project.
 
+### Native dashboards: `HADashboardKit` and the native home
+
+A dashboard drawn natively goes through three layers, and each has one home:
+
+- **`Sources/HADashboardKit`** (local package, no UI, no `Current`) reads a Lovelace configuration (YAML, the `lovelace/config` JSON, or what a strategy generates) into a typed model with `LovelaceParser`, and holds the port of the frontend's home dashboard strategy (`LovelaceStrategyResolver`). A new card type starts there; its README lists the steps and maps each strategy file to the frontend file it ports.
+- **`Sources/HADesignSystem`** draws: the cards are the existing ports (`HATileCard`, `HAHeadingCard`…), laid out by `HADashboardGrid`.
+- **`Sources/App/Frontend/NativeHome`** puts them together. `Dashboard/` maps a parsed card and the live state of its entity onto a design-system component (`DashboardCardView` is the one switch from card type to view) and works for any parsed dashboard; the files beside it are the App Labs "Native Home", which covers the web frontend while it is on the home dashboard and hands everything it does not draw (other panels, an entity's details) back to the page underneath. It always comes with the native tab bar (`AppLabsFeature.isNativeTabBarActive`), because the frontend's own sidebar is under the cover, and lives inside the bar's tabs.
+
+Cards never call the server: they hand a `DashboardActionRequest` to the `DashboardContext`, so the whole tree renders from `DashboardPreviewFixtures` in a preview.
+
 ## The "World" Pattern (Dependency Injection)
 
 This project uses the **"World" pattern** for dependency injection, inspired by [Point-Free's "How to Control the World"](https://www.pointfree.co/blog/posts/21-how-to-control-the-world). This is the most important architectural concept in the codebase.

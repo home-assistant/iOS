@@ -80,6 +80,15 @@ struct NativeTabBarContainerView: View {
                         )
                         .opacity(frontendOpacity)
                         .ignoresSafeArea(edges: frontendIgnoredSafeAreaEdges)
+                        // App Labs: the home dashboard opened from the list is the native home too.
+                        .nativeHome(
+                            viewModel: viewModel.nativeHome,
+                            overlayState: viewModel.overlayState,
+                            webViewController: webViewController,
+                            isActive: viewModel.selection == .more
+                        ) {
+                            NativeTabBarBarItems(viewModel: viewModel, avatar: avatar, isShown: hasVerticalBar)
+                        }
                         .transition(.move(edge: .trailing))
                     }
                 }
