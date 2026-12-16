@@ -340,6 +340,11 @@ struct WatchWidgetComplicationSnapshot: Codable {
         return Image(uiImage: downsampled(logo, toFit: cornerIconMaxDimension)).renderingMode(.original)
     }
 
+    static var templateLogoImage: Image? {
+        guard let logo = UIImage(named: WatchWidgetConstants.templateLogoAssetName) else { return nil }
+        return Image(uiImage: downsampled(logo, toFit: cornerIconMaxDimension)).renderingMode(.template)
+    }
+
     /// `image` scaled down so its longest side is at most `maxDimension`, or `image` itself when it
     /// already fits or cannot be redrawn.
     static func downsampled(_ image: UIImage, toFit maxDimension: CGFloat) -> UIImage {
