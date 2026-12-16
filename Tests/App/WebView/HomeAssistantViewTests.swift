@@ -1,3 +1,4 @@
+import Combine
 @testable import HomeAssistant
 @testable import Shared
 import UIKit
@@ -207,6 +208,44 @@ final class HomeAssistantViewTests: XCTestCase {
         let sut = HomeAssistantViewModel(server: Server.fake())
 
         XCTAssertTrue(sut.isStandByViewVisible)
+    }
+
+    /// A native dashboard drawn over the frontend (from what was saved last time, at launch) is already
+    /// something to look at, so the loader stays off the screen while the frontend loads underneath.
+    func testStandByViewIsHiddenWhileANativeDashboardCoversTheFrontend() {
+        let sut = HomeAssistantViewModel(server: Server.fake())
+        let overlay = UUID()
+
+        sut.tabBar.nativeHome.setCovering(true, by: overlay)
+
+        XCTAssertTrue(sut.shouldShowStandByView)
+        XCTAssertFalse(sut.isStandByViewVisible)
+
+        sut.tabBar.nativeHome.setCovering(false, by: overlay)
+
+        XCTAssertTrue(sut.isStandByViewVisible)
+    }
+
+    /// A problem to report takes the screen whatever is drawn underneath.
+    func testStandByViewShowsAProblemEvenOverANativeDashboard() {
+        let overlayState = WebFrontendOverlayState()
+        let sut = HomeAssistantViewModel(server: Server.fake(), overlayState: overlayState)
+        sut.tabBar.nativeHome.setCovering(true, by: UUID())
+
+        overlayState.emptyState = emptyStateContent()
+
+        XCTAssertTrue(sut.isStandByViewVisible)
+    }
+
+    func testANativeDashboardCoveringTheFrontendTellsTheViewToUpdate() {
+        let sut = HomeAssistantViewModel(server: Server.fake())
+        var changes = 0
+        let observation = sut.objectWillChange.sink { changes += 1 }
+
+        sut.tabBar.nativeHome.setCovering(true, by: UUID())
+
+        XCTAssertGreaterThan(changes, 0)
+        observation.cancel()
     }
 
     /// The no-active-URL block replaces the whole frontend, stand-by included, so nothing is layered over it.

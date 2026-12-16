@@ -164,9 +164,19 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     /// Whether the stand-by overlay is actually on screen: the no-active-URL block takes over the whole
-    /// frontend and replaces it.
+    /// frontend and replaces it, and a native dashboard already on screen leaves the loader nothing to hide.
     var isStandByViewVisible: Bool {
-        shouldShowStandByView && !overlayState.showsNoActiveURL
+        guard shouldShowStandByView, !overlayState.showsNoActiveURL else { return false }
+        // The loader covers a frontend that is not ready to be looked at. While a native dashboard is drawn
+        // over it (from what was saved last time, at launch), there is something to look at already, and the
+        // frontend loads underneath unseen. A problem to report still takes the screen.
+        return overlayState.emptyState != nil || !isNativeDashboardCoveringFrontend
+    }
+
+    /// Whether the App Labs native home is drawing a dashboard over the frontend. It only ever does
+    /// while the feature is on.
+    private var isNativeDashboardCoveringFrontend: Bool {
+        tabBar.nativeHome.isCoveringFrontend
     }
 
     var webViewContentOpacity: Double {
@@ -307,6 +317,12 @@ final class HomeAssistantViewModel: ObservableObject {
             .store(in: &cancellables)
 
         tabBar.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
+        // Whether the stand-by loader shows depends on it.
+        tabBar.nativeHome.$isCoveringFrontend
+            .removeDuplicates()
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }

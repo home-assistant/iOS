@@ -15,6 +15,8 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     @ObservedObject private var viewModel: NativeHomeViewModel
     /// What the dashboard's cards and badges are transition sources in, for the sheets they open.
     @Namespace private var transitionNamespace
+    /// Which overlay this is, among the ones the tabs have, when it says it is covering the frontend.
+    @State private var overlayID = UUID()
 
     private let webViewController: WebViewController?
     private let isActive: Bool
@@ -116,7 +118,10 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 }
             }
             .onChange(of: isCovering) { isCovering in
-                viewModel.frontend.setCovered(isCovering)
+                viewModel.setCovering(isCovering, by: overlayID)
+            }
+            .onDisappear {
+                viewModel.setCovering(false, by: overlayID)
             }
             .onChange(of: overlayState.currentPath) { path in
                 viewModel.frontendPath = path
@@ -125,13 +130,13 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
             .onAppear {
                 viewModel.frontend.webViewController = webViewController
                 viewModel.frontendPath = overlayState.currentPath
-                viewModel.frontend.setCovered(isCovering)
+                viewModel.setCovering(isCovering, by: overlayID)
             }
             // The action of this form of `onChange` is the one built before the change, so it is
             // the value it is handed that is current, not the property.
             .onChange(of: webViewController) { webViewController in
                 viewModel.frontend.webViewController = webViewController
-                viewModel.frontend.setCovered(isCovering)
+                viewModel.frontend.setCovered(viewModel.isCoveringFrontend)
             }
     }
 }

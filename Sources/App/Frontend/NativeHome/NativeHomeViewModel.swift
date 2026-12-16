@@ -28,6 +28,9 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var isFrontendDialogOpen = false
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
+    /// True while a native dashboard is drawn over the web frontend, in whichever tab. Whoever
+    /// hosts the frontend reads it: a loader over the whole screen has nothing to wait for then.
+    @Published private(set) var isCoveringFrontend = false
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -62,6 +65,9 @@ final class NativeHomeViewModel: ObservableObject {
     private var dashboardValues: [String: HADashboardValue] = [:]
     /// The page the frontend opened on at this launch.
     private var landingPath: String?
+    /// The overlays that are drawing a native dashboard right now. Every tab has an overlay, and
+    /// they report in no particular order when the user moves between tabs.
+    private var coveringOverlays: Set<UUID> = []
     private var resolvedViews: [String: HADashboardView] = [:]
     private var loadingDashboards: Set<String> = []
     private var hasStarted = false
@@ -560,6 +566,22 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     // MARK: - What the frontend does for the native dashboards
+
+    /// An overlay started or stopped drawing a native dashboard over the frontend.
+    ///
+    /// - Parameter overlay: which overlay is reporting. There is one per tab.
+    func setCovering(_ isCovering: Bool, by overlay: UUID) {
+        if isCovering {
+            coveringOverlays.insert(overlay)
+        } else {
+            coveringOverlays.remove(overlay)
+        }
+        let isCoveringNow = !coveringOverlays.isEmpty
+        if isCoveringFrontend != isCoveringNow {
+            isCoveringFrontend = isCoveringNow
+        }
+        frontend.setCovered(isCoveringNow)
+    }
 
     /// Opens the frontend's search, on the page underneath: a sheet would cover it.
     func showSearch() {
