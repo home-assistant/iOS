@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 
 /// The steps the end-to-end tests share, driven against a Home Assistant started from `.github/e2e`.
@@ -63,6 +64,7 @@ final class E2EFlow {
     }
 
     func onboard(importingClientCertificate: Bool = false) {
+        waitForNotificationServer()
         tap(app.buttons[.onboardingWelcomeContinue], timeout: Timeout.screen, "welcome screen")
         logInThroughManualEntry(importingClientCertificate: importingClientCertificate)
         if !reachedDeviceNameScreen() {
@@ -299,6 +301,21 @@ final class E2EFlow {
         // Prefilled from the network the device reports, which is always "Simulator" here, so the
         // name only has to be accepted. Leaving it empty would stall the flow on a validation alert.
         tap(app.buttons[.onboardingHomeNetworkNext], timeout: Timeout.screen, "home network screen")
+    }
+
+    /// On a freshly erased simulator, SpringBoard only starts serving notification settings a few minutes
+    /// after booting, and until then nobody's request for them is answered. The app asks once, shortly
+    /// after the frontend loads, and only shows its permission request once the answer arrives, so a
+    /// flow that gets there first never sees the request. The runner's own request comes back once
+    /// SpringBoard is ready.
+    private func waitForNotificationServer() {
+        let answered = XCTestExpectation(description: "Notification settings answered")
+        UNUserNotificationCenter.current().getNotificationSettings { _ in answered.fulfill() }
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [answered], timeout: Timeout.frontend),
+            .completed,
+            "The simulator never answered a request for notification settings"
+        )
     }
 
     /// Whether this run has answered the app's notification permission request.
