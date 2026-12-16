@@ -1410,7 +1410,6 @@
 "notifications_configurator.identifier" = "Identifier";
 "notifications_configurator.new_action.title" = "新增操作";
 "notifications_configurator.settings.footer" = "Identifier 必須包含至少一個英文字母、底線與大寫字母，必須為全球獨一無二的 App。";
-"notifications_configurator.settings.footer.id_set" = "Identifier 於創建後無法變更，欲進行變更、則必須刪除後，重新創建。";
 "notifications_configurator.settings.header" = "設定";
 "ohf_branding.caption" = "專案開發方：";
 "ok_label" = "好";
@@ -1735,7 +1734,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "移除";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "移除憑證？";
 "settings.connection_section.cloud_link_overrides_external" = "當透過 %@ 連線時，將不使用外部 URL。不需要進行設定，除非您想停用該服務。";
-"settings.connection_section.cloud_overrides_external" = "當透過 Cloud 連線時，將不使用外部 URL。不需要進行設定，除非您想停用 Cloud 服務。";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "可達性";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "可達性（HTTP） %li）";
 "settings.connection_section.cloudhook.check_reachability.result" = "結果";
@@ -2427,7 +2425,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_details.notifications.categories.header" = "Categories";
 "settings_details.notifications.categories_synced.empty" = "無同步類別";
 "settings_details.notifications.categories_synced.footer" = "於 .yaml 中定義的類別無法於裝置上編輯。";
-"settings_details.notifications.categories_synced.footer_no_categories" = "也可以於 .yaml 中定義類別。";
 "settings_details.notifications.categories_synced.header" = "已同步類別";
 "settings_details.notifications.documentation" = "相關文件";
 "settings_details.notifications.force_close_warning.footer" = "當應用程式關閉時顯示通知，因為關閉後將停止位置和感測器更新，直到您重新開啟為止。需要通知權限，並將位置存取設定為永遠允許。";
@@ -2638,7 +2635,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "tab_bar.more.app_settings" = "應用程式設定";
 "tab_bar.more.customize" = "自訂";
 "tab_bar.more.edit_profile" = "編輯個人資料";
-"tab_bar.more.home_assistant_settings" = "Home Assistant 設定";
 "tab_bar.more.other_servers" = "其他伺服器";
 "tab_bar.more.title" = "更多";
 "tags.allowed.delete_all" = "全部刪除";

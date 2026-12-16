@@ -1410,7 +1410,6 @@ Las etiquetas funcionarán en cualquier dispositivo con Home Assistant instalado
 "notifications_configurator.identifier" = "Identificador";
 "notifications_configurator.new_action.title" = "Nueva acción";
 "notifications_configurator.settings.footer" = "El identificador debe contener únicamente letras y guiones bajos, y debe estar en mayúsculas. Debe ser único en toda la aplicación.";
-"notifications_configurator.settings.footer.id_set" = "El identificador no se puede modificar una vez creada la acción. Para cambiarlo, debes eliminar la acción y volver a crearla.";
 "notifications_configurator.settings.header" = "Ajustes";
 "ohf_branding.caption" = "UN PROYECTO DE LA";
 "ok_label" = "Vale";
@@ -1735,7 +1734,6 @@ Home Assistant es un software de código abierto, defiende la privacidad y se ej
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Eliminar";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "¿Eliminar certificado?";
 "settings.connection_section.cloud_link_overrides_external" = "Al conectarse a través de %@, no se utilizará la URL externa. No es necesario configurarla, a menos que desees desactivarla.";
-"settings.connection_section.cloud_overrides_external" = "Al conectarse a través de la nube, no se utilizará la URL externa. No es necesario configurar una a menos que desee desactivar la nube.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Accesible";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Accesible (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Resultado";
@@ -2427,7 +2425,6 @@ El servidor solo responde mientras la aplicación está abierta y deja de hacerl
 "settings_details.notifications.categories.header" = "Categorías";
 "settings_details.notifications.categories_synced.empty" = "No hay categorías sincronizadas";
 "settings_details.notifications.categories_synced.footer" = "Las categorías definidas en el archivo .yaml no se pueden editar en el dispositivo.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Las categorías también se pueden definir en la configuración .yaml.";
 "settings_details.notifications.categories_synced.header" = "Categorías sincronizadas";
 "settings_details.notifications.documentation" = "Documentación";
 "settings_details.notifications.force_close_warning.footer" = "Muestra una notificación cuando se cierra la aplicación, ya que al cerrarla se detienen las actualizaciones de ubicación y de los sensores hasta que se vuelva a abrir. Requiere que el permiso de notificaciones y el acceso a la ubicación estén configurados en Siempre.";
@@ -2638,7 +2635,6 @@ El servidor solo responde mientras la aplicación está abierta y deja de hacerl
 "tab_bar.more.app_settings" = "Ajustes de la aplicación";
 "tab_bar.more.customize" = "Personalizar";
 "tab_bar.more.edit_profile" = "Editar perfil";
-"tab_bar.more.home_assistant_settings" = "Ajustes de Home Assistant";
 "tab_bar.more.other_servers" = "Otros servidores";
 "tab_bar.more.title" = "Más";
 "tags.allowed.delete_all" = "Borrar todas";
