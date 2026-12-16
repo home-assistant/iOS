@@ -137,6 +137,10 @@ final class E2EFlow {
             }
             logIn(in: webViewShowingLogin(timeout: Timeout.frontend))
         }
+        // The login sheet stays up until every server is registered, and while it is up the screen behind
+        // it is hidden from the accessibility tree: its button already counts as gone, and the login's own
+        // web view passes for the frontend. Without this the flow moves on while registration is running.
+        waitUntilGone(app.buttons[.loginRefresh], timeout: Timeout.frontend, "login sheet")
         waitUntilGone(
             app.buttons[.restoredRegistrationsNewDevice],
             timeout: Timeout.frontend,
