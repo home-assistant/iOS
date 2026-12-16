@@ -1,6 +1,6 @@
 import Shared
 
-extension LovelaceView {
+extension HADashboardView {
     /// Whether the native renderer stands in for the frontend on this view: every view that is
     /// written out card by card.
     ///

@@ -8,9 +8,9 @@ struct DashboardEntityRowView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
 
-    private let row: LovelaceEntityRow
+    private let row: HADashboardEntityRow
 
-    init(row: LovelaceEntityRow, entity: DashboardEntityObservable) {
+    init(row: HADashboardEntityRow, entity: DashboardEntityObservable) {
         self.row = row
         self.entity = entity
     }
@@ -50,7 +50,7 @@ struct DashboardEntityRowView: View {
 }
 
 #Preview {
-    if let row = LovelaceEntitiesCard(value: ["entities": ["light.ceiling"]]).rows.first {
+    if let row = HADashboardEntitiesCard(value: ["entities": ["light.ceiling"]]).rows.first {
         DashboardEntityRowView(
             row: row,
             entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling")

@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardEntitiesCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceEntitiesCard
+    let card: HADashboardEntitiesCard
 
     var body: some View {
         HAEntitiesCard(title: card.title) {
@@ -17,7 +17,7 @@ struct DashboardEntitiesCardView: View {
 }
 
 #Preview {
-    DashboardEntitiesCardView(card: LovelaceEntitiesCard(value: [
+    DashboardEntitiesCardView(card: HADashboardEntitiesCard(value: [
         "entities": ["sensor.printer_ink", "switch.coffee_machine", "light.ceiling"],
     ]))
     .padding()

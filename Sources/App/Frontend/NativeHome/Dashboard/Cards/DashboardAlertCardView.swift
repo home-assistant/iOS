@@ -6,9 +6,9 @@ struct DashboardAlertCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
 
-    private let card: LovelaceAlertCard
+    private let card: HADashboardAlertCard
 
-    init(card: LovelaceAlertCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardAlertCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }

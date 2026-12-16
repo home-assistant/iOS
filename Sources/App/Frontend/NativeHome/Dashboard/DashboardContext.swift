@@ -35,11 +35,11 @@ final class DashboardContext: ObservableObject {
     var loadStateHistory: (_ entityId: String, _ hours: Int) async -> [DashboardHistoryPoint] = { _, _ in [] }
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
-    var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [LovelaceValue] = { _, _ in [] }
+    var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
     /// Follows a weather entity's forecast of one type (`daily`, `hourly`, `twice_daily`) for as
     /// long as the stream is read: each element is the whole forecast, as the server sends it. Set
     /// by whoever hosts the dashboard.
-    var forecasts: (_ entityId: String, _ type: String) -> AsyncStream<[LovelaceValue]> = { _, _ in
+    var forecasts: (_ entityId: String, _ type: String) -> AsyncStream<[HADashboardValue]> = { _, _ in
         AsyncStream { $0.finish() }
     }
 
@@ -71,7 +71,7 @@ final class DashboardContext: ObservableObject {
     func update(
         hass: HomeAssistantSnapshot,
         iconsMap: EntityComponentIconsMap?,
-        platformIcons: LovelaceValue? = nil,
+        platformIcons: HADashboardValue? = nil,
         temperatureUnit: String
     ) {
         presenter = DashboardEntityPresenter(
@@ -93,7 +93,7 @@ final class DashboardContext: ObservableObject {
     /// - Parameters:
     ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
     ///   - entityId: the card's entity, for the actions that are about "this entity".
-    func run(_ action: LovelaceAction?, entityId: String? = nil, fallback: LovelaceAction = .none) {
+    func run(_ action: HADashboardAction?, entityId: String? = nil, fallback: HADashboardAction = .none) {
         switch action ?? fallback {
         case .none:
             break
@@ -122,8 +122,8 @@ final class DashboardContext: ObservableObject {
     }
 
     /// Calls an action on one entity, which is what a card's own controls do.
-    func callService(domain: String, service: String, entityId: String, data: [String: LovelaceValue] = [:]) {
-        perform(.performAction(LovelaceServiceCall(
+    func callService(domain: String, service: String, entityId: String, data: [String: HADashboardValue] = [:]) {
+        perform(.performAction(HADashboardServiceCall(
             domain: domain,
             service: service,
             target: ["entity_id": .string(entityId)],
@@ -136,15 +136,15 @@ final class DashboardContext: ObservableObject {
     /// What visibility conditions are checked against.
     ///
     /// - Parameter viewColumns: how many columns the view the condition sits in has room for.
-    func conditionContext(viewColumns: Int?, entityId: String? = nil) -> LovelaceConditionContext {
+    func conditionContext(viewColumns: Int?, entityId: String? = nil) -> HADashboardConditionContext {
         let states = states.snapshot
-        return LovelaceConditionContext(
+        return HADashboardConditionContext(
             state: { states[$0]?.state },
             attribute: { entityId, attribute in
                 guard let value = states[entityId]?.attributes.dictionary[attribute], !(value is NSNull) else {
                     return nil
                 }
-                return LovelaceValue(any: value).stringValue ?? String(describing: value)
+                return HADashboardValue(any: value).stringValue ?? String(describing: value)
             },
             viewColumns: viewColumns,
             userId: hass.user?.id,

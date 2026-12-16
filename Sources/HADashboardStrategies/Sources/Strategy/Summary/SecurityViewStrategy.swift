@@ -8,23 +8,23 @@ enum SecurityViewStrategy {
     static let type = "security"
 
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
+    ) -> HADashboardValue {
         let filters = HomeSummary.security.filters
         let entities = filters.find(in: hass, excluding: config["hidden"]?.stringArrayValue ?? [])
-        func tile(_ entityId: String) -> LovelaceValue {
-            LovelaceStrategyCards.areaTile(for: entityId, in: hass, includesFeature: false)
+        func tile(_ entityId: String) -> HADashboardValue {
+            HADashboardStrategyCards.areaTile(for: entityId, in: hass, includesFeature: false)
         }
 
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
 
         let favorites = (config["favorite_entities"]?.stringArrayValue ?? []).filter { entityId in
             hass.states[entityId] != nil && filters.contains { $0.matches(entityId, in: hass) }
         }
         if !favorites.isEmpty {
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.favorites),
                 "heading_style": "title",
@@ -32,7 +32,7 @@ enum SecurityViewStrategy {
             sections.append([
                 "type": "grid",
                 "column_span": 2,
-                "cards": .array([heading] + favorites.map(LovelaceStrategyCards.favorite)),
+                "cards": .array([heading] + favorites.map(HADashboardStrategyCards.favorite)),
             ])
         }
 
@@ -52,25 +52,25 @@ enum SecurityViewStrategy {
         }
 
         // Beside the devices: the alerts that are active, over the day's activity.
-        var sidebarSections: [LovelaceValue] = []
+        var sidebarSections: [HADashboardValue] = []
         let alerts = SecurityAlertEntity.list(from: config["alert_entities"])
             .filter { !SecurityAlertEntity.activeStates(for: $0.entity).isEmpty }
-        let alertVisibilities: [LovelaceValue] = alerts.map { alert in
+        let alertVisibilities: [HADashboardValue] = alerts.map { alert in
             let states = SecurityAlertEntity.activeStates(for: alert.entity)
             return [
                 "condition": "state",
                 "entity": .string(alert.entity),
-                "state": states.count == 1 ? .string(states[0]) : LovelaceValue(states),
+                "state": states.count == 1 ? .string(states[0]) : HADashboardValue(states),
             ]
         }
-        let anyAlertActive: LovelaceValue = ["condition": "or", "conditions": .array(alertVisibilities)]
+        let anyAlertActive: HADashboardValue = ["condition": "or", "conditions": .array(alertVisibilities)]
         if !alerts.isEmpty {
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.activeAlerts),
                 "heading_style": "title",
             ]
-            let cards: [LovelaceValue] = zip(alerts, alertVisibilities).map { alert, visibility in
+            let cards: [HADashboardValue] = zip(alerts, alertVisibilities).map { alert, visibility in
                 [
                     "type": "alert",
                     "entity": .string(alert.entity),
@@ -96,7 +96,7 @@ enum SecurityViewStrategy {
                     ["type": "heading", "heading": .string(strings.activity), "heading_style": "title"],
                     [
                         "type": "logbook",
-                        "target": ["entity_id": LovelaceValue(logbookEntities)],
+                        "target": ["entity_id": HADashboardValue(logbookEntities)],
                         "hours_to_show": 24,
                         "grid_options": ["columns": 12],
                     ],
@@ -104,7 +104,7 @@ enum SecurityViewStrategy {
             ])
         }
 
-        var sidebar: LovelaceValue = .null
+        var sidebar: HADashboardValue = .null
         if !sidebarSections.isEmpty {
             sidebar = [
                 "sections": .array(sidebarSections),

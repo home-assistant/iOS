@@ -9,9 +9,9 @@ import Shared
 /// and the states the entities were in. It is a cache: losing it costs a moment of loading.
 struct NativeHomeCache {
     /// The server's answers the home dashboard is generated from, by a name for each.
-    var responses: [String: LovelaceValue] = [:]
+    var responses: [String: HADashboardValue] = [:]
     /// The configuration of each of the user's dashboards, by the first component of its address.
-    var dashboards: [String: LovelaceValue] = [:]
+    var dashboards: [String: HADashboardValue] = [:]
     var entities: [HAEntity] = []
 
     private static let filePrefix = "native-home-"
@@ -29,8 +29,8 @@ struct NativeHomeCache {
             return nil
         }
         var cache = NativeHomeCache()
-        cache.responses = (root["responses"] as? [String: Any] ?? [:]).mapValues(LovelaceValue.init(any:))
-        cache.dashboards = (root["dashboards"] as? [String: Any] ?? [:]).mapValues(LovelaceValue.init(any:))
+        cache.responses = (root["responses"] as? [String: Any] ?? [:]).mapValues(HADashboardValue.init(any:))
+        cache.dashboards = (root["dashboards"] as? [String: Any] ?? [:]).mapValues(HADashboardValue.init(any:))
         cache.entities = (root["states"] as? [[String: Any]] ?? []).compactMap { state in
             guard let entityId = state["entity_id"] as? String, let value = state["state"] as? String else {
                 return nil

@@ -31,7 +31,7 @@ public struct DashboardDevice: Equatable, Sendable {
     }
 
     /// Reads the reply to `config/device_registry/list`.
-    public static func list(from value: LovelaceValue) -> [DashboardDevice] {
+    public static func list(from value: HADashboardValue) -> [DashboardDevice] {
         (value.arrayValue ?? []).compactMap { entry in
             guard let id = entry["id"]?.stringValue else {
                 return nil

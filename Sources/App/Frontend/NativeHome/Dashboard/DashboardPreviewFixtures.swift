@@ -72,7 +72,7 @@ enum DashboardPreviewFixtures {
             DashboardEntityState(
                 entityId: entity.entityId,
                 state: entity.state,
-                attributes: LovelaceValue(any: entity.attributes.dictionary).objectValue ?? [:]
+                attributes: HADashboardValue(any: entity.attributes.dictionary).objectValue ?? [:]
             )
         },
         entities: [
@@ -126,16 +126,16 @@ enum DashboardPreviewFixtures {
         return context
     }()
 
-    static let resolver = LovelaceStrategyResolver(hass: hass)
+    static let resolver = HADashboardStrategyResolver(hass: hass)
 
     /// The home dashboard's overview for the preview home.
-    static var overview: LovelaceView {
+    static var overview: HADashboardView {
         view(atPath: "overview")
     }
 
     /// A view of the home dashboard for the preview home, generated as the app would.
-    static func view(atPath path: String) -> LovelaceView {
-        let options: LovelaceValue = [
+    static func view(atPath path: String) -> HADashboardView {
+        let options: HADashboardValue = [
             "type": "home",
             "home_panel": true,
             "favorite_entities": ["light.ceiling", "climate.living_room", "lock.front_door"],
@@ -146,30 +146,30 @@ enum DashboardPreviewFixtures {
     }
 
     /// The first card of a type in a view of the preview home.
-    static func card(type: String, inViewAtPath path: String = "overview") -> LovelaceCard? {
+    static func card(type: String, inViewAtPath path: String = "overview") -> HADashboardCard? {
         let view = view(atPath: path)
         let sections = view.sections + (view.sidebar?.sections ?? [])
         return (sections.flatMap(\.cards) + view.cards).first { $0.type == type }
     }
 
-    static func tile(_ entityId: String, features: [String] = []) -> LovelaceTileCard {
-        LovelaceTileCard(entity: entityId, features: features.map(LovelaceCardFeature.init(type:)))
+    static func tile(_ entityId: String, features: [String] = []) -> HADashboardTileCard {
+        HADashboardTileCard(entity: entityId, features: features.map(HADashboardCardFeature.init(type:)))
     }
 
-    static func homeSummary(_ summary: String) -> LovelaceHomeSummaryCard {
-        LovelaceHomeSummaryCard(value: ["summary": .string(summary)])
+    static func homeSummary(_ summary: String) -> HADashboardHomeSummaryCard {
+        HADashboardHomeSummaryCard(value: ["summary": .string(summary)])
     }
 
-    static let shortcut = LovelaceShortcutCard(value: [
+    static let shortcut = HADashboardShortcutCard(value: [
         "label": "Energy",
         "icon": "mdi:lightning-bolt",
         "color": "amber",
         "tap_action": ["action": "navigate", "navigation_path": "/energy"],
     ])
 
-    static let systemSummary = LovelaceSystemSummaryCard(value: [:])
+    static let systemSummary = HADashboardSystemSummaryCard(value: [:])
 
-    static let headingButtonBadge = LovelaceHeadingBadge(value: [
+    static let headingButtonBadge = HADashboardHeadingBadge(value: [
         "type": "button",
         "icon": "mdi:power",
         "color": "orange",
@@ -177,7 +177,7 @@ enum DashboardPreviewFixtures {
     ])
 
     /// A card written in YAML, for a preview that wants one particular configuration.
-    static func card(yaml: String) -> LovelaceCard {
-        (try? LovelaceParser.card(yaml: yaml)) ?? LovelaceParser.card(from: ["type": "error"])
+    static func card(yaml: String) -> HADashboardCard {
+        (try? HADashboardParser.card(yaml: yaml)) ?? HADashboardParser.card(from: ["type": "error"])
     }
 }

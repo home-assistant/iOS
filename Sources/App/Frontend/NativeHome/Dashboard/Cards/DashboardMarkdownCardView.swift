@@ -8,7 +8,7 @@ import SwiftUI
 struct DashboardMarkdownCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceMarkdownCard
+    let card: HADashboardMarkdownCard
 
     var body: some View {
         let content = card.content.replacingOccurrences(of: "{{ user }}", with: context.hass.user?.name ?? "")
@@ -23,11 +23,11 @@ struct DashboardMarkdownCardView: View {
 
 #Preview {
     VStack {
-        DashboardMarkdownCardView(card: LovelaceMarkdownCard(value: [
+        DashboardMarkdownCardView(card: HADashboardMarkdownCard(value: [
             "content": "## Welcome {{ user }}",
             "text_only": true,
         ]))
-        DashboardMarkdownCardView(card: LovelaceMarkdownCard(value: ["content": "Some **bold** words in a card."]))
+        DashboardMarkdownCardView(card: HADashboardMarkdownCard(value: ["content": "Some **bold** words in a card."]))
     }
     .padding()
     .environmentObject(DashboardPreviewFixtures.context)

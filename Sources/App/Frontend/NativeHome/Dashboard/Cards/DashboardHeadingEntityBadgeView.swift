@@ -6,9 +6,9 @@ struct DashboardHeadingEntityBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
 
-    private let badge: LovelaceHeadingEntityBadge
+    private let badge: HADashboardHeadingEntityBadge
 
-    init(badge: LovelaceHeadingEntityBadge, entity: DashboardEntityObservable) {
+    init(badge: HADashboardHeadingEntityBadge, entity: DashboardEntityObservable) {
         self.badge = badge
         self.entity = entity
     }
@@ -35,7 +35,7 @@ struct DashboardHeadingEntityBadgeView: View {
 }
 
 #Preview {
-    if let badge = LovelaceHeadingEntityBadge(value: ["entity": "sensor.remote_battery"]) {
+    if let badge = HADashboardHeadingEntityBadge(value: ["entity": "sensor.remote_battery"]) {
         DashboardHeadingEntityBadgeView(
             badge: badge,
             entity: DashboardPreviewFixtures.context.states.observable(for: "sensor.remote_battery")

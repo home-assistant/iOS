@@ -9,7 +9,7 @@ struct DashboardViewHeaderView: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dashboardViewColumns) private var viewColumns
 
-    let view: LovelaceView
+    let view: HADashboardView
 
     var body: some View {
         let card = view.header?.card

@@ -4,7 +4,7 @@ A port of the Home Assistant frontend's dashboard strategies: the code that gene
 dashboards (Home, and its Lights, Climate and Security summaries) from a home's registries.
 
 A generated dashboard has no configuration on the server: the frontend builds it in the browser.
-This package builds the same configuration, as `LovelaceValue`, and hands it to the parser of
+This package builds the same configuration, as `HADashboardValue`, and hands it to the parser of
 [HADashboardKit](https://github.com/bgoncal/HADashboardKit) like any other dashboard. The parser
 knows nothing of this package.
 
@@ -12,7 +12,7 @@ It has no UI and knows nothing about the app: no `Current`, no `L10n`, no HAKit.
 dependency is `HADashboardKit`.
 
 ```swift
-let resolver = LovelaceStrategyResolver(hass: snapshot, strings: strings)
+let resolver = HADashboardStrategyResolver(hass: snapshot, strings: strings)
 let dashboard = resolver.homeDashboard(options: options)   // the list of views
 let view = resolver.view(dashboard.views[0])               // one view, generated when opened
 let lights = resolver.summaryView(panel: "light")          // a summary panel
@@ -43,7 +43,7 @@ let lights = resolver.summaryView(panel: "light")          // a summary panel
 
 A strategy takes a `HomeAssistantSnapshot` and returns the same configuration the frontend would.
 The home dashboard is two levels of strategy: the dashboard generates its list of views, and each
-view generates its sections when it is opened (`LovelaceStrategyResolver.view(_:)`).
+view generates its sections when it is opened (`HADashboardStrategyResolver.view(_:)`).
 
 Reconciled against `home-assistant/frontend` `dev` as of 2026-12-16.
 

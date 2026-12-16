@@ -7,9 +7,9 @@ struct DashboardAlertBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
 
-    private let badge: LovelaceAlertBadge
+    private let badge: HADashboardAlertBadge
 
-    init(badge: LovelaceAlertBadge, entity: DashboardEntityObservable) {
+    init(badge: HADashboardAlertBadge, entity: DashboardEntityObservable) {
         self.badge = badge
         self.entity = entity
     }
@@ -38,7 +38,7 @@ struct DashboardAlertBadgeView: View {
 }
 
 #Preview {
-    if let badge = LovelaceAlertBadge(value: ["entity": "lock.front_door", "show_state": true]) {
+    if let badge = HADashboardAlertBadge(value: ["entity": "lock.front_door", "show_state": true]) {
         DashboardAlertBadgeView(
             badge: badge,
             entity: DashboardPreviewFixtures.context.states.observable(for: "lock.front_door")

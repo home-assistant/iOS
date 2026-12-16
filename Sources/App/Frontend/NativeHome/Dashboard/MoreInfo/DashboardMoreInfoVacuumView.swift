@@ -26,7 +26,7 @@ struct DashboardMoreInfoVacuumView: View {
         let isUnavailable = entity.state == "unavailable"
         let isCleaning = entity.state == "cleaning"
         let speeds = attributes.strings("fan_speed_list")
-        let call: (String, [String: LovelaceValue]) -> Void = { service, data in
+        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: "vacuum", service: service, entityId: entity.entityId, data: data)
         }
         let command: (Int, String, MaterialDesignIcons, String)

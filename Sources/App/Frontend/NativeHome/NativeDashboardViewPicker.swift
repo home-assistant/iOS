@@ -7,7 +7,7 @@ import SwiftUI
 /// The segments keep their own width. With more of them than the screen is wide, the control
 /// scrolls sideways rather than squeezing its labels.
 struct NativeDashboardViewPicker: View {
-    let views: [LovelaceView]
+    let views: [HADashboardView]
     let selection: String
     let onSelect: (String) -> Void
 

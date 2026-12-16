@@ -7,17 +7,17 @@ struct DashboardPictureCardView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var image: UIImage?
 
-    private let card: LovelacePictureCard
+    private let card: HADashboardPictureCard
 
     /// - Parameter entity: The card's `image_entity`, whose picture is shown in place of `image`.
-    init(card: LovelacePictureCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardPictureCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }
 
     var body: some View {
         let path = entity.entity?.attributes.dictionary["entity_picture"] as? String ?? card.image
-        let hasAction = card.tapAction != nil && card.tapAction != LovelaceAction.none
+        let hasAction = card.tapAction != nil && card.tapAction != HADashboardAction.none
         Group {
             if let image {
                 Image(uiImage: image)

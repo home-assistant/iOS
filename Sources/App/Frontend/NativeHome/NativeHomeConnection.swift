@@ -19,7 +19,7 @@ struct NativeHomeConnection {
     ///
     /// - Returns: `nil` when the server refused the command (it does not know it, or the user may
     ///   not run it) or the task was cancelled.
-    func value(_ type: String, data: [String: Any] = [:]) async -> LovelaceValue? {
+    func value(_ type: String, data: [String: Any] = [:]) async -> HADashboardValue? {
         let request = NativeHomePendingRequest()
         let reply = await withTaskCancellationHandler {
             await withCheckedContinuation { (continuation: CheckedContinuation<HAData?, Never>) in
@@ -37,17 +37,17 @@ struct NativeHomeConnection {
         } onCancel: {
             request.cancel()
         }
-        return reply.map(LovelaceValue.init(data:))
+        return reply.map(HADashboardValue.init(data:))
     }
 
     /// Subscribes to a command that keeps sending messages.
     func subscribe(
         _ type: String,
         data: [String: Any] = [:],
-        handler: @escaping @MainActor (LovelaceValue) -> Void
+        handler: @escaping @MainActor (HADashboardValue) -> Void
     ) -> HACancellable {
         connection.subscribe(to: HARequest(type: .webSocket(type), data: data)) { _, data in
-            let value = LovelaceValue(data: data)
+            let value = HADashboardValue(data: data)
             Task { @MainActor in
                 handler(value)
             }
@@ -64,7 +64,7 @@ struct NativeHomeConnection {
     }
 
     /// Calls an action.
-    func callService(_ call: LovelaceServiceCall) {
+    func callService(_ call: HADashboardServiceCall) {
         var data: [String: Any] = ["domain": call.domain, "service": call.service]
         if let target = call.target {
             data["target"] = target.anyValue

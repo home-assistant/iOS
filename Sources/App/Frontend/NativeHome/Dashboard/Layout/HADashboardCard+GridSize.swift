@@ -1,17 +1,17 @@
 import Shared
 
-extension LovelaceCard {
+extension HADashboardCard {
     /// The size the card takes in a section's grid: its own `grid_options` over what its type asks
     /// for, which is each frontend card's `getGridOptions`.
-    var gridSize: LovelaceCardGridSize {
-        LovelaceCardGridSize(options: gridOptions.merged(over: defaultGridOptions))
+    var gridSize: HADashboardCardGridSize {
+        HADashboardCardGridSize(options: gridOptions.merged(over: defaultGridOptions))
     }
 
     /// What the card's type asks for when the configuration says nothing.
-    private var defaultGridOptions: LovelaceGridOptions {
+    private var defaultGridOptions: HADashboardGridOptions {
         switch content {
         case .heading:
-            return LovelaceGridOptions(columns: .full, rows: .auto, minColumns: 3)
+            return HADashboardGridOptions(columns: .full, rows: .auto, minColumns: 3)
         case let .tile(tile):
             return Self.tileGridOptions(
                 isVertical: tile.isVertical,
@@ -39,43 +39,43 @@ extension LovelaceCard {
         case let .conditional(conditional):
             return conditional.card.gridOptions.merged(over: conditional.card.defaultGridOptions)
         case .entities:
-            return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 3)
         case let .button(button):
             // The frontend gives these cards a number of rows; here they are as tall as what they
             // show, which is what keeps a large text size from being cut off.
             let isLarge = button.showsIcon && (button.showsName || button.showsState)
-            return LovelaceGridOptions(columns: .count(isLarge ? 6 : 3), rows: .auto, minColumns: 2)
+            return HADashboardGridOptions(columns: .count(isLarge ? 6 : 3), rows: .auto, minColumns: 2)
         case .entity:
-            return LovelaceGridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2)
+            return HADashboardGridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2)
         case let .sensor(sensor):
             // Two rows in the frontend, which squeezes the graph into what the value leaves of
             // them. Here a card with a graph is as tall as both need.
-            return LovelaceGridOptions(
+            return HADashboardGridOptions(
                 columns: .count(6),
                 rows: sensor.showsGraph ? .auto : .count(2),
                 minColumns: 6,
                 minRows: 2
             )
         case .thermostat, .weatherForecast:
-            return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
+            return HADashboardGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
         case .alert:
             return Self.tileGridOptions(isVertical: false)
         case .toggleGroup:
-            return LovelaceGridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1)
+            return HADashboardGridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1)
         case .clock:
-            return LovelaceGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
+            return HADashboardGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
              .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .unknown:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
             // tall as the content.
-            return LovelaceGridOptions()
+            return HADashboardGridOptions()
         }
     }
 
     /// `hui-tile-card`'s sizing, which every tile-shaped card repeats.
     /// How many of a card's features take room on it. One with no model is not drawn, and a row
     /// kept for it would be a hole in the card.
-    private static func modelledCount(of features: [LovelaceCardFeature]) -> Int {
+    private static func modelledCount(of features: [HADashboardCardFeature]) -> Int {
         features.filter { feature in
             if case .unknown = feature.kind {
                 return false
@@ -88,7 +88,7 @@ extension LovelaceCard {
         isVertical: Bool,
         featureCount: Int = 0,
         isInline: Bool = false
-    ) -> LovelaceGridOptions {
+    ) -> HADashboardGridOptions {
         var rows = 1
         var minColumns = 6
         if featureCount > 0 {
@@ -106,6 +106,6 @@ extension LovelaceCard {
             rows += 1
             minColumns = 3
         }
-        return LovelaceGridOptions(columns: .count(6), rows: .count(rows), minColumns: minColumns, minRows: rows)
+        return HADashboardGridOptions(columns: .count(6), rows: .count(rows), minColumns: minColumns, minRows: rows)
     }
 }

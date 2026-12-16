@@ -7,19 +7,19 @@ enum HomeMediaPlayersViewStrategy {
     static let type = "home-media-players"
     static let path = "media-players"
 
-    static func generate(hass: HomeAssistantSnapshot, strings: HomeDashboardStrings) -> LovelaceValue {
+    static func generate(hass: HomeAssistantSnapshot, strings: HomeDashboardStrings) -> HADashboardValue {
         let home = AreasFloorHierarchy(floors: hass.floors, areas: hass.areas)
         let players = HomeSummary.mediaPlayers.filters.find(among: hass.entityIds, in: hass)
         let floorCount = home.floors.count + (home.areas.isEmpty ? 0 : 1)
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
 
-        func card(_ entityId: String) -> LovelaceValue {
+        func card(_ entityId: String) -> HADashboardValue {
             ["type": "media-control", "entity": .string(entityId)]
         }
 
         /// A subtitle per area that has players, followed by them.
-        func areaCards(_ areaIds: [String]) -> [LovelaceValue] {
-            var cards: [LovelaceValue] = []
+        func areaCards(_ areaIds: [String]) -> [HADashboardValue] {
+            var cards: [HADashboardValue] = []
             for areaId in areaIds {
                 guard let area = hass.area(areaId) else {
                     continue
@@ -51,7 +51,7 @@ enum HomeMediaPlayersViewStrategy {
             guard !cards.isEmpty else {
                 continue
             }
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(floorCount > 1 ? floor.name : strings.areas),
                 "icon": .string(floor.displayIcon),
@@ -62,7 +62,7 @@ enum HomeMediaPlayersViewStrategy {
         if !home.areas.isEmpty {
             let cards = areaCards(home.areas)
             if !cards.isEmpty {
-                let heading: LovelaceValue = [
+                let heading: HADashboardValue = [
                     "type": "heading",
                     "heading": .string(floorCount > 1 ? strings.otherAreas : strings.areas),
                 ]
@@ -73,7 +73,7 @@ enum HomeMediaPlayersViewStrategy {
         let unassignedFilter = EntityFilter(area: [nil])
         let unassigned = players.filter { unassignedFilter.matches($0, in: hass) }
         if !unassigned.isEmpty {
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(sections.isEmpty ? strings.mediaPlayers : strings.otherMediaPlayers),
             ]

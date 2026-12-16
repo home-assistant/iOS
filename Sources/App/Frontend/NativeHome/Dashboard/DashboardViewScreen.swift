@@ -6,7 +6,7 @@ struct DashboardViewScreen: View {
     @Environment(\.dashboardIsObscured) private var isObscured
     @Environment(\.dashboardStatusMessage) private var statusMessage
 
-    let view: LovelaceView
+    let view: HADashboardView
 
     /// The widest a column of cards grows in the layouts that have a single one.
     private static let maximumColumnWidth = HADashboardColumns.maximumColumnWidth

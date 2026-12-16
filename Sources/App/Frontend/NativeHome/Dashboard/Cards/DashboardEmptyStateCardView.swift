@@ -6,7 +6,7 @@ import SwiftUI
 struct DashboardEmptyStateCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceEmptyStateCard
+    let card: HADashboardEmptyStateCard
 
     var body: some View {
         HAEmptyStateView(

@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardHeadingCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceHeadingCard
+    let card: HADashboardHeadingCard
 
     var body: some View {
         HAHeadingCard(
@@ -33,7 +33,10 @@ struct DashboardHeadingCardView: View {
            case let .heading(heading) = card.content {
             DashboardHeadingCardView(card: heading)
         }
-        DashboardHeadingCardView(card: LovelaceHeadingCard(value: ["heading": "Kitchen", "heading_style": "subtitle"]))
+        DashboardHeadingCardView(card: HADashboardHeadingCard(value: [
+            "heading": "Kitchen",
+            "heading_style": "subtitle",
+        ]))
     }
     .padding()
     .environmentObject(DashboardPreviewFixtures.context)

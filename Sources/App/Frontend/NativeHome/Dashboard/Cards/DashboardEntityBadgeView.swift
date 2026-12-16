@@ -8,9 +8,9 @@ struct DashboardEntityBadgeView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var picture: UIImage?
 
-    private let badge: LovelaceEntityBadge
+    private let badge: HADashboardEntityBadge
 
-    init(badge: LovelaceEntityBadge, entity: DashboardEntityObservable) {
+    init(badge: HADashboardEntityBadge, entity: DashboardEntityObservable) {
         self.badge = badge
         self.entity = entity
     }
@@ -76,13 +76,13 @@ struct DashboardEntityBadgeView: View {
 
 #Preview {
     HStack {
-        if let badge = LovelaceEntityBadge(value: ["entity": "sensor.living_room_temperature", "color": "red"]) {
+        if let badge = HADashboardEntityBadge(value: ["entity": "sensor.living_room_temperature", "color": "red"]) {
             DashboardEntityBadgeView(
                 badge: badge,
                 entity: DashboardPreviewFixtures.context.states.observable(for: "sensor.living_room_temperature")
             )
         }
-        if let badge = LovelaceEntityBadge(value: ["entity": "light.ceiling", "show_name": true]) {
+        if let badge = HADashboardEntityBadge(value: ["entity": "light.ceiling", "show_name": true]) {
             DashboardEntityBadgeView(
                 badge: badge,
                 entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling")

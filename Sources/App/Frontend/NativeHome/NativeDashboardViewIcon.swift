@@ -4,7 +4,7 @@ import SwiftUI
 /// The icon a dashboard's view was given, as the frontend shows on its tab. Nothing for a view
 /// without one.
 struct NativeDashboardViewIcon: View {
-    let view: LovelaceView
+    let view: HADashboardView
     var size: CGFloat = 20
 
     var body: some View {

@@ -3,7 +3,7 @@ import HADashboardKit
 
 /// Which control a tile gets for an entity, from what the entity supports: the feature checks of
 /// the frontend's `computeAreaTileCardConfig`.
-enum LovelaceCardFeatureSupport {
+enum HADashboardCardFeatureSupport {
     private static let brightnessColorModes: Set<String> = [
         "brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white",
     ]

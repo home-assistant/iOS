@@ -7,7 +7,7 @@ import HADashboardKit
 /// The home dashboard is two levels of strategy: the dashboard generates a list of views, and each
 /// view generates its sections when it is opened. That keeps opening the dashboard from costing a
 /// pass over every area of the home.
-public struct LovelaceStrategyResolver: Sendable {
+public struct HADashboardStrategyResolver: Sendable {
     public let hass: HomeAssistantSnapshot
     public let strings: HomeDashboardStrings
 
@@ -23,14 +23,14 @@ public struct LovelaceStrategyResolver: Sendable {
     ///
     /// - Parameter options: the `strategy:` mapping the frontend's home panel builds: `type: home`
     ///   with the user's favorites, hidden entities, shortcuts and alert entities.
-    public func homeDashboard(options: LovelaceValue = ["type": "home", "home_panel": true]) -> LovelaceDashboard {
-        dashboard(LovelaceDashboard(views: [], strategy: LovelaceStrategyReference(type: "home", options: options)))
+    public func homeDashboard(options: HADashboardValue = ["type": "home", "home_panel": true]) -> HADashboard {
+        dashboard(HADashboard(views: [], strategy: HADashboardStrategyReference(type: "home", options: options)))
     }
 
     /// The dashboard with its own strategy resolved. Its views may still be strategies, see
     /// ``view(_:)``. A dashboard without a strategy, or with one this resolver does not know, is
     /// returned as it is.
-    public func dashboard(_ dashboard: LovelaceDashboard) -> LovelaceDashboard {
+    public func dashboard(_ dashboard: HADashboard) -> HADashboard {
         guard let strategy = dashboard.strategy else {
             return dashboard
         }
@@ -38,7 +38,7 @@ public struct LovelaceStrategyResolver: Sendable {
         case HomeDashboardStrategy.type:
             let generated = HomeDashboardStrategy.generate(config: strategy.options, hass: hass, strings: strings)
             // What a strategy generates is read the way any other dashboard is.
-            return (try? LovelaceParser.dashboard(from: generated)) ?? dashboard
+            return (try? HADashboardParser.dashboard(from: generated)) ?? dashboard
         default:
             return dashboard
         }
@@ -55,8 +55,8 @@ public struct LovelaceStrategyResolver: Sendable {
     ///
     /// - Parameter options: What the user set for the panel in the frontend: the entities they
     ///   hid, and for security their favorites and alerts.
-    public func summaryView(panel: String, options: LovelaceValue = [:]) -> LovelaceView? {
-        let generated: LovelaceValue
+    public func summaryView(panel: String, options: HADashboardValue = [:]) -> HADashboardView? {
+        let generated: HADashboardValue
         switch panel {
         case LightViewStrategy.type:
             generated = LightViewStrategy.generate(config: options, hass: hass, strings: strings)
@@ -67,14 +67,14 @@ public struct LovelaceStrategyResolver: Sendable {
         default:
             return nil
         }
-        return LovelaceParser.view(from: generated.merging(["path": .string(panel)]))
+        return HADashboardParser.view(from: generated.merging(["path": .string(panel)]))
     }
 
-    public func view(_ view: LovelaceView) -> LovelaceView {
+    public func view(_ view: HADashboardView) -> HADashboardView {
         guard let strategy = view.strategy else {
             return view
         }
-        let generated: LovelaceValue?
+        let generated: HADashboardValue?
         switch strategy.type {
         case HomeOverviewViewStrategy.type:
             generated = HomeOverviewViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
@@ -91,15 +91,15 @@ public struct LovelaceStrategyResolver: Sendable {
             return view
         }
         // What the view said about itself stays, under what the strategy generated.
-        let base: [String: LovelaceValue] = [
-            "title": LovelaceValue(view.title),
-            "path": LovelaceValue(view.path),
-            "icon": LovelaceValue(view.icon),
+        let base: [String: HADashboardValue] = [
+            "title": HADashboardValue(view.title),
+            "path": HADashboardValue(view.path),
+            "icon": HADashboardValue(view.icon),
             "subview": .bool(view.isSubview),
-            "back_path": LovelaceValue(view.backPath),
+            "back_path": HADashboardValue(view.backPath),
         ]
-        let merged = LovelaceValue.object(base.filter { !$0.value.isNull })
+        let merged = HADashboardValue.object(base.filter { !$0.value.isNull })
             .merging(generated.objectValue ?? [:])
-        return LovelaceParser.view(from: merged)
+        return HADashboardParser.view(from: merged)
     }
 }

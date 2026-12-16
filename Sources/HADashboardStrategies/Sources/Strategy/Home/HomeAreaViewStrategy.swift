@@ -14,23 +14,23 @@ enum HomeAreaViewStrategy {
     // One function, as in the frontend: split up, it could no longer be read beside the TypeScript.
     // swiftlint:disable:next cyclomatic_complexity
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue? {
+    ) -> HADashboardValue? {
         guard let areaId = config["area"]?.stringValue, let area = hass.area(areaId) else {
             return nil
         }
         let isHomePanel = config["home_panel"]?.boolValue ?? false
         let isAdmin = hass.user?.isAdmin ?? false
-        func tile(_ entityId: String) -> LovelaceValue {
-            LovelaceStrategyCards.areaTile(for: entityId, in: hass)
+        func tile(_ entityId: String) -> HADashboardValue {
+            HADashboardStrategyCards.areaTile(for: entityId, in: hass)
         }
-        func navigate(_ path: String) -> LovelaceValue {
+        func navigate(_ path: String) -> HADashboardValue {
             ["action": "navigate", "navigation_path": .string(path)]
         }
 
-        var badges: [LovelaceValue] = []
+        var badges: [HADashboardValue] = []
         if let entityId = area.temperatureEntityId, !entityId.isEmpty {
             badges.append(["entity": .string(entityId), "type": "entity", "color": "red"])
         }
@@ -51,15 +51,15 @@ enum HomeAreaViewStrategy {
         let mediaPlayers = entities(of: .mediaPlayers)
         let persons = entities(of: .persons)
 
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
 
         if !light.isEmpty {
-            let anyOn: LovelaceValue = [
+            let anyOn: HADashboardValue = [
                 "condition": "or",
                 "conditions": .array(light.map { ["condition": "state", "entity": .string($0), "state": "on"] }),
             ]
-            let target: LovelaceValue = ["entity_id": LovelaceValue(light)]
-            let heading: LovelaceValue = [
+            let target: HADashboardValue = ["entity_id": HADashboardValue(light)]
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.lights),
                 "icon": .string(HomeSummary.light.icon),
@@ -99,8 +99,12 @@ enum HomeAreaViewStrategy {
             sections.append(["type": "grid", "cards": .array([heading] + light.map(tile))])
         }
 
-        func summarySection(_ summary: HomeSummary, _ entities: [String], tapAction: LovelaceValue) -> LovelaceValue {
-            let heading: LovelaceValue = [
+        func summarySection(
+            _ summary: HomeSummary,
+            _ entities: [String],
+            tapAction: HADashboardValue
+        ) -> HADashboardValue {
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.label(for: summary)),
                 "icon": .string(summary.icon),
@@ -128,7 +132,7 @@ enum HomeAreaViewStrategy {
         let sceneFilter = EntityFilter(domain: ["scene"], entityCategory: ["none"])
         let scenes = areaEntities.filter { sceneFilter.matches($0, in: hass) }
         if !scenes.isEmpty {
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.scenes),
                 "icon": "mdi:palette",
@@ -164,7 +168,7 @@ enum HomeAreaViewStrategy {
         }
 
         let batteryFilter = EntityFilter(domain: ["sensor"], deviceClass: ["battery"])
-        var deviceSections: [LovelaceValue] = []
+        var deviceSections: [HADashboardValue] = []
         for group in groups {
             let batteries = group.entities.filter { batteryFilter.matches($0, in: hass) }
             let entities = group.entities.filter { entityId in
@@ -174,7 +178,7 @@ enum HomeAreaViewStrategy {
                 continue
             }
             let device = group.deviceId.flatMap { hass.devices[$0] }
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(device.map { $0.displayName ?? strings.unnamedDevice } ?? strings.others),
                 "tap_action": device.flatMap { isAdmin ? navigate("/config/devices/device/\($0.id)") : nil } ?? .null,
@@ -199,7 +203,7 @@ enum HomeAreaViewStrategy {
         }
 
         if !automations.isEmpty {
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(strings.automations),
                 "icon": "mdi:robot",
@@ -231,8 +235,8 @@ enum HomeAreaViewStrategy {
         area: DashboardArea,
         showsButtons: Bool,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
-        let buttons: LovelaceValue = [
+    ) -> HADashboardValue {
+        let buttons: HADashboardValue = [
             [
                 "icon": "mdi:plus",
                 "text": .string(strings.areaAddDevice),

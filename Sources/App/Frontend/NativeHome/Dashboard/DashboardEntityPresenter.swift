@@ -13,7 +13,7 @@ struct DashboardEntityPresenter {
     let iconsMap: EntityComponentIconsMap?
     /// The icons each integration gives its own entities, by platform, domain and translation
     /// key: the `resources` of the server's `frontend/get_icons` for the `entity` category.
-    var platformIcons: LovelaceValue?
+    var platformIcons: HADashboardValue?
     /// Lets numeric states be shown with the precision the entity registry holds.
     let serverId: String?
     /// The server's temperature unit, for the attributes that carry none of their own.
@@ -127,12 +127,12 @@ struct DashboardEntityPresenter {
     ///
     /// - Returns: `nil` when the line is hidden or has nothing to say.
     func text(
-        _ content: LovelaceEntityContent?,
-        defaultParts: [LovelaceEntityContentPart],
+        _ content: HADashboardEntityContent?,
+        defaultParts: [HADashboardEntityContentPart],
         entityId: String,
         entity: HAEntity?
     ) -> String? {
-        let parts: [LovelaceEntityContentPart]
+        let parts: [HADashboardEntityContentPart]
         switch content {
         case .hidden:
             return nil
@@ -175,7 +175,7 @@ struct DashboardEntityPresenter {
 
     /// What a tile says under an entity's name when its configuration leaves it alone: the
     /// frontend's `DEFAULT_STATE_CONTENT_DOMAINS`.
-    static func defaultStateParts(forDomain domain: String) -> [LovelaceEntityContentPart] {
+    static func defaultStateParts(forDomain domain: String) -> [HADashboardEntityContentPart] {
         switch domain {
         case "cover", "valve":
             return [.state(variant: nil), .attribute("current_position")]
@@ -205,7 +205,7 @@ struct DashboardEntityPresenter {
         return state
     }
 
-    private func value(of part: LovelaceEntityContentPart, entityId: String, entity: HAEntity?) -> String? {
+    private func value(of part: HADashboardEntityContentPart, entityId: String, entity: HAEntity?) -> String? {
         switch part {
         case let .name(type):
             return name(type, entityId: entityId, entity: entity)
@@ -237,7 +237,7 @@ struct DashboardEntityPresenter {
         }
     }
 
-    private func name(_ type: LovelaceEntityNameType, entityId: String, entity: HAEntity?) -> String? {
+    private func name(_ type: HADashboardEntityNameType, entityId: String, entity: HAEntity?) -> String? {
         let context = hass.context(of: entityId)
         switch type {
         case .entity:

@@ -31,7 +31,7 @@ public struct DashboardFloor: Equatable, Sendable {
     }
 
     /// Reads the reply to `config/floor_registry/list`, in the order the user arranged the floors.
-    public static func list(from value: LovelaceValue) -> [DashboardFloor] {
+    public static func list(from value: HADashboardValue) -> [DashboardFloor] {
         (value.arrayValue ?? []).compactMap { entry in
             guard let floorId = entry["floor_id"]?.stringValue else {
                 return nil

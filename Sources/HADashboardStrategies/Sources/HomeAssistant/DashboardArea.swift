@@ -32,7 +32,7 @@ public struct DashboardArea: Equatable, Sendable {
     }
 
     /// Reads the reply to `config/area_registry/list`, in the order the user arranged the areas.
-    public static func list(from value: LovelaceValue) -> [DashboardArea] {
+    public static func list(from value: HADashboardValue) -> [DashboardArea] {
         (value.arrayValue ?? []).compactMap { entry in
             guard let areaId = entry["area_id"]?.stringValue else {
                 return nil

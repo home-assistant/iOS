@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let badge: LovelaceBadge
+    let badge: HADashboardBadge
 
     var body: some View {
         if badge.visibility.isEmpty {

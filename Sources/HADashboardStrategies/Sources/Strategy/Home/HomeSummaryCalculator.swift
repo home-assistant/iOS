@@ -33,7 +33,10 @@ public struct HomeSummaryCalculator: Sendable {
     }
 
     /// - Parameter state: the current state of an entity, `nil` when there is no such entity.
-    public func status(of card: LovelaceHomeSummaryCard, state: (_ entityId: String) -> String?) -> HomeSummaryStatus {
+    public func status(
+        of card: HADashboardHomeSummaryCard,
+        state: (_ entityId: String) -> String?
+    ) -> HomeSummaryStatus {
         let hidden = Set(card.hiddenEntities)
         func entities(_ summary: HomeSummary) -> [String] {
             (entitiesBySummary[summary] ?? []).filter { !hidden.contains($0) }

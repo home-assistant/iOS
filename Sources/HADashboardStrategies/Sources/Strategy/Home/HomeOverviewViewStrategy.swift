@@ -12,10 +12,10 @@ enum HomeOverviewViewStrategy {
     private static let minimumCommonControls = 8
 
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
+    ) -> HADashboardValue {
         let isHomePanel = config["home_panel"]?.boolValue ?? false
         let isAdmin = hass.user?.isAdmin ?? false
         let allEntities = hass.entityIds
@@ -24,7 +24,7 @@ enum HomeOverviewViewStrategy {
         let favoritesSection = favoritesSection(config: config, hass: hass, strings: strings)
         let summaries = SummaryCards(config: config, hass: hass, strings: strings, allEntities: allEntities)
 
-        let summaryHeading: LovelaceValue = [
+        let summaryHeading: HADashboardValue = [
             "type": "heading",
             "heading": .string(strings.summaries),
             "heading_style": "title",
@@ -32,20 +32,20 @@ enum HomeOverviewViewStrategy {
 
         let alertEntities = SecurityAlertEntity.list(from: config["alert_entities"])
         let alertSeverityEntities = alertEntities.filter { $0.resolvedSeverity(in: hass) == .alert }
-        let alertActiveConditions: [LovelaceValue] = alertSeverityEntities.map { alert in
+        let alertActiveConditions: [HADashboardValue] = alertSeverityEntities.map { alert in
             let states = SecurityAlertEntity.activeStates(for: alert.entity)
             return [
                 "condition": "and",
                 "conditions": [[
                     "condition": "state",
                     "entity": .string(alert.entity),
-                    "state": states.count == 1 ? .string(states[0]) : LovelaceValue(states),
+                    "state": states.count == 1 ? .string(states[0]) : HADashboardValue(states),
                 ]],
             ]
         }
-        let anyAlertActive: LovelaceValue = ["condition": "or", "conditions": .array(alertActiveConditions)]
+        let anyAlertActive: HADashboardValue = ["condition": "or", "conditions": .array(alertActiveConditions)]
 
-        let alertsCard: LovelaceValue? = alertSeverityEntities.isEmpty ? nil : [
+        let alertsCard: HADashboardValue? = alertSeverityEntities.isEmpty ? nil : [
             "type": "home-summary",
             "summary": "alerts",
             "alert_entities": .array(alertSeverityEntities.map(\.value)),
@@ -53,12 +53,12 @@ enum HomeOverviewViewStrategy {
             "visibility": [anyAlertActive],
         ]
 
-        let smallScreen = LovelaceStrategyCards.smallScreenCondition
-        let largeScreen = LovelaceStrategyCards.largeScreenCondition
+        let smallScreen = HADashboardStrategyCards.smallScreenCondition
+        let largeScreen = HADashboardStrategyCards.largeScreenCondition
 
         // On a phone the alerts and summaries are sections of their own; on a wide screen they move
         // to the sidebar.
-        let mobileAlertsSection: LovelaceValue? = alertsCard.map { card in
+        let mobileAlertsSection: HADashboardValue? = alertsCard.map { card in
             [
                 "type": "grid",
                 "column_span": .number(Double(maxColumns)),
@@ -66,7 +66,7 @@ enum HomeOverviewViewStrategy {
                 "cards": [card.merging(["grid_options": ["columns": 6]])],
             ]
         }
-        let mobileSummarySection: LovelaceValue? = summaries.cards.isEmpty ? nil : [
+        let mobileSummarySection: HADashboardValue? = summaries.cards.isEmpty ? nil : [
             "type": "grid",
             "column_span": .number(Double(maxColumns)),
             "visibility": [smallScreen],
@@ -74,7 +74,7 @@ enum HomeOverviewViewStrategy {
                 [summaryHeading] + summaries.cards.map { $0.merging(["grid_options": ["columns": 6]]) }
             ),
         ]
-        let sidebarSection: LovelaceValue? = summaries.cards.isEmpty && alertsCard == nil ? nil : [
+        let sidebarSection: HADashboardValue? = summaries.cards.isEmpty && alertsCard == nil ? nil : [
             "type": "grid",
             "cards": .array(
                 [summaryHeading.merging(["grid_options": ["rows": "auto"]])]
@@ -93,7 +93,7 @@ enum HomeOverviewViewStrategy {
         // Only alerts: the empty state shows while none of them is active.
         let isOnlyAlerts = floorsSections.isEmpty && favoritesSection == nil && !summaries.hasVisibleCards
             && !alertSeverityEntities.isEmpty
-        let emptyStateSection: LovelaceValue? = !isOnlyAlerts ? nil : [
+        let emptyStateSection: HADashboardValue? = !isOnlyAlerts ? nil : [
             "type": "grid",
             "column_span": .number(Double(maxColumns)),
             "cards": [[
@@ -107,7 +107,7 @@ enum HomeOverviewViewStrategy {
             .compactMap { $0 } + floorsSections
 
         let hidesWelcome = config["hide_welcome_message"]?.boolValue ?? false
-        let header: LovelaceValue? = hidesWelcome ? nil : [
+        let header: HADashboardValue? = hidesWelcome ? nil : [
             "layout": "responsive",
             "card": [
                 "type": "markdown",
@@ -127,7 +127,7 @@ enum HomeOverviewViewStrategy {
 
     // MARK: - Areas
 
-    private static func areaCard(_ areaId: String, hass: HomeAssistantSnapshot) -> LovelaceValue {
+    private static func areaCard(_ areaId: String, hass: HomeAssistantSnapshot) -> HADashboardValue {
         let hasTemperature = hass.area(areaId)?.temperatureEntityId?.isEmpty == false
         return [
             "type": "area",
@@ -148,16 +148,16 @@ enum HomeOverviewViewStrategy {
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings,
         allEntities: [String]
-    ) -> [LovelaceValue] {
+    ) -> [HADashboardValue] {
         let home = AreasFloorHierarchy(floors: hass.floors, areas: hass.areas)
         let floorCount = home.floors.count + (home.areas.isEmpty ? 0 : 1)
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
 
         for floorStructure in home.floors where !floorStructure.areas.isEmpty {
             guard let floor = hass.floor(floorStructure.id) else {
                 continue
             }
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(floorCount > 1 ? floor.name : strings.areas),
                 "heading_style": "title",
@@ -212,7 +212,7 @@ enum HomeOverviewViewStrategy {
         } else {
             heading = strings.otherAreas
         }
-        let headingCards: [LovelaceValue] = heading.map { heading in
+        let headingCards: [HADashboardValue] = heading.map { heading in
             [["type": "heading", "heading": .string(heading), "heading_style": "title"]]
         } ?? []
 
@@ -227,21 +227,21 @@ enum HomeOverviewViewStrategy {
     // MARK: - Favorites
 
     private static func favoritesSection(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue? {
+    ) -> HADashboardValue? {
         let favorites = (config["favorite_entities"]?.stringArrayValue ?? []).filter { hass.states[$0] != nil }
-        let heading: LovelaceValue = [
+        let heading: HADashboardValue = [
             "type": "heading",
             "heading": .string(strings.favorites),
             "heading_style": "title",
-            "visibility": [LovelaceStrategyCards.largeScreenCondition],
+            "visibility": [HADashboardStrategyCards.largeScreenCondition],
             "grid_options": ["rows": "auto"],
         ]
 
         if config["hide_suggested_entities"]?.boolValue != true {
-            let pinnedSize = favorites.reduce(0) { $0 + LovelaceStrategyCards.favoriteSize($1) }
+            let pinnedSize = favorites.reduce(0) { $0 + HADashboardStrategyCards.favoriteSize($1) }
             let result = CommonControlsSectionStrategy.generate(
                 limit: max(minimumCommonControls, pinnedSize),
                 includedEntities: favorites,
@@ -258,14 +258,14 @@ enum HomeOverviewViewStrategy {
         return [
             "type": "grid",
             "column_span": .number(Double(maxColumns)),
-            "cards": .array([heading] + favorites.map(LovelaceStrategyCards.favorite)),
+            "cards": .array([heading] + favorites.map(HADashboardStrategyCards.favorite)),
         ]
     }
 
     // MARK: - Empty state
 
-    private static func emptyStateCard(showsButtons: Bool, strings: HomeDashboardStrings) -> LovelaceValue {
-        let buttons: LovelaceValue = [
+    private static func emptyStateCard(showsButtons: Bool, strings: HomeDashboardStrings) -> HADashboardValue {
+        let buttons: HADashboardValue = [
             [
                 "icon": "mdi:plus",
                 "text": .string(strings.welcomeAddDevice),
@@ -295,13 +295,13 @@ enum HomeOverviewViewStrategy {
 
     /// The row of summaries and shortcuts, in the order the user arranged it.
     private struct SummaryCards {
-        let cards: [LovelaceValue]
+        let cards: [HADashboardValue]
         /// Whether any card always shows. The repairs, updates and discovered-devices cards hide
         /// themselves while they have nothing to count, so they do not make a view non-empty.
         let hasVisibleCards: Bool
 
         init(
-            config: LovelaceValue,
+            config: HADashboardValue,
             hass: HomeAssistantSnapshot,
             strings: HomeDashboardStrings,
             allEntities: [String]
@@ -310,11 +310,11 @@ enum HomeOverviewViewStrategy {
             func hidden(_ key: String) -> [String] {
                 config[key]?.stringArrayValue ?? []
             }
-            func hiddenValue(_ key: String) -> LovelaceValue {
+            func hiddenValue(_ key: String) -> HADashboardValue {
                 let entities = hidden(key)
-                return entities.isEmpty ? .null : LovelaceValue(entities)
+                return entities.isEmpty ? .null : HADashboardValue(entities)
             }
-            func navigate(_ path: String) -> LovelaceValue {
+            func navigate(_ path: String) -> HADashboardValue {
                 ["action": "navigate", "navigation_path": .string(path)]
             }
             /// The maintenance and energy panels are told where "back" leads when opened from the
@@ -326,7 +326,7 @@ enum HomeOverviewViewStrategy {
             let alertEntities = config["alert_entities"]?.arrayValue ?? []
             let energy = hass.energyPreferences
 
-            var cards: [LovelaceValue] = [
+            var cards: [HADashboardValue] = [
                 // Each of these three is for administrators only and hides itself while empty.
                 ["type": "repairs", "hide_empty": true, "tap_action": navigate("/config/repairs?historyBack=1")],
                 ["type": "updates", "hide_empty": true, "tap_action": navigate("/config/updates?historyBack=1")],
@@ -355,9 +355,9 @@ enum HomeOverviewViewStrategy {
                 case let .custom(path, label, icon, color):
                     cards.append([
                         "type": "shortcut",
-                        "label": LovelaceValue(label),
-                        "icon": LovelaceValue(icon),
-                        "color": LovelaceValue(color),
+                        "label": HADashboardValue(label),
+                        "icon": HADashboardValue(icon),
+                        "color": HADashboardValue(color),
                         "tap_action": navigate(path),
                     ])
                 }
@@ -373,12 +373,12 @@ enum HomeOverviewViewStrategy {
             strings: HomeDashboardStrings,
             allEntities: [String],
             hidden: (String) -> [String],
-            hiddenValue: (String) -> LovelaceValue,
-            navigate: (String) -> LovelaceValue,
+            hiddenValue: (String) -> HADashboardValue,
+            navigate: (String) -> HADashboardValue,
             panelPath: (String) -> String,
-            alertEntities: [LovelaceValue],
+            alertEntities: [HADashboardValue],
             energy: DashboardEnergyPreferences?
-        ) -> LovelaceValue? {
+        ) -> HADashboardValue? {
             switch key {
             case "light":
                 guard hass.panels.contains("light"),

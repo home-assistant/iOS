@@ -12,9 +12,9 @@ struct DashboardSystemSummaryCardView: View {
     @ObservedObject private var states: DashboardStateStore
 
     private let kind: DashboardSystemSummaryKind
-    private let card: LovelaceSystemSummaryCard
+    private let card: HADashboardSystemSummaryCard
 
-    init(kind: DashboardSystemSummaryKind, card: LovelaceSystemSummaryCard, states: DashboardStateStore) {
+    init(kind: DashboardSystemSummaryKind, card: HADashboardSystemSummaryCard, states: DashboardStateStore) {
         self.kind = kind
         self.card = card
         self.states = states
@@ -54,7 +54,7 @@ struct DashboardSystemSummaryCardView: View {
             case (.discoveredDevices, _): Strings.DiscoveredDevices.Count.other(count)
             }
             // Each card has a place it leads to when its configuration names none.
-            let fallback: LovelaceAction = switch kind {
+            let fallback: HADashboardAction = switch kind {
             case .repairs: .navigate(path: "/config/repairs", replace: false)
             case .updates: .navigate(path: "/config/updates", replace: false)
             case .discoveredDevices: .navigate(path: "/config/integrations/dashboard", replace: false)

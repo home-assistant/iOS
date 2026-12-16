@@ -10,9 +10,9 @@ struct DashboardThermostatCardView: View {
     @StateObject private var low = DashboardControlValue(delay: .seconds(1))
     @StateObject private var high = DashboardControlValue(delay: .seconds(1))
 
-    private let card: LovelaceThermostatCard
+    private let card: HADashboardThermostatCard
 
-    init(card: LovelaceThermostatCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardThermostatCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }
@@ -37,7 +37,7 @@ struct DashboardThermostatCardView: View {
         let mode = ClimateHvacMode.localizedTitle(forMode: climate.hvacMode)
         // The measured temperature, under the target it is being brought to.
         let current = climate.currentTemperature.map { "\(DashboardEntityPresenter.format($0)) \(unit)" }
-        let setTemperature: ([String: LovelaceValue]) -> Void = { data in
+        let setTemperature: ([String: HADashboardValue]) -> Void = { data in
             context.callService(domain: "climate", service: "set_temperature", entityId: card.entity, data: data)
         }
         let sendRange: () -> Void = {

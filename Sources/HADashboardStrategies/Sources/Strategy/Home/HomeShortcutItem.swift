@@ -22,7 +22,7 @@ enum HomeShortcutItem: Equatable {
 
     /// The saved list with the built-in summaries it does not mention appended, and the ones that
     /// no longer exist dropped: the frontend's `resolveShortcutItems`.
-    static func resolve(_ saved: LovelaceValue?) -> [HomeShortcutItem] {
+    static func resolve(_ saved: HADashboardValue?) -> [HomeShortcutItem] {
         var result: [HomeShortcutItem] = []
         var seenSummaryKeys: Set<String> = []
         for item in saved?.arrayValue ?? [] {

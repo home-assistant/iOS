@@ -4,9 +4,9 @@ import SwiftUI
 /// The `logbook` card: what a set of entities did over the last hours, newest first.
 struct DashboardLogbookCardView: View {
     @EnvironmentObject private var context: DashboardContext
-    @State private var events: [LovelaceValue]?
+    @State private var events: [HADashboardValue]?
 
-    let card: LovelaceLogbookCard
+    let card: HADashboardLogbookCard
 
     /// How many entries a card shows: a day of a busy home is hundreds.
     private static let entryLimit = 20

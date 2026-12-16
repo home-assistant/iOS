@@ -11,9 +11,9 @@ struct DashboardPictureEntityCardView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var image: UIImage?
 
-    private let card: LovelacePictureEntityCard
+    private let card: HADashboardPictureEntityCard
 
-    init(card: LovelacePictureEntityCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardPictureEntityCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }
@@ -85,7 +85,7 @@ struct DashboardPictureEntityCardView: View {
 }
 
 #Preview {
-    if let card = LovelacePictureEntityCard(value: ["entity": "camera.front_door", "show_state": false]) {
+    if let card = HADashboardPictureEntityCard(value: ["entity": "camera.front_door", "show_state": false]) {
         DashboardPictureEntityCardView(
             card: card,
             entity: DashboardPreviewFixtures.context.states.observable(for: "camera.front_door")

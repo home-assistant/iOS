@@ -7,9 +7,9 @@ struct DashboardSensorCardView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var history: [Double] = []
 
-    private let card: LovelaceSensorCard
+    private let card: HADashboardSensorCard
 
-    init(card: LovelaceSensorCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardSensorCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }

@@ -21,7 +21,7 @@ struct DashboardMoreInfoHumidifierView: View {
         let humidity = attributes.number("humidity")
         let current = attributes.number("current_humidity")
         let modes = attributes.strings("available_modes")
-        let call: (String, [String: LovelaceValue]) -> Void = { service, data in
+        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: "humidifier", service: service, entityId: entity.entityId, data: data)
         }
         HAMoreInfoHumidifier(

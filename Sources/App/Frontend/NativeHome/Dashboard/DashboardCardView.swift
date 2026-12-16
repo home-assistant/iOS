@@ -8,7 +8,7 @@ import SwiftUI
 struct DashboardCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceCard
+    let card: HADashboardCard
 
     var body: some View {
         let states = context.states

@@ -5,9 +5,9 @@ import HADashboardKit
 public struct DashboardEntityState: Equatable, Sendable {
     public let entityId: String
     public let state: String
-    public let attributes: [String: LovelaceValue]
+    public let attributes: [String: HADashboardValue]
 
-    public init(entityId: String, state: String, attributes: [String: LovelaceValue] = [:]) {
+    public init(entityId: String, state: String, attributes: [String: HADashboardValue] = [:]) {
         self.entityId = entityId
         self.state = state
         self.attributes = attributes

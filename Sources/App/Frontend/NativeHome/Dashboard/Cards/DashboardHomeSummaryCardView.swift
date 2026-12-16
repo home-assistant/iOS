@@ -8,9 +8,9 @@ struct DashboardHomeSummaryCardView: View {
     /// A summary reads many entities, so it follows the store rather than any one of them.
     @ObservedObject private var states: DashboardStateStore
 
-    private let card: LovelaceHomeSummaryCard
+    private let card: HADashboardHomeSummaryCard
 
-    init(card: LovelaceHomeSummaryCard, states: DashboardStateStore) {
+    init(card: HADashboardHomeSummaryCard, states: DashboardStateStore) {
         self.card = card
         self.states = states
     }

@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardShortcutBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let badge: LovelaceShortcutBadge
+    let badge: HADashboardShortcutBadge
 
     var body: some View {
         // Without words of its own the frontend names what the shortcut leads to; a path is the
@@ -30,7 +30,7 @@ struct DashboardShortcutBadgeView: View {
 }
 
 #Preview {
-    DashboardShortcutBadgeView(badge: LovelaceShortcutBadge(value: [
+    DashboardShortcutBadgeView(badge: HADashboardShortcutBadge(value: [
         "text": "Doorbell",
         "icon": "mdi:doorbell",
         "tap_action": ["action": "navigate", "navigation_path": "/lovelace/door"],

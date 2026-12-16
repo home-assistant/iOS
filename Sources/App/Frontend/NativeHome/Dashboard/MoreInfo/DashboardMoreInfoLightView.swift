@@ -31,7 +31,7 @@ struct DashboardMoreInfoLightView: View {
         let minKelvin = attributes.number("min_color_temp_kelvin") ?? HAColorTemperature.defaultMinKelvin
         let maxKelvin = attributes.number("max_color_temp_kelvin") ?? HAColorTemperature.defaultMaxKelvin
         let supportsColor = !modes.isDisjoint(with: Self.colorModes)
-        let turnOn: ([String: LovelaceValue]) -> Void = { data in
+        let turnOn: ([String: HADashboardValue]) -> Void = { data in
             context.callService(domain: "light", service: "turn_on", entityId: entity.entityId, data: data)
         }
         let sendColor: () -> Void = {

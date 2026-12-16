@@ -17,7 +17,7 @@ public struct DashboardEnergyPreferences: Equatable, Sendable {
     }
 
     /// Reads the reply to `energy/get_prefs`.
-    public init(value: LovelaceValue) {
+    public init(value: HADashboardValue) {
         var hasGridConsumption = false
         var batteries: Set<String> = []
         for source in value["energy_sources"]?.arrayValue ?? [] {

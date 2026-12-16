@@ -8,10 +8,10 @@ enum ClimateViewStrategy {
     static let type = "climate"
 
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
+    ) -> HADashboardValue {
         let hidden = Set(config["hidden"]?.stringArrayValue ?? [])
         let entities = HomeSummary.climate.filters.find(in: hass, excluding: Array(hidden))
         // The sensors each area names as its temperature and its humidity.
@@ -26,8 +26,8 @@ enum ClimateViewStrategy {
                 }
             }
         }
-        func card(_ entityId: String) -> LovelaceValue {
-            let tile = LovelaceStrategyCards.areaTile(for: entityId, in: hass)
+        func card(_ entityId: String) -> HADashboardValue {
+            let tile = HADashboardStrategyCards.areaTile(for: entityId, in: hass)
             guard let name = areaSensors[entityId] else {
                 return tile
             }

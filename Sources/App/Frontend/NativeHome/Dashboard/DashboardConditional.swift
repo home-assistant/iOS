@@ -10,10 +10,10 @@ struct DashboardConditional<Content: View>: View {
     @Environment(\.dashboardViewColumns) private var viewColumns
     @ObservedObject private var states: DashboardStateStore
 
-    private let conditions: [LovelaceCondition]
+    private let conditions: [HADashboardCondition]
     private let content: Content
 
-    init(conditions: [LovelaceCondition], states: DashboardStateStore, @ViewBuilder content: () -> Content) {
+    init(conditions: [HADashboardCondition], states: DashboardStateStore, @ViewBuilder content: () -> Content) {
         self.conditions = conditions
         self.states = states
         self.content = content()

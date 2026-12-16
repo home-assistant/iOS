@@ -9,9 +9,9 @@ struct DashboardTileCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
 
-    private let card: LovelaceTileCard
+    private let card: HADashboardTileCard
 
-    init(card: LovelaceTileCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardTileCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }
@@ -58,7 +58,7 @@ struct DashboardTileCardView: View {
         let iconAction = card.iconTapAction
             ??
             (
-                Self.toggleDomains.contains(domain) || Self.pressDomains.contains(domain) ? .toggle : LovelaceAction
+                Self.toggleDomains.contains(domain) || Self.pressDomains.contains(domain) ? .toggle : HADashboardAction
                     .none
             )
         let isInline = card.featuresPosition == .inline && !card.isVertical

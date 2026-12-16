@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardShortcutCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceShortcutCard
+    let card: HADashboardShortcutCard
 
     var body: some View {
         let path: String? = {

@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// A feature the app has no native control for yet draws nothing.
 struct DashboardCardFeaturesView: View {
-    let features: [LovelaceCardFeature]
+    let features: [HADashboardCardFeature]
     let entity: DashboardEntityObservable
     /// How many features share a row: one, or two under a tile whose first feature is beside its
     /// name.
@@ -61,11 +61,11 @@ struct DashboardCardFeaturesView: View {
 #Preview {
     VStack {
         DashboardCardFeaturesView(
-            features: [LovelaceCardFeature(type: "light-brightness")],
+            features: [HADashboardCardFeature(type: "light-brightness")],
             entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling")
         )
         DashboardCardFeaturesView(
-            features: [LovelaceCardFeature(type: "cover-open-close")],
+            features: [HADashboardCardFeature(type: "cover-open-close")],
             entity: DashboardPreviewFixtures.context.states.observable(for: "cover.blinds")
         )
     }

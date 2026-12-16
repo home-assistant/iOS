@@ -7,13 +7,13 @@ enum LightViewStrategy {
     static let type = "light"
 
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
+    ) -> HADashboardValue {
         let lights = HomeSummary.light.filters.find(in: hass, excluding: config["hidden"]?.stringArrayValue ?? [])
-        func tile(_ entityId: String) -> LovelaceValue {
-            LovelaceStrategyCards.areaTile(for: entityId, in: hass, includesFeature: false)
+        func tile(_ entityId: String) -> HADashboardValue {
+            HADashboardStrategyCards.areaTile(for: entityId, in: hass, includesFeature: false)
         }
 
         var sections = AreaGroupedSections.sections(hass: hass, strings: strings) { area in
@@ -21,11 +21,11 @@ enum LightViewStrategy {
             guard !areaLights.isEmpty else {
                 return []
             }
-            let anyOn: LovelaceValue = [
+            let anyOn: HADashboardValue = [
                 "condition": "or",
                 "conditions": .array(areaLights.map { ["condition": "state", "entity": .string($0), "state": "on"] }),
             ]
-            let target: LovelaceValue = ["entity_id": LovelaceValue(areaLights)]
+            let target: HADashboardValue = ["entity_id": HADashboardValue(areaLights)]
             let heading = AreaGroupedSections.heading(for: area, hass: hass).merging([
                 "badges": [
                     // On a phone: a button that turns every light of the area on, or off.
@@ -41,7 +41,7 @@ enum LightViewStrategy {
                             "target": target,
                         ],
                         "visibility": [
-                            LovelaceStrategyCards.smallScreenCondition,
+                            HADashboardStrategyCards.smallScreenCondition,
                             ["condition": "not", "conditions": [anyOn]],
                         ],
                     ],
@@ -57,23 +57,23 @@ enum LightViewStrategy {
                             "perform_action": "light.turn_off",
                             "target": target,
                         ],
-                        "visibility": [LovelaceStrategyCards.smallScreenCondition, anyOn],
+                        "visibility": [HADashboardStrategyCards.smallScreenCondition, anyOn],
                     ],
                 ],
             ])
             // On a wide screen: one switch for the area, in the first column of its tiles.
-            let toggleGroup: LovelaceValue = [
+            let toggleGroup: HADashboardValue = [
                 "type": "toggle-group",
                 "color": "amber",
-                "entities": LovelaceValue(areaLights),
-                "visibility": [LovelaceStrategyCards.largeScreenCondition],
+                "entities": HADashboardValue(areaLights),
+                "visibility": [HADashboardStrategyCards.largeScreenCondition],
                 "grid_options": ["columns": 6, "rows": 1],
             ]
             // A blank before every third tile keeps the tiles clear of the switch's column there.
-            let blank: LovelaceValue = [
+            let blank: HADashboardValue = [
                 "type": "vertical-stack",
                 "cards": [],
-                "visibility": [LovelaceStrategyCards.largeScreenCondition],
+                "visibility": [HADashboardStrategyCards.largeScreenCondition],
                 "grid_options": ["columns": 6, "rows": 1],
             ]
             let tiles = areaLights.enumerated().flatMap { index, entityId in

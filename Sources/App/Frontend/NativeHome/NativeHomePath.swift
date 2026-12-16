@@ -24,7 +24,7 @@ enum NativeHomePath {
         let components = frontendPath.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard components.first == panel else {
             // A summary's panel is a view of the native home, named after the panel.
-            if components.count == 1, LovelaceStrategyResolver.summaryPanels.contains(components[0]) {
+            if components.count == 1, HADashboardStrategyResolver.summaryPanels.contains(components[0]) {
                 return components[0]
             }
             return nil
@@ -34,7 +34,7 @@ enum NativeHomePath {
 
     /// The frontend path of a view of the home dashboard.
     static func frontendPath(forViewPath viewPath: String) -> String {
-        if LovelaceStrategyResolver.summaryPanels.contains(viewPath) {
+        if HADashboardStrategyResolver.summaryPanels.contains(viewPath) {
             return "/\(viewPath)"
         }
         return viewPath == overview ? "/\(panel)" : "/\(panel)/\(viewPath)"

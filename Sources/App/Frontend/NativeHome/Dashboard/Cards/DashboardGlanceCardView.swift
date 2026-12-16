@@ -8,9 +8,9 @@ struct DashboardGlanceCardView: View {
     /// aggregate cards rather than for each entity.
     @ObservedObject private var states: DashboardStateStore
 
-    private let card: LovelaceGlanceCard
+    private let card: HADashboardGlanceCard
 
-    init(card: LovelaceGlanceCard, states: DashboardStateStore) {
+    init(card: HADashboardGlanceCard, states: DashboardStateStore) {
         self.card = card
         self.states = states
     }

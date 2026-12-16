@@ -5,11 +5,11 @@ import SwiftUI
 struct DashboardWeatherForecastCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
-    @State private var forecast: [LovelaceValue] = []
+    @State private var forecast: [HADashboardValue] = []
 
-    private let card: LovelaceWeatherForecastCard
+    private let card: HADashboardWeatherForecastCard
 
-    init(card: LovelaceWeatherForecastCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardWeatherForecastCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }

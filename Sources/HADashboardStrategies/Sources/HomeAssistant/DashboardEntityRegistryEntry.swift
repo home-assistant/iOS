@@ -50,7 +50,7 @@ public struct DashboardEntityRegistryEntry: Equatable, Sendable {
 
     /// Reads the reply to `config/entity_registry/list_for_display`, which abbreviates its keys and
     /// sends each entity's category as an index into `entity_categories`.
-    public static func list(fromDisplayList value: LovelaceValue) -> [DashboardEntityRegistryEntry] {
+    public static func list(fromDisplayList value: HADashboardValue) -> [DashboardEntityRegistryEntry] {
         let categories = value["entity_categories"]?.objectValue ?? [:]
         return (value["entities"]?.arrayValue ?? []).compactMap { entry in
             guard let entityId = entry["ei"]?.stringValue else {

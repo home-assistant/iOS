@@ -12,11 +12,11 @@ enum DashboardActionRequest: Equatable {
     case moreInfo(entityId: String)
     /// Run the entity's main action: toggle a light, press a button, lock or unlock a lock.
     case toggle(entityId: String)
-    case performAction(LovelaceServiceCall)
+    case performAction(HADashboardServiceCall)
     case openURL(String)
     case assist
     /// An event for the home panel: "add a device", "assign an area to this device".
-    case homePanel(LovelaceValue)
+    case homePanel(HADashboardValue)
     /// An action the dashboard has no way to carry out, by the name its configuration gives it.
     case unsupported(action: String)
 }

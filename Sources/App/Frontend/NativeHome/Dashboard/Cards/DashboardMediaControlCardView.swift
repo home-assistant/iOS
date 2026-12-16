@@ -8,9 +8,9 @@ struct DashboardMediaControlCardView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var artwork: UIImage?
 
-    private let card: LovelaceMediaControlCard
+    private let card: HADashboardMediaControlCard
 
-    init(card: LovelaceMediaControlCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardMediaControlCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }
@@ -58,7 +58,7 @@ struct DashboardMediaControlCardView: View {
 }
 
 #Preview {
-    if let card = LovelaceMediaControlCard(value: ["entity": "media_player.speaker"]) {
+    if let card = HADashboardMediaControlCard(value: ["entity": "media_player.speaker"]) {
         DashboardMediaControlCardView(
             card: card,
             entity: DashboardPreviewFixtures.context.states.observable(for: "media_player.speaker")

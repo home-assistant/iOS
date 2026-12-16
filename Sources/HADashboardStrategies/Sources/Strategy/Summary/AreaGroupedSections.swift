@@ -11,14 +11,14 @@ enum AreaGroupedSections {
     static func sections(
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings,
-        cards: (DashboardArea) -> [LovelaceValue]
-    ) -> [LovelaceValue] {
+        cards: (DashboardArea) -> [HADashboardValue]
+    ) -> [HADashboardValue] {
         let hierarchy = AreasFloorHierarchy(floors: hass.floors, areas: hass.areas)
         let floorCount = hierarchy.floors.count + (hierarchy.areas.isEmpty ? 0 : 1)
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
 
-        func areaCards(_ areaIds: [String]) -> [LovelaceValue] {
-            areaIds.compactMap(hass.area).flatMap { area -> [LovelaceValue] in
+        func areaCards(_ areaIds: [String]) -> [HADashboardValue] {
+            areaIds.compactMap(hass.area).flatMap { area -> [HADashboardValue] in
                 let cards = cards(area)
                 return cards.isEmpty ? [] : cards
             }
@@ -30,7 +30,7 @@ enum AreaGroupedSections {
             }
             let cards = areaCards(floorStructure.areas)
             if !cards.isEmpty {
-                let heading: LovelaceValue = [
+                let heading: HADashboardValue = [
                     "type": "heading",
                     "heading": .string(floorCount > 1 ? floor.name : strings.areas),
                     "icon": .string(floor.displayIcon),
@@ -42,7 +42,7 @@ enum AreaGroupedSections {
         if !hierarchy.areas.isEmpty {
             let cards = areaCards(hierarchy.areas)
             if !cards.isEmpty {
-                let heading: LovelaceValue = [
+                let heading: HADashboardValue = [
                     "type": "heading",
                     "heading": .string(floorCount > 1 ? strings.otherAreas : strings.areas),
                 ]
@@ -53,7 +53,7 @@ enum AreaGroupedSections {
     }
 
     /// An area's subtitle, which opens the area's view of the home dashboard when there is one.
-    static func heading(for area: DashboardArea, hass: HomeAssistantSnapshot) -> LovelaceValue {
+    static func heading(for area: DashboardArea, hass: HomeAssistantSnapshot) -> HADashboardValue {
         [
             "type": "heading",
             "heading_style": "subtitle",
@@ -75,15 +75,15 @@ enum AreaGroupedSections {
 
     /// The section of what is in no area, under a heading that depends on whether it is alone.
     static func unassignedSection(
-        cards: [LovelaceValue],
+        cards: [HADashboardValue],
         heading: String,
         headingWhenAlone: String,
         isAlone: Bool
-    ) -> LovelaceValue? {
+    ) -> HADashboardValue? {
         guard !cards.isEmpty else {
             return nil
         }
-        let heading: LovelaceValue = ["type": "heading", "heading": .string(isAlone ? headingWhenAlone : heading)]
+        let heading: HADashboardValue = ["type": "heading", "heading": .string(isAlone ? headingWhenAlone : heading)]
         return ["type": "grid", "column_span": 2, "cards": .array([heading] + cards)]
     }
 }

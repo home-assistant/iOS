@@ -8,9 +8,9 @@ struct DashboardToggleGroupCardView: View {
     /// cards rather than for each of them.
     @ObservedObject private var states: DashboardStateStore
 
-    private let card: LovelaceToggleGroupCard
+    private let card: HADashboardToggleGroupCard
 
-    init(card: LovelaceToggleGroupCard, states: DashboardStateStore) {
+    init(card: HADashboardToggleGroupCard, states: DashboardStateStore) {
         self.card = card
         self.states = states
     }
@@ -23,10 +23,10 @@ struct DashboardToggleGroupCardView: View {
                 get: { isOn },
                 set: { isOn in
                     // One call for the group, so that its entities change together.
-                    context.perform(.performAction(LovelaceServiceCall(
+                    context.perform(.performAction(HADashboardServiceCall(
                         domain: "homeassistant",
                         service: isOn ? "turn_on" : "turn_off",
-                        target: ["entity_id": LovelaceValue(card.entities)]
+                        target: ["entity_id": HADashboardValue(card.entities)]
                     )))
                 }
             ),

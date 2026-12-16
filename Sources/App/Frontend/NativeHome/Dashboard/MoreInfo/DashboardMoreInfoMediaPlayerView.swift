@@ -37,7 +37,7 @@ struct DashboardMoreInfoMediaPlayerView: View {
         let picture = attributes.string("entity_picture")
         let level = attributes.number("volume_level") ?? 0
         let sources = attributes.strings("source_list")
-        let call: (String, [String: LovelaceValue]) -> Void = { service, data in
+        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: "media_player", service: service, entityId: entity.entityId, data: data)
         }
         let command: (Int, String) -> (() -> Void)? = { feature, service in

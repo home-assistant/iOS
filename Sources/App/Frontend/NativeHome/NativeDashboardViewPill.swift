@@ -5,7 +5,7 @@ import SwiftUI
 /// the icon it was given or its name. The tabs keep their size, and the pill scrolls sideways when
 /// there are more of them than fit.
 struct NativeDashboardViewPill: View {
-    let views: [LovelaceView]
+    let views: [HADashboardView]
     let selection: String
     let onSelect: (String) -> Void
 

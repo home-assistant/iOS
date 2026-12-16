@@ -23,7 +23,7 @@ struct DashboardMoreInfoUpdateView: View {
         let installed = attributes.string("installed_version")
         let latest = attributes.string("latest_version")
         let isAvailable = entity.state == "on"
-        let call: (String, [String: LovelaceValue]) -> Void = { service, data in
+        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: "update", service: service, entityId: entity.entityId, data: data)
         }
         HAMoreInfoUpdate(

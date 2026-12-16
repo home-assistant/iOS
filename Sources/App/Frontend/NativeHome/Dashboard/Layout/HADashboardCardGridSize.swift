@@ -3,11 +3,11 @@ import Shared
 /// The size a card takes in a section's grid once its options and its type's defaults are put
 /// together: the frontend's `computeCardGridSize`. It is the renderer's: the parser reads what
 /// the configuration asks for and leaves what a card type asks for to whoever lays cards out.
-struct LovelaceCardGridSize: Equatable, Sendable {
-    let columns: LovelaceGridColumns
-    let rows: LovelaceGridRows
+struct HADashboardCardGridSize: Equatable, Sendable {
+    let columns: HADashboardGridColumns
+    let rows: HADashboardGridRows
 
-    init(columns: LovelaceGridColumns, rows: LovelaceGridRows) {
+    init(columns: HADashboardGridColumns, rows: HADashboardGridRows) {
         self.columns = columns
         self.rows = rows
     }
@@ -15,7 +15,7 @@ struct LovelaceCardGridSize: Equatable, Sendable {
     /// The number of columns of a section's grid: twelve for each column of the view it spans.
     static let columnsPerSectionColumn = 12
 
-    init(options: LovelaceGridOptions) {
+    init(options: HADashboardGridOptions) {
         switch options.columns ?? .count(Self.columnsPerSectionColumn) {
         case let .count(count):
             self.columns = .count(Self.clamp(count, min: options.minColumns, max: options.maxColumns))

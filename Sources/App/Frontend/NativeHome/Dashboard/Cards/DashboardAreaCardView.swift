@@ -10,13 +10,13 @@ struct DashboardAreaCardView: View {
     @ObservedObject private var temperature: DashboardEntityObservable
     @ObservedObject private var humidity: DashboardEntityObservable
 
-    private let card: LovelaceAreaCard
+    private let card: HADashboardAreaCard
 
     /// - Parameters:
     ///   - temperature: the area's temperature sensor. An area without one is given the observable
     ///     of an empty entity id, which never has a state.
     ///   - humidity: the same for the area's humidity sensor.
-    init(card: LovelaceAreaCard, temperature: DashboardEntityObservable, humidity: DashboardEntityObservable) {
+    init(card: HADashboardAreaCard, temperature: DashboardEntityObservable, humidity: DashboardEntityObservable) {
         self.card = card
         self.temperature = temperature
         self.humidity = humidity

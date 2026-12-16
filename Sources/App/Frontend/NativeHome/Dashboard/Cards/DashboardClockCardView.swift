@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// A card with no time zone of its own shows the device's rather than the server's.
 struct DashboardClockCardView: View {
-    let card: LovelaceClockCard
+    let card: HADashboardClockCard
 
     var body: some View {
         let timeZone = card.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current

@@ -7,9 +7,9 @@ struct DashboardLightCardView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     @StateObject private var control = DashboardControlValue()
 
-    private let card: LovelaceLightCard
+    private let card: HADashboardLightCard
 
-    init(card: LovelaceLightCard, entity: DashboardEntityObservable) {
+    init(card: HADashboardLightCard, entity: DashboardEntityObservable) {
         self.card = card
         self.entity = entity
     }

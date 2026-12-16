@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardGridCardView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let card: LovelaceCard
+    let card: HADashboardCard
     /// The card's name as a transition source, unique in its view.
     let sourceID: String
 

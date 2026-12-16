@@ -8,7 +8,7 @@ enum CommonControlsSectionStrategy {
     /// The section, and whether the strategy asked for it to be left out (it is empty and
     /// `hideEmpty` is set).
     struct Result {
-        let section: LovelaceValue
+        let section: HADashboardValue
         let isDisabled: Bool
     }
 
@@ -16,24 +16,24 @@ enum CommonControlsSectionStrategy {
         limit: Int,
         includedEntities: [String],
         hideEmpty: Bool,
-        heading: LovelaceValue,
+        heading: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
     ) -> Result {
         let included = includedEntities.filter { hass.states[$0] != nil }
-        func section(_ cards: [LovelaceValue]) -> LovelaceValue {
+        func section(_ cards: [HADashboardValue]) -> HADashboardValue {
             ["type": "grid", "cards": .array([heading] + cards)]
         }
 
         // Pinned entities always show. Predictions only fill the slots they leave free.
-        let freeSlots = limit - included.reduce(0) { $0 + LovelaceStrategyCards.favoriteSize($1) }
+        let freeSlots = limit - included.reduce(0) { $0 + HADashboardStrategyCards.favoriteSize($1) }
         let isPredictionLoaded = hass.components.contains("usage_prediction")
 
         if !included.isEmpty, freeSlots <= 0 || !isPredictionLoaded {
-            return Result(section: section(included.map(LovelaceStrategyCards.favorite)), isDisabled: false)
+            return Result(section: section(included.map(HADashboardStrategyCards.favorite)), isDisabled: false)
         }
         guard isPredictionLoaded else {
-            let message: LovelaceValue = ["type": "markdown", "content": .string(strings.commonControlsNotLoaded)]
+            let message: HADashboardValue = ["type": "markdown", "content": .string(strings.commonControlsNotLoaded)]
             return Result(section: section([message]), isDisabled: hideEmpty)
         }
 
@@ -44,7 +44,7 @@ enum CommonControlsSectionStrategy {
         var fitted: [String] = []
         var size = 0
         for entityId in predicted {
-            let entitySize = LovelaceStrategyCards.favoriteSize(entityId)
+            let entitySize = HADashboardStrategyCards.favoriteSize(entityId)
             if size + entitySize > freeSlots {
                 continue
             }
@@ -54,9 +54,9 @@ enum CommonControlsSectionStrategy {
 
         let entities = included + fitted
         guard !entities.isEmpty else {
-            let message: LovelaceValue = ["type": "markdown", "content": .string(strings.commonControlsNoData)]
+            let message: HADashboardValue = ["type": "markdown", "content": .string(strings.commonControlsNoData)]
             return Result(section: section([message]), isDisabled: hideEmpty)
         }
-        return Result(section: section(entities.map(LovelaceStrategyCards.favorite)), isDisabled: false)
+        return Result(section: section(entities.map(HADashboardStrategyCards.favorite)), isDisabled: false)
     }
 }

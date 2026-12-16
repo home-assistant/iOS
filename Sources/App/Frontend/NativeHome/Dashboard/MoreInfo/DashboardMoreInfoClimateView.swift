@@ -17,7 +17,7 @@ struct DashboardMoreInfoClimateView: View {
         let climate = ClimateControlState(entity: entity)
         let unit = context.presenter.temperatureUnit
         let isUnavailable = entity.state == "unavailable"
-        let call: (String, [String: LovelaceValue]) -> Void = { service, data in
+        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: "climate", service: service, entityId: entity.entityId, data: data)
         }
         let sendRange: () -> Void = {

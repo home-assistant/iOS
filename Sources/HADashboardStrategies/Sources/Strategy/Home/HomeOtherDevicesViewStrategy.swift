@@ -8,10 +8,10 @@ enum HomeOtherDevicesViewStrategy {
     static let path = "other-devices"
 
     static func generate(
-        config: LovelaceValue,
+        config: HADashboardValue,
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings
-    ) -> LovelaceValue {
+    ) -> HADashboardValue {
         let isHomePanel = config["home_panel"]?.boolValue ?? false
         let isAdmin = hass.user?.isAdmin ?? false
         let entities = HomeOtherDevices.filters.find(among: hass.entityIds, in: hass)
@@ -30,7 +30,7 @@ enum HomeOtherDevicesViewStrategy {
             entitiesByDevice[device.id, default: []].append(entityId)
         }
 
-        var sections: [LovelaceValue] = []
+        var sections: [HADashboardValue] = []
         for deviceId in deviceOrder {
             let primary = (entitiesByDevice[deviceId] ?? []).filter {
                 HomeOtherDevices.primaryFilter.matches($0, in: hass)
@@ -38,7 +38,7 @@ enum HomeOtherDevicesViewStrategy {
             guard !primary.isEmpty, let device = hass.devices[deviceId] else {
                 continue
             }
-            let assignArea: LovelaceValue = [
+            let assignArea: HADashboardValue = [
                 "type": "button",
                 "icon": "mdi:home-plus",
                 "text": .string(strings.assignArea),
@@ -47,7 +47,7 @@ enum HomeOtherDevicesViewStrategy {
                     "home_panel": ["type": "assign_area", "device_id": .string(device.id)],
                 ],
             ]
-            let heading: LovelaceValue = [
+            let heading: HADashboardValue = [
                 "type": "heading",
                 "heading": .string(device.displayName ?? strings.unnamedDevice),
                 "tap_action": isAdmin
@@ -55,7 +55,7 @@ enum HomeOtherDevicesViewStrategy {
                     : ["action": "none"],
                 "badges": isHomePanel && isAdmin ? [assignArea] : [],
             ]
-            let list: LovelaceValue = [
+            let list: HADashboardValue = [
                 "type": "entities",
                 "entities": .array(primary.map { ["entity": .string($0), "name": ["type": "entity"]] }),
             ]

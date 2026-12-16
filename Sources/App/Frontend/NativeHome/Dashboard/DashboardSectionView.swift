@@ -4,7 +4,7 @@ import SwiftUI
 /// A section of a dashboard view: its cards on the section's grid. The app's side of the
 /// frontend's `hui-grid-section`.
 struct DashboardSectionView: View {
-    let section: LovelaceSection
+    let section: HADashboardSection
     /// How many columns of the view the section ends up spanning, which may be fewer than it
     /// asked for on a narrow screen. Its grid has twelve columns for each.
     let columnSpan: Int

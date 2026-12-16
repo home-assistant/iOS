@@ -8,7 +8,7 @@ struct DashboardSectionsView: View {
     /// On a narrow screen, whether the view's named sidebar is showing in place of its sections.
     @State private var showsSidebar = false
 
-    let view: LovelaceView
+    let view: HADashboardView
     /// The whole width the view has to lay itself out in, margins included.
     let width: CGFloat
 

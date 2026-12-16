@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardHeadingBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
 
-    let badge: LovelaceHeadingBadge
+    let badge: HADashboardHeadingBadge
 
     var body: some View {
         switch badge.content {
