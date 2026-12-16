@@ -27,7 +27,7 @@ struct DashboardToggleFeatureView: View {
             )
         }
         if state?.attributes.dictionary["assumed_state"] as? Bool == true || state?.state == "unknown" {
-            HAControlButtonGroup {
+            HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
                 HAControlButton(
                     icon: .circleOutlineIcon,
                     label: HADesignSystemEnvironment.current.strings.turnOff,
@@ -54,7 +54,8 @@ struct DashboardToggleFeatureView: View {
                 iconOff: .powerOffIcon,
                 isDisabled: isUnavailable,
                 label: HADesignSystemEnvironment.current.strings.turnOn,
-                onColor: color
+                onColor: color,
+                thickness: DashboardCardFeaturesView.height
             )
         }
     }

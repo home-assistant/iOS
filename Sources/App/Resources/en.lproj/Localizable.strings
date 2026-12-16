@@ -1440,12 +1440,16 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.tile.details" = "Details";
 "native_home.title" = "Overview";
 "native_home.unnamed_device" = "Unnamed device";
+"native_home.unsupported.action" = "The “%@” action has no native version yet.";
+"native_home.unsupported.details" = "“%@” has no native details yet.";
+"native_home.unsupported.title" = "Not available natively yet";
 "native_home.unsupported_card.message" = "The \"%@\" card has no native version yet.";
 "native_home.unsupported_card.title" = "Card not available";
 "native_home.updates.count.one" = "%li update available";
 "native_home.updates.count.other" = "%li updates available";
 "native_home.updates.none" = "Up to date";
 "native_home.updates.title" = "Updates";
+"native_home.views" = "Views";
 "native_home.welcome.add_device" = "Add new device";
 "native_home.welcome.content" = "Add lights, switches, sensors, or other smart home devices to get started.";
 "native_home.welcome.edit_areas" = "Edit areas";

@@ -10,9 +10,11 @@ struct DashboardBadgeView: View {
     var body: some View {
         if badge.visibility.isEmpty {
             content
+                .dashboardTapSource(id: "badge/\(badge.id)")
         } else {
             DashboardConditional(conditions: badge.visibility, states: context.states) {
                 content
+                    .dashboardTapSource(id: "badge/\(badge.id)")
             }
         }
     }

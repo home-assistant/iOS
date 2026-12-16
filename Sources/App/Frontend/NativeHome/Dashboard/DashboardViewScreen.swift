@@ -21,6 +21,7 @@ struct DashboardViewScreen: View {
                     VStack(spacing: DesignSystem.Spaces.one) {
                         ForEach(view.cards.prefix(1)) { card in
                             DashboardCardView(card: card)
+                                .dashboardTapSource(id: "card/\(card.id)")
                         }
                     }
                     .padding(DesignSystem.Spaces.two)
@@ -32,6 +33,7 @@ struct DashboardViewScreen: View {
                         DashboardViewHeaderView(view: view)
                         ForEach(view.cards) { card in
                             DashboardCardView(card: card)
+                                .dashboardTapSource(id: "card/\(card.id)")
                         }
                     }
                     .padding(DesignSystem.Spaces.two)

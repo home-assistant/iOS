@@ -1,3 +1,4 @@
+import HAKit
 import SFSafeSymbols
 import Shared
 import SwiftUI
@@ -23,6 +24,31 @@ struct DashboardTileCardView: View {
 
     /// The domains with nothing to toggle whose icon still acts: a tap on it is a press.
     private static let pressDomains: Set<String> = ["button", "input_button", "scene"]
+
+    /// What a thermostat is doing, by its `hvac_action`: the frontend's
+    /// `CLIMATE_HVAC_ACTION_ICONS`, each with the mode whose colour it takes.
+    private static let climateActions: [String: (icon: MaterialDesignIcons, mode: String)] = [
+        "cooling": (.snowflakeIcon, "cool"),
+        "defrosting": (.snowflakeMeltIcon, "heat"),
+        "drying": (.waterPercentIcon, "dry"),
+        "fan": (.fanIcon, "fan_only"),
+        "heating": (.fireIcon, "heat"),
+        "idle": (.clockOutlineIcon, "off"),
+        "preheating": (.heatWaveIcon, "heat"),
+    ]
+
+    /// The marker on the tile's icon: for a thermostat, what it is doing right now.
+    private static func badge(for entity: HAEntity?) -> HATileBadge? {
+        guard let entity, entity.domain == "climate",
+              let action = entity.attributes.dictionary["hvac_action"] as? String,
+              let badge = climateActions[action] else {
+            return nil
+        }
+        return HATileBadge(
+            icon: badge.icon,
+            color: FrontendColors(rawValue: "--state-climate-\(badge.mode)-color")?.color ?? .haDisabled
+        )
+    }
 
     var body: some View {
         let presenter = context.presenter
@@ -57,7 +83,8 @@ struct DashboardTileCardView: View {
                 context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
             },
             onIconTap: iconAction.isActionable ? { context.run(iconAction, entityId: card.entity) } : nil,
-            showsIconBackground: iconAction.isActionable
+            showsIconBackground: iconAction.isActionable,
+            badge: Self.badge(for: state)
         ) {
             DashboardCardFeaturesView(features: card.features, entity: entity)
         }

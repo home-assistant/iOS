@@ -8,27 +8,42 @@ struct DashboardCardFeaturesView: View {
     let features: [LovelaceCardFeature]
     let entity: DashboardEntityObservable
 
+    /// `--feature-height`: how tall one feature is on a card.
+    static let height: CGFloat = 42
+
     var body: some View {
-        ForEach(features) { feature in
-            switch feature.kind {
-            case .lightBrightness:
-                DashboardLightBrightnessFeatureView(entity: entity)
-            case .coverOpenClose:
-                DashboardCoverOpenCloseFeatureView(entity: entity)
-            case .targetTemperature:
-                DashboardTargetTemperatureFeatureView(entity: entity)
-            case .fanSpeed:
-                DashboardFanSpeedFeatureView(entity: entity)
-            case .alarmModes:
-                DashboardAlarmModesFeatureView(entity: entity)
-            case .lockCommands:
-                DashboardLockCommandsFeatureView(entity: entity)
-            case .toggle:
-                DashboardToggleFeatureView(entity: entity)
-            case .trendGraph:
-                DashboardTrendGraphFeatureView(entity: entity)
-            case .unsupported:
-                EmptyView()
+        // Only the features there is something to draw for take room: a card whose features all
+        // lack a native version is the card without them, not the card over an empty row.
+        let drawn = features.filter { feature in
+            if case .unsupported = feature.kind {
+                return false
+            }
+            return true
+        }
+        if !drawn.isEmpty {
+            VStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+                ForEach(drawn) { feature in
+                    switch feature.kind {
+                    case .lightBrightness:
+                        DashboardLightBrightnessFeatureView(entity: entity)
+                    case .coverOpenClose:
+                        DashboardCoverOpenCloseFeatureView(entity: entity)
+                    case .targetTemperature:
+                        DashboardTargetTemperatureFeatureView(entity: entity)
+                    case .fanSpeed:
+                        DashboardFanSpeedFeatureView(entity: entity)
+                    case .alarmModes:
+                        DashboardAlarmModesFeatureView(entity: entity)
+                    case .lockCommands:
+                        DashboardLockCommandsFeatureView(entity: entity)
+                    case .toggle:
+                        DashboardToggleFeatureView(entity: entity)
+                    case .trendGraph:
+                        DashboardTrendGraphFeatureView(entity: entity)
+                    case .unsupported:
+                        EmptyView()
+                    }
+                }
             }
         }
     }

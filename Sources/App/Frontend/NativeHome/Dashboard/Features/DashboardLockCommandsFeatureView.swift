@@ -25,16 +25,20 @@ struct DashboardLockCommandsFeatureView: View {
                 context.callService(domain: "lock", service: service, entityId: entity.entityId)
             }
         }
-        return HAControlButtonGroup {
+        return HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
             HAControlButton(
-                title: strings.lock,
-                isDisabled: isUnavailable || ["locked", "locking"].contains(state?.state)
+                icon: .lockIcon,
+                label: strings.lock,
+                isDisabled: isUnavailable || ["locked", "locking"].contains(state?.state),
+                size: nil
             ) {
                 run("lock")
             }
             HAControlButton(
-                title: strings.unlock,
-                isDisabled: isUnavailable || ["unlocked", "unlocking", "open", "opening"].contains(state?.state)
+                icon: .lockOpenVariantIcon,
+                label: strings.unlock,
+                isDisabled: isUnavailable || ["unlocked", "unlocking", "open", "opening"].contains(state?.state),
+                size: nil
             ) {
                 run("unlock")
             }

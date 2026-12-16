@@ -30,11 +30,14 @@ struct DashboardViewHeaderView: View {
                 if let card, !badgesFirst {
                     DashboardCardView(card: card)
                         .multilineTextAlignment(alignment == .center ? .center : .leading)
+                        .dashboardTapSource(id: "header")
                 }
                 if !badges.isEmpty {
                     if view.header?.badgesWrap == .scroll {
                         // One row that scrolls sideways when it is longer than the screen, and
-                        // sits where the header's layout puts it when it is not.
+                        // sits where the header's layout puts it when it is not. It is clipped to
+                        // the view's own width: let past it, the row runs under the bar a phone
+                        // with a vertical bar keeps beside the content.
                         ViewThatFits(in: .horizontal) {
                             HStack(spacing: DesignSystem.Spaces.one) {
                                 ForEach(badges) { badge in
@@ -48,7 +51,6 @@ struct DashboardViewHeaderView: View {
                                     }
                                 }
                             }
-                            .modifier(Unclipped())
                         }
                     } else {
                         // As many rows as the badges need. A badge is never squeezed: its words
@@ -63,22 +65,10 @@ struct DashboardViewHeaderView: View {
                 if let card, badgesFirst {
                     DashboardCardView(card: card)
                         .multilineTextAlignment(alignment == .center ? .center : .leading)
+                        .dashboardTapSource(id: "header")
                 }
             }
             .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
-        }
-    }
-}
-
-private extension DashboardViewHeaderView {
-    /// Lets a scrolling row of badges run to the edges of the screen, past the view's margins.
-    struct Unclipped: ViewModifier {
-        func body(content: Content) -> some View {
-            if #available(iOS 17.0, *) {
-                content.scrollClipDisabled()
-            } else {
-                content
-            }
         }
     }
 }

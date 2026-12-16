@@ -12,6 +12,7 @@ struct NativeTabBarContainerView: View {
     @ObservedObject var viewModel: NativeTabBarViewModel
     @Environment(\.serverSelectionNamespace) private var transitionNamespace
     @State private var hasVerticalBar = false
+    @ObservedObject private var nativeHome = NativeHomeState.shared
     let webViewController: WebViewController?
     let frontendOpacity: Double
     let frontendIgnoredSafeAreaEdges: Edge.Set
@@ -24,7 +25,9 @@ struct NativeTabBarContainerView: View {
     }
 
     var body: some View {
-        NativeTabBarAvatarLoader(viewModel: viewModel, isActive: hasVerticalBar) { avatar in
+        // The picture is needed wherever it is shown: in the vertical bar, and in the native
+        // home's own bar on any phone.
+        NativeTabBarAvatarLoader(viewModel: viewModel, isActive: hasVerticalBar || nativeHome.isEnabled) { avatar in
             tabView(avatar: avatar)
         }
         .onAppear { viewModel.start() }
@@ -87,7 +90,12 @@ struct NativeTabBarContainerView: View {
                             webViewController: webViewController,
                             isActive: viewModel.selection == .more
                         ) {
-                            NativeTabBarBarItems(viewModel: viewModel, avatar: avatar, isShown: hasVerticalBar)
+                            NativeTabBarBarItems(
+                                viewModel: viewModel,
+                                avatar: avatar,
+                                isShown: true,
+                                showsNotifications: hasVerticalBar
+                            )
                         }
                         .transition(.move(edge: .trailing))
                     }

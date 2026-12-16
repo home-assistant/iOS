@@ -4546,6 +4546,8 @@ public enum L10n {
     public static var title: String { return L10n.tr("Localizable", "native_home.title") }
     /// Unnamed device
     public static var unnamedDevice: String { return L10n.tr("Localizable", "native_home.unnamed_device") }
+    /// Views
+    public static var views: String { return L10n.tr("Localizable", "native_home.views") }
     public enum Area {
       /// Area not found
       public static var notFound: String { return L10n.tr("Localizable", "native_home.area.not_found") }
@@ -4857,6 +4859,18 @@ public enum L10n {
     public enum Tile {
       /// Details
       public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
+    }
+    public enum Unsupported {
+      /// The “%@” action has no native version yet.
+      public static func action(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.action", String(describing: p1))
+      }
+      /// “%@” has no native details yet.
+      public static func details(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.details", String(describing: p1))
+      }
+      /// Not available natively yet
+      public static var title: String { return L10n.tr("Localizable", "native_home.unsupported.title") }
     }
     public enum UnsupportedCard {
       /// The "%@" card has no native version yet.

@@ -17,4 +17,6 @@ enum DashboardActionRequest: Equatable {
     case assist
     /// An event for the home panel: "add a device", "assign an area to this device".
     case homePanel(LovelaceValue)
+    /// An action the dashboard has no way to carry out, by the name its configuration gives it.
+    case unsupported(action: String)
 }

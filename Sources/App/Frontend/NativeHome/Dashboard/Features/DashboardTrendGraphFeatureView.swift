@@ -20,7 +20,7 @@ struct DashboardTrendGraphFeatureView: View {
         HASparkline(
             values: history.isEmpty ? [] : history + [current].compactMap { $0 },
             // The colour of the tile's icon, as in the frontend, where the line is the feature's.
-            color: context.presenter.color(entity: entity.entity),
+            color: context.presenter.color(entity: entity.entity).opacity(0.5),
             height: HADashboardGrid.sectionRowHeight - DesignSystem.Spaces.two
         )
         .accessibilityHidden(true)

@@ -12,6 +12,8 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     @ObservedObject private var state = NativeHomeState.shared
     @ObservedObject private var overlayState: WebFrontendOverlayState
     @ObservedObject private var viewModel: NativeHomeViewModel
+    /// What the dashboard's cards and badges are transition sources in, for the sheets they open.
+    @Namespace private var transitionNamespace
 
     private let webViewController: WebViewController?
     private let isActive: Bool
@@ -75,6 +77,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 .allowsHitTesting(!isSteppingAside)
                 .accessibilityHidden(isSteppingAside)
                 .environment(\.dashboardIsObscured, isSteppingAside)
+                .environment(\.dashboardTransitionNamespace, transitionNamespace)
                 .transition(.opacity)
             }
             .animation(DesignSystem.Animation.easeInOutFaster, value: isSteppingAside)
@@ -87,6 +90,34 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 )
                 .environmentObject(viewModel.context)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
+            }
+            // A page with no native version, over the dashboard rather than in its place.
+            .sheet(item: $viewModel.webPage) { page in
+                NativeHomeWebSheet(
+                    server: viewModel.server,
+                    page: page,
+                    transitionNamespace: transitionNamespace,
+                    onNavigate: { viewModel.webPageDidNavigate(to: $0) },
+                    onClose: { viewModel.webPage = nil }
+                )
+            }
+            // What a tap asked for and the native view cannot do is said, not swapped for
+            // something else.
+            .alert(
+                L10n.NativeHome.Unsupported.title,
+                isPresented: Binding(
+                    get: { viewModel.unsupportedAction != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.unsupportedAction = nil
+                        }
+                    }
+                ),
+                presenting: viewModel.unsupportedAction
+            ) { _ in
+                Button(L10n.okLabel, role: .cancel) {}
+            } message: { action in
+                Text(action.message)
             }
             // The user's dashboards are only known once the server has been asked, which the home
             // dashboard may never get to do when the app opens on another tab.

@@ -39,7 +39,13 @@ struct NativeTabBarFrontendTabView: View {
                 isActive: viewModel.selection == item.tab
             ) {
                 // The native home has a bar of its own over this tab's, so it carries the same items.
-                NativeTabBarBarItems(viewModel: viewModel, avatar: avatar, isShown: showsBarItems)
+                // The picture on any phone; the bell with it where a vertical bar holds them.
+                NativeTabBarBarItems(
+                    viewModel: viewModel,
+                    avatar: avatar,
+                    isShown: true,
+                    showsNotifications: showsBarItems
+                )
             }
         }
     }

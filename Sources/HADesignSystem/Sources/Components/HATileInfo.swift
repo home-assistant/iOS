@@ -39,6 +39,9 @@ public struct HATileInfo: View {
                 // a touch smaller, before it is cut.
                 .allowsTightening(true)
                 .minimumScaleFactor(0.9)
+                // `line-height: 20px` over a 16px second line: the two lines of a tile are set
+                // further apart than the fonts alone would put them.
+                .frame(minHeight: 20)
             if isSecondaryLoading {
                 RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half)
                     .fill(Color.haDisabled.opacity(0.3))
@@ -48,6 +51,7 @@ public struct HATileInfo: View {
                     .font(.system(size: 12))
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .frame(minHeight: 16)
             }
         }
         .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)

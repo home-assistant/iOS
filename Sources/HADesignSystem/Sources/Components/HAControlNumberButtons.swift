@@ -13,6 +13,7 @@ public struct HAControlNumberButtons: View {
     private let unit: String?
     private let fractionLength: Int
     private let isDisabled: Bool
+    private let height: CGFloat
     private let label: String?
     @Binding private var value: Double
 
@@ -22,13 +23,15 @@ public struct HAControlNumberButtons: View {
         unit: String? = nil,
         fractionLength: Int = 0,
         isDisabled: Bool = false,
-        label: String? = nil
+        label: String? = nil,
+        height: CGFloat = 40
     ) {
         _value = value
         self.scale = scale
         self.unit = unit
         self.fractionLength = fractionLength
         self.isDisabled = isDisabled
+        self.height = height
         self.label = label
     }
 
@@ -47,7 +50,8 @@ public struct HAControlNumberButtons: View {
             // holding a range) leave little, and the buttons give way before the value does.
             Spacer(minLength: .zero)
             Text(formattedValue)
-                .font(DesignSystem.Font.body)
+                // `--ha-font-size-m` at medium weight, as the frontend sets the value.
+                .font(.system(size: 14, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .fixedSize()
@@ -57,7 +61,7 @@ public struct HAControlNumberButtons: View {
                 value = scale.stepped(value + scale.step)
             }
         }
-        .frame(height: 40)
+        .frame(height: height)
         .background(Color.haDisabled.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndMicro))
         .disabled(isDisabled)
@@ -73,8 +77,8 @@ public struct HAControlNumberButtons: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            MaterialDesignIconsImage(icon: icon, size: 20)
-                .frame(minWidth: 22, idealWidth: 40, maxWidth: 40, minHeight: 40, maxHeight: 40)
+            MaterialDesignIconsImage(icon: icon, size: 16)
+                .frame(minWidth: 22, idealWidth: 40, maxWidth: 40, minHeight: height, maxHeight: height)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

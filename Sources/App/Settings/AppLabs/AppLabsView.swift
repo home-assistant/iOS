@@ -68,7 +68,8 @@ struct AppLabsView: View {
 
 extension AppLabsView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
-        AppLabsFeature.allCases.map { SettingsSearchEntry($0.title) }
+        // Only what this device offers: a feature it does not have is not something to find.
+        AppLabsFeature.availableFeatures.map { SettingsSearchEntry($0.title) }
     }
 }
 

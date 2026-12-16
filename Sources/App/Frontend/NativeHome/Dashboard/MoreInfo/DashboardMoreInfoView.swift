@@ -79,11 +79,13 @@ struct DashboardMoreInfoView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     CloseButton(alternativeAction: onClose)
+                        .tint(.primary)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onOpenFrontendDialog) {
                         Image(systemSymbol: .chartXyaxisLine)
                     }
+                    .tint(.primary)
                     .accessibilityLabel(L10n.NativeHome.MoreInfo.historyAndSettings)
                 }
             }

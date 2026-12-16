@@ -24,6 +24,10 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var isFrontendDialogOpen = false
     /// The entity whose details are shown natively, over the dashboard.
     @Published var moreInfo: DashboardMoreInfoTarget?
+    /// A page of the frontend with no native version, shown in a sheet over the dashboard.
+    @Published var webPage: NativeHomeWebPage?
+    /// What a tap asked for that cannot be done natively, to be said in an alert.
+    @Published var unsupportedAction: NativeHomeUnsupportedAction?
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -740,9 +744,9 @@ final class NativeHomeViewModel: ObservableObject {
 
     // MARK: - An entity's details
 
-    /// Opens the frontend's dialog for an entity, over the page the native home is showing: for
-    /// the domains with no native details, and for what the native ones leave to it (history, the
-    /// entity's settings). The native home steps aside while it is open.
+    /// Opens the frontend's dialog for an entity, over the page the native home is showing, for
+    /// what the native details leave to it: the logbook and the entity's settings. It is only ever
+    /// asked for by name, from the details' own button. The native home steps aside while it is open.
     func showFrontendMoreInfo(entityId: String) {
         moreInfo = nil
         // On the home dashboard the native stack can be a step ahead of the frontend; on a
@@ -760,10 +764,16 @@ final class NativeHomeViewModel: ObservableObject {
         case let .navigate(navigationPath):
             navigate(to: navigationPath)
         case let .moreInfo(entityId):
-            if DashboardMoreInfoView.isNative(context.states.entity(entityId)) {
+            let entity = context.states.entity(entityId)
+            if DashboardMoreInfoView.isNative(entity) {
                 moreInfo = DashboardMoreInfoTarget(entityId: entityId)
+            } else if entity == nil {
+                unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.entityNotFound)
             } else {
-                showFrontendMoreInfo(entityId: entityId)
+                // No dropping into the frontend's dialog: what the native view cannot show, it says.
+                unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.Unsupported.details(
+                    context.presenter.name(entityId: entityId, entity: entity)
+                ))
             }
         case let .toggle(entityId):
             toggle(entityId: entityId)
@@ -771,7 +781,7 @@ final class NativeHomeViewModel: ObservableObject {
             connection?.callService(call)
         case let .openURL(urlString):
             if urlString.hasPrefix("/") {
-                openFrontendPath(urlString)
+                openPage(urlString)
             } else if let url = URL(string: urlString) {
                 UIApplication.shared.open(url)
             }
@@ -780,14 +790,19 @@ final class NativeHomeViewModel: ObservableObject {
         case let .homePanel(event):
             switch event["home_panel"]?["type"]?.stringValue {
             case "add_integration":
-                openFrontendPath("/config/integrations/dashboard/add")
+                openPage("/config/integrations/dashboard/add")
             case "assign_area":
                 if let deviceId = event["home_panel"]?["device_id"]?.stringValue {
-                    openFrontendPath("/config/devices/device/\(deviceId)")
+                    openPage("/config/devices/device/\(deviceId)")
                 }
             default:
-                break
+                // An event for a custom card or an integration's own frontend code.
+                unsupportedAction = NativeHomeUnsupportedAction(
+                    message: L10n.NativeHome.Unsupported.action("fire-dom-event")
+                )
             }
+        case let .unsupported(action):
+            unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.Unsupported.action(action))
         }
     }
 
@@ -799,11 +814,37 @@ final class NativeHomeViewModel: ObservableObject {
             } else if viewPath != currentViewPath {
                 path.append(viewPath)
             }
-        } else if navigationPath.hasPrefix("/") {
-            openFrontendPath(navigationPath)
         } else {
-            // A view of this dashboard the native home does not draw.
-            openFrontendPath("/\(NativeHomePath.panel)/\(navigationPath)")
+            // A path with no slash is a view of the home dashboard the native home does not draw.
+            openPage(navigationPath.hasPrefix("/") ? navigationPath : "/\(NativeHomePath.panel)/\(navigationPath)")
+        }
+    }
+
+    /// The page in the sheet moved. A sheet is for pages with no native version: when what it
+    /// shows becomes a dashboard the app draws itself, it has no business showing it, and closes.
+    func webPageDidNavigate(to path: String) {
+        guard webPage != nil, location(forFrontendPath: path) != nil else {
+            return
+        }
+        webPage = nil
+    }
+
+    /// Goes to a page of the frontend. A dashboard the app draws is opened in place, through the
+    /// frontend's router, and the native view follows. Any other page (settings, repairs, energy)
+    /// has no native version and opens in a sheet over the dashboard, which stays where it is.
+    private func openPage(_ path: String) {
+        let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        if location(forFrontendPath: address) != nil {
+            openFrontendPath(path)
+        } else {
+            // What was tapped names itself alongside the tap, not before it: the sheet is made
+            // once the tap has been dealt with all the way up, so that it knows what to grow from.
+            DispatchQueue.main.async { [weak self] in
+                guard let self else {
+                    return
+                }
+                webPage = NativeHomeWebPage(path: path, sourceID: context.lastTapSource)
+            }
         }
     }
 

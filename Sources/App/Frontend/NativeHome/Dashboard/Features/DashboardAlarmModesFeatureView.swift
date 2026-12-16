@@ -25,10 +25,10 @@ struct DashboardAlarmModesFeatureView: View {
     private static let modes: [Mode] = [
         Mode(state: "disarmed", service: "alarm_disarm", icon: .shieldOffIcon, feature: nil),
         Mode(state: "armed_custom_bypass", service: "alarm_arm_custom_bypass", icon: .shieldIcon, feature: 16),
-        Mode(state: "armed_vacation", service: "alarm_arm_vacation", icon: .shieldAirplaneIcon, feature: 32),
-        Mode(state: "armed_night", service: "alarm_arm_night", icon: .shieldMoonIcon, feature: 4),
-        Mode(state: "armed_away", service: "alarm_arm_away", icon: .shieldLockIcon, feature: 2),
-        Mode(state: "armed_home", service: "alarm_arm_home", icon: .shieldHomeIcon, feature: 1),
+        Mode(state: "armed_vacation", service: "alarm_arm_vacation", icon: .airplaneIcon, feature: 32),
+        Mode(state: "armed_night", service: "alarm_arm_night", icon: .moonWaningCrescentIcon, feature: 4),
+        Mode(state: "armed_away", service: "alarm_arm_away", icon: .lockIcon, feature: 2),
+        Mode(state: "armed_home", service: "alarm_arm_home", icon: .homeIcon, feature: 1),
     ]
 
     var body: some View {
@@ -50,7 +50,7 @@ struct DashboardAlarmModesFeatureView: View {
         return Group {
             if ["triggered", "arming", "pending"].contains(state?.state) {
                 // Mid-way into a mode, the only thing left to do is to disarm.
-                HAControlButtonGroup {
+                HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
                     HAControlButton(
                         icon: .shieldOffIcon,
                         label: Domain.alarmControlPanel.localizedState(for: "disarmed"),
@@ -80,7 +80,8 @@ struct DashboardAlarmModesFeatureView: View {
                     ),
                     hidesOptionLabels: true,
                     isDisabled: state == nil || state?.state == "unavailable",
-                    tint: context.presenter.color(entity: state)
+                    tint: context.presenter.color(entity: state),
+                    thickness: DashboardCardFeaturesView.height
                 )
             }
         }

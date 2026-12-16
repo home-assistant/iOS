@@ -22,6 +22,9 @@ final class DashboardContext: ObservableObject {
 
     /// Carries out a tap. Set by whoever shows the dashboard.
     var perform: (DashboardActionRequest) -> Void = { _ in }
+    /// The card or badge that was last tapped, by the name it gave ``DashboardTapSource``: what a
+    /// presentation that tap leads to grows out of.
+    var lastTapSource: String?
     /// Fetches a picture from the server. Set by whoever shows the dashboard.
     var loadImage: (DashboardImageSource) async -> UIImage? = { _ in nil }
     /// Reads the numbers an entity's state went through over the last hours, oldest first. Set by
@@ -92,8 +95,11 @@ final class DashboardContext: ObservableObject {
     ///   - entityId: the card's entity, for the actions that are about "this entity".
     func run(_ action: LovelaceAction?, entityId: String? = nil, fallback: LovelaceAction = .none) {
         switch action ?? fallback {
-        case .none, .unknown:
+        case .none:
             break
+        case let .unknown(name):
+            // Said, rather than swallowed or swapped for another action.
+            perform(.unsupported(action: name))
         case let .moreInfo(actionEntityId):
             if let entityId = actionEntityId ?? entityId {
                 perform(.moreInfo(entityId: entityId))

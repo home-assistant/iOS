@@ -12,13 +12,16 @@ struct NativeTabBarBarItems: ToolbarContent {
     let avatar: UIImage
     /// False where the bar runs along the bottom: the avatar and the bell are in the More tab there.
     let isShown: Bool
+    /// Whether the bell is among them. The native home shows the picture alone where there is no
+    /// vertical bar to gather the tab's buttons in.
+    var showsNotifications = true
 
     var body: some ToolbarContent {
         if isShown {
             if let profile = viewModel.profileItem {
                 NativeTabBarProfileToolbarItem(viewModel: viewModel, profile: profile, avatar: avatar)
             }
-            if let notifications = viewModel.notificationsItem {
+            if showsNotifications, let notifications = viewModel.notificationsItem {
                 NativeTabBarNotificationsToolbarItem(
                     viewModel: viewModel,
                     notifications: notifications,

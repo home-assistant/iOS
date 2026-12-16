@@ -85,6 +85,12 @@ struct DashboardEntityPresenter {
         if let color = stateColor(entity) {
             return color
         }
+        // Then the colour the theme has for the domain being active (an open cover is purple). A
+        // light is left to what follows, which knows the colour the light itself is.
+        if entity.domain != "light", isActive(entity),
+           let color = FrontendColors(rawValue: "--state-\(entity.domain)-active-color")?.color {
+            return color
+        }
         return EntityIconColorProvider.iconColor(
             domain: entity.domain,
             state: entity.state,
@@ -179,9 +185,9 @@ struct DashboardEntityPresenter {
             return [.state(variant: nil), .attribute("current_humidity")]
         case "light":
             return [.attribute("brightness")]
+        case "climate":
+            return [.state(variant: nil), .attribute("current_temperature")]
         default:
-            // Climate is here on purpose: the app's own description of a climate state already
-            // carries the current temperature.
             return [.state(variant: nil)]
         }
     }
@@ -213,6 +219,11 @@ struct DashboardEntityPresenter {
             case "last_updated":
                 return Self.relativeTime(entity.lastUpdated)
             default:
+                // A thermostat's state is its mode alone here. The app's own description of one
+                // adds the temperature, which a card says with an attribute of its own.
+                if entity.domain == "climate", !["unavailable", "unknown"].contains(entity.state) {
+                    return ClimateHvacMode.localizedTitle(forMode: entity.state)
+                }
                 return stateText(entity)
             }
         case let .attribute(attribute):

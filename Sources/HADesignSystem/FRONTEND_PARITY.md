@@ -601,3 +601,12 @@ Later the same day, from a dashboard of a real home whose header badges came out
   broke letter by letter. A badge is as wide as its words (`white-space: nowrap` in the frontend),
   and it is the row that wraps or scrolls.
 - `FlowLayout` can centre its rows, for a header whose layout is centred.
+
+A pass over tiles with features, next to the frontend's:
+
+- `HATileCard` centred its row and its features together in a card given more rows than it needed.
+  The row now takes what the features leave and the features sit at the bottom, 12pt from the
+  edge. It also takes a `badge` for its icon (what a thermostat is doing).
+- `HATileInfo` sets its two lines at the frontend's 20px and 16px line heights.
+- `HAControlNumberButtons` sets its value at 14pt medium and takes a height. A feature on a card is
+  42pt tall (`--feature-height`), which the app passes to every feature control.

@@ -20,6 +20,7 @@ public struct HATileCard<Features: View>: View {
     private let onTap: (() -> Void)?
     private let onIconTap: (() -> Void)?
     private let showsIconBackground: Bool
+    private let badge: HATileBadge?
     private let features: Features
     @Environment(\.haCardFillsHeight) private var fillsHeight
 
@@ -34,6 +35,8 @@ public struct HATileCard<Features: View>: View {
     ///   - showsIconBackground: Fills the circle behind the icon. The frontend draws it only for
     ///     an icon that takes taps of its own, so a tile whose icon is decoration (a summary, an
     ///     area) passes `false`.
+    ///   - badge: A small marker on the icon's corner: what a thermostat is doing, whether a
+    ///     person is home.
     ///   - features: Controls drawn under the tile's row, e.g. a slider or a mode select.
     public init(
         icon: MaterialDesignIcons,
@@ -45,6 +48,7 @@ public struct HATileCard<Features: View>: View {
         onTap: (() -> Void)? = nil,
         onIconTap: (() -> Void)? = nil,
         showsIconBackground: Bool = true,
+        badge: HATileBadge? = nil,
         @ViewBuilder features: () -> Features
     ) {
         self.icon = icon
@@ -56,6 +60,7 @@ public struct HATileCard<Features: View>: View {
         self.onTap = onTap
         self.onIconTap = onIconTap
         self.showsIconBackground = showsIconBackground
+        self.badge = badge
         self.features = features()
     }
 
@@ -81,8 +86,10 @@ public struct HATileCard<Features: View>: View {
                 Group {
                     if vertical {
                         VStack(spacing: DesignSystem.Spaces.one) {
-                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground)
-                                .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
+                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground) {
+                                badge
+                            }
+                            .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
                             HATileInfo(primary: primary, secondary: secondary, alignment: .center)
                         }
                         // Given more height than it needs (two grid rows), a vertical tile sits in
@@ -90,8 +97,10 @@ public struct HATileCard<Features: View>: View {
                         .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
                     } else {
                         HStack(spacing: DesignSystem.Spaces.oneAndMicro) {
-                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground)
-                                .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
+                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground) {
+                                badge
+                            }
+                            .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
                             HATileInfo(primary: primary, secondary: secondary, alignment: .leading)
                         }
                     }
@@ -102,7 +111,10 @@ public struct HATileCard<Features: View>: View {
                 // an icon is 36pt against a 56pt row. A minimum-only flexible frame resolves to its
                 // minimum when the height proposal is zero, which would cap the vertical tile —
                 // taller than 56pt by construction — and leave its content hanging out of the card.
-                .frame(minHeight: vertical ? nil : Self.rowHeight)
+                // Given more height than that (a tile with features has a row for each), the row
+                // takes what the features leave and sits in the middle of it, which puts the
+                // features at the bottom of the card, 12pt from its edge, as in the frontend.
+                .frame(minHeight: vertical ? nil : Self.rowHeight, maxHeight: fillsHeight ? .infinity : nil)
                 // The tap target and the combined accessibility element cover the icon and info
                 // only. `features` holds interactive controls — sliders, selects, buttons — and
                 // combining them into the tile would leave them unfocusable and put the tile's

@@ -35,8 +35,10 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
             return false
         case .nativeHome:
             // The native home covers the frontend's own sidebar, so the native tab bar is what
-            // leads to every other page. It is offered where the tab bar is.
-            return AppLabsFeature.iosNativeTabBar.isAvailableOnThisDevice
+            // leads to every other page. It is offered where the tab bar is, and never on a Mac,
+            // whichever way the app got there: the Mac has its own sidebar and window chrome.
+            return !Current.isCatalyst && !ProcessInfo.processInfo.isiOSAppOnMac
+                && AppLabsFeature.iosNativeTabBar.isAvailableOnThisDevice
         }
     }
 

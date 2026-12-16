@@ -41,6 +41,8 @@ struct NativeHomeActionsMenu: View {
         } label: {
             Image(systemSymbol: .ellipsis)
         }
+        // A bar button is the colour of the bar's other glyphs, not the accent's.
+        .tint(.primary)
         .accessibilityLabel(L10n.NativeHome.Menu.label)
     }
 }

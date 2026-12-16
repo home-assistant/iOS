@@ -30,7 +30,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
         let isFullyClosed = position.map { $0 == 0 } ?? (state?.state == "closed")
         // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
         let isHorizontal = ["awning", "door", "gate", "curtain"].contains(attributes["device_class"] as? String)
-        HAControlButtonGroup {
+        HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
             if features & Feature.open != 0 {
                 HAControlButton(
                     icon: isHorizontal ? .arrowExpandHorizontalIcon : .arrowUpIcon,

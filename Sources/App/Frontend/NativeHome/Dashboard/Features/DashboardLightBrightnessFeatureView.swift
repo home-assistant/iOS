@@ -41,7 +41,8 @@ struct DashboardLightBrightnessFeatureView: View {
             isDisabled: state == nil || state?.state == "unavailable",
             label: HADesignSystemEnvironment.current.strings.lightBrightness,
             tint: context.presenter.color(entity: state),
-            trackColor: context.presenter.color(entity: state)
+            trackColor: context.presenter.color(entity: state),
+            thickness: DashboardCardFeaturesView.height
         )
         .onAppear { control.sync(brightness ?? 0) }
         .onChange(of: brightness) { control.sync($0 ?? 0) }

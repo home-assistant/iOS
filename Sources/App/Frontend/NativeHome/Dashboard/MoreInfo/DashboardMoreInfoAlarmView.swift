@@ -26,10 +26,10 @@ struct DashboardMoreInfoAlarmView: View {
     }
 
     private static let modes: [Mode] = [
-        Mode(state: "armed_home", service: "alarm_arm_home", icon: .shieldHomeIcon, feature: 1),
-        Mode(state: "armed_away", service: "alarm_arm_away", icon: .shieldLockIcon, feature: 2),
-        Mode(state: "armed_night", service: "alarm_arm_night", icon: .shieldMoonIcon, feature: 4),
-        Mode(state: "armed_vacation", service: "alarm_arm_vacation", icon: .shieldAirplaneIcon, feature: 32),
+        Mode(state: "armed_home", service: "alarm_arm_home", icon: .homeIcon, feature: 1),
+        Mode(state: "armed_away", service: "alarm_arm_away", icon: .lockIcon, feature: 2),
+        Mode(state: "armed_night", service: "alarm_arm_night", icon: .moonWaningCrescentIcon, feature: 4),
+        Mode(state: "armed_vacation", service: "alarm_arm_vacation", icon: .airplaneIcon, feature: 32),
         Mode(state: "armed_custom_bypass", service: "alarm_arm_custom_bypass", icon: .shieldIcon, feature: 16),
         Mode(state: "disarmed", service: "alarm_disarm", icon: .shieldOffIcon, feature: nil),
     ]

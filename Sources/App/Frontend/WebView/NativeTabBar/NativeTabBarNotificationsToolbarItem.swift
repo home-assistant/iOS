@@ -32,6 +32,8 @@ struct NativeTabBarNotificationsToolbarItem: ToolbarContent {
                         }
                 }
             }
+            // The bell is the colour of the bar's other glyphs; the accent is for its badge.
+            .tint(.primary)
             .accessibilityValue(NativeTabBarNotificationsBadge.text(for: notifications.badge))
         }
     }

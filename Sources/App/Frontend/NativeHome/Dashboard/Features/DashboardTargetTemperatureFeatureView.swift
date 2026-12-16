@@ -51,7 +51,8 @@ struct DashboardTargetTemperatureFeatureView: View {
                 ),
                 unit: unit,
                 fractionLength: step.rounded() == step ? 0 : 1,
-                isDisabled: state?.state == "unavailable"
+                isDisabled: state?.state == "unavailable",
+                height: DashboardCardFeaturesView.height
             )
             .onAppear { control.sync(target) }
             .onChange(of: target) { control.sync($0) }
@@ -75,13 +76,15 @@ struct DashboardTargetTemperatureFeatureView: View {
                     value: Binding(get: { low.value }, set: { newValue in low.set(newValue) { _ in send() } }),
                     scale: scale,
                     fractionLength: step.rounded() == step ? 0 : 1,
-                    isDisabled: state?.state == "unavailable"
+                    isDisabled: state?.state == "unavailable",
+                    height: DashboardCardFeaturesView.height
                 )
                 HAControlNumberButtons(
                     value: Binding(get: { high.value }, set: { newValue in high.set(newValue) { _ in send() } }),
                     scale: scale,
                     fractionLength: step.rounded() == step ? 0 : 1,
-                    isDisabled: state?.state == "unavailable"
+                    isDisabled: state?.state == "unavailable",
+                    height: DashboardCardFeaturesView.height
                 )
             }
             .onAppear {

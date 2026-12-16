@@ -10,8 +10,6 @@ import SwiftUI
 /// covered, and the frontend shows it.
 struct NativeDashboardView<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
-    /// The view chosen in the bar, which is ahead of the one drawn until the frontend has moved.
-    @State private var selection: String
 
     private let urlPath: String
     private let dashboard: LovelaceDashboard
@@ -31,42 +29,34 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
         self.dashboard = dashboard
         self.view = view
         self.barItems = barItems()
-        self._selection = State(initialValue: view.id)
     }
-
-    /// The most views a segmented control in the bar has room for on a phone.
-    private var segmentLimit: Int { 3 }
 
     var body: some View {
         // The views the frontend has a tab for. A subview is reached from a card, and left by its
         // back button.
         let tabs = dashboard.views.filter { !$0.isSubview }
+        let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
         NavigationStack {
             DashboardViewScreen(view: view)
                 .refreshable {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
-                .navigationTitle(view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? "")
-                .navigationBarTitleDisplayMode(.inline)
-                // The frontend's row of tabs: a segmented control in the bar for the few views most
-                // dashboards have, and the title's menu for more than fit one.
-                .modifier(TitleMenu(
-                    tabs: tabs.count > segmentLimit ? tabs : [],
-                    selection: view.id,
-                    onSelect: { viewModel.openFrontendPath("/\(urlPath)/\($0)") }
-                ))
-                .toolbar {
-                    if !view.isSubview, (2 ... segmentLimit).contains(tabs.count) {
-                        ToolbarItem(placement: .principal) {
-                            Picker(dashboard.title ?? "", selection: $selection) {
-                                ForEach(tabs) { tab in
-                                    Text(tab.title ?? tab.id).tag(tab.id)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .fixedSize()
-                        }
+                .navigationTitle(title)
+                // The frontend's row of tabs, under the bar. A bar with a large title at its
+                // leading edge has no room for it, and draws its title as plain text.
+                .safeAreaInset(edge: .top, spacing: .zero) {
+                    if tabs.count > 1, !view.isSubview {
+                        NativeDashboardViewPicker(
+                            views: tabs,
+                            selection: view.id,
+                            onSelect: { viewModel.openFrontendPath("/\(urlPath)/\($0)") }
+                        )
                     }
+                }
+                // A subview is a screen reached from a card: its way back leads the bar, which a
+                // large title would push into the overflow menu, so its title stays small.
+                .modifier(BarStyle(isSubview: view.isSubview))
+                .toolbar {
                     if view.isSubview {
                         ToolbarItem(placement: .topBarLeading) {
                             Button {
@@ -74,59 +64,34 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
                             } label: {
                                 Image(systemSymbol: .chevronBackward)
                             }
+                            .tint(.primary)
                             .accessibilityLabel(L10n.NativeHome.back)
                         }
                     }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        NativeHomeActionsMenu(
-                            viewModel: viewModel,
-                            editTitle: viewModel.canEditDashboard(urlPath: urlPath)
-                                ? L10n.NativeHome.Menu.editDashboard : nil,
-                            onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) },
-                            onShowWebVersion: { viewModel.showWebVersion() }
-                        )
-                    }
                     barItems
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: viewModel.canEditDashboard(urlPath: urlPath)
+                            ? L10n.NativeHome.Menu.editDashboard : nil,
+                        onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) },
+                        onShowWebVersion: { viewModel.showWebVersion() }
+                    )
                 }
         }
         .environmentObject(viewModel.context)
-        .onChange(of: selection) { selection in
-            if selection != view.id {
-                viewModel.openFrontendPath("/\(urlPath)/\(selection)")
-            }
-        }
-        // The frontend moved on its own, by a card or a link: the bar follows it.
-        .onChange(of: view.id) { viewId in
-            selection = viewId
-        }
     }
 }
 
 private extension NativeDashboardView {
-    /// The views of a dashboard as the menu of its title. With no views there is no menu, and no
-    /// chevron beside the title to promise one.
-    struct TitleMenu: ViewModifier {
-        let tabs: [LovelaceView]
-        let selection: String
-        let onSelect: (String) -> Void
+    /// A large title at the leading edge for a view of the dashboard; a small one for a subview.
+    struct BarStyle: ViewModifier {
+        let isSubview: Bool
 
         func body(content: Content) -> some View {
-            if tabs.isEmpty {
-                content
+            if isSubview {
+                content.navigationBarTitleDisplayMode(.inline)
             } else {
-                content.toolbarTitleMenu {
-                    ForEach(tabs) { tab in
-                        Button {
-                            onSelect(tab.id)
-                        } label: {
-                            if tab.id == selection {
-                                Label(tab.title ?? tab.id, systemSymbol: .checkmark)
-                            } else {
-                                Text(tab.title ?? tab.id)
-                            }
-                        }
-                    }
-                }
+                content.nativeHomeBarStyle()
             }
         }
     }

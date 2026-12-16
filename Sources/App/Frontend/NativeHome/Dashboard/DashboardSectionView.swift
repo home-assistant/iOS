@@ -12,7 +12,7 @@ struct DashboardSectionView: View {
     var body: some View {
         HADashboardGrid(columns: HADashboardGrid.sectionColumns * max(1, columnSpan)) {
             ForEach(section.cards) { card in
-                DashboardGridCardView(card: card)
+                DashboardGridCardView(card: card, sourceID: "\(section.id)/\(card.id)")
             }
         }
     }

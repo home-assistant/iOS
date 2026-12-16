@@ -49,16 +49,15 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 }
             }
             .navigationTitle(L10n.NativeHome.title)
-            .navigationBarTitleDisplayMode(.inline)
+            .nativeHomeBarStyle()
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NativeHomeActionsMenu(
-                        viewModel: viewModel,
-                        editTitle: viewModel.editTitle(forViewPath: NativeHomePath.overview),
-                        onEdit: { viewModel.edit() }
-                    )
-                }
+                // The tab's buttons, then the menu in a container of its own.
                 barItems
+                NativeHomeMenuItem(
+                    viewModel: viewModel,
+                    editTitle: viewModel.editTitle(forViewPath: NativeHomePath.overview),
+                    onEdit: { viewModel.edit() }
+                )
             }
             .navigationDestination(for: String.self) { viewPath in
                 // A destination is built outside the stack's own modifiers, so it is given the
@@ -72,16 +71,14 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                             }
                     }
                 }
-                .navigationBarTitleDisplayMode(.inline)
+                .nativeHomeBarStyle()
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        NativeHomeActionsMenu(
-                            viewModel: viewModel,
-                            editTitle: viewModel.editTitle(forViewPath: viewPath),
-                            onEdit: { viewModel.edit() }
-                        )
-                    }
                     barItems
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: viewModel.editTitle(forViewPath: viewPath),
+                        onEdit: { viewModel.edit() }
+                    )
                 }
                 .environmentObject(viewModel.context)
             }
