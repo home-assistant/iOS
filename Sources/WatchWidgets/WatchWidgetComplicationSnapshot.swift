@@ -318,29 +318,43 @@ struct WatchWidgetComplicationSnapshot: Codable {
     /// archival of the whole timeline — `WidgetArchiver.ArchivingError.imageTooLarge` — and the
     /// complication renders as an empty disc on the face. The shared icon payload is rasterized at
     /// 112px for the other families' sharpness, so the corner decodes a downsampled copy instead.
-    private static let cornerIconMaxDimension: CGFloat = 72
+    static let cornerIconMaxDimension: CGFloat = 72
 
     /// `iconImage`, downsampled to fit the corner family's archived-image cap (see
     /// `cornerIconMaxDimension`). The corner draws the icon at ~30 points, so the smaller bitmap
     /// stays sharp at the watch's 2x scale.
     var cornerIconImage: Image? {
         guard !isBuiltIn, let iconData, let image = UIImage(data: iconData) else { return nil }
-        let usesCustomColor = iconUsesCustomColor == true
+        return ComplicationIconRendering.image(
+            Self.downsampled(image, toFit: Self.cornerIconMaxDimension),
+            usesCustomColor: iconUsesCustomColor == true
+        )
+    }
+
+    /// The Home Assistant logo drawn by the built-in complication, downsampled to fit the smallest
+    /// archived-image cap (see `cornerIconMaxDimension`). The `Logo` asset is a 120-point bitmap, over
+    /// the corner's cap, so drawing it as is fails the archival and the face shows an empty
+    /// complication.
+    static var logoImage: Image? {
+        guard let logo = UIImage(named: WatchWidgetConstants.logoAssetName) else { return nil }
+        return Image(uiImage: downsampled(logo, toFit: cornerIconMaxDimension)).renderingMode(.original)
+    }
+
+    /// `image` scaled down so its longest side is at most `maxDimension`, or `image` itself when it
+    /// already fits or cannot be redrawn.
+    static func downsampled(_ image: UIImage, toFit maxDimension: CGFloat) -> UIImage {
         let maxSide = max(image.size.width, image.size.height)
-        guard maxSide > Self.cornerIconMaxDimension, maxSide > 0 else {
-            return ComplicationIconRendering.image(image, usesCustomColor: usesCustomColor)
-        }
-        let ratio = Self.cornerIconMaxDimension / maxSide
+        guard maxSide > maxDimension, maxSide > 0 else { return image }
+        let ratio = maxDimension / maxSide
         let target = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
         // `UIGraphicsImageRenderer` is unavailable on watchOS; scale 1 so the bitmap size equals
         // `target` — the size the archiver measures.
         UIGraphicsBeginImageContextWithOptions(target, false, 1)
         defer { UIGraphicsEndImageContext() }
-        image.draw(in: CGRect(origin: .zero, size: target))
-        guard let resized = UIGraphicsGetImageFromCurrentImageContext() else {
-            return ComplicationIconRendering.image(image, usesCustomColor: usesCustomColor)
-        }
-        return ComplicationIconRendering.image(resized, usesCustomColor: usesCustomColor)
+        // Draw the original pixels: a template image (such as the `Logo` asset) would otherwise be
+        // drawn as a black silhouette, invisible on the black watch face.
+        image.withRenderingMode(.alwaysOriginal).draw(in: CGRect(origin: .zero, size: target))
+        return UIGraphicsGetImageFromCurrentImageContext() ?? image
     }
 
     // Asset-catalog image used when there is no custom template icon: the Assist symbol for the Assist
