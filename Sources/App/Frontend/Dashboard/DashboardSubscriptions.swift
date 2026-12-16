@@ -1,8 +1,8 @@
 import Foundation
 import HAKit
 
-/// The subscriptions the native home holds on a server, cancelled together when it goes away.
-final class NativeHomeSubscriptions {
+/// The subscriptions a dashboard's owner holds on a server, cancelled together when it goes away.
+final class DashboardSubscriptions {
     private var tokens: [HACancellable] = []
 
     func add(_ token: HACancellable?) {

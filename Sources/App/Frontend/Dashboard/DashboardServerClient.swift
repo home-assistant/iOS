@@ -105,7 +105,7 @@ struct DashboardServerClient {
                 continuation.finish()
                 return
             }
-            let token = NativeHomeConnection(connection: api.connection).subscribe(
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
                 to: .weatherForecast,
                 data: ["entity_id": entityId, "forecast_type": type]
             ) { message in

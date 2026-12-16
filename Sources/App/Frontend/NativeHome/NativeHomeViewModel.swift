@@ -79,7 +79,7 @@ final class NativeHomeViewModel: ObservableObject {
     private var regenerateTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
     private var iconsTask: Task<Void, Never>?
-    private let subscriptions = NativeHomeSubscriptions()
+    private let subscriptions = DashboardSubscriptions()
     private var observations: Set<AnyCancellable> = []
 
     /// The registries change in bursts (a device added is a device and a dozen entities), so
@@ -142,8 +142,8 @@ final class NativeHomeViewModel: ObservableObject {
         Current.api(for: server) == nil ? nil : NativeHomeLoader(serverId: server.identifier.rawValue)
     }
 
-    private var connection: NativeHomeConnection? {
-        Current.api(for: server).map { NativeHomeConnection(connection: $0.connection) }
+    private var connection: DashboardServerConnection? {
+        Current.api(for: server).map { DashboardServerConnection(connection: $0.connection) }
     }
 
     // MARK: - Following the server
@@ -170,7 +170,7 @@ final class NativeHomeViewModel: ObservableObject {
         guard let api = pendingAPI else {
             return
         }
-        let connection = NativeHomeConnection(connection: api.connection)
+        let connection = DashboardServerConnection(connection: api.connection)
 
         subscriptions.add(api.connection.caches.states().subscribe { [weak self] _, states in
             Task { @MainActor [weak self] in
@@ -303,7 +303,7 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     /// Follows the config flows in progress, which is where a discovered device waits to be set up.
-    private func subscribeToDiscoveredDevices(connection: NativeHomeConnection) {
+    private func subscribeToDiscoveredDevices(connection: DashboardServerConnection) {
         guard context.discoveredDevicesCount == nil else {
             return
         }
