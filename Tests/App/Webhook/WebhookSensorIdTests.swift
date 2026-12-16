@@ -7,6 +7,7 @@ struct WebhookSensorIdTests {
         assert(WebhookSensorId.activity.rawValue == "activity")
         assert(WebhookSensorId.connectivitySSID.rawValue == "connectivity_ssid")
         assert(WebhookSensorId.connectivityBSID.rawValue == "connectivity_bssid")
+        assert(WebhookSensorId.connectivityIPAddress.rawValue == "connectivity_ip_address")
         assert(WebhookSensorId.connectivityConnectionType.rawValue == "connectivity_connection_type")
         assert(WebhookSensorId.geocodedLocation.rawValue == "geocoded_location")
         assert(WebhookSensorId.lastUpdateTrigger.rawValue == "last_update_trigger")
@@ -36,7 +37,7 @@ struct WebhookSensorIdTests {
         assert(WebhookSensorId.hingeStatus.rawValue == "hinge_status")
         assert(WebhookSensorId.devicePose.rawValue == "device_pose")
         assert(
-            WebhookSensorId.allCases.count == 32,
+            WebhookSensorId.allCases.count == 33,
             "WebhookSensorId has different number of cases than defined in test, \(WebhookSensorId.allCases.count)"
         )
     }
