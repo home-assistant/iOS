@@ -1410,7 +1410,6 @@ As tags funcionarão em qualquer dispositivo com o Home Assistant instalado que 
 "notifications_configurator.identifier" = "Identificador";
 "notifications_configurator.new_action.title" = "Nova ação";
 "notifications_configurator.settings.footer" = "O identificador deve conter apenas letras maiúsculas e sublinhados. Ele deve ser exclusivo em todo o aplicativo.";
-"notifications_configurator.settings.footer.id_set" = "O identificador não pode ser alterado após a criação. Você deve excluir e recriar a ação para alterar o identificador.";
 "notifications_configurator.settings.header" = "Configurações";
 "ohf_branding.caption" = "UM PROJETO DA";
 "ok_label" = "OK";
@@ -1735,7 +1734,6 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Remover";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Remover certificado?";
 "settings.connection_section.cloud_link_overrides_external" = "Ao conectar via %@, a URL externa não será usada. Você não precisa configurar uma, a menos que queira desabilitá-lo.";
-"settings.connection_section.cloud_overrides_external" = "Ao conectar via Nuvem, a URL externa não será usada. Você não precisa configurar uma, a menos que queira desabilitar a Nuvem.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Acessível";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Acessível (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Resultado";
@@ -2427,7 +2425,6 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "settings_details.notifications.categories.header" = "Categorias";
 "settings_details.notifications.categories_synced.empty" = "Nenhuma categoria sincronizada";
 "settings_details.notifications.categories_synced.footer" = "As categorias definidas em .yaml não podem ser editadas no dispositivo.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "As categorias também podem ser definidas na configuração .yaml.";
 "settings_details.notifications.categories_synced.header" = "Categorias sincronizadas";
 "settings_details.notifications.documentation" = "Documentação";
 "settings_details.notifications.force_close_warning.footer" = "Mostra uma notificação quando o aplicativo é fechado, já que fechá-lo interrompe as atualizações de localização e dos sensores até você reabri-lo. Requer permissão de notificações e acesso à localização definido como 'Sempre'.";
@@ -2638,7 +2635,6 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "tab_bar.more.app_settings" = "Configurações do aplicativo";
 "tab_bar.more.customize" = "Personalizar";
 "tab_bar.more.edit_profile" = "Editar perfil";
-"tab_bar.more.home_assistant_settings" = "Configurações do Home Assistant";
 "tab_bar.more.other_servers" = "Outros servidores";
 "tab_bar.more.title" = "Mais";
 "tags.allowed.delete_all" = "Excluir tudo";

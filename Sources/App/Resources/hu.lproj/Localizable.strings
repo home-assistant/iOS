@@ -1410,7 +1410,6 @@ A címkék minden olyan eszközön működnek, amelyre telepítve van a Home Ass
 "notifications_configurator.identifier" = "Azonosító";
 "notifications_configurator.new_action.title" = "Új művelet";
 "notifications_configurator.settings.footer" = "Az azonosító csak betűket és aláhúzásjelet tartalmazhat és nagybetűs lehet. Globálisan egyedinek kell lennie az alkalmazásban.";
-"notifications_configurator.settings.footer.id_set" = "Az azonosító a létrehozás után nem módosítható. Az azonosító megváltoztatásához törölni és újra létrehozni kell a műveletet.";
 "notifications_configurator.settings.header" = "Beállítások";
 "ohf_branding.caption" = "EGY PROJEKT A KÖVETKEZŐTŐL:";
 "ok_label" = "OK";
@@ -1734,7 +1733,6 @@ A Home Assistant nyílt forráskódú, az adatvédelem mellett áll ki és helyi
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Eltávolítás";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Eltávolítja a tanúsítványt?";
 "settings.connection_section.cloud_link_overrides_external" = "A(z) %@ használatával történő csatlakozáskor a külső URL nem kerül felhasználásra. Nem szükséges megadnia, kivéve, ha le szeretné tiltani.";
-"settings.connection_section.cloud_overrides_external" = "Felhőn keresztüli csatlakozáskor a külső URL nem kerül felhasználásra. Nem kell konfigurálnia, hacsak nem szeretné letiltani a Cloud szolgáltatást.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Elérhető";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Elérhető (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Eredmény";
@@ -2426,7 +2424,6 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "settings_details.notifications.categories.header" = "Kategóriák";
 "settings_details.notifications.categories_synced.empty" = "Nincsenek szinkronizált kategóriák";
 "settings_details.notifications.categories_synced.footer" = "A .yaml-ben definiált kategóriák nem szerkeszthetők az eszközön.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "A kategóriákat a .yaml konfigurációban is meg lehet határozni.";
 "settings_details.notifications.categories_synced.header" = "Szinkronizált kategóriák";
 "settings_details.notifications.documentation" = "Dokumentáció";
 "settings_details.notifications.force_close_warning.footer" = "Értesítést jelenít meg, amikor az alkalmazást bezárják, mivel a bezárás leállítja a helyadatok és az érzékelők frissítését az újranyitásig. Értesítési engedélyt és a helyhozzáférés „Mindig” beállítását igényli.";
@@ -2637,7 +2634,6 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "tab_bar.more.app_settings" = "Alkalmazásbeállítások";
 "tab_bar.more.customize" = "Testreszabás";
 "tab_bar.more.edit_profile" = "Profil szerkesztése";
-"tab_bar.more.home_assistant_settings" = "Home Assistant beállításai";
 "tab_bar.more.other_servers" = "Más szerverek";
 "tab_bar.more.title" = "Továbbiak";
 "tags.allowed.delete_all" = "Összes törlése";
