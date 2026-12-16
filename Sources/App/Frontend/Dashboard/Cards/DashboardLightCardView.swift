@@ -14,14 +14,11 @@ struct DashboardLightCardView: View {
         self.entity = entity
     }
 
-    /// The colour modes of a light that has no brightness to set.
-    private static let modesWithoutBrightness: Set<String> = ["onoff", "unknown"]
-
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
         let attributes = state?.attributes.dictionary ?? [:]
-        let modes = Set(attributes["supported_color_modes"] as? [String] ?? [])
+        let modes = LightColorMode.modes(from: attributes["supported_color_modes"])
         // Brightness is 0 to 255 on the wire and a percentage on the ring. A light that is off has
         // none, and reads as the least the ring goes down to.
         let brightness = state?.state == "on"
@@ -38,13 +35,13 @@ struct DashboardLightCardView: View {
             secondary: state.flatMap { $0.state == "unavailable" ? presenter.stateText($0) : nil },
             onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .toggle) },
             onMore: { context.run(.moreInfo(entityId: card.entity)) },
-            brightness: state == nil || modes.isSubset(of: Self.modesWithoutBrightness) ? nil : Binding(
+            brightness: state == nil || !modes.supportBrightness ? nil : Binding(
                 get: { control.value },
                 set: { newValue in
                     control.set(newValue) { value in
                         context.callService(
-                            domain: "light",
-                            service: "turn_on",
+                            domain: .light,
+                            service: .turnOn,
                             entityId: card.entity,
                             data: ["brightness_pct": .number(value)]
                         )

@@ -26,8 +26,8 @@ struct DashboardLightBrightnessFeatureView: View {
                 set: { newValue in
                     control.set(newValue) { value in
                         context.callService(
-                            domain: "light",
-                            service: "turn_on",
+                            domain: .light,
+                            service: .turnOn,
                             entityId: entity.entityId,
                             data: ["brightness_pct": .number(value)]
                         )

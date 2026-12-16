@@ -36,8 +36,8 @@ struct DashboardTargetTemperatureFeatureView: View {
                     set: { newValue in
                         control.set(newValue) { value in
                             context.callService(
-                                domain: isWaterHeater ? "water_heater" : "climate",
-                                service: "set_temperature",
+                                domain: isWaterHeater ? .waterHeater : .climate,
+                                service: .setTemperature,
                                 entityId: entity.entityId,
                                 data: ["temperature": .number(value)]
                             )
@@ -65,8 +65,8 @@ struct DashboardTargetTemperatureFeatureView: View {
             )
             let send: () -> Void = {
                 context.callService(
-                    domain: "climate",
-                    service: "set_temperature",
+                    domain: .climate,
+                    service: .setTemperature,
                     entityId: entity.entityId,
                     data: ["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)]
                 )

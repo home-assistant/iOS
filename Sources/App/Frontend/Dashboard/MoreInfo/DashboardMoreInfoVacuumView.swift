@@ -24,18 +24,21 @@ struct DashboardMoreInfoVacuumView: View {
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
         let isUnavailable = entity.state == "unavailable"
-        let isCleaning = entity.state == "cleaning"
+        let isCleaning = VacuumState(state: entity.state) == .cleaning
         let speeds = attributes.strings("fan_speed_list")
-        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
-            context.callService(domain: "vacuum", service: service, entityId: entity.entityId, data: data)
+        let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
+            context.callService(domain: .vacuum, service: service, entityId: entity.entityId, data: data)
         }
-        let command: (Int, String, MaterialDesignIcons, String)
+        let command: (Int, Service, MaterialDesignIcons, String)
             -> HAMoreInfoCommand? = { feature, service, icon, label in
                 attributes.supports(feature)
-                    ? HAMoreInfoCommand(id: service, icon: icon, label: label, isDisabled: isUnavailable) { call(
-                        service,
-                        [:]
-                    ) }
+                    ?
+                    HAMoreInfoCommand(id: service.rawValue, icon: icon, label: label, isDisabled: isUnavailable) {
+                        call(
+                            service,
+                            [:]
+                        )
+                    }
                     : nil
             }
         HAMoreInfoVacuum(
@@ -43,13 +46,13 @@ struct DashboardMoreInfoVacuumView: View {
             lastChanged: entity.lastChanged,
             now: now,
             visualState: {
-                switch entity.state {
-                case "cleaning": .active
-                case "returning": .returning
-                case "paused": .paused
-                case "docked": .docked
-                case "error": .error
-                default: .idle
+                switch VacuumState(state: entity.state) {
+                case .cleaning: .active
+                case .returning: .returning
+                case .paused: .paused
+                case .docked: .docked
+                case .error: .error
+                case .idle, .unknown: .idle
                 }
             }(),
             color: context.presenter.color(entity: entity),
@@ -57,14 +60,14 @@ struct DashboardMoreInfoVacuumView: View {
             commands: [
                 // One button starts and pauses, as in the frontend, when the vacuum can do both.
                 isCleaning
-                    ? command(Feature.pause, "pause", .pauseIcon, L10n.NativeHome.MoreInfo.Vacuum.pause)
-                    : command(Feature.start, "start", .playIcon, L10n.NativeHome.MoreInfo.Vacuum.start),
-                command(Feature.stop, "stop", .stopIcon, L10n.NativeHome.MoreInfo.Vacuum.stop),
-                command(Feature.cleanSpot, "clean_spot", .targetVariantIcon, L10n.NativeHome.MoreInfo.Vacuum.cleanSpot),
-                command(Feature.locate, "locate", .mapMarkerIcon, L10n.NativeHome.MoreInfo.Vacuum.locate),
+                    ? command(Feature.pause, .pause, .pauseIcon, L10n.NativeHome.MoreInfo.Vacuum.pause)
+                    : command(Feature.start, .start, .playIcon, L10n.NativeHome.MoreInfo.Vacuum.start),
+                command(Feature.stop, .stop, .stopIcon, L10n.NativeHome.MoreInfo.Vacuum.stop),
+                command(Feature.cleanSpot, .cleanSpot, .targetVariantIcon, L10n.NativeHome.MoreInfo.Vacuum.cleanSpot),
+                command(Feature.locate, .locate, .mapMarkerIcon, L10n.NativeHome.MoreInfo.Vacuum.locate),
                 command(
                     Feature.returnHome,
-                    "return_to_base",
+                    .returnToBase,
                     .homeMapMarkerIcon,
                     L10n.NativeHome.MoreInfo.Vacuum.returnHome
                 ),
@@ -81,7 +84,7 @@ struct DashboardMoreInfoVacuumView: View {
                         get: { attributes.string("fan_speed") },
                         set: { speed in
                             if let speed {
-                                call("set_fan_speed", ["fan_speed": .string(speed)])
+                                call(.setFanSpeed, ["fan_speed": .string(speed)])
                             }
                         }
                     ),

@@ -15,24 +15,20 @@ struct DashboardMoreInfoLightView: View {
     let now: Date
 
     /// The colour modes a light draws its colour wheel for.
-    private static let colorModes: Set<String> = ["hs", "xy", "rgb", "rgbw", "rgbww"]
-    /// The colour modes of a light that has no brightness.
-    private static let modesWithoutBrightness: Set<String> = ["onoff", "unknown"]
-    /// `LightEntityFeature.EFFECT`.
     private static let effectFeature = 4
 
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
         let isOn = entity.state == "on"
-        let modes = Set(attributes.strings("supported_color_modes"))
+        let modes = LightColorMode.modes(from: attributes.strings("supported_color_modes"))
         let currentBrightness = isOn ? attributes.number("brightness").map { ($0 / 255 * 100).rounded() } : nil
         let hsColor = attributes.numbers("hs_color")
         let currentKelvin = attributes.number("color_temp_kelvin")
         let minKelvin = attributes.number("min_color_temp_kelvin") ?? HAColorTemperature.defaultMinKelvin
         let maxKelvin = attributes.number("max_color_temp_kelvin") ?? HAColorTemperature.defaultMaxKelvin
-        let supportsColor = !modes.isDisjoint(with: Self.colorModes)
+        let supportsColor = modes.supportColor
         let turnOn: ([String: HADashboardValue]) -> Void = { data in
-            context.callService(domain: "light", service: "turn_on", entityId: entity.entityId, data: data)
+            context.callService(domain: .light, service: .turnOn, entityId: entity.entityId, data: data)
         }
         let sendColor: () -> Void = {
             turnOn(["hs_color": .array([.number(hue.value.rounded()), .number((saturation.value * 100).rounded())])])
@@ -50,13 +46,13 @@ struct DashboardMoreInfoLightView: View {
             isOn: Binding(
                 get: { isOn },
                 set: { context.callService(
-                    domain: "light",
-                    service: $0 ? "turn_on" : "turn_off",
+                    domain: .light,
+                    service: $0 ? .turnOn : .turnOff,
                     entityId: entity.entityId
                 ) }
             ),
             color: context.presenter.color(entity: entity),
-            brightness: modes.isSubset(of: Self.modesWithoutBrightness) ? nil : Binding(
+            brightness: !modes.supportBrightness ? nil : Binding(
                 get: { brightness.value },
                 set: { newValue in
                     brightness.set(newValue) { turnOn(["brightness_pct": .number($0)]) }
@@ -74,14 +70,14 @@ struct DashboardMoreInfoLightView: View {
                     saturation.set(newValue) { _ in sendColor() }
                 }
             ) : nil,
-            colorTemperature: modes.contains("color_temp") ? Binding(
+            colorTemperature: modes.contains(.colorTemperature) ? Binding(
                 get: { kelvin.value },
                 set: { newValue in
                     kelvin.set(newValue) { turnOn(["color_temp_kelvin": .number($0.rounded())]) }
                 }
             ) : nil,
             kelvinRange: minKelvin ... max(maxKelvin, minKelvin),
-            onSetWhite: modes.contains("white") ? { turnOn(["white": .bool(true)]) } : nil,
+            onSetWhite: modes.contains(.white) ? { turnOn(["white": .bool(true)]) } : nil,
             isUnavailable: entity.state == "unavailable",
             selects: attributes.supports(Self.effectFeature) && !effects.isEmpty ? [
                 HAMoreInfoSelect(

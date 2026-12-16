@@ -49,7 +49,7 @@ struct DashboardEntityPresenter {
     /// The colour the frontend's theme gives one state of one domain, when it has one. It shows
     /// whether or not the state counts as active: a locked lock is at rest, and green.
     func stateColor(_ entity: HAEntity?) -> Color? {
-        guard let entity, !["unavailable", "unknown"].contains(entity.state) else {
+        guard let entity, !Domain.State.unreadable.contains(state: entity.state) else {
             return nil
         }
         return FrontendColors(rawValue: "--state-\(entity.domain)-\(entity.state)-color")?.color
@@ -221,7 +221,7 @@ struct DashboardEntityPresenter {
             default:
                 // A thermostat's state is its mode alone here. The app's own description of one
                 // adds the temperature, which a card says with an attribute of its own.
-                if entity.domain == "climate", !["unavailable", "unknown"].contains(entity.state) {
+                if entity.domain == Domain.climate.rawValue, !Domain.State.unreadable.contains(state: entity.state) {
                     return ClimateHvacMode.localizedTitle(forMode: entity.state)
                 }
                 return stateText(entity)
@@ -269,14 +269,6 @@ struct DashboardEntityPresenter {
 
     // MARK: - Attributes
 
-    private static let percentageAttributes: Set<String> = [
-        "current_position", "current_tilt_position", "percentage", "current_humidity", "humidity", "battery_level",
-    ]
-
-    private static let temperatureAttributes: Set<String> = [
-        "current_temperature", "temperature", "target_temp_low", "target_temp_high", "apparent_temperature",
-    ]
-
     /// An attribute's value as text, with the unit its meaning implies. `nil` when the entity does
     /// not carry the attribute, or carries it without it meaning anything right now.
     private func attributeText(_ attribute: String, of entity: HAEntity) -> String? {
@@ -284,22 +276,19 @@ struct DashboardEntityPresenter {
             return nil
         }
         let number = (value as? NSNumber)?.doubleValue
-        if attribute == "brightness" {
-            // Brightness is 0 to 255 and only means something while the light is on.
-            guard entity.state == "on", let number else {
+        if let measured = MeasuredAttribute(rawValue: attribute), let number {
+            if measured.needsEntityOn, entity.state != Domain.State.on.rawValue {
                 return nil
             }
-            return "\(Int((number / 255 * 100).rounded()))%"
-        }
-        if Self.percentageAttributes.contains(attribute), let number {
-            if attribute == "percentage", entity.state != "on" {
-                return nil
+            switch measured.unit {
+            case .brightness:
+                return "\(Int((number / 255 * 100).rounded()))%"
+            case .percentage:
+                return "\(Self.format(number))%"
+            case .temperature:
+                let unit = entity.attributes.dictionary["temperature_unit"] as? String ?? temperatureUnit
+                return "\(Self.format(number)) \(unit)"
             }
-            return "\(Self.format(number))%"
-        }
-        if Self.temperatureAttributes.contains(attribute), let number {
-            let unit = entity.attributes.dictionary["temperature_unit"] as? String ?? temperatureUnit
-            return "\(Self.format(number)) \(unit)"
         }
         if let number {
             return Self.format(number)

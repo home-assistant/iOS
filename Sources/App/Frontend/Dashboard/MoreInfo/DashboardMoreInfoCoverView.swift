@@ -26,11 +26,11 @@ struct DashboardMoreInfoCoverView: View {
         let isUnavailable = entity.state == "unavailable"
         let currentPosition = attributes.number("current_position")
         let currentTilt = attributes.number("current_tilt_position")
-        let call: (String) -> Void = { service in
-            context.callService(domain: "cover", service: service, entityId: entity.entityId)
+        let call: (Service) -> Void = { service in
+            context.callService(domain: .cover, service: service, entityId: entity.entityId)
         }
         // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
-        let isHorizontal = ["awning", "door", "gate", "curtain"].contains(attributes.string("device_class"))
+        let isHorizontal = DeviceClass.opensSideways(attributes.string("device_class"))
         let hasButtons = attributes.supports(Feature.open) || attributes.supports(Feature.close)
             || attributes.supports(Feature.stop)
         HAMoreInfoCover(
@@ -48,8 +48,8 @@ struct DashboardMoreInfoCoverView: View {
                 set: { newValue in
                     position.set(newValue) { value in
                         context.callService(
-                            domain: "cover",
-                            service: "set_cover_position",
+                            domain: .cover,
+                            service: .setCoverPosition,
                             entityId: entity.entityId,
                             data: ["position": .number(value.rounded())]
                         )
@@ -61,8 +61,8 @@ struct DashboardMoreInfoCoverView: View {
                 set: { newValue in
                     tilt.set(newValue) { value in
                         context.callService(
-                            domain: "cover",
-                            service: "set_cover_tilt_position",
+                            domain: .cover,
+                            service: .setCoverTiltPosition,
                             entityId: entity.entityId,
                             data: ["tilt_position": .number(value.rounded())]
                         )
@@ -75,19 +75,19 @@ struct DashboardMoreInfoCoverView: View {
                     icon: isHorizontal ? .arrowExpandHorizontalIcon : .arrowUpIcon,
                     label: L10n.NativeHome.Cover.open,
                     isDisabled: isUnavailable || currentPosition == 100 || entity.state == "opening"
-                ) { call("open_cover") } : nil,
+                ) { call(.openCover) } : nil,
                 stop: attributes.supports(Feature.stop) ? HAMoreInfoCommand(
                     id: "stop",
                     icon: .stopIcon,
                     label: L10n.NativeHome.Cover.stop,
                     isDisabled: isUnavailable
-                ) { call("stop_cover") } : nil,
+                ) { call(.stopCover) } : nil,
                 close: attributes.supports(Feature.close) ? HAMoreInfoCommand(
                     id: "close",
                     icon: isHorizontal ? .arrowCollapseHorizontalIcon : .arrowDownIcon,
                     label: L10n.NativeHome.Cover.close,
                     isDisabled: isUnavailable || currentPosition == 0 || entity.state == "closing"
-                ) { call("close_cover") } : nil
+                ) { call(.closeCover) } : nil
             ) : nil,
             isUnavailable: isUnavailable
         )

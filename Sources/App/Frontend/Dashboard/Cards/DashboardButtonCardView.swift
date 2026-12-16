@@ -14,18 +14,13 @@ struct DashboardButtonCardView: View {
         self.entity = entity
     }
 
-    /// The domains a tap toggles when the card names no action: the frontend's `DOMAINS_TOGGLE`.
-    private static let toggleDomains: Set<String> = [
-        "automation", "fan", "group", "humidifier", "input_boolean", "light", "switch", "valve",
-    ]
-
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
         let entityId = card.entity
         let name = presenter.text(card.name, defaultParts: [], entityId: entityId ?? "", entity: state)
             ?? entityId.map { presenter.name(entityId: $0, entity: state) }
-        let isToggle = entityId.map { Self.toggleDomains.contains(DashboardEntityState.domain(of: $0)) } ?? false
+        let isToggle = entityId.flatMap(Domain.init(entityId:))?.togglesOnTap ?? false
         HAButtonCard(
             name: card.showsName ? name : nil,
             icon: card.showsIcon ? presenter.icon(entityId: entityId ?? "", entity: state, override: card.icon) : nil,

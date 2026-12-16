@@ -10,29 +10,12 @@ import SwiftUI
 struct DashboardMoreInfoAlarmView: View {
     @EnvironmentObject private var context: DashboardContext
     /// The mode waiting for the code to be typed.
-    @State private var pendingService: String?
+    @State private var pendingService: Service?
     @State private var code = ""
 
     let entity: HAEntity
     let now: Date
 
-    /// One mode of an alarm: the frontend's `ALARM_MODES`, in the order its dialog shows them.
-    private struct Mode {
-        let state: String
-        let service: String
-        let icon: MaterialDesignIcons
-        /// The bit of `AlarmControlPanelEntityFeature` the mode needs. Disarming needs none.
-        let feature: Int?
-    }
-
-    private static let modes: [Mode] = [
-        Mode(state: "armed_home", service: "alarm_arm_home", icon: .homeIcon, feature: 1),
-        Mode(state: "armed_away", service: "alarm_arm_away", icon: .lockIcon, feature: 2),
-        Mode(state: "armed_night", service: "alarm_arm_night", icon: .moonWaningCrescentIcon, feature: 4),
-        Mode(state: "armed_vacation", service: "alarm_arm_vacation", icon: .airplaneIcon, feature: 32),
-        Mode(state: "armed_custom_bypass", service: "alarm_arm_custom_bypass", icon: .shieldIcon, feature: 16),
-        Mode(state: "disarmed", service: "alarm_disarm", icon: .shieldOffIcon, feature: nil),
-    ]
     /// How tall one mode is on the control, which is as tall as it has modes.
     private static let modeHeight: CGFloat = 64
 
@@ -42,12 +25,10 @@ struct DashboardMoreInfoAlarmView: View {
         let hasCode = codeFormat?.isEmpty == false
         // Disarming always takes the code; arming only when the alarm says so.
         let needsCodeToArm = hasCode && attributes.bool("code_arm_required") != false
-        let modes = Self.modes.filter { mode in
-            mode.feature.map(attributes.supports) ?? true
-        }
-        let send: (String, String?) -> Void = { service, code in
+        let modes = AlarmMode.supported(by: attributes.supportedFeatures, in: AlarmMode.detailsOrder)
+        let send: (Service, String?) -> Void = { service, code in
             context.callService(
-                domain: "alarm_control_panel",
+                domain: .alarmControlPanel,
                 service: service,
                 entityId: entity.entityId,
                 data: code.map { ["code": .string($0)] } ?? [:]
@@ -63,18 +44,19 @@ struct DashboardMoreInfoAlarmView: View {
             HAControlSelect(
                 options: modes.map { mode in
                     HAControlSelectOption(
-                        id: mode.state,
-                        label: Domain.alarmControlPanel.localizedState(for: mode.state).leadingCapitalized,
+                        id: mode.rawValue,
+                        label: Domain.alarmControlPanel.localizedState(for: mode.rawValue).leadingCapitalized,
                         icon: mode.icon
                     )
                 },
                 selection: Binding(
                     get: { entity.state },
                     set: { selected in
-                        guard let mode = modes.first(where: { $0.state == selected }), mode.state != entity.state else {
+                        guard let mode = modes.first(where: { $0.rawValue == selected }),
+                              mode.rawValue != entity.state else {
                             return
                         }
-                        if mode.state == "disarmed" ? hasCode : needsCodeToArm {
+                        if mode == .disarmed ? hasCode : needsCodeToArm {
                             code = ""
                             pendingService = mode.service
                         } else {
@@ -83,7 +65,7 @@ struct DashboardMoreInfoAlarmView: View {
                     }
                 ),
                 vertical: true,
-                isDisabled: entity.state == "unavailable",
+                isDisabled: entity.state == Domain.State.unavailable.rawValue,
                 tint: context.presenter.color(entity: entity),
                 thickness: DesignSystem.StateControl.dialDiameter * 0.6
             )

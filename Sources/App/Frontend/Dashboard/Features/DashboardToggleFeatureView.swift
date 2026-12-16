@@ -20,11 +20,7 @@ struct DashboardToggleFeatureView: View {
         let color = context.presenter.color(entity: state)
         // The generic action turns on or off whatever the entity's domain is.
         let turn: (Bool) -> Void = { isOn in
-            context.callService(
-                domain: "homeassistant",
-                service: isOn ? "turn_on" : "turn_off",
-                entityId: entity.entityId
-            )
+            context.setPower(isOn, entityId: entity.entityId)
         }
         if state?.attributes.dictionary["assumed_state"] as? Bool == true || state?.state == "unknown" {
             HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {

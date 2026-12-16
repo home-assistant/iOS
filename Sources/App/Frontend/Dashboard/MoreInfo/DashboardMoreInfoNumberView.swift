@@ -24,8 +24,8 @@ struct DashboardMoreInfoNumberView: View {
                 set: { newValue in
                     control.set(newValue) { value in
                         context.callService(
-                            domain: entity.domain,
-                            service: "set_value",
+                            domain: Domain(rawValue: entity.domain) ?? .number,
+                            service: .setValue,
                             entityId: entity.entityId,
                             data: ["value": .number(value)]
                         )

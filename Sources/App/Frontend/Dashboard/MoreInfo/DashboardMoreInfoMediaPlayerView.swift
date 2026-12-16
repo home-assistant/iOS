@@ -33,14 +33,14 @@ struct DashboardMoreInfoMediaPlayerView: View {
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
         let isPlaying = entity.state == "playing"
-        let isOff = ["off", "unavailable", "unknown"].contains(entity.state)
+        let isOff = Domain.State.notPlaying.contains(state: entity.state)
         let picture = attributes.string("entity_picture")
         let level = attributes.number("volume_level") ?? 0
         let sources = attributes.strings("source_list")
-        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
-            context.callService(domain: "media_player", service: service, entityId: entity.entityId, data: data)
+        let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
+            context.callService(domain: .mediaPlayer, service: service, entityId: entity.entityId, data: data)
         }
-        let command: (Int, String) -> (() -> Void)? = { feature, service in
+        let command: (Int, Service) -> (() -> Void)? = { feature, service in
             !isOff && attributes.supports(feature) ? { call(service, [:]) } : nil
         }
         HAMoreInfoMediaPlayer(
@@ -51,47 +51,47 @@ struct DashboardMoreInfoMediaPlayerView: View {
             artist: attributes.string("media_artist") ?? attributes.string("media_series_title"),
             position: Binding(
                 get: { Self.position(of: entity, attributes: attributes, at: now) },
-                set: { call("media_seek", ["seek_position": .number($0)]) }
+                set: { call(.mediaSeek, ["seek_position": .number($0)]) }
             ),
             duration: isOff ? nil : attributes.number("media_duration"),
             canSeek: attributes.supports(Feature.seek),
             onPlayPause: isOff || !(attributes.supports(Feature.play) || attributes.supports(Feature.pause))
-                ? nil : { call("media_play_pause", [:]) },
-            onStop: command(Feature.stop, "media_stop"),
-            onPrevious: command(Feature.previousTrack, "media_previous_track"),
-            onNext: command(Feature.nextTrack, "media_next_track"),
+                ? nil : { call(.mediaPlayPause, [:]) },
+            onStop: command(Feature.stop, .mediaStop),
+            onPrevious: command(Feature.previousTrack, .mediaPreviousTrack),
+            onNext: command(Feature.nextTrack, .mediaNextTrack),
             shuffle: !isOff && attributes.supports(Feature.shuffleSet) ? Binding(
                 get: { attributes.bool("shuffle") == true },
-                set: { call("shuffle_set", ["shuffle": .bool($0)]) }
+                set: { call(.shuffleSet, ["shuffle": .bool($0)]) }
             ) : nil,
             repeatMode: !isOff && attributes.supports(Feature.repeatSet) ? Binding(
                 get: { HAMoreInfoMediaPlayer.RepeatMode(rawValue: attributes.string("repeat") ?? "") ?? .off },
-                set: { call("repeat_set", ["repeat": .string($0.rawValue)]) }
+                set: { call(.repeatSet, ["repeat": .string($0.rawValue)]) }
             ) : nil,
             volume: !isOff && attributes.supports(Feature.volumeSet) ? Binding(
                 get: { volume.value },
                 set: { newValue in
-                    volume.set(newValue) { call("volume_set", ["volume_level": .number($0)]) }
+                    volume.set(newValue) { call(.volumeSet, ["volume_level": .number($0)]) }
                 }
             ) : nil,
             isMuted: !isOff && attributes.supports(Feature.volumeMute) ? Binding(
                 get: { attributes.bool("is_volume_muted") == true },
-                set: { call("volume_mute", ["is_volume_muted": .bool($0)]) }
+                set: { call(.volumeMute, ["is_volume_muted": .bool($0)]) }
             ) : nil,
-            onVolumeDown: command(Feature.volumeStep, "volume_down"),
-            onVolumeUp: command(Feature.volumeStep, "volume_up"),
+            onVolumeDown: command(Feature.volumeStep, .volumeDown),
+            onVolumeUp: command(Feature.volumeStep, .volumeUp),
             commands: [
                 isOff && attributes.supports(Feature.turnOn) ? HAMoreInfoCommand(
                     id: "turn_on",
                     icon: .powerIcon,
                     label: HADesignSystemEnvironment.current.strings.turnOn,
                     isDisabled: entity.state == "unavailable"
-                ) { call("turn_on", [:]) } : nil,
+                ) { call(.turnOn, [:]) } : nil,
                 !isOff && attributes.supports(Feature.turnOff) ? HAMoreInfoCommand(
                     id: "turn_off",
                     icon: .powerIcon,
                     label: HADesignSystemEnvironment.current.strings.turnOff
-                ) { call("turn_off", [:]) } : nil,
+                ) { call(.turnOff, [:]) } : nil,
             ].compactMap { $0 },
             selects: !isOff && attributes.supports(Feature.selectSource) && !sources.isEmpty ? [
                 HAMoreInfoSelect(
@@ -103,7 +103,7 @@ struct DashboardMoreInfoMediaPlayerView: View {
                         get: { attributes.string("source") },
                         set: { source in
                             if let source {
-                                call("select_source", ["source": .string(source)])
+                                call(.selectSource, ["source": .string(source)])
                             }
                         }
                     )

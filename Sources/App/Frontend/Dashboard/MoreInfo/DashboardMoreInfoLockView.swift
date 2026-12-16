@@ -20,11 +20,11 @@ struct DashboardMoreInfoLockView: View {
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
         let needsCode = attributes.string("code_format")?.isEmpty == false
-        let call: (String) -> Void = { service in
+        let call: (Service) -> Void = { service in
             if needsCode {
                 onNeedsCode()
             } else {
-                context.callService(domain: "lock", service: service, entityId: entity.entityId)
+                context.callService(domain: .lock, service: service, entityId: entity.entityId)
             }
         }
         HAMoreInfoLock(
@@ -32,15 +32,15 @@ struct DashboardMoreInfoLockView: View {
             lastChanged: entity.lastChanged,
             now: now,
             isLocked: Binding(
-                get: { ["locked", "locking"].contains(entity.state) },
-                set: { call($0 ? "lock" : "unlock") }
+                get: { Domain.State.locked.contains(state: entity.state) },
+                set: { call($0 ? .lock : .unlock) }
             ),
             color: context.presenter.color(entity: entity),
             isUnknown: entity.state == "unknown",
             isJammed: entity.state == "jammed",
             isUnavailable: entity.state == "unavailable",
             canOpen: attributes.supports(Self.openFeature),
-            onOpen: attributes.supports(Self.openFeature) ? { call("open") } : nil
+            onOpen: attributes.supports(Self.openFeature) ? { call(.open) } : nil
         )
     }
 }

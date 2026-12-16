@@ -122,12 +122,30 @@ final class DashboardContext: ObservableObject {
     }
 
     /// Calls an action on one entity, which is what a card's own controls do.
-    func callService(domain: String, service: String, entityId: String, data: [String: HADashboardValue] = [:]) {
+    func callService(domain: Domain, service: Service, entityId: String, data: [String: HADashboardValue] = [:]) {
         perform(.performAction(HADashboardServiceCall(
-            domain: domain,
-            service: service,
+            domain: domain.rawValue,
+            service: service.rawValue,
             target: ["entity_id": .string(entityId)],
             data: data.isEmpty ? nil : .object(data)
+        )))
+    }
+
+    /// The domain of the actions that work on an entity of any kind.
+    private static let anyEntityDomain = "homeassistant"
+
+    /// Turns an entity on or off whatever its domain, for the controls that are not about one kind
+    /// of entity.
+    func setPower(_ isOn: Bool, entityId: String) {
+        setPower(isOn, entityIds: [entityId])
+    }
+
+    /// Turns several entities on or off in one call, so that they change together.
+    func setPower(_ isOn: Bool, entityIds: [String]) {
+        perform(.performAction(HADashboardServiceCall(
+            domain: Self.anyEntityDomain,
+            service: (isOn ? Service.turnOn : Service.turnOff).rawValue,
+            target: ["entity_id": HADashboardValue(entityIds)]
         )))
     }
 

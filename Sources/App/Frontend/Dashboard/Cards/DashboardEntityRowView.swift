@@ -15,11 +15,6 @@ struct DashboardEntityRowView: View {
         self.entity = entity
     }
 
-    /// The domains the frontend draws with a toggle row.
-    private static let toggleDomains: Set<String> = [
-        "automation", "fan", "group", "humidifier", "input_boolean", "light", "remote", "siren", "switch",
-    ]
-
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
@@ -32,7 +27,7 @@ struct DashboardEntityRowView: View {
             color: presenter.color(entity: state),
             onTap: { context.run(row.tapAction, entityId: row.entity, fallback: .moreInfo(entityId: nil)) }
         ) {
-            if Self.toggleDomains.contains(domain), !isUnavailable {
+            if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable {
                 Toggle(isOn: Binding(
                     get: { state?.state == "on" },
                     set: { _ in context.perform(.toggle(entityId: row.entity)) }

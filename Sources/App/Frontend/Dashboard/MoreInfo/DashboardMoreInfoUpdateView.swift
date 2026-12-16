@@ -23,8 +23,8 @@ struct DashboardMoreInfoUpdateView: View {
         let installed = attributes.string("installed_version")
         let latest = attributes.string("latest_version")
         let isAvailable = entity.state == "on"
-        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
-            context.callService(domain: "update", service: service, entityId: entity.entityId, data: data)
+        let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
+            context.callService(domain: .update, service: service, entityId: entity.entityId, data: data)
         }
         HAMoreInfoUpdate(
             name: context.presenter.name(entityId: entity.entityId, entity: entity),
@@ -54,10 +54,10 @@ struct DashboardMoreInfoUpdateView: View {
             isSkipped: latest != nil && attributes.string("skipped_version") == latest,
             canSkip: isAvailable && attributes.bool("auto_update") != true,
             canInstall: isAvailable && attributes.supports(Feature.install),
-            onSkip: { call("skip", [:]) },
-            onClearSkipped: { call("clear_skipped", [:]) },
+            onSkip: { call(.skip, [:]) },
+            onClearSkipped: { call(.clearSkipped, [:]) },
             onInstall: attributes.supports(Feature.install) ? {
-                call("install", attributes.supports(Feature.backup) ? ["backup": .bool(createsBackup)] : [:])
+                call(.install, attributes.supports(Feature.backup) ? ["backup": .bool(createsBackup)] : [:])
             } : nil
         )
     }

@@ -57,8 +57,8 @@ struct NativeHomeLoader {
         async let panelsValue = value { try await GetPanelsAppIntent(serverId: serverId).perform().value }
         async let platformIconsValue = value { try await GetEntityIconsAppIntent(serverId: serverId).perform().value }
         // Asking for these on a server that does not run the integration is an error in its log.
-        let hasEnergy = components.contains("energy")
-        let hasUsagePrediction = components.contains("usage_prediction")
+        let hasEnergy = components.contains(ServerComponent.energy.rawValue)
+        let hasUsagePrediction = components.contains(ServerComponent.usagePrediction.rawValue)
         async let energyValue = hasEnergy
             ? value { try await GetEnergyPreferencesAppIntent(serverId: serverId).perform().value }
             : nil

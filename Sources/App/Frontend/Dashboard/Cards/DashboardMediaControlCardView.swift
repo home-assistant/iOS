@@ -29,10 +29,10 @@ struct DashboardMediaControlCardView: View {
         let attributes = state?.attributes.dictionary ?? [:]
         let features = (attributes["supported_features"] as? NSNumber)?.intValue ?? 0
         let isPlaying = state?.state == "playing"
-        let isOff = ["off", "unavailable", "unknown", nil].contains(state?.state)
+        let isOff = state == nil || Domain.State.notPlaying.contains(state: state?.state)
         let picture = attributes["entity_picture"] as? String
-        func call(_ service: String) {
-            context.callService(domain: "media_player", service: service, entityId: card.entity)
+        func call(_ service: Service) {
+            context.callService(domain: .mediaPlayer, service: service, entityId: card.entity)
         }
         return HAMediaControlCard(
             name: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
@@ -42,9 +42,9 @@ struct DashboardMediaControlCardView: View {
             subtitle: attributes["media_artist"] as? String ?? attributes["media_series_title"] as? String,
             artwork: artwork.map(Image.init(uiImage:)),
             isPlaying: isPlaying,
-            onPlayPause: isOff || features & (Feature.play | Feature.pause) == 0 ? nil : { call("media_play_pause") },
-            onPrevious: isOff || features & Feature.previousTrack == 0 ? nil : { call("media_previous_track") },
-            onNext: isOff || features & Feature.nextTrack == 0 ? nil : { call("media_next_track") },
+            onPlayPause: isOff || features & (Feature.play | Feature.pause) == 0 ? nil : { call(.mediaPlayPause) },
+            onPrevious: isOff || features & Feature.previousTrack == 0 ? nil : { call(.mediaPreviousTrack) },
+            onNext: isOff || features & Feature.nextTrack == 0 ? nil : { call(.mediaNextTrack) },
             onMore: { context.run(.moreInfo(entityId: card.entity)) }
         )
         .task(id: picture) {

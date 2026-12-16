@@ -511,10 +511,10 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// The title of a view that has none of its own.
     func title(forViewPath viewPath: String) -> String? {
-        switch viewPath {
-        case "light": return L10n.NativeHome.Summary.lights
-        case "climate": return L10n.NativeHome.Summary.climate
-        case "security": return L10n.NativeHome.Summary.security
+        switch HomeSummary(rawValue: viewPath) {
+        case .light: return L10n.NativeHome.Summary.lights
+        case .climate: return L10n.NativeHome.Summary.climate
+        case .security: return L10n.NativeHome.Summary.security
         default: return nil
         }
     }
@@ -591,7 +591,7 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Whether the server has Assist to open.
     var hasAssist: Bool {
-        context.hass.components.contains("conversation")
+        context.hass.components.contains(ServerComponent.conversation.rawValue)
     }
 
     func showAssist() {

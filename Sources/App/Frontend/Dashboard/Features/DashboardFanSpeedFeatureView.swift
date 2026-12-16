@@ -45,8 +45,8 @@ struct DashboardFanSpeedFeatureView: View {
                                 return
                             }
                             context.callService(
-                                domain: "fan",
-                                service: "set_percentage",
+                                domain: .fan,
+                                service: .setPercentage,
                                 entityId: entity.entityId,
                                 data: ["percentage": .number(Double(index) * step)]
                             )
@@ -64,8 +64,8 @@ struct DashboardFanSpeedFeatureView: View {
                         set: { newValue in
                             control.set(newValue) { value in
                                 context.callService(
-                                    domain: "fan",
-                                    service: "set_percentage",
+                                    domain: .fan,
+                                    service: .setPercentage,
                                     entityId: entity.entityId,
                                     data: ["percentage": .number(value)]
                                 )

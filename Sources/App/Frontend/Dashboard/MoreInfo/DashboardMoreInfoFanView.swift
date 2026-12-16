@@ -26,8 +26,8 @@ struct DashboardMoreInfoFanView: View {
                     set: { newValue in
                         control.set(newValue) { value in
                             context.callService(
-                                domain: "fan",
-                                service: "set_percentage",
+                                domain: .fan,
+                                service: .setPercentage,
                                 entityId: entity.entityId,
                                 data: ["percentage": .number(value)]
                             )
@@ -49,8 +49,8 @@ struct DashboardMoreInfoFanView: View {
             isOn: Binding(
                 get: { isOn },
                 set: { context.callService(
-                    domain: "fan",
-                    service: $0 ? "turn_on" : "turn_off",
+                    domain: .fan,
+                    service: $0 ? .turnOn : .turnOff,
                     entityId: entity.entityId
                 ) }
             ),

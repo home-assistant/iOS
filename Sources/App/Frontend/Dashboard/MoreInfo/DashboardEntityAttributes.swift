@@ -48,6 +48,11 @@ struct DashboardEntityAttributes {
     }()
 
     /// Whether the entity's `supported_features` has `feature`'s bit set.
+    /// The entity's `supported_features`, a set of bits each domain gives its own meaning.
+    var supportedFeatures: Int {
+        Int(number("supported_features") ?? 0)
+    }
+
     func supports(_ feature: Int) -> Bool {
         (Int(number("supported_features") ?? 0) & feature) != 0
     }

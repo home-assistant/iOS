@@ -27,33 +27,19 @@ struct DashboardMoreInfoView: View {
         self.onOpenFrontendDialog = onOpenFrontendDialog
     }
 
-    /// The domains whose details stay the frontend's: what they show there is something the app
-    /// has no native version of (a live picture, a calendar, a list, a forecast).
-    static let frontendDomains: Set<String> = [
-        "camera", "calendar", "todo", "image", "weather", "conversation", "assist_satellite", "event",
-    ]
-
-    /// The domains that are only on or off, whose details are one large switch.
-    private static let toggleDomains: Set<String> = ["switch", "input_boolean", "siren", "automation", "group"]
-
-    /// The domains whose details are a row or a button, which half a screen holds.
-    private static let compactDomains: Set<String> = [
-        "scene", "script", "button", "input_button", "number", "input_number",
-    ]
-
     /// How tall the sheet of an entity's details can be: a dial or a tall slider takes the screen,
     /// a single row starts at half of it.
     static func detents(forEntityId entityId: String) -> Set<PresentationDetent> {
-        compactDomains.contains(DashboardEntityState.domain(of: entityId)) ? [.medium, .large] : [.large]
+        Domain(entityId: entityId)?.hasCompactDetails == true ? [.medium, .large] : [.large]
     }
 
     /// Whether an entity's details can be shown natively, as it is now.
     static func isNative(_ entity: HAEntity?) -> Bool {
-        guard let entity, !frontendDomains.contains(entity.domain) else {
+        guard let entity, Domain(rawValue: entity.domain)?.hasFrontendOnlyDetails != true else {
             return false
         }
         // A lock that asks for a code is worked from the frontend's dialog, which has the keypad.
-        if entity.domain == "lock" {
+        if entity.domain == Domain.lock.rawValue {
             return DashboardEntityAttributes(entity).string("code_format")?.isEmpty != false
         }
         return true
@@ -97,33 +83,33 @@ struct DashboardMoreInfoView: View {
         if let state = entity.entity {
             // The time since the last change is words ("5 minutes ago") everywhere but on a
             // media player, whose position moves by the second.
-            TimelineView(.periodic(from: .now, by: state.domain == "media_player" ? 1 : 30)) { timeline in
-                switch state.domain {
-                case "light":
+            TimelineView(.periodic(from: .now, by: state.domain == Domain.mediaPlayer.rawValue ? 1 : 30)) { timeline in
+                switch Domain(rawValue: state.domain) {
+                case .light:
                     DashboardMoreInfoLightView(entity: state, now: timeline.date)
-                case "cover":
+                case .cover:
                     DashboardMoreInfoCoverView(entity: state, now: timeline.date)
-                case "climate":
+                case .climate:
                     DashboardMoreInfoClimateView(entity: state, now: timeline.date)
-                case "lock":
+                case .lock:
                     DashboardMoreInfoLockView(entity: state, now: timeline.date, onNeedsCode: onOpenFrontendDialog)
-                case "fan":
+                case .fan:
                     DashboardMoreInfoFanView(entity: state, now: timeline.date)
-                case "media_player":
+                case .mediaPlayer:
                     DashboardMoreInfoMediaPlayerView(entity: state, now: timeline.date)
-                case "scene", "script", "button", "input_button":
+                case .scene, .script, .button, .inputButton:
                     DashboardMoreInfoSceneView(entity: state, now: timeline.date)
-                case "number", "input_number":
+                case .number, .inputNumber:
                     DashboardMoreInfoNumberView(entity: state, now: timeline.date)
-                case "humidifier":
+                case .humidifier:
                     DashboardMoreInfoHumidifierView(entity: state, now: timeline.date)
-                case "vacuum":
+                case .vacuum:
                     DashboardMoreInfoVacuumView(entity: state, now: timeline.date)
-                case "update":
+                case .update:
                     DashboardMoreInfoUpdateView(entity: state, now: timeline.date)
-                case "alarm_control_panel":
+                case .alarmControlPanel:
                     DashboardMoreInfoAlarmView(entity: state, now: timeline.date)
-                case let domain where Self.toggleDomains.contains(domain):
+                case let domain? where domain.detailsAreASwitch:
                     DashboardMoreInfoToggleView(entity: state, now: timeline.date)
                 default:
                     DashboardMoreInfoHistoryView(entity: state, now: timeline.date)

@@ -16,15 +16,6 @@ struct DashboardTileCardView: View {
         self.entity = entity
     }
 
-    /// `DOMAINS_TOGGLE`: the domains whose tile icon toggles the entity unless the card says
-    /// otherwise.
-    private static let toggleDomains: Set<String> = [
-        "fan", "input_boolean", "light", "switch", "group", "automation", "humidifier", "valve",
-    ]
-
-    /// The domains with nothing to toggle whose icon still acts: a tap on it is a press.
-    private static let pressDomains: Set<String> = ["button", "input_button", "scene"]
-
     /// What a thermostat is doing, by its `hvac_action`: the frontend's
     /// `CLIMATE_HVAC_ACTION_ICONS`, each with the mode whose colour it takes.
     private static let climateActions: [String: (icon: MaterialDesignIcons, mode: String)] = [
@@ -58,8 +49,8 @@ struct DashboardTileCardView: View {
         let iconAction = card.iconTapAction
             ??
             (
-                Self.toggleDomains.contains(domain) || Self.pressDomains.contains(domain) ? .toggle : HADashboardAction
-                    .none
+                Domain(rawValue: domain)
+                    .map { $0.togglesOnTap || $0.tileIconPresses } == true ? .toggle : HADashboardAction.none
             )
         let isInline = card.featuresPosition == .inline && !card.isVertical
         let modelled = card.features.filter { feature in
@@ -112,7 +103,7 @@ struct DashboardTileCardView: View {
                 } label: {
                     Label(L10n.NativeHome.Tile.details, systemSymbol: .infoCircle)
                 }
-                if Self.toggleDomains.contains(domain), state != nil {
+                if Domain(rawValue: domain)?.togglesOnTap == true, state != nil {
                     Button {
                         context.run(.toggle, entityId: card.entity)
                     } label: {

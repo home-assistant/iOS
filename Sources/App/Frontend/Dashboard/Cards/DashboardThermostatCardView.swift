@@ -38,7 +38,7 @@ struct DashboardThermostatCardView: View {
         // The measured temperature, under the target it is being brought to.
         let current = climate.currentTemperature.map { "\(DashboardEntityPresenter.format($0)) \(unit)" }
         let setTemperature: ([String: HADashboardValue]) -> Void = { data in
-            context.callService(domain: "climate", service: "set_temperature", entityId: card.entity, data: data)
+            context.callService(domain: .climate, service: .setTemperature, entityId: card.entity, data: data)
         }
         let sendRange: () -> Void = {
             setTemperature(["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)])

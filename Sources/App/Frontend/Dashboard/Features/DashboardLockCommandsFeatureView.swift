@@ -18,29 +18,29 @@ struct DashboardLockCommandsFeatureView: View {
         let isUnavailable = state == nil || state?.state == "unavailable"
         let needsCode = (state?.attributes.dictionary["code_format"] as? String)?.isEmpty == false
         let strings = HADesignSystemEnvironment.current.strings
-        func run(_ service: String) {
+        func run(_ service: Service) {
             if needsCode {
                 context.perform(.moreInfo(entityId: entity.entityId))
             } else {
-                context.callService(domain: "lock", service: service, entityId: entity.entityId)
+                context.callService(domain: .lock, service: service, entityId: entity.entityId)
             }
         }
         return HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
             HAControlButton(
                 icon: .lockIcon,
                 label: strings.lock,
-                isDisabled: isUnavailable || ["locked", "locking"].contains(state?.state),
+                isDisabled: isUnavailable || Domain.State.locked.contains(state: state?.state),
                 size: nil
             ) {
-                run("lock")
+                run(.lock)
             }
             HAControlButton(
                 icon: .lockOpenVariantIcon,
                 label: strings.unlock,
-                isDisabled: isUnavailable || ["unlocked", "unlocking", "open", "opening"].contains(state?.state),
+                isDisabled: isUnavailable || Domain.State.unlocked.contains(state: state?.state),
                 size: nil
             ) {
-                run("unlock")
+                run(.unlock)
             }
         }
     }

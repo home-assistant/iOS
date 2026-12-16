@@ -21,8 +21,8 @@ struct DashboardMoreInfoHumidifierView: View {
         let humidity = attributes.number("humidity")
         let current = attributes.number("current_humidity")
         let modes = attributes.strings("available_modes")
-        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
-            context.callService(domain: "humidifier", service: service, entityId: entity.entityId, data: data)
+        let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
+            context.callService(domain: .humidifier, service: service, entityId: entity.entityId, data: data)
         }
         HAMoreInfoHumidifier(
             readings: current.map {
@@ -34,7 +34,7 @@ struct DashboardMoreInfoHumidifierView: View {
             target: humidity == nil ? nil : Binding(
                 get: { target.value },
                 set: { newValue in
-                    target.set(newValue) { call("set_humidity", ["humidity": .number($0.rounded())]) }
+                    target.set(newValue) { call(.setHumidity, ["humidity": .number($0.rounded())]) }
                 }
             ),
             state: context.presenter.stateText(entity),
@@ -54,17 +54,17 @@ struct DashboardMoreInfoHumidifierView: View {
                     id: "state",
                     label: L10n.NativeHome.MoreInfo.power,
                     icon: .powerIcon,
-                    options: ["on", "off"].map { state in
+                    options: [Domain.State.on, .off].map { state in
                         HAControlSelectOption(
-                            id: state,
-                            label: Domain.localizedState(for: state, domain: "humidifier").leadingCapitalized
+                            id: state.rawValue,
+                            label: Domain.humidifier.localizedState(for: state.rawValue).leadingCapitalized
                         )
                     },
                     selection: Binding(
                         get: { entity.state },
                         set: { state in
                             if let state {
-                                call(state == "on" ? "turn_on" : "turn_off", [:])
+                                call(state == Domain.State.on.rawValue ? .turnOn : .turnOff, [:])
                             }
                         }
                     ),
@@ -82,7 +82,7 @@ struct DashboardMoreInfoHumidifierView: View {
                         get: { attributes.string("mode") },
                         set: { mode in
                             if let mode {
-                                call("set_mode", ["mode": .string(mode)])
+                                call(.setMode, ["mode": .string(mode)])
                             }
                         }
                     ),

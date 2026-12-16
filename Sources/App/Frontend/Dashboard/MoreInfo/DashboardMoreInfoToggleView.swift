@@ -24,11 +24,7 @@ struct DashboardMoreInfoToggleView: View {
                     get: { entity.state == "on" },
                     set: { isOn in
                         // The generic action turns on or off whatever the entity's domain is.
-                        context.callService(
-                            domain: "homeassistant",
-                            service: isOn ? "turn_on" : "turn_off",
-                            entityId: entity.entityId
-                        )
+                        context.setPower(isOn, entityId: entity.entityId)
                     }
                 ),
                 onColor: context.presenter.color(entity: entity),

@@ -78,7 +78,7 @@ struct DashboardMoreInfoHistoryView: View {
         of entity: HAEntity,
         presenter: DashboardEntityPresenter
     ) -> Color {
-        if ["unavailable", "unknown"].contains(state) {
+        if Domain.State.unreadable.contains(state: state) {
             return Color.haDisabled.opacity(0.2)
         }
         if let color = FrontendColors(rawValue: "--state-\(entity.domain)-\(state)-color")?.color {

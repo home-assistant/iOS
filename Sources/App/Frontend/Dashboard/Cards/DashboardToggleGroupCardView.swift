@@ -23,11 +23,7 @@ struct DashboardToggleGroupCardView: View {
                 get: { isOn },
                 set: { isOn in
                     // One call for the group, so that its entities change together.
-                    context.perform(.performAction(HADashboardServiceCall(
-                        domain: "homeassistant",
-                        service: isOn ? "turn_on" : "turn_off",
-                        target: ["entity_id": HADashboardValue(card.entities)]
-                    )))
+                    context.setPower(isOn, entityIds: card.entities)
                 }
             ),
             iconOn: .powerIcon,

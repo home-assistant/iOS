@@ -17,11 +17,11 @@ struct DashboardMoreInfoClimateView: View {
         let climate = ClimateControlState(entity: entity)
         let unit = context.presenter.temperatureUnit
         let isUnavailable = entity.state == "unavailable"
-        let call: (String, [String: HADashboardValue]) -> Void = { service, data in
-            context.callService(domain: "climate", service: service, entityId: entity.entityId, data: data)
+        let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
+            context.callService(domain: .climate, service: service, entityId: entity.entityId, data: data)
         }
         let sendRange: () -> Void = {
-            call("set_temperature", ["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)])
+            call(.setTemperature, ["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)])
         }
         let dial: HAMoreInfoClimate.Target = {
             if climate.supportsTargetTemperatureRange, climate.targetTemperatureLow != nil,
@@ -36,7 +36,7 @@ struct DashboardMoreInfoClimateView: View {
                     Binding(
                         get: { target.value },
                         set: { newValue in
-                            target.set(newValue) { call("set_temperature", ["temperature": .number($0)]) }
+                            target.set(newValue) { call(.setTemperature, ["temperature": .number($0)]) }
                         }
                     ),
                     mode: climate.hvacMode == "cool" ? .end : .start
@@ -99,13 +99,13 @@ struct DashboardMoreInfoClimateView: View {
             selects: [
                 climate.supportsHvacModes ? select(
                     "mode", L10n.NativeHome.MoreInfo.mode, .thermostatIcon, climate.hvacModes, climate.hvacMode
-                ) { call("set_hvac_mode", ["hvac_mode": .string($0)]) } : nil,
+                ) { call(.setHvacMode, ["hvac_mode": .string($0)]) } : nil,
                 climate.supportsPresetMode ? select(
                     "preset", L10n.NativeHome.MoreInfo.preset, .tuneVariantIcon, climate.presetModes, climate.presetMode
-                ) { call("set_preset_mode", ["preset_mode": .string($0)]) } : nil,
+                ) { call(.setPresetMode, ["preset_mode": .string($0)]) } : nil,
                 climate.supportsFanMode ? select(
                     "fan", L10n.NativeHome.MoreInfo.fanMode, .fanIcon, climate.fanModes, climate.fanMode
-                ) { call("set_fan_mode", ["fan_mode": .string($0)]) } : nil,
+                ) { call(.setFanMode, ["fan_mode": .string($0)]) } : nil,
             ].compactMap { $0 }
         )
         .onAppear {

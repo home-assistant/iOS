@@ -29,7 +29,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
         let isFullyOpen = position.map { $0 == 100 } ?? (state?.state == "open")
         let isFullyClosed = position.map { $0 == 0 } ?? (state?.state == "closed")
         // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
-        let isHorizontal = ["awning", "door", "gate", "curtain"].contains(attributes["device_class"] as? String)
+        let isHorizontal = DeviceClass.opensSideways(attributes["device_class"])
         HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
             if features & Feature.open != 0 {
                 HAControlButton(
@@ -38,7 +38,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
                     isDisabled: isUnavailable || (!isAssumed && (isFullyOpen || state?.state == "opening")),
                     size: nil
                 ) {
-                    context.callService(domain: "cover", service: "open_cover", entityId: entity.entityId)
+                    context.callService(domain: .cover, service: .openCover, entityId: entity.entityId)
                 }
             }
             if features & Feature.stop != 0 {
@@ -48,7 +48,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
                     isDisabled: isUnavailable,
                     size: nil
                 ) {
-                    context.callService(domain: "cover", service: "stop_cover", entityId: entity.entityId)
+                    context.callService(domain: .cover, service: .stopCover, entityId: entity.entityId)
                 }
             }
             if features & Feature.close != 0 {
@@ -58,7 +58,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
                     isDisabled: isUnavailable || (!isAssumed && (isFullyClosed || state?.state == "closing")),
                     size: nil
                 ) {
-                    context.callService(domain: "cover", service: "close_cover", entityId: entity.entityId)
+                    context.callService(domain: .cover, service: .closeCover, entityId: entity.entityId)
                 }
             }
         }
