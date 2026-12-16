@@ -1,0 +1,32 @@
+import Foundation
+
+/// The commands the native dashboards read from a server, each by its WebSocket name.
+///
+/// They are what ``AppIntentServerAPI/reply(to:on:data:)`` sends. A command is named here once,
+/// so that no intent, loader or view spells one out.
+public enum DashboardServerCommand: String, CaseIterable, Sendable {
+    /// The configuration of one dashboard.
+    case dashboardConfiguration = "lovelace/config"
+    case areaRegistry = "config/area_registry/list"
+    case floorRegistry = "config/floor_registry/list"
+    case deviceRegistry = "config/device_registry/list"
+    /// The entity registry, in the reduced form the frontend draws from.
+    case entityRegistry = "config/entity_registry/list_for_display"
+    /// What the server runs and how it is set up.
+    case serverConfiguration = "get_config"
+    case currentUser = "auth/current_user"
+    /// The panels of the sidebar, the user's dashboards among them.
+    case panels = "get_panels"
+    /// The icons integrations give their own entities, services and components.
+    case icons = "frontend/get_icons"
+    case energyPreferences = "energy/get_prefs"
+    /// The controls the server predicts the user reaches for at this time of day.
+    case commonControls = "usage_prediction/common_control"
+    /// What the frontend saved for the user under a key: favorites, hidden entities, shortcuts.
+    case frontendSystemData = "frontend/get_system_data"
+    case repairs = "repairs/list_issues"
+    /// The states entities went through over a period.
+    case history = "history/history_during_period"
+    /// What entities did over a period, as the logbook tells it.
+    case logbook = "logbook/get_events"
+}

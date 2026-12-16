@@ -36,7 +36,7 @@ struct NativeHomeServerData {
     private(set) var energyPreferences: DashboardEnergyPreferences?
     private(set) var predictedCommonControls: [String]?
     /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
-    var systemData: [String: HADashboardValue] = [:]
+    private(set) var systemData: [String: HADashboardValue] = [:]
     /// The icons integrations give their own entities, as `frontend/get_icons` answers.
     private(set) var platformIcons: HADashboardValue?
     /// The name the server gives each of the user's dashboards, by the first component of its
@@ -44,10 +44,6 @@ struct NativeHomeServerData {
     private(set) var dashboardTitles: [String: String] = [:]
     /// How each of the user's dashboards is kept on the server: "storage" or "yaml".
     private(set) var dashboardModes: [String: String] = [:]
-
-    /// The attributes of a state the strategies read. The rest stays out of the snapshot, which is
-    /// rebuilt from every entity of the server.
-    private static let strategyAttributes = ["device_class", "supported_features", "supported_color_modes", "entity_id"]
 
     /// Takes what the server says about itself and about who is asking.
     mutating func applyServer(_ responses: [String: HADashboardValue]) {
@@ -83,9 +79,25 @@ struct NativeHomeServerData {
         platformIcons = responses[Key.platformIcons] ?? platformIcons
     }
 
+    /// What the frontend saved for the user under a key.
+    func systemData(_ key: FrontendSystemDataKey) -> HADashboardValue? {
+        systemData[key.rawValue]
+    }
+
+    /// Takes what the frontend saved under a key, when it changed.
+    ///
+    /// - Returns: whether it was a change.
+    mutating func setSystemData(_ value: HADashboardValue?, for key: FrontendSystemDataKey) -> Bool {
+        guard systemData[key.rawValue] != value else {
+            return false
+        }
+        systemData[key.rawValue] = value
+        return true
+    }
+
     /// The `strategy:` mapping the frontend's home panel builds from the user's saved settings.
     var strategyOptions: HADashboardValue {
-        let home = systemData["home"]
+        let home = systemData(.home)
         return [
             "type": "home",
             "home_panel": true,
@@ -93,11 +105,11 @@ struct NativeHomeServerData {
             "hide_welcome_message": home?["hide_welcome_message"] ?? .null,
             "hide_suggested_entities": home?["hide_suggested_entities"] ?? .null,
             "shortcuts": home?["shortcuts"] ?? .null,
-            "alert_entities": systemData["security"]?["alert_entities"] ?? .null,
-            "security_hidden_entities": systemData["security"]?["hidden"] ?? .null,
-            "maintenance_hidden_entities": systemData["maintenance"]?["hidden"] ?? .null,
-            "climate_hidden_entities": systemData["climate"]?["hidden"] ?? .null,
-            "light_hidden_entities": systemData["light"]?["hidden"] ?? .null,
+            "alert_entities": systemData(.security)?["alert_entities"] ?? .null,
+            "security_hidden_entities": systemData(.security)?["hidden"] ?? .null,
+            "maintenance_hidden_entities": systemData(.maintenance)?["hidden"] ?? .null,
+            "climate_hidden_entities": systemData(.climate)?["hidden"] ?? .null,
+            "light_hidden_entities": systemData(.light)?["hidden"] ?? .null,
         ]
     }
 
@@ -107,9 +119,9 @@ struct NativeHomeServerData {
             states: states.map { entity in
                 let attributes = entity.attributes.dictionary
                 var kept: [String: HADashboardValue] = [:]
-                for key in Self.strategyAttributes {
-                    if let value = attributes[key] {
-                        kept[key] = HADashboardValue(any: value)
+                for attribute in StrategyStateAttribute.allCases {
+                    if let value = attributes[attribute.rawValue] {
+                        kept[attribute.rawValue] = HADashboardValue(any: value)
                     }
                 }
                 return DashboardEntityState(entityId: entity.entityId, state: entity.state, attributes: kept)

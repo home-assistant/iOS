@@ -1,22 +1,24 @@
+import AppIntents
 import Foundation
 import Shared
 
 /// Asks a server for what the native dashboards are drawn from, and hands the answers back by
 /// name, the way they are kept and saved.
+///
+/// Each question is an App Intent of its own. This only says which to ask, in what order, and
+/// reads their JSON replies.
 @MainActor
 struct NativeHomeLoader {
-    let connection: NativeHomeConnection
-
-    /// The keys of the frontend's system data the home dashboard is configured by.
-    static let systemDataKeys = ["home", "security", "maintenance", "climate", "light"]
+    /// The identifier of the server to ask.
+    let serverId: String
 
     private typealias Key = NativeHomeServerData.Key
 
     /// What the server says about itself and about who is asking, over the answers there were.
-    /// Which other commands are worth sending depends on it.
+    /// Which other questions are worth asking depends on it.
     func serverResponses(over responses: [String: HADashboardValue]) async -> [String: HADashboardValue] {
-        async let configValue = connection.value("get_config")
-        async let userValue = connection.value("auth/current_user")
+        async let configValue = value { try await GetServerConfigurationAppIntent(serverId: serverId).perform().value }
+        async let userValue = value { try await GetCurrentUserAppIntent(serverId: serverId).perform().value }
         var fresh = responses
         // Only what is read of them is kept: the rest (where the home is, who else has an
         // account) has no place in a file on the device.
@@ -48,17 +50,21 @@ struct NativeHomeLoader {
         over responses: [String: HADashboardValue],
         components: Set<String>
     ) async -> [String: HADashboardValue]? {
-        async let areasValue = connection.value("config/area_registry/list")
-        async let floorsValue = connection.value("config/floor_registry/list")
-        async let devicesValue = connection.value("config/device_registry/list")
-        async let entitiesValue = connection.value("config/entity_registry/list_for_display")
-        async let panelsValue = connection.value("get_panels")
-        async let platformIconsValue = connection.value("frontend/get_icons", data: ["category": "entity"])
+        async let areasValue = value { try await GetAreaRegistryAppIntent(serverId: serverId).perform().value }
+        async let floorsValue = value { try await GetFloorRegistryAppIntent(serverId: serverId).perform().value }
+        async let devicesValue = value { try await GetDeviceRegistryAppIntent(serverId: serverId).perform().value }
+        async let entitiesValue = value { try await GetEntityRegistryAppIntent(serverId: serverId).perform().value }
+        async let panelsValue = value { try await GetPanelsAppIntent(serverId: serverId).perform().value }
+        async let platformIconsValue = value { try await GetEntityIconsAppIntent(serverId: serverId).perform().value }
         // Asking for these on a server that does not run the integration is an error in its log.
         let hasEnergy = components.contains("energy")
         let hasUsagePrediction = components.contains("usage_prediction")
-        async let energyValue = hasEnergy ? connection.value("energy/get_prefs") : nil
-        async let predictionValue = hasUsagePrediction ? connection.value("usage_prediction/common_control") : nil
+        async let energyValue = hasEnergy
+            ? value { try await GetEnergyPreferencesAppIntent(serverId: serverId).perform().value }
+            : nil
+        async let predictionValue = hasUsagePrediction
+            ? value { try await GetCommonControlsAppIntent(serverId: serverId).perform().value }
+            : nil
         async let savedSettings = systemData()
 
         guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
@@ -80,13 +86,16 @@ struct NativeHomeLoader {
         return fresh
     }
 
-    /// Reads the settings the user saved for the home dashboard in the frontend.
+    /// Reads the settings the user saved for the built-in dashboards in the frontend, by key.
     private func systemData() async -> [String: HADashboardValue] {
         var data: [String: HADashboardValue] = [:]
         await withTaskGroup(of: (String, HADashboardValue?).self) { group in
-            for key in Self.systemDataKeys {
+            for key in FrontendSystemDataKey.allCases {
                 group.addTask {
-                    await (key, connection.value("frontend/get_system_data", data: ["key": key])?["value"])
+                    let reply = await value {
+                        try await GetFrontendSystemDataAppIntent(serverId: serverId, key: key.rawValue).perform().value
+                    }
+                    return (key.rawValue, reply?["value"])
                 }
             }
             for await (key, value) in group {
@@ -100,17 +109,34 @@ struct NativeHomeLoader {
     /// which is a dashboard the frontend generates on its own, or did not answer.
     func dashboardConfiguration(urlPath: String) async -> HADashboardValue? {
         // The dashboard at `/lovelace` is the one with no address of its own.
-        await connection.value(
-            "lovelace/config",
-            data: ["url_path": urlPath == "lovelace" ? NSNull() : urlPath, "force": false]
-        )
+        let ownPath = urlPath == Self.defaultDashboardPath ? nil : urlPath
+        return await value {
+            try await GetDashboardConfigurationAppIntent(serverId: serverId, urlPath: ownPath).perform().value
+        }
     }
+
+    /// The address of the dashboard that has none of its own.
+    private static let defaultDashboardPath = "lovelace"
 
     /// How many repairs the server has that were not set aside. `nil` when it did not say.
     func activeRepairsCount() async -> Int? {
-        guard let issues = await connection.value("repairs/list_issues")?["issues"]?.arrayValue else {
+        let reply = await value { try await GetRepairsAppIntent(serverId: serverId).perform().value }
+        guard let issues = reply?["issues"]?.arrayValue else {
             return nil
         }
         return issues.filter { $0["ignored"]?.boolValue != true }.count
+    }
+
+    /// Runs one of the reading intents and reads its JSON reply.
+    ///
+    /// - Returns: `nil` when the server refused the question (it does not know it, or the user
+    ///   may not ask it), could not be reached, or the task was cancelled.
+    private func value(_ reply: () async throws -> String?) async -> HADashboardValue? {
+        do {
+            return try await HADashboardValue(jsonText: reply())
+        } catch {
+            Current.Log.info("Native home: a question to the server failed: \(error)")
+            return nil
+        }
     }
 }

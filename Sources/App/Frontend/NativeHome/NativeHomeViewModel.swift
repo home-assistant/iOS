@@ -85,13 +85,6 @@ final class NativeHomeViewModel: ObservableObject {
     /// How long what was read is left to settle before it is saved for the next launch.
     private static let saveDelay: Duration = .seconds(2)
 
-    /// The sources of a config flow that mean "a device was discovered": the frontend's
-    /// `DISCOVERY_SOURCES`.
-    private static let discoverySources: Set<String> = [
-        "bluetooth", "dhcp", "discovery", "hardware", "hassio", "homekit", "integration_discovery", "mqtt", "ssdp",
-        "usb", "zeroconf",
-    ]
-
     init(server: Server) {
         self.server = server
         let context = DashboardContext(serverId: server.identifier.rawValue)
@@ -138,8 +131,13 @@ final class NativeHomeViewModel: ObservableObject {
             .store(in: &observations)
     }
 
+    /// The questions to the server, which can only be asked once it has a connection.
     private var loader: NativeHomeLoader? {
-        Current.api(for: server).map { NativeHomeLoader(connection: NativeHomeConnection(connection: $0.connection)) }
+        Current.api(for: server) == nil ? nil : NativeHomeLoader(serverId: server.identifier.rawValue)
+    }
+
+    private var connection: NativeHomeConnection? {
+        Current.api(for: server).map { NativeHomeConnection(connection: $0.connection) }
     }
 
     // MARK: - Following the server
@@ -173,50 +171,43 @@ final class NativeHomeViewModel: ObservableObject {
                 self?.apply(states)
             }
         })
-        for event in [
-            "area_registry_updated",
-            "floor_registry_updated",
-            "device_registry_updated",
-            "entity_registry_updated",
-            "panels_updated",
-        ] {
-            subscriptions.add(connection.subscribe(toEvent: event) { [weak self] in
-                self?.scheduleReload()
+        for event in NativeHomeServerEvent.allCases {
+            subscriptions.add(connection.subscribe(to: event) { [weak self] in
+                self?.serverDidSend(event)
             })
         }
-        // A dashboard of the user's was saved, in the frontend or in its file.
-        subscriptions.add(connection.subscribe(toEvent: "lovelace_updated") { [weak self] in
-            guard let self else {
-                return
-            }
+        // The user's favorites, hidden entities and shortcuts, which they edit in the frontend. A
+        // subscription answers with the value as it is, which is not a change.
+        for key in FrontendSystemDataKey.allCases {
+            let token = connection
+                .subscribe(to: .frontendSystemData, data: ["key": key.rawValue]) { [weak self] message in
+                    guard let self, hasLoadedRegistries, data.setSystemData(message["value"], for: key) else {
+                        return
+                    }
+                    regenerate()
+                }
+            subscriptions.add(token)
+        }
+
+        await reload()
+    }
+
+    /// Something changed on the server that the dashboards are drawn from: it is read again.
+    private func serverDidSend(_ event: NativeHomeServerEvent) {
+        switch event.effect {
+        case .registries:
+            scheduleReload()
+        case .dashboards:
             for urlPath in userDashboards.keys {
                 Task { [weak self] in
                     await self?.loadDashboard(urlPath: urlPath)
                 }
             }
-        })
-        subscriptions.add(connection.subscribe(toEvent: "repairs_issue_registry_updated") { [weak self] in
+        case .repairs:
             Task { [weak self] in
                 await self?.loadRepairs()
             }
-        })
-        // The user's favorites, hidden entities and shortcuts, which they edit in the frontend. A
-        // subscription answers with the value as it is, which is not a change.
-        for key in NativeHomeLoader.systemDataKeys {
-            let token = connection.subscribe(
-                "frontend/subscribe_system_data",
-                data: ["key": key]
-            ) { [weak self] message in
-                guard let self, hasLoadedRegistries, data.systemData[key] != message["value"] else {
-                    return
-                }
-                data.systemData[key] = message["value"]
-                regenerate()
-            }
-            subscriptions.add(token)
         }
-
-        await reload()
     }
 
     /// Stops following the server, for when the feature is switched off. What was loaded stays,
@@ -269,7 +260,9 @@ final class NativeHomeViewModel: ObservableObject {
 
         if data.user?.isAdmin == true {
             await loadRepairs()
-            subscribeToDiscoveredDevices(connection: loader.connection)
+            if let connection {
+                subscribeToDiscoveredDevices(connection: connection)
+            }
         }
     }
 
@@ -309,9 +302,7 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         context.discoveredDevicesCount = 0
-        let token = connection.subscribe(
-            "config_entries/flow/subscribe"
-        ) { [weak self] messages in
+        let token = connection.subscribe(to: .configFlows) { [weak self] messages in
             guard let self else {
                 return
             }
@@ -321,8 +312,8 @@ final class NativeHomeViewModel: ObservableObject {
                 }
                 if message["type"]?.stringValue == "removed" {
                     discoveredFlowIds.remove(flowId)
-                } else if let source = message["flow"]?["context"]?["source"]?.stringValue,
-                          Self.discoverySources.contains(source) {
+                } else if ConfigFlowDiscoverySource(source: message["flow"]?["context"]?["source"]?.stringValue)
+                    .isDiscovery {
                     discoveredFlowIds.insert(flowId)
                 }
             }
@@ -491,7 +482,8 @@ final class NativeHomeViewModel: ObservableObject {
         if isSummaryPanel(viewPath) {
             // What the user set for the panel in the frontend: what they hid, and for security
             // their favorites and alerts.
-            guard let view = resolver.summaryView(panel: viewPath, options: data.systemData[viewPath] ?? [:]) else {
+            let options = FrontendSystemDataKey(rawValue: viewPath).flatMap(data.systemData) ?? [:]
+            guard let view = resolver.summaryView(panel: viewPath, options: options) else {
                 return nil
             }
             resolved = view

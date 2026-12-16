@@ -1,0 +1,54 @@
+@testable import HomeAssistant
+@testable import Shared
+import Testing
+
+/// The names the dashboards use with a server are the server's own: a renamed case must not
+/// change what is sent.
+struct NativeHomeVocabularyTests {
+    @Test func systemDataKeysAreTheFrontends() {
+        #expect(FrontendSystemDataKey.allCases.map(\.rawValue) == [
+            "home",
+            "security",
+            "maintenance",
+            "climate",
+            "light",
+        ])
+    }
+
+    @Test func theAttributesStrategiesReadAreSpelledAsTheServerSendsThem() {
+        #expect(Set(StrategyStateAttribute.allCases.map(\.rawValue)) == [
+            "device_class", "supported_features", "supported_color_modes", "entity_id",
+        ])
+    }
+
+    @Test(arguments: [
+        (DashboardServerCommand.dashboardConfiguration, "lovelace/config"),
+        (.areaRegistry, "config/area_registry/list"),
+        (.floorRegistry, "config/floor_registry/list"),
+        (.deviceRegistry, "config/device_registry/list"),
+        (.entityRegistry, "config/entity_registry/list_for_display"),
+        (.serverConfiguration, "get_config"),
+        (.currentUser, "auth/current_user"),
+        (.panels, "get_panels"),
+        (.icons, "frontend/get_icons"),
+        (.energyPreferences, "energy/get_prefs"),
+        (.commonControls, "usage_prediction/common_control"),
+        (.frontendSystemData, "frontend/get_system_data"),
+        (.repairs, "repairs/list_issues"),
+        (.history, "history/history_during_period"),
+        (.logbook, "logbook/get_events"),
+    ])
+    func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
+    }
+
+    @Test func everyCommandIsCovered() {
+        #expect(DashboardServerCommand.allCases.count == 15)
+    }
+
+    @Test func subscriptionsAreNamedAsTheServerNamesThem() {
+        #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
+            "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
+        ])
+    }
+}

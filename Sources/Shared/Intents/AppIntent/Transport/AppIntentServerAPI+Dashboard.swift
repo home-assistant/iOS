@@ -1,0 +1,122 @@
+import Foundation
+import HAKit
+#if !os(watchOS)
+import Alamofire
+import HAKit_PromiseKit
+import PromiseKit
+#endif
+
+/// What the native dashboards ask of a server, for the App Intents that carry each request.
+///
+/// These commands only exist on the WebSocket, which watchOS cannot open (see
+/// ``AppIntentServerAPI``), so there they fail rather than fall back to REST.
+public extension AppIntentServerAPI {
+    /// How long a dashboard's request is given before it is given up on.
+    private static var dashboardRequestTimeout: TimeInterval { 30 }
+
+    /// Sends one command and hands back the server's reply as JSON text.
+    ///
+    /// - Parameter data: the command's own fields, beside its type.
+    static func reply(
+        to command: DashboardServerCommand,
+        on server: Server,
+        data: [String: Any] = [:]
+    ) async throws -> String {
+        #if os(watchOS)
+        throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
+        #else
+        guard let connection = Current.api(for: server)?.connection else {
+            throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
+        }
+        // HAKit numbers its messages as they are sent, and the server drops a command whose
+        // number is not higher than the one before it: sends are kept to one thread.
+        let request = await MainActor.run {
+            connection.send(HARequest(type: .webSocket(command.rawValue), data: data))
+        }
+        do {
+            let reply = try await request.promise.asyncValue(timeout: dashboardRequestTimeout)
+            return try jsonText(from: reply)
+        } catch {
+            request.cancel()
+            throw error
+        }
+        #endif
+    }
+
+    /// Performs `domain.service` on what `target` names, with `data`.
+    ///
+    /// - Parameters:
+    ///   - target: the `target` mapping of an action: `entity_id`, `device_id`, `area_id`,
+    ///     `floor_id` or `label_id`.
+    ///   - data: the action's own data.
+    static func performAction(
+        on server: Server,
+        domain: String,
+        service: String,
+        target: [String: Any],
+        data: [String: Any]
+    ) async throws {
+        // An action's data may name what it acts on directly, which is the form both transports
+        // take: the target's keys go beside the data's own.
+        _ = try await callAction(
+            server: server,
+            domain: domain,
+            service: service,
+            data: data.merging(target) { _, target in target },
+            returnResponse: false
+        )
+    }
+
+    /// Downloads a picture the server serves, signed in as the app is: a camera's current frame, or
+    /// the picture at a path of the server (an entity's `entity_picture`).
+    ///
+    /// - Parameters:
+    ///   - cameraEntityId: the camera to take a frame from. It wins over `path`.
+    ///   - path: an address on the server, such as `/api/image/serve/abc/512x512`.
+    static func picture(on server: Server, cameraEntityId: String?, path: String?) async throws -> Data {
+        #if os(watchOS)
+        throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
+        #else
+        guard let api = Current.api(for: server) else {
+            throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
+        }
+        let url: URL?
+        if let cameraEntityId {
+            url = await server.activeAPIURL()?.appendingPathComponent("camera_proxy/\(cameraEntityId)")
+        } else if let path, let baseURL = await server.activeURL() {
+            url = URL(string: path, relativeTo: baseURL)
+        } else {
+            url = nil
+        }
+        guard let url else {
+            throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            api.manager.request(url).validate().responseData { response in
+                continuation.resume(with: response.result.mapError { $0 as Error })
+            }
+        }
+        #endif
+    }
+
+    #if !os(watchOS)
+    /// A reply as JSON text, whatever its shape: a mapping, a list or a single value.
+    static func jsonText(from reply: HAData) throws -> String {
+        let data = try JSONSerialization.data(withJSONObject: jsonObject(from: reply), options: [.fragmentsAllowed])
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private static func jsonObject(from reply: HAData) -> Any {
+        switch reply {
+        case let .dictionary(dictionary):
+            return dictionary
+        case let .array(array):
+            return array.map(jsonObject(from:))
+        case let .primitive(value):
+            return value
+        case .empty:
+            return NSNull()
+        }
+    }
+    #endif
+}
