@@ -20,9 +20,13 @@ final class ComplicationsRootViewModel: ObservableObject {
 
     /// Manual reload: pushes the current complications to the watch and reports the result so the user
     /// isn't left guessing when the watch is away.
-    func reload() async {
+    /// - Parameter reloadComplications: Pushes the complications; tests pass one that reports an outcome.
+    func reload(
+        using reloadComplications: () async -> HomeAssistantAPI.WatchReloadOutcome = HomeAssistantAPI
+            .reloadWatchComplications
+    ) async {
         isReloading = true
-        let outcome = await HomeAssistantAPI.reloadWatchComplications()
+        let outcome = await reloadComplications()
         isReloading = false
         switch outcome {
         case .success:

@@ -11,7 +11,6 @@ struct WidgetCalendarRefreshButton: View {
     var body: some View {
         Button(intent: WidgetCalendarRefreshAppIntent()) {
             WidgetRefreshLabel(date: date)
-                .invalidatableContent()
         }
         .buttonStyle(.plain)
         // The visible text is a timestamp, so name the action explicitly and leave the time as the

@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 
 struct NotificationDebugView: View {
-    @StateObject private var viewModel = NotificationDebugViewModel()
+    @StateObject private var viewModel: NotificationDebugViewModel
 
     @State private var shareWrapper: ShareWrapper?
     @State private var resetAlert: ResetAlertInfo?
@@ -14,6 +14,10 @@ struct NotificationDebugView: View {
         let id = UUID()
         let title: String
         let message: String
+    }
+
+    init(viewModel: NotificationDebugViewModel? = nil) {
+        self._viewModel = StateObject(wrappedValue: viewModel ?? NotificationDebugViewModel())
     }
 
     var body: some View {

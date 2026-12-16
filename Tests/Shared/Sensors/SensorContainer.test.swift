@@ -630,6 +630,46 @@ class SensorContainerTests: XCTestCase {
         XCTAssertEqual(Set(result.sensors.map(\.UniqueID)), Set(["included"]))
     }
 
+    /// An app extension such as Local Push has its own copy of the app-process state, which reads as its
+    /// defaults, so it leaves those providers out; the app itself still asks them.
+    func testAppExtensionLeavesOutAppProcessProviders() throws {
+        let previousIsAppExtension = Current.isAppExtension
+        defer { Current.isAppExtension = previousIsAppExtension }
+        container.register(provider: MockSensorProvider.self)
+        container.register(provider: MockAppProcessSensorProvider.self)
+
+        Current.isAppExtension = true
+        MockSensorProvider.returnedPromises = [.value([WebhookSensor(name: "shared", uniqueID: "shared")])]
+        let fromExtension = try hang(Promise(container.sensors(reason: .trigger("unit-test"), server: server1)))
+        XCTAssertEqual(Set(fromExtension.sensors.map(\.UniqueID)), Set(["shared"]))
+
+        Current.isAppExtension = false
+        MockSensorProvider.returnedPromises = [.value([WebhookSensor(name: "shared", uniqueID: "shared")])]
+        let fromApp = try hang(Promise(container.sensors(reason: .trigger("unit-test"), server: server1)))
+        XCTAssertEqual(Set(fromApp.sensors.map(\.UniqueID)), Set(["shared", "app-process"]))
+    }
+
+    func testKioskAndCameraSensorsAreAppProcessProviders() {
+        let providers: [SensorProvider.Type] = [
+            KioskModeSensor.self,
+            KioskScreensaverSensor.self,
+            CameraMotionSensor.self,
+            CameraStreamSensor.self,
+        ]
+        for provider in providers {
+            XCTAssertTrue(provider is AppProcessSensorProvider.Type, "\(provider)")
+        }
+    }
+
+    /// Reports one sensor, from the app process only.
+    private final class MockAppProcessSensorProvider: AppProcessSensorProvider {
+        required init(request: SensorProviderRequest) {}
+
+        func sensors() -> Promise<[WebhookSensor]> {
+            .value([WebhookSensor(name: "app-process", uniqueID: "app-process")])
+        }
+    }
+
     /// The live signaler of a provider the container has read once, wired to the observer.
     private func liveSignaler() throws -> MockUpdateSignaler {
         container.register(provider: MockSensorProvider.self)

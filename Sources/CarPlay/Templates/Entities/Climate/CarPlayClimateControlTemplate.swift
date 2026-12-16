@@ -331,7 +331,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
         return item
     }
 
-    private func stepItem(
+    func stepItem(
         text: String,
         icon: MaterialDesignIcons,
         action: @escaping () -> Void
@@ -365,7 +365,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
             )
             item.handler = { [weak self] _, completion in
                 self?.viewModel.setHvacMode(mode)
-                self?.navigator?.popTemplate(animated: true, completion: nil)
+                self?.navigator?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                 completion()
             }
             return item
@@ -394,7 +394,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
                     return
                 }
                 onSelect(viewModel, option)
-                navigator?.popTemplate(animated: true, completion: nil)
+                navigator?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
                 completion()
             }
             return item

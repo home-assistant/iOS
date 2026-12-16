@@ -49,7 +49,7 @@ struct WidgetEnergyView: View {
         return { label in
             AnyView(
                 Button(intent: WidgetEnergyRefreshAppIntent()) {
-                    label.invalidatableContent()
+                    label
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.Widgets.Energy.refreshTitle)

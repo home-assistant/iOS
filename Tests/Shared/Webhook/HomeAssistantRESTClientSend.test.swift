@@ -29,6 +29,27 @@ struct HomeAssistantRESTClientSendTests {
         try await body()
     }
 
+    @Test func aTokenThatCannotBeRefreshedFailsTheRequest() async throws {
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "http://\(Self.host):8123")!, for: .external)
+            info.token.expiration = Date(timeIntervalSince1970: 0)
+        }
+        var reachedTheAPI = false
+        try await withStub("/auth/token", { _ in
+            HTTPStubsResponse(jsonObject: ["error": "invalid_grant"], statusCode: 400, headers: nil)
+        }) {
+            try await withStub("/api/states", { _ in
+                reachedTheAPI = true
+                return HTTPStubsResponse(jsonObject: [], statusCode: 200, headers: nil)
+            }) {
+                await #expect(throws: (any Error).self) {
+                    try await HomeAssistantRESTClient.sendForJSON(server: server, path: ["states"])
+                }
+            }
+        }
+        #expect(reachedTheAPI == false)
+    }
+
     @Test func getReturnsTheBodyWithTheBearerToken() async throws {
         var authorization: String?
         try await withStub("/api/states/light.kitchen", { request in

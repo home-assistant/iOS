@@ -248,4 +248,47 @@ struct AKConverterTests {
         #expect(missing.finished)
         #expect(missing.error != nil)
     }
+
+    /// A file that only claims to be audio can't be opened by either conversion path.
+    @Test(arguments: ["caf", "m4a"])
+    func anInputThatIsNotAudioFails(_ outputExtension: String) async throws {
+        let directory = try makeDirectory()
+        let input = directory.appendingPathComponent("in.wav")
+        try Data("not audio at all".utf8).write(to: input)
+
+        let result = await convert(input, to: directory.appendingPathComponent("out.\(outputExtension)"))
+
+        #expect(result.finished)
+        #expect(result.error != nil)
+        if outputExtension == "caf" {
+            #expect(message(result.error) == "Unable to open the input file.")
+        }
+    }
+
+    /// PCM output into a directory that doesn't exist can't be created.
+    @Test func aPCMOutputThatCannotBeCreatedFails() async throws {
+        let directory = try makeDirectory()
+        let input = directory.appendingPathComponent("in.wav")
+        try makePCMFile(at: input)
+        let output = directory.appendingPathComponent("missing/out.caf")
+
+        let result = await convert(input, to: output)
+
+        #expect(message(result.error) == "Unable to create output file.")
+    }
+
+    /// Without options, AAC output takes its settings from the input file.
+    @Test func aacOutputWithoutOptionsFollowsTheInput() async throws {
+        let directory = try makeDirectory()
+        let input = directory.appendingPathComponent("in.wav")
+        try makePCMFile(at: input, channels: 2)
+        let output = directory.appendingPathComponent("out.m4a")
+
+        let result = await convert(input, to: output)
+
+        #expect(result.finished)
+        #expect(result.error == nil)
+        let converted = try AVAudioFile(forReading: output)
+        #expect(converted.fileFormat.channelCount == 2)
+    }
 }

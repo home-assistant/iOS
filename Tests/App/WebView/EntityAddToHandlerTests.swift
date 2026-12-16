@@ -1,6 +1,7 @@
 @testable import HomeAssistant
 import PromiseKit
 import Shared
+import UIKit
 import XCTest
 
 @MainActor
@@ -165,6 +166,43 @@ final class EntityAddToHandlerTests: XCTestCase {
         let decoded = try ExternalEntityAddToAction.toAction(from: external.appPayload)
         XCTAssertEqual(decoded.actionType, EntityAddToActionType.nfcTag.rawValue)
         XCTAssertTrue(decoded is NFCTagAction)
+    }
+
+    /// On the Mac an entity can go in the window's toolbar, and the widget picker gets a navigation bar of
+    /// its own to close it from.
+    func testOnTheMacEntitiesCanGoInTheToolbarAndTheWidgetPickerHasANavigationBar() throws {
+        let previousIsCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousIsCatalyst }
+        let webView = MockWebViewController()
+        let sut = EntityAddToHandler(webViewController: webView)
+
+        let listed = expectation(description: "actions listed")
+        var actions: [any EntityAddToAction] = []
+        sut.actionsForEntity(entityId: "light.kitchen").done {
+            actions = $0
+            listed.fulfill()
+        }.cauterize()
+        wait(for: [listed], timeout: 10.0)
+        XCTAssertTrue(actions.contains { $0 is MacToolbarItemAction })
+        XCTAssertFalse(actions.contains { $0 is CarPlayQuickAccessAction })
+
+        let executed = expectation(description: "widget action executed")
+        sut.execute(action: CustomWidgetAction(), entityId: "light.kitchen").done {
+            executed.fulfill()
+        }.cauterize()
+        wait(for: [executed], timeout: 10.0)
+
+        let navigationController = try XCTUnwrap(webView.overlayedController as? UINavigationController)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = navigationController
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        navigationController.view.layoutIfNeeded()
+        XCTAssertNotNil(navigationController.topViewController)
     }
 }
 

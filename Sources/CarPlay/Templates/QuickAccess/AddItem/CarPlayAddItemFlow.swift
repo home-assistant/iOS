@@ -54,7 +54,7 @@ final class CarPlayAddItemFlow {
             steps.removeLast()
             render()
         } else {
-            interfaceController?.popTemplate(animated: true, completion: nil)
+            interfaceController?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             onFinish()
         }
     }
@@ -201,26 +201,26 @@ final class CarPlayAddItemFlow {
 
     private func presentFolderInfo() {
         let okAction = CPAlertAction(title: L10n.okLabel, style: .default) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            self?.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
         let actionSheet = CPActionSheetTemplate(
             title: L10n.Watch.Configuration.Folder.defaultName,
             message: L10n.CarPlay.QuickAccess.AddItem.Folder.message,
             actions: [okAction]
         )
-        interfaceController?.presentTemplate(actionSheet, animated: true, completion: nil)
+        interfaceController?.presentTemplate(actionSheet, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     private func presentAssistPromptInfo() {
         let okAction = CPAlertAction(title: L10n.okLabel, style: .default) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            self?.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
         let actionSheet = CPActionSheetTemplate(
             title: L10n.MagicItem.ItemType.AssistPrompt.title,
             message: L10n.CarPlay.QuickAccess.AddItem.AssistPrompt.message,
             actions: [okAction]
         )
-        interfaceController?.presentTemplate(actionSheet, animated: true, completion: nil)
+        interfaceController?.presentTemplate(actionSheet, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     private func presentConfirmation(server: Server, entity: HAAppEntity) {
@@ -248,7 +248,7 @@ final class CarPlayAddItemFlow {
             title: L10n.Alerts.Confirm.cancel,
             style: .cancel
         ) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            self?.interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
         }
 
         let actionSheet = CPActionSheetTemplate(
@@ -256,7 +256,7 @@ final class CarPlayAddItemFlow {
             message: L10n.CarPlay.QuickAccess.AddItem.Confirmation.footer,
             actions: [requireAction, directAction, cancelAction]
         )
-        interfaceController?.presentTemplate(actionSheet, animated: true, completion: nil)
+        interfaceController?.presentTemplate(actionSheet, animated: true, completion: CarPlayCompletion.logFailure)
     }
 
     /// `dismissPresented` is false when no action sheet is on screen (the confirmation question

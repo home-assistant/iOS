@@ -87,6 +87,86 @@ struct HealthSensorListViewTests {
             await harness.close()
         }
     }
+
+    // MARK: - Enabling everything, asking for access and refreshing
+
+    /// Like `withHealth`, for a server on a closed loopback port, with background work failing at once
+    /// so a refresh reports its error without sending anything.
+    private func withLoopbackHealth(_ body: (Server) async throws -> Void) async rethrows {
+        let previousService = Current.healthKitService
+        let previousServers = Current.servers
+        let previousSensors = Current.sensors
+        let previousRunner = Current.backgroundTask
+        let manager = FakeServerManager(initial: 0)
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let server = manager.add(identifier: .init(rawValue: "health-\(UUID().uuidString)"), serverInfo: info)
+        Current.servers = manager
+        Current.sensors = SensorContainer()
+        Current.healthKitService.isAvailable = { true }
+        Current.healthKitService.requestReadAuthorization = { throw AccessDenied() }
+        Current.backgroundTask = OutOfTimeTaskRunner()
+        defer {
+            Current.sensors.setEnabled(false, forUniqueIDs: HealthKitMetric.all.map(\.uniqueID), on: server)
+            Current.sensors = previousSensors
+            Current.healthKitService = previousService
+            Current.servers = previousServers
+            Current.backgroundTask = previousRunner
+        }
+        try await body(server)
+    }
+
+    private func dismissErrorAlert(_ driver: SwiftUIScreenDriver) async {
+        await #expect(driver.waitUntil { driver.alert?.title == L10n.errorLabel })
+        await driver.tapAlertButton(L10n.okLabel)
+    }
+
+    /// A section's "enable all" turns its metrics on and asks for access, whose refusal is reported.
+    @Test func enablingASectionAsksForAccess() async {
+        await withLoopbackHealth { server in
+            let driver = await SwiftUIScreenDriver.show(HealthSensorListView(server: server))
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.count > 3 })
+
+            await #expect(driver.tapButton(titled: L10n.SettingsSensors.Health.Sensors.enableAllSection))
+            #expect(!Current.sensors.enabledUniqueIDs(for: server).isEmpty)
+            await dismissErrorAlert(driver)
+        }
+    }
+
+    /// Confirming "enable all" turns every metric on and asks for access; "Request access" asks again.
+    @Test func enablingEverythingAsksForAccess() async throws {
+        try await withLoopbackHealth { server in
+            let driver = await SwiftUIScreenDriver.show(HealthSensorListView(server: server))
+            defer { driver.close() }
+            await #expect(driver.waitUntil { driver.rows.count > 3 })
+
+            let enableAll = try #require(driver.views(of: UISwitch.self, in: driver.topView).first)
+            enableAll.setOn(true, animated: false)
+            enableAll.sendActions(for: .valueChanged)
+            await #expect(driver.waitUntil { driver.alert != nil })
+            await driver.tapAlertButton(L10n.SettingsSensors.Health.Sensors.EnableAll.Confirmation.confirm)
+            #expect(
+                Set(Current.sensors.enabledUniqueIDs(for: server))
+                    .isSuperset(of: HealthKitMetric.all.map(\.uniqueID))
+            )
+            await dismissErrorAlert(driver)
+
+            await #expect(driver.tapButton(titled: L10n.SettingsSensors.Health.requestAccess))
+            await dismissErrorAlert(driver)
+        }
+    }
+
+    /// Reload sends the sensors again and reports why it could not.
+    @Test func reloadingReportsAFailedUpdate() async {
+        await withLoopbackHealth { server in
+            let driver = await SwiftUIScreenDriver.show(HealthSensorListView(server: server))
+            defer { driver.close() }
+
+            await #expect(driver.tapBarButton(titled: L10n.SettingsSensors.Health.reload))
+            await dismissErrorAlert(driver)
+        }
+    }
 }
 
 /// Fails every background task at once, without running the work it wraps.

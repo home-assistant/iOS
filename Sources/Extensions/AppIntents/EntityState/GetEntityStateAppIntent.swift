@@ -12,15 +12,21 @@ struct GetEntityStateAppIntent: AppIntent {
     )
 
     static let description = IntentDescription(.init(
-        "app_intents.entity_state.description",
-        defaultValue: "Reads the current state of a Home Assistant entity"
+        "app_intents.entity_state.description.v2",
+        defaultValue: "Tells whether a light, switch, fan, blind, door or other device in the home is on or off, open or closed, or what a sensor reads"
     ))
 
     static var parameterSummary: some ParameterSummary {
         Summary("Get the state of \(\.$entity)")
     }
 
-    @Parameter(title: .init("app_intents.entity_state.parameter.entity", defaultValue: "Entity"))
+    @Parameter(
+        title: .init("app_intents.entity_state.parameter.entity", defaultValue: "Entity"),
+        description: .init(
+            "app_intents.entity_state.parameter.entity.description",
+            defaultValue: "The device or sensor to read, such as a light, a door, a thermostat or a temperature sensor"
+        )
+    )
     var entity: ReadableEntityAppEntity
 
     func perform() async throws -> some IntentResult & ReturnsValue<HAEntityStateAppEntity> & ProvidesDialog &
@@ -42,3 +48,8 @@ struct GetEntityStateAppIntent: AppIntent {
         )
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension GetEntityStateAppIntent: ToolIntent {}
+#endif

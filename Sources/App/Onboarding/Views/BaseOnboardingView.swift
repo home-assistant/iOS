@@ -9,9 +9,17 @@ import SwiftUI
 /// - Optional list of selectable choices (radio-style)
 /// - Optional informational callout below choices
 /// - Bottom area with primary button and optional secondary button
-public struct BaseOnboardingView<Illustration: View, Content: View>: View, KeyboardReadable {
-    @State private var isKeyboardVisible = false
+///
+/// Keyboard handling is left to SwiftUI: the scroll view shrinks above the keyboard and keeps the
+/// focused field visible, the bottom actions ride on top of the keyboard, and dragging the content
+/// down dismisses it. While a field in the content is being edited only the primary action stays,
+/// so the field keeps as much room as possible above the keyboard.
+public struct BaseOnboardingView<Illustration: View, Content: View>: View {
+    @FocusState private var isEditingContent: Bool
     @Environment(\.disableOnboardingPrimaryAction) private var disablePrimaryAction
+    @Environment(\.onboardingVerticalBarPrimarySymbol) private var verticalBarPrimarySymbol
+    @Environment(\.onboardingAssumesVerticalBar) private var assumesVerticalBar
+    @State private var hasVerticalBar = false
 
     // MARK: - Inputs
 
@@ -34,7 +42,6 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
     // Layout tuning
     private let verticalSpacing: CGFloat
     private let maxContentWidth: CGFloat = Sizes.maxWidthForLargerScreens
-    private let bottomAnchor = "bottom-anchor"
 
     // MARK: - Inits
 
@@ -101,70 +108,104 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
 
     public var body: some View {
         ScrollView {
-            ScrollViewReader { proxy in
-                VStack(spacing: verticalSpacing) {
-                    Group {
-                        if let image = illustration() as? Image {
-                            image
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(height: 130)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        } else {
-                            illustration()
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        }
+            VStack(spacing: verticalSpacing) {
+                Group {
+                    if let image = illustration() as? Image {
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(height: 130)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    } else {
+                        illustration()
+                            .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    .padding(.top, DesignSystem.Spaces.two)
+                }
+                .padding(.top, DesignSystem.Spaces.two)
 
-                    Text(title)
-                        .font(DesignSystem.Font.largeTitle.bold())
+                Text(title)
+                    .font(DesignSystem.Font.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, DesignSystem.Spaces.two)
+
+                VStack(spacing: DesignSystem.Spaces.two) {
+                    Text(primaryDescription)
+                        .font(DesignSystem.Font.body)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, DesignSystem.Spaces.two)
 
-                    VStack(spacing: DesignSystem.Spaces.two) {
-                        Text(primaryDescription)
+                    if let secondaryDescription {
+                        Text(secondaryDescription)
                             .font(DesignSystem.Font.body)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
-
-                        if let secondaryDescription {
-                            Text(secondaryDescription)
-                                .font(DesignSystem.Font.body)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-
-                        if let content {
-                            content()
-                        }
                     }
-                    .padding(.horizontal, DesignSystem.Spaces.two)
 
-                    Spacer(minLength: DesignSystem.Spaces.four)
-
-                    // Bottom anchor to scroll when keyboard appears
-                    Text("")
-                        .frame(height: 100)
-                        .id(bottomAnchor)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .frame(maxWidth: maxContentWidth)
-                .onChange(of: isKeyboardVisible) { newValue in
-                    if newValue {
-                        proxy.scrollTo(bottomAnchor)
+                    if let content {
+                        content()
+                            .focused($isEditingContent)
                     }
                 }
+                .padding(.horizontal, DesignSystem.Spaces.two)
             }
+            .padding(.bottom, DesignSystem.Spaces.four)
+            .frame(maxWidth: maxContentWidth)
+            .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) {
-            bottomActions
+            if !showsActionsInVerticalBar {
+                bottomActions
+            }
         }
         .background(Color(uiColor: .systemBackground))
-        .onReceive(keyboardPublisher) { newIsKeyboardVisible in
-            isKeyboardVisible = newIsKeyboardVisible
+        .background {
+            if verticalBarPrimarySymbol != nil {
+                VerticalBarObserver(hasVerticalBar: $hasVerticalBar)
+                    .ignoresSafeArea()
+            }
         }
+        .toolbar {
+            if showsActionsInVerticalBar {
+                verticalBarActions
+            }
+        }
+    }
+
+    // MARK: - Vertical bar actions
+
+    private var showsActionsInVerticalBar: Bool {
+        (hasVerticalBar || assumesVerticalBar) && verticalBarPrimarySymbol != nil
+    }
+
+    @ToolbarContentBuilder
+    private var verticalBarActions: some ToolbarContent {
+        if let secondaryActionTitle, let secondaryAction {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: secondaryAction) {
+                    Label(secondaryActionTitle, systemSymbol: .questionmark)
+                }
+                .accessibilityIdentifier(secondaryActionIdentifier ?? "")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if #available(iOS 26.0, *) {
+                verticalBarPrimaryButton
+            }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private var verticalBarPrimaryButton: some View {
+        Button(action: primaryAction) {
+            Label(primaryActionTitle, systemSymbol: verticalBarPrimarySymbol ?? .chevronForward)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(Color.haPrimary)
+        .disabled(disablePrimaryAction)
+        .accessibilityIdentifier(primaryActionIdentifier ?? "")
     }
 
     // MARK: - Bottom actions
@@ -179,7 +220,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             .disabled(disablePrimaryAction)
             .accessibilityIdentifier(primaryActionIdentifier ?? "")
 
-            if let secondaryActionTitle, let secondaryAction {
+            if let secondaryActionTitle, let secondaryAction, !isEditingContent {
                 Button(action: secondaryAction) {
                     Text(secondaryActionTitle)
                 }
@@ -188,6 +229,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
                 .accessibilityIdentifier(secondaryActionIdentifier ?? "")
             }
         }
+        .animation(.easeInOut, value: isEditingContent)
         .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : DesignSystem.Spaces.one)
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding([.horizontal, .top], DesignSystem.Spaces.two)
@@ -245,5 +287,23 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View, Keybo
             secondaryAction: {}
         )
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+#Preview("Actions in a vertical bar") {
+    NavigationStack {
+        BaseOnboardingView(
+            illustration: {
+                Image(.Onboarding.lock)
+            },
+            title: "What is your home network?",
+            primaryDescription: "For the best experience, Home Assistant needs to know when you're connected to your home network.",
+            primaryActionTitle: "Next",
+            primaryAction: {},
+            secondaryActionTitle: "Learn more",
+            secondaryAction: {}
+        )
+        .onboardingActionsInVerticalBar()
+        .environment(\.onboardingAssumesVerticalBar, true)
     }
 }

@@ -142,6 +142,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         return scene.activationState == .foregroundActive
     }
 
+    /// The session of the scene this frontend was last shown in. Remembered while the view is in a window:
+    /// by the time a session is discarded its scene may already have let go of its windows, and a
+    /// frontend that is in no window cannot say which session it belonged to.
+    var frontendSceneSessionIdentifier: String?
+
     /// Set when the disconnected empty state was asked for while the scene was not active. Nobody could
     /// see it, and the frontend gets its grace period again once the scene is; see `showEmptyState()`.
     var isEmptyStateDeferredUntilActive = false
@@ -149,6 +154,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// Set when the scene enters the background and consumed by its next activation, which is how an
     /// activation that follows a backgrounding is told apart from one that follows a system alert.
     var didEnterBackgroundSinceLastActivation = false
+
+    /// Whether any of the app's windows is on screen, `nil` off the Mac. Replaceable in tests.
+    var isAnyAppWindowVisible: (@MainActor () -> Bool)? = {
+        #if targetEnvironment(macCatalyst)
+        return { Current.macBridge.hasVisibleWindow }
+        #else
+        return nil
+        #endif
+    }()
+
+    /// Parks the web view while no window is visible. Replaceable in tests.
+    var webViewParking = WebViewParking()
 
     var blankFrontendRecoveryAttempts = 0
     var contentProcessTerminations = 0
@@ -347,6 +364,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         becomeFirstResponder()
 
         observeConnectionNotifications()
+        observeWindowVisibility()
         setupKioskModeObservation()
         #if !targetEnvironment(macCatalyst)
         setupHingeObservation()
@@ -455,8 +473,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        rememberFrontendSceneSession()
         updateDatabaseAndPanels()
         updateWindowSceneTitle()
+        updateFrontendParking()
     }
 
     override func didMove(toParent parent: UIViewController?) {
@@ -539,6 +559,11 @@ extension WebViewController {
                 self?.applyAutoReload(interval)
             }
             .store(in: &kioskCancellables)
+    }
+
+    func stopKioskModeObservation() {
+        kioskCancellables.removeAll()
+        applyAutoReload(.never)
     }
 
     func applyAutoReload(_ interval: KioskAutoReloadInterval) {

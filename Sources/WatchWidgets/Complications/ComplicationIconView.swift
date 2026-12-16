@@ -22,6 +22,11 @@ struct ComplicationIconView: View {
                 .scaledToFit()
                 .foregroundStyle(Color.haPrimary)
                 .padding(WatchWidgetConstants.Layout.assistIconPadding)
+        } else if let logoImage = WatchWidgetComplicationSnapshot.logoImage {
+            logoImage
+                .resizable()
+                .scaledToFit()
+                .widgetAccentable()
         } else {
             Image(complication?.fallbackImageName ?? WatchWidgetConstants.logoAssetName)
                 .renderingMode(.original)

@@ -421,6 +421,31 @@ class ConnectivitySensorTests: XCTestCase {
 
         XCTAssertTrue(s.sims.isEmpty)
     }
+
+    func testRadioTechnologiesAreNamed() {
+        let expected: [String: String] = [
+            CTRadioAccessTechnologyGPRS: "General Packet Radio Service (GPRS)",
+            CTRadioAccessTechnologyEdge: "Enhanced Data rates for GSM Evolution (EDGE)",
+            CTRadioAccessTechnologyCDMA1x: "Code Division Multiple Access (CDMA 1X)",
+            CTRadioAccessTechnologyWCDMA: "Wideband Code Division Multiple Access (WCDMA)",
+            CTRadioAccessTechnologyHSDPA: "High Speed Downlink Packet Access (HSDPA)",
+            CTRadioAccessTechnologyHSUPA: "High Speed Uplink Packet Access (HSUPA)",
+            CTRadioAccessTechnologyCDMAEVDORev0:
+                "Code Division Multiple Access Evolution-Data Optimized Revision 0 (CDMA EV-DO Rev. 0)",
+            CTRadioAccessTechnologyCDMAEVDORevA:
+                "Code Division Multiple Access Evolution-Data Optimized Revision A (CDMA EV-DO Rev. A)",
+            CTRadioAccessTechnologyCDMAEVDORevB:
+                "Code Division Multiple Access Evolution-Data Optimized Revision B (CDMA EV-DO Rev. B)",
+            CTRadioAccessTechnologyeHRPD: "High Rate Packet Data (HRPD)",
+            CTRadioAccessTechnologyLTE: "Long-Term Evolution (LTE)",
+            CTRadioAccessTechnologyNR: "5G",
+            CTRadioAccessTechnologyNRNSA: "5G Non-Standalone",
+        ]
+        for (technology, name) in expected {
+            XCTAssertEqual(ConnectivitySensor.getRadioTechName(technology), name, technology)
+        }
+        XCTAssertNil(ConnectivitySensor.getRadioTechName("CTRadioAccessTechnologyUnknown"))
+    }
 }
 
 private class FakeCTCarrier: CTCarrier {

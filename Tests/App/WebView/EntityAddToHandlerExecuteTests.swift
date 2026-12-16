@@ -127,4 +127,59 @@ struct EntityAddToHandlerExecuteTests {
         #expect(actions.contains { $0 is CustomWidgetAction })
         #expect(actions.contains { $0 is DeeplinkAction } == (Domain(entityId: entityId) != nil))
     }
+
+    // MARK: - Widget selection
+
+    @Test func choosingANewWidgetOpensTheBuilderWithTheEntity() async throws {
+        try await withDatabase { _ in
+            let webView = MockWebViewController()
+            let sut = EntityAddToHandler(webViewController: webView)
+            let executed = await settle(sut.execute(action: CustomWidgetAction(), entityId: "light.kitchen"))
+            #expect(executed == .fulfilled)
+            let selection = try #require(webView.overlayedController)
+            let driver = SwiftUIScreenDriver(controller: selection)
+            defer { driver.close() }
+
+            let tapped = await driver.tapButton(titled: L10n.Settings.Widgets.Create.title)
+            #expect(tapped)
+
+            let opened = await driver.waitUntil { webView.overlayedController !== selection }
+            #expect(opened)
+            #expect(
+                webView.overlayedController.map { String(describing: type(of: $0)) }?
+                    .contains("WidgetCreationView") == true
+            )
+        }
+    }
+
+    @Test func choosingAnExistingWidgetAddsTheEntityToIt() async throws {
+        try await withDatabase { database in
+            let serverId = MockWebViewController().server.identifier.rawValue
+            try await database.write { db in
+                try CustomWidget(
+                    id: "lights",
+                    name: "Lights",
+                    items: [MagicItem(id: "light.hall", serverId: serverId, type: .entity)]
+                ).insert(db)
+            }
+            let webView = MockWebViewController()
+            let sut = EntityAddToHandler(webViewController: webView)
+            let executed = await settle(sut.execute(action: CustomWidgetAction(), entityId: "light.kitchen"))
+            #expect(executed == .fulfilled)
+            let selection = try #require(webView.overlayedController)
+            let driver = SwiftUIScreenDriver(controller: selection)
+            defer { driver.close() }
+            let loaded = await driver.waitUntil { !driver.rows.isEmpty }
+            #expect(loaded)
+
+            await driver.tapRow(IndexPath(item: 0, section: 0))
+
+            let opened = await driver.waitUntil { webView.overlayedController !== selection }
+            #expect(opened)
+            let stored = try await database.read { db in
+                try CustomWidget.fetchOne(db, key: "lights")
+            }
+            #expect(stored?.items.map(\.id) == ["light.hall", "light.kitchen"])
+        }
+    }
 }

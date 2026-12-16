@@ -120,6 +120,164 @@ struct ComplicationEditViewRenderTests {
         }
     }
 
+    // MARK: - Loopback servers
+
+    /// `withWorld`, with two loopback servers whose APIs talk to mock connections.
+    private func withLoopbackWorld(
+        _ body: ([Server], [HAMockConnection], DatabaseQueue) async throws -> Void
+    ) async throws {
+        try await LoopbackServers.with(count: 2) { servers, connections in
+            try await SettingsTestDatabase.with { database in
+                var failure: Error?
+                do {
+                    try await body(servers.all, connections, database)
+                } catch {
+                    failure = error
+                }
+                let released = await LoadTolerantDeadline.waitUntil { shown.allReleased }
+                #expect(released, "SwiftUI still holds an editor")
+                if let failure {
+                    throw failure
+                }
+            }
+        }
+    }
+
+    /// Answers every template the editor subscribed to with `result`.
+    private func answer(_ connection: HAMockConnection, with result: String, in driver: SwiftUIScreenDriver) async {
+        for subscription in connection.pendingSubscriptions {
+            subscription.handler(subscription.cancellable, HAData(value: ["result": result]))
+        }
+        await driver.settle()
+    }
+
+    /// A ring complication's ring and text previews check what the server renders, follow the server
+    /// picked for the complication, and the text and color typed in are what gets saved.
+    @Test func ringAndTextPreviewsFollowThePickedServer() async throws {
+        try await withLoopbackWorld { servers, connections, database in
+            var data = Self.filledData
+            data["ring"] = ["ring_value": "{{ 0.25 }}", "ring_color": "#00ff00", "ring_type": "closed"]
+            data["textAreas"] = Dictionary(uniqueKeysWithValues: ComplicationTextAreas.allCases.map {
+                ($0.slug, ["text": "{{ '\($0.slug)' }}", "color": "#ffffff"])
+            })
+            let config = WatchComplication(
+                serverIdentifier: servers[0].identifier.rawValue,
+                family: .circularSmall,
+                template: .CircularSmallRingText,
+                data: data,
+                name: "Ring"
+            )
+            try await showing(ComplicationEditView(config: config, isNew: true, onSaved: nil)) { driver in
+                try await #require(driver.waitUntil { !connections[0].pendingSubscriptions.isEmpty })
+                for result in ["0.5", "not a number", "Text"] {
+                    await answer(connections[0], with: result, in: driver)
+                }
+
+                #expect(connections[1].pendingSubscriptions.isEmpty)
+                try await #require(driver.selectMenuItem(servers[1].info.name))
+                await #expect(driver.waitUntil { !connections[1].pendingSubscriptions.isEmpty })
+
+                // The templates are edited in text editors.
+                for textView in driver.views(of: UITextView.self, in: driver.topView) {
+                    textView.text = "Typed"
+                    textView.delegate?.textViewDidChange?(textView)
+                }
+                for well in driver.views(of: UIColorWell.self) {
+                    well.selectedColor = .red
+                    well.sendActions(for: .valueChanged)
+                }
+                await driver.settle()
+                try await #require(driver.tapBarButton(titled: L10n.saveLabel))
+            }
+            let stored = try await database.read { db in try WatchComplication.fetchOne(db) }
+            let saved = try #require(stored)
+            #expect(saved.serverIdentifier == servers[1].identifier.rawValue)
+            let areas = try #require(saved.Data["textAreas"] as? [String: [String: Any]])
+            #expect(!areas.isEmpty)
+            for area in areas.values {
+                #expect(area["text"] as? String == "Typed")
+                #expect((area["color"] as? String)?.uppercased().hasPrefix("#FF0000") == true)
+            }
+            for connection in connections {
+                connection.pendingSubscriptions.removeAll()
+                connection.pendingRequests.removeAll()
+            }
+        }
+    }
+
+    /// A gauge complication's gauge preview follows the server picked for the complication.
+    @Test func theGaugePreviewFollowsThePickedServer() async throws {
+        try await withLoopbackWorld { servers, connections, _ in
+            let config = WatchComplication(
+                serverIdentifier: servers[0].identifier.rawValue,
+                family: .graphicCircular,
+                template: .GraphicCircularOpenGaugeImage,
+                data: Self.filledData,
+                name: "Gauge"
+            )
+            try await showing(ComplicationEditView(config: config, isNew: true, onSaved: nil)) { driver in
+                try await #require(driver.waitUntil { !connections[0].pendingSubscriptions.isEmpty })
+                #expect(connections[1].pendingSubscriptions.isEmpty)
+                try await #require(driver.selectMenuItem(servers[1].info.name))
+                await #expect(driver.waitUntil { !connections[1].pendingSubscriptions.isEmpty })
+            }
+            for connection in connections {
+                connection.pendingSubscriptions.removeAll()
+                connection.pendingRequests.removeAll()
+            }
+        }
+    }
+
+    /// Picking a style in the template list selects it and goes back to the editor.
+    @Test func pickingATemplateStyleSelectsIt() async throws {
+        try await withLoopbackWorld { _, connections, _ in
+            let config = WatchComplication(family: .graphicCircular, template: .GraphicCircularOpenGaugeImage)
+            try await showing(ComplicationEditView(config: config, isNew: true, onSaved: nil)) { driver in
+                // Name, server picker, then the template link.
+                try await #require(driver.push(IndexPath(item: 2, section: 0)))
+                let other = try #require(ComplicationGroupMember.graphicCircular.templates.first {
+                    $0 != .GraphicCircularOpenGaugeImage
+                })
+                let labels = await driver.accessibilityLabels()
+                let row = try #require(labels.first { $0.hasPrefix(other.style) })
+                try await #require(driver.tapButton(titled: row))
+
+                await #expect(driver.waitUntil { driver.depth == 1 })
+                let after = await driver.accessibilityLabels()
+                #expect(after.contains { $0.contains(other.style) })
+            }
+            for connection in connections {
+                connection.pendingSubscriptions.removeAll()
+                connection.pendingRequests.removeAll()
+            }
+        }
+    }
+
+    /// Confirming the deletion removes the stored complication.
+    @Test func confirmingTheDeletionRemovesTheComplication() async throws {
+        try await withLoopbackWorld { servers, connections, database in
+            let config = WatchComplication(
+                serverIdentifier: servers[0].identifier.rawValue,
+                family: .modularSmall,
+                template: .ModularSmallSimpleText,
+                data: Self.filledData,
+                name: "Small"
+            )
+            try await database.write { db in try config.insert(db) }
+            try await showing(ComplicationEditView(config: config, isNew: false, onSaved: nil)) { driver in
+                await driver.tapRow(IndexPath(item: 0, section: driver.sectionCount - 1))
+                try await #require(driver.waitUntil { driver.alert != nil })
+                await driver.tapAlertButton(L10n.Watch.Configurator.Delete.button)
+            }
+            let stored = try await database.read { db in try WatchComplication.fetchCount(db) }
+            #expect(stored == 0)
+            for connection in connections {
+                connection.pendingSubscriptions.removeAll()
+                connection.pendingRequests.removeAll()
+            }
+        }
+    }
+
     /// The editors a test has shown, so its world can outlive them (see `showing`).
     @MainActor
     private final class ShownEditors {

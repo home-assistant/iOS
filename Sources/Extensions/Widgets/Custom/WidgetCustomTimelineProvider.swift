@@ -22,7 +22,7 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
         WidgetCustomConstants.expiration
     }
 
-    func makePreviewEntry(in context: Context) -> WidgetCustomEntry {
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> WidgetCustomEntry {
         let items = WidgetPreviewSample.entities
             .prefix(WidgetFamilySizes.sizeForPreview(for: context.family))
             .map(\.magicItem)
@@ -40,7 +40,10 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
         )
     }
 
-    func makeSnapshotEntry(for configuration: WidgetCustomAppIntent, in context: Context) async -> WidgetCustomEntry {
+    func makeSnapshotEntry(
+        for configuration: WidgetCustomAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetCustomEntry {
         let widget = widget(configuration: configuration, context: context)
         return await .init(
             date: .now,
@@ -52,7 +55,10 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
         )
     }
 
-    func makeTimelineEntry(for configuration: WidgetCustomAppIntent, in context: Context) async -> WidgetCustomEntry {
+    func makeTimelineEntry(
+        for configuration: WidgetCustomAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetCustomEntry {
         let widget = widget(configuration: configuration, context: context)
         let entitiesState = await entitiesState(configuration: configuration, widget: widget)
 
@@ -66,7 +72,7 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
         )
     }
 
-    private func widget(configuration: WidgetCustomAppIntent, context: Context) -> CustomWidget? {
+    private func widget(configuration: WidgetCustomAppIntent, context: some WidgetTimelineContext) -> CustomWidget? {
         var widgetId = configuration.widget?.id
         if widgetId == nil {
             do {

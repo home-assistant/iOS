@@ -28,10 +28,10 @@ struct GRDBInitializationTests {
         )
     }
 
-    @Test("Tables returns exactly 34 tables")
+    @Test("Tables returns exactly 33 tables")
     func tablesReturns31Tables() throws {
         let tables = DatabaseQueue.tables()
-        #expect(tables.count == 34, "DatabaseQueue.tables() should return exactly 34 tables")
+        #expect(tables.count == 33, "DatabaseQueue.tables() should return exactly 33 tables")
     }
 
     @Test("Tables contains all expected table names")
@@ -62,7 +62,6 @@ struct GRDBInitializationTests {
             GRDBDatabaseTable.watchComplication.rawValue,
             GRDBDatabaseTable.watchComplicationConfig.rawValue,
             GRDBDatabaseTable.appZone.rawValue,
-            GRDBDatabaseTable.notificationCategory.rawValue,
             GRDBDatabaseTable.locationHistory.rawValue,
             GRDBDatabaseTable.locationError.rawValue,
             GRDBDatabaseTable.remindersSyncConfig.rawValue,
@@ -136,6 +135,27 @@ struct GRDBInitializationTests {
             try db.tableExists(GRDBDatabaseTable.clientEvent.rawValue)
         }
         #expect(!tableExists, "clientEvent table should not exist after cleanup")
+    }
+
+    @Test("deleteOldTables removes the notificationCategory table")
+    func deleteOldTablesRemovesNotificationCategoryTable() throws {
+        let testDatabasePath = makeTestDatabasePath()
+        defer { cleanupDatabase(at: testDatabasePath) }
+
+        let database = try DatabaseQueue(path: testDatabasePath)
+        let tableName = GRDBDatabaseTable.notificationCategory.rawValue
+        try database.write { db in
+            try db.create(table: tableName) { t in
+                t.primaryKey("identifier", .text).notNull()
+            }
+        }
+        let existsBefore = try database.read { try $0.tableExists(tableName) }
+        #expect(existsBefore)
+
+        DatabaseQueue.deleteOldTables(database: database)
+
+        let existsAfter = try database.read { try $0.tableExists(tableName) }
+        #expect(!existsAfter)
     }
 
     @Test("deleteOldTables handles missing table gracefully")
@@ -225,6 +245,76 @@ struct GRDBInitializationTests {
         #expect(existingTables.contains(table1.tableName))
         #expect(existingTables.contains(table2.tableName))
         #expect(existingTables.contains(table3.tableName))
+    }
+
+    @Test func theAppDatabaseOpensAtItsPathWithItsSchema() throws {
+        let path = makeTestDatabasePath()
+        defer { cleanupDatabase(at: path) }
+        let previous = Current.isAppExtension
+        Current.isAppExtension = false
+        defer { Current.isAppExtension = previous }
+
+        let database = DatabaseQueue.makeAppDatabase(path: path)
+
+        #expect(database.path == path)
+        try #expect(database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+    }
+
+    /// A file that can't be opened leaves the process with an in-memory database that still has the
+    /// schema, so an extension keeps working instead of crashing.
+    @Test func anAppDatabaseThatCannotBeOpenedFallsBackToMemory() throws {
+        let path = (NSTemporaryDirectory() as NSString)
+            .appendingPathComponent("missing-\(UUID().uuidString)/App.sqlite")
+
+        let database = DatabaseQueue.makeAppDatabase(path: path)
+
+        #expect(database.path != path)
+        #expect(!FileManager.default.fileExists(atPath: path))
+        try #expect(database.read { try $0.tableExists(GRDBDatabaseTable.HAAppEntity.rawValue) })
+    }
+
+    /// The process-wide suspension coordinator resumes the database for a resume and for each
+    /// protected access, and a balanced access leaves nothing behind to suspend.
+    @Test func theSharedSuspensionCoordinatorResumesTheDatabase() {
+        let resumes = ResumeCounter()
+        let token = NotificationCenter.default.addObserver(
+            forName: Database.resumeNotification,
+            object: nil,
+            queue: nil
+        ) { _ in resumes.increment() }
+        defer { NotificationCenter.default.removeObserver(token) }
+
+        AppDatabaseSuspension.resume()
+        AppDatabaseSuspension.beginProtectedAccess()
+        AppDatabaseSuspension.endProtectedAccess(suspend: false)
+
+        #expect(resumes.count >= 2)
+    }
+
+    /// A read-only database keeps its obsolete tables: the drop fails and is only logged.
+    @Test func obsoleteTablesThatCannotBeDroppedStay() throws {
+        let path = makeTestDatabasePath()
+        defer { cleanupDatabase(at: path) }
+        try DatabaseQueue(path: path).write { db in
+            try db.create(table: "entityRegistry") { $0.column("id", .text) }
+        }
+        var configuration = Configuration()
+        configuration.readonly = true
+        let readOnly = try DatabaseQueue(path: path, configuration: configuration)
+
+        DatabaseQueue.deleteOldTables(database: readOnly)
+
+        try #expect(readOnly.read { try $0.tableExists("entityRegistry") })
+    }
+
+    /// A database that can no longer be read is left alone instead of failing the launch.
+    @Test func aClosedDatabaseIsLeftAlone() throws {
+        let database = try DatabaseQueue()
+        try database.close()
+
+        DatabaseQueue.deleteOldTables(database: database)
+
+        #expect(throws: (any Error).self) { try database.read { try $0.tableExists("entityRegistry") } }
     }
 }
 

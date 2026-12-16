@@ -60,12 +60,16 @@ public struct AssistResponse: HADataDecodable {
         public let code: String?
         public let message: String?
         public var chatLogDelta: ChatLogDelta?
+        /// Sent in an `intent-progress` event once the server starts speaking the response while the
+        /// agent is still writing it, so its audio can be played before the run ends.
+        public let ttsStartStreaming: Bool
 
         public init(data: HAData) throws {
             self.pipeline = try? data.decode("data")
             self.language = try? data.decode("language")
             self.intentOutput = try? data.decode("intent_output")
             self.chatLogDelta = try? data.decode("chat_log_delta")
+            self.ttsStartStreaming = (try? data.decode("tts_start_streaming")) ?? false
             self.runnerData = try? data.decode("runner_data")
             self.sttOutput = try? data.decode("stt_output")
             self.ttsOutput = try? data.decode("tts_output")
@@ -98,9 +102,13 @@ public struct AssistResponse: HADataDecodable {
 
         public struct TtsOutput: HADataDecodable {
             public let urlPath: String?
+            /// Set in `run-start` only: whether the server can speak the response while it is still
+            /// being written, instead of only once the whole text is known.
+            public let streamResponse: Bool
             public init(data: HAData) throws {
                 // Even though API name it 'url' it is just the path without the base url
                 self.urlPath = try? data.decode("url")
+                self.streamResponse = (try? data.decode("stream_response")) ?? false
             }
         }
 

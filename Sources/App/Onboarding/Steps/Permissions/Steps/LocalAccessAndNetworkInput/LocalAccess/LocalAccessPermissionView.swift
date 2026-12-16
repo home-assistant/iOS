@@ -1,11 +1,6 @@
 import Shared
 import SwiftUI
 
-enum LocalAccessPermissionOptions: String {
-    case secure
-    case lessSecure
-}
-
 struct LocalAccessPermissionViewInNavigationView: View {
     @Environment(\.dismiss) private var dismiss
     let initialSelection: ConnectionSecurityLevel?
@@ -103,6 +98,7 @@ struct LocalAccessPermissionView: View {
                 showLearnMore = true
             }
         )
+        .onboardingActionsInVerticalBar(primarySymbol: hasInitialSelection ? .checkmark : .chevronForward)
         .sheet(isPresented: $showLearnMore) {
             SafariWebView(url: AppConstants.WebURLs.companionAppConnectionSecurityLevel)
         }

@@ -84,6 +84,10 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
 
     var isPreviewPaused = false
 
+    /// Where camera access is read and asked for. Replaceable so tests never raise the system prompt.
+    var authorizationStatus: () -> AVAuthorizationStatus = { AVCaptureDevice.authorizationStatus(for: .video) }
+    var requestAccess: () async -> Bool = { await AVCaptureDevice.requestAccess(for: .video) }
+
     lazy var previewStream: AsyncStream<CIImage>? = AsyncStream { continuation in
         addToPreviewStream = { [weak self] ciImage in
             guard let self else { return }
@@ -169,14 +173,14 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
     }
 
     private func checkAuthorization() async -> Bool {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        switch authorizationStatus() {
         case .authorized:
             Current.Log.info("Camera access authorized.")
             return true
         case .notDetermined:
             Current.Log.info("Camera access not determined.")
             sessionQueue.suspend()
-            let status = await AVCaptureDevice.requestAccess(for: .video)
+            let status = await requestAccess()
             sessionQueue.resume()
             return status
         case .denied:

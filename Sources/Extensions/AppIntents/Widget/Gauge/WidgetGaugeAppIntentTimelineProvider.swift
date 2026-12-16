@@ -9,7 +9,10 @@ struct WidgetGaugeAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetGaugeEntry
     typealias Intent = WidgetGaugeAppIntent
 
-    func snapshot(for configuration: WidgetGaugeAppIntent, in context: Context) async -> WidgetGaugeEntry {
+    func snapshot(
+        for configuration: WidgetGaugeAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetGaugeEntry {
         // `context.isPreview` is WidgetKit's hook for the widget gallery, which renders with a
         // default (unconfigured) configuration. Return a representative sample there so the picker
         // never renders an empty arc, and never renders a template or fetches a state to do it;
@@ -49,7 +52,10 @@ struct WidgetGaugeAppIntentTimelineProvider: AppIntentTimelineProvider {
         )
     }
 
-    func timeline(for configuration: WidgetGaugeAppIntent, in context: Context) async -> Timeline<Entry> {
+    func timeline(
+        for configuration: WidgetGaugeAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> Timeline<Entry> {
         if context.isPreview {
             return .init(entries: [Self.previewSample(for: configuration)], policy: .never)
         }
@@ -76,11 +82,14 @@ struct WidgetGaugeAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     /// The gallery renders this, redacted, until the snapshot arrives — so it is the same sample,
     /// and the arc never flips from a row of "?" to a reading as it loads.
-    func placeholder(in context: Context) -> WidgetGaugeEntry {
+    func placeholder(in context: some WidgetTimelineContext) -> WidgetGaugeEntry {
         Self.previewSample()
     }
 
-    private func entry(for configuration: WidgetGaugeAppIntent, in context: Context) async throws -> Entry {
+    private func entry(
+        for configuration: WidgetGaugeAppIntent,
+        in context: some WidgetTimelineContext
+    ) async throws -> Entry {
         switch configuration.source {
         case .entity:
             return try await entityEntry(for: configuration)

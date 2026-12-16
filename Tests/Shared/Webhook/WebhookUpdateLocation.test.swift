@@ -26,6 +26,40 @@ class WebhookUpdateLocationTests: XCTestCase {
         }
     }
 
+    func testBeingOnAZonesTriggerNetworkPlacesTheDeviceInIt() {
+        let zone = AppZone(
+            entityId: "zone.office",
+            serverIdentifier: "server1",
+            friendlyName: "Office",
+            latitude: 52.37,
+            longitude: 4.89,
+            radius: 50,
+            ssidTrigger: ["Office WiFi"]
+        )
+
+        let model = WebhookUpdateLocation(trigger: .Manual, location: nil, zone: zone, currentSSID: "Office WiFi")
+        let json = model.toJSON()
+
+        XCTAssertEqual(json["location_name"] as? String, zone.name)
+        XCTAssertEqual(json["gps"] as? [Double], [52.37, 4.89])
+    }
+
+    func testAManualUpdateInTheHomeZoneLeavesTheNameToTheServer() {
+        let zone = AppZone(
+            entityId: "zone.home",
+            serverIdentifier: "server1",
+            latitude: 52.37,
+            longitude: 4.89,
+            radius: 50
+        )
+
+        let model = WebhookUpdateLocation(trigger: .Manual, location: nil, zone: zone, currentSSID: "Elsewhere")
+        let json = model.toJSON()
+
+        XCTAssertNil(json["location_name"])
+        XCTAssertEqual(json["gps"] as? [Double], [52.37, 4.89])
+    }
+
     func testNameOfZoneWhenSet() {
         Current.device.batteries = { [DeviceBattery(level: 44, state: .charging, attributes: [:])] }
 

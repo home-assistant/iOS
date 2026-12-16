@@ -363,6 +363,42 @@ struct NativeTabBarViewModelTests {
         #expect(!sut.moreShowsFrontend)
     }
 
+    @Test("An entry that is already a tab opens by selecting its tab, from the More list or the sidebar")
+    func openingAPinnedEntrySelectsItsTab() throws {
+        let sut = makeFixture("openPinned").sut
+
+        sut.didSelect(.more)
+        try sut.open(item("alpha", in: sut))
+        #expect(sut.selection == .panel(id: "alpha"))
+
+        sut.didSelect(.more)
+        let row = try #require(sut.sidebar.mainItems.first { $0.id == "energy" })
+        sut.open(row)
+        #expect(sut.selection == .panel(id: "energy"))
+    }
+
+    @Test("Search opened from More brings the frontend back from More and opens the quick search")
+    func searchFromMoreRevealsTheFrontendFromMore() async throws {
+        let fixture = makeFixture("searchFromMore")
+        let sut = fixture.sut
+        var quickSearchCount = 0
+        sut.onQuickSearch = { quickSearchCount += 1 }
+        // Assist takes the fourth slot, so Search moves on to More.
+        sut.moveItems(fromOffsets: IndexSet(integer: 5), toOffset: 3)
+        let map = try item("map", in: sut)
+        sut.didSelect(.more)
+        sut.open(map)
+        fixture.tabBarState.requestMore()
+        await Task.yield()
+        #expect(!sut.showsFrontend)
+
+        try sut.open(item(search, in: sut))
+
+        #expect(quickSearchCount == 1)
+        #expect(sut.selection == .more)
+        #expect(sut.moreShowsFrontend)
+    }
+
     @Test("Navigation from outside the bar brings the frontend back where it last was")
     func externalNavigationRevealsFrontend() async throws {
         let fixture = makeFixture("external")

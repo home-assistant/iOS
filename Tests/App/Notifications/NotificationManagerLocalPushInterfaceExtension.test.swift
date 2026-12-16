@@ -1,6 +1,7 @@
 @testable import HomeAssistant
 import NetworkExtension
 @testable import Shared
+import SharedTesting
 import XCTest
 
 final class NotificationManagerLocalPushInterfaceExtensionTests: XCTestCase {
@@ -246,6 +247,54 @@ final class NotificationManagerLocalPushInterfaceExtensionTests: XCTestCase {
         assertDisabled(interface.status(for: server))
         for status in observed {
             assertDisabled(status)
+        }
+    }
+
+    func testARunningManagerReportsWhatThePushProviderSynced() throws {
+        let settings = PrivateSettingsStore()
+        defer { settings.restore() }
+        let server = servers.addFake()
+        server.update { info in
+            info.connection.isLocalPushEnabled = true
+            info.connection.internalSSIDs = ["Home"]
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .internal)
+            info.connection.set(address: nil, for: .external)
+        }
+        let running = RunningAppPushManager()
+        let configuration = [PushProviderConfiguration(
+            serverIdentifier: server.identifier,
+            settingsKey: PushProviderConfiguration.defaultSettingsKey(for: server)
+        )]
+        running.isEnabled = true
+        running.localizedDescription = "HomeAssistant for Home"
+        running.providerBundleIdentifier = AppConstants.BundleID + ".PushProvider"
+        running.matchSSIDs = ["Home"]
+        running.providerConfiguration = try [
+            PushProviderConfiguration.providerConfigurationKey: JSONEncoder().encode(configuration),
+        ]
+
+        var loads = 0
+        let interface = NotificationManagerLocalPushInterfaceExtension(loadManagers: { completion in
+            loads += 1
+            completion([running], nil)
+        })
+        var notified = 0
+        let token = interface.addObserver(for: server) { _ in notified += 1 }
+        defer { token.cancel() }
+        waitUntil { loads >= 1 }
+        // Nothing synced yet: the manager claims to run, but the provider hasn't said how it's going.
+        waitUntil {
+            if case .disabled = interface.status(for: server) { return true }
+            return false
+        }
+
+        let notifiedBefore = notified
+        LocalPushStateSync(settingsKey: PushProviderConfiguration.defaultSettingsKey(for: server)).value =
+            .available(received: 2)
+
+        waitUntil { notified > notifiedBefore }
+        guard case .allowed(.available(received: 2)) = interface.status(for: server) else {
+            return XCTFail("expected the synced state, got \(interface.status(for: server))")
         }
     }
 }

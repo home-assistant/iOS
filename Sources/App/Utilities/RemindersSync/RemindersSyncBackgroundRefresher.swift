@@ -16,10 +16,10 @@ enum RemindersSyncBackgroundRefresher {
 
     /// (Re)submits the refresh request, or cancels it when background refresh is off or there is
     /// nothing to sync.
-    static func schedule() {
+    static func schedule(scheduler: RemindersSyncRefreshScheduling = BGTaskScheduler.shared) {
         let interval = RemindersSyncSettings.current.backgroundRefreshInterval
         guard interval > 0, !RemindersSyncConfig.all().isEmpty else {
-            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
+            scheduler.cancel(taskRequestWithIdentifier: taskIdentifier)
             return
         }
 
@@ -27,7 +27,7 @@ enum RemindersSyncBackgroundRefresher {
         request.earliestBeginDate = Current.date().addingTimeInterval(interval)
 
         do {
-            try BGTaskScheduler.shared.submit(request)
+            try scheduler.submit(request)
         } catch let error as BGTaskScheduler.Error where error.code == .unavailable {
             Current.Log.info("Reminders sync background refresh unavailable, skipping schedule: \(error)")
         } catch {

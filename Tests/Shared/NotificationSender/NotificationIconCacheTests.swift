@@ -18,6 +18,17 @@ final class NotificationIconCacheTests: XCTestCase {
         super.tearDown()
     }
 
+    func testACacheWhoseDirectoryCannotBeCreatedStoresNothing() throws {
+        // A file where the directory should be: neither creating the directory nor writing into it works.
+        let blocker = tempDir.appendingPathComponent("blocker")
+        try Data([0]).write(to: blocker)
+        let blocked = NotificationIconCacheImpl(directory: blocker.appendingPathComponent("icons"), maxEntries: 3)
+
+        blocked.setData(Data([1, 2, 3]), forKey: "abc")
+
+        XCTAssertNil(blocked.data(forKey: "abc"))
+    }
+
     func testMissReturnsNil() {
         XCTAssertNil(cache.data(forKey: "missing"))
     }

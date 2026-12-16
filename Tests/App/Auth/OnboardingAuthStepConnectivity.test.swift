@@ -290,6 +290,88 @@ class OnboardingAuthStepConnectivityTests: XCTestCase {
         XCTAssertNoThrow(try hang(step.perform(point: .beforeAuth)))
     }
 
+    private func clientCertificateChallengeHandler(useCredentialStatus: Int, defaultHandlingStatus: Int) {
+        ConnectivityURLProtocol.handler = { [authDetails] proto, client in
+            client.urlProtocol(proto, didReceive: URLAuthenticationChallenge(
+                protectionSpace: Self.protectionSpace(method: NSURLAuthenticationMethodClientCertificate),
+                proposedCredential: nil,
+                previousFailureCount: 0,
+                failureResponse: nil,
+                error: nil,
+                sender: FakeURLAuthenticationChallengeSender(
+                    defaultHandling: {
+                        Self.finish(
+                            authDetails: authDetails,
+                            client: client,
+                            proto: proto,
+                            statusCode: defaultHandlingStatus
+                        )
+                    },
+                    useCredential: { _ in
+                        Self.finish(
+                            authDetails: authDetails,
+                            client: client,
+                            proto: proto,
+                            statusCode: useCredentialStatus
+                        )
+                    }
+                )
+            ))
+        }
+    }
+
+    func testAnImportedClientCertificateIsPresented() throws {
+        let certificate = try ClientCertificateManager.shared.importP12(
+            data: ClientCertificateFixture.data,
+            password: ClientCertificateFixture.password,
+            identifier: UUID().uuidString
+        )
+        defer { try? ClientCertificateManager.shared.delete(certificate: certificate) }
+        authDetails.clientCertificate = certificate
+        // Only presenting the certificate gets through.
+        clientCertificateChallengeHandler(useCredentialStatus: 200, defaultHandlingStatus: 401)
+
+        XCTAssertNoThrow(try hang(step.perform(point: .beforeAuth)))
+    }
+
+    func testAClientCertificateMissingFromTheKeychainIsAnError() throws {
+        authDetails.clientCertificate = ClientCertificate(
+            keychainIdentifier: "missing-\(UUID().uuidString)",
+            displayName: "Missing"
+        )
+        clientCertificateChallengeHandler(useCredentialStatus: 200, defaultHandlingStatus: 401)
+
+        XCTAssertThrowsError(try hang(step.perform(point: .beforeAuth))) { error in
+            switch (error as? OnboardingAuthError)?.kind {
+            case .clientCertificateError: break
+            default: XCTFail("expected a client certificate error, got \(error)")
+            }
+        }
+    }
+
+    func testAChallengeOutsideAConnectionAttemptIsCancelled() throws {
+        let challenge = URLAuthenticationChallenge(
+            protectionSpace: Self.protectionSpace(method: NSURLAuthenticationMethodServerTrust),
+            proposedCredential: nil,
+            previousFailureCount: 0,
+            failureResponse: nil,
+            error: nil,
+            sender: FakeURLAuthenticationChallengeSender()
+        )
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let task = session.dataTask(with: authDetails.url)
+
+        var dispositions: [URLSession.AuthChallengeDisposition] = []
+        step.urlSession(session, didReceive: challenge) { disposition, _ in dispositions.append(disposition) }
+        step
+            .urlSession(session, task: task, didReceive: challenge) { disposition, _ in
+                dispositions.append(disposition)
+            }
+
+        XCTAssertEqual(dispositions, [.cancelAuthenticationChallenge, .cancelAuthenticationChallenge])
+    }
+
     func testSslErrors() throws {
         for code: URLError.Code in [
             .serverCertificateUntrusted,

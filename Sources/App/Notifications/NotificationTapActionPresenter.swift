@@ -17,36 +17,11 @@ import UserNotifications
 /// routed by `NotificationManager` before a tap reaches this; a shortcut to run and a command to send are
 /// checked for here — see `tapRunsSomethingElse(for:)`.
 final class NotificationTapActionPresenter {
-    /// The actions a plain tap should offer: the ones the payload carries, or — for a notification that
-    /// names a category instead — the ones that category was configured with. Snooze presets are
-    /// deliberately left out, because they are a convenience of ours that the system adds when a
-    /// notification brings no actions of its own, not something the notification asked for.
-    static func actions(for content: UNNotificationContent, server: Server) -> [NotificationAction] {
-        offerable(configuredActions(for: content, server: server))
-    }
-
-    static func configuredActions(for content: UNNotificationContent, server: Server) -> [NotificationAction] {
-        let payloadActions = content.userInfoPayloadActions
-
-        guard payloadActions.isEmpty else {
-            return payloadActions
-        }
-
-        let categoryIdentifier = content.categoryIdentifier.lowercased()
-
-        guard !categoryIdentifier.isEmpty else {
-            return []
-        }
-
-        // A category is stored under its identifier alone, so the row on file can belong to another
-        // server, whose actions would then be fired against the server this notification came from.
-        // A category made on the device carries no server of its own and belongs to all of them.
-        let category = NotificationCategory.all().first {
-            $0.identifier.lowercased() == categoryIdentifier
-                && ($0.serverIdentifier.isEmpty || $0.serverIdentifier == server.identifier.rawValue)
-        }
-
-        return category?.actions ?? []
+    /// The actions a plain tap should offer: the ones the payload carries. Snooze presets are deliberately
+    /// left out, because they are a convenience of ours that the system adds when a notification brings
+    /// no actions of its own, not something the notification asked for.
+    static func actions(for content: UNNotificationContent) -> [NotificationAction] {
+        offerable(content.userInfoPayloadActions)
     }
 
     /// The actions the app may run itself. One that requires authentication is left to the system,
@@ -87,7 +62,7 @@ final class NotificationTapActionPresenter {
             return false
         }
 
-        let actions = Self.actions(for: content, server: server)
+        let actions = Self.actions(for: content)
 
         guard !actions.isEmpty else {
             return false

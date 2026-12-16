@@ -61,4 +61,62 @@ struct ServerSelectionListViewTests {
         defer { driver.close() }
         await #expect(driver.waitUntil { driver.rows.count == 1 })
     }
+
+    /// Activates the first element whose accessibility label contains `text`, as VoiceOver would.
+    private func activateElement(containing text: String, in root: NSObject) -> Bool {
+        var stack: [NSObject] = [root]
+        while let node = stack.popLast() {
+            if node.isAccessibilityElement, node.accessibilityLabel?.contains(text) == true {
+                return node.accessibilityActivate()
+            }
+            if let elements = node.accessibilityElements as? [NSObject] {
+                stack.append(contentsOf: elements.reversed())
+            } else {
+                let count = node.accessibilityElementCount()
+                if count > 0, count != NSNotFound {
+                    for index in (0 ..< count).reversed() {
+                        if let element = node.accessibilityElement(at: index) as? NSObject {
+                            stack.append(element)
+                        }
+                    }
+                }
+            }
+            if let view = node as? UIView {
+                stack.append(contentsOf: view.subviews.reversed())
+            }
+        }
+        return false
+    }
+
+    @Test func tappingAServerSelectsItAndTheToolbarExpandsOrCloses() async {
+        let previousServers = Current.servers
+        let servers = FakeServerManager()
+        var info = ServerInfo.fake()
+        info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        let server = servers.add(identifier: .init(rawValue: "picker-server"), serverInfo: info)
+        Current.servers = servers
+        defer { Current.servers = previousServers }
+
+        let selection = Selection()
+        let driver = await show(prompt: nil, selection: selection)
+        defer { driver.close() }
+        await #expect(driver.waitUntil { driver.rows.count == 1 })
+
+        _ = await driver.accessibilityLabels()
+        let tapped = await driver.waitUntil {
+            driver.window.layoutIfNeeded()
+            return activateElement(containing: server.info.name, in: driver.window)
+        }
+        #expect(tapped)
+        #expect(selection.servers.map(\.identifier) == [server.identifier])
+
+        // The settings button expands the sheet; the close button only dismisses it.
+        let buttons = driver.barButtons
+        #expect(buttons.count == 2)
+        for index in buttons.indices {
+            await driver.tapBarButton(index)
+        }
+        #expect(selection.expanded == 1)
+        #expect(selection.servers.count == 1)
+    }
 }

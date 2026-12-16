@@ -137,6 +137,25 @@ struct WatchCommunicatorSetupTests {
         #expect(FileManager.default.fileExists(atPath: saved.path))
         try? FileManager.default.removeItem(at: saved)
 
+        // An archive that cannot be written is dropped without bringing the handler down.
+        let unwritable = "missing-directory/a6-setup-test.watch-logs.zip"
+        blob.fire(.init(
+            identifier: WatchDiagnosticsTransfer.blobIdentifier,
+            content: Data([1, 2, 3]),
+            metadata: ["fileName": unwritable]
+        ))
+        #expect(
+            !FileManager.default
+                .fileExists(atPath: AppConstants.LogsDirectory.appendingPathComponent(unwritable).path)
+        )
+
+        // A guaranteed config request the database cannot answer gets no reply, rather than an
+        // empty config the watch would take as authoritative.
+        let brokenDatabase = try DatabaseQueue()
+        Current.database = { brokenDatabase }
+        guaranteed.fire(.init(identifier: InteractiveImmediateMessages.watchConfig.rawValue))
+        #expect(outgoing.guaranteed.count == 2)
+
         context.fire(.init(content: [WatchContext.watchModel.rawValue: "Watch7,1"]))
         context.fire(.init(content: [:]))
     }

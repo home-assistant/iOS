@@ -2229,6 +2229,103 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         }
     }
 
+    /// A server on a closed loopback port, so nothing the tests load reaches a real instance.
+    private var loopbackServer: Server {
+        .fake { info in
+            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+            _ = info.connection.evaluateActiveURL()
+        }
+    }
+
+    func testTheLastPageIsRestoredOnTheActiveAddress() async throws {
+        let previousRestore = Current.settingsStore.restoreLastURL
+        Current.settingsStore.restoreLastURL = true
+        defer { Current.settingsStore.restoreLastURL = previousRestore }
+        let sut = makeSUT(server: loopbackServer)
+        let webView = LoadRecordingWebView()
+        sut.webView = webView
+        sut.initialURLPath = "/lovelace/garden?edit=1"
+
+        sut.loadActiveURLIfNeeded()
+        await waitUntil { !webView.loadedRequests.isEmpty }
+
+        let loaded = try XCTUnwrap(webView.loadedRequests.first?.url)
+        XCTAssertEqual(loaded.host, "127.0.0.1")
+        XCTAssertEqual(loaded.path, "/lovelace/garden")
+        XCTAssertEqual(loaded.query, "edit=1")
+        XCTAssertEqual(sut.initialURL, loaded)
+    }
+
+    /// Moving between internal and external addresses keeps the page the user was on.
+    func testTheCurrentPageIsKeptWhenTheAddressChanges() async throws {
+        let sut = makeSUT(server: loopbackServer)
+        let webView = LoadRecordingWebView()
+        webView.currentURL = URL(string: "http://127.0.0.2:9/lovelace/energy?external_auth=1&tab=2#graph")
+        sut.webView = webView
+
+        sut.loadActiveURLIfNeeded()
+        await waitUntil { !webView.loadedRequests.isEmpty }
+
+        let loaded = try XCTUnwrap(webView.loadedRequests.first?.url)
+        let components = try XCTUnwrap(URLComponents(url: loaded, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(components.host, "127.0.0.1")
+        XCTAssertEqual(components.path, "/lovelace/energy")
+        XCTAssertEqual(components.queryItems?.map(\.name), ["external_auth", "tab"])
+        XCTAssertEqual(components.fragment, "graph")
+    }
+
+    func testKioskModeLoadsTheConfiguredDashboard() async throws {
+        try await withKiosk(dashboard: "lovelace/wall") {
+            let sut = makeSUT(server: loopbackServer)
+            let webView = LoadRecordingWebView()
+            sut.webView = webView
+
+            sut.loadActiveURLIfNeeded()
+            await waitUntil { !webView.loadedRequests.isEmpty }
+
+            XCTAssertEqual(webView.loadedRequests.first?.url?.path, "/lovelace/wall")
+        }
+    }
+
+    func testPickingAKioskDashboardNavigatesTheWebView() async throws {
+        try await withKiosk(dashboard: "/lovelace/hall") {
+            let sut = makeSUT(server: loopbackServer)
+            let webView = LoadRecordingWebView()
+            sut.webView = webView
+
+            sut.applyKioskDashboard()
+
+            await waitUntil { !webView.loadedRequests.isEmpty }
+            XCTAssertEqual(webView.loadedRequests.first?.url?.path, "/lovelace/hall")
+        }
+    }
+
+    private func withKiosk(dashboard: String, _ body: () async throws -> Void) async throws {
+        let previousDatabase = Current.database
+        let previousKiosk = Current.kiosk
+        let previousSensors = Current.sensors
+        defer {
+            Current.database = previousDatabase
+            Current.kiosk = previousKiosk
+            Current.sensors = previousSensors
+        }
+        // Turning kiosk mode on turns its sensors on, which must not reach the app's own container.
+        Current.sensors = SensorContainer()
+        let database = try DatabaseQueue()
+        for table in DatabaseQueue.tables() {
+            try table.createIfNeeded(database: database)
+        }
+        Current.database = { database }
+        var settings = KioskSettings()
+        settings.enabled = true
+        settings.dashboard = dashboard
+        try await database.write { db in
+            try settings.insert(db, onConflict: .replace)
+        }
+        Current.kiosk = KioskModeManager()
+        try await body()
+    }
+
     private func makeSUT(server: Server = .fake()) -> WebViewController {
         let sut = WebViewController(server: server)
         sut.isSceneActive = { _ in true }

@@ -476,6 +476,29 @@ struct LegacyComplicationRenderTests {
         #expect(render.gaugeStyle == WatchComplicationConfig.GaugeStyle.open.rawValue)
     }
 
+    @Test func aRenderedGaugeIsTheFractionWithoutARing() {
+        let render = LegacyComplicationRender(complication: complication(
+            family: .graphicCircular,
+            template: .GraphicCircularOpenGaugeSimpleText,
+            textAreas: ["Center": ("42", "#FFFFFFFF")],
+            rendered: ["gauge": "0.75"],
+            extra: ["gauge": ["gauge": "{{ 0.75 }}", "gauge_color": "#FF0000FF", "gauge_type": "open"]]
+        ))
+
+        #expect(render.fraction == 0.75)
+    }
+
+    @Test func aStaticRingValueIsTheFraction() {
+        let render = LegacyComplicationRender(complication: complication(
+            family: .graphicCircular,
+            template: .GraphicCircularClosedGaugeText,
+            textAreas: ["Center": ("42", "#FFFFFFFF")],
+            extra: ["ring": ["ring_value": "0.25", "ring_color": "#00FF00FF", "ring_type": "closed"]]
+        ))
+
+        #expect(render.fraction == 0.25)
+    }
+
     @Test func noGaugeMeansNoFraction() {
         let render = LegacyComplicationRender(complication: complication(
             family: .graphicCorner,
