@@ -137,6 +137,11 @@ public class ServerAlerter {
     /// How long a server gets to say whether the user is an administrator before it counts as "no".
     static let userTimeout: TimeInterval = 10
 
+    /// How long to keep learning the network while no server can be asked, and how long to wait between
+    /// attempts. Non-private for tests.
+    static var networkRetryTimeout: TimeInterval = userTimeout
+    static var networkRetryInterval: TimeInterval = 1
+
     /// The launch argument the end-to-end tests pass their own feed in with (`-E2E_ALERTS_URL <url>`).
     static let e2eFeedURLKey = "E2E_ALERTS_URL"
 
@@ -217,10 +222,7 @@ public class ServerAlerter {
 
     /// Asks every server at once, so one that is offline costs at most `userTimeout`.
     private func isAdminOnAnyServer() async -> Bool {
-        // At launch the network information is not loaded yet, and a server reached through its
-        // internal URL has no API until it is: without it, admin-only alerts never showed.
-        await Current.connectivity.refreshNetworkInformation()
-        let users = Current.apis.map { $0.connection.caches.user.once().promise }
+        let users = await reachableAPIs().map { $0.connection.caches.user.once().promise }
         return await withTaskGroup(of: Bool.self) { group in
             for user in users {
                 group.addTask { await (try? Promise(user).asyncValue(timeout: Self.userTimeout))?.isAdmin == true }
@@ -231,6 +233,22 @@ public class ServerAlerter {
             }
             return false
         }
+    }
+
+    /// At launch the network information is not loaded yet, and a server reached through its internal
+    /// URL has no API until it is: without it, admin-only alerts never showed. A busy launch can also
+    /// outlast the refresh, which then keeps what was known before, nothing on a cold launch, so while
+    /// no server can be asked it is tried again for as long as a server gets to answer.
+    private func reachableAPIs() async -> [HomeAssistantAPI] {
+        let deadline = Date().addingTimeInterval(Self.networkRetryTimeout)
+        await Current.connectivity.refreshNetworkInformation()
+        var apis = Current.apis
+        while apis.isEmpty, !Current.servers.all.isEmpty, Date() < deadline {
+            try? await Task.sleep(for: .seconds(Self.networkRetryInterval))
+            await Current.connectivity.refreshNetworkInformation()
+            apis = Current.apis
+        }
+        return apis
     }
 
     private func decode(_ data: Data) throws -> [ServerAlert] {
