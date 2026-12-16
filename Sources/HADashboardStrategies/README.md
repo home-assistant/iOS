@@ -4,8 +4,9 @@ A port of the Home Assistant frontend's dashboard strategies: the code that gene
 dashboards (Home, and its Lights, Climate and Security summaries) from a home's registries.
 
 A generated dashboard has no configuration on the server: the frontend builds it in the browser.
-This package builds the same configuration, as `LovelaceValue`, and hands it to `HADashboardKit`'s
-parser like any other dashboard. The parser knows nothing of this package.
+This package builds the same configuration, as `LovelaceValue`, and hands it to the parser of
+[HADashboardKit](https://github.com/bgoncal/HADashboardKit) like any other dashboard. The parser
+knows nothing of this package.
 
 It has no UI and knows nothing about the app: no `Current`, no `L10n`, no HAKit. Its only
 dependency is `HADashboardKit`.

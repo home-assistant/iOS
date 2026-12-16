@@ -4251,7 +4251,7 @@
 				DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */,
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
 				DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */,
-				DE51600000000000000002A1 /* XCLocalSwiftPackageReference "Sources/HADashboardKit" */,
+				DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */,
 				DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */,
 				4237E6372E5333370023B673 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				42B18FD52F38CA2300A1537A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
@@ -6297,10 +6297,6 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAUtilities;
 		};
-		DE51600000000000000002A1 /* XCLocalSwiftPackageReference "Sources/HADashboardKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADashboardKit;
-		};
 		DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HADashboardStrategies;
@@ -6374,6 +6370,14 @@
 			requirement = {
 				kind = exactVersion;
 				version = 0.3.2;
+			};
+		};
+		DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.1.0;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -6896,7 +6900,7 @@
 		};
 		DE51600000000000000002A2 /* HADashboardKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCLocalSwiftPackageReference "Sources/HADashboardKit" */;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
 			productName = HADashboardKit;
 		};
 		DE51600000000000000002B2 /* HADashboardStrategies */ = {

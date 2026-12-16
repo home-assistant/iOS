@@ -91,5 +91,4 @@ vendor/bundle
 
 # Local SPM package transient files
 Sources/HADesignSystem/Package.resolved
-Sources/HADashboardKit/Package.resolved
 Sources/HADashboardStrategies/Package.resolved

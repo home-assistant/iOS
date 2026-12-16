@@ -114,6 +114,14 @@
         }
       },
       {
+        "package": "hadashboardkit",
+        "repositoryURL": "https://github.com/bgoncal/HADashboardKit.git",
+        "state": {
+          "revision": "f5d70498cd12e1e2e5d18c7a3dd7ecabe57f9c2a",
+          "version": "0.1.0"
+        }
+      },
+      {
         "package": "hakit",
         "repositoryURL": "https://github.com/home-assistant/HAKit.git",
         "state": {
