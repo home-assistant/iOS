@@ -45,13 +45,7 @@ struct IconPicker: View {
         .sheet(isPresented: $showList) {
             NavigationView {
                 List {
-                    ForEach(icons.filter({ icon in
-                        if searchTerm.count < 2 {
-                            return true
-                        } else {
-                            return icon.name.lowercased().contains(searchTerm.lowercased())
-                        }
-                    }), id: \.self) { icon in
+                    ForEach(icons.filtered(bySearchTerm: searchTerm), id: \.self) { icon in
                         Button(action: {
                             selectedIcon = icon
                             showList = false
