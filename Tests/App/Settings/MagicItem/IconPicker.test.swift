@@ -65,10 +65,29 @@ struct IconPickerTests {
 
         try await #require(driver.tapButton(titled: label))
         await #expect(driver.waitUntil { driver.rows.count > 100 })
-        await driver.search("thermometer_chevron_up")
+        await driver.search("mdi:thermometer-chevron-up")
         await #expect(driver.waitUntil { driver.rows.count == 1 })
         await driver.tapRow(IndexPath(item: 0, section: 0))
         await #expect(driver.waitUntil { driver.presented == nil })
         #expect(box.icon == .thermometerChevronUpIcon)
+    }
+
+    @Test(arguments: [
+        "door_open",
+        "door-open",
+        "mdi:door-open",
+        "MDI:Door-Open",
+        "door open",
+        "  door-open  ",
+    ])
+    func searchMatchesTheHomeAssistantSpellingOfAnIconName(term: String) {
+        let icons: [MaterialDesignIcons] = [.doorIcon, .doorOpenIcon, .doorClosedIcon, .lightbulbIcon]
+        #expect(icons.filtered(bySearchTerm: term) == [.doorOpenIcon])
+    }
+
+    @Test(arguments: ["", "d", "mdi:", "mdi:d", " - "])
+    func searchShorterThanTwoCharactersListsEveryIcon(term: String) {
+        let icons: [MaterialDesignIcons] = [.doorIcon, .doorOpenIcon, .lightbulbIcon]
+        #expect(icons.filtered(bySearchTerm: term) == icons)
     }
 }
