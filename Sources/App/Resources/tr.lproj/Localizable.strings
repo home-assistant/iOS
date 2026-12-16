@@ -1410,7 +1410,6 @@
 "notifications_configurator.identifier" = "Tanımlayıcı";
 "notifications_configurator.new_action.title" = "Yeni Eylem";
 "notifications_configurator.settings.footer" = "Tanımlayıcı yalnızca harf ve alt çizgi içermeli ve büyük harf olmalıdır. Uygulamaya genel olarak benzersiz olmalıdır.";
-"notifications_configurator.settings.footer.id_set" = "Tanımlayıcı oluşturulduktan sonra değiştirilemez. Tanımlayıcıyı değiştirmek için eylemi silmeli ve yeniden oluşturmalısınız.";
 "notifications_configurator.settings.header" = "Ayarlar";
 "ohf_branding.caption" = "KATKILARIYLA:";
 "ok_label" = "Tamam";
@@ -1735,7 +1734,6 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Kaldır";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Sertifikayı kaldır?";
 "settings.connection_section.cloud_link_overrides_external" = "%@ üzerinden bağlanırken, “Dış URL” kullanılmayacaktır. Bu özelliği devre dışı bırakmak istemediğiniz sürece, bir ayar yapmanız gerekmez.";
-"settings.connection_section.cloud_overrides_external" = "Bulut yoluyla bağlanırken, Harici URL kullanılmayacaktır. Bulutu devre dışı bırakmak istemediğiniz sürece bir tane yapılandırmanıza gerek yoktur.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Ulaşılabilir";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Erişilebilir (HTTP) %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Sonuç";
@@ -2427,7 +2425,6 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "settings_details.notifications.categories.header" = "Kategoriler";
 "settings_details.notifications.categories_synced.empty" = "Senkronize Edilmiş Kategori Yok";
 "settings_details.notifications.categories_synced.footer" = ".Yaml olarak tanımlanan kategoriler cihazda düzenlenemez.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Kategoriler ayrıca .yaml konfigürasyonunda da tanımlanabilir.";
 "settings_details.notifications.categories_synced.header" = "Senkronize Kategoriler";
 "settings_details.notifications.documentation" = "Dökümanlar";
 "settings_details.notifications.force_close_warning.footer" = "Uygulama kapatıldığında bir bildirim gösterir; çünkü kapatma işlemi, uygulamayı yeniden açana kadar konum ve sensör güncellemelerini durdurur. Bildirim izni ve konum erişiminin 'Her zaman' olarak ayarlanması gereklidir.";
@@ -2638,7 +2635,6 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "tab_bar.more.app_settings" = "Uygulama Ayarları";
 "tab_bar.more.customize" = "Özelleştir";
 "tab_bar.more.edit_profile" = "Profili düzenle";
-"tab_bar.more.home_assistant_settings" = "Home Assistant Ayarları";
 "tab_bar.more.other_servers" = "Diğer sunucular";
 "tab_bar.more.title" = "Daha fazla";
 "tags.allowed.delete_all" = "Tümünü sil";

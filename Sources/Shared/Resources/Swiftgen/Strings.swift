@@ -5104,10 +5104,6 @@ public enum L10n {
       public static var footer: String { return L10n.tr("Localizable", "notifications_configurator.settings.footer") }
       /// Settings
       public static var header: String { return L10n.tr("Localizable", "notifications_configurator.settings.header") }
-      public enum Footer {
-        /// Identifier can not be changed after creation. You must delete and recreate the action to change the identifier.
-        public static var idSet: String { return L10n.tr("Localizable", "notifications_configurator.settings.footer.id_set") }
-      }
     }
   }
 
@@ -6057,8 +6053,6 @@ public enum L10n {
       public static func cloudLinkOverridesExternal(_ p1: Any) -> String {
         return L10n.tr("Localizable", "settings.connection_section.cloud_link_overrides_external", String(describing: p1))
       }
-      /// When connecting via Cloud, the External URL will not be used. You do not need to configure one unless you want to disable Cloud.
-      public static var cloudOverridesExternal: String { return L10n.tr("Localizable", "settings.connection_section.cloud_overrides_external") }
       /// Details
       public static var details: String { return L10n.tr("Localizable", "settings.connection_section.details") }
       /// Connection
@@ -8270,8 +8264,6 @@ public enum L10n {
         public static var empty: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.empty") }
         /// Categories defined in .yaml are not editable on device.
         public static var footer: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.footer") }
-        /// Categories may be also defined in the .yaml configuration.
-        public static var footerNoCategories: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.footer_no_categories") }
         /// Synced Categories
         public static var header: String { return L10n.tr("Localizable", "settings_details.notifications.categories_synced.header") }
       }
@@ -8887,8 +8879,6 @@ public enum L10n {
       public static var customize: String { return L10n.tr("Localizable", "tab_bar.more.customize") }
       /// Edit profile
       public static var editProfile: String { return L10n.tr("Localizable", "tab_bar.more.edit_profile") }
-      /// Home Assistant Settings
-      public static var homeAssistantSettings: String { return L10n.tr("Localizable", "tab_bar.more.home_assistant_settings") }
       /// Other servers
       public static var otherServers: String { return L10n.tr("Localizable", "tab_bar.more.other_servers") }
       /// More

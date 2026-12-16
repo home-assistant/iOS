@@ -1410,7 +1410,6 @@ Les etiquetes funcionaran en qualsevol dispositiu amb Home Assistant instal·lat
 "notifications_configurator.identifier" = "Identificador";
 "notifications_configurator.new_action.title" = "Nova acció";
 "notifications_configurator.settings.footer" = "L'identificador només pot contenir lletres majúscules i guions baixos. Ha de ser únic a tota l'aplicació.";
-"notifications_configurator.settings.footer.id_set" = "L'identificador no es pot canviar després de ser creat. Heu de suprimir i tornar a crear l'acció per canviar l'ID.";
 "notifications_configurator.settings.header" = "Configuració";
 "ohf_branding.caption" = "UN PROJECTE DE LA";
 "ok_label" = "D'acord";
@@ -1735,7 +1734,6 @@ Home Assistant és de codi obert, defensa la privadesa i s'executa localment a c
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Elimina";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Voleu eliminar el certificat?";
 "settings.connection_section.cloud_link_overrides_external" = "Quan es connecti mitjançant %@, no s'utilitzarà l'URL externa. No cal configurar-ne una tret que vulgueu desactivar-lo.";
-"settings.connection_section.cloud_overrides_external" = "Quan es connecti mitjançant el núvol, no s'utilitzarà l'URL externa. No cal configurar-ne una tret que vulgueu desactivar el núvol.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Accessible";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Accessible (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Resultat";
@@ -2427,7 +2425,6 @@ El servidor només respon mentre l'aplicació està oberta i s'atura quan en sor
 "settings_details.notifications.categories.header" = "Categories";
 "settings_details.notifications.categories_synced.empty" = "No hi ha categories sincronitzades";
 "settings_details.notifications.categories_synced.footer" = "Les categories definides a .yaml no es poden editar al dispositiu.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Les categories també es poden definir a la configuració .yaml.";
 "settings_details.notifications.categories_synced.header" = "Categories sincronitzades";
 "settings_details.notifications.documentation" = "Documentació";
 "settings_details.notifications.force_close_warning.footer" = "Mostra una notificació quan es tanca l'aplicació, ja que tancar-la atura les actualitzacions d'ubicació i dels sensors fins que la torneu a obrir. Cal el permís de notificacions i que l'accés a la ubicació estigui definit com a «Sempre».";
@@ -2638,7 +2635,6 @@ El servidor només respon mentre l'aplicació està oberta i s'atura quan en sor
 "tab_bar.more.app_settings" = "Configuració de l'aplicació";
 "tab_bar.more.customize" = "Personalitza";
 "tab_bar.more.edit_profile" = "Edita el perfil";
-"tab_bar.more.home_assistant_settings" = "Configuració de Home Assistant";
 "tab_bar.more.other_servers" = "Altres servidors";
 "tab_bar.more.title" = "Més";
 "tags.allowed.delete_all" = "Suprimeix-ho tot";

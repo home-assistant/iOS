@@ -1410,7 +1410,6 @@
 "notifications_configurator.identifier" = "Идентификатор";
 "notifications_configurator.new_action.title" = "Новое действие";
 "notifications_configurator.settings.footer" = "Идентификатор должен содержать только буквы и знаки подчеркивания и быть заглавным. Он должен быть уникальным среди всего приложения.";
-"notifications_configurator.settings.footer.id_set" = "Идентификатор не может быть изменен после создания. Вы должны удалить и повторно выполнить действие, чтобы изменить идентификатор.";
 "notifications_configurator.settings.header" = "Настройки";
 "ohf_branding.caption" = "ПРОЕКТ ОТ";
 "ok_label" = "ОК";
@@ -1735,7 +1734,6 @@ Home Assistant — это приложение с открытым исходн�
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Удалить";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Удалить сертификат?";
 "settings.connection_section.cloud_link_overrides_external" = "When connecting via %@, the External URL will not be used. You do not need to configure one unless you want to disable it.";
-"settings.connection_section.cloud_overrides_external" = "При подключении через облако внешний URL-адрес использоваться не будет. Вам не нужно настраивать его, если вы не хотите отключить облако.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Доступно";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Доступно (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Результат";
@@ -2425,7 +2423,6 @@ Home Assistant — это приложение с открытым исходн�
 "settings_details.notifications.categories.header" = "Категории";
 "settings_details.notifications.categories_synced.empty" = "Нет синхронизированных категорий";
 "settings_details.notifications.categories_synced.footer" = "Категории, определенные в .yaml, недоступны для редактирования на устройстве.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Категории также могут быть определены в конфигурации configuration.yaml.";
 "settings_details.notifications.categories_synced.header" = "Синхронизированные категории";
 "settings_details.notifications.documentation" = "Документация";
 "settings_details.notifications.force_close_warning.footer" = "Показывает уведомление при закрытии приложения, так как при закрытии перестают обновляться данные о местоположении и показания датчиков до тех пор, пока вы не откроете приложение снова. Требуется разрешение на уведомления и доступ к местоположению с настройкой «Всегда».";
@@ -2636,7 +2633,6 @@ Home Assistant — это приложение с открытым исходн�
 "tab_bar.more.app_settings" = "Настройки приложения";
 "tab_bar.more.customize" = "Кастомизировать";
 "tab_bar.more.edit_profile" = "Редактировать профиль";
-"tab_bar.more.home_assistant_settings" = "Настройки Home Assistant";
 "tab_bar.more.other_servers" = "Другие серверы";
 "tab_bar.more.title" = "Больше";
 "tags.allowed.delete_all" = "Удалить все";
