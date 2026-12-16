@@ -10,6 +10,7 @@ import SwiftUI
 /// cover.
 struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
     @ObservedObject private var state = NativeHomeState.shared
+    @ObservedObject private var configuration = NativeHomeConfiguration.shared
     @ObservedObject private var overlayState: WebFrontendOverlayState
     @ObservedObject private var viewModel: NativeHomeViewModel
     /// What the dashboard's cards and badges are transition sources in, for the sheets they open.
@@ -35,7 +36,10 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
 
     func body(content: Content) -> some View {
         let isOn = state.isEnabled && isActive
-        let location = isOn ? viewModel.nativeLocation(forFrontendPath: overlayState.currentPath) : nil
+        // Until the frontend has loaded and said where it is, the page it was on when the app was
+        // last open stands in for it, so that what was saved from then can be shown at once.
+        let frontendPath = overlayState.currentPath ?? viewModel.launchPath
+        let location = isOn ? viewModel.nativeLocation(forFrontendPath: frontendPath) : nil
         // The dashboard of the user's the frontend is on, whether or not it can be drawn: it has to
         // be read to know.
         let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location { urlPath } else { nil }
@@ -72,54 +76,27 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 .accessibilityHidden(isSteppingAside)
                 .environment(\.dashboardIsObscured, isSteppingAside)
                 .environment(\.dashboardTransitionNamespace, transitionNamespace)
+                .environment(\.dashboardStatusMessage, viewModel.statusMessage)
                 .transition(.opacity)
             }
             .animation(DesignSystem.Animation.easeInOutFaster, value: isSteppingAside)
-            // An entity's details, over whichever dashboard asked for them.
-            .sheet(item: $viewModel.moreInfo) { target in
-                DashboardMoreInfoView(
-                    entity: viewModel.context.states.observable(for: target.entityId),
-                    onClose: { viewModel.moreInfo = nil },
-                    onOpenFrontendDialog: { viewModel.showFrontendMoreInfo(entityId: target.entityId) }
-                )
-                .environmentObject(viewModel.context)
-                .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
-                // Out of the card or badge that was tapped.
-                .modify { view in
-                    if #available(iOS 18.0, *), let sourceID = target.sourceID {
-                        view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
-                    } else {
-                        view
-                    }
-                }
+            // What a tap presents over the dashboard.
+            .modifier(NativeHomePresentations(
+                viewModel: viewModel,
+                transitionNamespace: transitionNamespace,
+                isInSheet: false
+            ))
+            // An area of the home, out of its tile on the overview.
+            .sheet(item: $viewModel.areaSheet) { sheet in
+                NativeHomeSheetView(viewModel: viewModel, sheet: sheet, sourceNamespace: transitionNamespace)
             }
-            // A page with no native version, over the dashboard rather than in its place.
-            .sheet(item: $viewModel.webPage) { page in
-                NativeHomeWebSheet(
-                    server: viewModel.server,
-                    page: page,
-                    transitionNamespace: transitionNamespace,
-                    onNavigate: { viewModel.webPageDidNavigate(to: $0) },
-                    onClose: { viewModel.webPage = nil }
-                )
-            }
-            // What a tap asked for and the native view cannot do is said, not swapped for
-            // something else.
-            .alert(
-                L10n.NativeHome.Unsupported.title,
-                isPresented: Binding(
-                    get: { viewModel.unsupportedAction != nil },
-                    set: { isPresented in
-                        if !isPresented {
-                            viewModel.unsupportedAction = nil
-                        }
-                    }
-                ),
-                presenting: viewModel.unsupportedAction
-            ) { _ in
-                Button(L10n.okLabel, role: .cancel) {}
-            } message: { action in
-                Text(action.message)
+            // The experiment's configuration, from the debug menu. Every tab has this overlay: the
+            // one on screen presents.
+            .sheet(isPresented: Binding(
+                get: { configuration.isPresented && isOn },
+                set: { configuration.isPresented = $0 }
+            )) {
+                NativeHomeConfigurationSheet()
             }
             // The user's dashboards are only known once the server has been asked, which the home
             // dashboard may never get to do when the app opens on another tab.
@@ -143,6 +120,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
             }
             .onChange(of: overlayState.currentPath) { path in
                 viewModel.frontendPath = path
+                viewModel.frontendDidMove(to: path)
             }
             .onAppear {
                 viewModel.webViewController = webViewController

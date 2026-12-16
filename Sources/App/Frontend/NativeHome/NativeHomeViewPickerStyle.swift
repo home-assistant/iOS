@@ -10,6 +10,8 @@ enum NativeHomeViewPickerStyle: String, CaseIterable, Identifiable {
     case topSegmented
     /// A segmented control in a bar at the bottom of the screen.
     case bottomSegmented
+    /// A pill at the bottom of the screen that opens a menu of the views.
+    case bottomMenu
 
     var id: String { rawValue }
 
@@ -18,6 +20,7 @@ enum NativeHomeViewPickerStyle: String, CaseIterable, Identifiable {
         case .titleMenu: return L10n.NativeHome.Configuration.ViewPicker.titleMenu
         case .topSegmented: return L10n.NativeHome.Configuration.ViewPicker.topSegmented
         case .bottomSegmented: return L10n.NativeHome.Configuration.ViewPicker.bottomSegmented
+        case .bottomMenu: return L10n.NativeHome.Configuration.ViewPicker.bottomMenu
         }
     }
 }

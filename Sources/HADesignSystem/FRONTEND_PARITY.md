@@ -621,3 +621,7 @@ From a real dashboard on a phone, later the same day:
   the frontend's `features_position: inline`. Without it a wide tile's feature was drawn under the
   name, in a card the grid had given one row, and ran into the card below.
 - `HABadge` takes an `image` in place of its icon (a person's photo).
+- `HAControlSlider` in `.end` mode drew the value's fraction from the far edge, where the
+  frontend's bar is what is left of the track beyond the value (`translate3d(value * size)` on a
+  bar anchored at the end). A cover's position filled the wrong way round and its edge moved
+  against the finger. The fill is `1 - fraction` now, and its edge is under the finger.

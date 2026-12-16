@@ -44,7 +44,8 @@ struct NativeTabBarFrontendTabView: View {
                     viewModel: viewModel,
                     avatar: avatar,
                     isShown: true,
-                    showsNotifications: showsBarItems
+                    showsNotifications: showsBarItems,
+                    isInNativeHome: true
                 )
             }
         }

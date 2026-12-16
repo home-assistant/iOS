@@ -15,11 +15,18 @@ struct NativeTabBarBarItems: ToolbarContent {
     /// Whether the bell is among them. The native home shows the picture alone where there is no
     /// vertical bar to gather the tab's buttons in.
     var showsNotifications = true
+    /// Whether they are in the native home's bar, which has no gear: the picture's menu has Settings then.
+    var isInNativeHome = false
 
     var body: some ToolbarContent {
         if isShown {
             if let profile = viewModel.profileItem {
-                NativeTabBarProfileToolbarItem(viewModel: viewModel, profile: profile, avatar: avatar)
+                NativeTabBarProfileToolbarItem(
+                    viewModel: viewModel,
+                    profile: profile,
+                    avatar: avatar,
+                    isInNativeHome: isInNativeHome
+                )
             }
             if showsNotifications, let notifications = viewModel.notificationsItem {
                 NativeTabBarNotificationsToolbarItem(

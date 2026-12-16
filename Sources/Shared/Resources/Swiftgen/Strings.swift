@@ -4562,6 +4562,10 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "native_home.area.no_devices.title") }
       }
     }
+    public enum Cache {
+      /// Showing saved data. Connecting…
+      public static var connecting: String { return L10n.tr("Localizable", "native_home.cache.connecting") }
+    }
     public enum CommonControls {
       /// This place will soon fill up with the entities you use most often, based on your activity.
       public static var noData: String { return L10n.tr("Localizable", "native_home.common_controls.no_data") }
@@ -4570,6 +4574,8 @@ public enum L10n {
     }
     public enum Configuration {
       public enum ViewPicker {
+        /// Bottom tab menu picker
+        public static var bottomMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_menu") }
         /// Bottom segmented picker
         public static var bottomSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_segmented") }
         /// Where a dashboard with several views lets you go between them.
@@ -4589,6 +4595,12 @@ public enum L10n {
       public static var `open`: String { return L10n.tr("Localizable", "native_home.cover.open") }
       /// Stop
       public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
+    }
+    public enum Debug {
+      /// Native Home configuration
+      public static var configuration: String { return L10n.tr("Localizable", "native_home.debug.configuration") }
+      /// Debug
+      public static var title: String { return L10n.tr("Localizable", "native_home.debug.title") }
     }
     public enum DiscoveredDevices {
       /// No devices to add

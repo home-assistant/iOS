@@ -129,6 +129,7 @@ public struct HAControlSlider: View {
     private func fill(length: CGFloat, fraction: Double) -> some View {
         switch mode {
         case .start, .end:
+            let filled = mode == .end ? 1 - fraction : fraction
             RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(tint)
                 // The grip belongs to the bar, so it is overlaid before the alignment frame below —
@@ -145,10 +146,12 @@ public struct HAControlSlider: View {
                     }
                 }
                 .frame(
-                    width: vertical ? nil : length * fraction,
-                    height: vertical ? length * fraction : nil
+                    width: vertical ? nil : length * filled,
+                    height: vertical ? length * filled : nil
                 )
-                // `.end` fills back from the far edge, so the same fraction is anchored the other way.
+                // `.end` fills back from the far edge to the value: what is left of the track
+                // beyond it, anchored the other way. Its edge is then where the value is on the
+                // track, which is where the finger is.
                 .frame(
                     maxWidth: vertical ? nil : .infinity,
                     maxHeight: vertical ? .infinity : nil,

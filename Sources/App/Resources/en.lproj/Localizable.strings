@@ -1338,8 +1338,10 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.areas" = "Areas";
 "native_home.automations" = "Automations";
 "native_home.back" = "Back";
+"native_home.cache.connecting" = "Showing saved data. Connecting…";
 "native_home.common_controls.no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";
 "native_home.common_controls.not_loaded" = "Usage Prediction integration is not loaded.";
+"native_home.configuration.view_picker.bottom_menu" = "Bottom tab menu picker";
 "native_home.configuration.view_picker.bottom_segmented" = "Bottom segmented picker";
 "native_home.configuration.view_picker.footer" = "Where a dashboard with several views lets you go between them.";
 "native_home.configuration.view_picker.header" = "Dashboard views";
@@ -1348,6 +1350,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.cover.close" = "Close";
 "native_home.cover.open" = "Open";
 "native_home.cover.stop" = "Stop";
+"native_home.debug.configuration" = "Native Home configuration";
+"native_home.debug.title" = "Debug";
 "native_home.devices" = "Devices";
 "native_home.discovered_devices.count.one" = "%li device to add";
 "native_home.discovered_devices.count.other" = "%li devices to add";

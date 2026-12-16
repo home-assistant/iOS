@@ -3,11 +3,12 @@ import Shared
 import SwiftUI
 
 /// Gives a dashboard's root screen its title and the way to go between its views, in the place
-/// the Native Home configuration chooses: the title's menu, or a segmented control in a bar at
-/// the top or the bottom of the screen.
+/// the Native Home configuration chooses.
 struct NativeDashboardViewPickerModifier: ViewModifier {
     @ObservedObject private var configuration = NativeHomeConfiguration.shared
 
+    /// The name of the view on screen.
+    let title: String
     /// The views to go between. Fewer than two, and there is nothing to pick.
     let views: [LovelaceView]
     let selection: String
@@ -19,49 +20,91 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
         } else {
             switch configuration.viewPickerStyle {
             case .titleMenu:
-                // A title that is a menu is the bar's small one: a large title is plain text.
                 content
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbarTitleMenu {
-                        ForEach(views) { view in
-                            Button {
-                                onSelect(view.id)
-                            } label: {
-                                if view.id == selection {
-                                    Label(view.title ?? view.id, systemSymbol: .checkmark)
-                                } else {
-                                    Text(view.title ?? view.id)
-                                }
-                            }
-                        }
-                    }
+                    .modifier(TitleMenu(title: title, views: views, selection: selection, onSelect: onSelect))
             case .topSegmented:
                 content
                     .nativeHomeBarStyle()
-                    .modifier(Bar(edge: .top, views: views, selection: selection, onSelect: onSelect))
+                    .modifier(TopBar(views: views, selection: selection, onSelect: onSelect))
             case .bottomSegmented:
+                // Floating over the content, not a bar under it.
                 content
                     .nativeHomeBarStyle()
-                    .modifier(Bar(edge: .bottom, views: views, selection: selection, onSelect: onSelect))
+                    .safeAreaInset(edge: .bottom, spacing: .zero) {
+                        NativeDashboardViewPill(views: views, selection: selection, onSelect: onSelect)
+                    }
+            case .bottomMenu:
+                content
+                    .nativeHomeBarStyle()
+                    .safeAreaInset(edge: .bottom, spacing: .zero) {
+                        NativeDashboardViewMenu(
+                            title: title,
+                            views: views,
+                            selection: selection,
+                            onSelect: onSelect,
+                            indicator: .chevronUpChevronDown
+                        )
+                        .padding(.horizontal, DesignSystem.Spaces.two)
+                        .frame(minHeight: 48)
+                        .modifier(NativeHomeGlassPill())
+                        .padding(.bottom, DesignSystem.Spaces.one)
+                    }
+            }
+        }
+    }
+
+    /// The title as the menu: a capsule of its own at the leading end of the bar, with the view's
+    /// icon, in place of the bar's own title (which is text alone).
+    private struct TitleMenu: ViewModifier {
+        let title: String
+        let views: [LovelaceView]
+        let selection: String
+        let onSelect: (String) -> Void
+
+        func body(content: Content) -> some View {
+            if #available(iOS 18.0, *) {
+                content
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(removing: .title)
+                    .toolbar {
+                        NativeDashboardViewMenuItem(
+                            title: title,
+                            views: views,
+                            selection: selection,
+                            onSelect: onSelect
+                        )
+                    }
+            } else {
+                // The bar's title cannot be taken out here: the menu stands where it is drawn.
+                content
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        NativeDashboardViewMenuItem(
+                            title: title,
+                            views: views,
+                            selection: selection,
+                            onSelect: onSelect,
+                            placement: .principal
+                        )
+                    }
             }
         }
     }
 
     /// The segmented control as a bar of the screen, which the content scrolls under the way it
     /// does under the system's bars.
-    private struct Bar: ViewModifier {
-        let edge: VerticalEdge
+    private struct TopBar: ViewModifier {
         let views: [LovelaceView]
         let selection: String
         let onSelect: (String) -> Void
 
         func body(content: Content) -> some View {
             if #available(iOS 26.0, *) {
-                content.safeAreaBar(edge: edge, spacing: .zero) {
+                content.safeAreaBar(edge: .top, spacing: .zero) {
                     NativeDashboardViewPicker(views: views, selection: selection, onSelect: onSelect)
                 }
             } else {
-                content.safeAreaInset(edge: edge, spacing: .zero) {
+                content.safeAreaInset(edge: .top, spacing: .zero) {
                     NativeDashboardViewPicker(views: views, selection: selection, onSelect: onSelect)
                         .background(.bar)
                 }
@@ -75,6 +118,7 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
         Color.clear
             .navigationTitle("Home")
             .modifier(NativeDashboardViewPickerModifier(
+                title: "Home",
                 views: [DashboardPreviewFixtures.overview, DashboardPreviewFixtures.view(atPath: "areas-living_room")],
                 selection: DashboardPreviewFixtures.overview.id,
                 onSelect: { _ in }

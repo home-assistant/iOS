@@ -94,7 +94,8 @@ struct NativeTabBarContainerView: View {
                                 viewModel: viewModel,
                                 avatar: avatar,
                                 isShown: true,
-                                showsNotifications: hasVerticalBar
+                                showsNotifications: hasVerticalBar,
+                                isInNativeHome: true
                             )
                         }
                         .transition(.move(edge: .trailing))

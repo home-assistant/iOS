@@ -32,14 +32,16 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
         if let dashboard, let view = viewModel.userView(urlPath: urlPath, viewPath: viewPath) {
             // The views the frontend has a tab for. A subview is reached from a card.
             let tabs = dashboard.views.filter { !$0.isSubview }
+            let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
             DashboardViewScreen(view: view)
                 .refreshable {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
-                .navigationTitle(view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? "")
+                .navigationTitle(title)
                 // Going between the views is the root's business: a pushed screen is one view, and
                 // the stack's own back button leads its bar.
                 .modifier(NativeDashboardViewPickerModifier(
+                    title: title,
                     views: isRoot && !view.isSubview ? tabs : [],
                     selection: view.id,
                     onSelect: { viewModel.openFrontendPath("/\(urlPath)/\($0)") }

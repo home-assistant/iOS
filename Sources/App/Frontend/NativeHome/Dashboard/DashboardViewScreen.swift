@@ -4,6 +4,7 @@ import SwiftUI
 /// One view of a dashboard, scrolling: the app's side of the frontend's `hui-view`.
 struct DashboardViewScreen: View {
     @Environment(\.dashboardIsObscured) private var isObscured
+    @Environment(\.dashboardStatusMessage) private var statusMessage
 
     let view: LovelaceView
 
@@ -13,6 +14,19 @@ struct DashboardViewScreen: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
+                if let statusMessage {
+                    // What is drawn was saved from the last launch, and the server has yet to answer.
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(statusMessage)
+                            .font(DesignSystem.Font.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, DesignSystem.Spaces.one)
+                    .accessibilityElement(children: .combine)
+                }
                 switch view.type {
                 case .sections:
                     DashboardSectionsView(view: view, width: proxy.size.width)

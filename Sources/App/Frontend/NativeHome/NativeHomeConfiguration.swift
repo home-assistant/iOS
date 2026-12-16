@@ -18,6 +18,9 @@ final class NativeHomeConfiguration: ObservableObject {
         }
     }
 
+    /// Whether the configuration is asked for over the dashboard, from the debug menu.
+    @Published var isPresented = false
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         // A value this build does not know (one a later build saved) reads as the default.
