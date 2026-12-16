@@ -238,14 +238,27 @@ struct WebViewControllerWebKitDelegatesTests {
 
             alert.actions[0].ha_handler(alert.actions[0])
             alert.actions[1].ha_handler(alert.actions[1])
-            #expect(answers == [true, false])
+            #expect(answers == [true])
 
             // A second panel while the first is still up is declined straight away.
             sut.webView(sut.webView, runJavaScriptConfirmPanelWithMessage: "Again?", initiatedByFrame: frameInfo()) {
                 answers.append($0)
             }
-            #expect(answers == [true, false, false])
+            #expect(answers == [true, false])
             #expect(sut.presentedViewController === alert)
+        }
+
+        let cancelSUT = makeSUT()
+        try inWindow(cancelSUT) { _ in
+            var answers = [Bool]()
+            cancelSUT.webView(
+                cancelSUT.webView,
+                runJavaScriptConfirmPanelWithMessage: "Delete?",
+                initiatedByFrame: frameInfo()
+            ) { answers.append($0) }
+            let alert = try #require(cancelSUT.presentedViewController as? UIAlertController)
+            alert.actions[1].ha_handler(alert.actions[1])
+            #expect(answers == [false])
         }
     }
 
@@ -288,7 +301,7 @@ struct WebViewControllerWebKitDelegatesTests {
             field.text = "Living room"
             alert.actions[0].ha_handler(alert.actions[0])
             alert.actions[1].ha_handler(alert.actions[1])
-            #expect(answers == ["Living room", nil])
+            #expect(answers == ["Living room"])
 
             sut.webView(
                 sut.webView,
@@ -296,7 +309,21 @@ struct WebViewControllerWebKitDelegatesTests {
                 defaultText: nil,
                 initiatedByFrame: frameInfo()
             ) { answers.append($0) }
-            #expect(answers == ["Living room", nil, nil])
+            #expect(answers == ["Living room", nil])
+        }
+
+        let cancelSUT = makeSUT()
+        try inWindow(cancelSUT) { _ in
+            var answers = [String?]()
+            cancelSUT.webView(
+                cancelSUT.webView,
+                runJavaScriptTextInputPanelWithPrompt: "Name?",
+                defaultText: "Kitchen",
+                initiatedByFrame: frameInfo()
+            ) { answers.append($0) }
+            let alert = try #require(cancelSUT.presentedViewController as? UIAlertController)
+            alert.actions[1].ha_handler(alert.actions[1])
+            #expect(answers == [nil])
         }
     }
 
