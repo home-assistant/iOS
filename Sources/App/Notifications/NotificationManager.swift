@@ -650,6 +650,12 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             } else {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid level in payload")
             }
+        case .setKeepScreenOn:
+            if let enabled = command.isEnabled(from: userInfo) {
+                Current.kiosk.setKeepScreenOn(enabled)
+            } else {
+                Current.Log.error("Ignoring \(command.rawValue): missing or invalid enabled in payload")
+            }
         case .reload:
             Task { @MainActor [weak self] in
                 guard let webViewController = await self?.resolveKioskWebViewController() else {

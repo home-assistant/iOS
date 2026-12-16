@@ -168,7 +168,7 @@
 "component::improv_ble::config::abort::provision_successful" = "Enheten har anslutit till Wi-Fi-nätverket.";
 "component::improv_ble::config::abort::provision_successful_url" = "Enheten har anslutit till Wi-Fi-nätverket.\
 \
-Följ anvisningarna på {url} för att slutföra konfigurationen.";
+Följ [konfigurationsanvisningarna]({url}) för att slutföra konfigurationen.";
 "component::improv_ble::config::abort::unknown" = "Oväntat fel";
 "component::improv_ble::config::error::unable_to_connect" = "Enheten kunde inte ansluta till Wi-Fi-nätverket. Kontrollera att SSID och lösenord stämmer och försök igen.";
 "component::improv_ble::config::flow_title" = "{name}";
