@@ -1406,7 +1406,6 @@ Taggar fungerar på alla enheter med Home Assistant installerat och som har hår
 "notifications_configurator.identifier" = "Identifierare";
 "notifications_configurator.new_action.title" = "Ny åtgärd";
 "notifications_configurator.settings.footer" = "Identifieraren får endast innehålla stora bokstäver och understreck. Den måste vara globalt unik för appen.";
-"notifications_configurator.settings.footer.id_set" = "Identifieraren kan inte ändras efter att den har skapats. Du måste ta bort och återskapa åtgärden för att ändra identifieraren.";
 "notifications_configurator.settings.header" = "Inställningar";
 "ohf_branding.caption" = "ETT PROJEKT FRÅN";
 "ok_label" = "OK";
@@ -1730,7 +1729,6 @@ Home Assistant är öppen källkod, förespråkar integritet och körs lokalt i 
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Ta bort";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Ta bort certifikat?";
 "settings.connection_section.cloud_link_overrides_external" = "Vid anslutning via %@ används inte den externa URL:en. Du behöver bara konfigurera en extern URL om du vill inaktivera den anslutningen.";
-"settings.connection_section.cloud_overrides_external" = "Vid anslutning via Cloud används inte den externa URL:en. Du behöver inte konfigurera den så länge du inte vill inaktivera Cloud.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Nåbar";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Nåbar (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Resultat";
@@ -2422,7 +2420,6 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "settings_details.notifications.categories.header" = "Kategorier";
 "settings_details.notifications.categories_synced.empty" = "Inga synkade kategorier";
 "settings_details.notifications.categories_synced.footer" = "Kategorier definierade i .yaml kan inte redigeras på enheten.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Kategorier kan också definieras i .yaml-konfigurationen.";
 "settings_details.notifications.categories_synced.header" = "Synkade kategorier";
 "settings_details.notifications.documentation" = "Dokumentation";
 "settings_details.notifications.force_close_warning.footer" = "Visar en avisering när appen stängs eftersom positions- och sensoruppdateringar då avbryts tills du öppnar den igen. Kräver aviseringsbehörighet och att platsåtkomsten är inställd på ”Alltid”.";
@@ -2633,7 +2630,6 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "tab_bar.more.app_settings" = "Inställningar för appen";
 "tab_bar.more.customize" = "Anpassa";
 "tab_bar.more.edit_profile" = "Redigera profil";
-"tab_bar.more.home_assistant_settings" = "Inställningar för Home Assistant";
 "tab_bar.more.other_servers" = "Andra servrar";
 "tab_bar.more.title" = "Mer";
 "tags.allowed.delete_all" = "Radera alla";

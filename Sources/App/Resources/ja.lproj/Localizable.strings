@@ -1410,7 +1410,6 @@
 "notifications_configurator.identifier" = "識別子";
 "notifications_configurator.new_action.title" = "新しいアクション";
 "notifications_configurator.settings.footer" = "識別子は、文字とアンダースコアのみを含み、大文字にする必要があります。アプリに対してグローバルに一意である必要があります。";
-"notifications_configurator.settings.footer.id_set" = "識別子は作成後に変更することはできません。識別子を変更するには、アクションを削除して再度作成する必要があります。";
 "notifications_configurator.settings.header" = "設定";
 "ohf_branding.caption" = "このプロジェクトは";
 "ok_label" = "OK";
@@ -1734,7 +1733,6 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "削除";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "証明書を削除しますか？";
 "settings.connection_section.cloud_link_overrides_external" = "%@ 経由で接続する場合、「外部 URL」は使用されません。無効にしたい場合を除き、設定を行う必要はありません。";
-"settings.connection_section.cloud_overrides_external" = "クラウド経由で接続する場合、外部 URL は使用されません。クラウドを無効にする場合を除き、構成する必要はありません。";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "到達可能";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "到達可能 (HTTP %li）";
 "settings.connection_section.cloudhook.check_reachability.result" = "結果";
@@ -2426,7 +2424,6 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings_details.notifications.categories.header" = "カテゴリー";
 "settings_details.notifications.categories_synced.empty" = "同期されたカテゴリはありません";
 "settings_details.notifications.categories_synced.footer" = ".yamlで定義されたカテゴリは、デバイス上では編集できません。";
-"settings_details.notifications.categories_synced.footer_no_categories" = "カテゴリは、.yaml 構成で定義することもできます。";
 "settings_details.notifications.categories_synced.header" = "同期されたカテゴリー";
 "settings_details.notifications.documentation" = "ドキュメンテーション";
 "settings_details.notifications.force_close_warning.footer" = "アプリを閉じると、再起動するまで位置情報やセンサーの更新が停止されるため、アプリ終了時に通知が表示されます。この機能を利用するには、通知の権限と位置情報のアクセス権限が「常に許可」に設定されている必要があります。";
@@ -2637,7 +2634,6 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "tab_bar.more.app_settings" = "アプリの設定";
 "tab_bar.more.customize" = "カスタマイズ";
 "tab_bar.more.edit_profile" = "プロフィールを編集する";
-"tab_bar.more.home_assistant_settings" = "Home Assistant の設定";
 "tab_bar.more.other_servers" = "その他のサーバー";
 "tab_bar.more.title" = "もっと";
 "tags.allowed.delete_all" = "すべて削除";
