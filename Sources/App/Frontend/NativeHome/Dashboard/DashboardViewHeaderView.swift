@@ -32,22 +32,30 @@ struct DashboardViewHeaderView: View {
                         .multilineTextAlignment(alignment == .center ? .center : .leading)
                 }
                 if !badges.isEmpty {
-                    HStack(spacing: DesignSystem.Spaces.one) {
-                        ForEach(badges) { badge in
-                            if case let .entity(entityBadge) = badge.content {
-                                if badge.visibility.isEmpty {
-                                    DashboardEntityBadgeView(
-                                        badge: entityBadge,
-                                        entity: context.states.observable(for: entityBadge.entity)
-                                    )
-                                } else {
-                                    DashboardConditional(conditions: badge.visibility, states: context.states) {
-                                        DashboardEntityBadgeView(
-                                            badge: entityBadge,
-                                            entity: context.states.observable(for: entityBadge.entity)
-                                        )
+                    if view.header?.badgesWrap == .scroll {
+                        // One row that scrolls sideways when it is longer than the screen, and
+                        // sits where the header's layout puts it when it is not.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: DesignSystem.Spaces.one) {
+                                ForEach(badges) { badge in
+                                    DashboardBadgeView(badge: badge)
+                                }
+                            }
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: DesignSystem.Spaces.one) {
+                                    ForEach(badges) { badge in
+                                        DashboardBadgeView(badge: badge)
                                     }
                                 }
+                            }
+                            .modifier(Unclipped())
+                        }
+                    } else {
+                        // As many rows as the badges need. A badge is never squeezed: its words
+                        // stay on one line.
+                        FlowLayout(spacing: DesignSystem.Spaces.one, centersRows: alignment == .center) {
+                            ForEach(badges) { badge in
+                                DashboardBadgeView(badge: badge)
                             }
                         }
                     }
@@ -58,6 +66,19 @@ struct DashboardViewHeaderView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
+        }
+    }
+}
+
+private extension DashboardViewHeaderView {
+    /// Lets a scrolling row of badges run to the edges of the screen, past the view's margins.
+    struct Unclipped: ViewModifier {
+        func body(content: Content) -> some View {
+            if #available(iOS 17.0, *) {
+                content.scrollClipDisabled()
+            } else {
+                content
+            }
         }
     }
 }

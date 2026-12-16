@@ -156,7 +156,14 @@ struct DashboardEntityPresenter {
         if let first = attributeIndices.first, !showsState, attributeIndices.allSatisfy({ values[$0] == nil }) {
             values[first] = value(of: .state(variant: nil), entityId: entityId, entity: entity)
         }
-        let line = values.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: Self.separator)
+        // A device and the entity that is its main feature have one name between them, which is
+        // said once.
+        let pieces = values.compactMap { $0 }.filter { !$0.isEmpty }.reduce(into: [String]()) { pieces, piece in
+            if pieces.last != piece {
+                pieces.append(piece)
+            }
+        }
+        let line = pieces.joined(separator: Self.separator)
         return line.isEmpty ? nil : line
     }
 

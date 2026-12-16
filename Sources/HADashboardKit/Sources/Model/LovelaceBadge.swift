@@ -19,6 +19,10 @@ public struct LovelaceBadge: Equatable, Sendable, Identifiable {
             } else {
                 self.content = .unsupported
             }
+        case "shortcut":
+            self.content = .shortcut(LovelaceShortcutBadge(value: value))
+        case "alert":
+            self.content = LovelaceAlertBadge(value: value).map(LovelaceBadgeContent.alert) ?? .unsupported
         default:
             self.content = .unsupported
         }

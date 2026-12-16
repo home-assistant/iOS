@@ -7,9 +7,12 @@ import SwiftUI
 /// SwiftUI has to be told.
 public struct FlowLayout: Layout {
     public var spacing: CGFloat
+    /// Whether each row sits in the middle of the width rather than at its leading edge.
+    public var centersRows: Bool
 
-    public init(spacing: CGFloat = DesignSystem.Spaces.one) {
+    public init(spacing: CGFloat = DesignSystem.Spaces.one, centersRows: Bool = false) {
         self.spacing = spacing
+        self.centersRows = centersRows
     }
 
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -33,23 +36,32 @@ public struct FlowLayout: Layout {
     }
 
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX
-        var y = bounds.minY
-        var rowHeight: CGFloat = 0
+        // Rows first, so that each can be placed knowing how wide it came out.
+        var rows: [[(subview: LayoutSubview, size: CGSize)]] = [[]]
+        var x: CGFloat = 0
         for subview in subviews {
             let size = measure(subview, maxWidth: bounds.width)
-            if x > bounds.minX, x + size.width > bounds.maxX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
+            if x > 0, x + size.width > bounds.width {
+                rows.append([])
+                x = 0
             }
-            subview.place(
-                at: CGPoint(x: x, y: y),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: size.width, height: size.height)
-            )
+            rows[rows.count - 1].append((subview, size))
             x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
+        }
+
+        var y = bounds.minY
+        for row in rows {
+            let rowWidth = row.reduce(0) { $0 + $1.size.width } + CGFloat(max(row.count - 1, 0)) * spacing
+            var x = bounds.minX + (centersRows ? max((bounds.width - rowWidth) / 2, 0) : 0)
+            for item in row {
+                item.subview.place(
+                    at: CGPoint(x: x, y: y),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(width: item.size.width, height: item.size.height)
+                )
+                x += item.size.width + spacing
+            }
+            y += (row.map(\.size.height).max() ?? 0) + spacing
         }
     }
 

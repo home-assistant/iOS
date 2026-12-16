@@ -61,6 +61,7 @@ final class NativeHomeViewModel: ObservableObject {
     private var lastEntityCount = 0
     private var regenerateTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
+    private var iconsTask: Task<Void, Never>?
     private var discoveredFlowIds: Set<String> = []
     private let subscriptions = NativeHomeSubscriptions()
     private var featureObservation: AnyCancellable?
@@ -220,6 +221,7 @@ final class NativeHomeViewModel: ObservableObject {
         subscriptions.cancelAll()
         reloadTask?.cancel()
         regenerateTask?.cancel()
+        iconsTask?.cancel()
         discoveredFlowIds = []
         context.discoveredDevicesCount = nil
         hasStarted = false
@@ -260,11 +262,9 @@ final class NativeHomeViewModel: ObservableObject {
         // Asking for these on a server that does not run the integration is an error in its log.
         let hasEnergy = components.contains("energy")
         let hasUsagePrediction = components.contains("usage_prediction")
-        let server = server
         async let energyValue = hasEnergy ? connection.value("energy/get_prefs") : nil
         async let predictionValue = hasUsagePrediction ? connection.value("usage_prediction/common_control") : nil
         async let savedSettings = systemData(connection: connection)
-        async let icons = Current.entityComponentIcons().fetch(for: server)
 
         guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
             // Without areas and entities there is no home to draw. What is on screen stays, and
@@ -288,14 +288,33 @@ final class NativeHomeViewModel: ObservableObject {
         energyPreferences = await energyValue.map(DashboardEnergyPreferences.init(value:))
         predictedCommonControls = await predictionValue?["entities"]?.stringArrayValue
         systemData = await savedSettings
-        iconsMap = await icons
-        platformIcons = await platformIconsValue?["resources"] ?? platformIcons
+        // The icons the app already has are used at once. Asking for them again does not hold the
+        // dashboard up: it can be a while coming, and a home drawn with last launch's icons is
+        // better than none.
+        iconsMap = Current.entityComponentIcons().iconsMap(for: server.identifier.rawValue) ?? iconsMap
+        refreshIcons()
         hasLoadedRegistries = true
         regenerate()
 
         if user?.isAdmin == true {
             await loadRepairs()
             subscribeToDiscoveredDevices(connection: connection)
+        }
+    }
+
+    /// Asks the server for its component icons, and draws the home again when they are the first
+    /// it has.
+    private func refreshIcons() {
+        iconsTask?.cancel()
+        iconsTask = Task { [weak self, server] in
+            let map = await Current.entityComponentIcons().fetch(for: server)
+            guard let self, let map, !map.isEmpty, !Task.isCancelled, map != iconsMap else {
+                return
+            }
+            iconsMap = map
+            if hasLoadedRegistries {
+                regenerate()
+            }
         }
     }
 

@@ -29,6 +29,8 @@ struct DashboardMoreInfoCoverView: View {
         let call: (String) -> Void = { service in
             context.callService(domain: "cover", service: service, entityId: entity.entityId)
         }
+        // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
+        let isHorizontal = ["awning", "door", "gate", "curtain"].contains(attributes.string("device_class"))
         let hasButtons = attributes.supports(Feature.open) || attributes.supports(Feature.close)
             || attributes.supports(Feature.stop)
         HAMoreInfoCover(
@@ -70,7 +72,7 @@ struct DashboardMoreInfoCoverView: View {
             buttons: hasButtons ? HAStateControlCoverButtons(
                 open: attributes.supports(Feature.open) ? HAMoreInfoCommand(
                     id: "open",
-                    icon: .arrowUpIcon,
+                    icon: isHorizontal ? .arrowExpandHorizontalIcon : .arrowUpIcon,
                     label: L10n.NativeHome.Cover.open,
                     isDisabled: isUnavailable || currentPosition == 100 || entity.state == "opening"
                 ) { call("open_cover") } : nil,
@@ -82,7 +84,7 @@ struct DashboardMoreInfoCoverView: View {
                 ) { call("stop_cover") } : nil,
                 close: attributes.supports(Feature.close) ? HAMoreInfoCommand(
                     id: "close",
-                    icon: .arrowDownIcon,
+                    icon: isHorizontal ? .arrowCollapseHorizontalIcon : .arrowDownIcon,
                     label: L10n.NativeHome.Cover.close,
                     isDisabled: isUnavailable || currentPosition == 0 || entity.state == "closing"
                 ) { call("close_cover") } : nil

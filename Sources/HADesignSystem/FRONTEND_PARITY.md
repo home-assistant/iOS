@@ -594,3 +594,10 @@ five more:
 
 `HAAlarmPanelCard` lays its modes out in one row, which five modes do not fit. The app's alarm
 details use `HAControlSelect` instead; the card itself was left as it is.
+
+Later the same day, from a dashboard of a real home whose header badges came out broken:
+
+- `HABadge` let its words wrap. With more badges than fit a row they were squeezed until the text
+  broke letter by letter. A badge is as wide as its words (`white-space: nowrap` in the frontend),
+  and it is the row that wraps or scrolls.
+- `FlowLayout` can centre its rows, for a header whose layout is centred.

@@ -28,10 +28,12 @@ struct DashboardCoverOpenCloseFeatureView: View {
         let isAssumed = attributes["assumed_state"] as? Bool == true
         let isFullyOpen = position.map { $0 == 100 } ?? (state?.state == "open")
         let isFullyClosed = position.map { $0 == 0 } ?? (state?.state == "closed")
+        // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
+        let isHorizontal = ["awning", "door", "gate", "curtain"].contains(attributes["device_class"] as? String)
         HAControlButtonGroup {
             if features & Feature.open != 0 {
                 HAControlButton(
-                    icon: .arrowUpIcon,
+                    icon: isHorizontal ? .arrowExpandHorizontalIcon : .arrowUpIcon,
                     label: L10n.NativeHome.Cover.open,
                     isDisabled: isUnavailable || (!isAssumed && (isFullyOpen || state?.state == "opening")),
                     size: nil
@@ -51,7 +53,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
             }
             if features & Feature.close != 0 {
                 HAControlButton(
-                    icon: .arrowDownIcon,
+                    icon: isHorizontal ? .arrowCollapseHorizontalIcon : .arrowDownIcon,
                     label: L10n.NativeHome.Cover.close,
                     isDisabled: isUnavailable || (!isAssumed && (isFullyClosed || state?.state == "closing")),
                     size: nil

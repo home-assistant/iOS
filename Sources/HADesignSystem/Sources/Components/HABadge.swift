@@ -55,6 +55,11 @@ public struct HABadge<Content: View>: View {
                     content
                         .font(.system(size: 12, weight: .medium))
                 }
+                // `white-space: nowrap` in the frontend. A badge is as wide as its words: in a row
+                // with too many of them it is the row that wraps or scrolls, never the badge, whose
+                // words otherwise break letter by letter.
+                .lineLimit(1)
+                .fixedSize()
             }
         }
         .padding(.horizontal, iconOnly ? .zero : DesignSystem.Spaces.oneAndHalf)
