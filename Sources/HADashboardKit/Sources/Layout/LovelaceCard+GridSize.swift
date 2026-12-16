@@ -15,13 +15,13 @@ public extension LovelaceCard {
         case let .tile(tile):
             return Self.tileGridOptions(
                 isVertical: tile.isVertical,
-                featureCount: tile.features.count,
+                featureCount: Self.modelledCount(of: tile.features),
                 isInline: tile.featuresPosition == .inline && !tile.isVertical
             )
         case let .area(area):
             var options = Self.tileGridOptions(
                 isVertical: area.isVertical,
-                featureCount: area.features.count,
+                featureCount: Self.modelledCount(of: area.features),
                 isInline: false
             )
             if area.displayType != .compact, case let .count(rows) = options.rows {
@@ -73,6 +73,17 @@ public extension LovelaceCard {
     }
 
     /// `hui-tile-card`'s sizing, which every tile-shaped card repeats.
+    /// How many of a card's features take room on it. One with no model is not drawn, and a row
+    /// kept for it would be a hole in the card.
+    private static func modelledCount(of features: [LovelaceCardFeature]) -> Int {
+        features.filter { feature in
+            if case .unsupported = feature.kind {
+                return false
+            }
+            return true
+        }.count
+    }
+
     private static func tileGridOptions(
         isVertical: Bool,
         featureCount: Int = 0,
@@ -82,7 +93,11 @@ public extension LovelaceCard {
         var minColumns = 6
         if featureCount > 0 {
             if isInline {
+                // The first feature sits beside the name; the rest go under it two to a row: the
+                // frontend's `computeCardFeatureRows`.
                 minColumns = 12
+                let below = featureCount - 1
+                rows += below == 0 ? 0 : Int((Double(below) / Double(min(below, 2))).rounded(.up))
             } else {
                 rows += featureCount
             }

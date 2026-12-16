@@ -15,6 +15,8 @@ public struct LovelaceEntityBadge: Equatable, Sendable {
     public let icon: String?
     public let color: String?
     public let showsIcon: Bool
+    /// Whether the entity's picture (a person's photo) stands in for its icon.
+    public let showsEntityPicture: Bool
     public let tapAction: LovelaceAction?
 
     /// The frontend's `DEFAULT_NAME_PARTS`: what a name is when the badge asks for one and gives none.
@@ -28,6 +30,7 @@ public struct LovelaceEntityBadge: Equatable, Sendable {
         self.icon = value["icon"]?.stringValue
         self.color = value["color"]?.stringValue
         self.showsIcon = value["show_icon"]?.boolValue ?? true
+        self.showsEntityPicture = value["show_entity_picture"]?.boolValue ?? false
         self.tapAction = LovelaceAction(value: value["tap_action"])
 
         let label = LovelaceEntityContent(value: value["label"])

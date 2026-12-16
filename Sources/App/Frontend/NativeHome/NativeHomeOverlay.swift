@@ -58,14 +58,8 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                             barItems
                         }
                     case let .dashboard(urlPath, viewPath):
-                        if let dashboard = viewModel.userDashboards[urlPath],
-                           let view = viewModel.userView(urlPath: urlPath, viewPath: viewPath) {
-                            NativeDashboardView(
-                                viewModel: viewModel,
-                                urlPath: urlPath,
-                                dashboard: dashboard,
-                                view: view
-                            ) {
+                        if viewModel.userView(urlPath: urlPath, viewPath: viewPath) != nil {
+                            NativeDashboardView(viewModel: viewModel, urlPath: urlPath, viewPath: viewPath) {
                                 barItems
                             }
                         }
@@ -90,6 +84,14 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 )
                 .environmentObject(viewModel.context)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
+                // Out of the card or badge that was tapped.
+                .modify { view in
+                    if #available(iOS 18.0, *), let sourceID = target.sourceID {
+                        view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
+                    } else {
+                        view
+                    }
+                }
             }
             // A page with no native version, over the dashboard rather than in its place.
             .sheet(item: $viewModel.webPage) { page in

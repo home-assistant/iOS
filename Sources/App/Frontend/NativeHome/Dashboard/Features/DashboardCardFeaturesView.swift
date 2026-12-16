@@ -7,6 +7,9 @@ import SwiftUI
 struct DashboardCardFeaturesView: View {
     let features: [LovelaceCardFeature]
     let entity: DashboardEntityObservable
+    /// How many features share a row: one, or two under a tile whose first feature is beside its
+    /// name.
+    var columns = 1
 
     /// `--feature-height`: how tall one feature is on a card.
     static let height: CGFloat = 42
@@ -21,7 +24,13 @@ struct DashboardCardFeaturesView: View {
             return true
         }
         if !drawn.isEmpty {
-            VStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+            LazyVGrid(
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: DesignSystem.Spaces.oneAndHalf),
+                    count: max(min(columns, drawn.count), 1)
+                ),
+                spacing: DesignSystem.Spaces.oneAndHalf
+            ) {
                 ForEach(drawn) { feature in
                     switch feature.kind {
                     case .lightBrightness:

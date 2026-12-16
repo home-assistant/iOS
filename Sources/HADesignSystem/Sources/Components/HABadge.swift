@@ -9,6 +9,7 @@ import SwiftUI
 /// row of badges reading as one strip however differently their contents are tinted.
 public struct HABadge<Content: View>: View {
     private let icon: MaterialDesignIcons?
+    private let image: Image?
     private let label: String?
     private let color: Color
     private let iconOnly: Bool
@@ -19,12 +20,14 @@ public struct HABadge<Content: View>: View {
     ///   - label: The small caption above the content. `ha-badge` omits the row when it is absent.
     ///   - color: Tints the icon. Defaults to secondary, the frontend's `--badge-color`.
     ///   - iconOnly: Drops the text and squares the pill down to its icon, for a compact row.
+    ///   - image: A picture shown in place of the icon.
     ///   - action: Makes the badge a button — `ha-badge`'s `type="button"`.
     public init(
         icon: MaterialDesignIcons? = nil,
         label: String? = nil,
         color: Color = .secondary,
         iconOnly: Bool = false,
+        image: Image? = nil,
         action: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content
     ) {
@@ -32,6 +35,7 @@ public struct HABadge<Content: View>: View {
         self.label = label
         self.color = color
         self.iconOnly = iconOnly
+        self.image = image
         self.action = action
         self.content = content()
     }
@@ -41,7 +45,16 @@ public struct HABadge<Content: View>: View {
 
     public var body: some View {
         let badge = HStack(spacing: DesignSystem.Spaces.one) {
-            if let icon {
+            if let image {
+                // A picture in place of the icon (a person's photo): 30px, round, and pulled
+                // towards the badge's edge so that it sits 3pt inside it, as in the frontend.
+                image
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 30, height: 30)
+                    .clipShape(Circle())
+                    .padding(.leading, iconOnly ? .zero : -DesignSystem.Spaces.oneAndMicro + 3)
+            } else if let icon {
                 MaterialDesignIconsImage(icon: icon, size: 18)
                     .foregroundStyle(color)
             }

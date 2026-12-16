@@ -1,3 +1,4 @@
+import HAKit
 import Shared
 import SwiftUI
 
@@ -5,6 +6,7 @@ import SwiftUI
 struct DashboardEntityBadgeView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
+    @State private var picture: UIImage?
 
     private let badge: LovelaceEntityBadge
 
@@ -39,6 +41,7 @@ struct DashboardEntityBadgeView: View {
                 label: label,
                 color: presenter.color(entity: state, override: badge.color),
                 iconOnly: !showsContent || content == nil,
+                image: badge.showsIcon ? picture.map(Image.init(uiImage:)) : nil,
                 action: { context.run(badge.tapAction, entityId: badge.entity, fallback: .moreInfo(entityId: nil)) }
             ) {
                 Text(content ?? "")
@@ -47,6 +50,13 @@ struct DashboardEntityBadgeView: View {
                 [presenter.name(entityId: badge.entity, entity: state), content].compactMap { $0 }
                     .joined(separator: ", ")
             )
+            .task(id: picturePath(of: state)) {
+                guard let path = picturePath(of: state) else {
+                    picture = nil
+                    return
+                }
+                picture = await context.loadImage(.serverPath(path))
+            }
         } else {
             // As in the frontend: the badge says which entity it could not find.
             HABadge(
@@ -56,6 +66,11 @@ struct DashboardEntityBadgeView: View {
                 color: FrontendColors.errorColor.color
             )
         }
+    }
+
+    /// The entity's picture, when the badge asks for it and the entity has one.
+    private func picturePath(of entity: HAEntity) -> String? {
+        badge.showsEntityPicture ? entity.attributes.dictionary["entity_picture"] as? String : nil
     }
 }
 

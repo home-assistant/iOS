@@ -61,6 +61,13 @@ struct DashboardTileCardView: View {
                 Self.toggleDomains.contains(domain) || Self.pressDomains.contains(domain) ? .toggle : LovelaceAction
                     .none
             )
+        let isInline = card.featuresPosition == .inline && !card.isVertical
+        let modelled = card.features.filter { feature in
+            if case .unsupported = feature.kind {
+                return false
+            }
+            return true
+        }
         HATileCard(
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
             color: presenter.color(entity: state, override: card.color),
@@ -84,9 +91,17 @@ struct DashboardTileCardView: View {
             },
             onIconTap: iconAction.isActionable ? { context.run(iconAction, entityId: card.entity) } : nil,
             showsIconBackground: iconAction.isActionable,
-            badge: Self.badge(for: state)
+            badge: Self.badge(for: state),
+            inlineFeature: isInline && !modelled.isEmpty
+                ? AnyView(DashboardCardFeaturesView(features: Array(modelled.prefix(1)), entity: entity))
+                : nil
         ) {
-            DashboardCardFeaturesView(features: card.features, entity: entity)
+            if isInline {
+                // The first feature is beside the name; the rest go under it two to a row.
+                DashboardCardFeaturesView(features: Array(modelled.dropFirst()), entity: entity, columns: 2)
+            } else {
+                DashboardCardFeaturesView(features: card.features, entity: entity)
+            }
         }
         // Held, a tile offers what a tap on it and on its icon do, as a menu of the system's. A
         // tile with features is left alone: a hold on one of its sliders is the start of a drag.

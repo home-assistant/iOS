@@ -527,7 +527,22 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// The view the native home is showing, as a path of the home dashboard.
     var currentViewPath: String {
-        path.last ?? NativeHomePath.overview
+        // Screens of the user's own dashboards pushed on the same stack are not views of the home.
+        path.last { !NativeHomePath.isDashboardRoute($0) } ?? NativeHomePath.overview
+    }
+
+    /// Takes every pushed screen off the stack.
+    func popToRoot() {
+        if !path.isEmpty {
+            path = []
+        }
+    }
+
+    /// Takes the screens of the user's own dashboards off the stack, leaving the home's views.
+    func popDashboardRoutes() {
+        if path.contains(where: NativeHomePath.isDashboardRoute) {
+            path.removeAll(where: NativeHomePath.isDashboardRoute)
+        }
     }
 
     /// Shows the view the frontend moved to, when it moved on its own (a link, a notification).
@@ -725,8 +740,16 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Lets the web frontend show the view it is on, for a view the native renderer does not do
     /// justice to. It lasts until the frontend moves to another view.
-    func showWebVersion() {
-        webVersionPath = frontendPath
+    func showWebVersion(urlPath: String, viewId: String, isRoot: Bool) {
+        if isRoot {
+            webVersionPath = frontendPath
+        } else {
+            // A pushed screen is not where the frontend is: it is taken there first.
+            let path = "/\(urlPath)/\(viewId)"
+            webVersionPath = path
+            popToRoot()
+            openFrontendPath(path)
+        }
     }
 
     /// Whether the frontend has an editor for a dashboard that this user may open: one kept in a
@@ -766,7 +789,14 @@ final class NativeHomeViewModel: ObservableObject {
         case let .moreInfo(entityId):
             let entity = context.states.entity(entityId)
             if DashboardMoreInfoView.isNative(entity) {
-                moreInfo = DashboardMoreInfoTarget(entityId: entityId)
+                // Once the tap has been dealt with all the way up, so that the sheet knows what to
+                // grow out of.
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else {
+                        return
+                    }
+                    moreInfo = DashboardMoreInfoTarget(entityId: entityId, sourceID: context.lastTapSource)
+                }
             } else if entity == nil {
                 unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.entityNotFound)
             } else {
@@ -807,11 +837,18 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     private func navigate(to navigationPath: String) {
-        if let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath),
-           hasView(atPath: viewPath) {
-            if viewPath == dashboard?.views.first?.id {
-                path = []
-            } else if viewPath != currentViewPath {
+        if let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath), hasView(atPath: viewPath) {
+            let isOverview = viewPath == dashboard?.views.first?.id || viewPath == NativeHomePath.overview
+            if isHomeRoot {
+                if isOverview {
+                    path = []
+                } else if viewPath != currentViewPath {
+                    path.append(viewPath)
+                }
+            } else if isOverview {
+                // From another dashboard, the overview is the home tab's root, not a screen to push.
+                openFrontendPath("/\(NativeHomePath.panel)")
+            } else {
                 path.append(viewPath)
             }
         } else {
@@ -820,31 +857,65 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
+    /// Whether the frontend underneath is on the home dashboard.
+    private var isHomeRoot: Bool {
+        frontendPath.flatMap { NativeHomePath.viewPath(forFrontendPath: $0) } != nil
+    }
+
     /// The page in the sheet moved. A sheet is for pages with no native version: when what it
     /// shows becomes a dashboard the app draws itself, it has no business showing it, and closes.
     func webPageDidNavigate(to path: String) {
-        guard webPage != nil, location(forFrontendPath: path) != nil else {
+        guard webPage != nil else {
             return
         }
-        webPage = nil
+        switch location(forFrontendPath: path) {
+        case .home:
+            webPage = nil
+        case let .dashboard(urlPath, viewPath):
+            if userView(urlPath: urlPath, viewPath: viewPath) != nil {
+                webPage = nil
+            }
+        case nil:
+            break
+        }
     }
 
-    /// Goes to a page of the frontend. A dashboard the app draws is opened in place, through the
-    /// frontend's router, and the native view follows. Any other page (settings, repairs, energy)
-    /// has no native version and opens in a sheet over the dashboard, which stays where it is.
+    /// Goes to a page of the frontend. A view of one of the user's dashboards is pushed over the
+    /// screen the tap came from. Any other page (settings, repairs, energy) has no native version
+    /// and opens in a sheet over the dashboard, which stays where it is.
     private func openPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
-        if location(forFrontendPath: address) != nil {
-            openFrontendPath(path)
-        } else {
-            // What was tapped names itself alongside the tap, not before it: the sheet is made
-            // once the tap has been dealt with all the way up, so that it knows what to grow from.
-            DispatchQueue.main.async { [weak self] in
-                guard let self else {
-                    return
-                }
-                webPage = NativeHomeWebPage(path: path, sourceID: context.lastTapSource)
+        guard case let .dashboard(urlPath, viewPath) = location(forFrontendPath: address) else {
+            presentWebPage(path)
+            return
+        }
+        Task { [weak self] in
+            guard let self else {
+                return
             }
+            // A dashboard nothing has shown yet has to be read to know whether it can be drawn.
+            if userDashboards[urlPath] == nil {
+                await loadDashboard(urlPath: urlPath)
+            }
+            if let view = userView(urlPath: urlPath, viewPath: viewPath) {
+                let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)
+                if self.path.last != route {
+                    self.path.append(route)
+                }
+            } else {
+                presentWebPage(path)
+            }
+        }
+    }
+
+    private func presentWebPage(_ path: String) {
+        // What was tapped names itself alongside the tap, not before it: the sheet is made once
+        // the tap has been dealt with all the way up, so that it knows what to grow from.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                return
+            }
+            webPage = NativeHomeWebPage(path: path, sourceID: context.lastTapSource)
         }
     }
 

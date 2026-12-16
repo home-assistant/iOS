@@ -94,12 +94,13 @@ public struct HADashboardGrid: Layout {
         // Each row is as tall as the tallest single-row child in it. A child that takes several
         // rows then stretches them, if they are not already tall enough to hold it.
         //
-        // Which rows it stretches is CSS grid's rule for `grid-auto-rows: auto`: a row that a
-        // single-row child has already sized is at its limit, so the space a taller child is
-        // missing goes to the rows nothing has sized yet, and is only shared out among all of them
-        // when every one has been. Sharing it equally from the start gives a tile two rows tall
-        // beside a tile one row tall a first row of 84pt and a second of 28pt, where the frontend
-        // has 56pt and 56pt.
+        // How it stretches them is CSS grid's rule for `grid-auto-rows: auto`. Children are taken
+        // by how many rows they span, fewest first. A row something has already sized is at its
+        // limit, so what a taller child is missing goes to the rows nothing has sized yet, in equal
+        // parts, and only to all of its rows when every one has been. Children of the same span
+        // are measured against the same rows and the largest share each row was asked for wins;
+        // taking them one after the other instead lets each stretch a row the one before it
+        // already made tall enough, and the rows drift apart.
         let rowCount = placements.map { $0.row + $0.rowSpan }.max() ?? 0
         var rowHeights = [CGFloat](repeating: 0, count: rowCount)
         var isSized = [Bool](repeating: false, count: rowCount)
@@ -116,16 +117,24 @@ public struct HADashboardGrid: Layout {
                 isSized[placement.row] = true
             }
         }
-        for (index, placement) in placements.enumerated() where placement.rowSpan > 1 {
-            let rows = placement.row ..< placement.row + placement.rowSpan
-            let current = rows.reduce(0) { $0 + rowHeights[$1] } + CGFloat(placement.rowSpan - 1) * rowSpacing
-            let missing = measured[index] - current
-            if missing > 0 {
+        for rowSpan in Set(placements.map(\.rowSpan)).sorted() where rowSpan > 1 {
+            var increases = [CGFloat](repeating: 0, count: rowCount)
+            for (index, placement) in placements.enumerated() where placement.rowSpan == rowSpan {
+                let rows = placement.row ..< placement.row + placement.rowSpan
+                let current = rows.reduce(0) { $0 + rowHeights[$1] } + CGFloat(placement.rowSpan - 1) * rowSpacing
+                let missing = measured[index] - current
+                guard missing > 0 else {
+                    continue
+                }
                 let unsized = rows.filter { !isSized[$0] }
                 let growing = unsized.isEmpty ? Array(rows) : unsized
                 for row in growing {
-                    rowHeights[row] += missing / CGFloat(growing.count)
+                    increases[row] = max(increases[row], missing / CGFloat(growing.count))
                 }
+            }
+            for row in 0 ..< rowCount where increases[row] > 0 {
+                rowHeights[row] += increases[row]
+                isSized[row] = true
             }
         }
 

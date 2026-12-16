@@ -610,3 +610,14 @@ A pass over tiles with features, next to the frontend's:
 - `HATileInfo` sets its two lines at the frontend's 20px and 16px line heights.
 - `HAControlNumberButtons` sets its value at 14pt medium and takes a height. A feature on a card is
   42pt tall (`--feature-height`), which the app passes to every feature control.
+
+From a real dashboard on a phone, later the same day:
+
+- `HADashboardGrid` took spanning children one after the other, so each could stretch a row the
+  one before it had already made tall enough, and the rows drifted apart (a gap under a two-row
+  tile). It takes them by span, fewest rows first, and all children of one span against the same
+  rows, as CSS grid does.
+- `HATileCard` takes an `inlineFeature`, drawn in the trailing half of the row beside the name:
+  the frontend's `features_position: inline`. Without it a wide tile's feature was drawn under the
+  name, in a card the grid had given one row, and ran into the card below.
+- `HABadge` takes an `image` in place of its icon (a person's photo).

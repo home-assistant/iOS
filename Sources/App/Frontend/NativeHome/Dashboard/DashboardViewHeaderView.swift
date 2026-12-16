@@ -35,9 +35,7 @@ struct DashboardViewHeaderView: View {
                 if !badges.isEmpty {
                     if view.header?.badgesWrap == .scroll {
                         // One row that scrolls sideways when it is longer than the screen, and
-                        // sits where the header's layout puts it when it is not. It is clipped to
-                        // the view's own width: let past it, the row runs under the bar a phone
-                        // with a vertical bar keeps beside the content.
+                        // sits where the header's layout puts it when it is not.
                         ViewThatFits(in: .horizontal) {
                             HStack(spacing: DesignSystem.Spaces.one) {
                                 ForEach(badges) { badge in
@@ -51,6 +49,10 @@ struct DashboardViewHeaderView: View {
                                     }
                                 }
                             }
+                            // The row runs past the view's margins and whatever bar the phone
+                            // keeps at its side, edge to edge, while it scrolls. Its frame stays
+                            // inside them, so it starts and ends clear of both.
+                            .modifier(Unclipped())
                         }
                     } else {
                         // As many rows as the badges need. A badge is never squeezed: its words
@@ -69,6 +71,19 @@ struct DashboardViewHeaderView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
+        }
+    }
+}
+
+private extension DashboardViewHeaderView {
+    /// Lets a scrolling row of badges show past its own frame, to the edges of the screen.
+    struct Unclipped: ViewModifier {
+        func body(content: Content) -> some View {
+            if #available(iOS 17.0, *) {
+                content.scrollClipDisabled()
+            } else {
+                content
+            }
         }
     }
 }

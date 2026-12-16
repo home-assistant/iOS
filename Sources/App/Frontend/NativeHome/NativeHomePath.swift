@@ -52,4 +52,29 @@ enum NativeHomePath {
         }
         return path.isEmpty ? nil : path
     }
+
+    // MARK: - Routes of a navigation stack
+
+    /// A view of one of the user's dashboards as an element of a native stack's path. Views of
+    /// the home dashboard are their own path there; these are told apart by their leading slash.
+    static func route(urlPath: String, viewId: String) -> String {
+        "/\(urlPath)/\(viewId)"
+    }
+
+    /// Whether an element of a native stack's path is a view of one of the user's dashboards.
+    static func isDashboardRoute(_ route: String) -> Bool {
+        route.hasPrefix("/")
+    }
+
+    /// The dashboard and view a route names, or `nil` for a view of the home dashboard.
+    static func dashboardLocation(forRoute route: String) -> (urlPath: String, viewPath: String?)? {
+        guard isDashboardRoute(route) else {
+            return nil
+        }
+        let components = route.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        guard let urlPath = components.first else {
+            return nil
+        }
+        return (urlPath, components.count > 1 ? components[1] : nil)
+    }
 }

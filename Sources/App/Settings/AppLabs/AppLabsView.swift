@@ -53,6 +53,12 @@ struct AppLabsView: View {
                     // A feature another one brings along is on whatever its own switch says, so
                     // the switch shows that and cannot be turned.
                     .disabled(feature.isImplied(in: appLabs.enabledFeatureIds))
+                    // The alternatives the experiment is trying, for whoever has it on.
+                    if feature == .nativeHome, feature.isEnabled(in: appLabs.enabledFeatureIds) {
+                        NavigationLink(L10n.Settings.AppLabs.NativeHome.configure) {
+                            NativeHomeConfigurationView()
+                        }
+                    }
                 } header: {
                     if feature == features.first {
                         Text(L10n.Settings.AppLabs.FeaturesSection.header)

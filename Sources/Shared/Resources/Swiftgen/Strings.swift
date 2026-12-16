@@ -4568,6 +4568,20 @@ public enum L10n {
       /// Usage Prediction integration is not loaded.
       public static var notLoaded: String { return L10n.tr("Localizable", "native_home.common_controls.not_loaded") }
     }
+    public enum Configuration {
+      public enum ViewPicker {
+        /// Bottom segmented picker
+        public static var bottomSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_segmented") }
+        /// Where a dashboard with several views lets you go between them.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.footer") }
+        /// Dashboard views
+        public static var header: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.header") }
+        /// Menu from the title
+        public static var titleMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.title_menu") }
+        /// Segmented picker at the top
+        public static var topSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.top_segmented") }
+      }
+    }
     public enum Cover {
       /// Close
       public static var close: String { return L10n.tr("Localizable", "native_home.cover.close") }
@@ -6104,6 +6118,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.title") }
       }
       public enum NativeHome {
+        /// Configure
+        public static var configure: String { return L10n.tr("Localizable", "settings.app_labs.native_home.configure") }
         /// Draws the Home dashboard and your own dashboards with native controls instead of the web page. A card with no native version yet shows a placeholder, and the menu of a view can show its web version. Replaces the Home Assistant sidebar with the native tab bar. Everything else still opens in the web view.
         public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
         /// Native Home

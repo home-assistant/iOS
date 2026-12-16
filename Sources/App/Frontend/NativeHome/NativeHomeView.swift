@@ -59,28 +59,10 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                     onEdit: { viewModel.edit() }
                 )
             }
-            .navigationDestination(for: String.self) { viewPath in
-                // A destination is built outside the stack's own modifiers, so it is given the
-                // context itself.
-                Group {
-                    if let view = viewModel.view(atPath: viewPath) {
-                        DashboardViewScreen(view: view)
-                            .navigationTitle(view.title ?? viewModel.title(forViewPath: viewPath) ?? "")
-                            .refreshable {
-                                await viewModel.reload()
-                            }
-                    }
-                }
-                .nativeHomeBarStyle()
-                .toolbar {
+            .navigationDestination(for: String.self) { route in
+                NativeHomeDestinationView(viewModel: viewModel, route: route, isHomeRoot: true) {
                     barItems
-                    NativeHomeMenuItem(
-                        viewModel: viewModel,
-                        editTitle: viewModel.editTitle(forViewPath: viewPath),
-                        onEdit: { viewModel.edit() }
-                    )
                 }
-                .environmentObject(viewModel.context)
             }
         }
         .environmentObject(viewModel.context)
@@ -88,6 +70,8 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
             await viewModel.start()
         }
         .onAppear {
+            // Screens of another dashboard pushed while another tab was showing are not this one's.
+            viewModel.popDashboardRoutes()
             viewModel.show(viewPath: frontendViewPath)
         }
         // The frontend moved on its own, by a link or a notification: follow it.

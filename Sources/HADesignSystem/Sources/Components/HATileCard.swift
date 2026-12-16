@@ -21,6 +21,7 @@ public struct HATileCard<Features: View>: View {
     private let onIconTap: (() -> Void)?
     private let showsIconBackground: Bool
     private let badge: HATileBadge?
+    private let inlineFeature: AnyView?
     private let features: Features
     @Environment(\.haCardFillsHeight) private var fillsHeight
 
@@ -37,6 +38,9 @@ public struct HATileCard<Features: View>: View {
     ///     area) passes `false`.
     ///   - badge: A small marker on the icon's corner: what a thermostat is doing, whether a
     ///     person is home.
+    ///   - inlineFeature: A control drawn beside the name instead of under it, in the trailing
+    ///     half of a wide tile: the frontend's `features_position: inline`. Erased, so that a tile
+    ///     without one keeps the type it had.
     ///   - features: Controls drawn under the tile's row, e.g. a slider or a mode select.
     public init(
         icon: MaterialDesignIcons,
@@ -49,6 +53,7 @@ public struct HATileCard<Features: View>: View {
         onIconTap: (() -> Void)? = nil,
         showsIconBackground: Bool = true,
         badge: HATileBadge? = nil,
+        inlineFeature: AnyView? = nil,
         @ViewBuilder features: () -> Features
     ) {
         self.icon = icon
@@ -61,6 +66,7 @@ public struct HATileCard<Features: View>: View {
         self.onIconTap = onIconTap
         self.showsIconBackground = showsIconBackground
         self.badge = badge
+        self.inlineFeature = inlineFeature
         self.features = features()
     }
 
@@ -103,6 +109,10 @@ public struct HATileCard<Features: View>: View {
                             .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
                             HATileInfo(primary: primary, secondary: secondary, alignment: .leading)
                         }
+                        // With a feature beside it, the icon and the name keep to the leading
+                        // half of the row between them.
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .modifier(LeadingHalf(isOn: inlineFeature != nil))
                     }
                 }
                 .padding(.horizontal, DesignSystem.Spaces.oneAndMicro)
@@ -123,11 +133,40 @@ public struct HATileCard<Features: View>: View {
                 .onTapGesture { onTap?() }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+                // The trailing half of the row, over the name's own: two equal halves, less the
+                // card's inset, as `width: calc(50% - …)` gives the frontend's.
+                .overlay(alignment: .trailing) {
+                    if let inlineFeature {
+                        GeometryReader { proxy in
+                            inlineFeature
+                                .frame(width: max(proxy.size.width / 2 - DesignSystem.Spaces.oneAndHalf, 0))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                                .padding(.trailing, DesignSystem.Spaces.oneAndHalf)
+                        }
+                    }
+                }
                 features
                     .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
                     .padding(.bottom, DesignSystem.Spaces.oneAndHalf)
             }
             .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// Keeps a view to the leading half of the width it is offered, when asked to.
+private struct LeadingHalf: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+                content
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: 1)
+            }
+        } else {
+            content
         }
     }
 }
