@@ -345,8 +345,15 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/app-logs"
           mkdir -p "$OUT"
-          for udid in $(xcrun simctl list devices booted --json | python3 -c 'import json, sys; print(" ".join(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds))'); do
-            group=$(xcrun simctl get_app_container "$udid" io.robbie.HomeAssistant.dev group.io.robbie.homeassistant.dev 2>/dev/null) || continue
+          BOOTED=$(xcrun simctl list devices booted --json | python3 -c '
+          import json, sys
+          for devices in json.load(sys.stdin)["devices"].values():
+              for device in devices:
+                  print(device["udid"])
+          ')
+          for udid in $BOOTED; do
+            group=$(xcrun simctl get_app_container "$udid" \
+              io.robbie.HomeAssistant.dev group.io.robbie.homeassistant.dev 2>/dev/null) || continue
             if [ -d "$group/logs" ]; then
               cp -R "$group/logs" "$OUT/$udid"
             fi
