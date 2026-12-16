@@ -1,23 +1,10 @@
 import Foundation
 import PromiseKit
-import SwiftUI
 
 public protocol DiskCache {
     func value<T: Codable>(for key: String) -> Promise<T>
     func set<T: Codable>(_ value: T, for key: String) -> Promise<Void>
     func delete(for key: String) -> Promise<Void>
-}
-
-private struct DiskCacheKey: EnvironmentKey {
-    static let defaultValue = Current.diskCache
-}
-
-// also in AppEnvironment
-public extension EnvironmentValues {
-    var diskCache: DiskCache {
-        get { self[DiskCacheKey.self] }
-        set { self[DiskCacheKey.self] = newValue }
-    }
 }
 
 public final class DiskCacheImpl: DiskCache {

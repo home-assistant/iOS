@@ -24,11 +24,29 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         super.tearDown()
     }
 
-    private func content(title: String = "Dishwasher", body: String = "Cycle complete.") -> UNNotificationContent {
+    private func content(
+        title: String = "Dishwasher",
+        subtitle: String = "",
+        body: String = "Cycle complete."
+    ) -> UNNotificationContent {
         let c = UNMutableNotificationContent()
         c.title = title
+        c.subtitle = subtitle
         c.body = body
         return c
+    }
+
+    private var doorSender: NotificationSenderInfo {
+        NotificationSenderInfo(
+            source: .mdi(
+                name: "mdi:door",
+                background: .red,
+                foreground: .white,
+                colorString: "#FF0000",
+                iconColorString: "#FFFFFF"
+            ),
+            senderName: "Front Door"
+        )
     }
 
     func testBuildIntent_mdi_setsSenderNameAndImage() async {
@@ -117,6 +135,42 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         )
     }
 
+    func testBuildIntent_withoutSubtitle_isDirectConversation() async {
+        let intent = await decorator.buildIntent(sender: doorSender, title: "Front Door", body: "Opened", api: api)
+
+        XCTAssertNil(intent.speakableGroupName)
+        XCTAssertNil(intent.recipients)
+        XCTAssertNil(intent.image(forParameterNamed: \.speakableGroupName))
+    }
+
+    func testBuildIntent_withSubtitle_usesSubtitleAsGroupName() async {
+        let direct = await decorator.buildIntent(sender: doorSender, title: "Front Door", body: "Opened", api: api)
+        let intent = await decorator.buildIntent(
+            sender: doorSender,
+            title: "Front Door",
+            subtitle: "Hallway",
+            body: "Opened",
+            api: api
+        )
+
+        XCTAssertEqual(intent.speakableGroupName?.spokenPhrase, "Hallway")
+        XCTAssertEqual(intent.recipients?.count, 2)
+        XCTAssertEqual(intent.recipients?.filter(\.isMe).count, 1)
+        XCTAssertEqual(intent.sender?.displayName, "Front Door")
+        XCTAssertNotNil(intent.image(forParameterNamed: \.speakableGroupName))
+        XCTAssertNotEqual(intent.conversationIdentifier, direct.conversationIdentifier)
+    }
+
+    func testDecorate_withSubtitle_keepsSubtitle() async {
+        let original = content(subtitle: "Kitchen")
+
+        let result = await decorator.decorate(content: original, sender: doorSender, api: api)
+
+        XCTAssertFalse(result === original, "a notification with a subtitle must still be decorated")
+        XCTAssertEqual(result.subtitle, "Kitchen")
+        XCTAssertEqual(result.body, "Cycle complete.")
+    }
+
     func testBuildIntent_iconURL_cacheHit_skipsDownload() async throws {
         let url = try XCTUnwrap(URL(string: "https://example.com/avatar.png"))
         let pngBytes = makeRedPNG()
@@ -176,6 +230,45 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         )
         XCTAssertNil(intent.sender?.image, "failed download must produce a nil image, not crash")
         XCTAssertEqual(intent.sender?.displayName, "Alex", "we still build a sender so styling proceeds")
+    }
+
+    func testBuildIntent_iconURL_withoutAPI_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/no-api.png"))
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: nil)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertNil(cache.data(forKey: notificationIconCacheKey(for: url, serverID: nil)))
+    }
+
+    func testBuildIntent_iconURL_notAnImage_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/not-an-image.png"))
+        let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
+            HTTPStubsResponse(data: Data("definitely not a picture".utf8), statusCode: 200, headers: nil)
+        }
+        defer { HTTPStubs.removeStub(stubDesc) }
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: api)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertTrue(cache.store.isEmpty, "an undecodable download must not be cached")
+    }
+
+    func testBuildIntent_iconURL_tooLarge_hasNoImage() async throws {
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/huge.png"))
+        let huge = Data(count: 5 * 1024 * 1024 + 1)
+        let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
+            HTTPStubsResponse(data: huge, statusCode: 200, headers: nil)
+        }
+        defer { HTTPStubs.removeStub(stubDesc) }
+        let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
+
+        let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: api)
+
+        XCTAssertNil(intent.sender?.image)
+        XCTAssertTrue(cache.store.isEmpty, "an oversized download must not be cached")
     }
 
     private func makeRedPNG() -> Data {

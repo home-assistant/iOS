@@ -113,7 +113,7 @@ actor WyomingSpeechSynthesizer {
     ///
     /// The synthesiser produces integer buffers for the built-in voices and float ones for some
     /// downloaded and personal voices, so both are handled rather than one being assumed away.
-    private static func int16Samples(from buffer: AVAudioPCMBuffer) -> Data {
+    static func int16Samples(from buffer: AVAudioPCMBuffer) -> Data {
         let frameLength = Int(buffer.frameLength)
         // Interleaved buffers pack the channels together, so a stereo voice is thinned to its first
         // channel rather than read as twice as many mono frames.

@@ -53,7 +53,7 @@ public struct WatchWidgetServerCredential: Codable, Equatable {
     }
 
     /// The OAuth `client_id` to present when refreshing a token, matching the value used during
-    /// onboarding (`OnboardingAuthDetails`) and by `AuthenticationRoutes`.
+    /// onboarding and by every token request (`HAAuthClient.homeAssistant(isDebug:)` in Shared).
     public static func clientID(isDebug: Bool) -> String {
         isDebug ? "https://home-assistant.io/iOS/dev-auth" : "https://home-assistant.io/iOS"
     }

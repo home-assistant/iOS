@@ -49,7 +49,7 @@ struct WidgetTodoListView: View {
             refreshControl: { label in
                 AnyView(
                     Button(intent: TodoListRefreshAppIntent()) {
-                        label.invalidatableContent()
+                        label
                     }
                     .buttonStyle(.plain)
                 )

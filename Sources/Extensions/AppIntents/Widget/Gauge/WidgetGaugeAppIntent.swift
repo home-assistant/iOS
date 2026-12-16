@@ -123,7 +123,7 @@ struct WidgetGaugeAppIntent: WidgetConfigurationIntent {
 
     @Parameter(
         title: .init("widgets.gauge.parameters.script", defaultValue: "Script"),
-        default: nil
+        optionsProvider: WidgetGaugeScriptOptionsProvider()
     )
     var script: IntentScriptEntity?
 

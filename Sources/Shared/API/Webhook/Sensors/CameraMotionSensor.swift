@@ -36,7 +36,7 @@ final class CameraMotionSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorPr
 /// Reports motion detected by the device's front camera using frame differencing.
 /// Intended for kiosk/wall-mounted devices: capture only works while the app is
 /// in the foreground. iOS/iPadOS only.
-final class CameraMotionSensor: SensorProvider {
+final class CameraMotionSensor: AppProcessSensorProvider {
     public enum CameraMotionError: Error, Equatable {
         case unavailable
     }

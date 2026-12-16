@@ -92,6 +92,55 @@ struct ClipboardWriteMessageHandlerTests {
         #expect(replyError == "Malformed clipboard message")
     }
 
+    /// A message from the web view itself carries its frame's address and origin; on the main thread the
+    /// write happens in place.
+    @Test @MainActor func writesTextSentFromAnIngressFrame() throws {
+        ServerFixture.reset()
+        var writtenText: String?
+        var replies: [String?] = []
+        let handler = ClipboardWriteMessageHandler(
+            server: ServerFixture.withRemoteConnection,
+            writeToPasteboard: { writtenText = $0 }
+        )
+        let origin = try #require(StubSecurityOrigin.make())
+        let request = try URLRequest(url: #require(URL(
+            string: "https://external.example.com/api/hassio_ingress/music_assistant"
+        )))
+        let message = FramedScriptMessage(
+            body: ["text": "copied in place"],
+            frameInfo: StubFrameInfo(isMainFrame: false, request: request, origin: origin)
+        )
+
+        handler.userContentController(WKUserContentController(), didReceive: message) { _, error in
+            replies.append(error)
+        }
+
+        #expect(writtenText == "copied in place")
+        #expect(replies == [nil])
+    }
+
+    @Test func rejectsAnIngressMessageThatIsNotAnObject() {
+        ServerFixture.reset()
+        var didWrite = false
+        var replyError: String?
+        let handler = ClipboardWriteMessageHandler(
+            server: ServerFixture.withRemoteConnection,
+            writeToPasteboard: { _ in didWrite = true }
+        )
+
+        handler.handleMessage(
+            body: "just text",
+            requestURL: URL(string: "https://external.example.com/api/hassio_ingress/music_assistant")!,
+            scheme: "https",
+            host: "external.example.com",
+            port: 443,
+            replyHandler: { _, error in replyError = error }
+        )
+
+        #expect(!didWrite)
+        #expect(replyError == "Malformed clipboard message")
+    }
+
     @Test @MainActor func userScriptOnlyInstallsClipboardShimForIngressDocuments() {
         let script = ClipboardWriteMessageHandler.userScript
 

@@ -30,11 +30,21 @@ struct AddEntityToAppIntent: AppIntent {
         Summary("Add \(\.$entity) to \(\.$destination)")
     }
 
-    @Parameter(title: .init("app_intents.add_to.entity.name", defaultValue: "Entity"))
+    @Parameter(
+        title: .init("app_intents.add_to.entity.name", defaultValue: "Entity"),
+        description: .init(
+            "app_intents.add_to.entity.description",
+            defaultValue: "The device or sensor to add, such as a light, a switch or a scene"
+        )
+    )
     var entity: HAAppEntityAppIntentEntity
 
     @Parameter(
         title: .init("app_intents.add_to.destination.name", defaultValue: "Destination"),
+        description: .init(
+            "app_intents.add_to.destination.description",
+            defaultValue: "Where to add it: the Apple Watch, CarPlay quick access or the Mac toolbar"
+        ),
         optionsProvider: EntityAddToDestinationOptionsProvider()
     )
     var destination: EntityAddToDestinationAppEnum
@@ -70,3 +80,8 @@ struct AddEntityToAppIntent: AppIntent {
         return .result(dialog: .init(stringLiteral: dialog))
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension AddEntityToAppIntent: ToolIntent {}
+#endif

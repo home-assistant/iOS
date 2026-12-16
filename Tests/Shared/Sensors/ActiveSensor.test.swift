@@ -91,6 +91,37 @@ class ActiveSensorTests: XCTestCase {
         signaler.activeStateDidChange(for: activeState)
         XCTAssertTrue(didSignal)
     }
+
+    func testSignalerObservesTheActiveStateOnce() {
+        let signaler = ActiveSensorUpdateSignaler(signal: {})
+
+        signaler.observe()
+        signaler.observe()
+        XCTAssertTrue(signaler.isObserving)
+
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
+        signaler.stopObserving()
+        XCTAssertFalse(signaler.isObserving)
+    }
+
+    func testIdleTimeSettingDisplaysTheDuration() throws {
+        activeState.overrideCanTrackActiveStatus = true
+        activeState.overrideIsActive = true
+
+        let sensors = try hang(ActiveSensor(request: request).sensors())
+        let display = try XCTUnwrap(sensors[0].Settings.lazy.compactMap { setting -> ((Double?) -> String?)? in
+            if case let .stepper(_, _, _, _, _, displayValueFor) = setting.type {
+                return displayValueFor
+            }
+            return nil
+        }.first)
+
+        XCTAssertNotNil(display(1))
+        XCTAssertEqual(display(1), display(1.0))
+        XCTAssertNotEqual(display(1), display(2))
+        XCTAssertEqual(display(nil), display(0))
+    }
 }
 
 private class FakeActiveStateManager: ActiveStateManager {

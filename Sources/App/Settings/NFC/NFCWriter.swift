@@ -5,6 +5,15 @@ import PromiseKit
 import Shared
 
 class NFCWriter: NSObject, NFCNDEFReaderSessionDelegate {
+    /// What writing a tag asks of its session: `NFCNDEFReaderSession`, or a stand-in in tests.
+    protocol Session: AnyObject {
+        var alertMessage: String { get set }
+        func connect(to tag: any NFCNDEFTag, completionHandler: @escaping @Sendable ((any Error)?) -> Void)
+        func restartPolling()
+        func invalidate()
+        func invalidate(errorMessage: String)
+    }
+
     private var readerSession: NFCNDEFReaderSession!
     public let promise: Promise<NFCNDEFMessage>
     private let seal: Resolver<NFCNDEFMessage>
@@ -28,13 +37,24 @@ class NFCWriter: NSObject, NFCNDEFReaderSessionDelegate {
         }
     }
 
-    init(requiredPayload: [NFCNDEFPayload], optionalPayload: [NFCNDEFPayload], alertMessage: String) {
+    /// - Parameter beginSession: Starts the writer's session showing the alert message; tests pass one
+    ///   that starts nothing.
+    init(
+        requiredPayload: [NFCNDEFPayload],
+        optionalPayload: [NFCNDEFPayload],
+        alertMessage: String,
+        beginSession: (NFCWriter, String) -> Void = { $0.beginSession(alertMessage: $1) }
+    ) {
         self.requiredMessage = NFCNDEFMessage(records: requiredPayload)
         self.optionalMessage = NFCNDEFMessage(records: requiredPayload + optionalPayload)
         (self.promise, self.seal) = Promise<NFCNDEFMessage>.pending()
 
         super.init()
-        self.readerSession = NFCNDEFReaderSession(
+        beginSession(self, alertMessage)
+    }
+
+    private func beginSession(alertMessage: String) {
+        readerSession = NFCNDEFReaderSession(
             delegate: self,
             queue: nil,
             invalidateAfterFirstRead: false
@@ -72,6 +92,10 @@ class NFCWriter: NSObject, NFCNDEFReaderSessionDelegate {
     }
 
     func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [NFCNDEFTag]) {
+        write(to: tags, in: session)
+    }
+
+    func write(to tags: [NFCNDEFTag], in session: Session) {
         guard let tag = tags.first else {
             return
         }
@@ -126,4 +150,6 @@ class NFCWriter: NSObject, NFCNDEFReaderSessionDelegate {
         }
     }
 }
+
+extension NFCNDEFReaderSession: NFCWriter.Session {}
 #endif

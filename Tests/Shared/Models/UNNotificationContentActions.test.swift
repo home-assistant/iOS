@@ -31,6 +31,24 @@ final class UNNotificationContentActionsTests: XCTestCase {
         return content
     }
 
+    func testRepeatedActionIdentifiersAreMadeUnique() {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["actions": [
+            ["action": "OPEN", "title": "Open"],
+            ["action": "OPEN", "title": "Open again"],
+            ["action": "OPEN", "title": "And again"],
+        ]]
+
+        let identifiers = content.userInfoActionConfigs.map(\.identifier)
+
+        XCTAssertEqual(identifiers, [
+            "OPEN",
+            UNNotificationContent.combinedAction(base: "OPEN", appended: "2"),
+            UNNotificationContent.combinedAction(base: "OPEN", appended: "3"),
+        ])
+        XCTAssertEqual(UNNotificationContent.uncombinedAction(from: identifiers[2]), "OPEN")
+    }
+
     func testUsesSnoozeActionsWhenPayloadHasNoActions() {
         let actions = content(actions: nil).userInfoActions
         let identifiers = actions.map(\.identifier)

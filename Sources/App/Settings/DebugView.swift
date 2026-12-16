@@ -40,6 +40,20 @@ struct DebugView: View {
 
     private static let resetAppToastID = "debug-reset-app"
 
+    /// Wipes the app's local data while resetting the app. Tests swap it so a reset leaves the test
+    /// host's own data alone.
+    var clearLocalData: () -> Void = {
+        resetStores()
+        setDefaults()
+    }
+
+    /// Starts a new push registration while resetting the app, in place of `resetPushID()`. Tests set
+    /// it to stay off Firebase.
+    var resetPushRegistration: (() async -> Void)?
+
+    /// How long a reset waits, once a server's token is revoked, before disconnecting from it.
+    var serverDisconnectDelay = 13
+
     private static let deleteKeychainDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -596,10 +610,28 @@ struct DebugView: View {
             }
             .pickerStyle(.menu)
 
+            // Last, so the rows above keep their places.
+            Button {
+                simulateSecurityAlert()
+            } label: {
+                linkContent(
+                    image: .init(systemSymbol: .exclamationmarkTriangle),
+                    title: L10n.Settings.Developer.SimulateSecurityAlert.title
+                )
+            }
         } header: {
             Text(verbatim: L10n.Settings.Developer.header)
         } footer: {
             Text(verbatim: L10n.Settings.Developer.footer)
+        }
+    }
+
+    /// Shows a sample security alert the way a real one shows at launch, over the frontend.
+    func simulateSecurityAlert() {
+        let alert = ServerAlert.simulated(message: L10n.Settings.Developer.SimulateSecurityAlert.message)
+        dismissSettings()
+        Current.sceneManager.appCoordinator.done { coordinator in
+            coordinator.show(alert: alert)
         }
     }
 
@@ -701,7 +733,7 @@ struct DebugView: View {
             resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.revokingToken(api.server.info.name)
             await revokeToken(api: api)
             resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.disconnecting(api.server.info.name)
-            await wait(seconds: 13)
+            await wait(seconds: serverDisconnectDelay)
             api.connection.disconnect()
         }
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.removingServers
@@ -711,10 +743,9 @@ struct DebugView: View {
         }
         Current.resetAPICache(for: removedServerIdentifiers)
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.clearingDatabases
-        resetStores()
-        setDefaults()
+        clearLocalData()
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.resettingPushRegistration
-        await resetPushID()
+        await (resetPushRegistration ?? resetPushID)()
         resetAppToastMessage = L10n.Settings.Debugging.ResetApp.Toast.finishing
         await minimumToastDuration
         toastProgressTask.cancel()

@@ -7,8 +7,8 @@ import Shared
 @available(macOS 13.0, watchOS 9.4, *)
 struct DimmableLightAppEntity: AppEntity, EntityContextRepresentable {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: .init(
-        "app_intents.dimmable_light.entity.name",
-        defaultValue: "Light"
+        "app_intents.dimmable_light.type_name",
+        defaultValue: "Dimmable light"
     ))
 
     static let defaultQuery = DimmableLightAppEntityQuery()
@@ -16,10 +16,10 @@ struct DimmableLightAppEntity: AppEntity, EntityContextRepresentable {
     var id: String
     var serverId: String
     var iconName: String
-    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
-    var entityId: String
     @Property(title: .init("app_intents.entity.property.name", defaultValue: "Name"))
     var displayString: String
+    @Property(title: .init("app_intents.entity.property.entity_id", defaultValue: "Entity ID"))
+    var entityId: String
     @Property(title: .init("app_intents.entity.property.area", defaultValue: "Area"))
     var areaName: String?
     @Property(title: .init("app_intents.entity.property.device", defaultValue: "Device"))

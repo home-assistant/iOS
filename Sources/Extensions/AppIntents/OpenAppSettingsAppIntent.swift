@@ -8,8 +8,8 @@ struct OpenAppSettingsAppIntent: AppIntent {
     )
 
     static var description = IntentDescription(.init(
-        "app_intents.open_app_settings.description",
-        defaultValue: "Opens the companion app directly in its settings"
+        "app_intents.open_app_settings.description.v2",
+        defaultValue: "Opens the settings of the Home Assistant app"
     ))
 
     static var openAppWhenRun: Bool = true
@@ -35,3 +35,8 @@ struct OpenAppSettingsAppIntent: AppIntent {
         return .result()
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension OpenAppSettingsAppIntent: ToolIntent {}
+#endif

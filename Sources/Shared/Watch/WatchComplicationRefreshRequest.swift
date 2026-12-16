@@ -21,15 +21,15 @@ public enum WatchComplicationRefreshRequest {
     static let requestedAtKey = "requestedAt"
 
     /// Request a refresh. Safe to call when no watch is around — it just logs and returns.
-    public static func send() {
-        guard case .paired(.installed) = Communicator.shared.currentWatchState else {
+    public static func send(using communicator: WatchConnectivityManager = Communicator.shared) {
+        guard case .paired(.installed) = communicator.currentWatchState else {
             Current.Log.verbose("Skip watch complication refresh request: watch unavailable")
             return
         }
         let info = HAWatchConnectivity.ComplicationInfo(content: [
             requestedAtKey: Current.date().timeIntervalSince1970,
         ])
-        Communicator.shared.transfer(info) { result in
+        communicator.transfer(info) { result in
             switch result {
             case let .success(remaining):
                 Current.Log.info("Requested watch complication refresh (\(remaining) transfers left today)")

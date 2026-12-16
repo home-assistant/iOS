@@ -7,7 +7,13 @@ struct IntentActionEntityQuery: EntityQuery, EntityStringQuery {
     var intent
 
     func entities(for identifiers: [String]) async throws -> [IntentActionEntity] {
-        let actions = try await actionEntities().flatMap(\.1)
+        try await Self.entities(for: identifiers, server: intent?.server.shortcutServer())
+    }
+
+    /// Takes the server rather than reading the intent's, which only the system can fill in, so the
+    /// lookup can be tested.
+    static func entities(for identifiers: [String], server: Server?) async throws -> [IntentActionEntity] {
+        let actions = try await actionEntities(server: server).flatMap(\.1)
         let matchedActions = actions.filter { identifiers.contains($0.id) }
         let matchedIdentifiers = Set(matchedActions.map(\.id))
         let fallbackActions = identifiers
@@ -17,16 +23,16 @@ struct IntentActionEntityQuery: EntityQuery, EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<IntentActionEntity> {
-        try await actionCollection(matching: string)
+        try await Self.actionCollection(server: intent?.server.shortcutServer(), matching: string)
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<IntentActionEntity> {
-        try await actionCollection()
+        try await Self.actionCollection(server: intent?.server.shortcutServer())
     }
 
-    private func actionCollection(matching string: String? = nil) async throws
+    static func actionCollection(server: Server?, matching string: String? = nil) async throws
         -> IntentItemCollection<IntentActionEntity> {
-        let sections = try await actionEntities().map { server, actions in
+        let sections = try await actionEntities(server: server).map { server, actions in
             let filteredActions: [IntentActionEntity]
             if let string, string.isEmpty == false {
                 filteredActions = actions.filter {
@@ -45,8 +51,8 @@ struct IntentActionEntityQuery: EntityQuery, EntityStringQuery {
         return .init(sections: sections)
     }
 
-    private func actionEntities() async throws -> [(Server, [IntentActionEntity])] {
-        guard let server = intent?.server.shortcutServer() else {
+    private static func actionEntities(server: Server?) async throws -> [(Server, [IntentActionEntity])] {
+        guard let server else {
             return []
         }
 

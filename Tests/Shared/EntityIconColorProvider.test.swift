@@ -232,4 +232,23 @@ struct EntityIconColorProviderTests {
         color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         return [red, green, blue, alpha]
     }
+
+    /// The hue is measured from whichever channel is brightest.
+    @Test func rgbToHSVTakesTheHueFromTheBrightestChannel() {
+        #expect(EntityIconColorProvider.rgb2hsv([255, 0, 0]) == [0, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 255, 0]) == [120, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 0, 255]) == [240, 1, 255])
+        #expect(EntityIconColorProvider.rgb2hsv([0, 0, 0]) == [0, 0, 0])
+    }
+
+    /// A light that reports only hue and saturation still gets a live color.
+    @Test func aLightWithOnlyHueAndSaturationIsColored() {
+        #expect(EntityIconColorProvider.liveColor(domain: "light", rgbColor: nil, hsColor: [30, 50]) != nil)
+        #expect(EntityIconColorProvider.liveColor(domain: "light", rgbColor: nil, hsColor: [30]) == nil)
+    }
+
+    @Test func slugsLoseLeadingAndTrailingDelimiters() {
+        #expect(EntityStateColor.slugify("  Heat Cool! ") == "heat_cool")
+        #expect(EntityStateColor.slugify("--") == "unknown")
+    }
 }

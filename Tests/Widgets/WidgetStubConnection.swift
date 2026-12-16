@@ -30,13 +30,19 @@ final class WidgetStubConnection: HAConnection {
     private var subscribedRequests: [HARequest] = []
     private let respond: Responder
     private let subscriptionResponder: SubscriptionResponder
+    private let subscriptionQueue: DispatchQueue?
 
+    /// - Parameter subscriptionQueue: Where a subscription's answer is delivered. Nil delivers it from
+    ///   inside `subscribe`; a queue delivers it afterwards, for callers such as HAKit's caches that
+    ///   subscribe while holding a lock the answer needs.
     init(
         respond: @escaping Responder,
-        subscriptions: @escaping SubscriptionResponder = { _ in (nil, []) }
+        subscriptions: @escaping SubscriptionResponder = { _ in (nil, []) },
+        subscriptionQueue: DispatchQueue? = nil
     ) {
         self.respond = respond
         self.subscriptionResponder = subscriptions
+        self.subscriptionQueue = subscriptionQueue
     }
 
     /// Every subscription made so far, in order.
@@ -106,11 +112,18 @@ final class WidgetStubConnection: HAConnection {
         lock.unlock()
         let cancellable = HAMockCancellable {}
         let (result, events) = subscriptionResponder(request)
-        if let result {
-            initiated(result)
+        let deliver = {
+            if let result {
+                initiated(result)
+            }
+            for event in events {
+                handler(cancellable, event)
+            }
         }
-        for event in events {
-            handler(cancellable, event)
+        if let subscriptionQueue {
+            subscriptionQueue.async(execute: deliver)
+        } else {
+            deliver()
         }
         return cancellable
     }

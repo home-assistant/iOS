@@ -340,7 +340,7 @@ final class CarPlayServersListTemplate: CarPlayTemplateProvider {
         item.accessoryType = .none
         item.handler = { [weak self] _, completion in
             self?.viewModel.setTTSPlaybackStrategy(strategy)
-            self?.navigator?.popTemplate(animated: true, completion: nil)
+            self?.navigator?.popTemplate(animated: true, completion: CarPlayCompletion.logFailure)
             completion()
         }
         return item

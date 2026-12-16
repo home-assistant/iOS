@@ -4,8 +4,16 @@ import Shared
 import SwiftUI
 
 struct KeychainExplorerView: View {
+    /// Reads the keychain; `SecItemCopyMatching` outside of tests.
+    typealias CopyMatching = (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+
     @State private var sections: [KeychainSection] = []
     @State private var loadError: String?
+    private let copyMatching: CopyMatching
+
+    init(copyMatching: @escaping CopyMatching = SecItemCopyMatching) {
+        self.copyMatching = copyMatching
+    }
 
     var body: some View {
         List {
@@ -47,7 +55,7 @@ struct KeychainExplorerView: View {
 
     private func loadItems() {
         do {
-            let items = try KeychainGenericPasswordItem.loadAll()
+            let items = try KeychainGenericPasswordItem.loadAll(copyMatching: copyMatching)
             let groupedItems = Dictionary(grouping: items, by: \.serviceName)
             sections = groupedItems.keys.sorted().map { serviceName in
                 KeychainSection(
@@ -190,7 +198,7 @@ private struct KeychainGenericPasswordItem: Identifiable {
         return prettyString
     }
 
-    static func loadAll() throws -> [KeychainGenericPasswordItem] {
+    static func loadAll(copyMatching: KeychainExplorerView.CopyMatching) throws -> [KeychainGenericPasswordItem] {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecMatchLimit as String: kSecMatchLimitAll,
@@ -200,7 +208,7 @@ private struct KeychainGenericPasswordItem: Identifiable {
         ]
 
         var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = copyMatching(query as CFDictionary, &result)
 
         switch status {
         case errSecSuccess:

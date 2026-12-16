@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import PromiseKit
 @testable import Shared
@@ -12,6 +13,20 @@ struct NotificationCommandManagerRoutingTests {
         var payloads: [[String: Any]] = []
         func handle(_ payload: [String: Any]) -> Promise<Void> {
             payloads.append(payload)
+            return .value(())
+        }
+    }
+
+    private final class SubmittingAPI: HomeAssistantAPI {
+        private(set) var submitted: [(LocationUpdateTrigger, CLLocation?)] = []
+
+        override func SubmitLocation(
+            updateType: LocationUpdateTrigger,
+            location reportedLocation: CLLocation?,
+            rawLocation: CLLocation? = nil,
+            zone: AppZone?
+        ) -> Promise<Void> {
+            submitted.append((updateType, reportedLocation))
             return .value(())
         }
     }
@@ -66,6 +81,36 @@ struct NotificationCommandManagerRoutingTests {
             "homeassistant": ["command": "request_location_update"],
         ]))
         #expect(error != nil)
+    }
+
+    @Test func locationRequestsSubmitAFreshLocationToEveryServer() async {
+        let store = Current.settingsStore
+        let previous = store.locationSources
+        defer { store.locationSources = previous }
+        var sources = previous
+        sources.pushNotifications = true
+        store.locationSources = sources
+
+        let servers = FakeServerManager(initial: 0)
+        let server = servers.add(identifier: "location-request", serverInfo: .fake())
+        let api = SubmittingAPI(server: server)
+        Current.servers = servers
+        Current.cachedApis = [server.identifier: api]
+        let location = CLLocation(latitude: 52.37, longitude: 4.89)
+        var requestedTriggers: [LocationUpdateTrigger] = []
+        Current.location.oneShotLocation = { trigger, _ in
+            requestedTriggers.append(trigger)
+            return .value(location)
+        }
+
+        let error = await settle(NotificationCommandManager().handle([
+            "homeassistant": ["command": "request_location_update"],
+        ]))
+
+        #expect(error == nil)
+        #expect(requestedTriggers == [.PushNotification])
+        #expect(api.submitted.map(\.0) == [.PushNotification])
+        #expect(api.submitted.first?.1 === location)
     }
 
     @Test func widgetAndComplicationCommandsComplete() async {

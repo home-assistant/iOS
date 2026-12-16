@@ -42,6 +42,15 @@ final class CarPlayAssistTonePlayer: NSObject, CarPlayAssistTonePlayerProtocol {
     private var player: AVAudioPlayer?
     private var completion: (() -> Void)?
     private var cachedToneData: [Tone: Data] = [:]
+    private let makePlayer: (Data) throws -> AVAudioPlayer
+
+    init(makePlayer: @escaping (Data) throws -> AVAudioPlayer = CarPlayAssistTonePlayer.makeWAVPlayer) {
+        self.makePlayer = makePlayer
+    }
+
+    static func makeWAVPlayer(data: Data) throws -> AVAudioPlayer {
+        try AVAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue)
+    }
 
     /// Plays `tone` through the currently configured audio session. `completion` runs once
     /// playback finishes or fails to start; it does not run if the tone is interrupted by
@@ -54,7 +63,7 @@ final class CarPlayAssistTonePlayer: NSObject, CarPlayAssistTonePlayerProtocol {
             player = nil
 
             do {
-                let player = try AVAudioPlayer(data: toneData(for: tone), fileTypeHint: AVFileType.wav.rawValue)
+                let player = try makePlayer(toneData(for: tone))
                 player.delegate = self
                 player.prepareToPlay()
                 self.player = player

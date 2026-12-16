@@ -19,15 +19,21 @@ struct SetTemperatureAppIntent: AppIntent {
         Summary("Set \(\.$entity) to \(\.$temperature)")
     }
 
-    @Parameter(title: .init("app_intents.set_temperature.parameter.entity", defaultValue: "Thermostat"))
+    @Parameter(
+        title: .init("app_intents.set_temperature.parameter.entity", defaultValue: "Thermostat"),
+        description: .init(
+            "app_intents.set_temperature.parameter.entity.description",
+            defaultValue: "The thermostat to adjust"
+        )
+    )
     var entity: ThermostatAppEntity
 
-    /// Bounded so a slip of the tongue cannot ask for something absurd. The literals mirror
-    /// `ClimateControlState.defaultMinTemperature` and `defaultMaxTemperature`, which App Intents
-    /// cannot reference here because the range must be a compile-time constant; a test pins them.
     @Parameter(
         title: .init("app_intents.set_temperature.parameter.temperature", defaultValue: "Temperature"),
-        inclusiveRange: (7, 35)
+        description: .init(
+            "app_intents.set_temperature.parameter.temperature.description",
+            defaultValue: "The target temperature, as a number in the unit the home uses"
+        )
     )
     var temperature: Double
 
@@ -75,3 +81,8 @@ struct SetTemperatureAppIntent: AppIntent {
         )
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension SetTemperatureAppIntent: ToolIntent {}
+#endif

@@ -66,12 +66,15 @@ struct SensorDetailView: View {
         }
     }
 
-    static func settingsSection(from settings: [WebhookSensorSetting]) -> [AnyView] {
+    static func settingsSection(
+        from settings: [WebhookSensorSetting],
+        idiom: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom
+    ) -> [AnyView] {
         settings.flatMap { setting -> [AnyView] in
             if case let .credentials(fields) = setting.type {
                 return credentialRows(fields: fields, footer: setting.subtitle)
             }
-            let row = makeRow(for: setting)
+            let row = makeRow(for: setting, idiom: idiom)
             guard let subtitle = setting.subtitle else { return [row] }
             return [AnyView(
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
@@ -95,7 +98,7 @@ struct SensorDetailView: View {
         return rows
     }
 
-    private static func makeRow(for setting: WebhookSensorSetting) -> AnyView {
+    private static func makeRow(for setting: WebhookSensorSetting, idiom: UIUserInterfaceIdiom) -> AnyView {
         {
             switch setting.type {
             case let .switch(getter, setter):
@@ -108,7 +111,7 @@ struct SensorDetailView: View {
                     }
                 )
             case let .stepper(getter, setter, minimum, maximum, step, displayValueFor):
-                if UIDevice.current.userInterfaceIdiom == .mac {
+                if idiom == .mac {
                     return AnyView(
                         SensorDetailsDecimalStepper(
                             title: setting.title,

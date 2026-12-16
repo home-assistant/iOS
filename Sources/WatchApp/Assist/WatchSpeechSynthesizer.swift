@@ -3,12 +3,26 @@ import Foundation
 import Shared
 
 protocol WatchSpeechSynthesizing: AnyObject {
+    /// Called when an utterance finished speaking, not when it was stopped.
+    var onFinished: (() -> Void)? { get set }
     func speak(_ payload: AssistOnDeviceTTSPayload)
     func stop()
 }
 
-final class WatchSpeechSynthesizer: NSObject, WatchSpeechSynthesizing {
+final class WatchSpeechSynthesizer: NSObject, WatchSpeechSynthesizing, AVSpeechSynthesizerDelegate {
+    var onFinished: (() -> Void)?
     private let synthesizer = AVSpeechSynthesizer()
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onFinished?()
+        }
+    }
 
     func speak(_ payload: AssistOnDeviceTTSPayload) {
         synthesizer.stopSpeaking(at: .immediate)

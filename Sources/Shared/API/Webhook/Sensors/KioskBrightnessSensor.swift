@@ -8,9 +8,15 @@ import UIKit
 final class KioskBrightnessSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProviderUpdateSignaler {
     private var cancellable: AnyCancellable?
     private let signal: () -> Void
+    private let notificationCenter: NotificationCenter
 
-    init(signal: @escaping () -> Void) {
+    convenience init(signal: @escaping () -> Void) {
+        self.init(signal: signal, notificationCenter: .default)
+    }
+
+    init(signal: @escaping () -> Void, notificationCenter: NotificationCenter) {
         self.signal = signal
+        self.notificationCenter = notificationCenter
         super.init(relatedSensorsIds: [
             .kioskBrightness,
         ])
@@ -22,7 +28,7 @@ final class KioskBrightnessSensorUpdateSignaler: BaseSensorUpdateSignaler, Senso
         #if os(iOS) && !targetEnvironment(macCatalyst)
         // Control Center / hardware changes can fire many notifications in quick succession; debounce so
         // we send a single sensor update once the brightness settles, instead of a burst of webhooks.
-        cancellable = NotificationCenter.default.publisher(for: UIScreen.brightnessDidChangeNotification)
+        cancellable = notificationCenter.publisher(for: UIScreen.brightnessDidChangeNotification)
             .debounce(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.signal()

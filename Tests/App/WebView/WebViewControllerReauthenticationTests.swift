@@ -92,6 +92,38 @@ final class WebViewControllerReauthenticationTests: XCTestCase {
         XCTAssertTrue(sut.presentedViewController is UIAlertController)
     }
 
+    /// Logging in again takes the login page down, leaves the logged-out state and reloads the frontend.
+    func testASuccessfulLoginLeavesTheLoggedOutState() async throws {
+        // A closed loopback port: neither the login page nor the reload reaches a real instance.
+        let controller = WebViewController(server: .fake(identifier: "logged-in-again") {
+            $0.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+        })
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.loadViewIfNeeded()
+        controller.showLoggedOutState()
+        XCTAssertTrue(controller.didLogOut)
+        let reauthenticator = with(ServerReauthenticator()) {
+            $0.clientCertificateRequirement = { _ in .value(false) }
+            $0.fetchToken = { _, _, _, _ in
+                .value(TokenInfo(accessToken: "new-access", refreshToken: "new-refresh", expiration: .distantFuture))
+            }
+        }
+
+        controller.performReauthentication(using: .external, reauthenticator: reauthenticator)
+        let presented = await presentedLogin(of: controller)
+        let login = try XCTUnwrap(presented)
+        let callback = try XCTUnwrap(URL(string: "homeassistant://auth-callback?code=abc"))
+        login
+            .webView(login.webView, decidePolicyFor: FakeWKNavigationAction(request: URLRequest(url: callback))) { _ in
+            }
+        await waitUntil(timeout: 30) { !controller.didLogOut && controller.presentedViewController == nil }
+
+        XCTAssertFalse(controller.didLogOut)
+        XCTAssertNil(controller.presentedViewController)
+        XCTAssertEqual(controller.server.info.token.accessToken, "new-access")
+    }
+
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) async {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition(), Date() < deadline {

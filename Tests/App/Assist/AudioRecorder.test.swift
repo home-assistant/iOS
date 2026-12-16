@@ -87,6 +87,45 @@ final class AudioRecorderTests: XCTestCase {
         XCTAssertTrue(delegate.startedSampleRates.isEmpty)
     }
 
+    /// The capture session stopping on its own reports the recording as stopped.
+    func testACaptureSessionThatStopsReportsTheRecordingStopped() {
+        let recorder = AudioRecorder(captureDevice: { nil })
+        let delegate = MockAudioRecorderDelegate()
+        recorder.delegate = delegate
+        let stopped = expectation(description: "The stop is reported")
+        delegate.stopped = { stopped.fulfill() }
+
+        NotificationCenter.default.post(name: .AVCaptureSessionDidStopRunning, object: nil)
+
+        wait(for: [stopped], timeout: 30)
+        XCTAssertTrue(delegate.errors.isEmpty)
+    }
+
+    /// A capture session runtime error is reported as a failure, and the recording as stopped.
+    func testACaptureSessionRuntimeErrorReportsTheFailureAndTheStop() {
+        let recorder = AudioRecorder(captureDevice: { nil })
+        let delegate = MockAudioRecorderDelegate()
+        recorder.delegate = delegate
+        let stopped = expectation(description: "The stop is reported")
+        delegate.stopped = { stopped.fulfill() }
+
+        NotificationCenter.default.post(
+            name: .AVCaptureSessionRuntimeError,
+            object: nil,
+            userInfo: [AVCaptureSessionErrorKey: AVError(.mediaServicesWereReset)]
+        )
+
+        wait(for: [stopped], timeout: 30)
+        XCTAssertEqual((delegate.errors.first as? AVError)?.code, .mediaServicesWereReset)
+
+        // A notification without an error only reports the stop.
+        let stoppedAgain = expectation(description: "The second stop is reported")
+        delegate.stopped = { stoppedAgain.fulfill() }
+        NotificationCenter.default.post(name: .AVCaptureSessionRuntimeError, object: nil)
+        wait(for: [stoppedAgain], timeout: 30)
+        XCTAssertEqual(delegate.errors.count, 1)
+    }
+
     private func deliver(_ buffer: CMSampleBuffer, to recorder: AudioRecorder) {
         let output = AVCaptureAudioDataOutput()
         let connection = AVCaptureConnection(inputPorts: [], output: output)

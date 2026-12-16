@@ -300,7 +300,7 @@ public extension UNAuthorizationOptions {
     }
 }
 
-private class PermissionsLocationDelegate: NSObject, CLLocationManagerDelegate {
+class PermissionsLocationDelegate: NSObject, CLLocationManagerDelegate {
     static var shared: PermissionsLocationDelegate?
 
     lazy var locationManager: CLLocationManager = .init()

@@ -9,18 +9,17 @@ enum BackgroundRefreshManager {
 
     private static let earliestBeginInterval: TimeInterval = 15 * 60
 
-    static func register() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { task in
-            handleAppRefresh(task: task)
-        }
+    static func register(scheduler: BackgroundTaskScheduling = BGTaskScheduler.shared) {
+        let launchHandler: (BGTask) -> Void = { handleAppRefresh(task: $0, scheduler: scheduler) }
+        _ = scheduler.register(forTaskWithIdentifier: taskIdentifier, using: .main, launchHandler: launchHandler)
     }
 
-    static func scheduleAppRefresh() {
+    static func scheduleAppRefresh(scheduler: BackgroundTaskScheduling = BGTaskScheduler.shared) {
         let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
         request.earliestBeginDate = Current.date().addingTimeInterval(earliestBeginInterval)
 
         do {
-            try BGTaskScheduler.shared.submit(request)
+            try scheduler.submit(request)
         } catch let error as BGTaskScheduler.Error where error.code == .unavailable {
             Current.Log.info("Background app refresh unavailable, skipping schedule: \(error)")
         } catch {
@@ -28,8 +27,11 @@ enum BackgroundRefreshManager {
         }
     }
 
-    private static func handleAppRefresh(task: BGTask) {
-        scheduleAppRefresh()
+    static func handleAppRefresh(
+        task: BackgroundRefreshTask,
+        scheduler: BackgroundTaskScheduling = BGTaskScheduler.shared
+    ) {
+        scheduleAppRefresh(scheduler: scheduler)
 
         Current.clientEventStore.addEvent(ClientEvent(text: "Background fetch activated", type: .backgroundOperation))
 

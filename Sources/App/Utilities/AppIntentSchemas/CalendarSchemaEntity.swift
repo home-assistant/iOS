@@ -12,6 +12,7 @@ import Shared
 @AppEntity(schema: .calendar.calendar)
 struct CalendarSchemaEntity: IndexedEntity {
     static let defaultQuery = CalendarSchemaEntityQuery()
+    static let isAssistantOnly = true
 
     var id: String
     var title: String

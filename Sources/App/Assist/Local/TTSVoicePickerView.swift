@@ -17,8 +17,10 @@ struct TTSVoicePickerView: View {
         var id: String { language }
     }
 
-    init(selectedVoiceIdentifier: Binding<String?>) {
+    /// `searchTerm` starts the list filtered; tests use it, since they can't type into the field.
+    init(selectedVoiceIdentifier: Binding<String?>, searchTerm: String = "") {
         self._selectedVoiceIdentifier = selectedVoiceIdentifier
+        self._searchTerm = State(initialValue: searchTerm)
     }
 
     private var filteredVoiceGroups: [VoiceGroup] {

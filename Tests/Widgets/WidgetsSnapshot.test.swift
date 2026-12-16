@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 
+import HAWatchComplications
 import Shared
 import SharedTesting
 
@@ -309,6 +310,54 @@ struct WidgetsSnapshotTests {
                 .environment(\.widgetFamily, .accessoryInline)
                 .environment(\.locale, Locale(identifier: "en_US")),
             layout: .fixed(width: 160, height: 24)
+        )
+    }
+
+    /// The circular accessory leads with the headline figure, drawn through the family router.
+    @available(iOS 18, *)
+    @MainActor @Test func energyWidgetEverySourceAccessoryCircularSnapshot() {
+        assertLightDarkSnapshots(
+            of: WidgetEnergyView(entry: Self.everySourceEntry)
+                .environment(\.widgetFamily, .accessoryCircular)
+                .environment(\.locale, Locale(identifier: "en_US")),
+            layout: .fixed(width: 72, height: 72)
+        )
+    }
+
+    /// Before it is configured, a circular accessory narrowed to solar waits on a sun.
+    @available(iOS 18, *)
+    @MainActor @Test func energyWidgetNotConfiguredSolarAccessoryCircularSnapshot() {
+        assertLightDarkSnapshots(
+            of: WidgetEnergyView(entry: WidgetEnergyEntry(period: .today, source: .solar, isConfigured: false))
+                .environment(\.widgetFamily, .accessoryCircular),
+            layout: .fixed(width: 72, height: 72)
+        )
+    }
+
+    /// A mirrored watch complication on the Home Screen gets the black face it was designed for.
+    @available(iOS 18, *)
+    @MainActor @Test func gaugeWidgetComplicationSystemSmallSnapshot() {
+        let entry = WidgetGaugeEntry(
+            gaugeType: .normal,
+            value: 0.67,
+            valueLabel: "67%",
+            complicationModel: CircularComplicationRenderModel(
+                valueText: "67%",
+                showsValue: true,
+                title: "Battery",
+                showsName: true,
+                fraction: 0.67,
+                minLabel: "0",
+                maxLabel: "100",
+                tint: .green
+            ),
+            runScript: false,
+            script: nil,
+            showConfirmationNotification: true
+        )
+        assertLightDarkSnapshots(
+            of: WidgetGaugeView(entry: entry).environment(\.widgetFamily, .systemSmall),
+            layout: .fixed(width: 160, height: 160)
         )
     }
 

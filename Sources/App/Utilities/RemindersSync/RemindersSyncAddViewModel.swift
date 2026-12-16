@@ -13,6 +13,12 @@ final class RemindersSyncAddViewModel: ObservableObject {
     @Published private(set) var hasLoaded = false
 
     private var existingConfigs: [RemindersSyncConfig] = []
+    private let manager: RemindersSyncManager
+
+    /// The app uses the shared manager; tests pass one with a stand-in Reminders store.
+    init(manager: RemindersSyncManager? = nil) {
+        self.manager = manager ?? .shared
+    }
 
     var servers: [Server] {
         todoEntitiesByServer.map(\.0)
@@ -50,10 +56,10 @@ final class RemindersSyncAddViewModel: ObservableObject {
         todoEntitiesByServer = ControlEntityProvider(domains: [.todo]).getEntities()
             .filter { !$0.1.isEmpty }
 
-        if RemindersSyncManager.shared.authorizationState == .notDetermined {
-            _ = await RemindersSyncManager.shared.requestAccess()
+        if manager.authorizationState == .notDetermined {
+            _ = await manager.requestAccess()
         }
-        reminderLists = await RemindersSyncManager.shared.reminderLists()
+        reminderLists = await manager.reminderLists()
 
         // A reload can invalidate earlier selections (e.g. the selected server's last todo list
         // was deleted): clear anything that no longer exists before filling in defaults.
@@ -111,7 +117,7 @@ final class RemindersSyncAddViewModel: ObservableObject {
             reminderListName: list.title,
             direction: direction
         ).save()
-        RemindersSyncManager.shared.syncNow()
+        manager.syncNow()
         RemindersSyncBackgroundRefresher.schedule()
         return true
     }

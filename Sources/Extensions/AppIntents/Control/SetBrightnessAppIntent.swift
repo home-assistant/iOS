@@ -19,11 +19,21 @@ struct SetBrightnessAppIntent: AppIntent {
         Summary("Set \(\.$light) to \(\.$brightness)%")
     }
 
-    @Parameter(title: .init("app_intents.lights.light.title", defaultValue: "Light"))
+    @Parameter(
+        title: .init("app_intents.lights.light.title", defaultValue: "Light"),
+        description: .init(
+            "app_intents.set_brightness.parameter.light.description",
+            defaultValue: "The light to dim or brighten"
+        )
+    )
     var light: DimmableLightAppEntity
 
     @Parameter(
         title: .init("app_intents.set_brightness.parameter.brightness", defaultValue: "Brightness"),
+        description: .init(
+            "app_intents.set_brightness.parameter.brightness.description",
+            defaultValue: "The brightness as a percentage, from 1 to 100"
+        ),
         inclusiveRange: (1, 100)
     )
     var brightness: Int
@@ -71,3 +81,8 @@ struct SetBrightnessAppIntent: AppIntent {
         )
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension SetBrightnessAppIntent: ToolIntent {}
+#endif

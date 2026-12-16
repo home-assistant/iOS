@@ -299,9 +299,9 @@ struct HomeAssistantStandByView: View {
 
     private func handleEmptyStateChange(_ showsEmptyState: Bool) {
         if showsEmptyState {
-            // Un-animated, so the WKWebView-backed loading logo is gone before the move-to-top
+            // Un-animated, so the layer-backed loading logo is gone before the move-to-top
             // starts and only the pixel-identical static logo underneath runs the transition —
-            // the webview can't track animated frame changes and would show a second logo.
+            // a UIKit view can't track SwiftUI's animated frame changes and would show a second logo.
             showsAnimatedLogo = false
         }
         withAnimation(contentFadeAnimation) {
@@ -313,7 +313,7 @@ struct HomeAssistantStandByView: View {
     private func restoreAnimatedLogoIfNeeded() async {
         guard !showsEmptyState, !showsAnimatedLogo else { return }
         // Restore the animated logo only after the move back to center settled; re-inserting
-        // the webview mid-animation would desync it from the static logo again.
+        // the UIKit view mid-animation would desync it from the static logo again.
         try? await Task.sleep(for: .milliseconds(400))
         guard !Task.isCancelled else { return }
         showsAnimatedLogo = true
@@ -517,9 +517,9 @@ struct HomeAssistantStandByView: View {
         ZStack(alignment: .bottomTrailing) {
             // Keep the static logo behind the animated SVG while loading: the launch-splash
             // hero morphs into a pixel-identical `Image(.logo)` (matched geometry), and it
-            // also fills any frame before the WKWebView paints. The animated SVG sits on top
-            // once loaded, and is swapped out for the static logo around the empty-state
-            // move since the webview can't track animated frame changes.
+            // stays visible if the SVG can't be played. The animated SVG sits on top, and is
+            // swapped out for the static logo around the empty-state move since a UIKit view
+            // can't track SwiftUI's animated frame changes.
             WebViewEmptyStateIcon(style: emptyState?.style, size: logoSize)
             // Hidden via opacity (never removed) with animation explicitly disabled, so the
             // swap to the static logo is always instantaneous — a conditional removal would
@@ -527,7 +527,7 @@ struct HomeAssistantStandByView: View {
             AnimatedSVGView(resourceName: Self.loadingLogoResourceName)
                 .opacity(showsAnimatedLogo ? 1 : 0)
                 .animation(nil, value: showsAnimatedLogo)
-                // Decorative duplicate of the static logo; its webview is already
+                // Decorative duplicate of the static logo; its view is already
                 // non-interactive, this also keeps it out of VoiceOver.
                 .accessibilityHidden(true)
             if case .inFlight = emptyState?.style {

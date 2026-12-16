@@ -192,6 +192,21 @@ struct MenuManagerTests {
         }
     }
 
+    @Test func aFailedRESTFallbackLeavesTheTitleAlone() throws {
+        let connection = HAMockConnection()
+        connection.automaticallyTransitionToConnecting = false
+        let api = HomeAssistantAPI(server: .loopback())
+        api.connection = connection
+        var updates: [String] = []
+        let token = StatusItemTitleRenderer.subscribe(api: api, template: "{{ x }}") { updates.append($0) }
+        defer { token.cancel() }
+
+        let request = try #require(connection.pendingRequests.first)
+        request.completion(.failure(.internal(debugDescription: "offline")))
+
+        #expect(updates.isEmpty)
+    }
+
     @Test func subscriptionsCompareByIdentity() {
         let server = Server.fake()
         let token = HAMockCancellable({})
@@ -223,5 +238,119 @@ struct MenuManagerTests {
             Current.servers = FakeServerManager(initial: 0)
             #expect(!StatusItemPrimaryAction.openInBrowserIfNeeded())
         }
+    }
+
+    // MARK: - Status item menu
+
+    /// Runs `body` with the app's scene manager asking a spy for scenes, so no window opens.
+    private func withSceneSpy(_ body: (SpySceneSessionActivator) throws -> Void) rethrows {
+        let spy = SpySceneSessionActivator()
+        spy.connectedScenes = []
+        let previous = Current.sceneManager.application
+        Current.sceneManager.application = { spy }
+        defer { Current.sceneManager.application = previous }
+        try body(spy)
+    }
+
+    private func requestedActivities(_ spy: SpySceneSessionActivator) -> [String?] {
+        spy.requests.map(\.userActivity?.activityType)
+    }
+
+    @Test func theAboutItemsOpenTheirWindows() throws {
+        try withSceneSpy { spy in
+            let (manager, _) = try makeManager()
+            let items = manager.aboutMenu()
+            #expect(items.map(\.name) == [L10n.About.title, L10n.Updater.CheckForUpdatesMenu.title])
+            let callback = SpyStatusItemCallbackInfo()
+
+            items[0].primaryActionHandler(callback)
+            items[1].primaryActionHandler(callback)
+
+            #expect(requestedActivities(spy) == [
+                SceneActivity.about.activityIdentifier,
+                SceneActivity.webView.activityIdentifier,
+            ])
+            #expect(callback.activations == 2)
+        }
+    }
+
+    @Test func thePreferencesItemOpensSettings() throws {
+        try withSceneSpy { spy in
+            let (manager, _) = try makeManager()
+            let item = manager.preferencesMenu()
+            #expect(item.name == L10n.Menu.Application.preferences)
+            #expect(item.keyEquivalent == ",")
+            #expect(item.keyEquivalentModifierMask == MacBridgeStatusModifierMask.command.rawValue)
+            let callback = SpyStatusItemCallbackInfo()
+
+            item.primaryActionHandler(callback)
+
+            #expect(requestedActivities(spy) == [SceneActivity.settings.activityIdentifier])
+            #expect(callback.activations == 1)
+        }
+    }
+
+    @Test func theToggleItemHidesAnActiveAppAndShowsAnInactiveOne() async throws {
+        try await preservingPreferences {
+            Current.settingsStore.macNativeFeaturesOnly = false
+            try withSceneSpy { spy in
+                let (manager, _) = try makeManager()
+                let item = manager.toggleMenu()
+                #expect(item.name.isEmpty == false)
+                let callback = SpyStatusItemCallbackInfo()
+
+                callback.isActive = true
+                item.primaryActionHandler(callback)
+                #expect(callback.deactivations == 1)
+                #expect(spy.requests.isEmpty)
+
+                callback.isActive = false
+                item.primaryActionHandler(callback)
+                #expect(callback.activations == 1)
+                #expect(requestedActivities(spy) == [SceneActivity.webView.activityIdentifier])
+            }
+        }
+    }
+
+    @Test func theToggleItemOpensTheBrowserWhenPreferred() async throws {
+        try await preservingPreferences {
+            let opener = MockURLOpener()
+            URLOpener.shared = opener
+            Current.servers = FakeServerManager.loopback(1)
+            Current.settingsStore.menuItemTemplate = nil
+            Current.settingsStore.macNativeFeaturesOnly = true
+            try withSceneSpy { spy in
+                let (manager, _) = try makeManager()
+                let callback = SpyStatusItemCallbackInfo()
+
+                manager.toggleMenu().primaryActionHandler(callback)
+
+                #expect(opener.openedURLs.count == 1)
+                #expect(spy.requests.isEmpty)
+                #expect(callback.activations == 0)
+            }
+        }
+    }
+
+    @Test func theQuitItemQuits() throws {
+        let (manager, _) = try makeManager()
+        let item = manager.quitMenu()
+        let callback = SpyStatusItemCallbackInfo()
+        #expect(item.name == L10n.Menu.StatusItem.quit)
+        #expect(item.keyEquivalent == "q")
+
+        item.primaryActionHandler(callback)
+
+        #expect(callback.terminations == 1)
+    }
+
+    @Test func aURLSurvivesTheCommandPropertyList() throws {
+        let url = try #require(URL(string: "https://example.com/lovelace/0"))
+        let command = UICommand(
+            title: "Open",
+            action: NSSelectorFromString("refresh"),
+            propertyList: MenuManager.propertyList(for: url)
+        )
+        #expect(MenuManager.url(from: command) == url)
     }
 }

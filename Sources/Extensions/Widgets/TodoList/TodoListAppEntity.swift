@@ -44,24 +44,25 @@ struct TodoListAppEntityQuery: EntityQuery, EntityStringQuery {
     var requirement
 
     func entities(for identifiers: [String]) async throws -> [TodoListAppEntity] {
-        getTodoListEntities().filter { identifiers.contains($0.id) }
+        Self.todoListEntities(serverId: requirement?.server.id).filter { identifiers.contains($0.id) }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<TodoListAppEntity> {
-        let lists = getTodoListEntities(matching: string)
+        let lists = Self.todoListEntities(serverId: requirement?.server.id, matching: string)
         return .init(items: lists)
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<TodoListAppEntity> {
-        let lists = getTodoListEntities()
+        let lists = Self.todoListEntities(serverId: requirement?.server.id)
         return .init(items: lists)
     }
 
-    private func getTodoListEntities(matching string: String? = nil) -> [TodoListAppEntity] {
+    /// The lists of the server the widget picked. Takes the server's id rather than reading the
+    /// intent's, which only the system can fill in, so the lookup can be tested.
+    static func todoListEntities(serverId: String?, matching string: String? = nil) -> [TodoListAppEntity] {
         var todoEntities: [TodoListAppEntity] = []
 
-        // Get the selected server from the dependency
-        guard let serverId = requirement?.server.id else {
+        guard let serverId else {
             return []
         }
 

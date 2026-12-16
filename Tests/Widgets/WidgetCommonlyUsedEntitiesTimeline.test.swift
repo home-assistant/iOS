@@ -36,6 +36,103 @@ struct WidgetCommonlyUsedEntitiesTimelineTests {
         #expect(failing.sentCommands == ["usage_prediction/common_control"])
     }
 
+    /// The gallery draws the sample entities, sized for the family, and asks core for nothing.
+    @available(iOS 17, *)
+    @Test func theGalleryDrawsTheSampleEntities() async throws {
+        let serverId = "preview-\(UUID().uuidString)"
+        let connection = install(serverId: serverId) { _ in .failure(widgetStubUnexpected) }
+        let context = WidgetTestTimelineContext(family: .systemLarge, isPreview: true)
+
+        let timeline = await provider.timeline(for: Self.configuration(serverId: serverId), in: context)
+        let entry = try #require(timeline.entries.first)
+        #expect(timeline.policy == .never)
+        let sample = WidgetPreviewSample.entities
+            .prefix(WidgetFamilySizes.sizeForPreview(for: .systemLarge))
+            .map(\.magicItem)
+        #expect(entry.items == sample)
+        #expect(Set(entry.entitiesState.keys) == Set(WidgetPreviewSample.entitiesState(for: sample).keys))
+        #expect(entry.serverName == nil)
+        #expect(!entry.showLastUpdateTime)
+
+        let snapshot = await provider.snapshot(for: Self.configuration(serverId: serverId), in: context)
+        #expect(snapshot.items.count == entry.items.count)
+        let placeholder = provider.placeholder(in: WidgetTestTimelineContext(family: .systemSmall))
+        #expect(placeholder.items.count == min(
+            WidgetPreviewSample.entities.count,
+            WidgetFamilySizes.sizeForPreview(for: .systemSmall)
+        ))
+        #expect(connection.sent.isEmpty)
+    }
+
+    /// The snapshot draws the predicted entities without their states.
+    @available(iOS 17, *)
+    @Test func theSnapshotDrawsThePredictionWithoutStates() async throws {
+        let serverId = "snapshot-\(UUID().uuidString)"
+        let connection = install(serverId: serverId) { request in
+            request.type.command == "usage_prediction/common_control"
+                ? .success(HAData(value: ["entities": ["light.kitchen", "switch.fan"]]))
+                : .failure(widgetStubUnexpected)
+        }
+
+        let entry = await provider.snapshot(
+            for: Self.configuration(serverId: serverId),
+            in: WidgetTestTimelineContext(family: .systemMedium)
+        )
+        #expect(entry.items.map(\.id) == ["light.kitchen", "switch.fan"])
+        #expect(entry.items.allSatisfy { $0.serverId == serverId })
+        #expect(entry.entitiesState.isEmpty)
+        #expect(entry.serverName == "Fake Server")
+        #expect(entry.showStates)
+        #expect(entry.showLastUpdateTime)
+        #expect(connection.sentCommands == ["usage_prediction/common_control"])
+    }
+
+    /// The timeline fetches each predicted entity's state, adds its unit, and reloads after 15
+    /// minutes.
+    @available(iOS 17, *)
+    @Test func theTimelineFetchesThePredictedEntitiesStates() async throws {
+        let serverId = "timeline-\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(
+                at: AppConstants.widgetsCacheURL.appendingPathComponent("commonly-used-entities-\(serverId).json")
+            )
+        }
+        let connection = install(serverId: serverId) { request in
+            switch request.type.command {
+            case "usage_prediction/common_control":
+                .success(HAData(value: ["entities": ["light.kitchen", "sensor.power"]]))
+            case "states/light.kitchen":
+                .success(HAData(value: ["state": "on", "attributes": [String: Any]()]))
+            case "states/sensor.power":
+                .success(HAData(value: ["state": "12", "attributes": ["unit_of_measurement": "W"]]))
+            default:
+                .failure(widgetStubUnexpected)
+            }
+        }
+        Current.date = { Date(timeIntervalSince1970: 3_000_000) }
+
+        let timeline = await provider.timeline(
+            for: Self.configuration(serverId: serverId),
+            in: WidgetTestTimelineContext(family: .systemMedium)
+        )
+        let entry = try #require(timeline.entries.first)
+        #expect(timeline.policy == .after(Date(timeIntervalSince1970: 3_000_000 + 15 * 60)))
+        let light = MagicItem(id: "light.kitchen", serverId: serverId, type: .entity)
+        let power = MagicItem(id: "sensor.power", serverId: serverId, type: .entity)
+        #expect(entry.entitiesState[light]?.rawState == "on")
+        #expect(entry.entitiesState[power]?.value == "12 W")
+        #expect(entry.entitiesState[light]?.value.hasSuffix(" ") == false)
+        #expect(Set(connection.sentCommands) == [
+            "usage_prediction/common_control",
+            "states/light.kitchen",
+            "states/sensor.power",
+        ])
+        #expect(FileManager.default.fileExists(
+            atPath: AppConstants.widgetsCacheURL
+                .appendingPathComponent("commonly-used-entities-\(serverId).json").path
+        ))
+    }
+
     @available(iOS 17, *)
     @Test func theDomainPickerOffersEveryDomain() async throws {
         let query = WidgetDomainAppEntityQuery()

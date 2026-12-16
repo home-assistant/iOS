@@ -112,6 +112,36 @@ struct ControlEntityProviderRequestsTests {
         #expect(failed == nil)
     }
 
+    @Test func enumStatesUseTheirDomainTranslation() async throws {
+        let (server, _) = try install { request in
+            switch request.type.command {
+            case "states/alarm_control_panel.security":
+                .success(HAData(value: ["state": "armed_home"]))
+            case "states/climate.living_room":
+                .success(HAData(value: ["state": "heat_cool", "attributes": ["temperature": 21]]))
+            case "states/alarm_control_panel.custom":
+                .success(HAData(value: ["state": "armed_spaceship"]))
+            case "states/sensor.bare":
+                .success(HAData(value: ["state": "21.456"]))
+            default:
+                .failure(Self.unexpected)
+            }
+        }
+
+        let alarm = try await #require(provider.state(server: server, entityId: "alarm_control_panel.security"))
+        #expect(alarm.value == "Armed home")
+        #expect(alarm.rawState == "armed_home")
+
+        let climate = try await #require(provider.state(server: server, entityId: "climate.living_room"))
+        #expect(climate.value == "Heat/Cool")
+
+        let custom = try await #require(provider.state(server: server, entityId: "alarm_control_panel.custom"))
+        #expect(custom.value == "Armed_spaceship")
+
+        let bare = try await #require(provider.state(server: server, entityId: "sensor.bare"))
+        #expect(bare.value == "21.456")
+    }
+
     /// A state fetch whose server never answers gives up when its task is cancelled instead of
     /// waiting forever.
     @Test func aCancelledStateFetchGivesUp() async throws {

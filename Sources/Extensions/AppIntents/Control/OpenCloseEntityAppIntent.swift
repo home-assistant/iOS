@@ -22,10 +22,23 @@ struct OpenCloseEntityAppIntent: AppIntent {
         Summary("\(\.$action) \(\.$entity)")
     }
 
-    @Parameter(title: .init("app_intents.open_close.action.name", defaultValue: "Action"), default: .open)
+    @Parameter(
+        title: .init("app_intents.open_close.action.name", defaultValue: "Action"),
+        description: .init(
+            "app_intents.open_close.action.description",
+            defaultValue: "Whether to open it or close it"
+        ),
+        default: .open
+    )
     var action: OpenCloseActionAppEnum
 
-    @Parameter(title: .init("app_intents.open_close.entity.name", defaultValue: "Cover"))
+    @Parameter(
+        title: .init("app_intents.open_close.entity.name", defaultValue: "Cover"),
+        description: .init(
+            "app_intents.open_close.entity.description",
+            defaultValue: "The cover to move, such as a blind, a curtain, a garage door or a gate"
+        )
+    )
     var entity: OpenableEntityAppEntity
 
     init() {}
@@ -89,3 +102,8 @@ struct OpenCloseEntityAppIntent: AppIntent {
             : L10n.AppIntents.OpenClose.Dialog.closed(entity.displayString)
     }
 }
+
+#if canImport(AppIntents, _version: 301.2.12) && !os(watchOS)
+@available(iOS 27.3, macOS 27.3, *)
+extension OpenCloseEntityAppIntent: ToolIntent {}
+#endif
