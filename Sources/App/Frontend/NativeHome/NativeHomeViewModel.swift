@@ -38,7 +38,18 @@ final class NativeHomeViewModel: ObservableObject {
     /// opens. Set by whoever hosts the native home.
     weak var webViewController: WebViewController?
     /// Where the frontend is, as whoever hosts the native home last saw it.
-    var frontendPath: String?
+    var frontendPath: String? {
+        didSet {
+            // The web version of a view is shown until the frontend leaves that view.
+            if webVersionPath != nil, webVersionPath != frontendPath {
+                webVersionPath = nil
+            }
+        }
+    }
+
+    /// The address of the view of a user's dashboard whose web version was asked for, which the
+    /// native view stays off for as long as the frontend is on it.
+    @Published private(set) var webVersionPath: String?
 
     private var resolvedViews: [String: LovelaceView] = [:]
     private var dashboardTitles: [String: String] = [:]
@@ -104,6 +115,12 @@ final class NativeHomeViewModel: ObservableObject {
         }
         context.loadHistory = { [weak self] entityId, hours in
             await self?.history(of: entityId, hours: hours) ?? []
+        }
+        context.loadStateHistory = { [weak self] entityId, hours in
+            await self?.stateHistory(of: entityId, hours: hours) ?? []
+        }
+        context.loadLogbook = { [weak self] entityIds, hours in
+            await self?.logbook(of: entityIds, hours: hours) ?? []
         }
         context.forecasts = { [weak self] entityId, type in
             self?.forecasts(of: entityId, type: type) ?? AsyncStream { $0.finish() }
@@ -424,9 +441,7 @@ final class NativeHomeViewModel: ObservableObject {
         resolvedViews = [:]
         dashboard = resolver.homeDashboard(options: strategyOptions)
         // An area that was removed takes its view with it.
-        path = path.filter { viewPath in
-            dashboard?.view(atPath: viewPath) != nil
-        }
+        path = path.filter(hasView(atPath:))
         if let viewPath = pendingViewPath {
             pendingViewPath = nil
             show(viewPath: viewPath)
@@ -442,12 +457,42 @@ final class NativeHomeViewModel: ObservableObject {
         if let resolved = resolvedViews[viewPath] {
             return resolved
         }
-        guard let view = dashboard?.view(atPath: viewPath) else {
-            return nil
+        let resolved: LovelaceView
+        if isSummaryPanel(viewPath) {
+            // What the user set for the panel in the frontend: what they hid, and for security
+            // their favorites and alerts.
+            guard let view = resolver.summaryView(panel: viewPath, options: systemData[viewPath] ?? [:]) else {
+                return nil
+            }
+            resolved = view
+        } else {
+            guard let view = dashboard?.view(atPath: viewPath) else {
+                return nil
+            }
+            resolved = resolver.view(view)
         }
-        let resolved = resolver.view(view)
         resolvedViews[viewPath] = resolved
         return resolved
+    }
+
+    /// Whether a path is one of the summary panels (lights, climate, security) of a server that
+    /// has them, which the native home draws as views of its own.
+    private func isSummaryPanel(_ viewPath: String) -> Bool {
+        LovelaceStrategyResolver.summaryPanels.contains(viewPath) && context.hass.panels.contains(viewPath)
+    }
+
+    private func hasView(atPath viewPath: String) -> Bool {
+        isSummaryPanel(viewPath) || dashboard?.view(atPath: viewPath) != nil
+    }
+
+    /// The title of a view that has none of its own.
+    func title(forViewPath viewPath: String) -> String? {
+        switch viewPath {
+        case "light": return L10n.NativeHome.Summary.lights
+        case "climate": return L10n.NativeHome.Summary.climate
+        case "security": return L10n.NativeHome.Summary.security
+        default: return nil
+        }
     }
 
     /// The view the dashboard opens on.
@@ -474,7 +519,7 @@ final class NativeHomeViewModel: ObservableObject {
         }
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
             path = []
-        } else if dashboard?.view(atPath: viewPath) != nil {
+        } else if hasView(atPath: viewPath) {
             path = [viewPath]
         }
     }
@@ -609,14 +654,22 @@ final class NativeHomeViewModel: ObservableObject {
         return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
     }
 
-    /// The view of one of the user's dashboards at an address, when it has been read and the
-    /// native renderer can draw all of it.
+    /// The view of one of the user's dashboards at an address, when it has been read and is one
+    /// the native renderer draws.
     func userView(urlPath: String, viewPath: String?) -> LovelaceView? {
         guard let dashboard = userDashboards[urlPath] else {
             return nil
         }
         let view = viewPath.map(dashboard.view(atPath:)) ?? dashboard.views.first
         return view.flatMap { $0.isNativelyDrawable ? $0 : nil }
+    }
+
+    /// Where the frontend is, unless the user asked to see the web version of that very view.
+    func nativeLocation(forFrontendPath frontendPath: String?) -> NativeDashboardLocation? {
+        guard let frontendPath, frontendPath != webVersionPath else {
+            return nil
+        }
+        return location(forFrontendPath: frontendPath)
     }
 
     /// The name the server gives a dashboard, for one whose configuration has no title.
@@ -645,6 +698,12 @@ final class NativeHomeViewModel: ObservableObject {
         if userDashboards[urlPath] != dashboard {
             userDashboards[urlPath] = dashboard
         }
+    }
+
+    /// Lets the web frontend show the view it is on, for a view the native renderer does not do
+    /// justice to. It lasts until the frontend moves to another view.
+    func showWebVersion() {
+        webVersionPath = frontendPath
     }
 
     /// Whether the frontend has an editor for a dashboard that this user may open: one kept in a
@@ -715,7 +774,7 @@ final class NativeHomeViewModel: ObservableObject {
 
     private func navigate(to navigationPath: String) {
         if let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath),
-           dashboard?.view(atPath: viewPath) != nil {
+           hasView(atPath: viewPath) {
             if viewPath == dashboard?.views.first?.id {
                 path = []
             } else if viewPath != currentViewPath {
@@ -762,10 +821,8 @@ final class NativeHomeViewModel: ObservableObject {
     /// The most points a card's line is drawn from: more than a card is points wide adds nothing.
     private static let historyPointLimit = 96
 
-    /// The numbers an entity's state went through, oldest first, thinned to what a small graph
-    /// can show. They are the states as they changed, not samples at even intervals, which is close
-    /// enough for the shape of a line.
-    private func history(of entityId: String, hours: Int) async -> [Double] {
+    /// Every state an entity was in over the last hours, with when it entered each, oldest first.
+    private func stateHistory(of entityId: String, hours: Int) async -> [DashboardHistoryPoint] {
         guard let connection else {
             return []
         }
@@ -776,12 +833,38 @@ final class NativeHomeViewModel: ObservableObject {
             "minimal_response": true,
             "no_attributes": true,
         ])
-        let numbers = (value?[entityId]?.arrayValue ?? []).compactMap { $0["s"]?.stringValue.flatMap(Double.init) }
+        return (value?[entityId]?.arrayValue ?? []).compactMap { entry in
+            guard let state = entry["s"]?.stringValue, let changed = entry["lu"]?.doubleValue else {
+                return nil
+            }
+            // The first entry is the state the period opened in, which began before it.
+            return DashboardHistoryPoint(date: max(Date(timeIntervalSince1970: changed), start), state: state)
+        }
+    }
+
+    /// The numbers an entity's state went through, oldest first, thinned to what a small graph
+    /// can show. They are the states as they changed, not samples at even intervals, which is close
+    /// enough for the shape of a line.
+    private func history(of entityId: String, hours: Int) async -> [Double] {
+        let numbers = await stateHistory(of: entityId, hours: hours).compactMap { Double($0.state) }
         guard numbers.count > Self.historyPointLimit else {
             return numbers
         }
         let stride = Double(numbers.count) / Double(Self.historyPointLimit)
         return (0 ..< Self.historyPointLimit).map { numbers[Int(Double($0) * stride)] }
+    }
+
+    /// What a set of entities did over the last hours, newest first.
+    private func logbook(of entityIds: [String], hours: Int) async -> [LovelaceValue] {
+        guard let connection, !entityIds.isEmpty else {
+            return []
+        }
+        let start = Date().addingTimeInterval(-Double(max(hours, 1)) * 3600)
+        let value = await connection.value("logbook/get_events", data: [
+            "start_time": ISO8601DateFormatter().string(from: start),
+            "entity_ids": entityIds,
+        ])
+        return (value?.arrayValue ?? []).reversed()
     }
 
     // MARK: - Forecasts

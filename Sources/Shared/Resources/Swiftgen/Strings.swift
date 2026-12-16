@@ -4534,6 +4534,8 @@ public enum L10n {
     public static var favorites: String { return L10n.tr("Localizable", "native_home.favorites") }
     /// Other areas
     public static var otherAreas: String { return L10n.tr("Localizable", "native_home.other_areas") }
+    /// Other lights
+    public static var otherLights: String { return L10n.tr("Localizable", "native_home.other_lights") }
     /// Others
     public static var others: String { return L10n.tr("Localizable", "native_home.others") }
     /// Scenes
@@ -4608,6 +4610,10 @@ public enum L10n {
         return L10n.tr("Localizable", "native_home.lights.turn_on_area", String(describing: p1))
       }
     }
+    public enum Logbook {
+      /// No activity found.
+      public static var empty: String { return L10n.tr("Localizable", "native_home.logbook.empty") }
+    }
     public enum Menu {
       /// Assist
       public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
@@ -4621,6 +4627,8 @@ public enum L10n {
       public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
       /// Search Home Assistant
       public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
+      /// Show web version
+      public static var showWebVersion: String { return L10n.tr("Localizable", "native_home.menu.show_web_version") }
     }
     public enum MoreInfo {
       /// Current humidity
@@ -4635,6 +4643,8 @@ public enum L10n {
       public static var historyAndSettings: String { return L10n.tr("Localizable", "native_home.more_info.history_and_settings") }
       /// Mode
       public static var mode: String { return L10n.tr("Localizable", "native_home.more_info.mode") }
+      /// Power
+      public static var power: String { return L10n.tr("Localizable", "native_home.more_info.power") }
       /// Preset
       public static var preset: String { return L10n.tr("Localizable", "native_home.more_info.preset") }
       /// Press
@@ -4643,10 +4653,40 @@ public enum L10n {
       public static var run: String { return L10n.tr("Localizable", "native_home.more_info.run") }
       /// Source
       public static var source: String { return L10n.tr("Localizable", "native_home.more_info.source") }
+      public enum Alarm {
+        /// Code
+        public static var code: String { return L10n.tr("Localizable", "native_home.more_info.alarm.code") }
+        /// Enter code
+        public static var enterCode: String { return L10n.tr("Localizable", "native_home.more_info.alarm.enter_code") }
+      }
+      public enum Update {
+        /// Create backup before updating
+        public static var backup: String { return L10n.tr("Localizable", "native_home.more_info.update.backup") }
+        /// Installed version
+        public static var installedVersion: String { return L10n.tr("Localizable", "native_home.more_info.update.installed_version") }
+        /// Latest version
+        public static var latestVersion: String { return L10n.tr("Localizable", "native_home.more_info.update.latest_version") }
+      }
+      public enum Vacuum {
+        /// Clean spot
+        public static var cleanSpot: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.clean_spot") }
+        /// Locate
+        public static var locate: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.locate") }
+        /// Pause
+        public static var pause: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.pause") }
+        /// Return to dock
+        public static var returnHome: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.return_home") }
+        /// Start
+        public static var start: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start") }
+        /// Stop
+        public static var stop: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.stop") }
+      }
     }
     public enum OtherDevices {
       /// Assign area
       public static var assignArea: String { return L10n.tr("Localizable", "native_home.other_devices.assign_area") }
+      /// Other devices
+      public static var title: String { return L10n.tr("Localizable", "native_home.other_devices.title") }
       public enum AllOrganized {
         /// There are no unassigned devices left. All devices are organized into areas.
         public static var content: String { return L10n.tr("Localizable", "native_home.other_devices.all_organized.content") }
@@ -4675,6 +4715,18 @@ public enum L10n {
           return L10n.tr("Localizable", "native_home.repairs.count.other", p1)
         }
       }
+    }
+    public enum Security {
+      /// Active alerts
+      public static var activeAlerts: String { return L10n.tr("Localizable", "native_home.security.active_alerts") }
+      /// Activity
+      public static var activity: String { return L10n.tr("Localizable", "native_home.security.activity") }
+    }
+    public enum Sensor {
+      /// Humidity
+      public static var humidity: String { return L10n.tr("Localizable", "native_home.sensor.humidity") }
+      /// Temperature
+      public static var temperature: String { return L10n.tr("Localizable", "native_home.sensor.temperature") }
     }
     public enum Starting {
       /// Home Assistant is starting, please wait…
@@ -6038,7 +6090,7 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.title") }
       }
       public enum NativeHome {
-        /// Draws the Home dashboard with native controls instead of the web page, along with the views of your own dashboards whose cards all have a native version. Replaces the Home Assistant sidebar with the native tab bar. Everything else still opens in the web view.
+        /// Draws the Home dashboard and your own dashboards with native controls instead of the web page. A card with no native version yet shows a placeholder, and the menu of a view can show its web version. Replaces the Home Assistant sidebar with the native tab bar. Everything else still opens in the web view.
         public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
         /// Native Home
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }

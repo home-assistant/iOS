@@ -9,6 +9,7 @@ public struct HAButtonCard: View {
     private let icon: MaterialDesignIcons?
     private let color: Color
     private let state: String?
+    @State private var width: CGFloat = 0
     private let action: () -> Void
 
     /// - Parameters:
@@ -29,12 +30,18 @@ public struct HAButtonCard: View {
         self.action = action
     }
 
+    /// The icon is two fifths of the card's width, as in the frontend, within what still reads as
+    /// an icon on a card a column wide and on one as wide as the screen.
+    private var iconSize: CGFloat {
+        min(max(width * 0.4, 40), 96)
+    }
+
     public var body: some View {
         Button(action: action) {
             HACard {
                 VStack(spacing: DesignSystem.Spaces.one) {
                     if let icon {
-                        MaterialDesignIconsImage(icon: icon, size: 48)
+                        MaterialDesignIconsImage(icon: icon, size: iconSize)
                             .foregroundStyle(color)
                     }
                     if let name {
@@ -50,10 +57,15 @@ public struct HAButtonCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(DesignSystem.Spaces.three)
+                .padding(DesignSystem.Spaces.two)
             }
         }
         .buttonStyle(.plain)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            self.width = width
+        }
         .accessibilityLabel(optional: name)
     }
 }

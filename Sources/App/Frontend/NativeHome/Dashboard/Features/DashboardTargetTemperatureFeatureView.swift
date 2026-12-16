@@ -11,6 +11,8 @@ struct DashboardTargetTemperatureFeatureView: View {
     @ObservedObject private var entity: DashboardEntityObservable
     /// The frontend waits a second after the last press, so stepping five times is one call.
     @StateObject private var control = DashboardControlValue(delay: .seconds(1))
+    @StateObject private var low = DashboardControlValue(delay: .seconds(1))
+    @StateObject private var high = DashboardControlValue(delay: .seconds(1))
 
     init(entity: DashboardEntityObservable) {
         self.entity = entity
@@ -53,6 +55,41 @@ struct DashboardTargetTemperatureFeatureView: View {
             )
             .onAppear { control.sync(target) }
             .onChange(of: target) { control.sync($0) }
+        } else if let lowTarget = number("target_temp_low"), let highTarget = number("target_temp_high") {
+            // A thermostat holding a range has two targets, side by side as in the frontend.
+            let scale = HASliderScale(
+                min: number("min_temp") ?? ClimateControlState.defaultMinTemperature,
+                max: number("max_temp") ?? ClimateControlState.defaultMaxTemperature,
+                step: step
+            )
+            let send: () -> Void = {
+                context.callService(
+                    domain: "climate",
+                    service: "set_temperature",
+                    entityId: entity.entityId,
+                    data: ["target_temp_low": .number(low.value), "target_temp_high": .number(high.value)]
+                )
+            }
+            HStack(spacing: DesignSystem.Spaces.one) {
+                HAControlNumberButtons(
+                    value: Binding(get: { low.value }, set: { newValue in low.set(newValue) { _ in send() } }),
+                    scale: scale,
+                    fractionLength: step.rounded() == step ? 0 : 1,
+                    isDisabled: state?.state == "unavailable"
+                )
+                HAControlNumberButtons(
+                    value: Binding(get: { high.value }, set: { newValue in high.set(newValue) { _ in send() } }),
+                    scale: scale,
+                    fractionLength: step.rounded() == step ? 0 : 1,
+                    isDisabled: state?.state == "unavailable"
+                )
+            }
+            .onAppear {
+                low.sync(lowTarget)
+                high.sync(highTarget)
+            }
+            .onChange(of: lowTarget) { low.sync($0) }
+            .onChange(of: highTarget) { high.sync($0) }
         }
     }
 }

@@ -7,9 +7,9 @@ import SwiftUI
 /// bar of the system's. The app's side of the frontend's more-info dialog, whose own header it
 /// does not copy: a sheet of the app looks like the app's other sheets.
 ///
-/// Only the domains in `nativeDomains` have controls here. What the frontend's dialog has beyond
-/// them (history, logbook, the entity's settings) stays the frontend's: `onOpenFrontendDialog`
-/// hands over to it.
+/// A domain with controls gets them; any other gets its state over its history. What the
+/// frontend's dialog has beyond that (the logbook, the entity's settings) stays the frontend's:
+/// `onOpenFrontendDialog` hands over to it.
 struct DashboardMoreInfoView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
@@ -27,11 +27,14 @@ struct DashboardMoreInfoView: View {
         self.onOpenFrontendDialog = onOpenFrontendDialog
     }
 
-    /// The domains whose details are drawn natively. Any other opens the frontend's dialog.
-    static let nativeDomains: Set<String> = [
-        "light", "switch", "input_boolean", "siren", "cover", "climate", "lock", "fan", "media_player",
-        "scene", "script", "button", "input_button", "number", "input_number",
+    /// The domains whose details stay the frontend's: what they show there is something the app
+    /// has no native version of (a live picture, a calendar, a list, a forecast).
+    static let frontendDomains: Set<String> = [
+        "camera", "calendar", "todo", "image", "weather", "conversation", "assist_satellite", "event",
     ]
+
+    /// The domains that are only on or off, whose details are one large switch.
+    private static let toggleDomains: Set<String> = ["switch", "input_boolean", "siren", "automation", "group"]
 
     /// The domains whose details are a row or a button, which half a screen holds.
     private static let compactDomains: Set<String> = [
@@ -46,12 +49,12 @@ struct DashboardMoreInfoView: View {
 
     /// Whether an entity's details can be shown natively, as it is now.
     static func isNative(_ entity: HAEntity?) -> Bool {
-        guard let entity, nativeDomains.contains(entity.domain) else {
+        guard let entity, !frontendDomains.contains(entity.domain) else {
             return false
         }
-        // A lock that asks for a code needs the frontend's keypad.
-        if entity.domain == "lock", DashboardEntityAttributes(entity).string("code_format")?.isEmpty == false {
-            return false
+        // A lock that asks for a code is worked from the frontend's dialog, which has the keypad.
+        if entity.domain == "lock" {
+            return DashboardEntityAttributes(entity).string("code_format")?.isEmpty != false
         }
         return true
     }
@@ -110,8 +113,18 @@ struct DashboardMoreInfoView: View {
                     DashboardMoreInfoSceneView(entity: state, now: timeline.date)
                 case "number", "input_number":
                     DashboardMoreInfoNumberView(entity: state, now: timeline.date)
-                default:
+                case "humidifier":
+                    DashboardMoreInfoHumidifierView(entity: state, now: timeline.date)
+                case "vacuum":
+                    DashboardMoreInfoVacuumView(entity: state, now: timeline.date)
+                case "update":
+                    DashboardMoreInfoUpdateView(entity: state, now: timeline.date)
+                case "alarm_control_panel":
+                    DashboardMoreInfoAlarmView(entity: state, now: timeline.date)
+                case let domain where Self.toggleDomains.contains(domain):
                     DashboardMoreInfoToggleView(entity: state, now: timeline.date)
+                default:
+                    DashboardMoreInfoHistoryView(entity: state, now: timeline.date)
                 }
             }
         } else {

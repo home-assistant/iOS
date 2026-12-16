@@ -578,3 +578,19 @@ short here. And `HAStateControlCircularSlider` draws its step buttons below its 
 gap of the arc, so whatever holds it has to leave room underneath.
 
 None of the four has a gallery case or a snapshot for its new form yet.
+
+A second pass on 2026-12-16, with the lights, climate and security views drawn natively, changed
+five more:
+
+- `HABigNumber` asked the locale for its decimal separator, which can differ from the one the
+  format wrote (a language from one place with the region of another). The number was then never
+  split, and "21.5" stood at one size. It splits at the separator the text itself has.
+- `HAButtonCard` drew a 48pt icon whatever its width. The icon is two fifths of the card, as in
+  the frontend.
+- `HAHeadingCard` shows the frontend's chevron after a heading that goes somewhere.
+- `HAControlNumberButtons` lost its number when two of them shared a tile (a thermostat holding a
+  range). The number keeps its width and the buttons give way.
+- `HATileInfo` tightens a name, then sets it a touch smaller, before it truncates.
+
+`HAAlarmPanelCard` lays its modes out in one row, which five modes do not fit. The app's alarm
+details use `HAControlSelect` instead; the card itself was left as it is.

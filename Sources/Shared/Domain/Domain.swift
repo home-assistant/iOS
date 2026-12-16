@@ -620,7 +620,9 @@ public enum Domain: String, CaseIterable {
         return Self.localizedState(for: state, domain: rawValue)
     }
 
-    static func localizedState(for state: String, domain: String) -> String {
+    /// The name of a state in a domain given by its raw name, for the domains this enum has no
+    /// case for.
+    public static func localizedState(for state: String, domain: String) -> String {
         CoreStrings.getEntityComponentStateLocalizedTitle(domain: domain, state: state)
             ?? CoreStrings.getDomainStateLocalizedTitle(state: state)
             ?? FrontendStrings.getDefaultStateLocalizedTitle(state: state)

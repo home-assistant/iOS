@@ -34,6 +34,12 @@ public struct HomeDashboardStrings: Equatable, Sendable {
     public var persons = "Presence"
 
     /// The button a room's lights heading shows while they are all off.
+    public var otherLights = "Other lights"
+    public var otherDevices = "Other devices"
+    public var activeAlerts = "Active alerts"
+    public var activity = "Activity"
+    public var temperature = "Temperature"
+    public var humidity = "Humidity"
     public var lightsOff = "Off"
     /// The button a room's lights heading shows while any is on.
     public var lightsOn = "On"

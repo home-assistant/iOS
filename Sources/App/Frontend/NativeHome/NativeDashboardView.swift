@@ -82,7 +82,8 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
                             viewModel: viewModel,
                             editTitle: viewModel.canEditDashboard(urlPath: urlPath)
                                 ? L10n.NativeHome.Menu.editDashboard : nil,
-                            onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) }
+                            onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) },
+                            onShowWebVersion: { viewModel.showWebVersion() }
                         )
                     }
                     barItems

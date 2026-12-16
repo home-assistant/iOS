@@ -92,6 +92,12 @@ struct DashboardCardView: View {
             DashboardClockCardView(card: clock)
         case let .picture(picture):
             DashboardPictureCardView(card: picture, entity: states.observable(for: picture.imageEntity ?? ""))
+        case let .toggleGroup(group):
+            DashboardToggleGroupCardView(card: group, states: states)
+        case let .alert(alert):
+            DashboardAlertCardView(card: alert, entity: states.observable(for: alert.entity))
+        case let .logbook(logbook):
+            DashboardLogbookCardView(card: logbook)
         case .starting:
             HAStartingCard(message: L10n.NativeHome.Starting.message)
         case .recoveryMode:

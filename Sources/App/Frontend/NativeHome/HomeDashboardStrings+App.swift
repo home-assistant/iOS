@@ -26,6 +26,12 @@ extension HomeDashboardStrings {
         strings.welcomeEditAreas = Strings.Welcome.editAreas
 
         strings.lights = Strings.Summary.lights
+        strings.otherLights = Strings.otherLights
+        strings.otherDevices = Strings.OtherDevices.title
+        strings.activeAlerts = Strings.Security.activeAlerts
+        strings.activity = Strings.Security.activity
+        strings.temperature = Strings.Sensor.temperature
+        strings.humidity = Strings.Sensor.humidity
         strings.climate = Strings.Summary.climate
         strings.security = Strings.Summary.security
         strings.maintenance = Strings.Summary.maintenance

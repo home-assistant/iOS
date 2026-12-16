@@ -34,6 +34,11 @@ public struct HATileInfo: View {
                 .font(.system(size: 14, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.tail)
+                // San Francisco runs wider than the frontend's Roboto at the same size, so a name
+                // the browser fits can be a letter or two too long here. It is tightened, then set
+                // a touch smaller, before it is cut.
+                .allowsTightening(true)
+                .minimumScaleFactor(0.9)
             if isSecondaryLoading {
                 RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half)
                     .fill(Color.haDisabled.opacity(0.3))

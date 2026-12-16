@@ -1,13 +1,13 @@
 import Shared
 
 extension LovelaceView {
-    /// Whether the native renderer can stand in for the frontend on this view: it has cards, and
-    /// each of them has a native version.
+    /// Whether the native renderer stands in for the frontend on this view: every view that is
+    /// written out card by card.
     ///
-    /// The built-in home dashboard is made of cards that all do. A dashboard of the user's can hold
-    /// anything, custom cards included, and a view with one card missing is better left to the
-    /// frontend than shown with a hole in it.
+    /// A card with no native version is drawn as a placeholder that names it, and the view's menu
+    /// can show its web version. The one view left to the frontend is a view it generates itself,
+    /// from a strategy the app has no port of.
     var isNativelyDrawable: Bool {
-        strategy == nil && !allCards.isEmpty && unsupportedCardTypes.isEmpty
+        strategy == nil
     }
 }

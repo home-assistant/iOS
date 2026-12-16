@@ -33,7 +33,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
 
     func body(content: Content) -> some View {
         let isOn = state.isEnabled && isActive
-        let location = isOn ? viewModel.location(forFrontendPath: overlayState.currentPath) : nil
+        let location = isOn ? viewModel.nativeLocation(forFrontendPath: overlayState.currentPath) : nil
         // The dashboard of the user's the frontend is on, whether or not it can be drawn: it has to
         // be read to know.
         let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location { urlPath } else { nil }

@@ -25,6 +25,8 @@ struct DashboardCardFeaturesView: View {
                 DashboardLockCommandsFeatureView(entity: entity)
             case .toggle:
                 DashboardToggleFeatureView(entity: entity)
+            case .trendGraph:
+                DashboardTrendGraphFeatureView(entity: entity)
             case .unsupported:
                 EmptyView()
             }

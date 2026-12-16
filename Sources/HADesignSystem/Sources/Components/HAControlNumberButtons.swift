@@ -43,9 +43,16 @@ public struct HAControlNumberButtons: View {
             button(icon: .minusIcon, label: "−", isEnabled: scale.stepped(value) > scale.min) {
                 value = scale.stepped(value - scale.step)
             }
+            // The number keeps its width first: two of these side by side in a tile (a thermostat
+            // holding a range) leave little, and the buttons give way before the value does.
+            Spacer(minLength: .zero)
             Text(formattedValue)
                 .font(DesignSystem.Font.body)
-                .frame(maxWidth: .infinity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .fixedSize()
+                .layoutPriority(1)
+            Spacer(minLength: .zero)
             button(icon: .plusIcon, label: "+", isEnabled: scale.stepped(value) < scale.max) {
                 value = scale.stepped(value + scale.step)
             }
@@ -67,7 +74,8 @@ public struct HAControlNumberButtons: View {
     ) -> some View {
         Button(action: action) {
             MaterialDesignIconsImage(icon: icon, size: 20)
-                .frame(width: 40, height: 40)
+                .frame(minWidth: 22, idealWidth: 40, maxWidth: 40, minHeight: 40, maxHeight: 40)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // At a bound the step would do nothing, so the button says so rather than going dead.

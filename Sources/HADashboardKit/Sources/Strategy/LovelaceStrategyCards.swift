@@ -4,11 +4,17 @@ import Foundation
 enum LovelaceStrategyCards {
     /// The tile an area or summary view shows for an entity, with the one control that suits it:
     /// the frontend's `computeAreaTileCardConfig`. A camera gets its picture instead of a tile.
-    static func areaTile(for entityId: String, in hass: HomeAssistantSnapshot) -> LovelaceValue {
+    static func areaTile(
+        for entityId: String,
+        in hass: HomeAssistantSnapshot,
+        includesFeature: Bool = true
+    ) -> LovelaceValue {
         if DashboardEntityState.domain(of: entityId) == "camera" {
             return camera(entityId)
         }
-        let feature = hass.states[entityId].flatMap(LovelaceCardFeatureSupport.featureType(for:))
+        let feature = includesFeature
+            ? hass.states[entityId].flatMap(LovelaceCardFeatureSupport.featureType(for:))
+            : nil
         return [
             "type": "tile",
             "entity": .string(entityId),

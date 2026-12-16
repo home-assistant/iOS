@@ -1,4 +1,5 @@
 import Foundation
+import Shared
 
 /// Reads and writes the frontend paths of the built-in home dashboard: `/home`, `/home/overview`,
 /// `/home/areas-kitchen`.
@@ -22,6 +23,10 @@ enum NativeHomePath {
         }
         let components = frontendPath.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard components.first == panel else {
+            // A summary's panel is a view of the native home, named after the panel.
+            if components.count == 1, LovelaceStrategyResolver.summaryPanels.contains(components[0]) {
+                return components[0]
+            }
             return nil
         }
         return components.count > 1 ? components[1] : overview
@@ -29,7 +34,10 @@ enum NativeHomePath {
 
     /// The frontend path of a view of the home dashboard.
     static func frontendPath(forViewPath viewPath: String) -> String {
-        viewPath == overview ? "/\(panel)" : "/\(panel)/\(viewPath)"
+        if LovelaceStrategyResolver.summaryPanels.contains(viewPath) {
+            return "/\(viewPath)"
+        }
+        return viewPath == overview ? "/\(panel)" : "/\(panel)/\(viewPath)"
     }
 
     /// The view a `navigate` action leads to when it stays inside the home dashboard, or `nil`

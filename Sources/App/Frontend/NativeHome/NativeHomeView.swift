@@ -66,7 +66,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 Group {
                     if let view = viewModel.view(atPath: viewPath) {
                         DashboardViewScreen(view: view)
-                            .navigationTitle(view.title ?? "")
+                            .navigationTitle(view.title ?? viewModel.title(forViewPath: viewPath) ?? "")
                             .refreshable {
                                 await viewModel.reload()
                             }

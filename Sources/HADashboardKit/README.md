@@ -39,8 +39,8 @@ The cards with a model are the ones the home dashboard is made of (`heading`, `t
 `home-summary`, `shortcut`, `repairs`, `updates`, `discovered-devices`, `markdown`, `empty-state`,
 `conditional`, `picture-entity`, `media-control`, `entities`, the three stacks, `starting` and
 `recovery-mode`) and the most common ones of a dashboard written by hand: `button`, `entity`,
-`glance`, `gauge`, `light`, `thermostat`, `sensor`, `weather-forecast`, `clock` and `picture`. To
-add one:
+`glance`, `gauge`, `light`, `thermostat`, `sensor`, `weather-forecast`, `clock`, `picture`,
+`toggle-group`, `alert` and `logbook`. To add one:
 
 1. Add its configuration struct under `Sources/Model/Cards`, with an `init(value:)`.
 2. Add a case to `LovelaceCardContent` and map its `type` there.
@@ -51,7 +51,8 @@ add one:
 A renderer that would rather leave a view to the web frontend than draw it with a hole in it asks
 `LovelaceView.unsupportedCardTypes`. It names every card type with no model, and every part of a
 modelled card that has none (`tile:climate-hvac-modes`, `entities:divider`, `clock:analog`). The
-app draws a view of a user's dashboard natively only when that list is empty.
+app draws every view natively and puts a placeholder where a card type has no model; the list is
+there for a renderer that would rather decide view by view.
 
 Visibility conditions are evaluated here too (`LovelaceCondition.isMet(in:)`), against a
 `LovelaceConditionContext` the app fills with live states.
@@ -72,6 +73,9 @@ two can be read side by side:
 | `CommonControlsSectionStrategy` | `strategies/usage_prediction/common-controls-section-strategy.ts` |
 | `EntityFilter` | `common/entity/entity_filter.ts` |
 | `HomeSummaryCalculator` | `cards/hui-home-summary-card.ts` (`_computeSummaryState`) |
+| `LightViewStrategy` | `panels/light/strategies/light-view-strategy.ts` |
+| `ClimateViewStrategy` | `panels/climate/strategies/climate-view-strategy.ts` |
+| `SecurityViewStrategy` | `panels/security/strategies/security-view-strategy.ts` (without edit mode) |
 
 A strategy takes a `HomeAssistantSnapshot` (the frontend's `hass`, reduced to what strategies read)
 and returns the same configuration the frontend would, as `LovelaceValue`. That output goes through
@@ -81,7 +85,7 @@ web one card for card.
 The home dashboard is two levels of strategy: the dashboard generates its list of views, and each
 view generates its sections when it is opened (`LovelaceStrategyResolver.view(_:)`).
 
-Reconciled against `home-assistant/frontend` `dev` as of 2026-12-15.
+Reconciled against `home-assistant/frontend` `dev` as of 2026-12-16.
 
 Two things differ from the frontend on purpose:
 

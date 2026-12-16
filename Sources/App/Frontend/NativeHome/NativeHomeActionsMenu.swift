@@ -9,6 +9,9 @@ struct NativeHomeActionsMenu: View {
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
     let editTitle: String?
     let onEdit: () -> Void
+    /// Shows the frontend's version of the view on screen, where there is a point in offering it:
+    /// on a dashboard of the user's, which can hold cards the app has no native version of.
+    var onShowWebVersion: (() -> Void)?
 
     var body: some View {
         Menu {
@@ -27,6 +30,12 @@ struct NativeHomeActionsMenu: View {
             if let editTitle {
                 Button(action: onEdit) {
                     Label(editTitle, systemSymbol: .pencil)
+                }
+            }
+            if let onShowWebVersion {
+                Divider()
+                Button(action: onShowWebVersion) {
+                    Label(L10n.NativeHome.Menu.showWebVersion, systemSymbol: .safari)
                 }
             }
         } label: {

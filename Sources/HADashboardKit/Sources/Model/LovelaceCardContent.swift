@@ -33,6 +33,9 @@ public enum LovelaceCardContent: Equatable, Sendable {
     case weatherForecast(LovelaceWeatherForecastCard)
     case clock(LovelaceClockCard)
     case picture(LovelacePictureCard)
+    case toggleGroup(LovelaceToggleGroupCard)
+    case alert(LovelaceAlertCard)
+    case logbook(LovelaceLogbookCard)
     case starting
     /// Shown instead of the dashboard while Home Assistant is in recovery mode.
     case recoveryMode
@@ -69,6 +72,9 @@ public enum LovelaceCardContent: Equatable, Sendable {
         case "weather-forecast": LovelaceWeatherForecastCard(value: value).map(LovelaceCardContent.weatherForecast)
         case "clock": .clock(LovelaceClockCard(value: value))
         case "picture": .picture(LovelacePictureCard(value: value))
+        case "toggle-group": .toggleGroup(LovelaceToggleGroupCard(value: value))
+        case "alert": LovelaceAlertCard(value: value).map(LovelaceCardContent.alert)
+        case "logbook": .logbook(LovelaceLogbookCard(value: value))
         case "starting": .starting
         case "recovery-mode": .recoveryMode
         default: nil

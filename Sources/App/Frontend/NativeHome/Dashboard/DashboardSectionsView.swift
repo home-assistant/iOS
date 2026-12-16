@@ -5,6 +5,8 @@ import SwiftUI
 /// app's side of the frontend's `hui-sections-view`.
 struct DashboardSectionsView: View {
     @EnvironmentObject private var context: DashboardContext
+    /// On a narrow screen, whether the view's named sidebar is showing in place of its sections.
+    @State private var showsSidebar = false
 
     let view: LovelaceView
     /// The whole width the view has to lay itself out in, margins included.
@@ -27,8 +29,26 @@ struct DashboardSectionsView: View {
         // where it goes under it.
         let isStacked = columns.available <= 1
         let contentColumns = hasSidebar && !isStacked ? max(1, columnCount - 1) : columnCount
+        // In one column a sidebar with a name is the other half of a switch, as in the frontend:
+        // the view shows its own sections or the sidebar's, not one under the other.
+        let switchLabels: (content: String, sidebar: String)? = {
+            guard isStacked, hasSidebar, let content = view.sidebar?.contentLabel,
+                  let sidebar = view.sidebar?.sidebarLabel else {
+                return nil
+            }
+            return (content, sidebar)
+        }()
+        let showsContent = switchLabels == nil || !showsSidebar
+        let showsSidebarSections = hasSidebar && (switchLabels == nil || showsSidebar)
 
         VStack(spacing: HADashboardColumns.rowSpacing) {
+            if let switchLabels {
+                Picker(switchLabels.content, selection: $showsSidebar) {
+                    Text(switchLabels.content).tag(false)
+                    Text(switchLabels.sidebar).tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
             DashboardViewHeaderView(view: view)
             HADashboardGrid(
                 columns: isStacked ? 1 : columnCount,
@@ -40,14 +60,14 @@ struct DashboardSectionsView: View {
                     columnSpacing: columns.spacing,
                     rowSpacing: HADashboardColumns.rowSpacing
                 ) {
-                    ForEach(sections) { section in
+                    ForEach(showsContent ? sections : []) { section in
                         let span = min(section.columnSpan, contentColumns)
                         DashboardSectionView(section: section, columnSpan: span)
                             .haDashboardGridCell(columns: span, rows: nil)
                     }
                 }
                 .haDashboardGridCell(columns: isStacked ? 1 : contentColumns, rows: nil)
-                if hasSidebar {
+                if showsSidebarSections {
                     VStack(spacing: HADashboardColumns.rowSpacing) {
                         ForEach(sidebarSections) { section in
                             DashboardSectionView(section: section, columnSpan: 1)

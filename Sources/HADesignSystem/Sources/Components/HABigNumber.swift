@@ -47,9 +47,13 @@ public struct HABigNumber: View {
     /// different sizes without re-formatting either.
     private var parts: (integer: String, fraction: String) {
         let formatted = value.formatted(.number.precision(.fractionLength(fractionLength)).locale(locale))
-        let separator = locale.decimalSeparator ?? "."
-        guard let range = formatted.range(of: separator) else { return (formatted, "") }
-        return (String(formatted[formatted.startIndex ..< range.lowerBound]), String(formatted[range.lowerBound...]))
+        // The separator is whatever stands before the decimals in the text itself. Asking the
+        // locale for it can name a different character than the one the format wrote (a language
+        // from one place with the region of another), and then the number was never split.
+        guard fractionLength > 0, let separator = formatted.lastIndex(where: { !$0.isNumber }) else {
+            return (formatted, "")
+        }
+        return (String(formatted[..<separator]), String(formatted[separator...]))
     }
 
     public var body: some View {

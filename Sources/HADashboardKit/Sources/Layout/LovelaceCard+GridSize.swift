@@ -58,10 +58,14 @@ public extension LovelaceCard {
             )
         case .thermostat, .weatherForecast:
             return LovelaceGridOptions(columns: .count(12), rows: .auto, minColumns: 6)
+        case .alert:
+            return Self.tileGridOptions(isVertical: false)
+        case .toggleGroup:
+            return LovelaceGridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1)
         case .clock:
             return LovelaceGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
-             .picture, .glance, .gauge, .light, .starting, .recoveryMode, .unsupported:
+             .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .unsupported:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
             // tall as the content.
             return LovelaceGridOptions()

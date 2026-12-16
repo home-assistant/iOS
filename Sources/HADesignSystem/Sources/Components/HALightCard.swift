@@ -62,7 +62,7 @@ public struct HALightCard: View {
                         label: HADesignSystemEnvironment.current.strings.lightBrightness
                     )
                     .overlay {
-                        MaterialDesignIconsImage(icon: icon, size: 80)
+                        MaterialDesignIconsImage(icon: icon, size: 100)
                             .foregroundStyle(color)
                             .contentShape(Circle())
                             .onTapGesture { onTap?() }

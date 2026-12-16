@@ -45,6 +45,13 @@ public struct HAHeadingCard<Badges: View>: View {
                 // weight for a subtitle: a heading is a label over its cards, not a page title.
                 .font(style == .title ? .system(size: 16) : .system(size: 14, weight: .medium))
                 .foregroundStyle(style == .title ? Color(uiColor: .label) : .secondary)
+            if onTap != nil {
+                // `ha-icon-next` after the title of a heading that goes somewhere.
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
             Spacer(minLength: DesignSystem.Spaces.one)
             badges
         }

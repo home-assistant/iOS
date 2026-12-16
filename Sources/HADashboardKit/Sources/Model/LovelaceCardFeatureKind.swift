@@ -12,6 +12,8 @@ public enum LovelaceCardFeatureKind: Equatable, Sendable {
     case alarmModes
     case lockCommands
     case toggle
+    /// A line of the entity's recent past, for a sensor.
+    case trendGraph
     case unsupported(String)
 
     init(type: String) {
@@ -23,6 +25,7 @@ public enum LovelaceCardFeatureKind: Equatable, Sendable {
         case "alarm-modes": self = .alarmModes
         case "lock-commands": self = .lockCommands
         case "toggle": self = .toggle
+        case "trend-graph": self = .trendGraph
         default: self = .unsupported(type)
         }
     }

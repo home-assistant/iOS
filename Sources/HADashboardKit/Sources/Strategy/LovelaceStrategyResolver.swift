@@ -44,6 +44,30 @@ public struct LovelaceStrategyResolver: Sendable {
 
     /// The view with its strategy resolved: the sections, cards and badges it generates, under the
     /// title, path and icon the view already had. A view without a strategy is returned as it is.
+    /// The panels the home dashboard's summaries open, each a dashboard of one generated view.
+    public static let summaryPanels: Set<String> = [
+        LightViewStrategy.type, ClimateViewStrategy.type, SecurityViewStrategy.type,
+    ]
+
+    /// The view of one of the summary panels (`light`, `climate`, `security`).
+    ///
+    /// - Parameter options: What the user set for the panel in the frontend: the entities they
+    ///   hid, and for security their favorites and alerts.
+    public func summaryView(panel: String, options: LovelaceValue = [:]) -> LovelaceView? {
+        let generated: LovelaceValue
+        switch panel {
+        case LightViewStrategy.type:
+            generated = LightViewStrategy.generate(config: options, hass: hass, strings: strings)
+        case ClimateViewStrategy.type:
+            generated = ClimateViewStrategy.generate(config: options, hass: hass, strings: strings)
+        case SecurityViewStrategy.type:
+            generated = SecurityViewStrategy.generate(config: options, hass: hass, strings: strings)
+        default:
+            return nil
+        }
+        return LovelaceView(value: generated.merging(["path": .string(panel)]), index: 0)
+    }
+
     public func view(_ view: LovelaceView) -> LovelaceView {
         guard let strategy = view.strategy else {
             return view
