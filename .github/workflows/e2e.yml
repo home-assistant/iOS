@@ -338,6 +338,21 @@ jobs:
           print(f"Exported {kept} recording/screenshot attachment(s)")
           PY
 
+      # The app's own log, from the app group of every simulator the flow left booted. It is what
+      # says why the app did something, where Home Assistant's log only shows what reached it.
+      - name: Export app logs
+        if: always()
+        run: |
+          OUT="$RUNNER_TEMP/app-logs"
+          mkdir -p "$OUT"
+          for udid in $(xcrun simctl list devices booted --json | python3 -c 'import json, sys; print(" ".join(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds))'); do
+            group=$(xcrun simctl get_app_container "$udid" io.robbie.HomeAssistant.dev group.io.robbie.homeassistant.dev 2>/dev/null) || continue
+            if [ -d "$group/logs" ]; then
+              cp -R "$group/logs" "$OUT/$udid"
+            fi
+          done
+          ls -R "$OUT"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         name: "Upload E2E Artifacts"
         if: always()
@@ -353,6 +368,7 @@ jobs:
             ${{ runner.temp }}/homeassistant/home-assistant.log
             ${{ runner.temp }}/mtls/nginx-*.log
             ${{ runner.temp }}/e2e-recording
+            ${{ runner.temp }}/app-logs
             fastlane/test_output/e2e
             ~/Library/Logs/scan
 
