@@ -4744,6 +4744,10 @@ public enum L10n {
         }
       }
     }
+    public enum Row {
+      /// Run
+      public static var run: String { return L10n.tr("Localizable", "native_home.row.run") }
+    }
     public enum Security {
       /// Active alerts
       public static var activeAlerts: String { return L10n.tr("Localizable", "native_home.security.active_alerts") }
@@ -4905,6 +4909,10 @@ public enum L10n {
       }
       /// Card not available
       public static var title: String { return L10n.tr("Localizable", "native_home.unsupported_card.title") }
+    }
+    public enum UnsupportedRow {
+      /// Row not available
+      public static var title: String { return L10n.tr("Localizable", "native_home.unsupported_row.title") }
     }
     public enum Updates {
       /// Up to date

@@ -50,7 +50,7 @@ struct DashboardEntityRowView: View {
 }
 
 #Preview {
-    if let row = HADashboardEntitiesCard(value: ["entities": ["light.ceiling"]]).rows.first {
+    if let row = HADashboardEntitiesCard(value: ["entities": ["light.ceiling"]]).entityRows.first {
         DashboardEntityRowView(
             row: row,
             entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling")
