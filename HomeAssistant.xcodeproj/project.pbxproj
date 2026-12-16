@@ -292,6 +292,7 @@
 		DE51600000000000000001B5 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000001B4 /* HAAuthKit */; };
 		DE51600000000000000002A3 /* HADashboardKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002A2 /* HADashboardKit */; };
 		DE51600000000000000002B3 /* HADashboardStrategies in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002B2 /* HADashboardStrategies */; };
+		DE51600000000000000002C3 /* HADashboardUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002C2 /* HADashboardUI */; };
 		E33F645682064B22AC4CDFBB /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = C6ACD1840F0E4F5FBFDDE88B /* SFSafeSymbols */; };
 		FA11C0DE0000000000000101 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11C0DE0000000000000100 /* BackgroundRefreshManager.swift */; };
 		FF145C6710814841A155EF62 /* ForceCloseWarningManager.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74711C3AB8FE4BA7A9C3175D /* ForceCloseWarningManager.test.swift */; };
@@ -2991,6 +2992,7 @@
 				DE51600000000000000000C3 /* HAUtilities in Frameworks */,
 				DE51600000000000000002A3 /* HADashboardKit in Frameworks */,
 				DE51600000000000000002B3 /* HADashboardStrategies in Frameworks */,
+				DE51600000000000000002C3 /* HADashboardUI in Frameworks */,
 				223B508E6D6C41C599FC6838 /* SFSafeSymbols in Frameworks */,
 				42886D362FFE882F004EB33B /* PromiseKitDynamic in Frameworks */,
 				42ED095B30033B750051FC9B /* Dependencies in Frameworks */,
@@ -3987,6 +3989,7 @@
 				DE51600000000000000000C2 /* HAUtilities */,
 				DE51600000000000000002A2 /* HADashboardKit */,
 				DE51600000000000000002B2 /* HADashboardStrategies */,
+				DE51600000000000000002C2 /* HADashboardUI */,
 				4237E6382E5333370023B673 /* ZIPFoundation */,
 				638EC9AD85B8C58C9C77DCC7 /* GRDB */,
 				42A1F0A22E000000000000A2 /* Alamofire */,
@@ -4287,6 +4290,7 @@
 				42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */,
 				42ED095930033A7B0051FC9B /* XCRemoteSwiftPackageReference "swift-dependencies" */,
 				42D14C47301BAF720058088E /* XCLocalSwiftPackageReference "Sources/HAWatchComplications" */,
+				DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */,
 			);
 			preferredProjectObjectVersion = 55;
 			productRefGroup = B657A8E71CA646EB00121384 /* Products */;
@@ -6332,6 +6336,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HADashboardStrategies;
 		};
+		DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Sources/HADashboardUI;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -6971,6 +6979,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */;
 			productName = HADashboardStrategies;
+		};
+		DE51600000000000000002C2 /* HADashboardUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */;
+			productName = HADashboardUI;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
 			isa = XCSwiftPackageProductDependency;

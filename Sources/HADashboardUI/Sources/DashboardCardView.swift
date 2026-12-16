@@ -1,0 +1,125 @@
+import SwiftUI
+
+/// Draws a card of a dashboard with the native view for its type.
+///
+/// This is the one place that knows which view draws which card. A card the app has no native
+/// view for is drawn as a note saying so.
+struct DashboardCardView: View {
+    @EnvironmentObject private var context: DashboardContext
+
+    let card: HADashboardCard
+
+    var body: some View {
+        let states = context.states
+        switch card.content {
+        case let .heading(heading):
+            DashboardHeadingCardView(card: heading)
+        case let .tile(tile):
+            DashboardTileCardView(card: tile, entity: states.observable(for: tile.entity))
+        case let .area(area):
+            let registered = context.hass.area(area.area)
+            DashboardAreaCardView(
+                card: area,
+                temperature: states.observable(for: registered?.temperatureEntityId ?? ""),
+                humidity: states.observable(for: registered?.humidityEntityId ?? "")
+            )
+        case let .homeSummary(summary):
+            DashboardHomeSummaryCardView(card: summary, states: states)
+        case let .shortcut(shortcut):
+            DashboardShortcutCardView(card: shortcut)
+        case let .repairs(summary):
+            DashboardSystemSummaryCardView(kind: .repairs, card: summary, states: states)
+        case let .updates(summary):
+            DashboardSystemSummaryCardView(kind: .updates, card: summary, states: states)
+        case let .discoveredDevices(summary):
+            DashboardSystemSummaryCardView(kind: .discoveredDevices, card: summary, states: states)
+        case let .markdown(markdown):
+            DashboardMarkdownCardView(card: markdown)
+        case let .emptyState(emptyState):
+            DashboardEmptyStateCardView(card: emptyState)
+        case let .conditional(conditional):
+            DashboardConditional(conditions: conditional.conditions, states: states) {
+                DashboardCardView(card: conditional.card)
+            }
+        case let .pictureEntity(picture):
+            DashboardPictureEntityCardView(card: picture, entity: states.observable(for: picture.entity))
+        case let .mediaControl(media):
+            DashboardMediaControlCardView(card: media, entity: states.observable(for: media.entity))
+        case let .entities(entities):
+            DashboardEntitiesCardView(card: entities)
+        case let .verticalStack(stack):
+            VStack(spacing: DesignSystem.Spaces.one) {
+                ForEach(stack.cards) { card in
+                    DashboardCardView(card: card)
+                }
+            }
+        case let .horizontalStack(stack):
+            HStack(alignment: .top, spacing: DesignSystem.Spaces.one) {
+                ForEach(stack.cards) { card in
+                    DashboardCardView(card: card)
+                }
+            }
+        case let .grid(stack):
+            LazyVGrid(
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: DesignSystem.Spaces.one, alignment: .top),
+                    count: stack.columns
+                ),
+                spacing: DesignSystem.Spaces.one
+            ) {
+                ForEach(stack.cards) { card in
+                    DashboardCardView(card: card)
+                }
+            }
+        case let .button(button):
+            DashboardButtonCardView(card: button, entity: states.observable(for: button.entity ?? ""))
+        case let .entity(entity):
+            DashboardEntityCardView(card: entity, entity: states.observable(for: entity.entity))
+        case let .glance(glance):
+            DashboardGlanceCardView(card: glance, states: states)
+        case let .gauge(gauge):
+            DashboardGaugeCardView(card: gauge, entity: states.observable(for: gauge.entity))
+        case let .light(light):
+            DashboardLightCardView(card: light, entity: states.observable(for: light.entity))
+        case let .thermostat(thermostat):
+            DashboardThermostatCardView(card: thermostat, entity: states.observable(for: thermostat.entity))
+        case let .sensor(sensor):
+            DashboardSensorCardView(card: sensor, entity: states.observable(for: sensor.entity))
+        case let .weatherForecast(weather):
+            DashboardWeatherForecastCardView(card: weather, entity: states.observable(for: weather.entity))
+        case let .clock(clock):
+            DashboardClockCardView(card: clock)
+        case let .picture(picture):
+            DashboardPictureCardView(card: picture, entity: states.observable(for: picture.imageEntity ?? ""))
+        case let .toggleGroup(group):
+            DashboardToggleGroupCardView(card: group, states: states)
+        case let .alert(alert):
+            DashboardAlertCardView(card: alert, entity: states.observable(for: alert.entity))
+        case let .logbook(logbook):
+            DashboardLogbookCardView(card: logbook)
+        case .starting:
+            HAStartingCard(message: context.strings.startingMessage)
+        case .recoveryMode:
+            HACard(header: context.strings.recoveryModeHeader) {
+                Text(context.strings.recoveryModeDescription)
+                    .font(DesignSystem.Font.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding([.horizontal, .bottom], DesignSystem.Spaces.two)
+            }
+        case .unknown:
+            DashboardUnsupportedCardView(type: card.type)
+        }
+    }
+}
+
+#Preview {
+    ScrollView {
+        VStack {
+            DashboardCardView(card: DashboardPreviewFixtures.card(yaml: "type: tile\nentity: light.ceiling"))
+            DashboardCardView(card: DashboardPreviewFixtures.card(yaml: "type: heading\nheading: Living room"))
+            DashboardCardView(card: DashboardPreviewFixtures.card(yaml: "type: custom:button-card"))
+        }
+        .padding()
+    }
+    .environmentObject(DashboardPreviewFixtures.context)
+}

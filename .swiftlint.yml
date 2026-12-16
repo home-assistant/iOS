@@ -74,7 +74,7 @@ custom_rules:
     # The renderer draws any parsed dashboard, for whichever feature asks. The feature depends on
     # it, never the other way round. (`L10n.NativeHome` is the strings' namespace, not the feature.)
     regex: '\bNative(Home|Dashboard)[A-Z]\w*'
-    included: "Sources/App/Frontend/Dashboard/"
+    included: "Sources/(App/Frontend/Dashboard|HADashboardUI)/"
     message: "Keep feature types out of the renderer: hand the renderer what it needs instead."
     severity: error
   sf_safe_symbol:

@@ -73,7 +73,14 @@ final class NativeHomeViewModel: ObservableObject {
     private var hasStarted = false
     private var hasLoadedRegistries = false
     private var lastEntityCount = 0
-    private var iconsMap: EntityComponentIconsMap?
+    /// The server's component icons, which the dashboards' describer reads each time it is asked
+    /// for an icon.
+    private let componentIcons: DashboardComponentIcons
+    private var iconsMap: EntityComponentIconsMap? {
+        get { componentIcons.map }
+        set { componentIcons.map = newValue }
+    }
+
     private var discoveredFlowIds: Set<String> = []
     private var saveTask: Task<Void, Never>?
     private var regenerateTask: Task<Void, Never>?
@@ -93,7 +100,12 @@ final class NativeHomeViewModel: ObservableObject {
 
     init(server: Server) {
         self.server = server
-        let context = DashboardContext(serverId: server.identifier.rawValue)
+        let componentIcons = DashboardComponentIcons()
+        self.componentIcons = componentIcons
+        let context = DashboardContext(
+            strings: .app,
+            describer: .app(serverId: server.identifier.rawValue, icons: componentIcons)
+        )
         let frontend = NativeHomeFrontendBridge(server: server)
         let client = DashboardServerClient(server: server)
         self.context = context
@@ -466,7 +478,6 @@ final class NativeHomeViewModel: ObservableObject {
     private func regenerate() {
         context.update(
             hass: data.snapshot(states: context.states.all),
-            iconsMap: iconsMap,
             platformIcons: data.platformIcons,
             temperatureUnit: data.temperatureUnit
         )
@@ -641,7 +652,7 @@ final class NativeHomeViewModel: ObservableObject {
             } else {
                 // No dropping into the frontend's dialog: what the native view cannot show, it says.
                 router.present(unsupported: L10n.NativeHome.Unsupported.details(
-                    context.presenter.name(entityId: entityId, entity: entity)
+                    context.entityName(entityId)
                 ))
             }
         case let .toggle(entityId):

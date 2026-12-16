@@ -9,10 +9,12 @@
 // WebKit. `HAAuthKit` itself (login and tokens, github.com/bgoncal/HAAuthKit) is cross-platform and
 // re-exported so the app can name its types where it plugs its own pieces into them.
 //
-// `HADashboardKit` (the Lovelace dashboard parser and its model, github.com/bgoncal/HADashboardKit)
-// and `HADashboardStrategies` (the port of the frontend's generated dashboards, a local package the
-// parser knows nothing of) are only used by the app's native dashboards, so they are linked into
-// `Shared-iOS` alone as well.
+// `HADashboardKit` (the Lovelace dashboard parser and its model, github.com/bgoncal/HADashboardKit),
+// `HADashboardStrategies` (the port of the frontend's generated dashboards, a local package the
+// parser knows nothing of) and `HADashboardUI` (the SwiftUI renderer, a local package that knows
+// nothing of the app) are only used by the app's native dashboards, so they are linked into
+// `Shared-iOS` alone as well. The renderer is linked here, beside the packages it is built on, so
+// that there is one copy of each in the app.
 @_exported import HAAuthKit
 @_exported import HAIconic
 @_exported import HAModels
@@ -22,5 +24,6 @@
 @_exported import HAAuthKitUI
 @_exported import HADashboardKit
 @_exported import HADashboardStrategies
+@_exported import HADashboardUI
 @_exported import HAUtilities
 #endif

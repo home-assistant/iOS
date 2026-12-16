@@ -46,6 +46,10 @@ struct NativeHomeVocabularyTests {
         #expect(DashboardServerCommand.allCases.count == 15)
     }
 
+    @Test func serverComponentsAreNamedAsTheServerListsThem() {
+        #expect(ServerComponent.allCases.map(\.rawValue) == ["energy", "usage_prediction", "conversation"])
+    }
+
     @Test func subscriptionsAreNamedAsTheServerNamesThem() {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
