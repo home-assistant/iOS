@@ -12,8 +12,11 @@ public struct LovelaceSection: Equatable, Sendable, Identifiable {
     /// A strategy can hand back a section it wants left out.
     public let isDisabled: Bool
     public let strategy: LovelaceStrategyReference?
+    /// The whole configuration, for what the typed model does not carry.
+    public let raw: LovelaceValue
 
     init(value: LovelaceValue, index: Int) {
+        self.raw = value
         self.type = value["type"]?.stringValue ?? "grid"
         self.columnSpan = max(1, value["column_span"]?.intValue ?? 1)
         var cards = LovelaceCard.list(from: value["cards"])

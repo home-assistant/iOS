@@ -18,7 +18,7 @@ struct DashboardCardFeaturesView: View {
         // Only the features there is something to draw for take room: a card whose features all
         // lack a native version is the card without them, not the card over an empty row.
         let drawn = features.filter { feature in
-            if case .unsupported = feature.kind {
+            if case .unknown = feature.kind {
                 return false
             }
             return true
@@ -49,7 +49,7 @@ struct DashboardCardFeaturesView: View {
                         DashboardToggleFeatureView(entity: entity)
                     case .trendGraph:
                         DashboardTrendGraphFeatureView(entity: entity)
-                    case .unsupported:
+                    case .unknown:
                         EmptyView()
                     }
                 }

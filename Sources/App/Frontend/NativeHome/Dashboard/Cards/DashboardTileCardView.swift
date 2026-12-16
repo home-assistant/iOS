@@ -63,7 +63,7 @@ struct DashboardTileCardView: View {
             )
         let isInline = card.featuresPosition == .inline && !card.isVertical
         let modelled = card.features.filter { feature in
-            if case .unsupported = feature.kind {
+            if case .unknown = feature.kind {
                 return false
             }
             return true

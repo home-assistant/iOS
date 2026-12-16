@@ -107,7 +107,7 @@ struct DashboardCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding([.horizontal, .bottom], DesignSystem.Spaces.two)
             }
-        case .unsupported:
+        case .unknown:
             DashboardUnsupportedCardView(type: card.type)
         }
     }

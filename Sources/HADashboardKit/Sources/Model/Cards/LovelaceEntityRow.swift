@@ -3,7 +3,8 @@ import Foundation
 /// A row of an entities card: the frontend's `EntitiesCardEntityConfig`.
 ///
 /// Only entity rows are read. The special rows (`section`, `divider`, `weblink`, `button`…) have a
-/// `type` and no native rendering yet, so they are left out of the card.
+/// `type` and no model yet: the card names them in its `unknownRowTypes`, and their configuration
+/// is in the card's raw one.
 public struct LovelaceEntityRow: Equatable, Sendable, Identifiable {
     public let id: String
     public let entity: String

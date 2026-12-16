@@ -2,8 +2,10 @@ import Foundation
 
 /// What a card is, with the configuration of its type.
 ///
-/// The cases are the cards the app draws natively. Anything else, a custom card included, is
-/// `unsupported` and keeps its place in the dashboard so the renderer can say what is missing.
+/// The cases are the card types that have a model. Anything else, a custom card included, is
+/// `unknown` and keeps its place in the dashboard with its type and raw configuration
+/// (``LovelaceCard/type``, ``LovelaceCard/raw``), for whoever reads the model to decide what to
+/// do with it.
 public enum LovelaceCardContent: Equatable, Sendable {
     case heading(LovelaceHeadingCard)
     case tile(LovelaceTileCard)
@@ -39,9 +41,9 @@ public enum LovelaceCardContent: Equatable, Sendable {
     case starting
     /// Shown instead of the dashboard while Home Assistant is in recovery mode.
     case recoveryMode
-    /// A card type with no native rendering yet, or one whose configuration is missing what the
-    /// card cannot do without (a tile with no entity).
-    case unsupported
+    /// A card type with no model, or one whose configuration is missing what the card cannot do
+    /// without (a tile with no entity).
+    case unknown
 
     init(type: String, value: LovelaceValue) {
         let content: LovelaceCardContent? = switch type {
@@ -79,6 +81,6 @@ public enum LovelaceCardContent: Equatable, Sendable {
         case "recovery-mode": .recoveryMode
         default: nil
         }
-        self = content ?? .unsupported
+        self = content ?? .unknown
     }
 }

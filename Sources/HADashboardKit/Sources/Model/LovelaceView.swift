@@ -21,11 +21,14 @@ public struct LovelaceView: Equatable, Sendable, Identifiable {
     /// Set when the view's content is generated when it is opened, as every view of the home
     /// dashboard is. Its sections and cards are empty until a strategy resolves it.
     public let strategy: LovelaceStrategyReference?
+    /// The whole configuration, for what the typed model does not carry.
+    public let raw: LovelaceValue
 
     /// The frontend's default for `max_columns`.
     public static let defaultMaxColumns = 4
 
     init(value: LovelaceValue, index: Int) {
+        self.raw = value
         self.path = value["path"]?.stringValue
         self.id = path ?? String(index)
         self.type = LovelaceViewType(value: value)

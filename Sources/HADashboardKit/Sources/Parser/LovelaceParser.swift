@@ -1,6 +1,9 @@
 import Foundation
 
-/// Reads a Lovelace dashboard configuration into the typed model the app renders.
+/// Reads a Lovelace dashboard configuration into a typed model.
+///
+/// It reads and nothing else: what the model is for (drawing it, listing it, checking it) is up
+/// to whoever asks for it.
 ///
 /// The parser never fails on what is inside a dashboard. An unknown card, badge, action or
 /// condition is kept as such with its raw configuration, and a missing field takes the frontend's

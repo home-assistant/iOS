@@ -2,7 +2,8 @@ import Foundation
 
 /// A card's `grid_options`: the size it asks for in a section's grid.
 ///
-/// A missing value falls back to what the card's type asks for, see ``LovelaceCard/gridSize``.
+/// A missing value is one the configuration leaves to the card's type, which is for whoever lays
+/// the cards out to fill in: see ``merged(over:)``.
 public struct LovelaceGridOptions: Equatable, Sendable {
     public var columns: LovelaceGridColumns?
     public var rows: LovelaceGridRows?
@@ -63,7 +64,7 @@ public struct LovelaceGridOptions: Equatable, Sendable {
 
     /// These options over `defaults`: what the configuration says wins, the card's type fills in
     /// the rest.
-    func merged(over defaults: LovelaceGridOptions) -> LovelaceGridOptions {
+    public func merged(over defaults: LovelaceGridOptions) -> LovelaceGridOptions {
         LovelaceGridOptions(
             columns: columns ?? defaults.columns,
             rows: rows ?? defaults.rows,

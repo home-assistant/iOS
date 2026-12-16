@@ -8,7 +8,8 @@ public struct LovelaceCard: Equatable, Sendable, Identifiable {
     /// The card's `type`, as written: `tile`, `heading`, `custom:mushroom-light-card`.
     public let type: String
     public let content: LovelaceCardContent
-    /// The card's own `grid_options`. See ``gridSize`` for the size it ends up with.
+    /// The card's own `grid_options`, as written. The size a card ends up with also depends on
+    /// what its type asks for, which is for whoever lays the cards out to say.
     public let gridOptions: LovelaceGridOptions
     public let visibility: [LovelaceCondition]
     /// The whole configuration, for what the typed model does not carry.

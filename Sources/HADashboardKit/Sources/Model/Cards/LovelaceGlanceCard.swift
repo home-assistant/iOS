@@ -6,7 +6,7 @@ public struct LovelaceGlanceCard: Equatable, Sendable {
     public let title: String?
     public let entities: [LovelaceEntityRow]
     /// The types of the entries that are not an entity's and have no model, in order.
-    public let unsupportedRowTypes: [String]
+    public let unknownRowTypes: [String]
     public let showsName: Bool
     public let showsIcon: Bool
     public let showsState: Bool
@@ -19,7 +19,7 @@ public struct LovelaceGlanceCard: Equatable, Sendable {
         self.entities = entities.enumerated().compactMap { index, row in
             LovelaceEntityRow(value: row, index: index)
         }
-        self.unsupportedRowTypes = entities.compactMap { $0["type"]?.stringValue }
+        self.unknownRowTypes = entities.compactMap { $0["type"]?.stringValue }
         self.showsName = value["show_name"]?.boolValue ?? true
         self.showsIcon = value["show_icon"]?.boolValue ?? true
         self.showsState = value["show_state"]?.boolValue ?? true

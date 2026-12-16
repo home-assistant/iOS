@@ -14,7 +14,7 @@ struct DashboardViewHeaderView: View {
     var body: some View {
         let card = view.header?.card
         let badges = view.badges.filter { badge in
-            if case .unsupported = badge.content {
+            if case .unknown = badge.content {
                 return false
             }
             return true

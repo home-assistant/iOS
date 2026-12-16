@@ -20,7 +20,7 @@ struct DashboardHeadingBadgeView: View {
             )
         case let .entity(entity):
             DashboardHeadingEntityBadgeView(badge: entity, entity: context.states.observable(for: entity.entity))
-        case .unsupported:
+        case .unknown:
             EmptyView()
         }
     }
