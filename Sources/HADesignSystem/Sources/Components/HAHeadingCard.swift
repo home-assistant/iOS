@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import HAIconic
+import SFSafeSymbols
 import SwiftUI
 
 /// A section heading that sits in the card grid, optionally with badges alongside. The SwiftUI
@@ -47,7 +48,7 @@ public struct HAHeadingCard<Badges: View>: View {
                 .foregroundStyle(style == .title ? Color(uiColor: .label) : .secondary)
             if onTap != nil {
                 // `ha-icon-next` after the title of a heading that goes somewhere.
-                Image(systemName: "chevron.forward")
+                Image(systemSymbol: .chevronForward)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
