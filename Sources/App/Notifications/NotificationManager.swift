@@ -72,20 +72,42 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
         #endif
     }
 
+    /// Scene manager used to look up the target dashboard window for kiosk push commands.
+    /// Injectable so tests can isolate multi-window Catalyst resolution without touching the app singleton.
+    var kioskSceneManager: () -> SceneManager = { Current.sceneManager }
+
+    @MainActor
+    private func resolveKioskWebViewController() async -> WebViewController? {
+        let sceneManager = kioskSceneManager()
+        if Current.isCatalyst {
+            return sceneManager.preferredWebViewController
+        }
+        return await withCheckedContinuation { continuation in
+            sceneManager.webViewControllerPromise.done(on: .main) { controller in
+                continuation.resume(returning: controller)
+            }
+        }
+    }
+
     private func openCamera(from userInfo: [AnyHashable: Any]?) {
         guard let entityId = cameraEntityId(from: userInfo) else {
             Current.Log.error("Received kiosk_show_camera command without a valid camera entity_id")
             return
         }
 
-        Current.sceneManager.webViewControllerPromise
-            .done(on: .main) { [weak self] webViewController in
-                guard let self else { return }
-                let server = cameraServer(from: userInfo, fallback: webViewController.server)
-                CameraOverlayPresenter.shared.show(entityId: entityId, server: server, on: webViewController)
-            }.catch { error in
-                Current.Log.error("Failed to show camera from push command: \(error)")
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            guard let webViewController = await resolveKioskWebViewController() else {
+                Current.Log.info("Ignoring kiosk_show_camera command: no live dashboard window")
+                return
             }
+            let server = cameraServer(from: userInfo, fallback: webViewController.server)
+            webViewController.cameraOverlayPresenter.show(
+                entityId: entityId,
+                server: server,
+                on: webViewController
+            )
+        }
     }
 
     private func cameraEntityId(from userInfo: [AnyHashable: Any]?) -> String? {
@@ -138,12 +160,14 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     }
 
     private func hideCamera() {
-        Current.sceneManager.webViewControllerPromise
-            .done(on: .main) { webViewController in
-                CameraOverlayPresenter.shared.hide(on: webViewController)
-            }.catch { error in
-                Current.Log.error("Failed to hide camera from push command: \(error)")
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            guard let webViewController = await resolveKioskWebViewController() else {
+                Current.Log.info("Ignoring kiosk_hide_camera command: no live dashboard window")
+                return
             }
+            webViewController.cameraOverlayPresenter.hide(on: webViewController)
+        }
     }
 
     private func setScreenBrightness(_ level: Float) {
@@ -235,6 +259,18 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
         didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     ) {
         handleRemoteNotification(userInfo: userInfo).cauterize()
+    }
+
+    func localPushManager(
+        _ manager: LocalPushManager,
+        shouldSuppressNotification content: UNNotificationContent,
+        identifier: String
+    ) -> Bool {
+        handleKioskPushCommand(
+            identifier: identifier,
+            body: content.body,
+            userInfo: content.userInfo
+        ) != nil
     }
 
     private func handleRemoteNotification(userInfo: [AnyHashable: Any]) -> Guarantee<UIBackgroundFetchResult> {
@@ -534,8 +570,18 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     /// Takes the request rather than the `UNNotification` wrapping it: everything here needs only the
     /// request, and unlike a notification a request can be built in tests.
     func kioskPushPresentationOptions(for request: UNNotificationRequest) -> UNNotificationPresentationOptions? {
-        let content = request.content
-        let message = content.body
+        handleKioskPushCommand(
+            identifier: request.identifier,
+            body: request.content.body,
+            userInfo: request.content.userInfo
+        )
+    }
+
+    private func handleKioskPushCommand(
+        identifier: String,
+        body message: String,
+        userInfo: [AnyHashable: Any]
+    ) -> UNNotificationPresentationOptions? {
         guard KioskPushCommand.isKioskCommand(message: message) else {
             return nil
         }
@@ -551,12 +597,17 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             return nil
         }
 
-        performKioskCommand(command, userInfo: content.userInfo)
+        guard command.isSupported() else {
+            Current.Log.info("Ignoring unsupported kiosk command on this platform: \(command.rawValue)")
+            return []
+        }
+
+        performKioskCommand(command, userInfo: userInfo)
 
         // The command already ran above; the toast is only its visual confirmation, which the user can
         // switch off for a kiosk that should react silently.
         if #available(iOS 18, *),
-           let toast = command.confirmationToast(id: request.identifier, settings: kioskSettings) {
+           let toast = command.confirmationToast(id: identifier, settings: kioskSettings) {
             Task { @MainActor in
                 ToastPresenter.shared.show(toast: toast, duration: 4)
             }
@@ -606,22 +657,36 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid enabled in payload")
             }
         case .reload:
-            Current.sceneManager.webViewControllerPromise.done { $0.refresh() }
+            Task { @MainActor [weak self] in
+                guard let webViewController = await self?.resolveKioskWebViewController() else {
+                    Current.Log.info("Ignoring kiosk_reload command: no live dashboard window")
+                    return
+                }
+                webViewController.refresh()
+            }
         case .defaultDashboard:
             returnToKioskDefault()
         }
     }
 
-    /// Returns the kiosk to its configured server and dashboard. If the kiosk is pinned to a server
-    /// other than the one on screen, switching to it rebuilds the web view (which loads the kiosk
-    /// dashboard on creation); otherwise the current web view navigates to the configured dashboard.
+    /// Returns the kiosk to its configured server and dashboard. Dismisses any camera overlay first
+    /// so the dashboard is visible immediately. If the kiosk is pinned to a server other than the one
+    /// on screen, switching to it rebuilds the web view (which loads the kiosk dashboard on creation);
+    /// otherwise the current web view navigates to the configured dashboard.
     /// Mirrors `OnboardingStateObservable.applyKioskTarget(_:)`.
     private func returnToKioskDefault() {
         let serverId = Current.kioskSettings.serverId
-        Current.sceneManager.webViewControllerPromise.done { webViewController in
-            if let serverId, serverId != webViewController.server.identifier.rawValue,
+        Task { @MainActor [weak self] in
+            guard let webViewController = await self?.resolveKioskWebViewController() else {
+                Current.Log.info("Ignoring kiosk_default command: no live dashboard window")
+                return
+            }
+            webViewController.cameraOverlayPresenter.hide(on: webViewController)
+            if let serverId,
+               serverId != webViewController.server.identifier.rawValue,
                let server = Current.servers.server(forServerIdentifier: serverId) {
-                Current.sceneManager.appCoordinator.done { $0.open(server: server) }
+                Current.sceneManager.appCoordinator(for: webViewController.presentationWindow?.windowScene)
+                    .done { $0.open(server: server) }
             } else {
                 webViewController.applyKioskDashboard()
             }

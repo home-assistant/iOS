@@ -17,7 +17,9 @@ final class AppContainerCoordinatorBindingTests: XCTestCase {
         sut.onShowAssistSettings?()
         sut.onOpenServer?(server)
         sut.onShowOnboardingPermissions?(server, [])
+        state.onApplyKioskDashboard?()
 
+        XCTAssertNotNil(state.onApplyKioskDashboard)
         XCTAssertEqual(viewModel.presentedSheet?.id, ContainerViewModel.PresentedSheet.assistSettings.id)
         XCTAssertEqual(viewModel.fullScreenCover?.id, "onboardingPermissions")
         XCTAssertEqual(state.screen, .webView(server, initialPath: nil))

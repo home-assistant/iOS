@@ -107,6 +107,17 @@ import SystemConfiguration
         MacBridgeUpdateRelauncher.shared.start()
     }
 
+    func addLocalKeyDownMonitor(_ handler: @escaping () -> Void) -> AnyObject? {
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            handler()
+            return event
+        } as AnyObject?
+    }
+
+    func removeEventMonitor(_ monitor: AnyObject) {
+        NSEvent.removeMonitor(monitor)
+    }
+
     func configureStatusItem(using configuration: MacBridgeStatusItemConfiguration) {
         statusItem?.configure(using: configuration)
     }

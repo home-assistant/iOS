@@ -120,6 +120,34 @@ final class SceneManagerRetiredFrontendTests: XCTestCase {
         XCTAssertIdentical(sut.webViewControllerPromise.value, open)
     }
 
+    func testPreferredWebViewControllerPrefersKeyActiveThenForegroundThenLive() {
+        XCTAssertNil(sut.preferredWebViewController)
+
+        let windowless = makeFrontend(inWindow: false)
+        let windowlessCoordinator = makeCoordinator(for: windowless)
+        sut.registerAppCoordinator(windowlessCoordinator)
+        XCTAssertIdentical(sut.preferredWebViewController, windowless)
+
+        let foreground = makeFrontend(inWindow: true)
+        let foregroundCoordinator = makeCoordinator(for: foreground)
+        sut.registerAppCoordinator(foregroundCoordinator)
+        // `foreground` is attached to an active/foreground UIWindowScene, beating the windowless controller.
+        XCTAssertIdentical(sut.preferredWebViewController, foreground)
+
+        let keyFrontend = makeFrontend(inWindow: true)
+        keyFrontend.presentationWindow?.makeKeyAndVisible()
+        let keyCoordinator = makeCoordinator(for: keyFrontend)
+        sut.registerAppCoordinator(keyCoordinator)
+        // Duplicate coordinator pointing at the same controller is deduplicated.
+        let duplicateCoordinator = makeCoordinator(for: keyFrontend)
+        sut.registerAppCoordinator(duplicateCoordinator)
+        XCTAssertIdentical(sut.preferredWebViewController, keyFrontend)
+        XCTAssertEqual(sut.activeWebViewControllers.count, 3)
+
+        keyFrontend.retireFrontend()
+        XCTAssertIdentical(sut.preferredWebViewController, foreground)
+    }
+
     private func makeCoordinator(for frontend: WebViewController) -> MockAppCoordinator {
         let coordinator = MockAppCoordinator()
         coordinator.frontend = frontend

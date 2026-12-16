@@ -135,7 +135,7 @@ struct ConditionalContainerView: View {
     }
 
     private func applyKeepScreenOn() {
-        UIApplication.shared.isIdleTimerDisabled = kiosk.shouldKeepScreenOn
+        KioskDisplaySleepController.shared.update(shouldKeepScreenOn: kiosk.shouldKeepScreenOn)
     }
 
     private func refreshWebViewIfSettingsClosed(_ isPresented: Bool) {
