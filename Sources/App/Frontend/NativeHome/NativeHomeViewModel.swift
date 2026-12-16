@@ -1,11 +1,17 @@
-import Alamofire
 import Combine
 import HAKit
 import Shared
 import SwiftUI
 
-/// Keeps the native home in step with a server: reads what the home dashboard is generated from,
-/// generates it, follows the states and registries as they change, and carries out what is tapped.
+/// Keeps the native dashboards in step with a server and puts their pieces together: it reads
+/// what they are drawn from, generates the home dashboard, follows the states and registries as
+/// they change, and hands each tap to whoever carries it out.
+///
+/// The pieces each have one job. ``NativeHomeLoader`` asks the server, ``NativeHomeServerData``
+/// holds what it answered, ``NativeHomeRouter`` knows where the user is and what is presented,
+/// ``NativeHomeFrontendBridge`` talks to the web frontend underneath, ``DashboardServerClient``
+/// answers what the cards ask of the server, and ``NativeHomeCache`` keeps a copy for the next
+/// launch.
 ///
 /// It does what the frontend's `ha-panel-home` does around `hui-root`. The dashboard itself is the
 /// frontend's, ported: `HADashboardStrategyResolver` generates the same configuration the browser
@@ -15,30 +21,11 @@ final class NativeHomeViewModel: ObservableObject {
     /// The home dashboard: a list of views, each generated when it is opened. `nil` until the
     /// registries have been read.
     @Published private(set) var dashboard: HADashboard?
-    /// The views pushed over the overview, by path.
-    @Published var path: [String] = []
     /// True when the server could not be reached for what the dashboard is generated from.
     @Published private(set) var hasFailed = false
     /// True while the frontend underneath has a dialog up (its search, an editor, an entity's
     /// details). The native home steps aside for it and comes back when it closes.
     @Published private(set) var isFrontendDialogOpen = false
-    /// The entity whose details are shown natively, over the dashboard.
-    @Published var moreInfo: DashboardMoreInfoTarget?
-    /// A page of the frontend with no native version, shown in a sheet over the dashboard.
-    @Published var webPage: NativeHomeWebPage?
-    /// What a tap asked for that cannot be done natively, to be said in an alert.
-    @Published var unsupportedAction: NativeHomeUnsupportedAction?
-    /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
-    @Published var areaSheet: NativeHomeSheet? {
-        didSet {
-            if areaSheet == nil, !sheetPath.isEmpty {
-                sheetPath = []
-            }
-        }
-    }
-
-    /// The screens pushed inside that sheet.
-    @Published var sheetPath: [String] = []
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
     /// The user's own dashboards, by the first component of their address, with how each is kept
@@ -50,33 +37,24 @@ final class NativeHomeViewModel: ObservableObject {
 
     let context: DashboardContext
     let server: Server
+    /// Where the user is and what is presented over the dashboards. A change to it is a change to
+    /// this object as well, for the views that watch this one.
+    let router: NativeHomeRouter
+    /// The web frontend the native dashboards cover.
+    let frontend: NativeHomeFrontendBridge
 
-    /// The web frontend the native home covers, which is where everything it does not draw itself
-    /// opens. Set by whoever hosts the native home.
-    weak var webViewController: WebViewController?
     /// Where the frontend is, as whoever hosts the native home last saw it.
     var frontendPath: String? {
-        didSet {
-            // The first page the frontend opens on is where the next launch is taken to start.
-            // The root is only the way to it.
-            if landingPath == nil, let frontendPath, frontendPath.contains(where: { $0 != "/" }) {
-                landingPath = frontendPath
-                if responses[CacheKey.landingPath] != .string(frontendPath) {
-                    responses[CacheKey.landingPath] = .string(frontendPath)
-                    scheduleSave()
-                }
-            }
-            // The web version of a view is shown until the frontend leaves that view.
-            if webVersionPath != nil, webVersionPath != frontendPath {
-                webVersionPath = nil
-            }
+        get { router.frontendPath }
+        set {
+            router.frontendPath = newValue
+            noteLanding(on: newValue)
         }
     }
 
-    /// The address of the view of a user's dashboard whose web version was asked for, which the
-    /// native view stays off for as long as the frontend is on it.
-    @Published private(set) var webVersionPath: String?
-
+    private let client: DashboardServerClient
+    /// What the home dashboard is generated from, as last read from the server.
+    private var data = NativeHomeServerData()
     /// The server's answers the dashboard was last generated from, as they came, by a name for
     /// each: what is saved for the next launch.
     private var responses: [String: HADashboardValue] = [:]
@@ -84,43 +62,19 @@ final class NativeHomeViewModel: ObservableObject {
     private var dashboardValues: [String: HADashboardValue] = [:]
     /// The page the frontend opened on at this launch.
     private var landingPath: String?
-    private var saveTask: Task<Void, Never>?
-    private var backgroundObservation: AnyCancellable?
     private var resolvedViews: [String: HADashboardView] = [:]
-    private var dashboardTitles: [String: String] = [:]
     private var loadingDashboards: Set<String> = []
-    /// The view the frontend was on before there was a dashboard to show it in.
-    private var pendingViewPath: String?
     private var hasStarted = false
     private var hasLoadedRegistries = false
     private var lastEntityCount = 0
+    private var iconsMap: EntityComponentIconsMap?
+    private var discoveredFlowIds: Set<String> = []
+    private var saveTask: Task<Void, Never>?
     private var regenerateTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
     private var iconsTask: Task<Void, Never>?
-    private var discoveredFlowIds: Set<String> = []
     private let subscriptions = NativeHomeSubscriptions()
-    private var featureObservation: AnyCancellable?
-    /// Until when a dialog the native home asked the frontend for is waited for.
-    private var expectedDialogDeadline: ContinuousClock.Instant?
-
-    // What the dashboard is generated from, as last read from the server.
-    private var areas: [DashboardArea] = []
-    private var floors: [DashboardFloor] = []
-    private var devices: [DashboardDevice] = []
-    private var entityRegistry: [DashboardEntityRegistryEntry] = []
-    private var panels: Set<String> = []
-    private var components: Set<String> = []
-    private var user: DashboardUser?
-    private var isRunning = true
-    private var isRecoveryMode = false
-    private var temperatureUnit = "°C"
-    private var energyPreferences: DashboardEnergyPreferences?
-    private var predictedCommonControls: [String]?
-    /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
-    private var systemData: [String: HADashboardValue] = [:]
-    private var iconsMap: EntityComponentIconsMap?
-    /// The icons integrations give their own entities, as `frontend/get_icons` answers.
-    private var platformIcons: HADashboardValue?
+    private var observations: Set<AnyCancellable> = []
 
     /// The registries change in bursts (a device added is a device and a dozen entities), so
     /// reading them again waits for the burst to end.
@@ -131,76 +85,64 @@ final class NativeHomeViewModel: ObservableObject {
     /// How long what was read is left to settle before it is saved for the next launch.
     private static let saveDelay: Duration = .seconds(2)
 
-    /// The names the server's answers are kept under.
-    private enum CacheKey {
-        static let config = "config"
-        static let user = "user"
-        static let areas = "areas"
-        static let floors = "floors"
-        static let devices = "devices"
-        static let entities = "entities"
-        static let panels = "panels"
-        static let platformIcons = "platform_icons"
-        static let energy = "energy"
-        static let prediction = "prediction"
-        static let systemData = "system_data"
-        static let landingPath = "landing_path"
-    }
-
     /// The sources of a config flow that mean "a device was discovered": the frontend's
     /// `DISCOVERY_SOURCES`.
     private static let discoverySources: Set<String> = [
         "bluetooth", "dhcp", "discovery", "hardware", "hassio", "homekit", "integration_discovery", "mqtt", "ssdp",
         "usb", "zeroconf",
     ]
-    /// The keys of the frontend's system data the home dashboard is configured by.
-    private static let systemDataKeys = ["home", "security", "maintenance", "climate", "light"]
-    /// The attributes of a state the strategies read. The rest stays out of the snapshot, which is
-    /// rebuilt from every entity of the server.
-    private static let strategyAttributes = ["device_class", "supported_features", "supported_color_modes", "entity_id"]
 
     init(server: Server) {
         self.server = server
-        self.context = DashboardContext(serverId: server.identifier.rawValue)
+        let context = DashboardContext(serverId: server.identifier.rawValue)
+        let frontend = NativeHomeFrontendBridge(server: server)
+        let client = DashboardServerClient(server: server)
+        self.context = context
+        self.frontend = frontend
+        self.client = client
+        self.router = NativeHomeRouter(context: context, frontend: frontend)
+        router.dataSource = self
+        frontend.onDialogChange = { [weak self] isOpen in
+            self?.isFrontendDialogOpen = isOpen
+        }
         context.perform = { [weak self] request in
             self?.handle(request)
         }
-        context.loadImage = { [weak self] source in
-            await self?.image(for: source)
-        }
-        context.loadHistory = { [weak self] entityId, hours in
-            await self?.history(of: entityId, hours: hours) ?? []
-        }
-        context.loadStateHistory = { [weak self] entityId, hours in
-            await self?.stateHistory(of: entityId, hours: hours) ?? []
-        }
-        context.loadLogbook = { [weak self] entityIds, hours in
-            await self?.logbook(of: entityIds, hours: hours) ?? []
-        }
-        context.forecasts = { [weak self] entityId, type in
-            self?.forecasts(of: entityId, type: type) ?? AsyncStream { $0.finish() }
-        }
+        // What the cards ask of the server.
+        context.loadImage = { await client.image(for: $0) }
+        context.loadHistory = { await client.history(of: $0, hours: $1) }
+        context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
+        context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
+        context.forecasts = { client.forecasts(of: $0, type: $1) }
+        // Whoever watches this object sees where the user is too.
+        router.objectWillChange
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &observations)
         // Switched off, there is nothing left to keep in step with the server for.
-        self.featureObservation = NativeHomeState.shared.$isEnabled
+        NativeHomeState.shared.$isEnabled
             .removeDuplicates()
             .sink { [weak self] isEnabled in
                 if !isEnabled {
                     self?.stop()
                 }
             }
+            .store(in: &observations)
         // The states as they are when the app is left are the ones the next launch opens on.
-        self.backgroundObservation = NotificationCenter.default
+        NotificationCenter.default
             .publisher(for: UIApplication.didEnterBackgroundNotification)
             .sink { [weak self] _ in
                 self?.save()
             }
+            .store(in: &observations)
     }
 
-    private var connection: NativeHomeConnection? {
-        Current.api(for: server).map { NativeHomeConnection(connection: $0.connection) }
+    private var loader: NativeHomeLoader? {
+        Current.api(for: server).map { NativeHomeLoader(connection: NativeHomeConnection(connection: $0.connection)) }
     }
 
-    // MARK: - Loading
+    // MARK: - Following the server
 
     /// Starts following the server. Safe to call every time the native home appears.
     func start() async {
@@ -260,15 +202,15 @@ final class NativeHomeViewModel: ObservableObject {
         })
         // The user's favorites, hidden entities and shortcuts, which they edit in the frontend. A
         // subscription answers with the value as it is, which is not a change.
-        for key in Self.systemDataKeys {
+        for key in NativeHomeLoader.systemDataKeys {
             let token = connection.subscribe(
                 "frontend/subscribe_system_data",
                 data: ["key": key]
             ) { [weak self] message in
-                guard let self, hasLoadedRegistries, systemData[key] != message["value"] else {
+                guard let self, hasLoadedRegistries, data.systemData[key] != message["value"] else {
                     return
                 }
-                systemData[key] = message["value"]
+                data.systemData[key] = message["value"]
                 regenerate()
             }
             subscriptions.add(token)
@@ -295,69 +237,24 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Reads everything the dashboard is generated from, then generates it.
     func reload() async {
-        guard let connection else {
+        guard let loader else {
             hasFailed = dashboard == nil
             return
         }
         hasFailed = false
 
         // Which commands are worth sending depends on who the user is and what the server runs.
-        async let configValue = connection.value("get_config")
-        async let userValue = connection.value("auth/current_user")
-        var fresh = responses
-        // Only what is read of them is kept: the rest (where the home is, who else has an
-        // account) has no place in a file on the device.
-        if let config = await configValue {
-            fresh[CacheKey.config] = [
-                "components": config["components"] ?? .null,
-                "state": config["state"] ?? .null,
-                "recovery_mode": config["recovery_mode"] ?? .null,
-                "unit_system": ["temperature": config["unit_system"]?["temperature"] ?? .null],
-            ]
-        }
-        if let currentUser = await userValue {
-            fresh[CacheKey.user] = [
-                "id": currentUser["id"] ?? .null,
-                "name": currentUser["name"] ?? .null,
-                "is_admin": currentUser["is_admin"] ?? .null,
-            ]
-        }
-        applyServer(fresh)
-
-        async let areasValue = connection.value("config/area_registry/list")
-        async let floorsValue = connection.value("config/floor_registry/list")
-        async let devicesValue = connection.value("config/device_registry/list")
-        async let entitiesValue = connection.value("config/entity_registry/list_for_display")
-        async let panelsValue = connection.value("get_panels")
-        async let platformIconsValue = connection.value("frontend/get_icons", data: ["category": "entity"])
-        // Asking for these on a server that does not run the integration is an error in its log.
-        let hasEnergy = components.contains("energy")
-        let hasUsagePrediction = components.contains("usage_prediction")
-        async let energyValue = hasEnergy ? connection.value("energy/get_prefs") : nil
-        async let predictionValue = hasUsagePrediction ? connection.value("usage_prediction/common_control") : nil
-        async let savedSettings = systemData(connection: connection)
-
-        guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
+        let known = await loader.serverResponses(over: responses)
+        data.applyServer(known)
+        guard var fresh = await loader.registryResponses(over: known, components: data.components) else {
             // Without areas and entities there is no home to draw. What is on screen stays, and
             // the server is asked again shortly: right after launch it may not be reachable yet.
             hasFailed = dashboard == nil
             scheduleReload(after: Self.retryDelay)
             return
         }
-        fresh[CacheKey.areas] = areasValue
-        fresh[CacheKey.entities] = entitiesValue
-        fresh[CacheKey.floors] = await floorsValue
-        fresh[CacheKey.devices] = await devicesValue
-        fresh[CacheKey.panels] = await panelsValue
-        // An answer that did not come leaves the icons there were.
-        if let icons = await platformIconsValue?["resources"] {
-            fresh[CacheKey.platformIcons] = icons
-        }
-        fresh[CacheKey.energy] = await energyValue
-        fresh[CacheKey.prediction] = await predictionValue
-        fresh[CacheKey.systemData] = await .object(savedSettings)
         // Where the frontend opened may have become known while the server was answering.
-        fresh[CacheKey.landingPath] = responses[CacheKey.landingPath]
+        fresh[NativeHomeServerData.Key.landingPath] = responses[NativeHomeServerData.Key.landingPath]
         responses = fresh
         applyRegistries(fresh)
         // The icons the app already has are used at once. Asking for them again does not hold the
@@ -370,47 +267,103 @@ final class NativeHomeViewModel: ObservableObject {
         regenerate()
         scheduleSave()
 
-        if user?.isAdmin == true {
+        if data.user?.isAdmin == true {
             await loadRepairs()
-            subscribeToDiscoveredDevices(connection: connection)
+            subscribeToDiscoveredDevices(connection: loader.connection)
         }
     }
 
-    /// Takes what the server says about itself and about who is asking.
-    private func applyServer(_ responses: [String: HADashboardValue]) {
-        if let config = responses[CacheKey.config] {
-            components = Set(config["components"]?.stringArrayValue ?? [])
-            isRunning = config["state"]?.stringValue.map { $0 == "RUNNING" } ?? true
-            isRecoveryMode = config["recovery_mode"]?.boolValue ?? false
-            temperatureUnit = config["unit_system"]?["temperature"]?.stringValue ?? temperatureUnit
-        }
-        if let currentUser = responses[CacheKey.user], let id = currentUser["id"]?.stringValue {
-            user = DashboardUser(
-                id: id,
-                name: currentUser["name"]?.stringValue,
-                isAdmin: currentUser["is_admin"]?.boolValue ?? false
-            )
-        }
-    }
-
-    /// Takes the registries and settings the home dashboard is generated from.
     private func applyRegistries(_ responses: [String: HADashboardValue]) {
-        areas = responses[CacheKey.areas].map(DashboardArea.list(from:)) ?? []
-        entityRegistry = responses[CacheKey.entities].map(DashboardEntityRegistryEntry.list(fromDisplayList:)) ?? []
-        floors = responses[CacheKey.floors].map(DashboardFloor.list(from:)) ?? []
-        devices = responses[CacheKey.devices].map(DashboardDevice.list(from:)) ?? []
-        let panelsByPath = responses[CacheKey.panels]?.objectValue ?? [:]
-        panels = Set(panelsByPath.keys)
-        let lovelacePanels = panelsByPath.filter { $0.value["component_name"]?.stringValue == "lovelace" }
-        dashboardTitles = lovelacePanels.compactMapValues { $0["title"]?.stringValue }
-        let modes = lovelacePanels.mapValues { $0["config"]?["mode"]?.stringValue ?? "storage" }
-        if modes != dashboardModes {
-            dashboardModes = modes
+        data.applyRegistries(responses)
+        if data.dashboardModes != dashboardModes {
+            dashboardModes = data.dashboardModes
         }
-        energyPreferences = responses[CacheKey.energy].map(DashboardEnergyPreferences.init(value:))
-        predictedCommonControls = responses[CacheKey.prediction]?["entities"]?.stringArrayValue
-        systemData = responses[CacheKey.systemData]?.objectValue ?? [:]
-        platformIcons = responses[CacheKey.platformIcons] ?? platformIcons
+    }
+
+    /// Asks the server for its component icons, and draws the home again when they are the first
+    /// it has.
+    private func refreshIcons() {
+        iconsTask?.cancel()
+        iconsTask = Task { [weak self, server] in
+            let map = await Current.entityComponentIcons().fetch(for: server)
+            guard let self, let map, !map.isEmpty, !Task.isCancelled, map != iconsMap else {
+                return
+            }
+            iconsMap = map
+            if hasLoadedRegistries {
+                regenerate()
+            }
+        }
+    }
+
+    private func loadRepairs() async {
+        guard data.user?.isAdmin == true, let count = await loader?.activeRepairsCount() else {
+            return
+        }
+        context.repairsCount = count
+    }
+
+    /// Follows the config flows in progress, which is where a discovered device waits to be set up.
+    private func subscribeToDiscoveredDevices(connection: NativeHomeConnection) {
+        guard context.discoveredDevicesCount == nil else {
+            return
+        }
+        context.discoveredDevicesCount = 0
+        let token = connection.subscribe(
+            "config_entries/flow/subscribe"
+        ) { [weak self] messages in
+            guard let self else {
+                return
+            }
+            for message in messages.arrayValue ?? [] {
+                guard let flowId = message["flow_id"]?.stringValue else {
+                    continue
+                }
+                if message["type"]?.stringValue == "removed" {
+                    discoveredFlowIds.remove(flowId)
+                } else if let source = message["flow"]?["context"]?["source"]?.stringValue,
+                          Self.discoverySources.contains(source) {
+                    discoveredFlowIds.insert(flowId)
+                }
+            }
+            context.discoveredDevicesCount = discoveredFlowIds.count
+        }
+        subscriptions.add(token)
+    }
+
+    /// - Parameter delay: how long to wait first. `nil` is the usual wait for a burst of changes to
+    ///   end.
+    private func scheduleReload(after delay: Duration? = nil) {
+        reloadTask?.cancel()
+        reloadTask = Task { [weak self] in
+            try? await Task.sleep(for: delay ?? Self.reloadDelay)
+            guard !Task.isCancelled else {
+                return
+            }
+            await self?.reload()
+        }
+    }
+
+    private func apply(_ states: HACachedStates) {
+        context.states.update(states)
+        // An entity appearing or going away changes what the dashboard lists. A state changing
+        // does not: the cards read states as they draw.
+        let count = states.all.count
+        guard count != lastEntityCount else {
+            return
+        }
+        lastEntityCount = count
+        guard hasLoadedRegistries else {
+            return
+        }
+        regenerateTask?.cancel()
+        regenerateTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.regenerateDelay)
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.regenerate()
+        }
     }
 
     // MARK: - What is kept for the next launch
@@ -426,7 +379,7 @@ final class NativeHomeViewModel: ObservableObject {
         let remembered = settings.restoreLastURL && settings.lastActiveServerIdentifier == server.identifier.rawValue
             ? settings.lastActiveURLPath
             : nil
-        let path = remembered ?? responses[CacheKey.landingPath]?.stringValue
+        let path = remembered ?? responses[NativeHomeServerData.Key.landingPath]?.stringValue
         // The address alone: a query or a fragment is not part of which view it is.
         return path?.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init)
     }
@@ -434,6 +387,19 @@ final class NativeHomeViewModel: ObservableObject {
     /// What a dashboard says above its content while what it draws is from last time.
     var statusMessage: String? {
         isShowingCachedData ? L10n.NativeHome.Cache.connecting : nil
+    }
+
+    /// The first page the frontend opens on is where the next launch is taken to start. The root
+    /// is only the way to it.
+    private func noteLanding(on frontendPath: String?) {
+        guard landingPath == nil, let frontendPath, frontendPath.contains(where: { $0 != "/" }) else {
+            return
+        }
+        landingPath = frontendPath
+        if responses[NativeHomeServerData.Key.landingPath] != .string(frontendPath) {
+            responses[NativeHomeServerData.Key.landingPath] = .string(frontendPath)
+            scheduleSave()
+        }
     }
 
     /// Draws what was saved the last time the app was open, when there is nothing drawn yet.
@@ -453,7 +419,7 @@ final class NativeHomeViewModel: ObservableObject {
         }
         responses = saved.responses
         dashboardValues = saved.dashboards
-        applyServer(saved.responses)
+        data.applyServer(saved.responses)
         applyRegistries(saved.responses)
         userDashboards = saved.dashboards.compactMapValues { value in
             (try? HADashboardParser.dashboard(from: value)).flatMap { $0.strategy == nil ? $0 : nil }
@@ -498,169 +464,18 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
-    /// Asks the server for its component icons, and draws the home again when they are the first
-    /// it has.
-    private func refreshIcons() {
-        iconsTask?.cancel()
-        iconsTask = Task { [weak self, server] in
-            let map = await Current.entityComponentIcons().fetch(for: server)
-            guard let self, let map, !map.isEmpty, !Task.isCancelled, map != iconsMap else {
-                return
-            }
-            iconsMap = map
-            if hasLoadedRegistries {
-                regenerate()
-            }
-        }
-    }
-
-    /// Reads the settings the user saved for the home dashboard in the frontend.
-    private func systemData(connection: NativeHomeConnection) async -> [String: HADashboardValue] {
-        var data: [String: HADashboardValue] = [:]
-        await withTaskGroup(of: (String, HADashboardValue?).self) { group in
-            for key in Self.systemDataKeys {
-                group.addTask {
-                    await (key, connection.value("frontend/get_system_data", data: ["key": key])?["value"])
-                }
-            }
-            for await (key, value) in group {
-                data[key] = value
-            }
-        }
-        return data
-    }
-
-    /// The `strategy:` mapping the frontend's home panel builds from the user's saved settings.
-    private var strategyOptions: HADashboardValue {
-        let home = systemData["home"]
-        return [
-            "type": "home",
-            "home_panel": true,
-            "favorite_entities": home?["favorite_entities"] ?? .null,
-            "hide_welcome_message": home?["hide_welcome_message"] ?? .null,
-            "hide_suggested_entities": home?["hide_suggested_entities"] ?? .null,
-            "shortcuts": home?["shortcuts"] ?? .null,
-            "alert_entities": systemData["security"]?["alert_entities"] ?? .null,
-            "security_hidden_entities": systemData["security"]?["hidden"] ?? .null,
-            "maintenance_hidden_entities": systemData["maintenance"]?["hidden"] ?? .null,
-            "climate_hidden_entities": systemData["climate"]?["hidden"] ?? .null,
-            "light_hidden_entities": systemData["light"]?["hidden"] ?? .null,
-        ]
-    }
-
-    private func loadRepairs() async {
-        guard user?.isAdmin == true,
-              let issues = await connection?.value("repairs/list_issues")?["issues"]?.arrayValue else {
-            return
-        }
-        context.repairsCount = issues.filter { $0["ignored"]?.boolValue != true }.count
-    }
-
-    /// Follows the config flows in progress, which is where a discovered device waits to be set up.
-    private func subscribeToDiscoveredDevices(connection: NativeHomeConnection) {
-        guard context.discoveredDevicesCount == nil else {
-            return
-        }
-        context.discoveredDevicesCount = 0
-        let token = connection.subscribe(
-            "config_entries/flow/subscribe"
-        ) { [weak self] messages in
-            guard let self else {
-                return
-            }
-            for message in messages.arrayValue ?? [] {
-                guard let flowId = message["flow_id"]?.stringValue else {
-                    continue
-                }
-                if message["type"]?.stringValue == "removed" {
-                    discoveredFlowIds.remove(flowId)
-                } else if let source = message["flow"]?["context"]?["source"]?.stringValue,
-                          Self.discoverySources.contains(source) {
-                    discoveredFlowIds.insert(flowId)
-                }
-            }
-            context.discoveredDevicesCount = discoveredFlowIds.count
-        }
-        subscriptions.add(token)
-    }
-
-    /// - Parameter delay: how long to wait first. `nil` is the usual wait for a burst of changes to
-    ///   end.
-    private func scheduleReload(after delay: Duration? = nil) {
-        reloadTask?.cancel()
-        reloadTask = Task { [weak self] in
-            try? await Task.sleep(for: delay ?? Self.reloadDelay)
-            guard !Task.isCancelled else {
-                return
-            }
-            await self?.reload()
-        }
-    }
-
-    // MARK: - States
-
-    private func apply(_ states: HACachedStates) {
-        context.states.update(states)
-        // An entity appearing or going away changes what the dashboard lists. A state changing
-        // does not: the cards read states as they draw.
-        let count = states.all.count
-        guard count != lastEntityCount else {
-            return
-        }
-        lastEntityCount = count
-        guard hasLoadedRegistries else {
-            return
-        }
-        regenerateTask?.cancel()
-        regenerateTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.regenerateDelay)
-            guard !Task.isCancelled else {
-                return
-            }
-            self?.regenerate()
-        }
-    }
-
-    // MARK: - Generating
+    // MARK: - The home dashboard
 
     private func regenerate() {
-        let hass = HomeAssistantSnapshot(
-            states: context.states.all.map { entity in
-                let attributes = entity.attributes.dictionary
-                var kept: [String: HADashboardValue] = [:]
-                for key in Self.strategyAttributes {
-                    if let value = attributes[key] {
-                        kept[key] = HADashboardValue(any: value)
-                    }
-                }
-                return DashboardEntityState(entityId: entity.entityId, state: entity.state, attributes: kept)
-            },
-            entities: entityRegistry,
-            devices: devices,
-            areas: areas,
-            floors: floors,
-            panels: panels,
-            components: components,
-            user: user,
-            isRunning: isRunning,
-            isRecoveryMode: isRecoveryMode,
-            energyPreferences: energyPreferences,
-            predictedCommonControls: predictedCommonControls
-        )
         context.update(
-            hass: hass,
+            hass: data.snapshot(states: context.states.all),
             iconsMap: iconsMap,
-            platformIcons: platformIcons,
-            temperatureUnit: temperatureUnit
+            platformIcons: data.platformIcons,
+            temperatureUnit: data.temperatureUnit
         )
         resolvedViews = [:]
-        dashboard = resolver.homeDashboard(options: strategyOptions)
-        // An area that was removed takes its view with it.
-        path = path.filter(hasView(atPath:))
-        if let viewPath = pendingViewPath {
-            pendingViewPath = nil
-            show(viewPath: viewPath)
-        }
+        dashboard = resolver.homeDashboard(options: data.strategyOptions)
+        router.dashboardDidChange()
     }
 
     private var resolver: HADashboardStrategyResolver {
@@ -676,7 +491,7 @@ final class NativeHomeViewModel: ObservableObject {
         if isSummaryPanel(viewPath) {
             // What the user set for the panel in the frontend: what they hid, and for security
             // their favorites and alerts.
-            guard let view = resolver.summaryView(panel: viewPath, options: systemData[viewPath] ?? [:]) else {
+            guard let view = resolver.summaryView(panel: viewPath, options: data.systemData[viewPath] ?? [:]) else {
                 return nil
             }
             resolved = view
@@ -696,10 +511,6 @@ final class NativeHomeViewModel: ObservableObject {
         HADashboardStrategyResolver.summaryPanels.contains(viewPath) && context.hass.panels.contains(viewPath)
     }
 
-    private func hasView(atPath viewPath: String) -> Bool {
-        isSummaryPanel(viewPath) || dashboard?.view(atPath: viewPath) != nil
-    }
-
     /// The title of a view that has none of its own.
     func title(forViewPath viewPath: String) -> String? {
         switch viewPath {
@@ -715,105 +526,53 @@ final class NativeHomeViewModel: ObservableObject {
         dashboard?.views.first.flatMap { view(atPath: $0.id) }
     }
 
-    // MARK: - Staying in step with the frontend
+    // MARK: - The user's own dashboards
 
-    /// The view the native home is showing, as a path of the home dashboard.
-    var currentViewPath: String {
-        // Screens of the user's own dashboards pushed on the same stack are not views of the home.
-        path.last { !NativeHomePath.isDashboardRoute($0) } ?? NativeHomePath.overview
+    /// The name the server gives a dashboard, for one whose configuration has no title.
+    func dashboardTitle(urlPath: String) -> String? {
+        data.dashboardTitles[urlPath]
     }
 
-    /// Takes every pushed screen off the stack.
-    func popToRoot() {
-        if !path.isEmpty {
-            path = []
-        }
-    }
-
-    /// Takes the screens of the user's own dashboards off the stack, leaving the home's views.
-    func popDashboardRoutes() {
-        if path.contains(where: NativeHomePath.isDashboardRoute) {
-            path.removeAll(where: NativeHomePath.isDashboardRoute)
-        }
-    }
-
-    /// Shows the view the frontend moved to, when it moved on its own (a link, a notification).
-    func show(viewPath: String) {
-        guard dashboard != nil else {
-            // Not generated yet: the view is opened as soon as there is a dashboard to find it in.
-            pendingViewPath = viewPath
+    /// Reads one of the user's dashboards, again if it was read before.
+    func loadDashboard(urlPath: String) async {
+        guard let loader, !loadingDashboards.contains(urlPath) else {
             return
         }
-        guard viewPath != currentViewPath else {
+        loadingDashboards.insert(urlPath)
+        defer { loadingDashboards.remove(urlPath) }
+        let value = await loader.dashboardConfiguration(urlPath: urlPath)
+        // No configuration is a dashboard the frontend generates on its own; a strategy is one it
+        // generates from a recipe. Neither is written out for the parser to read.
+        guard let value, let dashboard = try? HADashboardParser.dashboard(from: value), dashboard.strategy == nil else {
+            // No answer while the server is still being reached says nothing about the dashboard:
+            // the one saved from last time stays.
+            if value != nil || !isShowingCachedData {
+                userDashboards[urlPath] = nil
+                dashboardValues[urlPath] = nil
+            }
             return
         }
-        if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
-            path = []
-        } else if hasView(atPath: viewPath) {
-            path = [viewPath]
+        if userDashboards[urlPath] != dashboard {
+            userDashboards[urlPath] = dashboard
+        }
+        if dashboardValues[urlPath] != value {
+            dashboardValues[urlPath] = value
+            scheduleSave()
         }
     }
 
-    /// Opens a path in the web frontend, which shows through as soon as the path leaves the home
-    /// dashboard.
-    func openFrontendPath(_ path: String) {
-        webViewController?.openSidebarPath(path)
+    /// Whether the frontend has an editor for a dashboard that this user may open: one kept in a
+    /// file is edited in the file.
+    func canEditDashboard(urlPath: String) -> Bool {
+        context.hass.user?.isAdmin == true && dashboardModes[urlPath] == "storage"
     }
 
-    // MARK: - The frontend's dialogs
+    // MARK: - What the frontend does for the native dashboards
 
-    /// How often the frontend is asked whether it has a dialog up.
-    private static let dialogPollInterval: Duration = .milliseconds(350)
-    /// How long a dialog the native home asked for is given to appear before it is given up on.
-    private static let dialogOpenTimeout: Duration = .seconds(3)
-
-    /// Follows the frontend's dialogs for as long as the task it is called from lives, which is
-    /// for as long as the frontend is on the home dashboard.
-    ///
-    /// A dialog can be opened from outside the native home too (the tab bar's search), and the
-    /// frontend reports none of them but an entity's details, so it is asked.
-    func watchFrontendDialogs() async {
-        while !Task.isCancelled {
-            let isOpen = await frontendHasDialog()
-            if isOpen {
-                expectedDialogDeadline = nil
-            }
-            // A dialog the native home just asked for counts as open until it shows or times out.
-            let isExpected = expectedDialogDeadline.map { $0 > ContinuousClock.now } ?? false
-            if isFrontendDialogOpen != (isOpen || isExpected) {
-                isFrontendDialogOpen = isOpen || isExpected
-            }
-            try? await Task.sleep(for: Self.dialogPollInterval)
-        }
-        isFrontendDialogOpen = false
-    }
-
-    private func frontendHasDialog() async -> Bool {
-        guard let webViewController else {
-            return false
-        }
-        return await withCheckedContinuation { continuation in
-            webViewController.evaluateJavaScript(WebViewJavascriptCommands.isFrontendDialogOpen) { result, _ in
-                continuation.resume(returning: result as? Bool ?? false)
-            }
-        }
-    }
-
-    /// Steps aside at once for a dialog the native home is about to ask the frontend for, rather
-    /// than when the next poll notices it.
-    private func expectFrontendDialog() {
-        expectedDialogDeadline = ContinuousClock.now + Self.dialogOpenTimeout
-        isFrontendDialogOpen = true
-    }
-
-    /// Opens the frontend's search.
+    /// Opens the frontend's search, on the page underneath: a sheet would cover it.
     func showSearch() {
-        guard let webViewController else {
-            return
-        }
-        areaSheet = nil
-        expectFrontendDialog()
-        webViewController.webViewGestureHandler.handleGestureAction(.quickSearch)
+        router.areaSheet = nil
+        frontend.showSearch()
     }
 
     /// Whether the server has Assist to open.
@@ -822,15 +581,8 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     func showAssist() {
-        guard let webViewController else {
-            return
-        }
-        areaSheet = nil
-        webViewController.webViewExternalMessageHandler.showAssist(
-            server: server,
-            pipeline: "",
-            autoStartRecording: false
-        )
+        router.areaSheet = nil
+        frontend.showAssist()
     }
 
     /// What the frontend's "Edit" entry is for a view of the home dashboard, when the user may
@@ -845,31 +597,83 @@ final class NativeHomeViewModel: ObservableObject {
         return viewPath.hasPrefix("areas-") ? L10n.NativeHome.Menu.editArea : nil
     }
 
-    /// Opens the frontend's editor for the view on screen. The editors are the frontend's dialogs,
-    /// so the native home steps aside for them like for any other.
+    /// Opens the frontend's editor for the view of the home dashboard on screen.
     func edit() {
-        guard let webViewController else {
-            return
-        }
-        expectFrontendDialog()
-        webViewController.evaluateJavaScript(WebViewJavascriptCommands.editHomePanel) { [weak self] result, _ in
-            guard result as? Bool != true else {
-                return
-            }
-            Current.Log.error("Native home: the frontend's home editor could not be opened")
-            Task { @MainActor [weak self] in
-                self?.expectedDialogDeadline = nil
-            }
-        }
+        frontend.editHomePanel()
     }
 
-    /// Takes the page underneath out of the accessibility tree while the native home covers it.
-    /// It shows the same dashboard, so VoiceOver would otherwise read every card twice.
-    func setFrontendCovered(_ isCovered: Bool) {
-        webViewController?.view.accessibilityElementsHidden = isCovered
+    /// Puts the frontend's dashboard in edit mode on the view on screen. The native view steps
+    /// aside for as long as it is being edited.
+    func editDashboard(urlPath: String, viewPath: String) {
+        frontend.expectDialog()
+        frontend.open(path: "/\(urlPath)/\(viewPath)?edit=1")
     }
 
-    // MARK: - The user's own dashboards
+    // MARK: - Acting on a tap
+
+    /// Hands what a card asked for to whoever carries it out: the router for what moves or
+    /// presents, the server for what acts, the frontend for what only it can show.
+    private func handle(_ request: DashboardActionRequest) {
+        Current.Log.verbose("Native home: \(request)")
+        switch request {
+        case let .navigate(navigationPath):
+            router.navigate(to: navigationPath)
+        case let .moreInfo(entityId):
+            let entity = context.states.entity(entityId)
+            if DashboardMoreInfoView.isNative(entity) {
+                router.presentMoreInfo(entityId: entityId)
+            } else if entity == nil {
+                router.present(unsupported: L10n.NativeHome.entityNotFound)
+            } else {
+                // No dropping into the frontend's dialog: what the native view cannot show, it says.
+                router.present(unsupported: L10n.NativeHome.Unsupported.details(
+                    context.presenter.name(entityId: entityId, entity: entity)
+                ))
+            }
+        case let .toggle(entityId):
+            client.toggle(entityId: entityId, state: context.states.state(entityId) ?? "")
+        case let .performAction(call):
+            client.perform(call)
+        case let .openURL(urlString):
+            if urlString.hasPrefix("/") {
+                router.openPage(urlString)
+            } else if let url = URL(string: urlString) {
+                UIApplication.shared.open(url)
+            }
+        case .assist:
+            showAssist()
+        case let .homePanel(event):
+            switch event["home_panel"]?["type"]?.stringValue {
+            case "add_integration":
+                router.openPage("/config/integrations/dashboard/add")
+            case "assign_area":
+                if let deviceId = event["home_panel"]?["device_id"]?.stringValue {
+                    router.openPage("/config/devices/device/\(deviceId)")
+                }
+            default:
+                // An event for a custom card or an integration's own frontend code.
+                router.present(unsupported: L10n.NativeHome.Unsupported.action("fire-dom-event"))
+            }
+        case let .unsupported(action):
+            router.present(unsupported: L10n.NativeHome.Unsupported.action(action))
+        }
+    }
+}
+
+// MARK: - What the router asks
+
+extension NativeHomeViewModel: NativeHomeRouterDataSource {
+    var hasDashboard: Bool {
+        dashboard != nil
+    }
+
+    var overviewViewId: String? {
+        dashboard?.views.first?.id
+    }
+
+    func hasView(atPath viewPath: String) -> Bool {
+        isSummaryPanel(viewPath) || dashboard?.view(atPath: viewPath) != nil
+    }
 
     /// Where the frontend is, when that is a dashboard the app may be able to draw.
     func location(forFrontendPath frontendPath: String?) -> NativeDashboardLocation? {
@@ -896,394 +700,7 @@ final class NativeHomeViewModel: ObservableObject {
         return view.flatMap { $0.isNativelyDrawable ? $0 : nil }
     }
 
-    /// Where the frontend is, unless the user asked to see the web version of that very view.
-    func nativeLocation(forFrontendPath frontendPath: String?) -> NativeDashboardLocation? {
-        guard let frontendPath, frontendPath != webVersionPath else {
-            return nil
-        }
-        return location(forFrontendPath: frontendPath)
-    }
-
-    /// The name the server gives a dashboard, for one whose configuration has no title.
-    func dashboardTitle(urlPath: String) -> String? {
-        dashboardTitles[urlPath]
-    }
-
-    /// Reads one of the user's dashboards, again if it was read before.
-    func loadDashboard(urlPath: String) async {
-        guard let connection, !loadingDashboards.contains(urlPath) else {
-            return
-        }
-        loadingDashboards.insert(urlPath)
-        defer { loadingDashboards.remove(urlPath) }
-        // The dashboard at `/lovelace` is the one with no address of its own.
-        let value = await connection.value(
-            "lovelace/config",
-            data: ["url_path": urlPath == "lovelace" ? NSNull() : urlPath, "force": false]
-        )
-        // No configuration is a dashboard the frontend generates on its own; a strategy is one it
-        // generates from a recipe. Neither is written out for the parser to read.
-        guard let value, let dashboard = try? HADashboardParser.dashboard(from: value), dashboard.strategy == nil else {
-            // No answer while the server is still being reached says nothing about the dashboard:
-            // the one saved from last time stays.
-            if value != nil || !isShowingCachedData {
-                userDashboards[urlPath] = nil
-                dashboardValues[urlPath] = nil
-            }
-            return
-        }
-        if userDashboards[urlPath] != dashboard {
-            userDashboards[urlPath] = dashboard
-        }
-        if dashboardValues[urlPath] != value {
-            dashboardValues[urlPath] = value
-            scheduleSave()
-        }
-    }
-
-    /// Lets the web frontend show the view it is on, for a view the native renderer does not do
-    /// justice to. It lasts until the frontend moves to another view.
-    func showWebVersion(urlPath: String, viewId: String, isRoot: Bool) {
-        if isRoot {
-            webVersionPath = frontendPath
-        } else {
-            // A pushed screen is not where the frontend is: it is taken there first.
-            let path = "/\(urlPath)/\(viewId)"
-            webVersionPath = path
-            popToRoot()
-            openFrontendPath(path)
-        }
-    }
-
-    /// Whether the frontend has an editor for a dashboard that this user may open: one kept in a
-    /// file is edited in the file.
-    func canEditDashboard(urlPath: String) -> Bool {
-        context.hass.user?.isAdmin == true && dashboardModes[urlPath] == "storage"
-    }
-
-    /// Puts the frontend's dashboard in edit mode on the view on screen. The native view steps
-    /// aside for as long as it is being edited.
-    func editDashboard(urlPath: String, viewPath: String) {
-        expectFrontendDialog()
-        openFrontendPath("/\(urlPath)/\(viewPath)?edit=1")
-    }
-
-    // MARK: - An entity's details
-
-    /// Opens the frontend's dialog for an entity, over the page the native home is showing, for
-    /// what the native details leave to it: the logbook and the entity's settings. It is only ever
-    /// asked for by name, from the details' own button. The native home steps aside while it is open.
-    func showFrontendMoreInfo(entityId: String) {
-        moreInfo = nil
-        // The frontend's dialog opens on the page underneath, which a sheet would cover.
-        areaSheet = nil
-        // On the home dashboard the native stack can be a step ahead of the frontend; on a
-        // dashboard of the user's the frontend's address is the view on screen.
-        let page = frontendPath.flatMap { NativeHomePath.viewPath(forFrontendPath: $0) == nil ? $0 : nil }
-            ?? NativeHomePath.frontendPath(forViewPath: currentViewPath)
-        openFrontendPath("\(page)?\(AppConstants.QueryItems.openMoreInfoDialog.rawValue)=\(entityId)")
-    }
-
-    // MARK: - Acting on a tap
-
-    private func handle(_ request: DashboardActionRequest) {
-        Current.Log.verbose("Native home: \(request)")
-        switch request {
-        case let .navigate(navigationPath):
-            navigate(to: navigationPath)
-        case let .moreInfo(entityId):
-            let entity = context.states.entity(entityId)
-            if DashboardMoreInfoView.isNative(entity) {
-                // Once the tap has been dealt with all the way up, so that the sheet knows what to
-                // grow out of.
-                DispatchQueue.main.async { [weak self] in
-                    guard let self else {
-                        return
-                    }
-                    moreInfo = DashboardMoreInfoTarget(entityId: entityId, sourceID: context.lastTapSource)
-                }
-            } else if entity == nil {
-                unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.entityNotFound)
-            } else {
-                // No dropping into the frontend's dialog: what the native view cannot show, it says.
-                unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.Unsupported.details(
-                    context.presenter.name(entityId: entityId, entity: entity)
-                ))
-            }
-        case let .toggle(entityId):
-            toggle(entityId: entityId)
-        case let .performAction(call):
-            connection?.callService(call)
-        case let .openURL(urlString):
-            if urlString.hasPrefix("/") {
-                openPage(urlString)
-            } else if let url = URL(string: urlString) {
-                UIApplication.shared.open(url)
-            }
-        case .assist:
-            showAssist()
-        case let .homePanel(event):
-            switch event["home_panel"]?["type"]?.stringValue {
-            case "add_integration":
-                openPage("/config/integrations/dashboard/add")
-            case "assign_area":
-                if let deviceId = event["home_panel"]?["device_id"]?.stringValue {
-                    openPage("/config/devices/device/\(deviceId)")
-                }
-            default:
-                // An event for a custom card or an integration's own frontend code.
-                unsupportedAction = NativeHomeUnsupportedAction(
-                    message: L10n.NativeHome.Unsupported.action("fire-dom-event")
-                )
-            }
-        case let .unsupported(action):
-            unsupportedAction = NativeHomeUnsupportedAction(message: L10n.NativeHome.Unsupported.action(action))
-        }
-    }
-
-    private func navigate(to navigationPath: String) {
-        if let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath), hasView(atPath: viewPath) {
-            let isOverview = viewPath == dashboard?.views.first?.id || viewPath == NativeHomePath.overview
-            if let areaSheet {
-                // From inside a sheet: the overview is what the sheet is over, and anything else
-                // is pushed inside it.
-                if isOverview {
-                    self.areaSheet = nil
-                } else if viewPath != sheetPath.last ?? areaSheet.route {
-                    sheetPath.append(viewPath)
-                }
-            } else if isHomeRoot {
-                if isOverview {
-                    path = []
-                } else if viewPath.hasPrefix(Self.areaViewPrefix) {
-                    presentSheet(route: viewPath)
-                } else if viewPath != currentViewPath {
-                    path.append(viewPath)
-                }
-            } else if isOverview {
-                // From another dashboard, the overview is the home tab's root, not a screen to push.
-                openFrontendPath("/\(NativeHomePath.panel)")
-            } else {
-                path.append(viewPath)
-            }
-        } else {
-            // A path with no slash is a view of the home dashboard the native home does not draw.
-            openPage(navigationPath.hasPrefix("/") ? navigationPath : "/\(NativeHomePath.panel)/\(navigationPath)")
-        }
-    }
-
-    /// What the paths of the home dashboard's area views start with.
-    private static let areaViewPrefix = "areas-"
-
-    /// Whether the frontend underneath is on the home dashboard.
-    private var isHomeRoot: Bool {
-        (frontendPath ?? launchPath).flatMap { NativeHomePath.viewPath(forFrontendPath: $0) } != nil
-    }
-
-    /// Opens a view in a sheet over the dashboard, growing out of what was tapped.
-    private func presentSheet(route: String) {
-        // Once the tap has been dealt with all the way up, so that the sheet knows what to grow
-        // out of.
-        DispatchQueue.main.async { [weak self] in
-            guard let self else {
-                return
-            }
-            areaSheet = NativeHomeSheet(route: route, sourceID: context.lastTapSource)
-        }
-    }
-
-    /// The frontend moved. A sheet is over the home dashboard: when the frontend leaves it (a
-    /// link, a notification), the sheet goes.
-    func frontendDidMove(to path: String?) {
-        guard areaSheet != nil, let path else {
-            return
-        }
-        if case .home = location(forFrontendPath: path) {
-            return
-        }
-        areaSheet = nil
-    }
-
-    /// The page in the sheet moved. A sheet is for pages with no native version: when what it
-    /// shows becomes a dashboard the app draws itself, it has no business showing it, and closes.
-    func webPageDidNavigate(to path: String) {
-        guard webPage != nil else {
-            return
-        }
-        switch location(forFrontendPath: path) {
-        case .home:
-            webPage = nil
-        case let .dashboard(urlPath, viewPath):
-            if userView(urlPath: urlPath, viewPath: viewPath) != nil {
-                webPage = nil
-            }
-        case nil:
-            break
-        }
-    }
-
-    /// Goes to a page of the frontend. A view of one of the user's dashboards is pushed over the
-    /// screen the tap came from. Any other page (settings, repairs, energy) has no native version
-    /// and opens in a sheet over the dashboard, which stays where it is.
-    private func openPage(_ path: String) {
-        let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
-        guard case let .dashboard(urlPath, viewPath) = location(forFrontendPath: address) else {
-            presentWebPage(path)
-            return
-        }
-        Task { [weak self] in
-            guard let self else {
-                return
-            }
-            // A dashboard nothing has shown yet has to be read to know whether it can be drawn.
-            if userDashboards[urlPath] == nil {
-                await loadDashboard(urlPath: urlPath)
-            }
-            if let view = userView(urlPath: urlPath, viewPath: viewPath) {
-                let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)
-                if areaSheet != nil {
-                    if sheetPath.last != route {
-                        sheetPath.append(route)
-                    }
-                } else if self.path.last != route {
-                    self.path.append(route)
-                }
-            } else {
-                presentWebPage(path)
-            }
-        }
-    }
-
-    private func presentWebPage(_ path: String) {
-        // What was tapped names itself alongside the tap, not before it: the sheet is made once
-        // the tap has been dealt with all the way up, so that it knows what to grow from.
-        DispatchQueue.main.async { [weak self] in
-            guard let self else {
-                return
-            }
-            webPage = NativeHomeWebPage(path: path, sourceID: context.lastTapSource)
-        }
-    }
-
-    private func toggle(entityId: String) {
-        guard let api = Current.api(for: server) else {
-            return
-        }
-        // The frontend asks the app for the same tap when one of its own tiles is toggled.
-        Current.impactFeedback.impactOccurred(style: .light)
-        let state = context.states.state(entityId) ?? ""
-        let request: HATypedRequest<HAResponseVoid>
-        if let domain = Domain(rawValue: DashboardEntityState.domain(of: entityId)),
-           let mainAction = HATypedRequest<HAResponseVoid>.executeMainAction(
-               domain: domain,
-               entityId: entityId,
-               state: state
-           ) {
-            request = mainAction
-        } else {
-            request = HATypedRequest<HAResponseVoid>(request: .init(
-                type: "call_service",
-                data: ["domain": "homeassistant", "service": "toggle", "target": ["entity_id": entityId]]
-            ))
-        }
-        api.connection.send(request) { result in
-            if case let .failure(error) = result {
-                Current.Log.error("Native home: toggling \(entityId) failed: \(error)")
-            }
-        }
-    }
-
-    // MARK: - History
-
-    /// The most points a card's line is drawn from: more than a card is points wide adds nothing.
-    private static let historyPointLimit = 96
-
-    /// Every state an entity was in over the last hours, with when it entered each, oldest first.
-    private func stateHistory(of entityId: String, hours: Int) async -> [DashboardHistoryPoint] {
-        guard let connection else {
-            return []
-        }
-        let start = Date().addingTimeInterval(-Double(max(hours, 1)) * 3600)
-        let value = await connection.value("history/history_during_period", data: [
-            "start_time": ISO8601DateFormatter().string(from: start),
-            "entity_ids": [entityId],
-            "minimal_response": true,
-            "no_attributes": true,
-        ])
-        return (value?[entityId]?.arrayValue ?? []).compactMap { entry in
-            guard let state = entry["s"]?.stringValue, let changed = entry["lu"]?.doubleValue else {
-                return nil
-            }
-            // The first entry is the state the period opened in, which began before it.
-            return DashboardHistoryPoint(date: max(Date(timeIntervalSince1970: changed), start), state: state)
-        }
-    }
-
-    /// The numbers an entity's state went through, oldest first, thinned to what a small graph
-    /// can show. They are the states as they changed, not samples at even intervals, which is close
-    /// enough for the shape of a line.
-    private func history(of entityId: String, hours: Int) async -> [Double] {
-        let numbers = await stateHistory(of: entityId, hours: hours).compactMap { Double($0.state) }
-        guard numbers.count > Self.historyPointLimit else {
-            return numbers
-        }
-        let stride = Double(numbers.count) / Double(Self.historyPointLimit)
-        return (0 ..< Self.historyPointLimit).map { numbers[Int(Double($0) * stride)] }
-    }
-
-    /// What a set of entities did over the last hours, newest first.
-    private func logbook(of entityIds: [String], hours: Int) async -> [HADashboardValue] {
-        guard let connection, !entityIds.isEmpty else {
-            return []
-        }
-        let start = Date().addingTimeInterval(-Double(max(hours, 1)) * 3600)
-        let value = await connection.value("logbook/get_events", data: [
-            "start_time": ISO8601DateFormatter().string(from: start),
-            "entity_ids": entityIds,
-        ])
-        return (value?.arrayValue ?? []).reversed()
-    }
-
-    // MARK: - Forecasts
-
-    /// A weather entity's forecast, which the server only gives to a subscription. It lasts as
-    /// long as the stream is read.
-    private func forecasts(of entityId: String, type: String) -> AsyncStream<[HADashboardValue]> {
-        AsyncStream { continuation in
-            guard let connection else {
-                continuation.finish()
-                return
-            }
-            let token = connection.subscribe(
-                "weather/subscribe_forecast",
-                data: ["entity_id": entityId, "forecast_type": type]
-            ) { message in
-                continuation.yield(message["forecast"]?.arrayValue ?? [])
-            }
-            continuation.onTermination = { _ in
-                token.cancel()
-            }
-        }
-    }
-
-    // MARK: - Pictures
-
-    private func image(for source: DashboardImageSource) async -> UIImage? {
-        guard let api = Current.api(for: server) else {
-            return nil
-        }
-        switch source {
-        case let .camera(entityId):
-            return try? await api.getCameraSnapshot(cameraEntityID: entityId).asyncValue()
-        case let .serverPath(path):
-            guard let baseURL = await server.activeURL(), let url = URL(string: path, relativeTo: baseURL) else {
-                return nil
-            }
-            return await withCheckedContinuation { continuation in
-                api.manager.request(url).validate().responseData { response in
-                    continuation.resume(returning: response.data.flatMap(UIImage.init(data:)))
-                }
-            }
-        }
+    func isDashboardLoaded(urlPath: String) -> Bool {
+        userDashboards[urlPath] != nil
     }
 }

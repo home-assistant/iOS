@@ -26,7 +26,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
     }
 
     var body: some View {
-        NavigationStack(path: $viewModel.path) {
+        NavigationStack(path: viewModel.router.binding(\.path)) {
             Group {
                 if let view = viewModel.rootView {
                     DashboardViewScreen(view: view)
@@ -71,18 +71,18 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
         }
         .onAppear {
             // Screens of another dashboard pushed while another tab was showing are not this one's.
-            viewModel.popDashboardRoutes()
-            viewModel.show(viewPath: frontendViewPath)
+            viewModel.router.popDashboardRoutes()
+            viewModel.router.show(viewPath: frontendViewPath)
         }
         // The frontend moved on its own, by a link or a notification: follow it.
         .onChange(of: frontendViewPath) { viewPath in
-            viewModel.show(viewPath: viewPath)
+            viewModel.router.show(viewPath: viewPath)
         }
         // The native home moved: take the frontend along, so that what it shows underneath (and
         // behind an entity's details) is the same page.
-        .onChange(of: viewModel.currentViewPath) { viewPath in
+        .onChange(of: viewModel.router.currentViewPath) { viewPath in
             if viewPath != frontendViewPath {
-                viewModel.openFrontendPath(NativeHomePath.frontendPath(forViewPath: viewPath))
+                viewModel.frontend.open(path: NativeHomePath.frontendPath(forViewPath: viewPath))
             }
         }
     }

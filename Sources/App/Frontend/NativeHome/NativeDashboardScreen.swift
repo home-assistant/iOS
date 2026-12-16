@@ -44,14 +44,14 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                     title: title,
                     views: isRoot && !view.isSubview ? tabs : [],
                     selection: view.id,
-                    onSelect: { viewModel.openFrontendPath("/\(urlPath)/\($0)") }
+                    onSelect: { viewModel.frontend.open(path: "/\(urlPath)/\($0)") }
                 ))
                 .toolbar {
                     if isRoot, view.isSubview {
                         // The frontend opened on a subview: its way back is the view it names.
                         ToolbarItem(placement: .topBarLeading) {
                             Button {
-                                viewModel.openFrontendPath(view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
+                                viewModel.frontend.open(path: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
                             } label: {
                                 Image(systemSymbol: .chevronBackward)
                             }
@@ -65,7 +65,11 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                         editTitle: viewModel.canEditDashboard(urlPath: urlPath)
                             ? L10n.NativeHome.Menu.editDashboard : nil,
                         onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) },
-                        onShowWebVersion: { viewModel.showWebVersion(urlPath: urlPath, viewId: view.id, isRoot: isRoot)
+                        onShowWebVersion: { viewModel.router.showWebVersion(
+                            urlPath: urlPath,
+                            viewId: view.id,
+                            isRoot: isRoot
+                        )
                         }
                     )
                 }

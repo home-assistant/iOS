@@ -13,20 +13,20 @@ struct NativeHomePresentations: ViewModifier {
     let isInSheet: Bool
 
     private var isOnTop: Bool {
-        (viewModel.areaSheet != nil) == isInSheet
+        (viewModel.router.areaSheet != nil) == isInSheet
     }
 
     func body(content: Content) -> some View {
         content
             // An entity's details, out of the card or badge that was tapped.
             .sheet(item: Binding(
-                get: { isOnTop ? viewModel.moreInfo : nil },
-                set: { viewModel.moreInfo = $0 }
+                get: { isOnTop ? viewModel.router.moreInfo : nil },
+                set: { viewModel.router.moreInfo = $0 }
             )) { target in
                 DashboardMoreInfoView(
                     entity: viewModel.context.states.observable(for: target.entityId),
-                    onClose: { viewModel.moreInfo = nil },
-                    onOpenFrontendDialog: { viewModel.showFrontendMoreInfo(entityId: target.entityId) }
+                    onClose: { viewModel.router.moreInfo = nil },
+                    onOpenFrontendDialog: { viewModel.router.openFrontendMoreInfo(entityId: target.entityId) }
                 )
                 .environmentObject(viewModel.context)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
@@ -40,14 +40,14 @@ struct NativeHomePresentations: ViewModifier {
             }
             // A page with no native version, over the dashboard rather than in its place.
             .sheet(item: Binding(
-                get: { isOnTop ? viewModel.webPage : nil },
-                set: { viewModel.webPage = $0 }
+                get: { isOnTop ? viewModel.router.webPage : nil },
+                set: { viewModel.router.webPage = $0 }
             )) { page in
                 NativeHomeWebSheet(
                     server: viewModel.server,
                     page: page,
                     transitionNamespace: transitionNamespace,
-                    onNavigate: { viewModel.webPageDidNavigate(to: $0) }
+                    onNavigate: { viewModel.router.webPageDidNavigate(to: $0) }
                 )
             }
             // What a tap asked for and the native view cannot do is said, not swapped for
@@ -55,14 +55,14 @@ struct NativeHomePresentations: ViewModifier {
             .alert(
                 L10n.NativeHome.Unsupported.title,
                 isPresented: Binding(
-                    get: { isOnTop && viewModel.unsupportedAction != nil },
+                    get: { isOnTop && viewModel.router.unsupportedAction != nil },
                     set: { isPresented in
                         if !isPresented {
-                            viewModel.unsupportedAction = nil
+                            viewModel.router.unsupportedAction = nil
                         }
                     }
                 ),
-                presenting: viewModel.unsupportedAction
+                presenting: viewModel.router.unsupportedAction
             ) { _ in
                 Button(L10n.okLabel, role: .cancel) {}
             } message: { action in

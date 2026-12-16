@@ -74,6 +74,8 @@ A dashboard drawn natively goes through four layers, and each has one home:
 
 Cards never call the server: they hand a `DashboardActionRequest` to the `DashboardContext`, so the whole tree renders from `DashboardPreviewFixtures` in a preview.
 
+Inside the feature, `NativeHomeViewModel` only puts pieces together, and each piece has one job: `NativeHomeLoader` asks the server, `NativeHomeServerData` holds what it answered (and builds the strategies' snapshot from it), `NativeHomeRouter` knows where the user is and what is presented (the stack, the sheets, the alert) and decides where a tap that navigates leads, `NativeHomeFrontendBridge` is the line to the web frontend underneath (opening a path, its dialogs, search, Assist, the editors), `DashboardServerClient` answers what cards ask of the server (history, logbook, forecasts, pictures, toggles and actions), and `NativeHomeCache` keeps a copy for the next launch. Views reach navigation through `viewModel.router` and the frontend through `viewModel.frontend`; a change to the router is republished by the view model, so a view that watches the view model sees it. New behaviour goes in the piece that owns that job, not in the view model.
+
 ## The "World" Pattern (Dependency Injection)
 
 This project uses the **"World" pattern** for dependency injection, inspired by [Point-Free's "How to Control the World"](https://www.pointfree.co/blog/posts/21-how-to-control-the-world). This is the most important architectural concept in the codebase.

@@ -29,7 +29,7 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
     }
 
     var body: some View {
-        NavigationStack(path: $viewModel.path) {
+        NavigationStack(path: viewModel.router.binding(\.path)) {
             NativeDashboardScreen(viewModel: viewModel, urlPath: urlPath, viewPath: viewPath, isRoot: true) {
                 barItems
             }
@@ -42,10 +42,10 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
         .environmentObject(viewModel.context)
         // What was pushed belongs to the root it was pushed over: another root starts clean.
         .onAppear {
-            viewModel.popToRoot()
+            viewModel.router.popToRoot()
         }
         .onChange(of: "\(urlPath)/\(viewPath ?? "")") { _ in
-            viewModel.popToRoot()
+            viewModel.router.popToRoot()
         }
     }
 }

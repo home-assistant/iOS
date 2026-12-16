@@ -1,0 +1,130 @@
+import HAKit
+import Shared
+
+/// What the home dashboard is generated from, as the server last answered: the registries, what
+/// the server runs, who is asking and what they set up in the frontend.
+///
+/// It is read from the server's answers kept by name, which is also the form they are saved in
+/// for the next launch.
+struct NativeHomeServerData {
+    /// The names the server's answers are kept under.
+    enum Key {
+        static let config = "config"
+        static let user = "user"
+        static let areas = "areas"
+        static let floors = "floors"
+        static let devices = "devices"
+        static let entities = "entities"
+        static let panels = "panels"
+        static let platformIcons = "platform_icons"
+        static let energy = "energy"
+        static let prediction = "prediction"
+        static let systemData = "system_data"
+        static let landingPath = "landing_path"
+    }
+
+    private(set) var areas: [DashboardArea] = []
+    private(set) var floors: [DashboardFloor] = []
+    private(set) var devices: [DashboardDevice] = []
+    private(set) var entityRegistry: [DashboardEntityRegistryEntry] = []
+    private(set) var panels: Set<String> = []
+    private(set) var components: Set<String> = []
+    private(set) var user: DashboardUser?
+    private(set) var isRunning = true
+    private(set) var isRecoveryMode = false
+    private(set) var temperatureUnit = "°C"
+    private(set) var energyPreferences: DashboardEnergyPreferences?
+    private(set) var predictedCommonControls: [String]?
+    /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
+    var systemData: [String: HADashboardValue] = [:]
+    /// The icons integrations give their own entities, as `frontend/get_icons` answers.
+    private(set) var platformIcons: HADashboardValue?
+    /// The name the server gives each of the user's dashboards, by the first component of its
+    /// address.
+    private(set) var dashboardTitles: [String: String] = [:]
+    /// How each of the user's dashboards is kept on the server: "storage" or "yaml".
+    private(set) var dashboardModes: [String: String] = [:]
+
+    /// The attributes of a state the strategies read. The rest stays out of the snapshot, which is
+    /// rebuilt from every entity of the server.
+    private static let strategyAttributes = ["device_class", "supported_features", "supported_color_modes", "entity_id"]
+
+    /// Takes what the server says about itself and about who is asking.
+    mutating func applyServer(_ responses: [String: HADashboardValue]) {
+        if let config = responses[Key.config] {
+            components = Set(config["components"]?.stringArrayValue ?? [])
+            isRunning = config["state"]?.stringValue.map { $0 == "RUNNING" } ?? true
+            isRecoveryMode = config["recovery_mode"]?.boolValue ?? false
+            temperatureUnit = config["unit_system"]?["temperature"]?.stringValue ?? temperatureUnit
+        }
+        if let currentUser = responses[Key.user], let id = currentUser["id"]?.stringValue {
+            user = DashboardUser(
+                id: id,
+                name: currentUser["name"]?.stringValue,
+                isAdmin: currentUser["is_admin"]?.boolValue ?? false
+            )
+        }
+    }
+
+    /// Takes the registries and settings the home dashboard is generated from.
+    mutating func applyRegistries(_ responses: [String: HADashboardValue]) {
+        areas = responses[Key.areas].map(DashboardArea.list(from:)) ?? []
+        entityRegistry = responses[Key.entities].map(DashboardEntityRegistryEntry.list(fromDisplayList:)) ?? []
+        floors = responses[Key.floors].map(DashboardFloor.list(from:)) ?? []
+        devices = responses[Key.devices].map(DashboardDevice.list(from:)) ?? []
+        let panelsByPath = responses[Key.panels]?.objectValue ?? [:]
+        panels = Set(panelsByPath.keys)
+        let lovelacePanels = panelsByPath.filter { $0.value["component_name"]?.stringValue == "lovelace" }
+        dashboardTitles = lovelacePanels.compactMapValues { $0["title"]?.stringValue }
+        dashboardModes = lovelacePanels.mapValues { $0["config"]?["mode"]?.stringValue ?? "storage" }
+        energyPreferences = responses[Key.energy].map(DashboardEnergyPreferences.init(value:))
+        predictedCommonControls = responses[Key.prediction]?["entities"]?.stringArrayValue
+        systemData = responses[Key.systemData]?.objectValue ?? [:]
+        platformIcons = responses[Key.platformIcons] ?? platformIcons
+    }
+
+    /// The `strategy:` mapping the frontend's home panel builds from the user's saved settings.
+    var strategyOptions: HADashboardValue {
+        let home = systemData["home"]
+        return [
+            "type": "home",
+            "home_panel": true,
+            "favorite_entities": home?["favorite_entities"] ?? .null,
+            "hide_welcome_message": home?["hide_welcome_message"] ?? .null,
+            "hide_suggested_entities": home?["hide_suggested_entities"] ?? .null,
+            "shortcuts": home?["shortcuts"] ?? .null,
+            "alert_entities": systemData["security"]?["alert_entities"] ?? .null,
+            "security_hidden_entities": systemData["security"]?["hidden"] ?? .null,
+            "maintenance_hidden_entities": systemData["maintenance"]?["hidden"] ?? .null,
+            "climate_hidden_entities": systemData["climate"]?["hidden"] ?? .null,
+            "light_hidden_entities": systemData["light"]?["hidden"] ?? .null,
+        ]
+    }
+
+    /// The frontend's `hass`, reduced to what strategies read, with the states as they are now.
+    func snapshot(states: Set<HAEntity>) -> HomeAssistantSnapshot {
+        HomeAssistantSnapshot(
+            states: states.map { entity in
+                let attributes = entity.attributes.dictionary
+                var kept: [String: HADashboardValue] = [:]
+                for key in Self.strategyAttributes {
+                    if let value = attributes[key] {
+                        kept[key] = HADashboardValue(any: value)
+                    }
+                }
+                return DashboardEntityState(entityId: entity.entityId, state: entity.state, attributes: kept)
+            },
+            entities: entityRegistry,
+            devices: devices,
+            areas: areas,
+            floors: floors,
+            panels: panels,
+            components: components,
+            user: user,
+            isRunning: isRunning,
+            isRecoveryMode: isRecoveryMode,
+            energyPreferences: energyPreferences,
+            predictedCommonControls: predictedCommonControls
+        )
+    }
+}

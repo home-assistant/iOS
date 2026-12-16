@@ -12,7 +12,7 @@ struct NativeHomeSheetView: View {
     @Namespace private var transitionNamespace
 
     var body: some View {
-        NavigationStack(path: $viewModel.sheetPath) {
+        NavigationStack(path: viewModel.router.binding(\.sheetPath)) {
             NativeHomeDestinationView(viewModel: viewModel, route: sheet.route, isHomeRoot: false, showsMenu: false) {
                 closeButton
             }
@@ -42,7 +42,7 @@ struct NativeHomeSheetView: View {
     @ToolbarContentBuilder
     private var closeButton: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            CloseButton(alternativeAction: { viewModel.areaSheet = nil })
+            CloseButton(alternativeAction: { viewModel.router.areaSheet = nil })
                 .tint(.primary)
         }
     }

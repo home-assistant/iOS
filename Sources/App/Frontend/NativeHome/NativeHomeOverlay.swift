@@ -39,7 +39,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
         // Until the frontend has loaded and said where it is, the page it was on when the app was
         // last open stands in for it, so that what was saved from then can be shown at once.
         let frontendPath = overlayState.currentPath ?? viewModel.launchPath
-        let location = isOn ? viewModel.nativeLocation(forFrontendPath: frontendPath) : nil
+        let location = isOn ? viewModel.router.nativeLocation(forFrontendPath: frontendPath) : nil
         // The dashboard of the user's the frontend is on, whether or not it can be drawn: it has to
         // be read to know.
         let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location { urlPath } else { nil }
@@ -87,7 +87,7 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
                 isInSheet: false
             ))
             // An area of the home, out of its tile on the overview.
-            .sheet(item: $viewModel.areaSheet) { sheet in
+            .sheet(item: viewModel.router.binding(\.areaSheet)) { sheet in
                 NativeHomeSheetView(viewModel: viewModel, sheet: sheet, sourceNamespace: transitionNamespace)
             }
             // The experiment's configuration, from the debug menu. Every tab has this overlay: the
@@ -112,26 +112,26 @@ struct NativeHomeOverlay<BarItems: ToolbarContent>: ViewModifier {
             }
             .task(id: isDrawing) {
                 if isDrawing {
-                    await viewModel.watchFrontendDialogs()
+                    await viewModel.frontend.watchDialogs()
                 }
             }
             .onChange(of: isCovering) { isCovering in
-                viewModel.setFrontendCovered(isCovering)
+                viewModel.frontend.setCovered(isCovering)
             }
             .onChange(of: overlayState.currentPath) { path in
                 viewModel.frontendPath = path
-                viewModel.frontendDidMove(to: path)
+                viewModel.router.frontendDidMove(to: path)
             }
             .onAppear {
-                viewModel.webViewController = webViewController
+                viewModel.frontend.webViewController = webViewController
                 viewModel.frontendPath = overlayState.currentPath
-                viewModel.setFrontendCovered(isCovering)
+                viewModel.frontend.setCovered(isCovering)
             }
             // The action of this form of `onChange` is the one built before the change, so it is
             // the value it is handed that is current, not the property.
             .onChange(of: webViewController) { webViewController in
-                viewModel.webViewController = webViewController
-                viewModel.setFrontendCovered(isCovering)
+                viewModel.frontend.webViewController = webViewController
+                viewModel.frontend.setCovered(isCovering)
             }
     }
 }
