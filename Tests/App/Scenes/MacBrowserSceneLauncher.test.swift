@@ -5,17 +5,49 @@ import XCTest
 final class MacBrowserSceneLauncherTests: XCTestCase {
     private let originalIsCatalyst = Current.isCatalyst
     private let originalMacNativeFeaturesOnly = Current.settingsStore.macNativeFeaturesOnly
+    private let originalOpenOnLaunch = prefs.object(forKey: "macOpenInBrowserOnLaunch")
 
     override func setUpWithError() throws {
         try super.setUpWithError()
         MacBrowserSceneLauncher.resetInitialSceneConnectionForTesting()
+        prefs.removeObject(forKey: "macOpenInBrowserOnLaunch")
     }
 
     override func tearDownWithError() throws {
         Current.isCatalyst = originalIsCatalyst
         Current.settingsStore.macNativeFeaturesOnly = originalMacNativeFeaturesOnly
+        prefs.set(originalOpenOnLaunch, forKey: "macOpenInBrowserOnLaunch")
         MacBrowserSceneLauncher.resetInitialSceneConnectionForTesting()
         try super.tearDownWithError()
+    }
+
+    func testOpenOnLaunchIsOnUntilTurnedOff() {
+        XCTAssertTrue(Current.settingsStore.macOpenInBrowserOnLaunch)
+        Current.settingsStore.macOpenInBrowserOnLaunch = false
+        XCTAssertFalse(Current.settingsStore.macOpenInBrowserOnLaunch)
+        Current.settingsStore.macOpenInBrowserOnLaunch = true
+        XCTAssertTrue(Current.settingsStore.macOpenInBrowserOnLaunch)
+    }
+
+    func testActionsOnInitialConnectionWithOpenOnLaunchOffOnlyDestroyWindow() {
+        Current.isCatalyst = true
+        Current.settingsStore.macNativeFeaturesOnly = true
+        let actions = MacBrowserSceneLauncher.actions(
+            isInitialConnection: true,
+            isUpdateRelaunch: false,
+            opensOnLaunch: false
+        )
+        XCTAssertFalse(actions.opensBrowser)
+        XCTAssertTrue(actions.destroysEmptyWindow)
+    }
+
+    func testActionsReadOpenOnLaunchFromSettings() {
+        Current.isCatalyst = true
+        Current.settingsStore.macNativeFeaturesOnly = true
+        Current.settingsStore.macOpenInBrowserOnLaunch = false
+        XCTAssertFalse(MacBrowserSceneLauncher.actions(isInitialConnection: true, isUpdateRelaunch: false).opensBrowser)
+        Current.settingsStore.macOpenInBrowserOnLaunch = true
+        XCTAssertTrue(MacBrowserSceneLauncher.actions(isInitialConnection: true, isUpdateRelaunch: false).opensBrowser)
     }
 
     func testMarkSceneConnectedReturnsTrueOnlyForInitialConnection() {
