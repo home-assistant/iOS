@@ -29,6 +29,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
     case alerts
     case appLabs
     case whatsNew
+    case transferToNewApp
 
     var title: String {
         switch self {
@@ -58,6 +59,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .alerts: return L10n.Settings.Alerts.title
         case .appLabs: return L10n.Settings.AppLabs.title
         case .whatsNew: return L10n.Settings.WhatsNew.title
+        case .transferToNewApp: return L10n.Settings.TransferToNewApp.title
         }
     }
 
@@ -105,6 +107,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .alerts: return .alertOutlineIcon
         case .appLabs: return .flaskOutlineIcon
         case .whatsNew: return .starIcon
+        case .transferToNewApp: return .cellphoneArrowDownIcon
         }
     }
 
@@ -192,7 +195,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
             ServerAlertsView()
         case .appLabs:
             AppLabsView()
-        case .whatsNew:
+        case .whatsNew, .transferToNewApp:
             EmptyView()
         }
     }
@@ -275,7 +278,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .debugging: return L10n.Settings.SearchKeywords.debugging
         case .alerts: return L10n.Settings.SearchKeywords.alerts
         case .appLabs: return L10n.Settings.SearchKeywords.appLabs
-        case .whatsNew: return nil
+        case .whatsNew, .transferToNewApp: return nil
         }
     }
 
@@ -315,7 +318,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .debugging: return DebugView.settingsSearchEntries
         case .alerts: return ServerAlertsView.settingsSearchEntries
         case .appLabs: return AppLabsView.settingsSearchEntries
-        case .help, .whatsNew: return []
+        case .help, .whatsNew, .transferToNewApp: return []
         }
     }
 
