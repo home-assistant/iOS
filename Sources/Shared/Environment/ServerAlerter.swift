@@ -190,19 +190,22 @@ public class ServerAlerter {
         return firstly {
             URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data)
         }.map { [self] data -> [ServerAlert] in
-            try decode(data).filter { alert in
-                !isHandled(alert: alert) && alert.applies(
-                    toAppVersion: Current.clientVersion(),
-                    serverVersions: Current.servers.all.map(\.info.version)
-                )
-            }
+            try decode(data).filter(isApplicable(_:))
         }.then { [self] alerts -> Promise<[ServerAlert]> in
             // Only an admin-only alert needs the servers asked, which can take up to `userTimeout`.
             guard alerts.contains(where: \.adminOnly) else { return .value(alerts) }
-            return isAdminOnAnyServerPromise().map { isAdmin in
-                alerts.filter { !$0.adminOnly || isAdmin }
+            return isAdminOnAnyServerPromise().map { [self] isAdmin in
+                // Asked again: while the servers answered, one may have updated its Core or been removed.
+                alerts.filter { (!$0.adminOnly || isAdmin) && isApplicable($0) }
             }
         }.firstValue
+    }
+
+    private func isApplicable(_ alert: ServerAlert) -> Bool {
+        !isHandled(alert: alert) && alert.applies(
+            toAppVersion: Current.clientVersion(),
+            serverVersions: Current.servers.all.map(\.info.version)
+        )
     }
 
     /// Every published alert, newest first, whether or not it applies to this device. Admin-only
@@ -244,7 +247,8 @@ public class ServerAlerter {
         await Current.connectivity.refreshNetworkInformation()
         var apis = Current.apis
         while apis.isEmpty, !Current.servers.all.isEmpty, Date() < deadline {
-            try? await Task.sleep(for: .seconds(Self.networkRetryInterval))
+            // Throws once the task is cancelled, e.g. by leaving the Alerts screen, which ends the retries.
+            guard await (try? Task.sleep(for: .seconds(Self.networkRetryInterval))) != nil else { break }
             await Current.connectivity.refreshNetworkInformation()
             apis = Current.apis
         }
