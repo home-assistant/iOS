@@ -164,7 +164,8 @@ struct DashboardServerClient {
 
     // MARK: - Pictures
 
-    func image(for source: DashboardImageSource) async -> UIImage? {
+    /// A picture from the server, as the bytes of its file.
+    func imageData(for source: DashboardImageSource) async -> Data? {
         let intent: GetDashboardPictureAppIntent
         switch source {
         case let .camera(entityId):
@@ -172,6 +173,6 @@ struct DashboardServerClient {
         case let .serverPath(path):
             intent = GetDashboardPictureAppIntent(serverId: serverId, cameraEntityId: nil, path: path)
         }
-        return await (try? intent.perform().value?.data).flatMap(UIImage.init(data:))
+        return try? await intent.perform().value?.data
     }
 }

@@ -11,7 +11,12 @@ enum LightDisplayColor {
 
     /// - Parameter rgb: the light's `rgb_color` attribute as the server sends it.
     static func color(rgb: Any?) -> Color? {
-        guard let components = (rgb as? [NSNumber])?.map(\.doubleValue), components.count == 3 else {
+        color(rgb: (rgb as? [NSNumber])?.map(\.doubleValue))
+    }
+
+    /// - Parameter components: red, green and blue from 0 to 255.
+    static func color(rgb components: [Double]?) -> Color? {
+        guard let components, components.count == 3 else {
             return nil
         }
         var (hue, saturation, value) = hsv(red: components[0], green: components[1], blue: components[2])

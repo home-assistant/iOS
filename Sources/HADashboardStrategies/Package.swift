@@ -7,6 +7,9 @@ let package = Package(
         .iOS(.v16),
         // Only so the package builds and tests on the host with `swift build` / `swift test`.
         .macOS(.v13),
+        .watchOS(.v9),
+        .tvOS(.v16),
+        .visionOS(.v1),
     ],
     products: [
         .library(name: "HADashboardStrategies", targets: ["HADashboardStrategies"]),

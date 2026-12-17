@@ -16,7 +16,7 @@ extension DeviceClass {
 
     /// The drawing of a cover whose `device_class` attribute is this, for what is controlled: a
     /// cover's tilt is always slats.
-    static func coverShape(_ deviceClass: Any?, mode: HACoverControlMode) -> HACoverShape {
+    static func coverShape(_ deviceClass: Any?, mode: CoverControlMode) -> HACoverShape {
         guard mode == .position else {
             return .slats
         }

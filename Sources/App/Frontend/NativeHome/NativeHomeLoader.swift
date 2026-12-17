@@ -12,7 +12,7 @@ struct NativeHomeLoader {
     /// The identifier of the server to ask.
     let serverId: String
 
-    private typealias Key = NativeHomeServerData.Key
+    private typealias Key = DashboardServerData.Key
 
     /// What the server says about itself and about who is asking, over the answers there were.
     /// Which other questions are worth asking depends on it.

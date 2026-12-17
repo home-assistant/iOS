@@ -1,0 +1,266 @@
+import Combine
+import Foundation
+import HAKit
+
+/// Everything the cards of a native dashboard draw from and act through: the live states, the
+/// registries, and the way out for a tap.
+///
+/// A renderer hands it to its cards once, at the top of a dashboard. Whoever shows the dashboard
+/// feeds it and carries out what it is asked, so a card never talks to the server itself and the
+/// whole tree renders from fixtures in a preview. It knows nothing of how a dashboard is drawn:
+/// the same one serves a phone, a watch or a car screen.
+@MainActor
+public final class DashboardContext: ObservableObject {
+    /// The dashboard's own words, in the user's language.
+    public let strings: DashboardStrings
+    /// What the app knows about entities: their icons, how their states read.
+    public let describer: DashboardEntityDescriber
+    public let states: DashboardStateStore
+    /// The registries as of the last time the dashboard was generated.
+    @Published public private(set) var hass: HomeAssistantSnapshot
+    @Published public private(set) var presenter: DashboardEntityPresenter
+    @Published public private(set) var summaries: HomeSummaryCalculator
+    /// How many repair issues are open. `nil` until the server has answered.
+    @Published public var repairsCount: Int?
+    /// How many discovered devices wait to be set up. `nil` until the server has answered.
+    @Published public var discoveredDevicesCount: Int?
+
+    /// Carries out a tap. Set by whoever shows the dashboard.
+    public var perform: (DashboardActionRequest) -> Void = { _ in }
+    /// The card or badge that was last tapped, by the name it gave ``DashboardTapSource``: what a
+    /// presentation that tap leads to grows out of.
+    public var lastTapSource: String?
+    /// Makes an action felt, on a device that can. Set by the renderer.
+    public var feedback: (DashboardFeedback) -> Void = { _ in }
+    /// Fetches a picture from the server, as the bytes of its file. Set by whoever shows the
+    /// dashboard.
+    public var loadImageData: (DashboardImageSource) async -> Data? = { _ in nil }
+    /// Reads the numbers an entity's state went through over the last hours, oldest first. Set by
+    /// whoever hosts the dashboard.
+    public var loadHistory: (_ entityId: String, _ hours: Int) async -> [Double] = { _, _ in [] }
+    /// Reads every state an entity was in over the last hours, with when it entered each, oldest
+    /// first. Set by whoever hosts the dashboard.
+    public var loadStateHistory: (_ entityId: String, _ hours: Int) async -> [DashboardHistoryPoint] = { _, _ in [] }
+    /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
+    /// tells it. Set by whoever hosts the dashboard.
+    public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
+    /// What an entity has to do with, by kind: the reply of the server's `search/related`, or
+    /// `nil` when it could not be read. Set by whoever hosts the dashboard.
+    public var loadRelatedItems: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
+    /// An entity's entry in the entity registry, in full, or `nil` when it has none. Set by
+    /// whoever hosts the dashboard.
+    public var loadEntitySettings: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
+    /// Changes fields of an entity's entry in the entity registry. Answers with what went wrong,
+    /// or `nil` when it worked. Set by whoever hosts the dashboard.
+    public var saveEntitySettings: (_ entityId: String, _ changes: [String: HADashboardValue]) async
+        -> String? = { _, _ in nil }
+    /// Removes an entity's entry from the entity registry. Answers with what went wrong, or `nil`
+    /// when it worked. Set by whoever hosts the dashboard.
+    public var removeEntity: (_ entityId: String) async -> String? = { _ in nil }
+    /// What whoever hosts the dashboard can add an entity to: a widget, a watch, a car screen. Set
+    /// by them.
+    public var loadAddToActions: (_ entityId: String) async -> [DashboardAddToAction] = { _ in [] }
+    /// Adds an entity to what one of those actions names. Set by whoever hosts the dashboard.
+    public var performAddToAction: (_ action: DashboardAddToAction, _ entityId: String) -> Void = { _, _ in }
+    /// Follows a weather entity's forecast of one type (`daily`, `hourly`, `twice_daily`) for as
+    /// long as the stream is read: each element is the whole forecast, as the server sends it. Set
+    /// by whoever hosts the dashboard.
+    public var forecasts: (_ entityId: String, _ type: String) -> AsyncStream<[HADashboardValue]> = { _, _ in
+        AsyncStream { $0.finish() }
+    }
+
+    private var updateEntityIds: [String] = []
+
+    /// `UpdateEntityFeature.INSTALL`.
+    private static let updateInstallFeature = 1
+
+    public init(
+        hass: HomeAssistantSnapshot = HomeAssistantSnapshot(),
+        states: DashboardStateStore? = nil,
+        strings: DashboardStrings = DashboardStrings(),
+        describer: DashboardEntityDescriber = DashboardEntityDescriber(),
+        wording: DashboardWording = DashboardWording()
+    ) {
+        self.states = states ?? DashboardStateStore()
+        self.strings = strings
+        self.describer = describer
+        self.hass = hass
+        self.presenter = DashboardEntityPresenter(
+            hass: hass,
+            strings: strings,
+            describer: describer,
+            wording: wording
+        )
+        self.summaries = HomeSummaryCalculator(hass: hass)
+        self.updateEntityIds = Self.updateEntityIds(in: hass)
+    }
+
+    /// Takes the registries a dashboard was just generated from.
+    public func update(
+        hass: HomeAssistantSnapshot,
+        platformIcons: HADashboardValue? = nil,
+        wording: DashboardWording
+    ) {
+        presenter = DashboardEntityPresenter(
+            hass: hass,
+            strings: strings,
+            describer: describer,
+            platformIcons: platformIcons,
+            wording: wording
+        )
+        summaries = HomeSummaryCalculator(hass: hass)
+        updateEntityIds = Self.updateEntityIds(in: hass)
+        self.hass = hass
+    }
+
+    /// An entity's full name, as the dashboards write it, for whoever has something to say about
+    /// that entity outside a card.
+    public func entityName(_ entityId: String) -> String {
+        presenter.name(entityId: entityId, entity: states.entity(entityId))
+    }
+
+    // MARK: - Acting on a tap
+
+    /// Runs what a card's configuration says a tap does.
+    ///
+    /// - Parameters:
+    ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
+    ///   - entityId: the card's entity, for the actions that are about "this entity".
+    ///   - origin: what was tapped, for an action that goes somewhere.
+    public func run(
+        _ action: HADashboardAction?,
+        entityId: String? = nil,
+        fallback: HADashboardAction = .none,
+        from origin: DashboardNavigationOrigin = .card
+    ) {
+        switch action ?? fallback {
+        case .none:
+            break
+        case let .unknown(name):
+            // Said, rather than swallowed or swapped for another action.
+            perform(.unsupported(action: name))
+        case let .confirmed(action, confirmation):
+            // The frontend's `handleAction`: asked, unless the user is one of those who are not.
+            if let userId = hass.user?.id, confirmation.exemptedUserIds.contains(userId) {
+                run(action, entityId: entityId, from: origin)
+            } else {
+                feedback(.warning)
+                perform(.confirm(DashboardConfirmationRequest(
+                    action: action,
+                    entityId: entityId,
+                    confirmation: confirmation,
+                    origin: origin
+                )))
+            }
+        case let .moreInfo(actionEntityId):
+            if let entityId = actionEntityId ?? entityId {
+                perform(.moreInfo(entityId: entityId))
+            }
+        case .toggle:
+            if let entityId {
+                // A tap that acts is felt, as in the frontend's `handleAction`; one that only
+                // goes somewhere is not.
+                feedback(.tap)
+                perform(.toggle(entityId: entityId))
+            }
+        case let .navigate(path, _):
+            perform(.navigate(path: path, origin: origin))
+        case let .url(path):
+            perform(.openURL(path))
+        case let .performAction(call):
+            feedback(.tap)
+            perform(.performAction(call))
+        case .assist:
+            perform(.assist)
+        case let .fireDomEvent(event):
+            perform(.homePanel(event))
+        }
+    }
+
+    /// Runs an action that was waiting for a yes.
+    public func confirm(_ request: DashboardConfirmationRequest) {
+        run(request.action.unconfirmed, entityId: request.entityId, from: request.origin)
+    }
+
+    /// What to ask before running an action: its own question, or the frontend's about the action.
+    public func confirmationText(for request: DashboardConfirmationRequest) -> String {
+        request.confirmation.text ?? strings.confirmAction(request.actionName)
+    }
+
+    /// Calls an action on one entity, which is what a card's own controls do.
+    public func callService(
+        domain: Domain,
+        service: Service,
+        entityId: String,
+        data: [String: HADashboardValue] = [:]
+    ) {
+        perform(.performAction(HADashboardServiceCall(
+            domain: domain.rawValue,
+            service: service.rawValue,
+            target: ["entity_id": .string(entityId)],
+            data: data.isEmpty ? nil : .object(data)
+        )))
+    }
+
+    /// The domain of the actions that work on an entity of any kind.
+    private static let anyEntityDomain = "homeassistant"
+
+    /// Turns an entity on or off whatever its domain, for the controls that are not about one kind
+    /// of entity.
+    public func setPower(_ isOn: Bool, entityId: String) {
+        setPower(isOn, entityIds: [entityId])
+    }
+
+    /// Turns several entities on or off in one call, so that they change together.
+    public func setPower(_ isOn: Bool, entityIds: [String]) {
+        perform(.performAction(HADashboardServiceCall(
+            domain: Self.anyEntityDomain,
+            service: (isOn ? Service.turnOn : Service.turnOff).rawValue,
+            target: ["entity_id": HADashboardValue(entityIds)]
+        )))
+    }
+
+    // MARK: - Reading the home
+
+    /// What visibility conditions are checked against.
+    ///
+    /// - Parameter viewColumns: how many columns the view the condition sits in has room for.
+    ///   - now: the moment `time` conditions are checked against.
+    public func conditionContext(
+        viewColumns: Int?,
+        entityId: String? = nil,
+        now: Date = Date()
+    ) -> HADashboardConditionContext {
+        let states = states.snapshot
+        return HADashboardConditionContext(
+            state: { states[$0]?.state },
+            attribute: { entityId, attribute in
+                guard let value = states[entityId]?.attributes.dictionary[attribute], !(value is NSNull) else {
+                    return nil
+                }
+                return HADashboardValue(any: value).stringValue ?? String(describing: value)
+            },
+            viewColumns: viewColumns,
+            userId: hass.user?.id,
+            entityId: entityId,
+            now: now
+        )
+    }
+
+    /// How many updates are waiting to be installed: the frontend's `countInstallableUpdates`.
+    public var installableUpdateCount: Int {
+        updateEntityIds.filter { entityId in
+            guard let entity = states.entity(entityId), entity.state == "on" else {
+                return false
+            }
+            let features = (entity.attributes.dictionary["supported_features"] as? NSNumber)?.intValue ?? 0
+            return features & Self.updateInstallFeature != 0
+        }.count
+    }
+
+    private static func updateEntityIds(in hass: HomeAssistantSnapshot) -> [String] {
+        hass.entityIds.filter { entityId in
+            DashboardEntityState.domain(of: entityId) == "update" && hass.entities[entityId]?.isHidden != true
+        }
+    }
+}

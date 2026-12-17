@@ -74,8 +74,16 @@ custom_rules:
     # The renderer draws any parsed dashboard, for whichever feature asks. The feature depends on
     # it, never the other way round. (`L10n.NativeHome` is the strings' namespace, not the feature.)
     regex: '\bNative(Home|Dashboard)[A-Z]\w*'
-    included: "Sources/(App/Frontend/Dashboard|HADashboardUI)/"
+    included: "Sources/(App/Frontend/Dashboard|HADashboardUI|HADashboardRuntime)/"
     message: "Keep feature types out of the renderer: hand the renderer what it needs instead."
+    severity: error
+  dashboard_runtime_has_no_ui:
+    name: "The dashboard runtime draws nothing"
+    # What a dashboard runs on is shared by every renderer (phone, watch, car screen, widget), so
+    # it cannot know how any of them draws: no UI framework, no design system, no app.
+    regex: '^\s*(@_exported\s+)?import\s+(SwiftUI|UIKit|AppKit|WatchKit|CarPlay|WidgetKit|HADesignSystem|HADashboardUI|Shared)\b'
+    included: "Sources/HADashboardRuntime/Sources/"
+    message: "Keep the runtime free of UI: put what draws in a renderer and hand the runtime what it needs."
     severity: error
   sf_safe_symbol:
     name: "Safe SFSymbol"

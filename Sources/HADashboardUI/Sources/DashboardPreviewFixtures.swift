@@ -120,6 +120,7 @@ public enum DashboardPreviewFixtures {
     /// A context over the preview home. Taps go nowhere.
     public static let context: DashboardContext = {
         let context = DashboardContext(hass: hass, states: DashboardStateStore(entities: entities))
+        context.connectRenderer()
         context.repairsCount = 1
         context.discoveredDevicesCount = 0
         return context

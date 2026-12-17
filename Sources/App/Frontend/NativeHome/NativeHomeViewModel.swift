@@ -8,7 +8,7 @@ import SwiftUI
 /// what they are drawn from, generates the home dashboard, follows the states and registries as
 /// they change, and hands each tap to whoever carries it out.
 ///
-/// The pieces each have one job. ``NativeHomeLoader`` asks the server, ``NativeHomeServerData``
+/// The pieces each have one job. ``NativeHomeLoader`` asks the server, ``DashboardServerData``
 /// holds what it answered, ``NativeHomeRouter`` knows where the user is and what is presented,
 /// ``DashboardServerClient`` answers what the cards ask of the server, and ``NativeHomeCache``
 /// keeps a copy for the next launch. There is no web frontend behind any of it: what the app does
@@ -54,7 +54,7 @@ final class NativeHomeViewModel: ObservableObject {
     private let addToHandler = EntityAddToHandler()
     private let client: DashboardServerClient
     /// What the home dashboard is generated from, as last read from the server.
-    private var data = NativeHomeServerData()
+    private var data = DashboardServerData()
     /// The server's answers the dashboard was last generated from, as they came, by a name for
     /// each: what is saved for the next launch.
     private var responses: [String: HADashboardValue] = [:]
@@ -102,6 +102,8 @@ final class NativeHomeViewModel: ObservableObject {
             strings: .app,
             describer: .app(icons: componentIcons)
         )
+        // Drawn by the iOS renderer: a change of states is animated, a tap that acts is felt.
+        context.connectRenderer()
         let client = DashboardServerClient(server: server)
         self.context = context
         self.client = client
@@ -111,7 +113,7 @@ final class NativeHomeViewModel: ObservableObject {
             self?.handle(request)
         }
         // What the cards ask of the server.
-        context.loadImage = { await client.image(for: $0) }
+        context.loadImageData = { await client.imageData(for: $0) }
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }

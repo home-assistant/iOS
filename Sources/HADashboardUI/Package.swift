@@ -19,6 +19,7 @@ let package = Package(
         .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
+        .package(path: "../HADashboardRuntime"),
         .package(path: "../HADashboardStrategies"),
         .package(path: "../HADesignSystem"),
         .package(path: "../HAEntityDisplay"),
@@ -30,6 +31,7 @@ let package = Package(
             name: "HADashboardUI",
             dependencies: [
                 "HADashboardKit",
+                "HADashboardRuntime",
                 "HADashboardStrategies",
                 "HADesignSystem",
                 "HAEntityDisplay",

@@ -8,7 +8,7 @@ struct DashboardMoreInfoCoverView: View {
     @EnvironmentObject private var context: DashboardContext
     @StateObject private var requests = CoverRequestTracker()
     /// What the drawing controls, once the user has chosen. Until then it is the cover's default.
-    @State private var chosenMode: HACoverControlMode?
+    @State private var chosenMode: CoverControlMode?
     @State private var drag: HACoverDrag?
 
     let entity: HAEntity
@@ -18,7 +18,7 @@ struct DashboardMoreInfoCoverView: View {
         CoverRules(state: entity.state, attributes: entity.attributes.dictionary)
     }
 
-    private var mode: HACoverControlMode {
+    private var mode: CoverControlMode {
         chosenMode ?? cover.defaultMode
     }
 
@@ -38,7 +38,7 @@ struct DashboardMoreInfoCoverView: View {
             changedText: dragHint(cover: cover, mode: mode) ?? requestHint(cover: cover),
             isStateAccented: dragText != nil,
             mode: cover.hasPositionControls && cover.hasTiltControls
-                ? Binding(get: { mode }, set: { chosenMode = $0 })
+                ? Binding(get: { HACoverControlMode(mode) }, set: { chosenMode = $0.runtimeMode })
                 : nil,
             positionLabel: context.strings.coverPosition,
             tiltLabel: context.strings.coverTiltPosition,
@@ -81,12 +81,12 @@ struct DashboardMoreInfoCoverView: View {
     // MARK: - What the header says
 
     /// A value of what is controlled, in words: "70%".
-    private func format(_ value: Double, mode: HACoverControlMode) -> String {
+    private func format(_ value: Double, mode: CoverControlMode) -> String {
         context.presenter.attributeText(CoverRules.attribute(for: mode), of: entity, value: value.rounded())
     }
 
     /// The cover's state, with where it is unless that is zero: "Open · 70%".
-    private func stateText(cover: CoverRules, mode: HACoverControlMode) -> String {
+    private func stateText(cover: CoverRules, mode: CoverControlMode) -> String {
         let state = context.presenter.stateText(entity)
         let attribute = CoverRules.attribute(for: mode)
         let value = ((cover.attributes[attribute] as? NSNumber)?.doubleValue ?? 0).rounded()
@@ -98,7 +98,7 @@ struct DashboardMoreInfoCoverView: View {
 
     /// What the header shows in place of the state while the drawing is dragged: the value under
     /// the finger, or what letting go will do.
-    private func dragText(mode: HACoverControlMode) -> String? {
+    private func dragText(mode: CoverControlMode) -> String? {
         guard let drag else {
             return nil
         }
@@ -112,7 +112,7 @@ struct DashboardMoreInfoCoverView: View {
     }
 
     /// While a value is dragged, where the cover is right now.
-    private func dragHint(cover: CoverRules, mode: HACoverControlMode) -> String? {
+    private func dragHint(cover: CoverRules, mode: CoverControlMode) -> String? {
         guard let drag, drag.swipe == nil else {
             return nil
         }
@@ -137,7 +137,7 @@ struct DashboardMoreInfoCoverView: View {
 
     /// How open the slats are drawn: under the finger while the tilt is dragged, else as the
     /// cover has them. A cover with no tilt has them shut.
-    private func tiltOpenness(cover: CoverRules, mode: HACoverControlMode) -> Double {
+    private func tiltOpenness(cover: CoverRules, mode: CoverControlMode) -> Double {
         if mode == .tilt, let drag {
             return cover.tiltOpenness(drag.value)
         }
@@ -149,7 +149,7 @@ struct DashboardMoreInfoCoverView: View {
         return cover.tiltOpenness(cover.currentValue(.tilt) ?? fallback)
     }
 
-    private func swipeActions(cover: CoverRules, mode: HACoverControlMode) -> Set<HACoverDrag.Action> {
+    private func swipeActions(cover: CoverRules, mode: CoverControlMode) -> Set<HACoverDrag.Action> {
         var actions: Set<HACoverDrag.Action> = []
         if cover.supports(CoverRules.feature(for: .open, mode: mode)) {
             actions.insert(.open)
@@ -162,7 +162,7 @@ struct DashboardMoreInfoCoverView: View {
 
     // MARK: - Buttons and favourites
 
-    private func buttons(cover: CoverRules, mode: HACoverControlMode) -> [HAMoreInfoCoverButton] {
+    private func buttons(cover: CoverRules, mode: CoverControlMode) -> [HAMoreInfoCoverButton] {
         [CoverAction.open, .stop, .close]
             .filter { cover.supports(CoverRules.feature(for: $0, mode: mode)) }
             .map { action in
@@ -178,7 +178,7 @@ struct DashboardMoreInfoCoverView: View {
             }
     }
 
-    private func icon(for action: CoverAction, cover: CoverRules, mode: HACoverControlMode) -> MaterialDesignIcons {
+    private func icon(for action: CoverAction, cover: CoverRules, mode: CoverControlMode) -> MaterialDesignIcons {
         switch (mode, action) {
         case (_, .stop): .stopIcon
         case (.position, .open): DeviceClass.coverOpenIcon(cover.deviceClass)
@@ -196,7 +196,7 @@ struct DashboardMoreInfoCoverView: View {
         }
     }
 
-    private func label(for action: CoverAction, mode: HACoverControlMode) -> String {
+    private func label(for action: CoverAction, mode: CoverControlMode) -> String {
         switch (mode, action) {
         case (_, .stop): context.strings.coverStopLabel
         case (.position, .open): context.strings.coverOpenLabel
@@ -208,7 +208,7 @@ struct DashboardMoreInfoCoverView: View {
 
     /// The cover's saved favourites are in the entity's settings, which the frontend's dialog
     /// edits; without them these are the ones every cover starts with.
-    private func favorites(cover: CoverRules, mode: HACoverControlMode) -> [HAMoreInfoFavoritePosition] {
+    private func favorites(cover: CoverRules, mode: CoverControlMode) -> [HAMoreInfoFavoritePosition] {
         let current = cover.currentValue(mode)
         return CoverRules.defaultFavoritePositions.map { position in
             let title = "\(Int(position))%"
@@ -227,7 +227,7 @@ struct DashboardMoreInfoCoverView: View {
 
     // MARK: - Acting
 
-    private func set(_ value: Double, mode: HACoverControlMode) {
+    private func set(_ value: Double, mode: CoverControlMode) {
         let field = mode == .tilt ? "tilt_position" : "position"
         context.callService(
             domain: .cover,
@@ -238,7 +238,7 @@ struct DashboardMoreInfoCoverView: View {
         requests.didSend(value: value, mode: mode, cover: cover)
     }
 
-    private func perform(_ action: CoverAction, mode: HACoverControlMode) {
+    private func perform(_ action: CoverAction, mode: CoverControlMode) {
         context.callService(
             domain: .cover,
             service: CoverRules.service(for: action, mode: mode),
