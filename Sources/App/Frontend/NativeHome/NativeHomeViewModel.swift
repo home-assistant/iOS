@@ -26,6 +26,9 @@ final class NativeHomeViewModel: ObservableObject {
     /// True while the frontend underneath has a dialog up (its search, an editor, an entity's
     /// details). The native home steps aside for it and comes back when it closes.
     @Published private(set) var isFrontendDialogOpen = false
+    /// The server's notifications to its users, the newest first.
+    @Published private(set) var notifications: [NativeHomeNotification] = []
+    private var notificationStream = NativeHomeNotificationStream()
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
     /// True while a native dashboard is drawn over the web frontend, in whichever tab. Whoever
@@ -211,6 +214,13 @@ final class NativeHomeViewModel: ObservableObject {
                 }
             subscriptions.add(token)
         }
+
+        // The server's notifications: what there is, then each one as it comes and goes.
+        notificationStream = NativeHomeNotificationStream()
+        subscriptions.add(connection.subscribe(to: .persistentNotifications) { [weak self] message in
+            guard let self else { return }
+            notifications = notificationStream.apply(message)
+        })
 
         await reload()
     }
@@ -610,6 +620,29 @@ final class NativeHomeViewModel: ObservableObject {
     func showSearch() {
         router.areaSheet = nil
         frontend.showSearch()
+    }
+
+    /// Shows the server's notifications, over the dashboard.
+    func showNotifications() {
+        router.areaSheet = nil
+        router.isShowingNotifications = true
+    }
+
+    /// Dismisses one of the server's notifications. It leaves the list when the server says so.
+    func dismiss(_ notification: NativeHomeNotification) {
+        client.perform(HADashboardServiceCall(
+            domain: NativeHomeNotificationAction.domain,
+            service: NativeHomeNotificationAction.dismiss.rawValue,
+            data: ["notification_id": .string(notification.id)]
+        ))
+    }
+
+    /// Dismisses every notification of the server.
+    func dismissAllNotifications() {
+        client.perform(HADashboardServiceCall(
+            domain: NativeHomeNotificationAction.domain,
+            service: NativeHomeNotificationAction.dismissAll.rawValue
+        ))
     }
 
     /// Whether the server has Assist to open.

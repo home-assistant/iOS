@@ -50,6 +50,13 @@ struct NativeHomePresentations: ViewModifier {
                     onNavigate: { viewModel.router.webPageDidNavigate(to: $0) }
                 )
             }
+            // The server's notifications, where the frontend has a panel beside its sidebar.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isShowingNotifications },
+                set: { viewModel.router.isShowingNotifications = $0 }
+            )) {
+                NativeHomeNotificationsView(viewModel: viewModel)
+            }
             // What a tap asked for and the native view cannot do is said, not swapped for
             // something else.
             .alert(

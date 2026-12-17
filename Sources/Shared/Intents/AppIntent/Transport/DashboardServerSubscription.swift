@@ -10,4 +10,7 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case configFlows = "config_entries/flow/subscribe"
     /// A weather entity's forecast, which the server only gives to a subscription.
     case weatherForecast = "weather/subscribe_forecast"
+    /// The server's notifications to its users: what is there, then every one added, changed
+    /// or dismissed.
+    case persistentNotifications = "persistent_notification/subscribe"
 }

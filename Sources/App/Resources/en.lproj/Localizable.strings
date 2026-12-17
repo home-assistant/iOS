@@ -1383,6 +1383,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.menu.edit_dashboard" = "Edit dashboard";
 "native_home.menu.edit_overview" = "Edit overview";
 "native_home.menu.label" = "More";
+"native_home.menu.notifications" = "Notifications";
+"native_home.menu.notifications_count" = "Notifications (%li)";
 "native_home.menu.search" = "Search Home Assistant";
 "native_home.menu.show_web_version" = "Show web version";
 "native_home.more_info.activity" = "Activity";
@@ -1477,6 +1479,10 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.vacuum.start_pause" = "Start/pause";
 "native_home.more_info.vacuum.stop" = "Stop";
 "native_home.more_info.water_heater.target" = "Target";
+"native_home.notifications.dismiss" = "Dismiss";
+"native_home.notifications.dismiss_all" = "Dismiss all";
+"native_home.notifications.empty" = "No notifications";
+"native_home.notifications.title" = "Notifications";
 "native_home.other_areas" = "Other areas";
 "native_home.other_devices.all_organized.content" = "There are no unassigned devices left. All devices are organized into areas.";
 "native_home.other_devices.all_organized.title" = "All devices are organized";

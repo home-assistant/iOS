@@ -4679,6 +4679,12 @@ public enum L10n {
       public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
       /// More
       public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
+      /// Notifications
+      public static var notifications: String { return L10n.tr("Localizable", "native_home.menu.notifications") }
+      /// Notifications (%li)
+      public static func notificationsCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.menu.notifications_count", p1)
+      }
       /// Search Home Assistant
       public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
       /// Show web version
@@ -4909,6 +4915,16 @@ public enum L10n {
         /// Target
         public static var target: String { return L10n.tr("Localizable", "native_home.more_info.water_heater.target") }
       }
+    }
+    public enum Notifications {
+      /// Dismiss
+      public static var dismiss: String { return L10n.tr("Localizable", "native_home.notifications.dismiss") }
+      /// Dismiss all
+      public static var dismissAll: String { return L10n.tr("Localizable", "native_home.notifications.dismiss_all") }
+      /// No notifications
+      public static var empty: String { return L10n.tr("Localizable", "native_home.notifications.empty") }
+      /// Notifications
+      public static var title: String { return L10n.tr("Localizable", "native_home.notifications.title") }
     }
     public enum OtherDevices {
       /// Assign area

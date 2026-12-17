@@ -15,6 +15,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var moreInfo: DashboardMoreInfoTarget?
     /// A page of the frontend with no native version, shown in a sheet over the dashboard.
     @Published var webPage: NativeHomeWebPage?
+    /// Whether the server's notifications are shown, in a sheet over the dashboard.
+    @Published var isShowingNotifications = false
     /// What a tap asked for that cannot be done natively, to be said in an alert.
     @Published var unsupportedAction: NativeHomeUnsupportedAction?
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
