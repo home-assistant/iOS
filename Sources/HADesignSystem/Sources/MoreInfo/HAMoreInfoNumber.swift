@@ -73,15 +73,15 @@ public struct HAMoreInfoNumber: View {
         HAMoreInfoStateCard(name: name, icon: icon, lastChanged: lastChanged, now: now) {
             switch mode {
             case .slider:
-                HStack(spacing: DesignSystem.Spaces.one) {
-                    Slider(value: $value, in: scale.min ... scale.max, step: scale.step)
-                        .tint(.haPrimary)
-                        .frame(minWidth: 100)
-                        .accessibilityLabel(Text(name))
+                HStack(spacing: .zero) {
+                    // `ha-slider { width: 100%; max-width: 200px }`, then `.state { min-width: 45px }`.
+                    HASlider(value: value, scale: scale, isDisabled: isUnavailable, label: name) { value = $0 }
+                        .frame(minWidth: 100, maxWidth: 200)
                     Text([formattedValue, unit].compactMap { $0 }.joined(separator: " "))
                         .monospacedDigit()
                         .lineLimit(1)
                         .fixedSize()
+                        .frame(minWidth: 45, alignment: .trailing)
                 }
                 .disabled(isUnavailable)
             case .box:

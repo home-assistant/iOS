@@ -10,20 +10,31 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
     private let state: String
     private let lastChanged: Date
     private let now: Date
+    private let changedText: String?
+    private let isAccented: Bool
     private let accessory: Accessory
     @State private var showsAbsoluteTime = false
 
-    /// - Parameter accessory: Pinned to the trailing edge of the time row, the frontend's
-    ///   `after-time` slot, where vacuums and mowers put their battery.
+    /// - Parameters:
+    ///   - changedText: Words in place of when the state last changed, the frontend's
+    ///     `changedTextOverride`: what a control says while it is being worked ("Currently 40%").
+    ///   - isAccented: Writes the state in the primary colour, for a value that is being set
+    ///     rather than read.
+    ///   - accessory: Pinned to the trailing edge of the time row, the frontend's `after-time`
+    ///     slot, where vacuums and mowers put their battery.
     public init(
         state: String,
         lastChanged: Date,
         now: Date,
+        changedText: String? = nil,
+        isAccented: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
         self.state = state
         self.lastChanged = lastChanged
         self.now = now
+        self.changedText = changedText
+        self.isAccented = isAccented
         self.accessory = accessory()
     }
 
@@ -31,6 +42,7 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
         VStack(spacing: .zero) {
             Text(state)
                 .font(.system(size: 36))
+                .foregroundStyle(isAccented ? Color.haPrimary : Color(uiColor: .label))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             ZStack(alignment: .trailing) {
@@ -38,7 +50,9 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
                     showsAbsoluteTime.toggle()
                 } label: {
                     Group {
-                        if showsAbsoluteTime {
+                        if let changedText {
+                            Text(changedText)
+                        } else if showsAbsoluteTime {
                             HAAbsoluteTime(date: lastChanged, now: now)
                         } else {
                             HARelativeTime(date: lastChanged, now: now)
@@ -58,8 +72,14 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
 }
 
 public extension HAMoreInfoStateHeader where Accessory == EmptyView {
-    init(state: String, lastChanged: Date, now: Date) {
-        self.init(state: state, lastChanged: lastChanged, now: now) { EmptyView() }
+    init(state: String, lastChanged: Date, now: Date, changedText: String? = nil, isAccented: Bool = false) {
+        self.init(
+            state: state,
+            lastChanged: lastChanged,
+            now: now,
+            changedText: changedText,
+            isAccented: isAccented
+        ) { EmptyView() }
     }
 }
 

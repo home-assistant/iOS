@@ -7,7 +7,8 @@ import SwiftUI
 /// counterpart of the frontend's `state-card-content`, which `state-card-scene`,
 /// `state-card-input_number`, `state-card-input_text` and `state-card-update` each fill.
 ///
-/// Built on ``HAEntityRow``; what it adds is the relative time in the secondary line.
+/// The identity half is the frontend's `state-info` as it is drawn in a dialog: a 40-point badge,
+/// then the name over when the entity last changed, both at the body size.
 public struct HAMoreInfoStateCard<Trailing: View>: View {
     @Environment(\.locale) private var locale
     private let name: String
@@ -40,10 +41,30 @@ public struct HAMoreInfoStateCard<Trailing: View>: View {
         return formatter.localizedString(for: lastChanged, relativeTo: now)
     }
 
+    /// `state-badge`: a 24-point icon in a 40-point square.
+    private static var badgeSize: CGFloat { 40 }
+
     public var body: some View {
-        HAEntityRow(name: name, icon: icon, color: color, secondary: lastChangedText) {
+        HStack(spacing: .zero) {
+            HStack(spacing: DesignSystem.Spaces.one) {
+                MaterialDesignIconsImage(icon: icon, size: 24)
+                    .foregroundStyle(color)
+                    .frame(width: Self.badgeSize, height: Self.badgeSize)
+                VStack(alignment: .leading, spacing: .zero) {
+                    Text(name)
+                        .foregroundStyle(Color(uiColor: .label))
+                    Text(lastChangedText)
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                }
+                .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+            // `.state { margin-inline-start: 16px }`
+            Spacer(minLength: DesignSystem.Spaces.two)
             trailing
         }
+        .font(.system(size: 14))
+        .frame(minHeight: Self.badgeSize)
     }
 }
 

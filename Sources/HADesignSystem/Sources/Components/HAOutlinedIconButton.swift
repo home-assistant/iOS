@@ -30,12 +30,16 @@ public struct HAOutlinedIconButton: View {
     public var body: some View {
         Button(action: action) {
             MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(isDisabled ? Color.secondary : Color(uiColor: .label))
+                // `color: var(--secondary-text-color)`, the ring's colour too unless it is tinted.
+                .foregroundStyle(isDisabled ? Color.haDisabledText : Color(uiColor: .secondaryLabel))
                 .frame(width: 48, height: 48)
-                .overlay(Circle().strokeBorder(outlineColor ?? Color.haDivider, lineWidth: 1))
+                .overlay(Circle().strokeBorder(
+                    isDisabled ? Color.haDisabledText : outlineColor ?? Color(uiColor: .secondaryLabel),
+                    lineWidth: 1
+                ))
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.haControl)
         .disabled(isDisabled)
         .accessibilityLabel(Text(label))
     }

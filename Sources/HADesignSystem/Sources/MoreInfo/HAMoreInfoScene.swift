@@ -13,6 +13,7 @@ public struct HAMoreInfoScene: View {
     private let now: Date
     private let unavailableState: String?
     private let actionLabel: String
+    private let usesControlButton: Bool
     private let onActivate: () -> Void
 
     /// - Parameters:
@@ -20,6 +21,8 @@ public struct HAMoreInfoScene: View {
     ///     while the scene can be activated.
     ///   - actionLabel: What the button says, for the siblings of a scene the frontend draws the
     ///     same way: a script is run and a button is pressed.
+    ///   - usesControlButton: Draws the action as a filled control button, as `state-card-button`
+    ///     does for a button entity, where a scene and a script have a plain text button.
     public init(
         name: String,
         icon: MaterialDesignIcons = .paletteIcon,
@@ -28,6 +31,7 @@ public struct HAMoreInfoScene: View {
         now: Date,
         unavailableState: String? = nil,
         actionLabel: String = HADesignSystemEnvironment.current.strings.sceneActivate,
+        usesControlButton: Bool = false,
         onActivate: @escaping () -> Void
     ) {
         self.name = name
@@ -37,6 +41,7 @@ public struct HAMoreInfoScene: View {
         self.now = now
         self.unavailableState = unavailableState
         self.actionLabel = actionLabel
+        self.usesControlButton = usesControlButton
         self.onActivate = onActivate
     }
 
@@ -48,10 +53,17 @@ public struct HAMoreInfoScene: View {
             lastChanged: lastChanged,
             now: now
         ) {
-            if let unavailableState {
+            if usesControlButton {
+                // `min-width: 40px` and `--control-button-padding: 0 var(--ha-space-4)`.
+                HAControlButton(title: actionLabel, isDisabled: unavailableState != nil, action: onActivate)
+                    .frame(height: 40)
+                    .fixedSize(horizontal: true, vertical: false)
+            } else if let unavailableState {
                 Text(unavailableState)
             } else {
+                // `ha-button` in its plain appearance, small.
                 Button(actionLabel, action: onActivate)
+                    .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Color.haPrimary)
             }
         }

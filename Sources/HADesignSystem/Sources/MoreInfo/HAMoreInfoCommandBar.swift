@@ -12,18 +12,27 @@ public struct HAMoreInfoCommandBar: View {
         self.commands = commands
     }
 
+    /// `--control-button-group-thickness: 48px`, which is also each button's width.
+    private static let buttonSize: CGFloat = 48
+
     public var body: some View {
-        HAControlButtonGroup {
+        HAControlButtonGroup(thickness: Self.buttonSize) {
             ForEach(commands) { command in
                 HAControlButton(
                     icon: command.icon,
                     label: command.label,
                     isDisabled: command.isDisabled,
+                    size: Self.buttonSize,
+                    // `--control-button-border-radius: var(--ha-border-radius-lg)`
+                    cornerRadius: DesignSystem.CornerRadius.oneAndHalf,
                     action: command.action
                 )
             }
         }
-        .padding(.bottom, DesignSystem.Spaces.oneAndHalf)
+        // `.buttons > * { margin: var(--ha-space-2) }` around the group, and
+        // `.buttons { margin-bottom: var(--ha-space-3) }` under it.
+        .padding(.top, DesignSystem.Spaces.one)
+        .padding(.bottom, DesignSystem.Spaces.one + DesignSystem.Spaces.oneAndHalf)
     }
 }
 

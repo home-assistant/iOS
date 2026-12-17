@@ -8,6 +8,10 @@ enum VacuumState: String, CaseIterable {
     case docked
     case error
     case idle
+    /// What an older vacuum without states says while it runs, and while it does not.
+    case on
+    case off
+    case unavailable
     case unknown
 
     /// - Parameter state: the state as the server sends it. One this app does not know is `unknown`.

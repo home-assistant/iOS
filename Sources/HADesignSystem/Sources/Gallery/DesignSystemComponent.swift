@@ -295,7 +295,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoHumidifier: HAMoreInfoHumidifier.frontendComponentName
         case .moreInfoWaterHeater: HAMoreInfoWaterHeater.frontendComponentName
         case .moreInfoFan: HAMoreInfoFan.frontendComponentName
-        case .moreInfoCover: HAMoreInfoCover.frontendComponentName
+        case .moreInfoCover: HAMoreInfoCover<HAStateControlCover>.frontendComponentName
         case .moreInfoLock: HAMoreInfoLock.frontendComponentName
         case .moreInfoLawnMower: HAMoreInfoLawnMower.frontendComponentName
         case .moreInfoVacuum: HAMoreInfoVacuum.frontendComponentName
@@ -445,7 +445,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoHumidifier: HAMoreInfoHumidifier.frontendComponentVersion
         case .moreInfoWaterHeater: HAMoreInfoWaterHeater.frontendComponentVersion
         case .moreInfoFan: HAMoreInfoFan.frontendComponentVersion
-        case .moreInfoCover: HAMoreInfoCover.frontendComponentVersion
+        case .moreInfoCover: HAMoreInfoCover<HAStateControlCover>.frontendComponentVersion
         case .moreInfoLock: HAMoreInfoLock.frontendComponentVersion
         case .moreInfoLawnMower: HAMoreInfoLawnMower.frontendComponentVersion
         case .moreInfoVacuum: HAMoreInfoVacuum.frontendComponentVersion

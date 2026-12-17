@@ -4659,6 +4659,8 @@ public enum L10n {
       public static var `repeat`: String { return L10n.tr("Localizable", "native_home.media.repeat") }
       /// Shuffle
       public static var shuffle: String { return L10n.tr("Localizable", "native_home.media.shuffle") }
+      /// Sound mode
+      public static var soundMode: String { return L10n.tr("Localizable", "native_home.media.sound_mode") }
       /// Stop
       public static var stop: String { return L10n.tr("Localizable", "native_home.media.stop") }
       /// Turn off
@@ -4699,8 +4701,6 @@ public enum L10n {
       public static var historyAndSettings: String { return L10n.tr("Localizable", "native_home.more_info.history_and_settings") }
       /// Mode
       public static var mode: String { return L10n.tr("Localizable", "native_home.more_info.mode") }
-      /// Power
-      public static var power: String { return L10n.tr("Localizable", "native_home.more_info.power") }
       /// Preset
       public static var preset: String { return L10n.tr("Localizable", "native_home.more_info.preset") }
       /// Press
@@ -4731,6 +4731,48 @@ public enum L10n {
           public static var vacation: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.vacation") }
         }
       }
+      public enum Cover {
+        /// Close cover
+        public static var closeLabel: String { return L10n.tr("Localizable", "native_home.more_info.cover.close_label") }
+        /// Close cover tilt
+        public static var closeTiltLabel: String { return L10n.tr("Localizable", "native_home.more_info.cover.close_tilt_label") }
+        /// Closes on release
+        public static var closesOnRelease: String { return L10n.tr("Localizable", "native_home.more_info.cover.closes_on_release") }
+        /// Currently %@
+        public static func currently(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.cover.currently", String(describing: p1))
+        }
+        /// Currently unknown
+        public static var currentlyUnknown: String { return L10n.tr("Localizable", "native_home.more_info.cover.currently_unknown") }
+        /// Open cover
+        public static var openLabel: String { return L10n.tr("Localizable", "native_home.more_info.cover.open_label") }
+        /// Open cover tilt
+        public static var openTiltLabel: String { return L10n.tr("Localizable", "native_home.more_info.cover.open_tilt_label") }
+        /// Opens on release
+        public static var opensOnRelease: String { return L10n.tr("Localizable", "native_home.more_info.cover.opens_on_release") }
+        /// Position
+        public static var position: String { return L10n.tr("Localizable", "native_home.more_info.cover.position") }
+        /// Requested %@
+        public static func requested(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.cover.requested", String(describing: p1))
+        }
+        /// Requested closed
+        public static var requestedClosed: String { return L10n.tr("Localizable", "native_home.more_info.cover.requested_closed") }
+        /// Requested open
+        public static var requestedOpen: String { return L10n.tr("Localizable", "native_home.more_info.cover.requested_open") }
+        /// Set position to %@
+        public static func setPosition(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.cover.set_position", String(describing: p1))
+        }
+        /// Set tilt position to %@
+        public static func setTiltPosition(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.cover.set_tilt_position", String(describing: p1))
+        }
+        /// Stop cover
+        public static var stopLabel: String { return L10n.tr("Localizable", "native_home.more_info.cover.stop_label") }
+        /// Tilt position
+        public static var tiltPosition: String { return L10n.tr("Localizable", "native_home.more_info.cover.tilt_position") }
+      }
       public enum Fan {
         public enum Speed {
           /// High
@@ -4740,6 +4782,20 @@ public enum L10n {
           /// Medium
           public static var medium: String { return L10n.tr("Localizable", "native_home.more_info.fan.speed.medium") }
         }
+      }
+      public enum Humidifier {
+        /// State
+        public static var state: String { return L10n.tr("Localizable", "native_home.more_info.humidifier.state") }
+      }
+      public enum LawnMower {
+        /// Return to dock
+        public static var dock: String { return L10n.tr("Localizable", "native_home.more_info.lawn_mower.dock") }
+        /// Pause
+        public static var pause: String { return L10n.tr("Localizable", "native_home.more_info.lawn_mower.pause") }
+        /// Start mowing
+        public static var start: String { return L10n.tr("Localizable", "native_home.more_info.lawn_mower.start") }
+        /// Stop
+        public static var stop: String { return L10n.tr("Localizable", "native_home.more_info.lawn_mower.stop") }
       }
       public enum Light {
         /// Set favorite color %li
@@ -4762,10 +4818,12 @@ public enum L10n {
         public static var locate: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.locate") }
         /// Pause
         public static var pause: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.pause") }
-        /// Return to dock
+        /// Return home
         public static var returnHome: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.return_home") }
         /// Start
         public static var start: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start") }
+        /// Start/pause
+        public static var startPause: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start_pause") }
         /// Stop
         public static var stop: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.stop") }
       }
@@ -4992,6 +5050,62 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.updates.count.other", p1)
         }
+      }
+    }
+    public enum Weather {
+      /// Air pressure
+      public static var airPressure: String { return L10n.tr("Localizable", "native_home.weather.air_pressure") }
+      /// Daily
+      public static var daily: String { return L10n.tr("Localizable", "native_home.weather.daily") }
+      /// Day
+      public static var day: String { return L10n.tr("Localizable", "native_home.weather.day") }
+      /// Forecast
+      public static var forecast: String { return L10n.tr("Localizable", "native_home.weather.forecast") }
+      /// Hourly
+      public static var hourly: String { return L10n.tr("Localizable", "native_home.weather.hourly") }
+      /// Humidity
+      public static var humidity: String { return L10n.tr("Localizable", "native_home.weather.humidity") }
+      /// Night
+      public static var night: String { return L10n.tr("Localizable", "native_home.weather.night") }
+      /// Twice daily
+      public static var twiceDaily: String { return L10n.tr("Localizable", "native_home.weather.twice_daily") }
+      /// Visibility
+      public static var visibility: String { return L10n.tr("Localizable", "native_home.weather.visibility") }
+      /// Wind speed
+      public static var windSpeed: String { return L10n.tr("Localizable", "native_home.weather.wind_speed") }
+      public enum CardinalDirection {
+        /// E
+        public static var e: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.e") }
+        /// ENE
+        public static var ene: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.ene") }
+        /// ESE
+        public static var ese: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.ese") }
+        /// N
+        public static var n: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.n") }
+        /// NE
+        public static var ne: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.ne") }
+        /// NNE
+        public static var nne: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.nne") }
+        /// NNW
+        public static var nnw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.nnw") }
+        /// NW
+        public static var nw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.nw") }
+        /// S
+        public static var s: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.s") }
+        /// SE
+        public static var se: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.se") }
+        /// SSE
+        public static var sse: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.sse") }
+        /// SSW
+        public static var ssw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.ssw") }
+        /// SW
+        public static var sw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.sw") }
+        /// W
+        public static var w: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.w") }
+        /// WNW
+        public static var wnw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.wnw") }
+        /// WSW
+        public static var wsw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.wsw") }
       }
     }
     public enum Welcome {

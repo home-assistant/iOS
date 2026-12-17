@@ -2,98 +2,107 @@
 import HAIconic
 import SwiftUI
 
-/// A cover's more-info dialog: its position and tilt sliders, or its open/stop/close buttons, with a
-/// switch between the two when it has both. The SwiftUI counterpart of the frontend's
-/// `more-info-cover`.
-public struct HAMoreInfoCover: View {
+/// A cover's more-info dialog: a drawing of the cover that is dragged to where it should go, a
+/// switch between its position and its tilt when it has both, its open, stop and close buttons
+/// and its favourite positions. The SwiftUI counterpart of the frontend's `more-info-cover`.
+public struct HAMoreInfoCover<Control: View>: View {
     private let state: String
     private let lastChanged: Date
     private let now: Date
-    private let color: Color
-    private let position: Binding<Double>?
-    private let tiltPosition: Binding<Double>?
-    private let buttons: HAStateControlCoverButtons?
-    private let toggle: Binding<Bool>?
+    private let changedText: String?
+    private let isStateAccented: Bool
+    private let mode: Binding<HACoverControlMode>?
+    private let positionLabel: String
+    private let tiltLabel: String
+    private let buttons: [HAMoreInfoCoverButton]
+    private let favorites: [HAMoreInfoFavoritePosition]
+    private let favoriteColor: Color
     private let isUnavailable: Bool
-    @State private var showsButtons = false
+    private let control: Control
 
     /// - Parameters:
-    ///   - state: The header, "Open · 50%".
-    ///   - position: 0 closed to 100 open, when the cover reports where it is.
-    ///   - tiltPosition: The same for the slats, when it tilts.
-    ///   - buttons: The cover's commands, when it has any.
-    ///   - toggle: Open (`true`) or closed, for a cover that only opens and closes; it then shows a
-    ///     switch instead of buttons.
+    ///   - state: The header: "Open · 50%", or the value under the finger while dragging.
+    ///   - changedText: Words in place of when the state last changed: "Currently 40%" while
+    ///     dragging, "Requested 70%" while the cover is on its way.
+    ///   - isStateAccented: The header shows a value being set, not the cover's state.
+    ///   - mode: What the drawing controls, for a cover that has both a position and a tilt.
+    ///     `nil` hides the switch between them.
+    ///   - positionLabel: What the two halves of that switch are called.
+    ///   - buttons: Open, stop and close, as far as the cover has them.
+    ///   - favorites: The positions offered as shortcuts.
+    ///   - favoriteColor: Fills the favourite the cover is at.
+    ///   - control: The drawing, usually ``HAStateControlCover``.
     public init(
         state: String,
         lastChanged: Date,
         now: Date,
-        color: Color,
-        position: Binding<Double>? = nil,
-        tiltPosition: Binding<Double>? = nil,
-        buttons: HAStateControlCoverButtons? = nil,
-        toggle: Binding<Bool>? = nil,
-        isUnavailable: Bool = false
+        changedText: String? = nil,
+        isStateAccented: Bool = false,
+        mode: Binding<HACoverControlMode>? = nil,
+        positionLabel: String = "Position",
+        tiltLabel: String = "Tilt position",
+        buttons: [HAMoreInfoCoverButton] = [],
+        favorites: [HAMoreInfoFavoritePosition] = [],
+        favoriteColor: Color = FrontendColors.stateCoverActiveColor.color,
+        isUnavailable: Bool = false,
+        @ViewBuilder control: () -> Control
     ) {
         self.state = state
         self.lastChanged = lastChanged
         self.now = now
-        self.color = color
-        self.position = position
-        self.tiltPosition = tiltPosition
+        self.changedText = changedText
+        self.isStateAccented = isStateAccented
+        self.mode = mode
+        self.positionLabel = positionLabel
+        self.tiltLabel = tiltLabel
         self.buttons = buttons
-        self.toggle = toggle
+        self.favorites = favorites
+        self.favoriteColor = favoriteColor
         self.isUnavailable = isUnavailable
+        self.control = control()
     }
-
-    private var hasSliders: Bool { position != nil || tiltPosition != nil }
-    private var hasButtons: Bool { buttons != nil || toggle != nil }
 
     public var body: some View {
         HAMoreInfoLayout {
-            HAMoreInfoStateHeader(state: state, lastChanged: lastChanged, now: now)
+            HAMoreInfoStateHeader(
+                state: state,
+                lastChanged: lastChanged,
+                now: now,
+                changedText: changedText,
+                isAccented: isStateAccented
+            )
         } controls: {
-            HStack(spacing: DesignSystem.Spaces.three) {
-                if hasSliders, !(showsButtons && hasButtons) {
-                    if let position {
-                        HAStateControlSlider(value: position, mode: .end, color: color, isDisabled: isUnavailable)
-                    }
-                    if let tiltPosition {
-                        HAStateControlSlider(
-                            value: tiltPosition,
-                            mode: .cursor,
-                            track: .slats,
-                            color: color,
-                            showsHandle: false,
-                            isDisabled: isUnavailable
+            // `.main-control { gap: var(--ha-space-4) }`: the switch belongs to the drawing.
+            VStack(spacing: DesignSystem.Spaces.two) {
+                control
+                if let mode {
+                    HAIconButtonGroup {
+                        HAIconButtonToggle(
+                            icon: .arrowUpDownIcon,
+                            label: positionLabel,
+                            isSelected: Binding(get: { mode.wrappedValue == .position }, set: { _ in
+                                mode.wrappedValue = .position
+                            })
+                        )
+                        HAIconButtonToggle(
+                            icon: .angleAcuteIcon,
+                            label: tiltLabel,
+                            isSelected: Binding(get: { mode.wrappedValue == .tilt }, set: { _ in
+                                mode.wrappedValue = .tilt
+                            })
                         )
                     }
-                } else if let toggle {
-                    HAStateControlToggle(
-                        isOn: toggle,
-                        onColor: color,
-                        offColor: color,
-                        iconOn: .windowShutterOpenIcon,
-                        iconOff: .windowShutterIcon,
-                        isDisabled: isUnavailable
-                    )
-                } else if let buttons {
-                    buttons
                 }
             }
-            if hasSliders, hasButtons {
-                HAIconButtonGroup {
-                    HAIconButtonToggle(
-                        icon: .menuIcon,
-                        label: HADesignSystemEnvironment.current.strings.coverPositionMode,
-                        isSelected: Binding(get: { !showsButtons }, set: { _ in showsButtons = false })
-                    )
-                    HAIconButtonToggle(
-                        icon: .swapVerticalIcon,
-                        label: HADesignSystemEnvironment.current.strings.coverButtonsMode,
-                        isSelected: Binding(get: { showsButtons }, set: { _ in showsButtons = true })
-                    )
-                }
+            if !buttons.isEmpty {
+                HAMoreInfoCoverButtons(buttons: buttons)
+            }
+            if !favorites.isEmpty {
+                HAMoreInfoFavoritePositions(
+                    positions: favorites,
+                    activeColor: favoriteColor,
+                    isDisabled: isUnavailable
+                )
             }
         }
     }
@@ -101,39 +110,29 @@ public struct HAMoreInfoCover: View {
 
 #Preview {
     ScrollView {
-        VStack(spacing: DesignSystem.Spaces.four) {
-            HAMoreInfoCover(
-                state: "Open · 50%",
-                lastChanged: Date(timeIntervalSinceNow: -3060),
-                now: Date(),
-                color: FrontendColors.stateCoverActiveColor.color,
-                position: .constant(50),
-                tiltPosition: .constant(30),
-                buttons: HAStateControlCoverButtons(
-                    open: HAMoreInfoCommand(id: "open", icon: .arrowUpIcon, label: "Open") {},
-                    stop: HAMoreInfoCommand(id: "stop", icon: .stopIcon, label: "Stop") {},
-                    close: HAMoreInfoCommand(id: "close", icon: .arrowDownIcon, label: "Close") {}
-                )
-            )
-            HAMoreInfoCover(
-                state: "Open",
-                lastChanged: Date(timeIntervalSinceNow: -300),
-                now: Date(),
-                color: FrontendColors.stateCoverActiveColor.color,
-                buttons: HAStateControlCoverButtons(
-                    open: HAMoreInfoCommand(id: "open", icon: .arrowUpIcon, label: "Open") {},
-                    stop: HAMoreInfoCommand(id: "stop", icon: .stopIcon, label: "Stop") {},
-                    close: HAMoreInfoCommand(id: "close", icon: .arrowDownIcon, label: "Close") {}
-                )
-            )
+        HAMoreInfoCover(
+            state: "Open · 50%",
+            lastChanged: Date(timeIntervalSinceNow: -3060),
+            now: Date(),
+            mode: .constant(.position),
+            buttons: [
+                HAMoreInfoCoverButton(id: "open", icon: .arrowUpIcon, title: "Open", label: "Open cover") {},
+                HAMoreInfoCoverButton(id: "stop", icon: .stopIcon, title: "Stop", label: "Stop cover") {},
+                HAMoreInfoCoverButton(id: "close", icon: .arrowDownIcon, title: "Close", label: "Close cover") {},
+            ],
+            favorites: [
+                HAMoreInfoFavoritePosition(id: "0", title: "0%", label: "Set position to 0%") {},
+                HAMoreInfoFavoritePosition(id: "50", title: "50%", label: "Set position to 50%", isActive: true) {},
+            ]
+        ) {
+            HAStateControlCover(shape: .venetian, value: 50, position: 50, tiltOpenness: 60)
         }
-        .padding(DesignSystem.Spaces.three)
+        .padding()
     }
 }
 
 extension HAMoreInfoCover: FrontendComponent {
     public static var frontendComponentName: String { "more-info-cover" }
-    public static var frontendComponentVersion: String { "2026-10-12" }
+    public static var frontendComponentVersion: String { "2026-12-11" }
 }
-
 #endif

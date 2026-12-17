@@ -51,7 +51,7 @@ struct DashboardMoreInfoHumidifierView: View {
                 // The dial has no switch of its own: the humidifier is turned on and off here.
                 HAMoreInfoSelect(
                     id: "state",
-                    label: context.strings.power,
+                    label: context.strings.humidifierState,
                     icon: .powerIcon,
                     options: [Domain.State.on, .off].map { state in
                         HAControlSelectOption(

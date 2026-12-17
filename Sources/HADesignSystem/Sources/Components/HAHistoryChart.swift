@@ -15,6 +15,8 @@ public struct HAHistoryChart: View {
     private let showsArea: Bool
     private let height: CGFloat
     private let timeZone: TimeZone
+    private let unit: String?
+    private let axisLabel: ((Date) -> String)?
 
     /// - Parameters:
     ///   - isStepped: Holds each reading until the next one, which is how a sensor actually behaved
@@ -25,18 +27,39 @@ public struct HAHistoryChart: View {
     ///     Charts formats an automatic date axis in the *system's* zone and does not consult the
     ///     environment's, so a chart left to itself reads differently on differently-configured
     ///     machines.
+    ///   - unit: Written over the value axis, as the frontend names the axis after the unit.
+    ///   - axisLabel: Writes a time of the axis, for a caller that knows how its user wants times
+    ///     written. Left out, the locale's hours and minutes.
     public init(
         series: [HAChartSeries],
         isStepped: Bool = true,
         showsArea: Bool = false,
         height: CGFloat = 160,
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        unit: String? = nil,
+        axisLabel: ((Date) -> String)? = nil
     ) {
         self.series = series
         self.isStepped = isStepped
         self.showsArea = showsArea
         self.height = height
         self.timeZone = timeZone
+        self.unit = unit
+        self.axisLabel = axisLabel
+    }
+
+    /// The round times the time axis marks: the span of every series, split as ECharts would.
+    private var timeMarks: [Date] {
+        let dates = series.flatMap(\.points).map(\.date)
+        guard let first = dates.min(), let last = dates.max() else { return [] }
+        return HATimeAxisTicks.dates(from: first, to: last, timeZone: timeZone)
+    }
+
+    private static var gridLine: Color { Color(uiColor: .separator) }
+
+    /// The value axis: round bounds around the readings and a mark at each round step.
+    private var valueAxis: HAValueAxis {
+        HAValueAxis(values: series.flatMap(\.points).map(\.value))
     }
 
     public var body: some View {
@@ -63,17 +86,50 @@ public struct HAHistoryChart: View {
                 }
             }
             .chartLegend(.hidden)
+            // The frontend's value axis starts near the readings, not at zero, and is on the
+            // leading side; its grid is drawn in full lines.
+            .chartYScale(domain: valueAxis.lowerBound ... valueAxis.upperBound)
+            .chartYAxis {
+                AxisMarks(position: .leading, values: valueAxis.marks) { _ in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(Self.gridLine)
+                    AxisValueLabel()
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color(uiColor: .label))
+                }
+            }
             .chartXAxis {
-                AxisMarks { value in
-                    AxisGridLine()
+                AxisMarks(values: timeMarks) { value in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(Self.gridLine)
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
-                            Text(date.formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).hour().minute()))
+                            Text(
+                                axisLabel?(date)
+                                    ?? date
+                                    .formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).hour().minute())
+                            )
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color(uiColor: .label))
                         }
                     }
                 }
             }
+            .chartPlotStyle { plot in
+                plot.border(Self.gridLine, width: 1)
+            }
             .frame(height: height)
+            .overlay(alignment: .topLeading) {
+                if let unit {
+                    // Over the top of the value axis, where the frontend names the axis.
+                    Text(unit)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color(uiColor: .label))
+                        .fixedSize()
+                        .padding(.leading, DesignSystem.Spaces.three)
+                        .offset(y: -DesignSystem.Spaces.two)
+                }
+            }
 
             // Its own legend rather than the chart's, so a single series can omit it entirely and
             // the swatches match the line colours exactly.

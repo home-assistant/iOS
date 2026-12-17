@@ -26,27 +26,53 @@ public struct HAHistoryTimeline: View {
     private let showsNames: Bool
     private let showsSegmentLabels: Bool
     private let showsAxis: Bool
+    private let cornerRadius: CGFloat
+    private let showsTrack: Bool
+    private let timeZone: TimeZone
+    private let axisLabel: ((Date) -> String)?
 
-    /// How many times the axis names, the ends of the span among them.
-    private static let axisLabelCount = 5
+    @Environment(\.locale) private var locale
+
+    /// The axis: a 5-point mark at each round time, and the time under it.
+    private static let axisMarkHeight: CGFloat = 5
+    private static let axisHeight: CGFloat = 26
 
     /// - Parameters:
     ///   - showsNames: Names each row over its band. A timeline of one entity under a heading
     ///     that already names it goes without.
     ///   - showsSegmentLabels: Writes each state inside its stretch of the band, where it fits.
-    ///   - showsAxis: Writes the time under the bands, from the start of the span to its end.
+    ///   - showsAxis: Marks round times under the bands and writes them.
+    ///   - cornerRadius: How round a band's ends are. The frontend's chart draws them square.
+    ///   - showsTrack: Fills the row behind its bands, so that a gap in the history reads as
+    ///     one. The frontend's chart leaves a gap empty.
+    ///   - timeZone: The zone the axis counts its hours in and, without `axisLabel`, writes them in.
+    ///   - axisLabel: Writes a time of the axis, for a caller that knows how its user wants times
+    ///     written. Left out, the locale's hours and minutes.
     public init(
         rows: [Row],
         rowHeight: CGFloat = 28,
         showsNames: Bool = true,
         showsSegmentLabels: Bool = false,
-        showsAxis: Bool = false
+        showsAxis: Bool = false,
+        cornerRadius: CGFloat = DesignSystem.CornerRadius.half,
+        showsTrack: Bool = true,
+        timeZone: TimeZone = .current,
+        axisLabel: ((Date) -> String)? = nil
     ) {
         self.rows = rows
         self.rowHeight = rowHeight
         self.showsNames = showsNames
         self.showsSegmentLabels = showsSegmentLabels
         self.showsAxis = showsAxis
+        self.cornerRadius = cornerRadius
+        self.showsTrack = showsTrack
+        self.timeZone = timeZone
+        self.axisLabel = axisLabel
+    }
+
+    private func label(forAxisDate date: Date) -> String {
+        axisLabel?(date)
+            ?? date.formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).hour().minute())
     }
 
     /// The instant every row is measured from, so a position along a band means the same time on
@@ -117,26 +143,38 @@ public struct HAHistoryTimeline: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(height: rowHeight)
-                    .background(Color.haDisabled.opacity(0.2))
-                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
+                    .background(showsTrack ? Color.haDisabled.opacity(0.2) : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 }
             }
             if showsAxis, let timelineStart, totalDuration > 0 {
-                HStack(spacing: .zero) {
-                    ForEach(0 ..< Self.axisLabelCount, id: \.self) { index in
-                        let fraction = Double(index) / Double(Self.axisLabelCount - 1)
-                        Text(
-                            timelineStart.addingTimeInterval(totalDuration * fraction),
-                            format: .dateTime.hour().minute()
-                        )
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        if index < Self.axisLabelCount - 1 {
-                            Spacer(minLength: .zero)
+                GeometryReader { proxy in
+                    ForEach(
+                        HATimeAxisTicks.dates(
+                            from: timelineStart,
+                            to: timelineStart.addingTimeInterval(totalDuration),
+                            timeZone: timeZone
+                        ),
+                        id: \.self
+                    ) { mark in
+                        VStack(spacing: DesignSystem.Spaces.micro) {
+                            Rectangle()
+                                .fill(Color(uiColor: .secondaryLabel))
+                                .frame(width: 1, height: Self.axisMarkHeight)
+                            Text(label(forAxisDate: mark))
+                                .font(.system(size: 12))
+                                .foregroundStyle(Color(uiColor: .label))
+                                .lineLimit(1)
+                                .fixedSize()
                         }
+                        .position(
+                            x: proxy.size.width * mark.timeIntervalSince(timelineStart) / totalDuration,
+                            y: Self.axisHeight / 2
+                        )
                     }
                 }
+                .frame(height: Self.axisHeight)
+                .padding(.top, -DesignSystem.Spaces.one)
                 .accessibilityHidden(true)
             }
         }

@@ -26,10 +26,13 @@ public struct DashboardMoreInfoView: View {
         self.onOpenFrontendDialog = onOpenFrontendDialog
     }
 
-    /// How tall the sheet of an entity's details can be: a dial or a tall slider takes the screen,
-    /// a single row starts at half of it.
-    public static func detents(forEntityId entityId: String) -> Set<PresentationDetent> {
-        Domain(entityId: entityId)?.hasCompactDetails == true ? [.medium, .large] : [.large]
+    private static let topMargin: CGFloat = 21
+    private static let bottomMargin: CGFloat = 34
+
+    /// How tall the sheet of an entity's details can be: the screen, as the frontend's dialog is
+    /// on a phone whatever it holds.
+    public static func detents(forEntityId _: String) -> Set<PresentationDetent> {
+        [.large]
     }
 
     /// Whether an entity's details can be shown natively, as it is now.
@@ -55,7 +58,11 @@ public struct DashboardMoreInfoView: View {
             GeometryReader { proxy in
                 ScrollView {
                     details
-                        .padding(DesignSystem.Spaces.three)
+                        .padding(.horizontal, DesignSystem.Spaces.three)
+                        // Where the frontend's dialog starts and ends its content, measured
+                        // against it under the system's navigation bar and over the home indicator.
+                        .padding(.top, Self.topMargin)
+                        .padding(.bottom, Self.bottomMargin)
                         // At least as tall as the sheet, so that controls sit in the middle of
                         // it and what is pinned to the bottom is at the bottom, as in the
                         // frontend's dialog. Taller content scrolls.
@@ -88,41 +95,71 @@ public struct DashboardMoreInfoView: View {
             // The time since the last change is words ("5 minutes ago") everywhere but on a
             // media player, whose position moves by the second.
             TimelineView(.periodic(from: .now, by: state.domain == Domain.mediaPlayer.rawValue ? 1 : 30)) { timeline in
-                switch Domain(rawValue: state.domain) {
-                case .light:
-                    DashboardMoreInfoLightView(entity: state, now: timeline.date)
-                case .cover:
-                    DashboardMoreInfoCoverView(entity: state, now: timeline.date)
-                case .climate:
-                    DashboardMoreInfoClimateView(entity: state, now: timeline.date)
-                case .lock:
-                    DashboardMoreInfoLockView(entity: state, now: timeline.date, onNeedsCode: onOpenFrontendDialog)
-                case .fan:
-                    DashboardMoreInfoFanView(entity: state, now: timeline.date)
-                case .mediaPlayer:
-                    DashboardMoreInfoMediaPlayerView(entity: state, now: timeline.date)
-                case .scene, .script, .button, .inputButton:
-                    DashboardMoreInfoSceneView(entity: state, now: timeline.date)
-                case .number, .inputNumber:
-                    DashboardMoreInfoNumberView(entity: state, now: timeline.date)
-                case .humidifier:
-                    DashboardMoreInfoHumidifierView(entity: state, now: timeline.date)
-                case .waterHeater:
-                    DashboardMoreInfoWaterHeaterView(entity: state)
-                case .vacuum:
-                    DashboardMoreInfoVacuumView(entity: state, now: timeline.date)
-                case .update:
-                    DashboardMoreInfoUpdateView(entity: state, now: timeline.date)
-                case .alarmControlPanel:
-                    DashboardMoreInfoAlarmView(entity: state, now: timeline.date)
-                case let domain? where domain.detailsAreASwitch:
-                    DashboardMoreInfoToggleView(entity: state, now: timeline.date)
-                default:
-                    DashboardMoreInfoHistoryView(entity: state, now: timeline.date, onShowMore: onOpenFrontendDialog)
+                if DashboardMoreInfoHistorySections.showsHistory(for: state) {
+                    // A row of the entity's own, then what it read and did: `ha-more-info-info`.
+                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                        controls(for: state, now: timeline.date)
+                        DashboardMoreInfoHistorySections(
+                            entity: state,
+                            now: timeline.date,
+                            onShowMore: onOpenFrontendDialog
+                        )
+                    }
+                } else {
+                    controls(for: state, now: timeline.date)
                 }
             }
         } else {
             HAEmptyStateView(icon: .alertCircleOutlineIcon, heading: context.strings.entityNotFound)
+        }
+    }
+
+    /// The part of the details that is the domain's own: its controls, or its row.
+    @ViewBuilder
+    private func controls(for state: HAEntity, now: Date) -> some View {
+        switch Domain(rawValue: state.domain) {
+        case .light:
+            DashboardMoreInfoLightView(entity: state, now: now)
+        case .cover:
+            DashboardMoreInfoCoverView(entity: state, now: now)
+        case .climate:
+            DashboardMoreInfoClimateView(entity: state, now: now)
+        case .lock:
+            DashboardMoreInfoLockView(entity: state, now: now, onNeedsCode: onOpenFrontendDialog)
+        case .fan:
+            DashboardMoreInfoFanView(entity: state, now: now)
+        case .mediaPlayer:
+            DashboardMoreInfoMediaPlayerView(entity: state, now: now, onNeedsFrontend: onOpenFrontendDialog)
+        case .scene, .script, .button, .inputButton:
+            DashboardMoreInfoSceneView(entity: state, now: now)
+        case .number, .inputNumber:
+            DashboardMoreInfoNumberView(entity: state, now: now)
+        case .select, .inputSelect:
+            DashboardMoreInfoSelectView(entity: state)
+        case .text, .inputText:
+            DashboardMoreInfoTextView(entity: state)
+        case .date, .time, .dateTime, .inputDatetime:
+            DashboardMoreInfoDateTimeView(entity: state, now: now)
+        case .humidifier:
+            DashboardMoreInfoHumidifierView(entity: state, now: now)
+        case .waterHeater:
+            DashboardMoreInfoWaterHeaterView(entity: state)
+        case .valve:
+            DashboardMoreInfoValveView(entity: state, now: now)
+        case .lawnMower:
+            DashboardMoreInfoLawnMowerView(entity: state, now: now)
+        case .vacuum:
+            DashboardMoreInfoVacuumView(entity: state, now: now)
+        case .update:
+            DashboardMoreInfoUpdateView(entity: state, now: now)
+        case .alarmControlPanel:
+            DashboardMoreInfoAlarmView(entity: state, now: now)
+        case .weather:
+            DashboardMoreInfoWeatherView(entity: state, now: now)
+        case let domain? where domain.detailsAreASwitch:
+            DashboardMoreInfoToggleView(entity: state, now: now)
+        default:
+            DashboardMoreInfoStateView(entity: state, now: now)
         }
     }
 

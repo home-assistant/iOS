@@ -482,51 +482,61 @@ extension DesignSystemComponent {
             ]
         case .moreInfoCover:
             [
-                .init("Buttons") {
-                    HAMoreInfoCover(
-                        state: "Open",
-                        lastChanged: Self.sampleDate.addingTimeInterval(-300),
-                        now: Self.sampleDate,
-                        color: FrontendColors.stateCoverActiveColor.color,
-                        buttons: HAStateControlCoverButtons(
-                            open: Self.sampleCoverOpen,
-                            stop: Self.sampleCoverStop,
-                            close: Self.sampleCoverClose
-                        )
-                    )
-                },
-                .init("Position, with buttons") {
+                .init("Blind, position and tilt") {
                     HAMoreInfoCover(
                         state: "Open · 50%",
                         lastChanged: Self.sampleDate.addingTimeInterval(-3060),
                         now: Self.sampleDate,
-                        color: FrontendColors.stateCoverActiveColor.color,
-                        position: .constant(50),
-                        buttons: HAStateControlCoverButtons(
-                            open: Self.sampleCoverOpen,
-                            stop: Self.sampleCoverStop,
-                            close: Self.sampleCoverClose
-                        )
-                    )
+                        mode: .constant(.position),
+                        buttons: Self.sampleCoverButtons,
+                        favorites: Self.sampleCoverFavorites
+                    ) {
+                        HAStateControlCover(shape: .venetian, value: 50, position: 50, tiltOpenness: 60)
+                    }
                 },
-                .init("Position and tilt") {
+                .init("Tilt") {
                     HAMoreInfoCover(
                         state: "Open · 30%",
                         lastChanged: Self.sampleDate.addingTimeInterval(-33),
                         now: Self.sampleDate,
-                        color: FrontendColors.stateCoverActiveColor.color,
-                        position: .constant(30),
-                        tiltPosition: .constant(70)
-                    )
+                        mode: .constant(.tilt),
+                        buttons: Self.sampleCoverButtons
+                    ) {
+                        HAStateControlCover(shape: .slats, value: 30, position: 50, tiltOpenness: 30)
+                    }
                 },
-                .init("Open/close only") {
+                .init("Garage door, open and close only") {
                     HAMoreInfoCover(
                         state: "Closed",
                         lastChanged: Self.sampleDate.addingTimeInterval(-900),
                         now: Self.sampleDate,
-                        color: .haDisabled,
-                        toggle: .constant(false)
-                    )
+                        buttons: Self.sampleCoverButtons
+                    ) {
+                        HAStateControlCover(
+                            shape: .garage,
+                            value: 0,
+                            position: 0,
+                            canSetValue: false,
+                            swipeActions: [.open, .close]
+                        )
+                    }
+                },
+                .init("Curtain on its way") {
+                    HAMoreInfoCover(
+                        state: "Opening · 40%",
+                        lastChanged: Self.sampleDate.addingTimeInterval(-5),
+                        now: Self.sampleDate,
+                        changedText: "Requested 80%",
+                        favorites: Self.sampleCoverFavorites
+                    ) {
+                        HAStateControlCover(
+                            shape: .curtain,
+                            value: 40,
+                            position: 40,
+                            requestedValue: 80,
+                            movement: .open
+                        )
+                    }
                 },
             ]
         case .moreInfoLock:
@@ -676,38 +686,44 @@ extension DesignSystemComponent {
                         isPlaying: true,
                         title: "Epic sax guy 10 hours",
                         artist: "YouTube",
-                        position: .constant(1840),
+                        position: 1840,
                         duration: 36000,
-                        onPlayPause: {},
-                        onPrevious: {},
-                        onNext: {},
-                        shuffle: .constant(false),
-                        repeatMode: .constant(.all),
+                        leadingControls: [
+                            HAMoreInfoCommand(id: "repeat", icon: .repeatIcon, label: "Repeat mode") {},
+                            HAMoreInfoCommand(id: "previous", icon: .skipPreviousIcon, label: "Previous track") {},
+                        ],
+                        mainControls: [HAMoreInfoCommand(id: "pause", icon: .pauseIcon, label: "Pause") {}],
+                        trailingControls: [
+                            HAMoreInfoCommand(id: "next", icon: .skipNextIcon, label: "Next track") {},
+                            HAMoreInfoCommand(id: "shuffle", icon: .shuffleDisabledIcon, label: "Shuffle") {},
+                        ],
                         volume: .constant(0.6),
                         isMuted: .constant(false),
-                        commands: [
-                            HAMoreInfoCommand(id: "browse", icon: .playBoxMultipleIcon, label: "Browse media") {},
-                            HAMoreInfoCommand(id: "join", icon: .speakerMultipleIcon, label: "Join") {},
-                            HAMoreInfoCommand(id: "off", icon: .powerIcon, label: "Turn off") {},
-                        ],
-                        selects: [
-                            HAMoreInfoSelect(
+                        row: [
+                            .command(HAMoreInfoCommand(
+                                id: "browse",
+                                icon: .playBoxMultipleIcon,
+                                label: "Browse media"
+                            ) {}),
+                            .command(HAMoreInfoCommand(id: "join", icon: .speakerMultipleIcon, label: "Join") {}),
+                            .select(HAMoreInfoSelect(
                                 id: "source",
                                 label: "Source",
                                 icon: .loginVariantIcon,
                                 options: [.init(id: "tv", label: "TV"), .init(id: "radio", label: "Radio")],
                                 selection: .constant("tv")
-                            ),
+                            )),
+                            .command(HAMoreInfoCommand(id: "off", icon: .powerIcon, label: "Turn off") {}),
                         ]
                     )
                 },
                 .init("Stepped volume, nothing playing") {
                     HAMoreInfoMediaPlayer(
                         state: "Idle",
-                        onPlayPause: {},
+                        mainControls: [HAMoreInfoCommand(id: "play", icon: .playIcon, label: "Play") {}],
                         onVolumeDown: {},
                         onVolumeUp: {},
-                        commands: [HAMoreInfoCommand(id: "off", icon: .powerIcon, label: "Turn off") {}]
+                        row: [.command(HAMoreInfoCommand(id: "off", icon: .powerIcon, label: "Turn off") {})]
                     )
                 },
                 .init("Unavailable") {
@@ -743,16 +759,12 @@ extension DesignSystemComponent {
                 .init("Text") {
                     HAMoreInfoText(
                         name: "Text",
-                        lastChanged: Self.sampleDate.addingTimeInterval(-60),
-                        now: Self.sampleDate,
                         text: .constant("Hello world")
                     )
                 },
                 .init("Password") {
                     HAMoreInfoText(
                         name: "Password",
-                        lastChanged: Self.sampleDate.addingTimeInterval(-600),
-                        now: Self.sampleDate,
                         text: .constant("secret"),
                         isPassword: true
                     )
@@ -952,6 +964,19 @@ extension DesignSystemComponent {
         options: [.init(id: "rainbow", label: "Rainbow"), .init(id: "colorloop", label: "Colorloop")],
         selection: .constant(nil)
     )
+
+    private static let sampleCoverButtons = [
+        HAMoreInfoCoverButton(id: "open", icon: .arrowUpIcon, title: "Open", label: "Open cover") {},
+        HAMoreInfoCoverButton(id: "stop", icon: .stopIcon, title: "Stop", label: "Stop cover") {},
+        HAMoreInfoCoverButton(id: "close", icon: .arrowDownIcon, title: "Close", label: "Close cover") {},
+    ]
+
+    private static let sampleCoverFavorites = [
+        HAMoreInfoFavoritePosition(id: "0", title: "0%", label: "Set position to 0%") {},
+        HAMoreInfoFavoritePosition(id: "25", title: "25%", label: "Set position to 25%") {},
+        HAMoreInfoFavoritePosition(id: "75", title: "75%", label: "Set position to 75%") {},
+        HAMoreInfoFavoritePosition(id: "100", title: "100%", label: "Set position to 100%") {},
+    ]
 
     private static let sampleCoverOpen = HAMoreInfoCommand(id: "open", icon: .arrowUpIcon, label: "Open") {}
     private static let sampleCoverStop = HAMoreInfoCommand(id: "stop", icon: .stopIcon, label: "Stop") {}

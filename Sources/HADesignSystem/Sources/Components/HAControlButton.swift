@@ -13,6 +13,7 @@ public struct HAControlButton: View {
     private let cornerRadius: CGFloat
     private let iconSize: CGFloat
     private let activeColor: Color?
+    private let tint: Color?
     private let action: () -> Void
 
     /// - Parameters:
@@ -40,16 +41,21 @@ public struct HAControlButton: View {
         self.cornerRadius = cornerRadius
         self.iconSize = iconSize
         self.activeColor = activeColor
+        self.tint = nil
         self.action = action
     }
 
     /// A button that reads as words rather than a glyph, like the lock's "Open door".
+    ///
+    /// - Parameter tint: The colour its quiet fill is a fifth of, in place of the neutral one:
+    ///   the frontend's `--control-button-background-color`.
     public init(
         title: String,
         isDisabled: Bool = false,
         size: CGFloat? = nil,
         cornerRadius: CGFloat = DesignSystem.CornerRadius.one,
         activeColor: Color? = nil,
+        tint: Color? = nil,
         action: @escaping () -> Void
     ) {
         self.icon = nil
@@ -60,12 +66,13 @@ public struct HAControlButton: View {
         self.cornerRadius = cornerRadius
         self.iconSize = 20
         self.activeColor = activeColor
+        self.tint = tint
         self.action = action
     }
 
     private var foreground: Color {
         if isDisabled {
-            return .secondary
+            return .haDisabledText
         }
         return activeColor == nil ? Color(uiColor: .label) : .white
     }
@@ -79,17 +86,18 @@ public struct HAControlButton: View {
                     MaterialDesignIconsImage(icon: icon, size: iconSize)
                 } else if let title {
                     Text(title)
-                        .font(DesignSystem.Font.subheadline.weight(.medium))
+                        // `--control-button-font-weight` on the body size.
+                        .font(.system(size: 14, weight: .medium))
                         .lineLimit(1)
                         .padding(.horizontal, DesignSystem.Spaces.two)
                 }
             }
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(activeColor ?? Color.haDisabled.opacity(0.2))
+            .background(activeColor ?? ((isDisabled ? nil : tint) ?? Color.haDisabled).opacity(0.2))
             .clipShape(RoundedRectangle(cornerRadius: containerCornerRadius ?? cornerRadius))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.haControl)
         .frame(width: size, height: size)
         .disabled(isDisabled)
         .accessibilityLabel(Text(label))

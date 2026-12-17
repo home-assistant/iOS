@@ -70,7 +70,7 @@ struct DashboardVocabularyTests {
 
     @Test func vacuumStatesAreSpelledAsTheServerSendsThem() {
         #expect(Set(VacuumState.allCases.map(\.rawValue)) == [
-            "cleaning", "returning", "paused", "docked", "error", "idle", "unknown",
+            "cleaning", "returning", "paused", "docked", "error", "idle", "on", "off", "unavailable", "unknown",
         ])
         #expect(VacuumState(state: "cleaning") == .cleaning)
         #expect(VacuumState(state: "mopping") == .unknown)
@@ -86,7 +86,7 @@ struct DashboardVocabularyTests {
 
     @Test func detailsThatStayTheFrontends() {
         let domains = Domain.allCases.filter(\.hasFrontendOnlyDetails)
-        #expect(Set(domains) == [.camera, .calendar, .todo, .image, .weather, .conversation, .assistSatellite, .event])
+        #expect(Set(domains) == [.camera, .calendar, .todo, .image, .conversation, .assistSatellite, .event])
     }
 
     @Test func detailsThatAreOneSwitch() {
@@ -96,12 +96,6 @@ struct DashboardVocabularyTests {
             .siren,
             .automation,
             .group,
-        ])
-    }
-
-    @Test func detailsThatFitHalfAScreen() {
-        #expect(Set(Domain.allCases.filter(\.hasCompactDetails)) == [
-            .scene, .script, .button, .inputButton, .number, .inputNumber,
         ])
     }
 

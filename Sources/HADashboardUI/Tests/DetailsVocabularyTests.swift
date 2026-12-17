@@ -41,6 +41,37 @@ struct DetailsVocabularyTests {
         #expect(WaterHeaterOperationMode.sorted(["turbo", "off", "boost", "gas"]) == ["gas", "off", "turbo", "boost"])
     }
 
+    // MARK: - Valves and lawn mowers
+
+    @Test func aValvesAndAMowersVocabulariesAreTheServers() {
+        #expect(ValveFeature.allCases.map(\.rawValue) == [1, 2, 4, 8])
+        #expect(LawnMowerFeature.allCases.map(\.rawValue) == [1, 2, 4, 8])
+        #expect(LawnMowerState.allCases.map(\.rawValue) == [
+            "paused", "mowing", "returning", "docked", "idle", "error", "unavailable",
+        ])
+    }
+
+    @Test func aValveWithOnlyOpenAndCloseIsASwitch() {
+        let simple = ValveRules(state: "open", attributes: ["supported_features": 3])
+        #expect(simple.isOpenCloseOnly)
+        #expect(!simple.canOpen)
+        #expect(simple.canClose)
+        let positional = ValveRules(state: "open", attributes: ["supported_features": 15, "current_position": 40])
+        #expect(!positional.isOpenCloseOnly)
+        #expect(positional.hasButtons)
+        #expect(positional.canOpen)
+        #expect(positional.canClose)
+        #expect(!ValveRules(state: "unavailable", attributes: ["supported_features": 3]).canClose)
+    }
+
+    @Test(arguments: [
+        (LawnMowerState.mowing, HARobotVisualState.active), (.returning, .returning), (.paused, .paused),
+        (.docked, .docked), (.error, .error), (.idle, .idle), (.unavailable, .idle),
+    ])
+    func aMowerIsDrawnByWhatItIsDoing(state: LawnMowerState, visual: HARobotVisualState) {
+        #expect(state.visualState == visual)
+    }
+
     // MARK: - A light's favourite colours
 
     @Test func aLightWithWhitesIsOfferedFourAcrossItsRange() {

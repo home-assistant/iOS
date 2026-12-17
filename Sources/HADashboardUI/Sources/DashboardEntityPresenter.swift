@@ -256,6 +256,78 @@ struct DashboardEntityPresenter {
         formatter.attributeNameDisplay(Self.display(entity), attribute: attribute)
     }
 
+    // MARK: - Dates and times
+
+    /// The user's language, for the words the system writes ("today", "5 minutes ago").
+    var language: Locale {
+        Locale(identifier: locale.language)
+    }
+
+    /// The time zone dates are written in: the device's or the server's, as the user's profile asks.
+    var timeZone: TimeZone {
+        TimeZone(identifier: TimeZoneResolution.resolveTimeZone(locale.timeZone, configuration.timeZone)) ?? .current
+    }
+
+    /// Whether the user's clock has an AM and a PM.
+    var usesAmPm: Bool {
+        TimeFormatting.useAmPm(locale)
+    }
+
+    /// A time of day on the user's clock: "9:15 PM" or "21:15".
+    func timeText(_ date: Date) -> String {
+        TimeFormatting.formatTime(date, locale, configuration)
+    }
+
+    /// A time of day to the second: "9:15:24 PM" or "21:15:24".
+    func timeWithSecondsText(_ date: Date) -> String {
+        TimeFormatting.formatTimeWithSeconds(date, locale, configuration)
+    }
+
+    /// A date in figures, in the order the user's profile asks: "8/10/2021".
+    func numericDateText(_ date: Date) -> String {
+        DateFormatting.formatDateNumeric(date, locale, configuration)
+    }
+
+    /// A day of the week, shortly: "Tue".
+    func weekdayText(_ date: Date) -> String {
+        DateFormatting.formatDateWeekdayShort(date, locale, configuration)
+    }
+
+    /// A number in the user's format, with the decimals it has: the frontend's `formatNumber`.
+    func number(_ number: Double) -> String {
+        (try? NumberFormatting.formatNumber(.number(number), locale)) ?? "\(number)"
+    }
+
+    /// A date in words: "August 10, 2021".
+    func dateText(_ date: Date) -> String {
+        DateFormatting.formatDate(date, locale, configuration)
+    }
+
+    /// What a chart writes under a mark of its time axis, which depends on how much time the
+    /// axis spans: the frontend's `formatTimeLabel`.
+    func axisText(_ date: Date, spanning span: TimeInterval) -> String {
+        let days = span / 86400
+        if days > 88 {
+            return DateFormatting.formatDateMonth(date, locale, configuration)
+        }
+        if days > 7 {
+            return DateFormatting.formatDateVeryShort(date, locale, configuration)
+        }
+        if days > 2 {
+            return DateFormatting.formatDateWeekdayShort(date, locale, configuration)
+        }
+        if span > 0, span < 5 * 60 {
+            return timeWithSecondsText(date)
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        // Only the date, where a day begins.
+        if calendar.startOfDay(for: date) == date {
+            return DateFormatting.formatDateVeryShort(date, locale, configuration)
+        }
+        return timeText(date)
+    }
+
     /// A number in the user's format, with at most one decimal, as the dashboards round the
     /// readings they write themselves.
     func format(_ number: Double) -> String {

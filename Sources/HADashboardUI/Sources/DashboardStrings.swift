@@ -33,20 +33,43 @@ public struct DashboardStrings {
     public var coverOpen = "Open"
     public var coverStop = "Stop"
     public var coverClose = "Close"
+    // What a cover's buttons do, for assistive technologies.
+    public var coverOpenLabel = "Open cover"
+    public var coverStopLabel = "Stop cover"
+    public var coverCloseLabel = "Close cover"
+    public var coverOpenTiltLabel = "Open cover tilt"
+    public var coverCloseTiltLabel = "Close cover tilt"
+    public var coverPosition = "Position"
+    public var coverTiltPosition = "Tilt position"
+    // What a cover's details say while it is dragged or on its way.
+    public var coverRequested: (_ value: String) -> String = { "Requested \($0)" }
+    public var coverRequestedOpen = "Requested open"
+    public var coverRequestedClosed = "Requested closed"
+    public var coverCurrently: (_ value: String) -> String = { "Currently \($0)" }
+    public var coverCurrentlyUnknown = "Currently unknown"
+    public var coverOpensOnRelease = "Opens on release"
+    public var coverClosesOnRelease = "Closes on release"
+    public var coverSetPosition: (_ value: String) -> String = { "Set position to \($0)" }
+    public var coverSetTiltPosition: (_ value: String) -> String = { "Set tilt position to \($0)" }
     public var mode = "Mode"
     public var fanMode = "Fan mode"
     public var preset = "Preset"
-    public var power = "Power"
+    public var humidifierState = "State"
     public var source = "Source"
     public var effect = "Effect"
     public var currentTemperature = "Current temperature"
     public var currentHumidity = "Current humidity"
+    public var lawnMowerStart = "Start mowing"
+    public var lawnMowerPause = "Pause"
+    public var lawnMowerStop = "Stop"
+    public var lawnMowerDock = "Return to dock"
     public var vacuumStart = "Start"
     public var vacuumPause = "Pause"
     public var vacuumStop = "Stop"
     public var vacuumLocate = "Locate"
     public var vacuumCleanSpot = "Clean spot"
-    public var vacuumReturnHome = "Return to dock"
+    public var vacuumReturnHome = "Return home"
+    public var vacuumStartPause = "Start/pause"
     public var updateInstalledVersion = "Installed version"
     public var updateLatestVersion = "Latest version"
     public var updateBackup = "Create backup before updating"
@@ -61,6 +84,20 @@ public struct DashboardStrings {
     public var mediaRepeat = "Repeat mode"
     public var mediaBrowse = "Browse media"
     public var mediaJoin = "Join"
+    public var mediaSoundMode = "Sound mode"
+    // A weather entity's details.
+    public var weatherAirPressure = "Air pressure"
+    public var weatherHumidity = "Humidity"
+    public var weatherWindSpeed = "Wind speed"
+    public var weatherVisibility = "Visibility"
+    public var weatherForecast = "Forecast"
+    public var weatherDaily = "Daily"
+    public var weatherTwiceDaily = "Twice daily"
+    public var weatherHourly = "Hourly"
+    public var weatherDay = "Day"
+    public var weatherNight = "Night"
+    /// What a direction of the wind is called: its letters, in the user's language.
+    public var weatherCardinalDirection: (_ direction: CardinalDirection) -> String = { $0.letters }
     /// What one of a light's favourite colours is called, by its place among them.
     public var lightFavoriteColor: (_ number: Int) -> String = { "Set favorite color \($0)" }
     public var waterHeaterTarget = "Target"

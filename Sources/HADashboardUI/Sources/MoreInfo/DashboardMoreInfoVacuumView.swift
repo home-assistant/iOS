@@ -9,80 +9,99 @@ struct DashboardMoreInfoVacuumView: View {
     let entity: HAEntity
     let now: Date
 
-    /// The bits of `VacuumEntityFeature` the dialog depends on.
-    private enum Feature {
-        static let pause = 4
-        static let stop = 8
-        static let returnHome = 16
-        static let fanSpeed = 32
-        static let locate = 512
-        static let cleanSpot = 1024
-        static let start = 8192
-    }
-
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
-        let isUnavailable = entity.state == "unavailable"
-        let isCleaning = VacuumState(state: entity.state) == .cleaning
+        let rules = VacuumRules(state: entity.state, features: attributes.supportedFeatures)
+        let isUnavailable = rules.isUnavailable
         let speeds = attributes.strings("fan_speed_list")
         let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: .vacuum, service: service, entityId: entity.entityId, data: data)
         }
-        let command: (Int, Service, MaterialDesignIcons, String)
-            -> HAMoreInfoCommand? = { feature, service, icon, label in
-                attributes.supports(feature)
-                    ?
-                    HAMoreInfoCommand(id: service.rawValue, icon: icon, label: label, isDisabled: isUnavailable) {
-                        call(
-                            service,
-                            [:]
-                        )
-                    }
-                    : nil
-            }
-        HAMoreInfoVacuum(
-            state: context.presenter.stateText(entity),
+        var commands: [HAMoreInfoCommand] = []
+        if rules.hasStartPause {
+            let service = rules.startPauseService
+            commands.append(HAMoreInfoCommand(
+                id: Service.start.rawValue,
+                icon: rules.usesLegacyStartPause ? .playPauseIcon : rules.showsPause ? .pauseIcon : .playIcon,
+                label: rules.usesLegacyStartPause
+                    ? context.strings.vacuumStartPause
+                    : rules.showsPause ? context.strings.vacuumPause : context.strings.vacuumStart,
+                isDisabled: rules.isStartPauseDisabled
+            ) { call(service, [:]) })
+        }
+        if rules.supports(.stop) {
+            commands.append(HAMoreInfoCommand(
+                id: Service.stop.rawValue,
+                icon: .stopIcon,
+                label: context.strings.vacuumStop,
+                isDisabled: !rules.canStop
+            ) { call(.stop, [:]) })
+        }
+        if rules.supports(.returnHome) {
+            commands.append(HAMoreInfoCommand(
+                id: Service.returnToBase.rawValue,
+                icon: .homeImportOutlineIcon,
+                label: context.strings.vacuumReturnHome,
+                isDisabled: !rules.canReturnHome
+            ) { call(.returnToBase, [:]) })
+        }
+        if rules.supports(.locate) {
+            commands.append(HAMoreInfoCommand(
+                id: Service.locate.rawValue,
+                icon: .mapMarkerIcon,
+                label: context.strings.vacuumLocate,
+                isDisabled: isUnavailable
+            ) { call(.locate, [:]) })
+        }
+        if rules.supports(.cleanSpot) {
+            commands.append(HAMoreInfoCommand(
+                id: Service.cleanSpot.rawValue,
+                icon: .targetVariantIcon,
+                label: context.strings.vacuumCleanSpot,
+                isDisabled: isUnavailable
+            ) { call(.cleanSpot, [:]) })
+        }
+        let battery = DeviceBattery.ofDevice(
+            ofEntity: entity.entityId,
+            registry: context.hass.entities,
+            state: context.states.entity
+        )
+        // A vacuum that reports a status says it in place of its state.
+        let status = rules.supports(.status) && attributes.string("status") != nil
+            ? context.presenter.attributeText("status", of: entity)
+            : nil
+        return HAMoreInfoVacuum(
+            state: status ?? context.presenter.stateText(entity),
             lastChanged: entity.lastChanged,
             now: now,
             visualState: {
                 switch VacuumState(state: entity.state) {
-                case .cleaning: .active
+                case .cleaning, .on: .active
                 case .returning: .returning
                 case .paused: .paused
                 case .docked: .docked
                 case .error: .error
-                case .idle, .unknown: .idle
+                case .idle, .off, .unavailable, .unknown: .idle
                 }
             }(),
             color: context.presenter.color(entity: entity),
-            battery: attributes.number("battery_level").map { HAMoreInfoBattery(level: $0, isLow: $0 < 20) },
-            commands: [
-                // One button starts and pauses, as in the frontend, when the vacuum can do both.
-                isCleaning
-                    ? command(Feature.pause, .pause, .pauseIcon, context.strings.vacuumPause)
-                    : command(Feature.start, .start, .playIcon, context.strings.vacuumStart),
-                command(Feature.stop, .stop, .stopIcon, context.strings.vacuumStop),
-                command(Feature.cleanSpot, .cleanSpot, .targetVariantIcon, context.strings.vacuumCleanSpot),
-                command(Feature.locate, .locate, .mapMarkerIcon, context.strings.vacuumLocate),
-                command(
-                    Feature.returnHome,
-                    .returnToBase,
-                    .homeMapMarkerIcon,
-                    context.strings.vacuumReturnHome
-                ),
-            ].compactMap { $0 },
-            selects: attributes.supports(Feature.fanSpeed) && !speeds.isEmpty ? [
+            battery: battery.map { HAMoreInfoBattery(level: $0.level, isCharging: $0.isCharging, isLow: $0.isLow) },
+            commands: commands,
+            selects: rules.supports(.fanSpeed) && !speeds.isEmpty ? [
                 HAMoreInfoSelect(
                     id: "fan_speed",
-                    label: context.strings.fanMode,
+                    label: context.presenter.attributeName("fan_speed", of: entity),
                     icon: .fanIcon,
                     options: speeds.map {
-                        HAControlSelectOption(id: $0, label: ClimateControlState.displayName(forMode: $0))
+                        HAControlSelectOption(
+                            id: $0,
+                            label: context.presenter.attributeText("fan_speed", of: entity, value: $0)
+                        )
                     },
                     selection: Binding(
                         get: { attributes.string("fan_speed") },
                         set: { speed in
-                            if let speed {
+                            if let speed, speed != attributes.string("fan_speed") {
                                 call(.setFanSpeed, ["fan_speed": .string(speed)])
                             }
                         }

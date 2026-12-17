@@ -18,23 +18,6 @@ struct DashboardWeatherForecastCardView: View {
     private static let forecastTypes = [(1, "daily"), (2, "hourly"), (4, "twice_daily")]
     /// How many entries the frontend shows when the card does not say.
     private static let defaultForecastSlots = 5
-    private static let conditionIcons: [String: MaterialDesignIcons] = [
-        "clear-night": .weatherNightIcon,
-        "cloudy": .weatherCloudyIcon,
-        "fog": .weatherFogIcon,
-        "hail": .weatherHailIcon,
-        "lightning": .weatherLightningIcon,
-        "lightning-rainy": .weatherLightningRainyIcon,
-        "partlycloudy": .weatherPartlyCloudyIcon,
-        "pouring": .weatherPouringIcon,
-        "rainy": .weatherRainyIcon,
-        "snowy": .weatherSnowyIcon,
-        "snowy-rainy": .weatherSnowyRainyIcon,
-        "sunny": .weatherSunnyIcon,
-        "windy": .weatherWindyIcon,
-        "windy-variant": .weatherWindyVariantIcon,
-    ]
-
     var body: some View {
         let presenter = context.presenter
         let state = entity.entity
@@ -74,7 +57,8 @@ struct DashboardWeatherForecastCardView: View {
                         label: forecastType == "hourly"
                             ? date.formatted(.dateTime.hour())
                             : date.formatted(.dateTime.weekday(.abbreviated)),
-                        icon: Self.conditionIcons[entry["condition"]?.stringValue ?? ""] ?? .weatherCloudyIcon,
+                        icon: entry["condition"]?.stringValue.flatMap(HAWeatherCondition.init(rawValue:))?.icon
+                            ?? .weatherCloudyIcon,
                         high: degrees(high),
                         low: entry["templow"]?.doubleValue.map(degrees)
                     )

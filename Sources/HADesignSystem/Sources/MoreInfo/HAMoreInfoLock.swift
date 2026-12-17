@@ -105,8 +105,10 @@ public struct HAMoreInfoLock: View {
                         HAControlButton(
                             title: openStep == .confirming ? strings.openDoorConfirm : strings.openDoor,
                             isDisabled: !canOpen || isUnavailable,
-                            cornerRadius: DesignSystem.CornerRadius.oneAndHalf,
-                            activeColor: openStep == .confirming ? .haErrorColor : nil
+                            // `--ha-border-radius-3xl`, over a fifth of the state's colour, or
+                            // of the warning colour while it asks to be sure.
+                            cornerRadius: DesignSystem.CornerRadius.three,
+                            tint: openStep == .confirming ? .haWarningColor : color
                         ) {
                             if openStep == .confirming {
                                 onOpen()
@@ -115,9 +117,13 @@ public struct HAMoreInfoLock: View {
                                 openStep = .confirming
                             }
                         }
-                        .frame(width: DesignSystem.StateControl.thickness, height: 40)
+                        .frame(width: DesignSystem.StateControl.thickness, height: 60)
                     }
                 }
+                // `.buttons > * { margin: var(--ha-space-2) }` around the button, and
+                // `.buttons { margin-bottom: var(--ha-space-3) }` under it.
+                .padding(.top, DesignSystem.Spaces.one)
+                .padding(.bottom, DesignSystem.Spaces.one + DesignSystem.Spaces.oneAndHalf)
                 .task(id: openStep) {
                     guard openStep != .ready else { return }
                     try? await Task.sleep(nanoseconds: 5_000_000_000)

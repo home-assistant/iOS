@@ -24,6 +24,8 @@ struct DashboardMoreInfoSceneView: View {
                 default: HADesignSystemEnvironment.current.strings.sceneActivate
                 }
             }(),
+            usesControlButton: entity.domain == Domain.button.rawValue
+                || entity.domain == Domain.inputButton.rawValue,
             onActivate: {
                 // The domain's main action: activate a scene, run a script, press a button.
                 context.perform(.toggle(entityId: entity.entityId))

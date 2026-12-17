@@ -251,8 +251,10 @@ public struct HAStateControlCircularSlider: View {
                         step(by: scale.step)
                     }
                 }
-                .frame(maxHeight: .infinity, alignment: .bottom)
+                // `.buttons { position: absolute; bottom: 10px }` of the dial's own box, which the
+                // glow behind it reaches beyond.
                 .padding(.bottom, DesignSystem.Spaces.oneAndMicro)
+                .frame(width: diameter, height: diameter, alignment: .bottom)
             }
         }
         .frame(width: diameter, height: diameter)

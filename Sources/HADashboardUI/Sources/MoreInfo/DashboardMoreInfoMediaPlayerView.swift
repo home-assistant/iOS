@@ -10,105 +10,129 @@ struct DashboardMoreInfoMediaPlayerView: View {
 
     let entity: HAEntity
     let now: Date
-
-    /// The bits of `MediaPlayerEntityFeature` the dialog depends on.
-    private enum Feature {
-        static let pause = 1
-        static let seek = 2
-        static let volumeSet = 4
-        static let volumeMute = 8
-        static let previousTrack = 16
-        static let nextTrack = 32
-        static let turnOn = 128
-        static let turnOff = 256
-        static let volumeStep = 1024
-        static let selectSource = 2048
-        static let stop = 4096
-        static let play = 16384
-        static let shuffleSet = 32768
-        static let repeatSet = 262_144
-    }
+    /// Opens what the app has no native version of yet: the media browser and the list of
+    /// players to join.
+    var onNeedsFrontend: (() -> Void)?
 
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
-        let isPlaying = entity.state == "playing"
-        let isOff = Domain.State.notPlaying.contains(state: entity.state)
-        let picture = attributes.string("entity_picture")
+        let values = entity.attributes.dictionary
+        let isUnavailable = entity.state == Domain.State.unavailable.rawValue
+        let isActive = EntityStateActivity.isActive(entityId: entity.entityId, state: entity.state)
+        let supports: (MediaPlayerFeature) -> Bool = { $0.isSupported(by: attributes.supportedFeatures) }
+        let picture = attributes.string("entity_picture_local") ?? attributes.string("entity_picture")
         let level = attributes.number("volume_level") ?? 0
-        let sources = attributes.strings("source_list")
         let call: (Service, [String: HADashboardValue]) -> Void = { service, data in
             context.callService(domain: .mediaPlayer, service: service, entityId: entity.entityId, data: data)
         }
-        let command: (Int, Service) -> (() -> Void)? = { feature, service in
-            !isOff && attributes.supports(feature) ? { call(service, [:]) } : nil
+        // `computeMediaControls`, with shuffle and repeat.
+        let buttons = MediaPlayerPresentation.buttons(
+            entityId: entity.entityId,
+            state: entity.state,
+            attributes: values,
+            isExtended: true
+        )
+        let command: (MediaPlayerControl) -> HAMoreInfoCommand? = { control in
+            buttons.first { $0.control == control }.map { button in
+                HAMoreInfoCommand(id: control.rawValue, icon: button.icon, label: control.label(context.strings)) {
+                    call(control.service, MediaPlayerPresentation.data(for: control, attributes: values))
+                }
+            }
         }
+        let main = MediaPlayerPresentation.withoutSecondaryStop(buttons, attributes: values)
+        let hasSecondaryStop = buttons.contains { $0.control == .stop } && !main.contains { $0.control == .stop }
+        let sources = attributes.strings("source_list")
+        let soundModes = attributes.strings("sound_mode_list")
+        let select: (String, String, MaterialDesignIcons, [String], Service) -> HAMoreInfoMediaPlayer.RowItem = {
+            attribute, label, icon, options, service in
+            .select(HAMoreInfoSelect(
+                id: attribute,
+                label: label,
+                icon: icon,
+                options: options.map {
+                    HAControlSelectOption(
+                        id: $0,
+                        label: context.presenter.attributeText(attribute, of: entity, value: $0)
+                    )
+                },
+                selection: Binding(
+                    get: { attributes.string(attribute) },
+                    set: { option in
+                        if let option, option != attributes.string(attribute) {
+                            call(service, [attribute: .string(option)])
+                        }
+                    }
+                )
+            ))
+        }
+        let frontendCommand: (String, MaterialDesignIcons, String) -> HAMoreInfoMediaPlayer.RowItem? = {
+            id, icon, label in
+            onNeedsFrontend.map { open in
+                .command(HAMoreInfoCommand(id: id, icon: icon, label: label, action: open))
+            }
+        }
+        let row: [HAMoreInfoMediaPlayer.RowItem?] = [
+            hasSecondaryStop ? command(.stop).map { .command($0) } : nil,
+            supports(.browseMedia) ? frontendCommand(
+                "browse_media",
+                .playBoxMultipleIcon,
+                context.strings.mediaBrowse
+            ) :
+                nil,
+            !isUnavailable && supports(.grouping)
+                ? frontendCommand("join", .speakerMultipleIcon, context.strings.mediaJoin) : nil,
+            supports(.selectSource) && !sources.isEmpty
+                ? select("source", context.strings.source, .loginVariantIcon, sources, .selectSource) : nil,
+            supports(.selectSoundMode) && !soundModes.isEmpty
+                ? select(
+                    "sound_mode",
+                    context.strings.mediaSoundMode,
+                    .musicNoteEighthIcon,
+                    soundModes,
+                    .selectSoundMode
+                )
+                : nil,
+            command(.turnOn).map { .command($0) },
+            command(.turnOff).map { .command($0) },
+        ]
+        // `_renderVolumeControl`: only for a player that is on, or cannot tell.
+        let showsVolume = (supports(.volumeSet) || supports(.volumeStep))
+            && (isActive || attributes.bool("assumed_state") == true)
+        let steps = showsVolume && supports(.volumeStep) && !supports(.volumeSet)
         HAMoreInfoMediaPlayer(
             state: context.presenter.stateText(entity),
             artwork: artwork.map(Image.init(uiImage:)),
-            isPlaying: isPlaying,
-            title: attributes.string("media_title"),
-            artist: attributes.string("media_artist") ?? attributes.string("media_series_title"),
-            position: Binding(
-                get: { Self.position(of: entity, attributes: attributes, at: now) },
-                set: { call(.mediaSeek, ["seek_position": .number($0)]) }
-            ),
-            duration: isOff ? nil : attributes.number("media_duration"),
-            canSeek: attributes.supports(Feature.seek),
-            onPlayPause: isOff || !(attributes.supports(Feature.play) || attributes.supports(Feature.pause))
-                ? nil : { call(.mediaPlayPause, [:]) },
-            onStop: command(Feature.stop, .mediaStop),
-            onPrevious: command(Feature.previousTrack, .mediaPreviousTrack),
-            onNext: command(Feature.nextTrack, .mediaNextTrack),
-            shuffle: !isOff && attributes.supports(Feature.shuffleSet) ? Binding(
-                get: { attributes.bool("shuffle") == true },
-                set: { call(.shuffleSet, ["shuffle": .bool($0)]) }
-            ) : nil,
-            repeatMode: !isOff && attributes.supports(Feature.repeatSet) ? Binding(
-                get: { HAMoreInfoMediaPlayer.RepeatMode(rawValue: attributes.string("repeat") ?? "") ?? .off },
-                set: { call(.repeatSet, ["repeat": .string($0.rawValue)]) }
-            ) : nil,
-            volume: !isOff && attributes.supports(Feature.volumeSet) ? Binding(
+            isPlaying: MediaPlayerState(rawValue: entity.state) == .playing,
+            title: MediaPlayerPresentation.title(attributes.string("media_title")),
+            artist: Optional(MediaPlayerPresentation.description(attributes: values)).flatMap { $0.isEmpty ? nil : $0 },
+            position: MediaPlayerPresentation.position(
+                state: entity.state,
+                attributes: values,
+                updatedAt: attributes.date("media_position_updated_at"),
+                now: now
+            ).rounded(.down),
+            duration: attributes.number("media_duration"),
+            canSeek: isActive && supports(.seek),
+            onSeek: { call(.mediaSeek, ["seek_position": .number($0)]) },
+            leadingControls: [command(.repeat), command(.previousTrack)],
+            mainControls: [MediaPlayerControl.pause, .play, .stop].compactMap { control in
+                main.contains { $0.control == control } ? command(control) : nil
+            },
+            trailingControls: [command(.nextTrack), command(.shuffle)],
+            volume: showsVolume && supports(.volumeSet) ? Binding(
                 get: { volume.value },
                 set: { newValue in
                     volume.set(newValue) { call(.volumeSet, ["volume_level": .number($0)]) }
                 }
             ) : nil,
-            isMuted: !isOff && attributes.supports(Feature.volumeMute) ? Binding(
+            isMuted: showsVolume && supports(.volumeMute) ? Binding(
                 get: { attributes.bool("is_volume_muted") == true },
                 set: { call(.volumeMute, ["is_volume_muted": .bool($0)]) }
             ) : nil,
-            onVolumeDown: command(Feature.volumeStep, .volumeDown),
-            onVolumeUp: command(Feature.volumeStep, .volumeUp),
-            commands: [
-                isOff && attributes.supports(Feature.turnOn) ? HAMoreInfoCommand(
-                    id: "turn_on",
-                    icon: .powerIcon,
-                    label: HADesignSystemEnvironment.current.strings.turnOn,
-                    isDisabled: entity.state == "unavailable"
-                ) { call(.turnOn, [:]) } : nil,
-                !isOff && attributes.supports(Feature.turnOff) ? HAMoreInfoCommand(
-                    id: "turn_off",
-                    icon: .powerIcon,
-                    label: HADesignSystemEnvironment.current.strings.turnOff
-                ) { call(.turnOff, [:]) } : nil,
-            ].compactMap { $0 },
-            selects: !isOff && attributes.supports(Feature.selectSource) && !sources.isEmpty ? [
-                HAMoreInfoSelect(
-                    id: "source",
-                    label: context.strings.source,
-                    icon: .loginVariantIcon,
-                    options: sources.map { HAControlSelectOption(id: $0, label: $0) },
-                    selection: Binding(
-                        get: { attributes.string("source") },
-                        set: { source in
-                            if let source {
-                                call(.selectSource, ["source": .string(source)])
-                            }
-                        }
-                    )
-                ),
-            ] : [],
-            isUnavailable: entity.state == "unavailable"
+            onVolumeDown: steps ? { call(.volumeDown, [:]) } : nil,
+            onVolumeUp: steps ? { call(.volumeUp, [:]) } : nil,
+            row: row.compactMap { $0 },
+            isUnavailable: isUnavailable
         )
         .onAppear { volume.sync(level) }
         .onChange(of: level) { volume.sync($0) }
@@ -119,19 +143,6 @@ struct DashboardMoreInfoMediaPlayerView: View {
             }
             artwork = await context.loadImage(.serverPath(picture))
         }
-    }
-
-    /// Where playback is: the position the server last reported, moved on by the time since when
-    /// the player is playing.
-    private static func position(of entity: HAEntity, attributes: DashboardEntityAttributes, at now: Date) -> Double {
-        guard let position = attributes.number("media_position") else {
-            return 0
-        }
-        guard entity.state == "playing", let updatedAt = attributes.date("media_position_updated_at") else {
-            return position
-        }
-        let elapsed = max(now.timeIntervalSince(updatedAt), 0)
-        return min(position + elapsed, attributes.number("media_duration") ?? .greatestFiniteMagnitude)
     }
 }
 

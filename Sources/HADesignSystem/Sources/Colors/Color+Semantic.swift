@@ -120,12 +120,48 @@ public extension ShapeStyle where Self == Color {
     /// both appearances here too.
     static var haPrimaryLightFill: Color { srgb(0x40, 0x82, 0xA0, opacity: 0x40 / 255) }
 
+    /// The frontend's `--ha-color-on-neutral-quiet` (`neutral-50` on light, `neutral-70` on dark):
+    /// a glyph on a quiet neutral fill.
+    static var haOnNeutralQuiet: Color {
+        adaptive(
+            light: srgb(0x7A, 0x7A, 0x7A, opacity: 1),
+            dark: srgb(0xB1, 0xB1, 0xB1, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-fill-primary-normal-resting` (`primary-90` on light, `primary-10`
+    /// on dark): the fill of a filled brand button.
+    static var haPrimaryNormalFill: Color {
+        adaptive(
+            light: srgb(0xDF, 0xF3, 0xFC, opacity: 1),
+            dark: srgb(0x00, 0x2E, 0x3E, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-on-primary-normal` (`primary-40` on light, `primary-60` on dark):
+    /// what is written on a filled brand button.
+    static var haOnPrimaryNormal: Color {
+        adaptive(
+            light: srgb(0x00, 0x9A, 0xC7, opacity: 1),
+            dark: srgb(0x37, 0xC8, 0xFD, opacity: 1)
+        )
+    }
+
     /// The frontend's `--disabled-color`: the unfilled part of a control's track, and the fill of a
     /// control that is off. The `ha-control-*` components draw it at 20%.
     static var haDisabled: Color {
         adaptive(
             light: srgb(0xBD, 0xBD, 0xBD, opacity: 1),
             dark: srgb(0x46, 0x46, 0x46, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--disabled-text-color`: the glyph and label of a control that cannot be
+    /// used now.
+    static var haDisabledText: Color {
+        adaptive(
+            light: srgb(0xBD, 0xBD, 0xBD, opacity: 1),
+            dark: srgb(0x6F, 0x6F, 0x6F, opacity: 1)
         )
     }
 }

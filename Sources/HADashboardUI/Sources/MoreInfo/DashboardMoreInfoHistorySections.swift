@@ -1,0 +1,243 @@
+import HAKit
+import SwiftUI
+
+/// What an entity read over the last day and what it did, under its own row: the app's side of
+/// the frontend's `ha-more-info-history` and `ha-more-info-logbook`.
+///
+/// A number is drawn as a line and anything else as a band of the states it went through. Which
+/// of the two sections an entity gets is the frontend's rule (`ha-more-info-info`): neither for a
+/// domain whose details are a design of its own, and no list of changes for a number, which
+/// changes all the time.
+struct DashboardMoreInfoHistorySections: View {
+    @EnvironmentObject private var context: DashboardContext
+    @State private var history: [DashboardHistoryPoint]?
+    @State private var activity: [HADashboardValue]?
+
+    let entity: HAEntity
+    let now: Date
+    /// Opens the frontend's own history and logbook for the entity.
+    var onShowMore: (() -> Void)?
+
+    /// How far back the frontend's dialog looks.
+    private static let hours = 24
+
+    /// `isNumericEntity`: a domain of numbers, or an entity with a unit or a state class.
+    static func isNumeric(_ entity: HAEntity) -> Bool {
+        let attributes = entity.attributes.dictionary
+        return Domain(entityId: entity.entityId)?.hasNumericState == true
+            || attributes["unit_of_measurement"] != nil || attributes["state_class"] != nil
+    }
+
+    /// `computeShowHistoryComponent`, for a domain without details of its own.
+    static func showsHistory(for entity: HAEntity) -> Bool {
+        let domain = Domain(entityId: entity.entityId)
+        return domain?.hasOwnDetails != true && domain?.hidesHistoryInDetails != true
+    }
+
+    /// `computeShowLogBookComponent`, for a domain without details of its own.
+    static func showsActivity(for entity: HAEntity) -> Bool {
+        let domain = Domain(entityId: entity.entityId)
+        guard domain?.hasOwnDetails != true, domain?.hidesHistoryInDetails != true else { return false }
+        return domain?.isContinuous != true && !(domain == .sensor && isNumeric(entity))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            if Self.showsHistory(for: entity) {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                    HAMoreInfoSectionHeader(
+                        title: context.strings.history,
+                        linkTitle: context.strings.showMore,
+                        onOpenLink: onShowMore
+                    )
+                    chart
+                }
+            }
+            if Self.showsActivity(for: entity) {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                    HAMoreInfoSectionHeader(
+                        title: context.strings.activity,
+                        linkTitle: context.strings.showMore,
+                        onOpenLink: onShowMore
+                    )
+                    activityList
+                }
+            }
+        }
+        .task(id: entity.entityId) {
+            async let points = loadHistory()
+            async let events = loadActivity()
+            history = await points
+            activity = await events
+        }
+    }
+
+    private func loadHistory() async -> [DashboardHistoryPoint] {
+        guard Self.showsHistory(for: entity) else { return [] }
+        return await context.loadStateHistory(entity.entityId, Self.hours)
+    }
+
+    private func loadActivity() async -> [HADashboardValue] {
+        guard Self.showsActivity(for: entity) else { return [] }
+        return await context.loadLogbook([entity.entityId], Self.hours)
+    }
+
+    @ViewBuilder private var chart: some View {
+        let presenter = context.presenter
+        let name = presenter.name(entityId: entity.entityId, entity: entity)
+        let points = history ?? []
+        let numbers = points.compactMap { point in
+            Double(point.state).map { HAChartSeries.Point(date: point.date, value: $0) }
+        }
+        if history == nil {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+        } else if Self.isNumeric(entity) {
+            if !numbers.isEmpty {
+                // A reading that has not changed all day is still a line: the point it has now
+                // ends it.
+                HAHistoryChart(
+                    series: [HAChartSeries(
+                        id: entity.entityId,
+                        name: name,
+                        color: FrontendColors.color1.color,
+                        points: numbers + [HAChartSeries.Point(date: now, value: numbers[numbers.count - 1].value)]
+                    )],
+                    isStepped: false,
+                    height: Self.chartHeight,
+                    timeZone: presenter.timeZone,
+                    unit: DashboardEntityAttributes(entity).string("unit_of_measurement"),
+                    axisLabel: { presenter.axisText($0, spanning: now.timeIntervalSince(numbers[0].date)) }
+                )
+                .padding(.top, Self.chartTopMargin)
+            }
+        } else if let first = points.first {
+            let span = now.timeIntervalSince(first.date)
+            HAHistoryTimeline(
+                rows: [HAHistoryTimeline.Row(
+                    id: entity.entityId,
+                    name: name,
+                    segments: points.enumerated().map { index, point in
+                        HATimelineSegment(
+                            start: point.date,
+                            end: index + 1 < points.count ? points[index + 1].date : now,
+                            label: presenter.stateName(point.state, of: entity),
+                            color: HistoryTimelineColor.color(forState: point.state, of: entity)
+                        )
+                    }
+                )],
+                // `const height = 20`, drawn square and on nothing.
+                rowHeight: 20,
+                showsNames: false,
+                showsSegmentLabels: true,
+                showsAxis: true,
+                cornerRadius: .zero,
+                showsTrack: false,
+                timeZone: presenter.timeZone,
+                axisLabel: { presenter.axisText($0, spanning: span) }
+            )
+            // The chart's own margins around the band and its axis.
+            .padding(.top, Self.timelineTopMargin)
+            .padding(.bottom, DesignSystem.Spaces.half)
+        }
+    }
+
+    /// What the entity did over the last day, newest first, as the server's logbook tells it:
+    /// a line per change under the day it happened on.
+    @ViewBuilder private var activityList: some View {
+        if let activity {
+            if activity.isEmpty {
+                Text(context.strings.logbookEmpty)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, Self.listTopMargin)
+            } else {
+                let entries = Array(activity.prefix(Self.maximumEntries))
+                VStack(alignment: .leading, spacing: .zero) {
+                    ForEach(Array(entries.enumerated()), id: \.offset) { index, event in
+                        let when = event["when"]?.doubleValue.map(Date.init(timeIntervalSince1970:))
+                        if let when, index == 0 || !isSameDay(when, entries[index - 1]) {
+                            Text(dayHeader(for: when))
+                                .font(.system(size: 14, weight: .medium))
+                                .padding(.top, Self.listTopMargin)
+                        }
+                        let state = event["state"]?.stringValue
+                        HStack(spacing: DesignSystem.Spaces.one) {
+                            Circle()
+                                .fill(
+                                    state.map { HistoryTimelineColor.color(forState: $0, of: entity) }
+                                        ?? Color.haDisabled
+                                )
+                                .frame(width: Self.dotSize, height: Self.dotSize)
+                                .frame(width: Self.dotColumnWidth)
+                            Text(
+                                state.map { context.presenter.stateName($0, of: entity) }
+                                    ?? event["message"]?.stringValue ?? ""
+                            )
+                            .font(.system(size: 14))
+                            .lineLimit(1)
+                            Spacer(minLength: DesignSystem.Spaces.one)
+                            if let when {
+                                Text(context.presenter.timeWithSecondsText(when))
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                            }
+                        }
+                        .frame(minHeight: Self.rowHeight)
+                    }
+                }
+            }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = context.presenter.timeZone
+        return calendar
+    }
+
+    private func isSameDay(_ date: Date, _ other: HADashboardValue) -> Bool {
+        other["when"]?.doubleValue.map { calendar.isDate(date, inSameDayAs: Date(timeIntervalSince1970: $0)) } ?? false
+    }
+
+    /// `_formatDateHeader`: the date in words, after "Today" or "Yesterday" when it is one.
+    private func dayHeader(for date: Date) -> String {
+        let fullDate = context.presenter.dateText(date)
+        let days = calendar.dateComponents(
+            [.day],
+            from: calendar.startOfDay(for: date),
+            to: calendar.startOfDay(for: now)
+        ).day ?? 0
+        guard days == 0 || days == 1 else { return fullDate }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.dateTimeStyle = .named
+        formatter.locale = context.presenter.language
+        let relative = formatter.localizedString(from: DateComponents(day: -days))
+        return [relative.leadingCapitalized, fullDate].joined(separator: DashboardEntityPresenter.separator)
+    }
+
+    /// How many of the day's entries the details list before leaving the rest to the frontend.
+    private static let maximumEntries = 10
+    /// The `inline` layout of `ha-logbook-entry`: a 10-point dot in a 28-point column, rows of 40.
+    private static let dotSize: CGFloat = 10
+    private static let dotColumnWidth: CGFloat = 28
+    private static let rowHeight: CGFloat = 40
+    /// `.date { margin: var(--ha-space-2) 0 0; padding: var(--ha-space-2) ... 0 }`, and a little.
+    private static let listTopMargin: CGFloat = 20
+    private static let timelineTopMargin: CGFloat = 11
+    /// A plot of 162 points over its times, 27 under the section's title.
+    private static let chartHeight: CGFloat = 182
+    private static let chartTopMargin: CGFloat = 27
+}
+
+#Preview {
+    if let entity = DashboardPreviewFixtures.context.states.entity("sensor.living_room_temperature") {
+        DashboardMoreInfoHistorySections(entity: entity, now: Date())
+            .padding()
+            .environmentObject(DashboardPreviewFixtures.context)
+    }
+}

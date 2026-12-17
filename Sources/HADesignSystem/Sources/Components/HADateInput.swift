@@ -22,12 +22,15 @@ public struct HADateInput: View {
     private let canClear: Bool
     private let minimum: Date?
     private let maximum: Date?
+    private let displayText: ((Date) -> String)?
 
     /// - Parameters:
     ///   - canClear: Shows a clear button, the frontend's `can-clear`. Suppressed while the field
     ///     is empty — there is nothing to clear — and while it is required.
     ///   - minimum: Earliest selectable date, the frontend's `min`.
     ///   - maximum: Latest selectable date, the frontend's `max`.
+    ///   - displayText: Writes the date in the field, for a caller that knows the order its user
+    ///     wants a date's figures in. Left out, the locale's abbreviated date.
     public init(
         value: Binding<Date?>,
         label: String? = nil,
@@ -36,7 +39,8 @@ public struct HADateInput: View {
         required: Bool = false,
         canClear: Bool = false,
         minimum: Date? = nil,
-        maximum: Date? = nil
+        maximum: Date? = nil,
+        displayText: ((Date) -> String)? = nil
     ) {
         self._value = value
         self.label = label
@@ -46,6 +50,7 @@ public struct HADateInput: View {
         self.canClear = canClear
         self.minimum = minimum
         self.maximum = maximum
+        self.displayText = displayText
     }
 
     private var showsClearButton: Bool {
@@ -55,6 +60,9 @@ public struct HADateInput: View {
     private var formattedValue: String {
         guard let value else {
             return ""
+        }
+        if let displayText {
+            return displayText(value)
         }
         return value.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: timeZone))
     }

@@ -8,8 +8,6 @@ import SwiftUI
 public struct HAMoreInfoText: View {
     private let name: String
     private let icon: MaterialDesignIcons
-    private let lastChanged: Date
-    private let now: Date
     private let isPassword: Bool
     private let isUnavailable: Bool
     private let onSubmit: (() -> Void)?
@@ -23,8 +21,6 @@ public struct HAMoreInfoText: View {
     public init(
         name: String,
         icon: MaterialDesignIcons = .formTextboxIcon,
-        lastChanged: Date,
-        now: Date,
         text: Binding<String>,
         isPassword: Bool = false,
         isUnavailable: Bool = false,
@@ -32,30 +28,42 @@ public struct HAMoreInfoText: View {
     ) {
         self.name = name
         self.icon = icon
-        self.lastChanged = lastChanged
-        self.now = now
         _text = text
         self.isPassword = isPassword
         self.isUnavailable = isUnavailable
         self.onSubmit = onSubmit
     }
 
+    /// The frontend's filled fields are 56 points tall.
+    private static var fieldHeight: CGFloat { 56 }
+
     public var body: some View {
-        HAMoreInfoStateCard(name: name, icon: icon, lastChanged: lastChanged, now: now) {
-            Group {
-                if isPassword {
-                    SecureField(name, text: $text)
-                        .focused($isEditing)
-                        .padding(DesignSystem.Spaces.two)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
-                                .stroke(.tileBorder, lineWidth: 1)
-                        }
-                } else {
-                    HATextField(placeholder: name, text: $text, isFocused: $isEditing)
+        HAMoreInfoBadgeRow(icon: icon) {
+            VStack(alignment: .leading, spacing: .zero) {
+                Text(name)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .lineLimit(1)
+                Group {
+                    if isPassword {
+                        SecureField("", text: $text)
+                    } else {
+                        TextField("", text: $text)
+                    }
                 }
+                .font(.system(size: 14))
+                .focused($isEditing)
+                .accessibilityLabel(Text(name))
             }
-            .frame(maxWidth: 180)
+            .padding(.horizontal, DesignSystem.Spaces.two)
+            .frame(height: Self.fieldHeight)
+            .background(Color.haNeutralQuietFill)
+            .clipShape(TopRoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(isEditing ? Color.haPrimary : Color.haDivider)
+                    .frame(height: isEditing ? 2 : DesignSystem.Border.Width.default)
+            }
             .disabled(isUnavailable)
             .onSubmit { isEditing = false }
             .onChange(of: isEditing) { editing in
@@ -64,6 +72,8 @@ public struct HAMoreInfoText: View {
                 }
             }
         }
+        // The frontend's field keeps a line under it for a hint, used or not.
+        .padding(.bottom, DesignSystem.Spaces.one)
     }
 }
 
@@ -71,14 +81,10 @@ public struct HAMoreInfoText: View {
     VStack(spacing: DesignSystem.Spaces.two) {
         HAMoreInfoText(
             name: "Text",
-            lastChanged: Date(timeIntervalSinceNow: -60),
-            now: Date(),
             text: .constant("Hello world")
         )
         HAMoreInfoText(
             name: "Password",
-            lastChanged: Date(timeIntervalSinceNow: -600),
-            now: Date(),
             text: .constant("secret"),
             isPassword: true
         )

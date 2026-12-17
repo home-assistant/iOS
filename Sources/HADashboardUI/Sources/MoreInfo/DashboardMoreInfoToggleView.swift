@@ -11,6 +11,15 @@ struct DashboardMoreInfoToggleView: View {
 
     var body: some View {
         let isUnavailable = entity.state == "unavailable"
+        // `more-info-switch` and `more-info-input_boolean` draw a power button, `more-info-siren`
+        // a speaker; any other keeps the toggle's own lightning.
+        let icons: (on: MaterialDesignIcons, off: MaterialDesignIcons) = {
+            switch Domain(rawValue: entity.domain) {
+            case .switch, .inputBoolean: (.powerIcon, .powerOffIcon)
+            case .siren: (.volumeHighIcon, .volumeOffIcon)
+            default: (.flashIcon, .flashOffIcon)
+            }
+        }()
         HAMoreInfoLayout {
             HAMoreInfoStateHeader(
                 state: context.presenter.stateText(entity),
@@ -27,6 +36,8 @@ struct DashboardMoreInfoToggleView: View {
                     }
                 ),
                 onColor: context.presenter.color(entity: entity),
+                iconOn: icons.on,
+                iconOff: icons.off,
                 isAssumedState: DashboardEntityAttributes(entity).bool("assumed_state") == true,
                 isDisabled: isUnavailable
             )
