@@ -5,9 +5,7 @@ import SwiftUI
 /// the frontend's `ha-more-info-history` and `ha-more-info-logbook`.
 ///
 /// A number is drawn as a line and anything else as a band of the states it went through. Which
-/// of the two sections an entity gets is the frontend's rule (`ha-more-info-info`): neither for a
-/// domain whose details are a design of its own, and no list of changes for a number, which
-/// changes all the time.
+/// of the two sections an entity gets is ``EntityHistoryRules``'s to say.
 struct DashboardMoreInfoHistorySections: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var history: [DashboardHistoryPoint]?
@@ -22,42 +20,9 @@ struct DashboardMoreInfoHistorySections: View {
     /// its own details opens: the domain's details then do not keep them out.
     var isOwnScreen = false
 
-    /// How far back the frontend's dialog looks.
-    private static let hours = 24
-
-    /// `isNumericEntity`: a domain of numbers, or an entity with a unit or a state class.
-    static func isNumeric(_ entity: HAEntity) -> Bool {
-        let attributes = entity.attributes.dictionary
-        return Domain(entityId: entity.entityId)?.hasNumericState == true
-            || attributes["unit_of_measurement"] != nil || attributes["state_class"] != nil
-    }
-
-    /// `computeShowHistoryComponent`, under the details of a domain without details of its own
-    /// or, `onOwnScreen`, for any domain.
-    static func showsHistory(for entity: HAEntity, onOwnScreen: Bool = false) -> Bool {
-        let domain = Domain(entityId: entity.entityId)
-        return (onOwnScreen || domain?.hasOwnDetails != true) && domain?.hidesHistoryInDetails != true
-    }
-
-    /// `computeShowLogBookComponent`, under the same condition.
-    static func showsActivity(for entity: HAEntity, onOwnScreen: Bool = false) -> Bool {
-        let domain = Domain(entityId: entity.entityId)
-        guard onOwnScreen || domain?.hasOwnDetails != true, domain?.hidesHistoryInDetails != true else {
-            return false
-        }
-        return domain?.isContinuous != true && !(domain == .sensor && isNumeric(entity))
-    }
-
-    /// `_shouldShowHistory`: whether an entity's details have a button to a screen of its history,
-    /// which a domain with details of its own has when there is any history to show.
-    static func hasOwnScreen(for entity: HAEntity) -> Bool {
-        Domain(entityId: entity.entityId)?.hasOwnDetails == true
-            && (showsHistory(for: entity, onOwnScreen: true) || showsActivity(for: entity, onOwnScreen: true))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            if Self.showsHistory(for: entity, onOwnScreen: isOwnScreen) {
+            if EntityHistoryRules.showsHistory(for: entity, onOwnScreen: isOwnScreen) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     HAMoreInfoSectionHeader(
                         title: context.strings.history,
@@ -70,7 +35,7 @@ struct DashboardMoreInfoHistorySections: View {
                     chart
                 }
             }
-            if Self.showsActivity(for: entity, onOwnScreen: isOwnScreen) {
+            if EntityHistoryRules.showsActivity(for: entity, onOwnScreen: isOwnScreen) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     HAMoreInfoSectionHeader(
                         title: context.strings.activity,
@@ -100,24 +65,24 @@ struct DashboardMoreInfoHistorySections: View {
     }
 
     private func loadHistory() async -> [DashboardHistoryPoint] {
-        guard Self.showsHistory(for: entity, onOwnScreen: isOwnScreen) else { return [] }
-        return await context.loadStateHistory(entity.entityId, Self.hours)
+        guard EntityHistoryRules.showsHistory(for: entity, onOwnScreen: isOwnScreen) else { return [] }
+        return await context.loadStateHistory(entity.entityId, EntityHistoryRules.hours)
     }
 
     private func loadStatistics() async -> [DashboardStatisticsPoint]? {
-        guard Self.showsHistory(for: entity, onOwnScreen: isOwnScreen), DashboardStatisticsPoint.areKept(
+        guard EntityHistoryRules.showsHistory(for: entity, onOwnScreen: isOwnScreen), DashboardStatisticsPoint.areKept(
             for: entity.entityId,
             attributes: entity.attributes.dictionary,
             components: context.hass.components
         ) else {
             return nil
         }
-        return await context.loadStatistics(entity.entityId, Self.hours)
+        return await context.loadStatistics(entity.entityId, EntityHistoryRules.hours)
     }
 
     private func loadActivity() async -> [HADashboardValue] {
-        guard Self.showsActivity(for: entity, onOwnScreen: isOwnScreen) else { return [] }
-        return await context.loadLogbook([entity.entityId], Self.hours)
+        guard EntityHistoryRules.showsActivity(for: entity, onOwnScreen: isOwnScreen) else { return [] }
+        return await context.loadLogbook([entity.entityId], EntityHistoryRules.hours)
     }
 
     @ViewBuilder private var chart: some View {
@@ -143,7 +108,7 @@ struct DashboardMoreInfoHistorySections: View {
         if history == nil {
             ProgressView()
                 .frame(maxWidth: .infinity)
-        } else if Self.isNumeric(entity) {
+        } else if EntityHistoryRules.isNumeric(entity) {
             if !numbers.isEmpty {
                 // A reading that has not changed all day is still a line: the point it has now
                 // ends it.

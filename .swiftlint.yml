@@ -85,6 +85,15 @@ custom_rules:
     included: "Sources/HADashboardRuntime/Sources/"
     message: "Keep the runtime free of UI: put what draws in a renderer and hand the runtime what it needs."
     severity: error
+  dashboard_renderer_draws_with_components:
+    name: "The dashboard renderer draws with the design system's components"
+    # What a dashboard looks like is the design system's, where every component has a gallery
+    # entry and a snapshot. The renderer maps a dashboard onto those components: it sets no
+    # typeface and draws no shape of its own.
+    regex: '\.font\(|\b(RoundedRectangle|Capsule|Circle|Ellipse|UnevenRoundedRectangle)\('
+    included: "Sources/HADashboardUI/Sources/"
+    message: "Build it as a component of HADesignSystem with a gallery entry, and map onto it here."
+    severity: error
   sf_safe_symbol:
     name: "Safe SFSymbol"
     message: "Use `SFSafeSymbols` via `systemSymbol` parameters for type safety."

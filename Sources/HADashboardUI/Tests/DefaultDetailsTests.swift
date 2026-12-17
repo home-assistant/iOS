@@ -12,33 +12,6 @@ struct DefaultDetailsTests {
         try #require(DashboardPreviewFixtures.entity(entityId, state, attributes))
     }
 
-    // MARK: - Sections
-
-    @Test func aButtonHasHistoryAndActivity() throws {
-        let button = try entity("button.push", "unknown")
-        #expect(DashboardMoreInfoHistorySections.showsHistory(for: button))
-        #expect(DashboardMoreInfoHistorySections.showsActivity(for: button))
-    }
-
-    @Test func aMeasurementHasHistoryButNoActivity() throws {
-        let temperature = try entity("sensor.outside", "15.6", ["unit_of_measurement": "°C"])
-        #expect(DashboardMoreInfoHistorySections.isNumeric(temperature))
-        #expect(DashboardMoreInfoHistorySections.showsHistory(for: temperature))
-        #expect(!DashboardMoreInfoHistorySections.showsActivity(for: temperature))
-        // A number the user sets is a number too, and its changes are still listed.
-        let volume = try entity("number.volume", "42")
-        #expect(DashboardMoreInfoHistorySections.isNumeric(volume))
-        #expect(DashboardMoreInfoHistorySections.showsActivity(for: volume))
-    }
-
-    @Test func aDomainWithItsOwnDetailsHasNeither() throws {
-        for entityId in ["light.ceiling", "date.day", "scene.movie", "cover.blinds"] {
-            let entity = try entity(entityId)
-            #expect(!DashboardMoreInfoHistorySections.showsHistory(for: entity))
-            #expect(!DashboardMoreInfoHistorySections.showsActivity(for: entity))
-        }
-    }
-
     // MARK: - Dates and times
 
     private static var utc: Calendar {

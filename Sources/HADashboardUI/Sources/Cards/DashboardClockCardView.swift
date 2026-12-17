@@ -10,33 +10,21 @@ struct DashboardClockCardView: View {
         let timeZone = card.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current
         TimelineView(.periodic(from: .now, by: card.showsSeconds ? 1 : 15)) { timeline in
             if card.isAnalog {
-                let clock = VStack(spacing: DesignSystem.Spaces.one) {
-                    if let title = card.title {
-                        Text(title)
-                            .font(DesignSystem.Font.body)
-                            .foregroundStyle(.secondary)
-                    }
-                    // The face draws the hands for the time zone it is in.
-                    HAAnalogClock(
-                        date: timeline.date,
-                        diameter: {
-                            switch card.size {
-                            case .small, .unknown: 120
-                            case .medium: 160
-                            case .large: 200
-                            }
-                        }(),
-                        showsSeconds: card.showsSeconds
-                    )
-                    .environment(\.timeZone, timeZone)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(DesignSystem.Spaces.two)
-                if card.hasBackground {
-                    HACard { clock }
-                } else {
-                    clock
-                }
+                HAAnalogClockCard(
+                    date: timeline.date,
+                    title: card.title,
+                    diameter: {
+                        switch card.size {
+                        case .small, .unknown: 120
+                        case .medium: 160
+                        case .large: 200
+                        }
+                    }(),
+                    showsSeconds: card.showsSeconds,
+                    showsBackground: card.hasBackground
+                )
+                // The face draws the hands for the time zone it is in.
+                .environment(\.timeZone, timeZone)
             } else {
                 HAClockCard(
                     date: timeline.date,

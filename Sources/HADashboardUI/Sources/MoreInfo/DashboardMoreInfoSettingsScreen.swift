@@ -154,39 +154,16 @@ struct DashboardMoreInfoSettingsScreen: View {
                     .frame(height: DesignSystem.Spaces.one)
                 // Labels have no native version yet: the field says so.
                 HAFormFieldBox {
-                    Button {
+                    HAAddChipButton(context.strings.settingsAddLabel) {
                         context.perform(.unavailable(.labels))
-                    } label: {
-                        HStack(spacing: DesignSystem.Spaces.one) {
-                            MaterialDesignIconsImage(icon: .playlistPlusIcon, size: 20)
-                            Text(context.strings.settingsAddLabel)
-                                .font(.system(size: 14, weight: .medium))
-                        }
-                        .foregroundStyle(Color.haPrimary)
-                        .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-                        .frame(height: 32)
-                        .background(Color.haPrimaryNormalFill)
-                        .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
                 }
-                Button {
+                HAListItemNavigation(
+                    headline: context.strings.settingsVoiceAssistants,
+                    supportingText: context.strings.settingsVoiceAssistantsDescription
+                ) {
                     context.perform(.unavailable(.voiceAssistants))
-                } label: {
-                    HStack(spacing: DesignSystem.Spaces.two) {
-                        HAListItemText(
-                            headline: context.strings.settingsVoiceAssistants,
-                            supportingText: context.strings.settingsVoiceAssistantsDescription,
-                            wrapsSupportingText: true
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
-                            .foregroundStyle(Color(uiColor: .label))
-                    }
-                    .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 if !original.canChangeEnabled {
                     HAAlertView(context.strings.settingsDisabledBy(original.disabledBy ?? ""), alertType: .warning)
                 }

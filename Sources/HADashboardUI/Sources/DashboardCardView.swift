@@ -100,12 +100,10 @@ struct DashboardCardView: View {
         case .starting:
             HAStartingCard(message: context.strings.startingMessage)
         case .recoveryMode:
-            HACard(header: context.strings.recoveryModeHeader) {
-                Text(context.strings.recoveryModeDescription)
-                    .font(DesignSystem.Font.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding([.horizontal, .bottom], DesignSystem.Spaces.two)
-            }
+            HAMessageCard(
+                header: context.strings.recoveryModeHeader,
+                message: context.strings.recoveryModeDescription
+            )
         case .alarmPanel, .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
              .humidifier, .iframe, .map, .pictureElements, .pictureGlance, .plantStatus, .statistic,
              .statisticsGraph, .timerList, .todoList, .unknown:

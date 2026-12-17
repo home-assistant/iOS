@@ -53,6 +53,7 @@ struct DashboardMoreInfoScriptView: View {
             description: configuration?["description"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 },
             queueText: rules.queued.map(context.strings.scriptRunningQueued),
             fieldsTitle: context.strings.scriptRunScript,
+            fieldsNote: context.strings.scriptFieldsUnavailable,
             cancelTitle: rules.cancelsAll ? context.strings.scriptCancelAll : context.strings.scriptCancel,
             runTitle: context.strings.scriptRun,
             canCancel: rules.canCancel,
@@ -80,9 +81,6 @@ struct DashboardMoreInfoScriptView: View {
                     wrapsSupportingText: true
                 )
             }
-            Text(context.strings.scriptFieldsUnavailable)
-                .font(.system(size: 12))
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
         }
     }
 }

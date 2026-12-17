@@ -34,14 +34,21 @@ struct NativeTabBarProfileToolbarItem: ToolbarContent {
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
 
+    /// The picture as the button's label.
+    ///
+    /// The bar sizes a button's container from its label: a glyph's width plus the same margin on
+    /// each side, which is a circle for a glyph and a capsule for anything wider. The picture is
+    /// wider than a glyph, so it is laid out as one and drawn at its own size over that room. It is
+    /// the image itself and not a `Label`, whose icon the bar would redraw to fit.
     private func avatarLabel(_ title: String) -> some View {
-        Label {
-            Text(title)
-        } icon: {
-            Image(uiImage: avatar)
-                .renderingMode(.original)
-        }
+        Image(uiImage: avatar)
+            .renderingMode(.original)
+            .frame(width: Self.glyphSize, height: Self.glyphSize)
+            .accessibilityLabel(title)
     }
+
+    /// The room the bar gives a glyph in a button.
+    private static let glyphSize: CGFloat = 28
 }
 
 @available(iOS 26, *)

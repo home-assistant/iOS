@@ -19,11 +19,7 @@ struct DashboardPictureCardView: View {
         let hasAction = card.tapAction != nil && card.tapAction != HADashboardAction.none
         Group {
             if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf))
-                    .frame(maxWidth: .infinity)
+                HAPicture(image: Image(uiImage: image))
                     .contentShape(Rectangle())
                     .onTapGesture {
                         context.run(card.tapAction)
@@ -34,12 +30,7 @@ struct DashboardPictureCardView: View {
                     .accessibilityHidden(card.altText == nil && !hasAction)
             } else {
                 // The picture's place, held while it is on its way.
-                HACard {
-                    MaterialDesignIconsImage(icon: .imageOutlineIcon, size: 32)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: HADashboardGrid.sectionRowHeight * 2)
-                }
-                .accessibilityHidden(true)
+                HAPicturePlaceholder(minHeight: HADashboardGrid.sectionRowHeight * 2)
             }
         }
         .task(id: path) {

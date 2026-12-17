@@ -19,16 +19,8 @@ public struct DashboardViewScreen: View {
             ScrollView {
                 if let statusMessage {
                     // What is drawn was saved from the last launch, and the server has yet to answer.
-                    HStack(spacing: DesignSystem.Spaces.one) {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text(statusMessage)
-                            .font(DesignSystem.Font.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, DesignSystem.Spaces.one)
-                    .accessibilityElement(children: .combine)
+                    HAStatusLine(statusMessage)
+                        .padding(.top, DesignSystem.Spaces.one)
                 }
                 switch view.type {
                 case .sections:

@@ -17,15 +17,7 @@ struct DashboardRowView: View {
         case .divider:
             Divider()
         case let .section(label):
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                Divider()
-                if let label, !label.isEmpty {
-                    Text(label)
-                        .font(DesignSystem.Font.subheadline.weight(.medium))
-                        .foregroundStyle(Color.haPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                }
-            }
+            HAEntitiesSectionRow(label: label)
         case let .text(text):
             HAEntityRow(
                 name: text.name ?? "",

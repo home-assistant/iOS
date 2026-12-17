@@ -44,23 +44,12 @@ struct DashboardThermostatCardView: View {
         }
         HACard {
             VStack(spacing: DesignSystem.Spaces.one) {
-                Text(
-                    presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
-                        ?? presenter.name(entityId: card.entity, entity: state)
-                )
-                .font(DesignSystem.Font.body)
-                .lineLimit(1)
-                .padding(.horizontal, DesignSystem.Spaces.five)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .trailing) {
-                    Button {
-                        context.run(.moreInfo(entityId: card.entity))
-                    } label: {
-                        MaterialDesignIconsImage(icon: .dotsVerticalIcon, size: 24)
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(HADesignSystemEnvironment.current.strings.moreInformation)
+                HACardTitleBar(
+                    title: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
+                        ?? presenter.name(entityId: card.entity, entity: state),
+                    moreLabel: HADesignSystemEnvironment.current.strings.moreInformation
+                ) {
+                    context.run(.moreInfo(entityId: card.entity))
                 }
                 if climate.supportsTargetTemperatureRange, climate.targetTemperatureLow != nil,
                    climate.targetTemperatureHigh != nil {

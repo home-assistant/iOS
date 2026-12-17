@@ -18,18 +18,6 @@ struct MoreInfoScreensTests {
         ])
     }
 
-    @Test func aDomainWithItsOwnDetailsHasAHistoryScreen() throws {
-        let light = try #require(DashboardPreviewFixtures.entity("light.ceiling", "on"))
-        #expect(DashboardMoreInfoHistorySections.hasOwnScreen(for: light))
-        #expect(DashboardMoreInfoHistorySections.showsHistory(for: light, onOwnScreen: true))
-        #expect(!DashboardMoreInfoHistorySections.showsHistory(for: light))
-        // A sensor's history is under its row already, and a camera has none.
-        let sensor = try #require(DashboardPreviewFixtures.entity("sensor.outside", "15"))
-        #expect(!DashboardMoreInfoHistorySections.hasOwnScreen(for: sensor))
-        let camera = try #require(DashboardPreviewFixtures.entity("camera.door", "idle"))
-        #expect(!DashboardMoreInfoHistorySections.hasOwnScreen(for: camera))
-    }
-
     // MARK: - Settings
 
     private func draft(_ fields: [String: Any]) -> EntitySettingsDraft {

@@ -130,6 +130,21 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case logbookCauseBadge
     case featurePlaceholder
     case cardPlaceholder
+    case pictureEntityCard
+    case picturePlaceholder
+    case emptyStateCard
+    case analogClockCard
+    case cardTitleBar
+    case entitiesSectionRow
+    case codeText
+    case groupedListNote
+    case addChipButton
+    case listItemNavigation
+    case statusLine
+    case sectionPanel
+    case messageCard
+    case picture
+    case cardWash
     case input
     case select
     case haSwitch
@@ -300,6 +315,21 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentName
         case .featurePlaceholder: nil
         case .cardPlaceholder: nil
+        case .pictureEntityCard: HAPictureEntityCard.frontendComponentName
+        case .picturePlaceholder: nil
+        case .emptyStateCard: HAEmptyStateCard<AnyView>.frontendComponentName
+        case .analogClockCard: nil
+        case .cardTitleBar: nil
+        case .entitiesSectionRow: HAEntitiesSectionRow.frontendComponentName
+        case .codeText: nil
+        case .groupedListNote: nil
+        case .addChipButton: nil
+        case .listItemNavigation: nil
+        case .statusLine: nil
+        case .sectionPanel: nil
+        case .messageCard: HAMessageCard.frontendComponentName
+        case .picture: nil
+        case .cardWash: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -468,6 +498,21 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentVersion
         case .featurePlaceholder: nil
         case .cardPlaceholder: nil
+        case .pictureEntityCard: HAPictureEntityCard.frontendComponentVersion
+        case .picturePlaceholder: nil
+        case .emptyStateCard: HAEmptyStateCard<AnyView>.frontendComponentVersion
+        case .analogClockCard: nil
+        case .cardTitleBar: nil
+        case .entitiesSectionRow: HAEntitiesSectionRow.frontendComponentVersion
+        case .codeText: nil
+        case .groupedListNote: nil
+        case .addChipButton: nil
+        case .listItemNavigation: nil
+        case .statusLine: nil
+        case .sectionPanel: nil
+        case .messageCard: HAMessageCard.frontendComponentVersion
+        case .picture: nil
+        case .cardWash: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -635,6 +680,21 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookCauseBadge: "Logbook Cause Badge"
         case .featurePlaceholder: "Feature Placeholder"
         case .cardPlaceholder: "Card Placeholder"
+        case .pictureEntityCard: "Picture Entity Card"
+        case .picturePlaceholder: "Picture Placeholder"
+        case .emptyStateCard: "Empty State Card"
+        case .analogClockCard: "Analog Clock Card"
+        case .cardTitleBar: "Card Title Bar"
+        case .entitiesSectionRow: "Entities Section Row"
+        case .codeText: "Code Text"
+        case .groupedListNote: "Grouped List Note"
+        case .addChipButton: "Add Chip Button"
+        case .listItemNavigation: "List Item Navigation"
+        case .statusLine: "Status Line"
+        case .sectionPanel: "Section Panel"
+        case .messageCard: "Message Card"
+        case .picture: "Picture"
+        case .cardWash: "Card Wash"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -711,20 +771,23 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .historyGraphCard, .statisticsGraphCard, .energyDistributionCard, .energySourcesTable,
              .energyPeriodSelector, .entityRow, .entitiesCard, .lightCard, .errorCard, .sensorCard,
              .logbookCard, .mediaControlCard, .plantStatusCard, .calendarCard, .areaCard,
-             .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch:
+             .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
+             .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
+             .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
-             .assistVoiceOrb:
+             .assistVoiceOrb, .statusLine:
             .indicators
-        case .alert, .emptyState, .tip, .toast, .featurePlaceholder, .cardPlaceholder:
+        case .alert, .emptyState, .tip, .toast, .featurePlaceholder, .cardPlaceholder, .picturePlaceholder,
+             .emptyStateCard:
             .feedback
         case .assistChip, .filterChip, .inputChip, .buttonToggleGroup, .iconButtonToggle,
-             .progressButton, .tabGroup, .iconButtonGroup:
+             .progressButton, .tabGroup, .iconButtonGroup, .addChipButton:
             .buttons
         case .metric, .label, .bigNumber, .treeIndicator, .badge, .segmentedBar, .marqueeText,
              .tileIcon, .tileBadge, .tileInfo, .historyChart, .historyTimeline, .statisticsChart,
              .labelBadge, .headingBadge, .relativeTime, .sankeyChart, .sunburstChart, .absoluteTime,
-             .markdownText, .qrCode, .sparkline, .analogClock, .logbookCauseBadge:
+             .markdownText, .qrCode, .sparkline, .analogClock, .logbookCauseBadge, .codeText:
             .dataDisplay
         }
     }
@@ -2733,6 +2796,127 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         title: "Card not available",
                         message: "The \"gauge\" card has no native version yet."
                     )
+                },
+            ]
+        case .pictureEntityCard:
+            [
+                .init("With its name and state") {
+                    HAPictureEntityCard(image: Image(systemSymbol: .photo), caption: "Front door · Idle")
+                        .frame(height: 160)
+                },
+                .init("Bare") {
+                    HAPictureEntityCard(image: Image(systemSymbol: .photo))
+                        .frame(height: 120)
+                },
+            ]
+        case .picturePlaceholder:
+            [.init("On its way") { HAPicturePlaceholder(minHeight: 120) }]
+        case .emptyStateCard:
+            [
+                .init("With buttons") {
+                    HAEmptyStateCard(
+                        icon: .sofaIcon,
+                        title: "Nothing here yet",
+                        content: "Add devices to this area to see them here."
+                    ) {
+                        Button("Add device") {}
+                            .buttonStyle(.primaryButton)
+                        Button("Learn more") {}
+                            .buttonStyle(.secondaryButton)
+                    }
+                },
+                .init("Words alone") {
+                    HAEmptyStateCard(title: "No lights", content: "This home has no lights yet.")
+                },
+            ]
+        case .analogClockCard:
+            [
+                .init("With a title") {
+                    HAAnalogClockCard(date: DesignSystemComponent.sampleDate, title: "Tokyo")
+                        .environment(\.timeZone, DesignSystemComponent.sampleTimeZone)
+                },
+                .init("Small, with seconds, on nothing") {
+                    HAAnalogClockCard(
+                        date: DesignSystemComponent.sampleDate,
+                        diameter: 120,
+                        showsSeconds: true,
+                        showsBackground: false
+                    )
+                    .environment(\.timeZone, DesignSystemComponent.sampleTimeZone)
+                },
+            ]
+        case .cardTitleBar:
+            [
+                .init("On a card") {
+                    HACard {
+                        HACardTitleBar(title: "Living room thermostat", moreLabel: "More information") {}
+                            .padding()
+                    }
+                },
+            ]
+        case .entitiesSectionRow:
+            [
+                .init("With a label") { HAEntitiesSectionRow(label: "Upstairs") },
+                .init("A rule alone") { HAEntitiesSectionRow() },
+            ]
+        case .codeText:
+            [
+                .init("A state as YAML") {
+                    HACodeText("entity_id: light.ceiling\nstate: \"on\"\nattributes:\n  brightness: 180")
+                },
+            ]
+        case .groupedListNote:
+            [
+                .init("In a list with no rows") {
+                    HAGroupedList(header: "Attributes") {
+                        HAGroupedListNote("None")
+                    }
+                },
+            ]
+        case .addChipButton:
+            [
+                .init("In a field") {
+                    HAFormFieldBox {
+                        HAAddChipButton("Add label") {}
+                    }
+                },
+            ]
+        case .listItemNavigation:
+            [
+                .init("With a line that wraps") {
+                    HAListItemNavigation(
+                        headline: "Voice assistants",
+                        supportingText: "Configure aliases and expose settings for voice assistants"
+                    ) {}
+                },
+                .init("A headline alone") { HAListItemNavigation(headline: "Device settings") {} },
+            ]
+        case .statusLine:
+            [.init("Under way") { HAStatusLine("Showing what was saved. Connecting…") }]
+        case .sectionPanel:
+            [
+                .init("Around a section's cards") {
+                    HASectionPanel(fill: Color.haPrimary.opacity(0.2)) {
+                        HATileCard(icon: .lightbulbIcon, primary: "Ceiling", secondary: "On")
+                    }
+                },
+            ]
+        case .messageCard:
+            [
+                .init("Recovery mode") {
+                    HAMessageCard(
+                        header: "Recovery mode",
+                        message: "Home Assistant ran into trouble while loading your configuration."
+                    )
+                },
+            ]
+        case .picture:
+            [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
+        case .cardWash:
+            [
+                .init("A summary with an alert") {
+                    HATileCard(icon: .alarmLightIcon, primary: "Alerts", secondary: "1 active alert")
+                        .haCardWash(FrontendColors.errorColor.color)
                 },
             ]
         case .entityToggle:

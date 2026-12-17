@@ -30,13 +30,7 @@ struct DashboardHomeSummaryCardView: View {
         )
         .haHoldAction(context.hold(card.holdAction))
         // Active alerts tint the whole card, not only its icon.
-        .overlay {
-            if card.summary == .alerts {
-                RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf)
-                    .fill(color.opacity(0.3))
-                    .allowsHitTesting(false)
-            }
-        }
+        .haCardWash(card.summary == .alerts ? color : nil)
     }
 }
 

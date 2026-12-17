@@ -15,6 +15,7 @@ public struct HAMoreInfoScript<Fields: View>: View {
     private let description: String?
     private let queueText: String?
     private let fieldsTitle: String
+    private let fieldsNote: String?
     private let cancelTitle: String
     private let runTitle: String
     private let canCancel: Bool
@@ -37,6 +38,7 @@ public struct HAMoreInfoScript<Fields: View>: View {
     ///   - lastTriggered: `nil` for a script that never ran, which is said.
     ///   - queueText: How many runs wait behind the one that is going, for a script that queues.
     ///   - fieldsTitle: The heading over `fields`: "Run script".
+    ///   - fieldsNote: A small line under `fields`, for what is to be said about them.
     public init(
         state: String,
         lastTriggered: Date?,
@@ -44,6 +46,7 @@ public struct HAMoreInfoScript<Fields: View>: View {
         description: String? = nil,
         queueText: String? = nil,
         fieldsTitle: String = "",
+        fieldsNote: String? = nil,
         cancelTitle: String,
         runTitle: String,
         canCancel: Bool,
@@ -58,6 +61,7 @@ public struct HAMoreInfoScript<Fields: View>: View {
         self.description = description
         self.queueText = queueText
         self.fieldsTitle = fieldsTitle
+        self.fieldsNote = fieldsNote
         self.cancelTitle = cancelTitle
         self.runTitle = runTitle
         self.canCancel = canCancel
@@ -99,6 +103,11 @@ public struct HAMoreInfoScript<Fields: View>: View {
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Color(uiColor: .label))
                     fields
+                    if let fieldsNote {
+                        Text(fieldsNote)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    }
                 }
                 .padding(DesignSystem.Spaces.two)
                 .frame(maxWidth: .infinity, alignment: .leading)

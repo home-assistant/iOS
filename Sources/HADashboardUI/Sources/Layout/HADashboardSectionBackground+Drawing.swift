@@ -4,9 +4,7 @@ import SwiftUI
 extension HADashboardSectionBackground {
     /// The space a background takes around its section, and what a section beside one is moved
     /// by to stay in line with it: `--ha-space-2`.
-    static let padding = DesignSystem.Spaces.one
-    /// `--ha-section-border-radius`, which defaults to `--ha-border-radius-xl`.
-    static let cornerRadius = DesignSystem.CornerRadius.two
+    static let padding = HASectionPanel<EmptyView>.padding
 
     /// How opaque the background is, from 0 to 1: its own opacity, or the frontend's default.
     var fillOpacity: Double {

@@ -79,7 +79,7 @@ public struct DashboardMoreInfoView: View {
                 // What the frontend's dialog has in its header: the entity's history, and for
                 // an administrator its settings and a menu of the rest.
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if let state = entity.entity, DashboardMoreInfoHistorySections.hasOwnScreen(for: state) {
+                    if let state = entity.entity, EntityHistoryRules.hasOwnScreen(for: state) {
                         Button {
                             path.append(.history)
                         } label: {
@@ -132,7 +132,7 @@ public struct DashboardMoreInfoView: View {
             // media player and a timer, which move by the second.
             let ticksBySecond = [Domain.mediaPlayer.rawValue, Domain.timer.rawValue].contains(state.domain)
             TimelineView(.periodic(from: .now, by: ticksBySecond ? 1 : 30)) { timeline in
-                if DashboardMoreInfoHistorySections.showsHistory(for: state) {
+                if EntityHistoryRules.showsHistory(for: state) {
                     // A row of the entity's own, then what it read and did: `ha-more-info-info`.
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                         controls(for: state, now: timeline.date)

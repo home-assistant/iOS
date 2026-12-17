@@ -73,13 +73,7 @@ struct DashboardMoreInfoDetailsScreen: View {
             }
             HAGroupedList(header: context.strings.detailsAttributes) {
                 if attributes.isEmpty {
-                    Text(context.strings.detailsNone)
-                        .font(.system(size: 14))
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
-                        .padding(.horizontal, DesignSystem.Spaces.two)
-                        .frame(maxWidth: .infinity)
-                        .background(Color.haCardBackground)
+                    HAGroupedListNote(context.strings.detailsNone)
                 }
                 ForEach(attributes, id: \.name) { attribute in
                     HAListItemValue(label: attribute.label, value: text(of: attribute.name))
@@ -101,16 +95,13 @@ struct DashboardMoreInfoDetailsScreen: View {
     }
 
     private var yaml: some View {
-        Text(YAMLText.text([
+        HACodeText(YAMLText.text([
             ("entity_id", entity.entityId),
             ("state", entity.state),
             ("last_changed", Self.timestamp.string(from: entity.lastChanged)),
             ("last_updated", Self.timestamp.string(from: entity.lastUpdated)),
             ("attributes", entity.attributes.dictionary),
         ]))
-        .font(.system(size: 13, design: .monospaced))
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DesignSystem.Spaces.three)
     }
 

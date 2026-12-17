@@ -14,6 +14,43 @@ struct DefaultDetailsTests {
 
     // MARK: - Sections
 
+    @Test func aButtonHasHistoryAndActivity() throws {
+        let button = try entity("button.push", "unknown")
+        #expect(EntityHistoryRules.showsHistory(for: button))
+        #expect(EntityHistoryRules.showsActivity(for: button))
+    }
+
+    @Test func aMeasurementHasHistoryButNoActivity() throws {
+        let temperature = try entity("sensor.outside", "15.6", ["unit_of_measurement": "°C"])
+        #expect(EntityHistoryRules.isNumeric(temperature))
+        #expect(EntityHistoryRules.showsHistory(for: temperature))
+        #expect(!EntityHistoryRules.showsActivity(for: temperature))
+        // A number the user sets is a number too, and its changes are still listed.
+        let volume = try entity("number.volume", "42")
+        #expect(EntityHistoryRules.isNumeric(volume))
+        #expect(EntityHistoryRules.showsActivity(for: volume))
+    }
+
+    @Test func aDomainWithItsOwnDetailsHasNeither() throws {
+        for entityId in ["light.ceiling", "date.day", "scene.movie", "cover.blinds"] {
+            let entity = try entity(entityId)
+            #expect(!EntityHistoryRules.showsHistory(for: entity))
+            #expect(!EntityHistoryRules.showsActivity(for: entity))
+        }
+    }
+
+    @Test func aDomainWithItsOwnDetailsHasAHistoryScreen() throws {
+        let light = try #require(Fixtures.entity("light.ceiling", "on"))
+        #expect(EntityHistoryRules.hasOwnScreen(for: light))
+        #expect(EntityHistoryRules.showsHistory(for: light, onOwnScreen: true))
+        #expect(!EntityHistoryRules.showsHistory(for: light))
+        // A sensor's history is under its row already, and a camera has none.
+        let sensor = try #require(Fixtures.entity("sensor.outside", "15"))
+        #expect(!EntityHistoryRules.hasOwnScreen(for: sensor))
+        let camera = try #require(Fixtures.entity("camera.door", "idle"))
+        #expect(!EntityHistoryRules.hasOwnScreen(for: camera))
+    }
+
     @Test func domainsWithDetailsOfTheirOwnAreTheFrontends() {
         #expect(Set(Domain.allCases.filter(\.hasOwnDetails).map(\.rawValue)) == [
             "alarm_control_panel", "automation", "calendar", "camera", "climate", "configurator", "conversation",

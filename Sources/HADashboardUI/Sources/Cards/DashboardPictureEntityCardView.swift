@@ -28,37 +28,21 @@ struct DashboardPictureEntityCardView: View {
         Group {
             if let image {
                 // The frame comes from the grid; the picture fills it and is cropped to it.
-                Color.clear
-                    .overlay {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndHalf))
-                    .overlay(alignment: .bottomLeading) {
-                        if card.showsName || card.showsState {
-                            Text(
-                                [
-                                    card.showsName ? name : nil,
-                                    card.showsState ? entity.entity.map(presenter.stateText) : nil,
-                                ]
-                                .compactMap { $0 }
-                                .joined(separator: DashboardEntityPresenter.separator)
-                            )
-                            .font(DesignSystem.Font.footnote.weight(.medium))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, DesignSystem.Spaces.one)
-                            .padding(.vertical, DesignSystem.Spaces.half)
-                            .background(.black.opacity(0.5), in: Capsule())
-                            .padding(DesignSystem.Spaces.one)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture(perform: onTap)
-                    .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(name)
-                    .accessibilityAddTraits(.isButton)
+                HAPictureEntityCard(
+                    image: Image(uiImage: image),
+                    caption: card.showsName || card.showsState ? [
+                        card.showsName ? name : nil,
+                        card.showsState ? entity.entity.map(presenter.stateText) : nil,
+                    ]
+                    .compactMap { $0 }
+                    .joined(separator: DashboardEntityPresenter.separator) : nil
+                )
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+                .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name)
+                .accessibilityAddTraits(.isButton)
             } else {
                 HATileCard(
                     icon: presenter.icon(entityId: card.entity, entity: entity.entity),

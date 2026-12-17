@@ -1017,6 +1017,7 @@ extension DesignSystemComponent {
                         lastTriggered: nil,
                         now: Self.sampleDate,
                         fieldsTitle: "Run script",
+                        fieldsNote: "Filling these in has no native version yet.",
                         cancelTitle: "Cancel",
                         runTitle: "Run",
                         canCancel: false,
