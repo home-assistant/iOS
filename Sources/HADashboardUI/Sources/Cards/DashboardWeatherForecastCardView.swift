@@ -68,6 +68,7 @@ struct DashboardWeatherForecastCardView: View {
         .onTapGesture {
             context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
         }
+        .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .task(id: forecastType) {

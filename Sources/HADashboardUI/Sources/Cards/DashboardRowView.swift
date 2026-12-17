@@ -59,6 +59,8 @@ struct DashboardRowView: View {
                     )
                 }
                 .tint(.haPrimary)
+                // As in the frontend, it is the button that is held, not its row.
+                .haHoldAction(context.hold(button.holdAction, entityId: button.entity), isOverButton: true)
             }
         case let .performAction(action):
             HAEntityRow(

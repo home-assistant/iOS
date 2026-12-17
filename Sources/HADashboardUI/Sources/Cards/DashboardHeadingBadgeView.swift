@@ -17,6 +17,7 @@ struct DashboardHeadingBadgeView: View {
                 label: button.label,
                 action: { context.run(button.tapAction) }
             )
+            .haHoldAction(context.hold(button.holdAction), isOverButton: true)
         case let .entity(entity):
             DashboardHeadingEntityBadgeView(badge: entity, entity: context.states.observable(for: entity.entity))
         case .error, .unknown:

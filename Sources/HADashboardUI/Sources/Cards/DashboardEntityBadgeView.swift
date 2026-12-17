@@ -45,6 +45,7 @@ struct DashboardEntityBadgeView: View {
             ) {
                 Text(content ?? "")
             }
+            .haHoldAction(context.hold(badge.holdAction, entityId: badge.entity), isOverButton: true)
             .accessibilityLabel(
                 [presenter.name(entityId: badge.entity, entity: state), content].compactMap { $0 }
                     .joined(separator: ", ")

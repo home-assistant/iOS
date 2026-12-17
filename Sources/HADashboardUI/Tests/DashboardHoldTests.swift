@@ -16,6 +16,20 @@ struct DashboardHoldTests {
         #expect(DashboardHold(configured: HADashboardAction.none, hasFeatures: false) == .nothing)
     }
 
+    @Test func holdingRunsWhatTheConfigurationGivesAHoldToDo() {
+        let context = DashboardContext()
+        var requests: [DashboardActionRequest] = []
+        context.perform = { requests.append($0) }
+
+        // Nothing configured, or `none`: the hold is left to whatever is under the finger.
+        #expect(context.hold(nil) == nil)
+        #expect(context.hold(HADashboardAction.none, entityId: "light.a") == nil)
+
+        context.hold(.toggle, entityId: "light.a")?()
+        context.hold(.navigate(path: "/lovelace/garden", replace: false))?()
+        #expect(requests == [.toggle(entityId: "light.a"), .navigate(path: "/lovelace/garden")])
+    }
+
     @Test func aLightWithColoursACoverAndAValveWithPositionsKeepFavourites() {
         let entity: (String, [String: Any]) -> HAEntity? = { entityId, attributes in
             DashboardPreviewFixtures.entity(entityId, "on", attributes)

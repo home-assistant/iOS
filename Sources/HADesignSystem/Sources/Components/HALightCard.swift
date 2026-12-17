@@ -14,6 +14,7 @@ public struct HALightCard: View {
     private let secondary: String?
     private let onTap: (() -> Void)?
     private let onMore: (() -> Void)?
+    private let onHold: (() -> Void)?
     private let brightness: Binding<Double>?
 
     /// - Parameters:
@@ -28,6 +29,7 @@ public struct HALightCard: View {
         secondary: String? = nil,
         onTap: (() -> Void)? = nil,
         onMore: (() -> Void)? = nil,
+        onHold: (() -> Void)? = nil,
         brightness: Binding<Double>? = nil
     ) {
         self.name = name
@@ -36,6 +38,7 @@ public struct HALightCard: View {
         self.secondary = secondary
         self.onTap = onTap
         self.onMore = onMore
+        self.onHold = onHold
         self.brightness = brightness
     }
 
@@ -66,6 +69,8 @@ public struct HALightCard: View {
                             .foregroundStyle(color)
                             .contentShape(Circle())
                             .onTapGesture { onTap?() }
+                            // As in the frontend, it is the bulb that is held.
+                            .haHoldAction(onHold)
                             .accessibilityHidden(true)
                     }
                 } else {

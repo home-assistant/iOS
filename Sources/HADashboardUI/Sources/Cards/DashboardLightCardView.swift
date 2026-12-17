@@ -34,6 +34,7 @@ struct DashboardLightCardView: View {
             secondary: state.flatMap { $0.state == "unavailable" ? presenter.stateText($0) : nil },
             onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .toggle) },
             onMore: { context.run(.moreInfo(entityId: card.entity)) },
+            onHold: context.hold(card.holdAction, entityId: card.entity),
             brightness: state == nil || !modes.supportBrightness ? nil : Binding(
                 get: { control.value },
                 set: { newValue in

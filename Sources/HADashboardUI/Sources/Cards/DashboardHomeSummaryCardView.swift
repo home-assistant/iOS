@@ -28,6 +28,7 @@ struct DashboardHomeSummaryCardView: View {
             onTap: { context.run(card.tapAction) },
             showsIconBackground: false
         )
+        .haHoldAction(context.hold(card.holdAction))
         // Active alerts tint the whole card, not only its icon.
         .overlay {
             if card.summary == .alerts {

@@ -30,6 +30,7 @@ struct DashboardHeadingEntityBadgeView: View {
                 ? { context.run(badge.tapAction, entityId: badge.entity) }
                 : nil
         )
+        .haHoldAction(context.hold(badge.holdAction, entityId: badge.entity), isOverButton: true)
     }
 }
 

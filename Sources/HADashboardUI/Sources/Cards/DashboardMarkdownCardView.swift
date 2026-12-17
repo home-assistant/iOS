@@ -11,12 +11,26 @@ struct DashboardMarkdownCardView: View {
 
     var body: some View {
         let content = card.content.replacingOccurrences(of: "{{ user }}", with: context.hass.user?.name ?? "")
-        if card.isTextOnly {
-            HAMarkdownText(content)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HAMarkdownCard(title: card.title, content: content)
+        Group {
+            if card.isTextOnly {
+                HAMarkdownText(content)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HAMarkdownCard(title: card.title, content: content)
+            }
         }
+        // Only a card that is given something to do takes a tap: left alone, its links take theirs.
+        .modify { view in
+            if card.tapAction?.isActionable == true {
+                view
+                    .contentShape(Rectangle())
+                    .onTapGesture { context.run(card.tapAction) }
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                view
+            }
+        }
+        .haHoldAction(context.hold(card.holdAction))
     }
 }
 

@@ -24,6 +24,7 @@ struct DashboardShortcutBadgeView: View {
         ) {
             Text(text)
         }
+        .haHoldAction(context.hold(badge.holdAction), isOverButton: true)
         .accessibilityLabel(text)
     }
 }

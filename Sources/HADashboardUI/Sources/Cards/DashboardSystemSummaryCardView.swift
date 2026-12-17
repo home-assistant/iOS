@@ -63,6 +63,7 @@ struct DashboardSystemSummaryCardView: View {
                 onTap: { context.run(card.tapAction, fallback: fallback) },
                 showsIconBackground: false
             )
+            .haHoldAction(context.hold(card.holdAction))
         }
     }
 }

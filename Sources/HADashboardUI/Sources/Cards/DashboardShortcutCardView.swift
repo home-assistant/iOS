@@ -25,6 +25,7 @@ struct DashboardShortcutCardView: View {
             onTap: { context.run(card.tapAction) },
             showsIconBackground: false
         )
+        .haHoldAction(context.hold(card.holdAction))
     }
 }
 

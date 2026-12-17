@@ -55,6 +55,7 @@ struct DashboardPictureEntityCardView: View {
                     }
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onTap)
+                    .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(name)
                     .accessibilityAddTraits(.isButton)
@@ -67,6 +68,7 @@ struct DashboardPictureEntityCardView: View {
                     onTap: onTap,
                     showsIconBackground: false
                 )
+                .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
             }
         }
         .frame(minHeight: HADashboardGrid.sectionRowHeight * 2)

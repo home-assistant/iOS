@@ -30,6 +30,7 @@ struct DashboardEntityCardView: View {
             unit: number == nil ? (card.attribute == nil ? nil : card.unit) : unit,
             onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil)) }
         )
+        .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
     }
 }
 

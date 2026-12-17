@@ -28,6 +28,7 @@ struct DashboardPictureCardView: View {
                     .onTapGesture {
                         context.run(card.tapAction)
                     }
+                    .haHoldAction(context.hold(card.holdAction))
                     .accessibilityLabel(card.altText ?? "")
                     .accessibilityAddTraits(hasAction ? .isButton : [])
                     .accessibilityHidden(card.altText == nil && !hasAction)

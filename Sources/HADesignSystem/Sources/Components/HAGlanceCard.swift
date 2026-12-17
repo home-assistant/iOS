@@ -10,16 +10,20 @@ public struct HAGlanceCard: View {
     private let showsNames: Bool
     private let showsStates: Bool
     private let onTap: ((HAGlanceItem) -> Void)?
+    private let onHold: ((HAGlanceItem) -> (() -> Void)?)?
 
-    /// - Parameter columns: How many cells to a row. The frontend defaults to the entity count,
-    ///   capped at 4; a fixed default keeps the layout predictable here.
+    /// - Parameters:
+    ///   - columns: How many cells to a row. The frontend defaults to the entity count, capped at
+    ///     4; a fixed default keeps the layout predictable here.
+    ///   - onHold: What holding an item runs, for the items whose hold does something.
     public init(
         title: String? = nil,
         items: [HAGlanceItem],
         columns: Int = 4,
         showsNames: Bool = true,
         showsStates: Bool = true,
-        onTap: ((HAGlanceItem) -> Void)? = nil
+        onTap: ((HAGlanceItem) -> Void)? = nil,
+        onHold: ((HAGlanceItem) -> (() -> Void)?)? = nil
     ) {
         self.title = title
         self.items = items
@@ -27,6 +31,7 @@ public struct HAGlanceCard: View {
         self.showsNames = showsNames
         self.showsStates = showsStates
         self.onTap = onTap
+        self.onHold = onHold
     }
 
     public var body: some View {
@@ -58,6 +63,7 @@ public struct HAGlanceCard: View {
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                     .onTapGesture { onTap?(item) }
+                    .haHoldAction(onHold?(item))
                     .accessibilityElement(children: .combine)
                 }
             }

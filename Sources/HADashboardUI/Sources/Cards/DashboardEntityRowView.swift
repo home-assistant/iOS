@@ -43,6 +43,7 @@ struct DashboardEntityRowView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .haHoldAction(context.hold(row.holdAction, entityId: row.entity))
     }
 }
 

@@ -36,6 +36,7 @@ struct DashboardButtonCardView: View {
                 )
             }
         )
+        .haHoldAction(context.hold(card.holdAction, entityId: entityId), isOverButton: true)
     }
 }
 
