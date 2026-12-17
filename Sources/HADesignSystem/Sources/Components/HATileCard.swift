@@ -21,6 +21,8 @@ public struct HATileCard<Features: View>: View {
     private let onIconTap: (() -> Void)?
     private let showsIconBackground: Bool
     private let badge: HATileBadge?
+    private let image: Image?
+    private let imageCornerRadius: CGFloat
     private let inlineFeature: AnyView?
     private let features: Features
     @Environment(\.haCardFillsHeight) private var fillsHeight
@@ -38,6 +40,9 @@ public struct HATileCard<Features: View>: View {
     ///     area) passes `false`.
     ///   - badge: A small marker on the icon's corner: what a thermostat is doing, whether a
     ///     person is home.
+    ///   - image: The entity's picture, in place of the icon: the frontend's
+    ///     `show_entity_picture`.
+    ///   - imageCornerRadius: How far the picture's corners are rounded.
     ///   - inlineFeature: A control drawn beside the name instead of under it, in the trailing
     ///     half of a wide tile: the frontend's `features_position: inline`. Erased, so that a tile
     ///     without one keeps the type it had.
@@ -53,6 +58,8 @@ public struct HATileCard<Features: View>: View {
         onIconTap: (() -> Void)? = nil,
         showsIconBackground: Bool = true,
         badge: HATileBadge? = nil,
+        image: Image? = nil,
+        imageCornerRadius: CGFloat = DesignSystem.CornerRadius.oneAndHalf,
         inlineFeature: AnyView? = nil,
         @ViewBuilder features: () -> Features
     ) {
@@ -66,6 +73,8 @@ public struct HATileCard<Features: View>: View {
         self.onIconTap = onIconTap
         self.showsIconBackground = showsIconBackground
         self.badge = badge
+        self.image = image
+        self.imageCornerRadius = imageCornerRadius
         self.inlineFeature = inlineFeature
         self.features = features()
     }
@@ -92,7 +101,13 @@ public struct HATileCard<Features: View>: View {
                 Group {
                     if vertical {
                         VStack(spacing: DesignSystem.Spaces.one) {
-                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground) {
+                            HATileIcon(
+                                icon: icon,
+                                color: iconColor,
+                                showsBackground: showsIconBackground,
+                                image: image,
+                                imageCornerRadius: imageCornerRadius
+                            ) {
                                 badge
                             }
                             .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)
@@ -103,7 +118,13 @@ public struct HATileCard<Features: View>: View {
                         .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
                     } else {
                         HStack(spacing: DesignSystem.Spaces.oneAndMicro) {
-                            HATileIcon(icon: icon, color: iconColor, showsBackground: showsIconBackground) {
+                            HATileIcon(
+                                icon: icon,
+                                color: iconColor,
+                                showsBackground: showsIconBackground,
+                                image: image,
+                                imageCornerRadius: imageCornerRadius
+                            ) {
                                 badge
                             }
                             .highPriorityGesture(TapGesture().onEnded { onIconTap?() }, including: iconGestureMask)

@@ -32,9 +32,9 @@ struct DashboardAlarmModesFeatureView: View {
                 HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
                     HAControlButton(
                         icon: .shieldOffIcon,
-                        label: context.describer.stateName(
+                        label: context.presenter.stateName(
                             AlarmMode.disarmed.rawValue,
-                            Domain.alarmControlPanel.rawValue
+                            domain: Domain.alarmControlPanel.rawValue
                         ),
                         size: nil
                     ) {
@@ -46,7 +46,10 @@ struct DashboardAlarmModesFeatureView: View {
                     options: modes.map { mode in
                         HAControlSelectOption(
                             id: mode.rawValue,
-                            label: context.describer.stateName(mode.rawValue, Domain.alarmControlPanel.rawValue),
+                            label: context.presenter.stateName(
+                                mode.rawValue,
+                                domain: Domain.alarmControlPanel.rawValue
+                            ),
                             icon: mode.icon
                         )
                     },
@@ -61,7 +64,8 @@ struct DashboardAlarmModesFeatureView: View {
                     hidesOptionLabels: true,
                     isDisabled: state == nil || state?.state == Domain.State.unavailable.rawValue,
                     tint: context.presenter.color(entity: state),
-                    thickness: DashboardCardFeaturesView.height
+                    thickness: DashboardCardFeaturesView.height,
+                    padding: .zero
                 )
             }
         }

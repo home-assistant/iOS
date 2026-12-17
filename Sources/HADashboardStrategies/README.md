@@ -1,7 +1,7 @@
 # HADashboardStrategies
 
 A port of the Home Assistant frontend's dashboard strategies: the code that generates the built-in
-dashboards (Home, and its Lights, Climate and Security summaries) from a home's registries.
+dashboards (Home, and its Lights, Climate, Security and Maintenance summaries) from a home's registries.
 
 A generated dashboard has no configuration on the server: the frontend builds it in the browser.
 This package builds the same configuration, as `HADashboardValue`, and hands it to the parser of
@@ -40,6 +40,7 @@ let lights = resolver.summaryView(panel: "light")          // a summary panel
 | `LightViewStrategy` | `panels/light/strategies/light-view-strategy.ts` |
 | `ClimateViewStrategy` | `panels/climate/strategies/climate-view-strategy.ts` |
 | `SecurityViewStrategy` | `panels/security/strategies/security-view-strategy.ts` (without edit mode) |
+| `MaintenanceViewStrategy` | `panels/maintenance/strategies/maintenance-view-strategy.ts` |
 
 A strategy takes a `HomeAssistantSnapshot` and returns the same configuration the frontend would.
 The home dashboard is two levels of strategy: the dashboard generates its list of views, and each
@@ -49,8 +50,9 @@ Reconciled against `home-assistant/frontend` `dev` as of 2026-12-16.
 
 Two things differ from the frontend on purpose:
 
-- Entities are walked in the order of their ids. The frontend walks them in the order the server
-  sent them, which nothing outside the browser can reproduce.
+- Entities are walked in the order `HomeAssistantSnapshot.entityOrder` gives, which the caller
+  reads from the server (`get_states` answers in the order the frontend receives its states in).
+  Without it they are walked in the order of their ids.
 - The words a strategy writes into the dashboard ("Areas", "Favorites") come from
   `HomeDashboardStrings`, which the caller fills from its own translations. The frontend's are not
   available outside it.

@@ -69,6 +69,13 @@ public struct HAControlSlider: View {
     }
 
     private static let cursorThickness: CGFloat = 14
+    /// `--handle-size`: how thick the white grip on the bar is.
+    private static let handleSize: CGFloat = 4
+
+    /// `--handle-margin`: how far the grip sits from the bar's moving edge.
+    private var handleMargin: CGFloat {
+        thickness / 8
+    }
 
     public var body: some View {
         GeometryReader { proxy in
@@ -130,7 +137,13 @@ public struct HAControlSlider: View {
         switch mode {
         case .start, .end:
             let filled = mode == .end ? 1 - fraction : fraction
-            RoundedRectangle(cornerRadius: cornerRadius)
+            // The bar always has room for its grip: `--slider-size` is the track less
+            // `--handle-spacing`, so at zero the grip still shows.
+            let spacing = showsHandle ? 2 * handleMargin + Self.handleSize : .zero
+            let barLength = spacing + (length - spacing) * filled
+            // `--slider-track-bar-border-radius`: the bar's own corners are small whatever the
+            // track's are. Its far end is cut by the track's shape.
+            RoundedRectangle(cornerRadius: min(cornerRadius, DesignSystem.CornerRadius.one))
                 .fill(tint)
                 // The grip belongs to the bar, so it is overlaid before the alignment frame below —
                 // on that frame it would land at the end of the whole track instead.
@@ -139,15 +152,15 @@ public struct HAControlSlider: View {
                         Capsule()
                             .fill(.white)
                             .frame(
-                                width: vertical ? thickness / 2 : 4,
-                                height: vertical ? 4 : thickness / 2
+                                width: vertical ? thickness / 2 : Self.handleSize,
+                                height: vertical ? Self.handleSize : thickness / 2
                             )
-                            .padding(vertical ? .vertical : .horizontal, DesignSystem.Spaces.half)
+                            .padding(vertical ? .vertical : .horizontal, handleMargin)
                     }
                 }
                 .frame(
-                    width: vertical ? nil : length * filled,
-                    height: vertical ? length * filled : nil
+                    width: vertical ? nil : barLength,
+                    height: vertical ? barLength : nil
                 )
                 // `.end` fills back from the far edge to the value: what is left of the track
                 // beyond it, anchored the other way. Its edge is then where the value is on the

@@ -52,16 +52,16 @@ struct DashboardWeatherForecastCardView: View {
             entity: state
         )
         let degrees: (Double) -> String = { value in
-            "\(DashboardEntityPresenter.format(card.roundsTemperature ? value.rounded() : value))°"
+            "\(context.presenter.format(card.roundsTemperature ? value.rounded() : value))°"
         }
         HAWeatherForecastCard(
             name: presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: state)
                 ?? presenter.name(entityId: card.entity, entity: state),
             icon: presenter.icon(entityId: card.entity, entity: state),
             temperature: temperature.map { value in
-                "\(DashboardEntityPresenter.format(card.roundsTemperature ? value.rounded() : value)) \(unit)"
+                "\(context.presenter.format(card.roundsTemperature ? value.rounded() : value)) \(unit)"
             } ?? "",
-            condition: state.map { context.describer.stateName($0.state, $0.domain).leadingCapitalized },
+            condition: state.map(presenter.stateText),
             attributes: [secondary].compactMap { $0 },
             forecast: forecast.prefix(card.forecastSlots ?? Self.defaultForecastSlots).enumerated()
                 .compactMap { index, entry in

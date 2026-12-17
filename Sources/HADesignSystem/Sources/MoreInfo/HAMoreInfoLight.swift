@@ -24,6 +24,7 @@ public struct HAMoreInfoLight: View {
     private let kelvinRange: ClosedRange<Double>
     private let onSetWhite: (() -> Void)?
     private let isUnavailable: Bool
+    private let favoriteColors: [HAMoreInfoFavoriteColor]
     private let selects: [HAMoreInfoSelect]
     @Binding private var isOn: Bool
     @State private var mainControl: MainControl?
@@ -35,6 +36,7 @@ public struct HAMoreInfoLight: View {
     ///   - brightness: 1–100, for a light that dims. Without it the dialog shows a switch.
     ///   - hue: 0–360 with `saturation` 0–1, for a colour light.
     ///   - colorTemperature: In kelvin within `kelvinRange`, for a tunable white light.
+    ///   - favoriteColors: The colours offered as shortcuts under the controls.
     ///   - onSetWhite: Adds the set-white button, for a light with a `white` colour mode.
     ///   - selects: The effect picker, when the light has effects.
     public init(
@@ -50,8 +52,10 @@ public struct HAMoreInfoLight: View {
         kelvinRange: ClosedRange<Double> = HAColorTemperature.defaultMinKelvin ... HAColorTemperature.defaultMaxKelvin,
         onSetWhite: (() -> Void)? = nil,
         isUnavailable: Bool = false,
+        favoriteColors: [HAMoreInfoFavoriteColor] = [],
         selects: [HAMoreInfoSelect] = []
     ) {
+        self.favoriteColors = favoriteColors
         self.state = state
         self.lastChanged = lastChanged
         self.now = now
@@ -146,6 +150,8 @@ public struct HAMoreInfoLight: View {
                     }
                     if supportsColor || colorTemperature != nil {
                         if brightness != nil {
+                            // Power is not one of the controls the rest choose between.
+                            HAIconButtonGroupSeparator()
                             HAIconButtonToggle(
                                 icon: .brightness6Icon,
                                 label: strings.lightBrightness,
@@ -178,6 +184,7 @@ public struct HAMoreInfoLight: View {
                         }
                     }
                     if let onSetWhite {
+                        HAIconButtonGroupSeparator()
                         HAIconButtonToggle(
                             icon: .fileWordBoxIcon,
                             label: strings.lightSetWhite,
@@ -186,6 +193,9 @@ public struct HAMoreInfoLight: View {
                     }
                 }
                 .disabled(isUnavailable)
+                if !favoriteColors.isEmpty {
+                    HAMoreInfoFavoriteColors(colors: favoriteColors, isDisabled: isUnavailable)
+                }
             }
         } footer: {
             HAMoreInfoControlSelectContainer(selects: selects)

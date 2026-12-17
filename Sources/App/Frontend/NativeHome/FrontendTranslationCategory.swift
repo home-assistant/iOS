@@ -1,0 +1,9 @@
+import Foundation
+
+/// The kinds of translations the server keeps for its integrations that the dashboards read.
+enum FrontendTranslationCategory: String, CaseIterable {
+    /// What an integration calls the states and attributes of its own entities.
+    case entity
+    /// What a domain calls its states and attributes, by device class.
+    case entityComponent = "entity_component"
+}

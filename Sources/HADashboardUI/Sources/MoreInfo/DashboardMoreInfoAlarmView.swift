@@ -15,8 +15,8 @@ struct DashboardMoreInfoAlarmView: View {
     let entity: HAEntity
     let now: Date
 
-    /// How tall one mode is on the control, which is as tall as it has modes.
-    private static let modeHeight: CGFloat = 64
+    /// `max(320px, modes * 80px)`: each mode gets 80pt of the control's height.
+    private static let modeHeight: CGFloat = 80
 
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
@@ -44,8 +44,7 @@ struct DashboardMoreInfoAlarmView: View {
                 options: modes.map { mode in
                     HAControlSelectOption(
                         id: mode.rawValue,
-                        label: context.describer.stateName(mode.rawValue, Domain.alarmControlPanel.rawValue)
-                            .leadingCapitalized,
+                        label: mode.label(context.strings),
                         icon: mode.icon
                     )
                 },
@@ -67,9 +66,10 @@ struct DashboardMoreInfoAlarmView: View {
                 vertical: true,
                 isDisabled: entity.state == Domain.State.unavailable.rawValue,
                 tint: context.presenter.color(entity: entity),
-                thickness: DesignSystem.StateControl.dialDiameter * 0.6
+                thickness: DesignSystem.StateControl.thickness,
+                cornerRadius: DesignSystem.StateControl.cornerRadius
             )
-            .frame(height: Self.modeHeight * CGFloat(modes.count))
+            .frame(height: max(DesignSystem.StateControl.length, Self.modeHeight * CGFloat(modes.count)))
         }
         .alert(
             context.strings.alarmEnterCode,

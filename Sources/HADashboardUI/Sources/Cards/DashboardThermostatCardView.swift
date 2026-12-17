@@ -35,7 +35,7 @@ struct DashboardThermostatCardView: View {
         let color = presenter.color(entity: state)
         let mode = context.strings.hvacModeName(climate.hvacMode)
         // The measured temperature, under the target it is being brought to.
-        let current = climate.currentTemperature.map { "\(DashboardEntityPresenter.format($0)) \(unit)" }
+        let current = climate.currentTemperature.map { "\(context.presenter.format($0)) \(unit)" }
         let setTemperature: ([String: HADashboardValue]) -> Void = { data in
             context.callService(domain: .climate, service: .setTemperature, entityId: card.entity, data: data)
         }

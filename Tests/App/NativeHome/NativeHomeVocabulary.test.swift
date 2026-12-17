@@ -21,6 +21,11 @@ struct NativeHomeVocabularyTests {
         ])
     }
 
+    @Test func frontendUserDataAndTranslationsAreNamedAsTheServerNamesThem() {
+        #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language"])
+        #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == ["entity", "entity_component"])
+    }
+
     @Test(arguments: [
         (DashboardServerCommand.dashboardConfiguration, "lovelace/config"),
         (.areaRegistry, "config/area_registry/list"),
@@ -37,13 +42,16 @@ struct NativeHomeVocabularyTests {
         (.repairs, "repairs/list_issues"),
         (.history, "history/history_during_period"),
         (.logbook, "logbook/get_events"),
+        (.states, "get_states"),
+        (.frontendUserData, "frontend/get_user_data"),
+        (.translations, "frontend/get_translations"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 15)
+        #expect(DashboardServerCommand.allCases.count == 18)
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

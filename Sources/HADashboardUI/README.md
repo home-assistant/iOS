@@ -16,10 +16,11 @@ environment.
 | What | How | Why it is the app's |
 |------|-----|---------------------|
 | Words | `DashboardStrings` | The renderer has no translations. English defaults, for previews and tests. |
-| How an entity looks and reads | `DashboardEntityDescriber` | Its icon, its state in words, whether it counts as active: the app says these the same way everywhere it shows an entity. |
+| An entity's icon | `DashboardEntityDescriber` | The app knows the icon font and each server's component icons. |
+| How things are written | `DashboardWording` | The user's language and formats (`frontend/get_user_data`, key `language`), the server's translations (`frontend/get_translations`), its units and its time zone, as they came. |
 | Icon names | `DashboardIconNames.normalize` | The app knows the icons the font has renamed. |
 | The server | the context's closures (`perform`, `loadImage`, `loadHistory`, `loadStateHistory`, `loadLogbook`, `forecasts`) | A card never talks to a server. It asks, and whoever shows the dashboard answers. |
-| States and registries | `context.states.update(_:)`, `context.update(hass:platformIcons:temperatureUnit:)` | The app holds the connection. |
+| States and registries | `context.states.update(_:)`, `context.update(hass:platformIcons:wording:)` | The app holds the connection. |
 
 ```swift
 let context = DashboardContext(strings: myStrings, describer: myDescriber)
@@ -36,8 +37,13 @@ DashboardMoreInfoView(entity: context.states.observable(for: entityId), onClose:
 
 - `DashboardContext`, `DashboardStateStore`, `DashboardEntityObservable`: what a dashboard runs
   on. A card observes its own entity, so a sensor that reports every second redraws one tile.
-- `DashboardEntityPresenter`: how a line about an entity is put together, the frontend's way
-  (which pieces, in what order), from what the describer says.
+- `DashboardEntityPresenter`: what a card shows of an entity. Its state, attributes and numbers
+  are written by `HAEntityDisplay`, the port of the frontend's formatting, and its colour and
+  whether it counts as active by the ports in `Entity/` (`state_color.ts`, `state_active.ts`), so
+  a tile reads and looks as it does in the browser.
+- `Entity/`, `Media/`, `Fan/`, `Light/`, `WaterHeater/`: the frontend's rules for one kind of
+  entity, as plain functions with tests: which buttons a media player has, a fan's speeds, a
+  light's default favourite colours.
 - `DashboardCardView` and `Cards/`: one view per card type; the one switch from a card's type to
   its view. A type with no view gets a placeholder that says so.
 - `Features/`: the controls a tile shows under its row.

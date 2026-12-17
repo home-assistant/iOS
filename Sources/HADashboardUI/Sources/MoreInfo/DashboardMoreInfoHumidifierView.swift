@@ -27,7 +27,7 @@ struct DashboardMoreInfoHumidifierView: View {
             readings: current.map {
                 [HAMoreInfoReading(
                     label: context.strings.currentHumidity,
-                    value: "\(DashboardEntityPresenter.format($0))%"
+                    value: "\(context.presenter.format($0))%"
                 )]
             } ?? [],
             target: humidity == nil ? nil : Binding(
@@ -56,7 +56,7 @@ struct DashboardMoreInfoHumidifierView: View {
                     options: [Domain.State.on, .off].map { state in
                         HAControlSelectOption(
                             id: state.rawValue,
-                            label: context.describer.stateName(state.rawValue, Domain.humidifier.rawValue)
+                            label: context.presenter.stateName(state.rawValue, domain: Domain.humidifier.rawValue)
                                 .leadingCapitalized
                         )
                     },

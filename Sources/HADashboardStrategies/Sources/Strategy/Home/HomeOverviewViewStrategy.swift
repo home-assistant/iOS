@@ -451,7 +451,8 @@ enum HomeOverviewViewStrategy {
                 ]
             case "weather":
                 let filter = EntityFilter(domain: ["weather"], entityCategory: ["none"])
-                guard let weather = allEntities.first(where: { filter.matches($0, in: hass) }) else {
+                // The frontend takes the first of them by id, not the first the server holds.
+                guard let weather = allEntities.filter({ filter.matches($0, in: hass) }).min() else {
                     return nil
                 }
                 return [

@@ -29,7 +29,7 @@ struct DashboardLogbookCardView: View {
                         ?? event["name"]?.stringValue ?? entityId,
                     message: event["message"]?.stringValue
                         ?? event["state"]?.stringValue
-                        .map { context.describer.stateName($0, domain).leadingCapitalized } ?? "",
+                        .map { context.presenter.stateName($0, domain: domain) } ?? "",
                     icon: presenter.icon(entityId: entityId, entity: state)
                 )
             },

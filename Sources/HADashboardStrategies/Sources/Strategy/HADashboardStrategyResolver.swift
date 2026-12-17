@@ -48,10 +48,10 @@ public struct HADashboardStrategyResolver: Sendable {
     /// title, path and icon the view already had. A view without a strategy is returned as it is.
     /// The panels the home dashboard's summaries open, each a dashboard of one generated view.
     public static let summaryPanels: Set<String> = [
-        LightViewStrategy.type, ClimateViewStrategy.type, SecurityViewStrategy.type,
+        LightViewStrategy.type, ClimateViewStrategy.type, SecurityViewStrategy.type, MaintenanceViewStrategy.type,
     ]
 
-    /// The view of one of the summary panels (`light`, `climate`, `security`).
+    /// The view of one of the summary panels (`light`, `climate`, `security`, `maintenance`).
     ///
     /// - Parameter options: What the user set for the panel in the frontend: the entities they
     ///   hid, and for security their favorites and alerts.
@@ -64,6 +64,8 @@ public struct HADashboardStrategyResolver: Sendable {
             generated = ClimateViewStrategy.generate(config: options, hass: hass, strings: strings)
         case SecurityViewStrategy.type:
             generated = SecurityViewStrategy.generate(config: options, hass: hass, strings: strings)
+        case MaintenanceViewStrategy.type:
+            generated = MaintenanceViewStrategy.generate(hass: hass, strings: strings)
         default:
             return nil
         }

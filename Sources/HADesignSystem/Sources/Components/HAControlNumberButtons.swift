@@ -41,6 +41,8 @@ public struct HAControlNumberButtons: View {
         return unit.map { "\(number) \($0)" } ?? number
     }
 
+    @Environment(\.haControlCornerRadius) private var containerCornerRadius
+
     public var body: some View {
         HStack(spacing: .zero) {
             button(icon: .minusIcon, label: "−", isEnabled: scale.stepped(value) > scale.min) {
@@ -63,7 +65,8 @@ public struct HAControlNumberButtons: View {
         }
         .frame(height: height)
         .background(Color.haDisabled.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.oneAndMicro))
+        // `--control-number-buttons-border-radius`: `--ha-border-radius-md` unless what it is in says otherwise.
+        .clipShape(RoundedRectangle(cornerRadius: containerCornerRadius ?? DesignSystem.CornerRadius.one))
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.5 : 1)
         .accessibilityElement(children: .contain)

@@ -23,10 +23,30 @@ public struct HAHistoryTimeline: View {
 
     private let rows: [Row]
     private let rowHeight: CGFloat
+    private let showsNames: Bool
+    private let showsSegmentLabels: Bool
+    private let showsAxis: Bool
 
-    public init(rows: [Row], rowHeight: CGFloat = 28) {
+    /// How many times the axis names, the ends of the span among them.
+    private static let axisLabelCount = 5
+
+    /// - Parameters:
+    ///   - showsNames: Names each row over its band. A timeline of one entity under a heading
+    ///     that already names it goes without.
+    ///   - showsSegmentLabels: Writes each state inside its stretch of the band, where it fits.
+    ///   - showsAxis: Writes the time under the bands, from the start of the span to its end.
+    public init(
+        rows: [Row],
+        rowHeight: CGFloat = 28,
+        showsNames: Bool = true,
+        showsSegmentLabels: Bool = false,
+        showsAxis: Bool = false
+    ) {
         self.rows = rows
         self.rowHeight = rowHeight
+        self.showsNames = showsNames
+        self.showsSegmentLabels = showsSegmentLabels
+        self.showsAxis = showsAxis
     }
 
     /// The instant every row is measured from, so a position along a band means the same time on
@@ -61,15 +81,35 @@ public struct HAHistoryTimeline: View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
-                    Text(row.name)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                    if showsNames {
+                        Text(row.name)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             ForEach(row.segments) { segment in
                                 Rectangle()
                                     .fill(segment.color)
-                                    .frame(width: proxy.size.width * fractionalWidth(of: segment))
+                                    .overlay(alignment: .leading) {
+                                        if showsSegmentLabels {
+                                            // Cut by the band's own edge: a state too short to
+                                            // name is a stripe of its colour.
+                                            Text(segment.label)
+                                                .font(.system(size: 12))
+                                                .foregroundStyle(
+                                                    ColorContrast.contrastingForeground(on: segment.color)
+                                                )
+                                                .lineLimit(1)
+                                                .fixedSize()
+                                                .padding(.horizontal, DesignSystem.Spaces.half)
+                                        }
+                                    }
+                                    .frame(
+                                        width: proxy.size.width * fractionalWidth(of: segment),
+                                        alignment: .leading
+                                    )
+                                    .clipped()
                                     .offset(x: proxy.size.width * fractionalOffset(of: segment))
                                     .accessibilityLabel(Text(segment.label))
                             }
@@ -80,6 +120,24 @@ public struct HAHistoryTimeline: View {
                     .background(Color.haDisabled.opacity(0.2))
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
                 }
+            }
+            if showsAxis, let timelineStart, totalDuration > 0 {
+                HStack(spacing: .zero) {
+                    ForEach(0 ..< Self.axisLabelCount, id: \.self) { index in
+                        let fraction = Double(index) / Double(Self.axisLabelCount - 1)
+                        Text(
+                            timelineStart.addingTimeInterval(totalDuration * fraction),
+                            format: .dateTime.hour().minute()
+                        )
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        if index < Self.axisLabelCount - 1 {
+                            Spacer(minLength: .zero)
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
             }
         }
     }

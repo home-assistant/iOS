@@ -30,7 +30,7 @@ struct DashboardGaugeCardView: View {
             min: card.min,
             max: max(card.max, card.min + 1),
             valueText: value
-                .map { [DashboardEntityPresenter.format($0), unit].compactMap { $0 }.joined(separator: " ") }
+                .map { [context.presenter.format($0), unit].compactMap { $0 }.joined(separator: " ") }
                 ?? state.map(presenter.stateText) ?? context.strings.entityNotFound,
             levels: card.hasNeedle ? levels : [],
             // Without a needle the arc is one colour: that of the band the value has reached.

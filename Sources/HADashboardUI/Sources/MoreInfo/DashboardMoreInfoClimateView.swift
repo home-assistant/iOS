@@ -43,42 +43,41 @@ struct DashboardMoreInfoClimateView: View {
             }
             return .none(state: context.presenter.stateText(entity))
         }()
-        let select: (String, String, MaterialDesignIcons, [String], String?, @escaping (String) -> Void)
-            -> HAMoreInfoSelect = { id, label, icon, options, current, set in
-                HAMoreInfoSelect(
-                    id: id,
-                    label: label,
-                    icon: icon,
-                    options: options.map { option in
-                        HAControlSelectOption(
-                            id: option,
-                            label: id == "mode" ? context.strings.hvacModeName(option)
-                                : ClimateControlState.displayName(forMode: option)
-                        )
-                    },
-                    selection: Binding(
-                        get: { current },
-                        set: { option in
-                            if let option {
-                                set(option)
-                            }
+        let presenter = context.presenter
+        // One of the pickers under the dial: the options of an attribute, each named as the
+        // server's translations name it.
+        let select: (String, MaterialDesignIcons, [String], String?, Service) -> HAMoreInfoSelect = {
+            attribute, icon, options, current, service in
+            HAMoreInfoSelect(
+                id: attribute,
+                label: presenter.attributeName(attribute, of: entity),
+                icon: icon,
+                options: options.map {
+                    HAControlSelectOption(id: $0, label: presenter.attributeText(attribute, of: entity, value: $0))
+                },
+                selection: Binding(
+                    get: { current },
+                    set: { option in
+                        if let option {
+                            call(service, [attribute: .string(option)])
                         }
-                    ),
-                    isDisabled: isUnavailable
-                )
-            }
+                    }
+                ),
+                isDisabled: isUnavailable
+            )
+        }
         HAMoreInfoClimate(
             readings: [
                 climate.currentTemperature.map {
                     HAMoreInfoReading(
                         label: context.strings.currentTemperature,
-                        value: "\(DashboardEntityPresenter.format($0)) \(unit)"
+                        value: "\(context.presenter.format($0)) \(unit)"
                     )
                 },
                 climate.currentHumidity.map {
                     HAMoreInfoReading(
                         label: context.strings.currentHumidity,
-                        value: "\(DashboardEntityPresenter.format($0))%"
+                        value: "\(context.presenter.format($0))%"
                     )
                 },
             ].compactMap { $0 },
@@ -93,18 +92,40 @@ struct DashboardMoreInfoClimateView: View {
             fractionLength: climate.temperatureStep.rounded() == climate.temperatureStep ? 0 : 1,
             color: context.presenter.color(entity: entity),
             action: actionText(climate),
+            actionColor: actionColor(climate),
             isActive: climate.hvacMode != "off",
             isUnavailable: isUnavailable,
             selects: [
-                climate.supportsHvacModes ? select(
-                    "mode", context.strings.mode, .thermostatIcon, climate.hvacModes, climate.hvacMode
-                ) { call(.setHvacMode, ["hvac_mode": .string($0)]) } : nil,
+                climate.supportsHvacModes ? HAMoreInfoSelect(
+                    id: "hvac_mode",
+                    label: context.strings.mode,
+                    icon: ClimateHvacMode.icon(forMode: climate.hvacMode),
+                    options: climate.hvacModes.map {
+                        HAControlSelectOption(
+                            id: $0,
+                            label: presenter.stateName($0, of: entity),
+                            icon: ClimateHvacMode.icon(forMode: $0)
+                        )
+                    },
+                    selection: Binding(
+                        get: { climate.hvacMode },
+                        set: { mode in
+                            if let mode {
+                                call(.setHvacMode, ["hvac_mode": .string(mode)])
+                            }
+                        }
+                    ),
+                    isDisabled: isUnavailable
+                ) : nil,
                 climate.supportsPresetMode ? select(
-                    "preset", context.strings.preset, .tuneVariantIcon, climate.presetModes, climate.presetMode
-                ) { call(.setPresetMode, ["preset_mode": .string($0)]) } : nil,
+                    "preset_mode", .tuneVariantIcon, climate.presetModes, climate.presetMode, .setPresetMode
+                ) : nil,
                 climate.supportsFanMode ? select(
-                    "fan", context.strings.fanMode, .fanIcon, climate.fanModes, climate.fanMode
-                ) { call(.setFanMode, ["fan_mode": .string($0)]) } : nil,
+                    "fan_mode", .fanIcon, climate.fanModes, climate.fanMode, .setFanMode
+                ) : nil,
+                climate.supportsSwingMode ? select(
+                    "swing_mode", .arrowOscillatingIcon, climate.swingModes, climate.swingMode, .setSwingMode
+                ) : nil,
             ].compactMap { $0 }
         )
         .onAppear {
@@ -118,6 +139,17 @@ struct DashboardMoreInfoClimateView: View {
     }
 
     /// What the thermostat is doing, or its mode when it does not say.
+    /// The colour of what the thermostat is doing, which is its mode's. `nil` while it does
+    /// nothing, or is switched off.
+    private func actionColor(_ climate: ClimateControlState) -> Color? {
+        guard let action = climate.hvacAction.flatMap(HvacAction.init(rawValue:)), action.isWorking,
+              EntityStateActivity.isActive(entityId: entity.entityId, state: entity.state) else {
+            return nil
+        }
+        return EntityStateColor.properties(entityId: entity.entityId, state: action.mode, attributes: [:])?
+            .lazy.compactMap { FrontendColors(rawValue: $0)?.color }.first
+    }
+
     private func actionText(_ climate: ClimateControlState) -> String {
         climate.hvacAction.map(context.strings.hvacActionName) ?? context.strings.hvacModeName(climate.hvacMode)
     }

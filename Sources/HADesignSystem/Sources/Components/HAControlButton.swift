@@ -70,6 +70,8 @@ public struct HAControlButton: View {
         return activeColor == nil ? Color(uiColor: .label) : .white
     }
 
+    @Environment(\.haControlCornerRadius) private var containerCornerRadius
+
     public var body: some View {
         Button(action: action) {
             Group {
@@ -85,7 +87,7 @@ public struct HAControlButton: View {
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(activeColor ?? Color.haDisabled.opacity(0.2))
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: containerCornerRadius ?? cornerRadius))
         }
         .buttonStyle(.plain)
         .frame(width: size, height: size)

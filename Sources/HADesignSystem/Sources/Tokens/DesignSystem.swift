@@ -107,7 +107,8 @@ public enum DesignSystem {
         public static let cornerRadius: CGFloat = 36
         public static let padding: CGFloat = 6
         public static let iconSize: CGFloat = 24
-        public static let dialDiameter: CGFloat = 300
+        /// The ring of `ha-control-circular-slider` in its 320pt box: a radius of 145 under a 24pt stroke.
+        public static let dialDiameter: CGFloat = 314
         public static let buttonGroupSpacing: CGFloat = 10
     }
 

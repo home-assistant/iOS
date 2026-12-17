@@ -35,10 +35,9 @@ public struct HATileInfo: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 // San Francisco runs wider than the frontend's Roboto at the same size, so a name
-                // the browser fits can be a letter or two too long here. It is tightened, then set
-                // a touch smaller, before it is cut.
+                // the browser fits can be a letter or two too long here. It is tightened before it
+                // is cut, but never set smaller: every tile's name is the same size.
                 .allowsTightening(true)
-                .minimumScaleFactor(0.9)
                 // `line-height: 20px` over a 16px second line: the two lines of a tile are set
                 // further apart than the fonts alone would put them.
                 .frame(minHeight: 20)

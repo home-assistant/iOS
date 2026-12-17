@@ -11,41 +11,61 @@ public struct HATileIcon<Badge: View>: View {
     private let icon: MaterialDesignIcons
     private let color: Color
     private let showsBackground: Bool
+    private let image: Image?
+    private let imageCornerRadius: CGFloat
     private let badge: Badge
 
     /// - Parameters:
     ///   - showsBackground: Fills the circle behind the glyph at 20%. The frontend draws it only for
     ///     an interactive icon, so a decorative one is a bare glyph.
+    ///   - image: A picture that takes the glyph's place and fills the icon: the entity's own,
+    ///     where a tile asks for it.
+    ///   - imageCornerRadius: How far the picture's corners are rounded. The frontend makes a
+    ///     picture a rounded square (`--ha-picture-border-radius`), not a circle.
     ///   - badge: A small marker pinned to the icon's top trailing corner, e.g. ``HATileBadge``.
     public init(
         icon: MaterialDesignIcons,
         color: Color = .haDisabled,
         showsBackground: Bool = true,
+        image: Image? = nil,
+        imageCornerRadius: CGFloat = DesignSystem.CornerRadius.oneAndHalf,
         @ViewBuilder badge: () -> Badge
     ) {
         self.icon = icon
         self.color = color
         self.showsBackground = showsBackground
+        self.image = image
+        self.imageCornerRadius = imageCornerRadius
         self.badge = badge()
     }
 
     private static var size: CGFloat { 36 }
 
     public var body: some View {
-        MaterialDesignIconsImage(icon: icon, size: 24)
-            .foregroundStyle(color)
-            .frame(width: Self.size, height: Self.size)
-            .background {
-                if showsBackground {
-                    Circle().fill(color.opacity(0.2))
-                }
+        Group {
+            if let image {
+                image
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: Self.size, height: Self.size)
+                    .clipShape(RoundedRectangle(cornerRadius: imageCornerRadius))
+            } else {
+                MaterialDesignIconsImage(icon: icon, size: 24)
+                    .foregroundStyle(color)
+                    .frame(width: Self.size, height: Self.size)
+                    .background {
+                        if showsBackground {
+                            Circle().fill(color.opacity(0.2))
+                        }
+                    }
             }
-            .overlay(alignment: .topTrailing) {
-                badge
-                    // Half outside the circle, so it reads as attached to the icon rather than
-                    // crowding the glyph.
-                    .offset(x: DesignSystem.Spaces.half, y: -DesignSystem.Spaces.half)
-            }
+        }
+        .overlay(alignment: .topTrailing) {
+            badge
+                // Half outside the circle, so it reads as attached to the icon rather than
+                // crowding the glyph.
+                .offset(x: DesignSystem.Spaces.half, y: -DesignSystem.Spaces.half)
+        }
     }
 }
 

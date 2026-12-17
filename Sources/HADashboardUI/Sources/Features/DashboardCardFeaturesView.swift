@@ -12,6 +12,8 @@ struct DashboardCardFeaturesView: View {
 
     /// `--feature-height`: how tall one feature is on a card.
     static let height: CGFloat = 42
+    /// `--feature-border-radius`, which every control of a feature takes.
+    static let cornerRadius: CGFloat = 12
 
     var body: some View {
         // Only the features there is something to draw for take room: a card whose features all
@@ -53,6 +55,7 @@ struct DashboardCardFeaturesView: View {
                     }
                 }
             }
+            .environment(\.haControlCornerRadius, Self.cornerRadius)
         }
     }
 }

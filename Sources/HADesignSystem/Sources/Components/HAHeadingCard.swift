@@ -35,29 +35,36 @@ public struct HAHeadingCard<Badges: View>: View {
         self.badges = badges()
     }
 
+    /// `--mdc-icon-size` of the heading's content.
+    private static var iconSize: CGFloat { 18 }
+
     public var body: some View {
         HStack(spacing: DesignSystem.Spaces.one) {
-            if let icon {
-                MaterialDesignIconsImage(icon: icon, size: style == .title ? 20 : 16)
-                    .foregroundStyle(.secondary)
+            // The icon and the chevron are part of the heading's content, and take its colour:
+            // the text colour for a title, the secondary one for a subtitle.
+            Group {
+                if let icon {
+                    MaterialDesignIconsImage(icon: icon, size: Self.iconSize)
+                }
+                Text(heading)
+                    // `--ha-font-size-l` at normal weight for a title, `--ha-font-size-m` at medium
+                    // weight for a subtitle: a heading is a label over its cards, not a page title.
+                    .font(style == .title ? .system(size: 16) : .system(size: 14, weight: .medium))
+                    .lineLimit(1)
+                if onTap != nil {
+                    // `ha-icon-next` after the title of a heading that goes somewhere.
+                    MaterialDesignIconsImage(icon: .chevronRightIcon, size: Self.iconSize)
+                        .flipsForRightToLeftLayoutDirection(true)
+                        .accessibilityHidden(true)
+                }
             }
-            Text(heading)
-                // `--ha-font-size-l` at normal weight for a title, `--ha-font-size-m` at medium
-                // weight for a subtitle: a heading is a label over its cards, not a page title.
-                .font(style == .title ? .system(size: 16) : .system(size: 14, weight: .medium))
-                .foregroundStyle(style == .title ? Color(uiColor: .label) : .secondary)
-            if onTap != nil {
-                // `ha-icon-next` after the title of a heading that goes somewhere.
-                Image(systemSymbol: .chevronForward)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
+            .foregroundStyle(style == .title ? Color(uiColor: .label) : Color(uiColor: .secondaryLabel))
             Spacer(minLength: DesignSystem.Spaces.one)
             badges
         }
-        // `min-height: 24px` with the card's own 4pt inset either side.
-        .frame(minHeight: 24)
+        // `min-height: 24px`, which a title outgrows: its line is `--ha-line-height-normal` (1.6)
+        // of its 16px, where a subtitle's is 1.2 of 14px.
+        .frame(minHeight: style == .title ? 25.6 : 24)
         .padding(.horizontal, DesignSystem.Spaces.half)
         .contentShape(Rectangle())
         .onTapGesture { onTap?() }

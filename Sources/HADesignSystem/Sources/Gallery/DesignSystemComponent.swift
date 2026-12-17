@@ -2432,11 +2432,16 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         name: "Living room",
                         title: "Speak to Me",
                         subtitle: "Pink Floyd",
-                        isPlaying: true,
+                        controls: [
+                            HAMediaControl(id: "off", icon: .powerStandbyIcon, label: "Turn off") {},
+                            HAMediaControl(id: "previous", icon: .skipPreviousIcon, label: "Previous") {},
+                            HAMediaControl(id: "pause", icon: .pauseIcon, label: "Pause", isTransport: true) {},
+                            HAMediaControl(id: "next", icon: .skipNextIcon, label: "Next") {},
+                        ],
+                        trailingControls: [
+                            HAMediaControl(id: "browse", icon: .playBoxMultipleIcon, label: "Browse media") {},
+                        ],
                         progress: 0.35,
-                        onPlayPause: {},
-                        onPrevious: {},
-                        onNext: {},
                         onMore: {}
                     )
                 },
@@ -2445,8 +2450,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         name: "Study",
                         title: "BBC Radio 6 Music",
                         subtitle: "Live",
-                        accent: .haSuccessColor,
-                        onPlayPause: {},
+                        palette: ArtworkPalette(background: .haSuccessColor, foreground: .white),
+                        controls: [
+                            HAMediaControl(id: "play", icon: .playIcon, label: "Play", isTransport: true) {},
+                        ],
                         onMore: {}
                     )
                 },
@@ -2457,25 +2464,34 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         name: "Kitchen",
                         title: "I Wanna Be A Hippy",
                         subtitle: "Technohead",
-                        accent: .yellow,
-                        progress: 0.1,
-                        onPlayPause: {},
-                        onPrevious: {},
-                        onNext: {}
+                        palette: ArtworkPalette(background: .yellow, foreground: .black),
+                        controls: [
+                            HAMediaControl(id: "previous", icon: .skipPreviousIcon, label: "Previous") {},
+                            HAMediaControl(id: "play", icon: .playIcon, label: "Play", isTransport: true) {},
+                            HAMediaControl(id: "next", icon: .skipNextIcon, label: "Next") {},
+                        ],
+                        progress: 0.1
                     )
                 },
-                .init("Idle") { HAMediaControlCard(name: "Kitchen speaker", accent: .haDisabled) },
+                .init("Off") {
+                    HAMediaControlCard(
+                        name: "Kitchen speaker",
+                        isOff: true,
+                        controls: [HAMediaControl(id: "on", icon: .powerStandbyIcon, label: "Turn on") {}]
+                    )
+                },
                 .init("With artwork") {
                     HAMediaControlCard(
                         name: "Living room",
                         title: "Speak to Me",
                         subtitle: "Pink Floyd",
                         artwork: Image(systemSymbol: .musicNote),
-                        isPlaying: true,
-                        progress: 0.6,
-                        onPlayPause: {},
-                        onPrevious: {},
-                        onNext: {}
+                        controls: [
+                            HAMediaControl(id: "previous", icon: .skipPreviousIcon, label: "Previous") {},
+                            HAMediaControl(id: "pause", icon: .pauseIcon, label: "Pause", isTransport: true) {},
+                            HAMediaControl(id: "next", icon: .skipNextIcon, label: "Next") {},
+                        ],
+                        progress: 0.6
                     )
                 },
             ]

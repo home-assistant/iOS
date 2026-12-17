@@ -25,6 +25,33 @@ public extension AppIntentServerAPI {
         #if os(watchOS)
         throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
         #else
+        try await jsonText(from: send(command, on: server, data: data))
+        #endif
+    }
+
+    /// The ids of every entity of a server, in the order the server holds their states, as a
+    /// JSON list.
+    ///
+    /// It is the order the frontend walks entities in, which is the order a generated dashboard
+    /// lists them in. Only the ids are handed back: the states themselves are followed elsewhere.
+    static func entityOrder(on server: Server) async throws -> String {
+        #if os(watchOS)
+        throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
+        #else
+        guard case let .array(states) = try await send(.states, on: server, data: [:]) else {
+            throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
+        }
+        let entityIds: [String] = states.compactMap { try? $0.decode("entity_id") }
+        return try jsonText(from: .primitive(entityIds))
+        #endif
+    }
+
+    #if !os(watchOS)
+    private static func send(
+        _ command: DashboardServerCommand,
+        on server: Server,
+        data: [String: Any]
+    ) async throws -> HAData {
         guard let connection = Current.api(for: server)?.connection else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
         }
@@ -34,14 +61,13 @@ public extension AppIntentServerAPI {
             connection.send(HARequest(type: .webSocket(command.rawValue), data: data))
         }
         do {
-            let reply = try await request.promise.asyncValue(timeout: dashboardRequestTimeout)
-            return try jsonText(from: reply)
+            return try await request.promise.asyncValue(timeout: dashboardRequestTimeout)
         } catch {
             request.cancel()
             throw error
         }
-        #endif
     }
+    #endif
 
     /// Performs `domain.service` on what `target` names, with `data`.
     ///

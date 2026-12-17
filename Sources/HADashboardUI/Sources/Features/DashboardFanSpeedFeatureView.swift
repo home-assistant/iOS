@@ -10,51 +10,38 @@ struct DashboardFanSpeedFeatureView: View {
         self.entity = entity
     }
 
-    /// The speeds a fan has buttons for, by how many it has with off among them: the frontend's
-    /// `FAN_SPEEDS`. A fan with more has a slider.
-    private static let speeds: [Int: [(name: String, icon: MaterialDesignIcons)]] = [
-        2: [("off", .fanOffIcon), ("on", .fanIcon)],
-        3: [("off", .fanOffIcon), ("low", .fanSpeed1Icon), ("high", .fanSpeed3Icon)],
-        4: [("off", .fanOffIcon), ("low", .fanSpeed1Icon), ("medium", .fanSpeed2Icon), ("high", .fanSpeed3Icon)],
-    ]
-
     var body: some View {
         let state = entity.entity
         let attributes = state?.attributes.dictionary ?? [:]
-        // A fan that is off reads as zero whatever speed it remembers.
-        let percentage = state?.state == "on" ? (attributes["percentage"] as? NSNumber)?.doubleValue ?? 0 : 0
-        let step = (attributes["percentage_step"] as? NSNumber)?.doubleValue ?? 1
-        // A fan with a few speeds gets a button for each, as in the frontend; one with more gets
-        // a slider. Off counts as one of them.
-        let speeds = Self.speeds[Int((100 / max(step, 1)).rounded()) + 1]
+        // A fan that is not running reads as zero whatever speed it remembers.
+        let isActive = state.map { EntityStateActivity.isActive(entityId: $0.entityId, state: $0.state) } ?? false
+        let percentage = isActive ? (attributes["percentage"] as? NSNumber)?.doubleValue ?? 0 : 0
+        let step = (attributes["percentage_step"] as? NSNumber)?.doubleValue
         Group {
-            if let speeds {
+            // A fan with a few speeds gets a button for each, as in the frontend; one with more
+            // gets a slider. Off counts as one of them.
+            if let state, FanSpeeds.showsButtons(step: step) {
                 HAControlSelect(
-                    options: speeds.enumerated().map { index, speed in
-                        HAControlSelectOption(
-                            id: String(index),
-                            label: ClimateControlState.displayName(forMode: speed.name),
-                            icon: speed.icon
-                        )
-                    },
+                    options: FanSpeeds.options(step: step, entity: state, context: context),
                     selection: Binding(
-                        get: { String(Int((percentage / max(step, 1)).rounded())) },
+                        get: { FanSpeeds.speed(forPercentage: percentage, step: step).id },
                         set: { selected in
-                            guard let index = selected.flatMap(Int.init) else {
+                            guard let speed = selected.flatMap(FanSpeed.init(id:)) else {
                                 return
                             }
                             context.callService(
                                 domain: .fan,
                                 service: .setPercentage,
                                 entityId: entity.entityId,
-                                data: ["percentage": .number(Double(index) * step)]
+                                data: ["percentage": .number(FanSpeeds.percentage(for: speed, step: step))]
                             )
                         }
                     ),
                     hidesOptionLabels: true,
-                    isDisabled: state == nil || state?.state == "unavailable",
+                    isDisabled: state.state == Domain.State.unavailable.rawValue,
                     tint: context.presenter.color(entity: state),
-                    thickness: DashboardCardFeaturesView.height
+                    thickness: DashboardCardFeaturesView.height,
+                    padding: .zero
                 )
             } else {
                 HAControlSlider(
@@ -71,9 +58,9 @@ struct DashboardFanSpeedFeatureView: View {
                             }
                         }
                     ),
-                    scale: HASliderScale(min: 0, max: 100, step: max(step, 1)),
-                    showsHandle: state?.state == "on",
-                    isDisabled: state == nil || state?.state == "unavailable",
+                    scale: HASliderScale(min: 0, max: 100, step: max(step ?? 1, 1)),
+                    showsHandle: isActive,
+                    isDisabled: state == nil || state?.state == Domain.State.unavailable.rawValue,
                     tint: context.presenter.color(entity: state),
                     trackColor: context.presenter.color(entity: state),
                     thickness: DashboardCardFeaturesView.height

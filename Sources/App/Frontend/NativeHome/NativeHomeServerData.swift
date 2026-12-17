@@ -21,18 +21,29 @@ struct NativeHomeServerData {
         static let prediction = "prediction"
         static let systemData = "system_data"
         static let landingPath = "landing_path"
+        static let entityOrder = "entity_order"
+        static let locale = "locale"
+        static let translations = "translations"
     }
 
     private(set) var areas: [DashboardArea] = []
     private(set) var floors: [DashboardFloor] = []
     private(set) var devices: [DashboardDevice] = []
     private(set) var entityRegistry: [DashboardEntityRegistryEntry] = []
+    /// The ids of the server's entities in the order it holds their states.
+    private(set) var entityOrder: [String] = []
     private(set) var panels: Set<String> = []
     private(set) var components: Set<String> = []
     private(set) var user: DashboardUser?
     private(set) var isRunning = true
     private(set) var isRecoveryMode = false
-    private(set) var temperatureUnit = "°C"
+    /// The server's units by what they measure, and its time zone.
+    private(set) var unitSystem: [String: String] = [:]
+    private(set) var timeZone: String?
+    /// What the frontend saved of the user's language and formats.
+    private(set) var locale: HADashboardValue?
+    /// What the server's integrations call their entities' states, by translation key.
+    private(set) var translations: [String: String] = [:]
     private(set) var energyPreferences: DashboardEnergyPreferences?
     private(set) var predictedCommonControls: [String]?
     /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
@@ -51,7 +62,8 @@ struct NativeHomeServerData {
             components = Set(config["components"]?.stringArrayValue ?? [])
             isRunning = config["state"]?.stringValue.map { $0 == "RUNNING" } ?? true
             isRecoveryMode = config["recovery_mode"]?.boolValue ?? false
-            temperatureUnit = config["unit_system"]?["temperature"]?.stringValue ?? temperatureUnit
+            unitSystem = config["unit_system"]?.objectValue?.compactMapValues(\.stringValue) ?? unitSystem
+            timeZone = config["time_zone"]?.stringValue ?? timeZone
         }
         if let currentUser = responses[Key.user], let id = currentUser["id"]?.stringValue {
             user = DashboardUser(
@@ -77,6 +89,22 @@ struct NativeHomeServerData {
         predictedCommonControls = responses[Key.prediction]?["entities"]?.stringArrayValue
         systemData = responses[Key.systemData]?.objectValue ?? [:]
         platformIcons = responses[Key.platformIcons] ?? platformIcons
+        entityOrder = responses[Key.entityOrder]?.stringArrayValue ?? entityOrder
+        locale = responses[Key.locale] ?? locale
+        translations = responses[Key.translations]?.objectValue?.compactMapValues(\.stringValue) ?? translations
+    }
+
+    /// How this server and its user want things written.
+    ///
+    /// - Parameter fallbackLanguage: the language to write in when the user's profile names none.
+    func wording(fallbackLanguage: String) -> DashboardWording {
+        DashboardWording(
+            userData: locale,
+            fallbackLanguage: fallbackLanguage,
+            translations: translations,
+            timeZone: timeZone,
+            unitSystem: unitSystem
+        )
     }
 
     /// What the frontend saved for the user under a key.
@@ -126,6 +154,7 @@ struct NativeHomeServerData {
                 }
                 return DashboardEntityState(entityId: entity.entityId, state: entity.state, attributes: kept)
             },
+            entityOrder: entityOrder,
             entities: entityRegistry,
             devices: devices,
             areas: areas,

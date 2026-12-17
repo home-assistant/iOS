@@ -25,14 +25,14 @@ struct DashboardCoverOpenCloseFeatureView: View {
         let isUnavailable = state == nil || state?.state == "unavailable"
         // An assumed state means the cover cannot tell where it is, so every button stays live.
         let isAssumed = attributes["assumed_state"] as? Bool == true
-        let isFullyOpen = position.map { $0 == 100 } ?? (state?.state == "open")
+        // A cover that reports no position can always be asked to open: only a position says it
+        // is as open as it gets.
+        let isFullyOpen = position == 100
         let isFullyClosed = position.map { $0 == 0 } ?? (state?.state == "closed")
-        // What opens sideways has arrows that say so: the frontend's `computeOpenIcon`.
-        let isHorizontal = DeviceClass.opensSideways(attributes["device_class"])
         HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
             if features & Feature.open != 0 {
                 HAControlButton(
-                    icon: isHorizontal ? .arrowExpandHorizontalIcon : .arrowUpIcon,
+                    icon: DeviceClass.coverOpenIcon(attributes["device_class"]),
                     label: context.strings.coverOpen,
                     isDisabled: isUnavailable || (!isAssumed && (isFullyOpen || state?.state == "opening")),
                     size: nil
@@ -52,7 +52,7 @@ struct DashboardCoverOpenCloseFeatureView: View {
             }
             if features & Feature.close != 0 {
                 HAControlButton(
-                    icon: isHorizontal ? .arrowCollapseHorizontalIcon : .arrowDownIcon,
+                    icon: DeviceClass.coverCloseIcon(attributes["device_class"]),
                     label: context.strings.coverClose,
                     isDisabled: isUnavailable || (!isAssumed && (isFullyClosed || state?.state == "closing")),
                     size: nil

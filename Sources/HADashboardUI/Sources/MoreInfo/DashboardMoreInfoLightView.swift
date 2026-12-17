@@ -78,6 +78,22 @@ struct DashboardMoreInfoLightView: View {
             kelvinRange: minKelvin ... max(maxKelvin, minKelvin),
             onSetWhite: modes.contains(.white) ? { turnOn(["white": .bool(true)]) } : nil,
             isUnavailable: entity.state == "unavailable",
+            // The light's saved favourites are in the entity's settings, which the frontend's
+            // dialog edits; without them these are the ones every light starts with.
+            favoriteColors: LightFavoriteColor.defaults(
+                supportsColorTemperature: modes.contains(.colorTemperature),
+                supportsColor: supportsColor,
+                kelvinRange: minKelvin ... max(maxKelvin, minKelvin)
+            ).enumerated().map { index, favorite in
+                HAMoreInfoFavoriteColor(
+                    id: favorite.id,
+                    color: favorite.color,
+                    isPale: favorite.isPale,
+                    label: context.strings.lightFavoriteColor(index + 1)
+                ) {
+                    turnOn(favorite.serviceData)
+                }
+            },
             selects: attributes.supports(Self.effectFeature) && !effects.isEmpty ? [
                 HAMoreInfoSelect(
                     id: "effect",

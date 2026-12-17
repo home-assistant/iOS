@@ -26,7 +26,7 @@ struct DashboardEntityCardView: View {
                 ?? presenter.name(entityId: card.entity, entity: state),
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
             color: presenter.color(entity: state, override: card.color),
-            value: number.map(DashboardEntityPresenter.format) ?? text ?? context.strings.entityNotFound,
+            value: number.map(context.presenter.format) ?? text ?? context.strings.entityNotFound,
             unit: number == nil ? (card.attribute == nil ? nil : card.unit) : unit,
             onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil)) }
         )

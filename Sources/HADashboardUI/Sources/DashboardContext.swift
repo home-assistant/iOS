@@ -56,7 +56,7 @@ public final class DashboardContext: ObservableObject {
         states: DashboardStateStore? = nil,
         strings: DashboardStrings = DashboardStrings(),
         describer: DashboardEntityDescriber = DashboardEntityDescriber(),
-        temperatureUnit: String = "°C"
+        wording: DashboardWording = DashboardWording()
     ) {
         self.states = states ?? DashboardStateStore()
         self.strings = strings
@@ -66,7 +66,7 @@ public final class DashboardContext: ObservableObject {
             hass: hass,
             strings: strings,
             describer: describer,
-            temperatureUnit: temperatureUnit
+            wording: wording
         )
         self.summaries = HomeSummaryCalculator(hass: hass)
         self.updateEntityIds = Self.updateEntityIds(in: hass)
@@ -76,14 +76,14 @@ public final class DashboardContext: ObservableObject {
     public func update(
         hass: HomeAssistantSnapshot,
         platformIcons: HADashboardValue? = nil,
-        temperatureUnit: String
+        wording: DashboardWording
     ) {
         presenter = DashboardEntityPresenter(
             hass: hass,
             strings: strings,
             describer: describer,
             platformIcons: platformIcons,
-            temperatureUnit: temperatureUnit
+            wording: wording
         )
         summaries = HomeSummaryCalculator(hass: hass)
         updateEntityIds = Self.updateEntityIds(in: hass)

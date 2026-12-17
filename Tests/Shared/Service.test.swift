@@ -99,8 +99,8 @@ struct ServiceTests {
 
         // Test case count
         #expect(
-            Service.allCases.count == 54,
-            "Service enum should have 54 cases, but has \(Service.allCases.count). Cases: \(Service.allCases.map(\.rawValue).joined(separator: ", "))"
+            Service.allCases.count == 60,
+            "Service enum should have 60 cases, but has \(Service.allCases.count). Cases: \(Service.allCases.map(\.rawValue).joined(separator: ", "))"
         )
     }
 
@@ -111,6 +111,9 @@ struct ServiceTests {
         (.alarmArmCustomBypass, "alarm_arm_custom_bypass"), (.alarmDisarm, "alarm_disarm"),
         (.setValue, "set_value"), (.setCoverTiltPosition, "set_cover_tilt_position"), (.setMode, "set_mode"),
         (.mediaSeek, "media_seek"), (.mediaPlayPause, "media_play_pause"), (.mediaStop, "media_stop"),
+        (.mediaPlay, "media_play"), (.mediaPause, "media_pause"),
+        (.setDirection, "set_direction"), (.oscillate, "oscillate"),
+        (.setOperationMode, "set_operation_mode"), (.setAwayMode, "set_away_mode"),
         (.mediaPreviousTrack, "media_previous_track"), (.mediaNextTrack, "media_next_track"),
         (.shuffleSet, "shuffle_set"), (.repeatSet, "repeat_set"), (.volumeSet, "volume_set"),
         (.volumeMute, "volume_mute"), (.volumeDown, "volume_down"), (.volumeUp, "volume_up"), (.skip, "skip"),

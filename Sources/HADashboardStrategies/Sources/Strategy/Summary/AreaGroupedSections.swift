@@ -7,10 +7,14 @@ import HADashboardKit
 /// The frontend repeats this loop in each of the three strategies. It is written once here, and
 /// each strategy says which cards an area gets.
 enum AreaGroupedSections {
-    /// - Parameter cards: The cards of one area, without its heading. An area with none is left out.
+    /// - Parameters:
+    ///   - otherAreasHeading: What the areas on no floor go under when there are floors too.
+    ///     "Other areas" unless the view says otherwise.
+    ///   - cards: The cards of one area, without its heading. An area with none is left out.
     static func sections(
         hass: HomeAssistantSnapshot,
         strings: HomeDashboardStrings,
+        otherAreasHeading: String? = nil,
         cards: (DashboardArea) -> [HADashboardValue]
     ) -> [HADashboardValue] {
         let hierarchy = AreasFloorHierarchy(floors: hass.floors, areas: hass.areas)
@@ -44,7 +48,7 @@ enum AreaGroupedSections {
             if !cards.isEmpty {
                 let heading: HADashboardValue = [
                     "type": "heading",
-                    "heading": .string(floorCount > 1 ? strings.otherAreas : strings.areas),
+                    "heading": .string(floorCount > 1 ? otherAreasHeading ?? strings.otherAreas : strings.areas),
                 ]
                 sections.append(["type": "grid", "column_span": 2, "cards": .array([heading] + cards)])
             }

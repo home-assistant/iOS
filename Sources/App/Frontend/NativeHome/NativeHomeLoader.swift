@@ -27,7 +27,8 @@ struct NativeHomeLoader {
                 "components": config["components"] ?? .null,
                 "state": config["state"] ?? .null,
                 "recovery_mode": config["recovery_mode"] ?? .null,
-                "unit_system": ["temperature": config["unit_system"]?["temperature"] ?? .null],
+                "unit_system": config["unit_system"] ?? .null,
+                "time_zone": config["time_zone"] ?? .null,
             ]
         }
         if let currentUser = await userValue {
@@ -48,7 +49,8 @@ struct NativeHomeLoader {
     ///   is no home to draw.
     func registryResponses(
         over responses: [String: HADashboardValue],
-        components: Set<String>
+        components: Set<String>,
+        fallbackLanguage: String
     ) async -> [String: HADashboardValue]? {
         async let areasValue = value { try await GetAreaRegistryAppIntent(serverId: serverId).perform().value }
         async let floorsValue = value { try await GetFloorRegistryAppIntent(serverId: serverId).perform().value }
@@ -66,6 +68,8 @@ struct NativeHomeLoader {
             ? value { try await GetCommonControlsAppIntent(serverId: serverId).perform().value }
             : nil
         async let savedSettings = systemData()
+        async let orderValue = value { try await GetEntityOrderAppIntent(serverId: serverId).perform().value }
+        async let wording = wording(fallbackLanguage: fallbackLanguage)
 
         guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
             return nil
@@ -83,7 +87,54 @@ struct NativeHomeLoader {
         fresh[Key.energy] = await energyValue
         fresh[Key.prediction] = await predictionValue
         fresh[Key.systemData] = await .object(savedSettings)
+        // An answer that did not come leaves the order there was.
+        if let order = await orderValue {
+            fresh[Key.entityOrder] = order
+        }
+        let (locale, translations) = await wording
+        fresh[Key.locale] = locale ?? fresh[Key.locale]
+        fresh[Key.translations] = translations ?? fresh[Key.translations]
         return fresh
+    }
+
+    /// How the user wants things written, and what the server's integrations call their
+    /// entities' states in the user's language.
+    ///
+    /// - Parameter fallbackLanguage: the language to read the names in when the user chose none
+    ///   in their profile, which is where the frontend falls back to the browser's.
+    /// - Returns: the user's formats as the frontend saved them, and the names by their key,
+    ///   each `nil` when the server did not answer.
+    private func wording(fallbackLanguage: String) async
+        -> (locale: HADashboardValue?, translations: HADashboardValue?) {
+        let saved = await value {
+            try await GetFrontendUserDataAppIntent(serverId: serverId, key: FrontendUserDataKey.language.rawValue)
+                .perform().value
+        }
+        let locale = saved?["value"]
+        let language = locale?["language"]?.stringValue ?? fallbackLanguage
+        var resources: [String: HADashboardValue] = [:]
+        var answered = false
+        await withTaskGroup(of: HADashboardValue?.self) { group in
+            for category in FrontendTranslationCategory.allCases {
+                group.addTask {
+                    await value {
+                        try await GetFrontendTranslationsAppIntent(
+                            serverId: serverId,
+                            language: language,
+                            category: category.rawValue
+                        ).perform().value
+                    }
+                }
+            }
+            for await reply in group {
+                if let found = reply?["resources"]?.objectValue {
+                    answered = true
+                    resources.merge(found) { current, _ in current }
+                }
+            }
+        }
+        // No profile data is an answer too: the user never changed a format.
+        return (saved == nil ? nil : locale ?? [:], answered ? .object(resources) : nil)
     }
 
     /// Reads the settings the user saved for the built-in dashboards in the frontend, by key.

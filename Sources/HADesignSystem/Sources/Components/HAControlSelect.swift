@@ -15,11 +15,15 @@ public struct HAControlSelect: View {
     private let trackColor: Color
     private let thickness: CGFloat
     private let cornerRadius: CGFloat
+    private let padding: CGFloat
     private let iconSize: CGFloat
     @Binding private var selection: String?
 
-    /// - Parameter hidesOptionLabels: Shows only the icons, for a row too tight for words. Options
-    ///   without an icon still show their label, so nothing becomes unreadable.
+    /// - Parameters:
+    ///   - hidesOptionLabels: Shows only the icons, for a row too tight for words. Options
+    ///     without an icon still show their label, so nothing becomes unreadable.
+    ///   - padding: The gap around and between the options, `--control-select-padding`. A card's
+    ///     features set it to zero, so the selected option fills the track's height.
     public init(
         options: [HAControlSelectOption],
         selection: Binding<String?>,
@@ -30,6 +34,7 @@ public struct HAControlSelect: View {
         trackColor: Color = .haDisabled,
         thickness: CGFloat = 40,
         cornerRadius: CGFloat = DesignSystem.CornerRadius.oneAndMicro,
+        padding: CGFloat = DesignSystem.Spaces.half,
         iconSize: CGFloat = 20
     ) {
         self.options = options
@@ -41,15 +46,25 @@ public struct HAControlSelect: View {
         self.trackColor = trackColor
         self.thickness = thickness
         self.cornerRadius = cornerRadius
+        self.padding = padding
         self.iconSize = iconSize
     }
 
-    private static let padding = DesignSystem.Spaces.half
+    @Environment(\.haControlCornerRadius) private var containerCornerRadius
+
+    /// The radius of the track and of each option: the control's own, or its container's for both.
+    private var trackCornerRadius: CGFloat {
+        containerCornerRadius ?? cornerRadius
+    }
+
+    private var optionCornerRadius: CGFloat {
+        containerCornerRadius ?? (cornerRadius - padding)
+    }
 
     private var layout: AnyLayout {
         vertical
-            ? AnyLayout(VStackLayout(spacing: Self.padding))
-            : AnyLayout(HStackLayout(spacing: Self.padding))
+            ? AnyLayout(VStackLayout(spacing: padding))
+            : AnyLayout(HStackLayout(spacing: padding))
     }
 
     public var body: some View {
@@ -59,20 +74,22 @@ public struct HAControlSelect: View {
                 Button {
                     selection = option.id
                 } label: {
-                    VStack(spacing: DesignSystem.Spaces.micro) {
+                    VStack(spacing: DesignSystem.Spaces.half) {
                         if let icon = option.icon {
                             MaterialDesignIconsImage(icon: icon, size: iconSize)
                         }
                         if !hidesOptionLabels || option.icon == nil {
+                            // The frontend's body size at medium weight, with lines set close.
                             Text(option.label)
-                                .font(.system(size: 12))
+                                .font(.system(size: 14, weight: .medium))
+                                .multilineTextAlignment(.center)
                         }
                     }
                     .foregroundStyle(isSelected ? Color.white : Color(uiColor: .label))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(isSelected ? tint : .clear)
                     .clipShape(
-                        RoundedRectangle(cornerRadius: cornerRadius - Self.padding)
+                        RoundedRectangle(cornerRadius: optionCornerRadius)
                     )
                 }
                 .buttonStyle(.plain)
@@ -82,13 +99,13 @@ public struct HAControlSelect: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(Self.padding)
+        .padding(padding)
         .frame(
             width: vertical ? thickness : nil,
             height: vertical ? nil : thickness
         )
         .background(trackColor.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .clipShape(RoundedRectangle(cornerRadius: trackCornerRadius))
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.5 : 1)
     }

@@ -63,6 +63,9 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 NativeHomeDestinationView(viewModel: viewModel, route: route, isHomeRoot: true) {
                     barItems
                 }
+                // A link can replace the screen on top with another one, which is a new screen and
+                // starts at its top, not where the one before it was scrolled to.
+                .id(route)
             }
         }
         .environmentObject(viewModel.context)

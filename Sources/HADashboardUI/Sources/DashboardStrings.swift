@@ -15,6 +15,9 @@ public struct DashboardStrings {
     public var press = "Press"
     public var historyAndSettings = "History and settings"
     public var logbookEmpty = "No activity found."
+    public var history = "History"
+    public var activity = "Activity"
+    public var showMore = "Show more"
 
     // What stands in for something with no native version.
     public var cardNotAvailable = "Card not available"
@@ -47,8 +50,33 @@ public struct DashboardStrings {
     public var updateInstalledVersion = "Installed version"
     public var updateLatestVersion = "Latest version"
     public var updateBackup = "Create backup before updating"
+    public var mediaTurnOn = "Turn on"
+    public var mediaTurnOff = "Turn off"
+    public var mediaPlay = "Play"
+    public var mediaPause = "Pause"
+    public var mediaStop = "Stop"
+    public var mediaNextTrack = "Next track"
+    public var mediaPreviousTrack = "Previous track"
+    public var mediaShuffle = "Shuffle"
+    public var mediaRepeat = "Repeat mode"
+    public var mediaBrowse = "Browse media"
+    public var mediaJoin = "Join"
+    /// What one of a light's favourite colours is called, by its place among them.
+    public var lightFavoriteColor: (_ number: Int) -> String = { "Set favorite color \($0)" }
+    public var waterHeaterTarget = "Target"
+    public var fanSpeedLow = "Low"
+    public var fanSpeedMedium = "Medium"
+    public var fanSpeedHigh = "High"
     public var alarmEnterCode = "Enter code"
     public var alarmCode = "Code"
+    // What an alarm's modes are called on the control that picks one: shorter than the names
+    // of the states they lead to.
+    public var alarmModeHome = "Home"
+    public var alarmModeAway = "Away"
+    public var alarmModeNight = "Night"
+    public var alarmModeVacation = "Vacation"
+    public var alarmModeCustomBypass = "Custom"
+    public var alarmModeDisarmed = "Disarmed"
 
     /// The name of a thermostat's mode (`heat`, `heat_cool`), for the modes the app has words for.
     public var hvacModeName: (_ mode: String) -> String = { ClimateControlState.displayName(forMode: $0) }
@@ -67,6 +95,10 @@ public struct DashboardStrings {
     /// A home summary's figures in words ("2 lights on"). `nil` when it has nothing to say, which
     /// leaves the tile with its name alone.
     public var summaryText: (_ status: HomeSummaryStatus) -> String? = { _ in nil }
+    /// One of the frontend's own strings by its key (`state.default.unavailable`,
+    /// `ui.card.update.installing`), for the few an entity's state is written with. `nil` leaves
+    /// the frontend's English.
+    public var frontendString: (_ key: String) -> String? = { _ in nil }
     /// The words the home dashboard's strategies write into it, which name its summaries too.
     public var home = HomeDashboardStrings()
 

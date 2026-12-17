@@ -7,6 +7,9 @@ import HADashboardKit
 /// A value, so generating a dashboard is a pure function of it and can run off the main thread.
 public struct HomeAssistantSnapshot: Equatable, Sendable {
     public var states: [String: DashboardEntityState]
+    /// The ids of the server's entities in the order it holds their states, which is the order
+    /// the frontend walks them in. Empty when the server was not asked.
+    public var entityOrder: [String]
     public var entities: [String: DashboardEntityRegistryEntry]
     public var devices: [String: DashboardDevice]
     /// In the order the user arranged them, which is the order the dashboard shows them in.
@@ -29,6 +32,7 @@ public struct HomeAssistantSnapshot: Equatable, Sendable {
 
     public init(
         states: [DashboardEntityState] = [],
+        entityOrder: [String] = [],
         entities: [DashboardEntityRegistryEntry] = [],
         devices: [DashboardDevice] = [],
         areas: [DashboardArea] = [],
@@ -42,6 +46,7 @@ public struct HomeAssistantSnapshot: Equatable, Sendable {
         predictedCommonControls: [String]? = nil
     ) {
         self.states = Dictionary(states.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
+        self.entityOrder = entityOrder
         self.entities = Dictionary(entities.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
         self.devices = Dictionary(devices.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         self.areas = areas
@@ -55,10 +60,15 @@ public struct HomeAssistantSnapshot: Equatable, Sendable {
         self.predictedCommonControls = predictedCommonControls
     }
 
-    /// Every entity id, sorted. The frontend walks its states in the order the server sent them,
-    /// which nothing here could reproduce; sorted is at least the same every time.
+    /// Every entity id, in the order the frontend walks its states: the order the server holds
+    /// them in, then what appeared since the server was asked. Without the server's order they
+    /// are sorted, which is at least the same every time.
     public var entityIds: [String] {
-        states.keys.sorted()
+        guard !entityOrder.isEmpty else {
+            return states.keys.sorted()
+        }
+        let ordered = Set(entityOrder)
+        return entityOrder.filter { states[$0] != nil } + states.keys.filter { !ordered.contains($0) }.sorted()
     }
 
     public func area(_ areaId: String?) -> DashboardArea? {

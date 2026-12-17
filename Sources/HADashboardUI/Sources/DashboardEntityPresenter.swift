@@ -1,12 +1,14 @@
+import HAEntityDisplay
 import HAKit
 import SwiftUI
 
 /// Turns an entity into what a card shows of it: an icon, a color, a name and a line about its
 /// state.
 ///
-/// How a line is put together (which pieces, in what order) is the frontend's, and is here. What
-/// an entity's icon is and how its state reads come from the app, through the describer, so a
-/// tile on a dashboard reads the same as the same entity anywhere else the app shows it.
+/// How an entity reads and what colour it takes are the frontend's rules, ported: its state and
+/// attributes are written by `HAEntityDisplay` from the user's formats and the server's own
+/// translations, so a tile says what the same tile says in the browser. Only an entity's icon
+/// comes from the app, through the describer.
 struct DashboardEntityPresenter {
     let hass: HomeAssistantSnapshot
     let strings: DashboardStrings
@@ -14,11 +16,72 @@ struct DashboardEntityPresenter {
     /// The icons each integration gives its own entities, by platform, domain and translation
     /// key: the `resources` of the server's `frontend/get_icons` for the `entity` category.
     var platformIcons: HADashboardValue?
-    /// The server's temperature unit, for the attributes that carry none of their own.
-    let temperatureUnit: String
+    /// The user's language and formats, the server's translations, units and time zone.
+    let wording: DashboardWording
+
+    private let locale: FrontendLocale
+    private let configuration: ServerConfiguration
+
+    init(
+        hass: HomeAssistantSnapshot,
+        strings: DashboardStrings,
+        describer: DashboardEntityDescriber,
+        platformIcons: HADashboardValue? = nil,
+        wording: DashboardWording = DashboardWording()
+    ) {
+        self.hass = hass
+        self.strings = strings
+        self.describer = describer
+        self.platformIcons = platformIcons
+        self.wording = wording
+        self.locale = FrontendLocale(
+            userData: wording.userData?.objectValue?.compactMapValues(\.stringValue),
+            fallbackLanguage: wording.fallbackLanguage
+        )
+        self.configuration = ServerConfiguration(
+            timeZone: wording.timeZone ?? TimeZone.current.identifier,
+            unitSystem: ServerUnitSystem(units: wording.unitSystem)
+        )
+    }
 
     /// The frontend's separator between the pieces of a line: "Heat · 21 °C".
-    static let separator = " · "
+    static let separator = StateContent.separator
+
+    /// The server's temperature unit, for the attributes that carry none of their own.
+    var temperatureUnit: String {
+        configuration.unitSystem[.temperature] ?? Self.defaultTemperatureUnit
+    }
+
+    private static let defaultTemperatureUnit = "°C"
+
+    /// Writes states and attributes the way the frontend does, for this server and this user.
+    var formatter: EntityDisplayFormatter {
+        EntityDisplayFormatter(
+            locale: locale,
+            config: configuration,
+            localization: FrontendLocalization(
+                backend: { [translations = wording.translations] in translations[$0] },
+                frontend: { [strings] in strings.frontendString($0.rawValue) }
+            ),
+            entities: { [entities = hass.entities] entityId in
+                entities[entityId].map {
+                    EntityRegistryDisplayEntry(
+                        displayPrecision: $0.displayPrecision,
+                        translationKey: $0.translationKey,
+                        platform: $0.platform
+                    )
+                }
+            },
+            entityName: { entity, type in
+                switch type {
+                case .device: name(.device, entityId: entity.entityId, entity: nil)
+                case .area: name(.area, entityId: entity.entityId, entity: nil)
+                case .floor: name(.floor, entityId: entity.entityId, entity: nil)
+                case .parentDevice: nil
+                }
+            }
+        )
+    }
 
     // MARK: - Icon and color
 
@@ -41,15 +104,6 @@ struct DashboardEntityPresenter {
         return Domain(entityId: entityId).map(describer.domainIcon) ?? .helpCircleOutlineIcon
     }
 
-    /// The colour the frontend's theme gives one state of one domain, when it has one. It shows
-    /// whether or not the state counts as active: a locked lock is at rest, and green.
-    func stateColor(_ entity: HAEntity?) -> Color? {
-        guard let entity, !Domain.State.unreadable.contains(state: entity.state) else {
-            return nil
-        }
-        return FrontendColors(rawValue: "--state-\(entity.domain)-\(entity.state)-color")?.color
-    }
-
     private func platformIcon(entityId: String, state: String) -> String? {
         guard let entry = hass.entities[entityId], let platform = entry.platform, let key = entry.translationKey else {
             return nil
@@ -58,35 +112,43 @@ struct DashboardEntityPresenter {
         return icons?["state"]?[state]?.stringValue ?? icons?["default"]?.stringValue
     }
 
+    /// Whether the entity counts as active in the state it is in, as the frontend decides it.
     func isActive(_ entity: HAEntity?) -> Bool {
         guard let entity else {
             return false
         }
-        return describer.isActive(entity.domain, entity.state.lowercased())
+        return EntityStateActivity.isActive(entityId: entity.entityId, state: entity.state)
     }
 
-    /// - Parameter override: a color the card's configuration names. As in the frontend's tile, it
-    ///   only shows while the entity is active.
+    /// The colour of an entity in the state it is in: the frontend's `--tile-color`, as
+    /// `hui-tile-card` works it out.
+    ///
+    /// - Parameter override: a colour the card's configuration names. It only shows while the
+    ///   entity is active.
     func color(entity: HAEntity?, override: String? = nil) -> Color {
         guard let entity else {
-            return .haDisabled
+            return FrontendColors.stateInactiveColor.color
         }
-        if isActive(entity), let color = DashboardColor.color(named: override) {
+        let isActive = isActive(entity)
+        // What a tile is when nothing gives it a colour: the icons' blue when active, grey at rest.
+        let fallback = (isActive ? FrontendColors.stateIconColor : FrontendColors.stateInactiveColor).color
+        if let named = DashboardColor.color(named: override) {
+            return isActive ? named : fallback
+        }
+        let domain = Domain(entityId: entity.entityId)
+        // A person's colour is on the badge that says where they are.
+        if domain == .person || domain == .deviceTracker {
+            return fallback
+        }
+        if domain == .light, let color = LightDisplayColor.color(rgb: entity.attributes.dictionary["rgb_color"]) {
             return color
         }
-        // A colour the frontend's theme has for this very state of this domain (a locked lock is
-        // green, an armed alarm is its mode's colour) comes before what the domain has for being
-        // active or not.
-        if let color = stateColor(entity) {
-            return color
-        }
-        // Then the colour the theme has for the domain being active (an open cover is purple). A
-        // light is left to what follows, which knows the colour the light itself is.
-        if entity.domain != "light", isActive(entity),
-           let color = FrontendColors(rawValue: "--state-\(entity.domain)-active-color")?.color {
-            return color
-        }
-        return describer.iconColor(entity.domain, entity.state, entity.attributes.dictionary)
+        let properties = EntityStateColor.properties(
+            entityId: entity.entityId,
+            state: entity.state,
+            attributes: entity.attributes.dictionary
+        )
+        return properties?.lazy.compactMap { FrontendColors(rawValue: $0)?.color }.first ?? fallback
     }
 
     // MARK: - Text
@@ -116,6 +178,10 @@ struct DashboardEntityPresenter {
 
     /// A line of text as a card configures it, or as `defaultParts` say when it does not.
     ///
+    /// A line that says something about the entity's state is written by the frontend's rules for
+    /// `state_content`: an attribute the entity does not have is left out, and when nothing is
+    /// left the state is said. A line of names and fixed text is put together as it is.
+    ///
     /// - Returns: `nil` when the line is hidden or has nothing to say.
     func text(
         _ content: HADashboardEntityContent?,
@@ -135,23 +201,14 @@ struct DashboardEntityPresenter {
             parts = defaultParts
         }
 
-        var values = parts.map { value(of: $0, entityId: entityId, entity: entity) }
-        // Attributes an entity does not have right now (a light that is off has no brightness)
-        // leave a line that says nothing, so the state takes the place of the first of them.
-        let attributeIndices = parts.indices.filter { index in
-            if case .attribute = parts[index] {
-                return true
+        let values: [String?]
+        if parts.contains(where: \.isAboutState) {
+            guard let entity else {
+                return strings.entityNotFound
             }
-            return false
-        }
-        let showsState = parts.contains { part in
-            if case .state(variant: nil) = part {
-                return true
-            }
-            return false
-        }
-        if let first = attributeIndices.first, !showsState, attributeIndices.allSatisfy({ values[$0] == nil }) {
-            values[first] = value(of: .state(variant: nil), entityId: entityId, entity: entity)
+            values = stateContent(parts, entityId: entityId, entity: entity)
+        } else {
+            values = parts.map { value(of: $0, entityId: entityId, entity: entity) }
         }
         // A device and the entity that is its main feature have one name between them, which is
         // said once.
@@ -167,56 +224,93 @@ struct DashboardEntityPresenter {
     /// What a tile says under an entity's name when its configuration leaves it alone: the
     /// frontend's `DEFAULT_STATE_CONTENT_DOMAINS`.
     static func defaultStateParts(forDomain domain: String) -> [HADashboardEntityContentPart] {
-        switch domain {
-        case "cover", "valve":
-            return [.state(variant: nil), .attribute("current_position")]
-        case "fan":
-            return [.attribute("percentage")]
-        case "humidifier":
-            return [.state(variant: nil), .attribute("current_humidity")]
-        case "light":
-            return [.attribute("brightness")]
-        case "climate":
-            return [.state(variant: nil), .attribute("current_temperature")]
-        default:
-            return [.state(variant: nil)]
+        StateContent.defaultContent(domain: domain).map(HADashboardEntityContentPart.init(stateContentWord:))
+    }
+
+    /// The entity's state in words, as the frontend writes it: translated by its integration,
+    /// or a number in the user's format with its unit.
+    func stateText(_ entity: HAEntity) -> String {
+        formatter.stateDisplay(Self.display(entity))
+    }
+
+    /// What one state of an entity is called, which can depend on its device class.
+    func stateName(_ state: String, of entity: HAEntity) -> String {
+        formatter.stateDisplay(Self.display(entity), state: state)
+    }
+
+    /// What one state of a domain is called, for when there is no entity to ask.
+    func stateName(_ state: String, domain: String) -> String {
+        formatter.stateDisplay(DisplayEntity(entityId: "\(domain).\(domain)", state: state, attributes: [:]))
+    }
+
+    /// One of an entity's attributes in words, with the unit its meaning implies.
+    ///
+    /// - Parameter value: a value to write in place of the one the entity has now: one of the
+    ///   options the attribute can take.
+    func attributeText(_ attribute: String, of entity: HAEntity, value: Any? = nil) -> String {
+        formatter.attributeValueDisplay(Self.display(entity), attribute: attribute, value: value)
+    }
+
+    /// What one of an entity's attributes is called.
+    func attributeName(_ attribute: String, of entity: HAEntity) -> String {
+        formatter.attributeNameDisplay(Self.display(entity), attribute: attribute)
+    }
+
+    /// A number in the user's format, with at most one decimal, as the dashboards round the
+    /// readings they write themselves.
+    func format(_ number: Double) -> String {
+        let options = NumberFormatOptions(maximumFractionDigits: 1)
+        return (try? NumberFormatting.formatNumber(.number(number), locale, options)) ?? "\(number)"
+    }
+
+    static func display(_ entity: HAEntity) -> DisplayEntity {
+        DisplayEntity(
+            entityId: entity.entityId,
+            state: entity.state,
+            attributes: entity.attributes.dictionary,
+            lastChanged: entity.lastChanged,
+            lastUpdated: entity.lastUpdated
+        )
+    }
+
+    /// The pieces of a line about an entity's state, in order.
+    private func stateContent(
+        _ parts: [HADashboardEntityContentPart],
+        entityId: String,
+        entity: HAEntity
+    ) -> [String?] {
+        let formatter = formatter
+        let display = Self.display(entity)
+        let ownName = name(.entity, entityId: entityId, entity: entity)
+        let keys = parts.map(\.stateContentKey)
+        if let keys = keys as? [String] {
+            // The whole line is the frontend's to write, with its rule for a line left empty.
+            return formatter.stateContent(display, content: keys, name: ownName).map(formatter.text(for:))
+        }
+        // A line with fixed text in it: each piece is written on its own.
+        return zip(parts, keys).flatMap { part, key -> [String?] in
+            guard let key else {
+                return [value(of: part, entityId: entityId, entity: entity)]
+            }
+            // An attribute the entity does not have says nothing here, not the state in its place.
+            if case let .attribute(attribute) = part, StateContentKey(rawValue: attribute) == nil,
+               display.attributes[attribute] == nil || display.attributes[attribute] is NSNull {
+                return []
+            }
+            return formatter.stateContent(display, content: [key], name: ownName).map(formatter.text(for:))
         }
     }
 
-    /// The entity's state the way the rest of the app writes it: localized, with its unit, and
-    /// with what its domain adds ("Heat · 21.5°").
-    func stateText(_ entity: HAEntity) -> String {
-        describer.stateText(entity)
-    }
-
+    /// A piece that names the entity or is a fixed text.
     private func value(of part: HADashboardEntityContentPart, entityId: String, entity: HAEntity?) -> String? {
         switch part {
         case let .name(type):
             return name(type, entityId: entityId, entity: entity)
-        case let .state(variant):
-            guard let entity else {
-                return strings.entityNotFound
-            }
-            switch variant {
-            case "last_changed":
-                return Self.relativeTime(entity.lastChanged)
-            case "last_updated":
-                return Self.relativeTime(entity.lastUpdated)
-            default:
-                // A thermostat's state is its mode alone here. The app's own description of one
-                // adds the temperature, which a card says with an attribute of its own.
-                if entity.domain == Domain.climate.rawValue, !Domain.State.unreadable.contains(state: entity.state) {
-                    return strings.hvacModeName(entity.state)
-                }
-                return stateText(entity)
-            }
-        case let .attribute(attribute):
-            return entity.flatMap { attributeText(attribute, of: $0) }
         case let .text(text):
             return text
         case .entityId:
             return entityId
-        case .unknown:
+        case .state, .attribute, .unknown:
             return nil
         }
     }
@@ -249,46 +343,5 @@ struct DashboardEntityPresenter {
         case .unknown:
             return nil
         }
-    }
-
-    // MARK: - Attributes
-
-    /// An attribute's value as text, with the unit its meaning implies. `nil` when the entity does
-    /// not carry the attribute, or carries it without it meaning anything right now.
-    private func attributeText(_ attribute: String, of entity: HAEntity) -> String? {
-        guard let value = entity.attributes.dictionary[attribute], !(value is NSNull) else {
-            return nil
-        }
-        let number = (value as? NSNumber)?.doubleValue
-        if let measured = MeasuredAttribute(rawValue: attribute), let number {
-            if measured.needsEntityOn, entity.state != Domain.State.on.rawValue {
-                return nil
-            }
-            switch measured.unit {
-            case .brightness:
-                return "\(Int((number / 255 * 100).rounded()))%"
-            case .percentage:
-                return "\(Self.format(number))%"
-            case .temperature:
-                let unit = entity.attributes.dictionary["temperature_unit"] as? String ?? temperatureUnit
-                return "\(Self.format(number)) \(unit)"
-            }
-        }
-        if let number {
-            return Self.format(number)
-        }
-        if let values = value as? [Any] {
-            return values.map { String(describing: $0) }.joined(separator: ", ")
-        }
-        return String(describing: value)
-    }
-
-    /// At most one decimal, as the frontend's dashboards round their readings.
-    static func format(_ number: Double) -> String {
-        number.formatted(.number.precision(.fractionLength(0 ... 1)))
-    }
-
-    private static func relativeTime(_ date: Date) -> String {
-        date.formatted(.relative(presentation: .numeric, unitsStyle: .wide)).leadingCapitalized
     }
 }

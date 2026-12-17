@@ -52,10 +52,15 @@ public struct DashboardMoreInfoView: View {
         let breadcrumb = [entityContext.area?.name, entityContext.device?.displayName].compactMap { $0 }
             .filter { !$0.isEmpty && $0 != title }
         NavigationStack {
-            ScrollView {
-                details
-                    .padding(DesignSystem.Spaces.three)
-                    .frame(maxWidth: .infinity)
+            GeometryReader { proxy in
+                ScrollView {
+                    details
+                        .padding(DesignSystem.Spaces.three)
+                        // At least as tall as the sheet, so that controls sit in the middle of
+                        // it and what is pinned to the bottom is at the bottom, as in the
+                        // frontend's dialog. Taller content scrolls.
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
+                }
             }
             .background(Color.haCardBackground.ignoresSafeArea())
             .navigationTitle(title)
@@ -102,6 +107,8 @@ public struct DashboardMoreInfoView: View {
                     DashboardMoreInfoNumberView(entity: state, now: timeline.date)
                 case .humidifier:
                     DashboardMoreInfoHumidifierView(entity: state, now: timeline.date)
+                case .waterHeater:
+                    DashboardMoreInfoWaterHeaterView(entity: state)
                 case .vacuum:
                     DashboardMoreInfoVacuumView(entity: state, now: timeline.date)
                 case .update:
@@ -111,7 +118,7 @@ public struct DashboardMoreInfoView: View {
                 case let domain? where domain.detailsAreASwitch:
                     DashboardMoreInfoToggleView(entity: state, now: timeline.date)
                 default:
-                    DashboardMoreInfoHistoryView(entity: state, now: timeline.date)
+                    DashboardMoreInfoHistoryView(entity: state, now: timeline.date, onShowMore: onOpenFrontendDialog)
                 }
             }
         } else {

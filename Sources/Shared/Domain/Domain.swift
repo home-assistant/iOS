@@ -280,7 +280,7 @@ public extension Domain {
             image = .weatherPartlyCloudyIcon
         case .counter:
             image = .counterIcon
-        case .timer:
+        case .timer, .timerList:
             image = .timerOutlineIcon
         case .aiTask:
             image = .starFourPointsIcon
@@ -452,7 +452,7 @@ public extension Domain {
             return CoreStrings.componentWaterHeaterTitle
         case .weather:
             return CoreStrings.componentWeatherTitle
-        case .timer:
+        case .timer, .timerList:
             return CoreStrings.componentTimerTitle
         case .aiTask:
             return CoreStrings.componentAiTaskTitle
@@ -719,7 +719,7 @@ public extension Domain {
              .dateTime, .deviceTracker, .event, .geoLocation, .image, .inputDatetime, .inputNumber,
              .inputSelect, .inputText, .lawnMower, .mediaPlayer, .notify, .number, .remote, .schedule,
              .select, .siren, .stt, .sun, .text, .time, .tts, .update, .vacuum, .wakeWord, .waterHeater,
-             .weather, .counter, .timer, .aiTask, .configurator, .imageProcessing, .infrared, .plant,
+             .weather, .counter, .timer, .timerList, .aiTask, .configurator, .imageProcessing, .infrared, .plant,
              .radioFrequency, .tag:
             return nil // Read-only or complex domains
         }

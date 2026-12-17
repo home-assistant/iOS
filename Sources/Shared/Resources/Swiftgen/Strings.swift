@@ -4642,6 +4642,30 @@ public enum L10n {
       /// No activity found.
       public static var empty: String { return L10n.tr("Localizable", "native_home.logbook.empty") }
     }
+    public enum Media {
+      /// Browse media
+      public static var browse: String { return L10n.tr("Localizable", "native_home.media.browse") }
+      /// Join
+      public static var join: String { return L10n.tr("Localizable", "native_home.media.join") }
+      /// Next track
+      public static var nextTrack: String { return L10n.tr("Localizable", "native_home.media.next_track") }
+      /// Pause
+      public static var pause: String { return L10n.tr("Localizable", "native_home.media.pause") }
+      /// Play
+      public static var play: String { return L10n.tr("Localizable", "native_home.media.play") }
+      /// Previous track
+      public static var previousTrack: String { return L10n.tr("Localizable", "native_home.media.previous_track") }
+      /// Repeat mode
+      public static var `repeat`: String { return L10n.tr("Localizable", "native_home.media.repeat") }
+      /// Shuffle
+      public static var shuffle: String { return L10n.tr("Localizable", "native_home.media.shuffle") }
+      /// Stop
+      public static var stop: String { return L10n.tr("Localizable", "native_home.media.stop") }
+      /// Turn off
+      public static var turnOff: String { return L10n.tr("Localizable", "native_home.media.turn_off") }
+      /// Turn on
+      public static var turnOn: String { return L10n.tr("Localizable", "native_home.media.turn_on") }
+    }
     public enum Menu {
       /// Assist
       public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
@@ -4659,6 +4683,8 @@ public enum L10n {
       public static var showWebVersion: String { return L10n.tr("Localizable", "native_home.menu.show_web_version") }
     }
     public enum MoreInfo {
+      /// Activity
+      public static var activity: String { return L10n.tr("Localizable", "native_home.more_info.activity") }
       /// Current humidity
       public static var currentHumidity: String { return L10n.tr("Localizable", "native_home.more_info.current_humidity") }
       /// Current temperature
@@ -4667,6 +4693,8 @@ public enum L10n {
       public static var effect: String { return L10n.tr("Localizable", "native_home.more_info.effect") }
       /// Fan mode
       public static var fanMode: String { return L10n.tr("Localizable", "native_home.more_info.fan_mode") }
+      /// History
+      public static var history: String { return L10n.tr("Localizable", "native_home.more_info.history") }
       /// History and settings
       public static var historyAndSettings: String { return L10n.tr("Localizable", "native_home.more_info.history_and_settings") }
       /// Mode
@@ -4679,6 +4707,8 @@ public enum L10n {
       public static var press: String { return L10n.tr("Localizable", "native_home.more_info.press") }
       /// Run
       public static var run: String { return L10n.tr("Localizable", "native_home.more_info.run") }
+      /// Show more
+      public static var showMore: String { return L10n.tr("Localizable", "native_home.more_info.show_more") }
       /// Source
       public static var source: String { return L10n.tr("Localizable", "native_home.more_info.source") }
       public enum Alarm {
@@ -4686,6 +4716,36 @@ public enum L10n {
         public static var code: String { return L10n.tr("Localizable", "native_home.more_info.alarm.code") }
         /// Enter code
         public static var enterCode: String { return L10n.tr("Localizable", "native_home.more_info.alarm.enter_code") }
+        public enum Mode {
+          /// Away
+          public static var away: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.away") }
+          /// Custom
+          public static var custom: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.custom") }
+          /// Disarmed
+          public static var disarmed: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.disarmed") }
+          /// Home
+          public static var home: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.home") }
+          /// Night
+          public static var night: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.night") }
+          /// Vacation
+          public static var vacation: String { return L10n.tr("Localizable", "native_home.more_info.alarm.mode.vacation") }
+        }
+      }
+      public enum Fan {
+        public enum Speed {
+          /// High
+          public static var high: String { return L10n.tr("Localizable", "native_home.more_info.fan.speed.high") }
+          /// Low
+          public static var low: String { return L10n.tr("Localizable", "native_home.more_info.fan.speed.low") }
+          /// Medium
+          public static var medium: String { return L10n.tr("Localizable", "native_home.more_info.fan.speed.medium") }
+        }
+      }
+      public enum Light {
+        /// Set favorite color %li
+        public static func favoriteColor(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.light.favorite_color", p1)
+        }
       }
       public enum Update {
         /// Create backup before updating
@@ -4708,6 +4768,10 @@ public enum L10n {
         public static var start: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start") }
         /// Stop
         public static var stop: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.stop") }
+      }
+      public enum WaterHeater {
+        /// Target
+        public static var target: String { return L10n.tr("Localizable", "native_home.more_info.water_heater.target") }
       }
     }
     public enum OtherDevices {

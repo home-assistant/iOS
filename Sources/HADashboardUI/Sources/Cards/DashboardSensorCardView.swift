@@ -24,7 +24,7 @@ struct DashboardSensorCardView: View {
             // The icon is the colour of an icon that stands for no state; the line is the theme's
             // accent, unless the card names a colour for both.
             color: DashboardColor.color(named: card.color) ?? FrontendColors.stateIconColor.color,
-            value: number.map(DashboardEntityPresenter.format) ?? state.map(presenter.stateText)
+            value: number.map(context.presenter.format) ?? state.map(presenter.stateText)
                 ?? context.strings.entityNotFound,
             unit: number == nil ? nil : card.unit ?? state?.attributes.dictionary["unit_of_measurement"] as? String,
             // The value the sensor has now ends the line.

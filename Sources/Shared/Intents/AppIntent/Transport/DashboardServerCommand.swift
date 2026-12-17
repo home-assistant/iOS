@@ -29,4 +29,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case history = "history/history_during_period"
     /// What entities did over a period, as the logbook tells it.
     case logbook = "logbook/get_events"
+    /// Every state the server holds, in the order it holds them.
+    case states = "get_states"
+    /// What the frontend saved for the user alone under a key: their language and formats.
+    case frontendUserData = "frontend/get_user_data"
+    /// What integrations call their entities' states and attributes, in one language.
+    case translations = "frontend/get_translations"
 }

@@ -94,6 +94,8 @@ final class NativeHomeViewModel: ObservableObject {
     private static let reloadDelay: Duration = .seconds(1)
     private static let regenerateDelay: Duration = .milliseconds(300)
     private static let retryDelay: Duration = .seconds(5)
+    /// The language the server's names are read in when the app has none of its own to ask for.
+    private static let defaultLanguage = "en"
     private static let connectionPollInterval: Duration = .seconds(1)
     /// How long what was read is left to settle before it is saved for the next launch.
     private static let saveDelay: Duration = .seconds(2)
@@ -104,7 +106,7 @@ final class NativeHomeViewModel: ObservableObject {
         self.componentIcons = componentIcons
         let context = DashboardContext(
             strings: .app,
-            describer: .app(serverId: server.identifier.rawValue, icons: componentIcons)
+            describer: .app(icons: componentIcons)
         )
         let frontend = NativeHomeFrontendBridge(server: server)
         let client = DashboardServerClient(server: server)
@@ -255,7 +257,11 @@ final class NativeHomeViewModel: ObservableObject {
         // Which commands are worth sending depends on who the user is and what the server runs.
         let known = await loader.serverResponses(over: responses)
         data.applyServer(known)
-        guard var fresh = await loader.registryResponses(over: known, components: data.components) else {
+        guard var fresh = await loader.registryResponses(
+            over: known,
+            components: data.components,
+            fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
+        ) else {
             // Without areas and entities there is no home to draw. What is on screen stays, and
             // the server is asked again shortly: right after launch it may not be reachable yet.
             hasFailed = dashboard == nil
@@ -479,7 +485,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.update(
             hass: data.snapshot(states: context.states.all),
             platformIcons: data.platformIcons,
-            temperatureUnit: data.temperatureUnit
+            wording: data.wording(
+                fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
+            )
         )
         resolvedViews = [:]
         dashboard = resolver.homeDashboard(options: data.strategyOptions)
@@ -514,7 +522,7 @@ final class NativeHomeViewModel: ObservableObject {
         return resolved
     }
 
-    /// Whether a path is one of the summary panels (lights, climate, security) of a server that
+    /// Whether a path is one of the summary panels (lights, climate, security, maintenance) of a server that
     /// has them, which the native home draws as views of its own.
     private func isSummaryPanel(_ viewPath: String) -> Bool {
         HADashboardStrategyResolver.summaryPanels.contains(viewPath) && context.hass.panels.contains(viewPath)
@@ -526,6 +534,7 @@ final class NativeHomeViewModel: ObservableObject {
         case .light: return L10n.NativeHome.Summary.lights
         case .climate: return L10n.NativeHome.Summary.climate
         case .security: return L10n.NativeHome.Summary.security
+        case .maintenance: return L10n.NativeHome.Summary.maintenance
         default: return nil
         }
     }

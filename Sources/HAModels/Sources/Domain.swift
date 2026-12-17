@@ -63,6 +63,7 @@ public enum Domain: String, CaseIterable {
     case weather
     case counter
     case timer
+    case timerList = "timer_list"
     case aiTask = "ai_task"
     case configurator
     case imageProcessing = "image_processing"

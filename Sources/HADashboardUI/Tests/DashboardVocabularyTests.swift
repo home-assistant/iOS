@@ -139,32 +139,29 @@ struct DashboardVocabularyTests {
 
     // MARK: - Covers
 
-    @Test(arguments: ["awning", "door", "gate", "curtain"])
-    func aCoverOfTheseClassesOpensSideways(deviceClass: String) {
-        #expect(DeviceClass.opensSideways(deviceClass))
+    @Test(arguments: [
+        ("door", MaterialDesignIcons.doorOpenIcon, MaterialDesignIcons.doorClosedIcon),
+        ("gate", .gateOpenIcon, .gateIcon),
+        ("curtain", .arrowExpandHorizontalIcon, .arrowCollapseHorizontalIcon),
+        ("awning", .arrowDownIcon, .arrowUpIcon),
+    ])
+    func aCoverOfTheseClassesHasButtonsOfItsOwn(
+        deviceClass: String,
+        open: MaterialDesignIcons,
+        close: MaterialDesignIcons
+    ) {
+        #expect(DeviceClass.coverOpenIcon(deviceClass).name == open.name)
+        #expect(DeviceClass.coverCloseIcon(deviceClass).name == close.name)
     }
 
-    @Test func otherCoversOpenUpwards() {
-        #expect(!DeviceClass.opensSideways("blind"))
-        #expect(!DeviceClass.opensSideways("garage"))
-        #expect(!DeviceClass.opensSideways(nil))
-        #expect(!DeviceClass.opensSideways("something_new"))
+    @Test(arguments: ["blind", "garage", "shade", "shutter", "window", "damper", "something_new"])
+    func otherCoversOpenUpwards(deviceClass: String) {
+        #expect(DeviceClass.coverOpenIcon(deviceClass).name == MaterialDesignIcons.arrowUpIcon.name)
+        #expect(DeviceClass.coverCloseIcon(deviceClass).name == MaterialDesignIcons.arrowDownIcon.name)
     }
 
-    // MARK: - Attributes
-
-    @Test func measuredAttributesAreSpelledAsTheServerSendsThem() {
-        #expect(Set(MeasuredAttribute.allCases.map(\.rawValue)) == [
-            "brightness", "current_position", "current_tilt_position", "percentage", "current_humidity", "humidity",
-            "battery_level", "current_temperature", "temperature", "target_temp_low", "target_temp_high",
-            "apparent_temperature",
-        ])
-    }
-
-    @Test func aMeasuredAttributeKnowsItsUnitAndWhenItMeansSomething() {
-        #expect(MeasuredAttribute.brightness.unit == .brightness)
-        #expect(MeasuredAttribute.batteryLevel.unit == .percentage)
-        #expect(MeasuredAttribute.targetTemperatureLow.unit == .temperature)
-        #expect(MeasuredAttribute.allCases.filter(\.needsEntityOn) == [.brightness, .percentage])
+    @Test func aCoverWithNoClassOpensUpwards() {
+        #expect(DeviceClass.coverOpenIcon(nil).name == MaterialDesignIcons.arrowUpIcon.name)
+        #expect(DeviceClass.coverCloseIcon(nil).name == MaterialDesignIcons.arrowDownIcon.name)
     }
 }
