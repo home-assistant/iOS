@@ -37,6 +37,10 @@ struct DashboardSectionsView: View {
             }
             return (content, sidebar)
         }()
+        let needingMargin = DashboardSectionBackgroundAlignment.sectionsNeedingMargin(
+            sections.map { ($0.columnSpan, DashboardSectionBackground($0.raw["background"]) != nil) },
+            columnCount: contentColumns
+        )
         let showsContent = switchLabels == nil || !showsSidebar
         let showsSidebarSections = hasSidebar && (switchLabels == nil || showsSidebar)
 
@@ -59,10 +63,14 @@ struct DashboardSectionsView: View {
                     columnSpacing: columns.spacing,
                     rowSpacing: HADashboardColumns.rowSpacing
                 ) {
-                    ForEach(showsContent ? sections : []) { section in
+                    ForEach(Array((showsContent ? sections : []).enumerated()), id: \.element.id) { index, section in
                         let span = min(section.columnSpan, contentColumns)
-                        DashboardSectionView(section: section, columnSpan: span)
-                            .haDashboardGridCell(columns: span, rows: nil)
+                        DashboardSectionView(
+                            section: section,
+                            columnSpan: span,
+                            alignsWithBackground: needingMargin.contains(index)
+                        )
+                        .haDashboardGridCell(columns: span, rows: nil)
                     }
                 }
                 .haDashboardGridCell(columns: isStacked ? 1 : contentColumns, rows: nil)
