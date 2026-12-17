@@ -60,6 +60,7 @@ public struct HABigNumber: View {
         HStack(alignment: unitPosition == .top && parts.fraction.isEmpty ? .top : .bottom, spacing: .zero) {
             Text(parts.integer)
                 .font(.system(size: size))
+                .contentTransition(.numericText())
             // `.addon` in the frontend. The two positions differ in child order as well as axis —
             // a reversed column puts the unit above the decimals, a row puts it after them — so
             // they are spelled out rather than swapping a layout under one set of children.
@@ -73,6 +74,7 @@ public struct HABigNumber: View {
                     if !parts.fraction.isEmpty {
                         Text(parts.fraction)
                             .font(.system(size: size * 0.42))
+                            .contentTransition(.numericText())
                     }
                 }
                 .padding(.vertical, DesignSystem.Spaces.half)
@@ -81,6 +83,7 @@ public struct HABigNumber: View {
                     if !parts.fraction.isEmpty {
                         Text(parts.fraction)
                             .font(.system(size: size * 0.42))
+                            .contentTransition(.numericText())
                     }
                     if let unit {
                         Text(unit)

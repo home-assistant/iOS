@@ -54,6 +54,7 @@ public struct HAControlNumberButtons: View {
             Text(formattedValue)
                 // `--ha-font-size-m` at medium weight, as the frontend sets the value.
                 .font(.system(size: 14, weight: .medium))
+                .contentTransition(.numericText())
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .fixedSize()

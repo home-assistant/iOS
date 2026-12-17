@@ -52,6 +52,10 @@ public struct HATileIcon<Badge: View>: View {
             } else {
                 MaterialDesignIconsImage(icon: icon, size: 24)
                     .foregroundStyle(color)
+                    // A glyph that changes inside an animation gives way to the next one, where
+                    // an image would otherwise be swapped under the eye.
+                    .id(icon.name)
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
                     .frame(width: Self.size, height: Self.size)
                     .background {
                         if showsBackground {

@@ -66,6 +66,8 @@ public struct HABadge<Content: View>: View {
                             .foregroundStyle(.secondary)
                     }
                     content
+                        // A state that changes inside an animation rolls to what it now says.
+                        .contentTransition(.numericText())
                         .font(.system(size: 12, weight: .medium))
                 }
                 // `white-space: nowrap` in the frontend. A badge is as wide as its words: in a row

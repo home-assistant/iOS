@@ -34,6 +34,7 @@ public struct HATileInfo: View {
                 .font(.system(size: 14, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.tail)
+                .contentTransition(.opacity)
                 // San Francisco runs wider than the frontend's Roboto at the same size, so a name
                 // the browser fits can be a letter or two too long here. It is tightened before it
                 // is cut, but never set smaller: every tile's name is the same size.
@@ -51,6 +52,9 @@ public struct HATileInfo: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(minHeight: 16)
+                    // A state that changes inside an animation rolls to what it now says, figure
+                    // by figure, instead of being swapped.
+                    .contentTransition(.numericText())
             }
         }
         .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)

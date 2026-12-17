@@ -42,6 +42,7 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
         VStack(spacing: .zero) {
             Text(state)
                 .font(.system(size: 36))
+                .contentTransition(.numericText())
                 .foregroundStyle(isAccented ? Color.haPrimary : Color(uiColor: .label))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

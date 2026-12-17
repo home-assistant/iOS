@@ -1,5 +1,5 @@
-import Foundation
 import HAKit
+import SwiftUI
 
 /// The live states a dashboard draws from.
 ///
@@ -54,15 +54,24 @@ public final class DashboardStateStore: ObservableObject {
     }
 
     /// Takes the server's latest states and tells whoever is watching an entity that changed.
+    ///
+    /// The change is animated: every view drawn from a state moves to what it now shows, rather
+    /// than jumping to it.
     public func update(_ newStates: HACachedStates) {
-        states = newStates
-        for (entityId, observable) in observables {
-            let entity = newStates[entityId]
-            if observable.entity != entity {
-                observable.entity = entity
+        let animation = DashboardStateAnimation.animation(
+            isFirstStates: states.all.isEmpty,
+            reducesMotion: UIAccessibility.isReduceMotionEnabled
+        )
+        withAnimation(animation) {
+            states = newStates
+            for (entityId, observable) in observables {
+                let entity = newStates[entityId]
+                if observable.entity != entity {
+                    observable.entity = entity
+                }
             }
+            scheduleRevision()
         }
-        scheduleRevision()
     }
 
     /// Moves `revision` right away for a first change, then no more than once per interval while
@@ -72,7 +81,13 @@ public final class DashboardStateStore: ObservableObject {
             hasPendingRevision = true
             return
         }
-        revision += 1
+        // Inside the animation of the update that asked for it, or of its own when it comes later.
+        withAnimation(DashboardStateAnimation.animation(
+            isFirstStates: false,
+            reducesMotion: UIAccessibility.isReduceMotionEnabled
+        )) {
+            revision += 1
+        }
         revisionTask = Task { [weak self] in
             try? await Task.sleep(for: Self.revisionInterval)
             guard let self else {
