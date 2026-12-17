@@ -2306,6 +2306,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("Inline emphasis, code and links") {
                     HAMarkdownText("The **kitchen** light is _on_. Check `sensor.power`.")
                 },
+                .init("Centred, as in the header of a view") {
+                    HAMarkdownText("# Welcome\nTwo lights are on.").multilineTextAlignment(.center)
+                },
                 .init("Bulleted and numbered lists") {
                     HAMarkdownText("- Coffee\n- Toast\n  - Butter\n\n1. Unlock\n2. Disarm")
                 },

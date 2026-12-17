@@ -13,6 +13,9 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
     private let viewPath: String
     /// What the tab this is shown in puts in its bar, repeated on every screen of the native home.
     private let barItems: BarItems
+    /// Whether this is the tab on screen. Behind another tab it does not follow the app to
+    /// another view: it is shown where the app is when it comes back.
+    @State private var isOnScreen = false
 
     init(
         viewModel: NativeHomeViewModel,
@@ -73,12 +76,25 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
         }
         .onAppear {
             // Screens of another dashboard pushed while another tab was showing are not this one's.
+            isOnScreen = true
             viewModel.router.popDashboardRoutes()
-            viewModel.router.show(viewPath: viewPath)
+            // Told to push in the pass it comes on screen in, as when a link to an area arrives
+            // while another tab is showing, the stack draws the screen empty. One turn later it
+            // draws it.
+            let viewPath = viewPath
+            DispatchQueue.main.async {
+                viewModel.router.show(viewPath: viewPath)
+            }
+        }
+        .onDisappear {
+            isOnScreen = false
         }
         // The app moved from outside the stack, by a tab, a link or a notification: follow it.
         .onChange(of: viewPath) { viewPath in
-            viewModel.router.show(viewPath: viewPath)
+            // Behind another tab, it is shown when this one comes back on screen.
+            if isOnScreen {
+                viewModel.router.show(viewPath: viewPath)
+            }
         }
         // The stack moved: the page the app is on is the view on top of it.
         .onChange(of: viewModel.router.currentViewPath) { current in

@@ -1384,8 +1384,6 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.menu.edit_dashboard" = "Edit dashboard";
 "native_home.menu.edit_overview" = "Edit overview";
 "native_home.menu.label" = "More";
-"native_home.menu.notifications" = "Notifications";
-"native_home.menu.notifications_count" = "Notifications (%li)";
 "native_home.menu.search" = "Search Home Assistant";
 "native_home.more_info.activity" = "Activity";
 "native_home.more_info.add_to" = "Add to…";

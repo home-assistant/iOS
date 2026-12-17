@@ -18,22 +18,21 @@ struct NativeTabBarNotificationsToolbarItem: ToolbarContent {
             Button {
                 viewModel.open(notifications)
             } label: {
-                Label {
-                    Text(notifications.title)
-                } icon: {
-                    Image(uiImage: notifications.icon.image(ofSize: Constants.iconSize, color: .label))
-                        .renderingMode(.template)
-                        .overlay(alignment: .topTrailing) {
-                            NativeTabBarNotificationsBadge(
-                                count: notifications.badge,
-                                color: badgeColor,
-                                textColor: badgeTextColor
-                            )
-                        }
-                }
+                // The image itself and not a `Label`: the bar draws a label's icon without what is
+                // laid over it, and the count would be lost.
+                Image(uiImage: notifications.icon.image(ofSize: Constants.iconSize, color: .label))
+                    .renderingMode(.template)
+                    .overlay(alignment: .topTrailing) {
+                        NativeTabBarNotificationsBadge(
+                            count: notifications.badge,
+                            color: badgeColor,
+                            textColor: badgeTextColor
+                        )
+                    }
             }
             // The bell is the colour of the bar's other glyphs; the accent is for its badge.
             .tint(.primary)
+            .accessibilityLabel(notifications.title)
             .accessibilityValue(NativeTabBarNotificationsBadge.text(for: notifications.badge))
         }
     }

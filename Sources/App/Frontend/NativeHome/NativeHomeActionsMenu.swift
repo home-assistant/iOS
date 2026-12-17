@@ -2,9 +2,10 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// What the frontend keeps in a dashboard's overflow menu and in its sidebar: its search, Assist,
-/// the server's notifications and the editor of the page on screen. Assist and the notifications
-/// are screens of the app's; search and the editor have no native version yet, and say so.
+/// What the frontend keeps in a dashboard's overflow menu and in its sidebar: its search, Assist
+/// and the editor of the page on screen. Assist is a screen of the app's; search and the editor
+/// have no native version yet, and say so. The server's notifications have a bell of their own in
+/// the bar, before this menu.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
@@ -25,16 +26,6 @@ struct NativeHomeActionsMenu: View {
                     Label(L10n.NativeHome.Menu.assist, systemSymbol: .bubbleLeft)
                 }
             }
-            Button {
-                viewModel.showNotifications()
-            } label: {
-                Label(
-                    viewModel.notifications.isEmpty
-                        ? L10n.NativeHome.Menu.notifications
-                        : L10n.NativeHome.Menu.notificationsCount(viewModel.notifications.count),
-                    systemSymbol: viewModel.notifications.isEmpty ? .bell : .bellBadge
-                )
-            }
             if let editTitle {
                 Button(action: onEdit) {
                     Label(editTitle, systemSymbol: .pencil)
@@ -42,16 +33,6 @@ struct NativeHomeActionsMenu: View {
             }
         } label: {
             Image(systemSymbol: .ellipsis)
-                // The dot the frontend puts on its menu button while there are notifications.
-                .overlay(alignment: .topTrailing) {
-                    if !viewModel.notifications.isEmpty {
-                        Circle()
-                            .fill(Color.haWarningColor)
-                            .frame(width: 8, height: 8)
-                            .offset(x: 6, y: -6)
-                            .accessibilityHidden(true)
-                    }
-                }
         }
         // A bar button is the colour of the bar's other glyphs, not the accent's.
         .tint(.primary)

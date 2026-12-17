@@ -4685,12 +4685,6 @@ public enum L10n {
       public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
       /// More
       public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
-      /// Notifications
-      public static var notifications: String { return L10n.tr("Localizable", "native_home.menu.notifications") }
-      /// Notifications (%li)
-      public static func notificationsCount(_ p1: Int) -> String {
-        return L10n.tr("Localizable", "native_home.menu.notifications_count", p1)
-      }
       /// Search Home Assistant
       public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
     }

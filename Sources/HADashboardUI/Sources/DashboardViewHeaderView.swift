@@ -6,7 +6,6 @@ import SwiftUI
 /// It draws nothing for a view with neither.
 struct DashboardViewHeaderView: View {
     @EnvironmentObject private var context: DashboardContext
-    @Environment(\.dashboardViewColumns) private var viewColumns
 
     let view: HADashboardView
 
@@ -19,9 +18,11 @@ struct DashboardViewHeaderView: View {
             return true
         }
         let layout = view.header?.layout ?? .center
-        // The responsive layout is centered on a phone and spread out on a wide screen.
-        let isSpread = layout == .responsive && (viewColumns ?? 1) > 1
-        let alignment: HorizontalAlignment = layout == .start || isSpread ? .leading : .center
+        // `.layout { align-items: flex-start }`, `.layout.center { align-items: center }`: only the
+        // centred layout is centred. The responsive one starts at the leading edge like `start`
+        // on a phone; on a wide screen the frontend puts the badges beside the card, which is not
+        // drawn here yet.
+        let alignment: HorizontalAlignment = layout == .center ? .center : .leading
         let badgesFirst = view.header?.badgesPosition == .top
 
         if card != nil || !badges.isEmpty {

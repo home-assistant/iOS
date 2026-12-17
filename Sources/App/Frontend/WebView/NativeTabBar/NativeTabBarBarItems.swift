@@ -5,17 +5,15 @@ import SwiftUI
 /// notifications bell.
 ///
 /// Whatever is drawn over a tab's page with a bar of its own (the App Labs native home) shows the
-/// same items, so the bar does not change from one tab to the next.
+/// avatar from here too, so the bar does not change from one tab to the next.
 @available(iOS 26, *)
 struct NativeTabBarBarItems: ToolbarContent {
     let viewModel: NativeTabBarViewModel
     let avatar: UIImage
     /// False where the bar runs along the bottom: the avatar and the bell are in the More tab there.
     let isShown: Bool
-    /// Whether the bell is among them. The native home shows the picture alone where there is no
-    /// vertical bar to gather the tab's buttons in.
-    var showsNotifications = true
-    /// Whether they are in the native home's bar, which has no gear: the picture's menu has Settings then.
+    /// Whether they are in the native home's bar. It has no gear, so the picture's menu has
+    /// Settings then, and it has a bell of its own, which counts the notifications its own screen lists.
     var isInNativeHome = false
 
     var body: some ToolbarContent {
@@ -28,7 +26,7 @@ struct NativeTabBarBarItems: ToolbarContent {
                     isInNativeHome: isInNativeHome
                 )
             }
-            if showsNotifications, let notifications = viewModel.notificationsItem {
+            if !isInNativeHome, let notifications = viewModel.notificationsItem {
                 NativeTabBarNotificationsToolbarItem(
                     viewModel: viewModel,
                     notifications: notifications,

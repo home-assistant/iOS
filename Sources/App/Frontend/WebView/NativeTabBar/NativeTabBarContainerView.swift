@@ -42,7 +42,6 @@ struct NativeTabBarContainerView: View {
             viewModel: viewModel,
             avatar: avatar,
             isShown: true,
-            showsNotifications: hasVerticalBar,
             isInNativeHome: true
         )
     }

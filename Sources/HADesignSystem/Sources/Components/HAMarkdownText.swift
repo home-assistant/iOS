@@ -8,7 +8,12 @@ import SwiftUI
 /// `AttributedString`'s Markdown parser, which handles emphasis, code spans and links well. That
 /// split is the whole point — Foundation drops headings, bullets and fences, and this puts them
 /// back.
+///
+/// Its blocks are set where `multilineTextAlignment(_:)` says, as the frontend's follow
+/// `text-align`: centred in the header of a view, leading anywhere else.
 public struct HAMarkdownText: View {
+    @Environment(\.multilineTextAlignment) private var textAlignment
+
     /// Indent per nesting level in a list, matching the step the frontend's `ul` gets from its
     /// default padding.
     private static let listIndent: CGFloat = 16
@@ -26,12 +31,20 @@ public struct HAMarkdownText: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        VStack(alignment: alignment.horizontal, spacing: DesignSystem.Spaces.one) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 view(for: block)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: alignment)
+    }
+
+    private var alignment: Alignment {
+        switch textAlignment {
+        case .leading: .leading
+        case .center: .center
+        case .trailing: .trailing
+        }
     }
 
     @ViewBuilder
