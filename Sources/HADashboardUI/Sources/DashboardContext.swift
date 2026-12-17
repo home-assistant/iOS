@@ -39,6 +39,16 @@ public final class DashboardContext: ObservableObject {
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
+    /// What an entity has to do with, by kind: the reply of the server's `search/related`, or
+    /// `nil` when it could not be read. Set by whoever hosts the dashboard.
+    public var loadRelatedItems: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
+    /// An entity's entry in the entity registry, in full, or `nil` when it has none. Set by
+    /// whoever hosts the dashboard.
+    public var loadEntitySettings: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
+    /// Changes fields of an entity's entry in the entity registry. Answers with what went wrong,
+    /// or `nil` when it worked. Set by whoever hosts the dashboard.
+    public var saveEntitySettings: (_ entityId: String, _ changes: [String: HADashboardValue]) async
+        -> String? = { _, _ in nil }
     /// Follows a weather entity's forecast of one type (`daily`, `hourly`, `twice_daily`) for as
     /// long as the stream is read: each element is the whole forecast, as the server sends it. Set
     /// by whoever hosts the dashboard.

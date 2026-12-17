@@ -95,6 +95,38 @@ struct DashboardServerClient {
         return (HADashboardValue(jsonText: reply)?.arrayValue ?? []).reversed()
     }
 
+    // MARK: - An entity's own screens
+
+    /// What an entity has to do with, by kind.
+    func relatedItems(of entityId: String) async -> HADashboardValue? {
+        let reply = try? await GetRelatedItemsAppIntent(serverId: serverId, entityId: entityId).perform().value
+        return HADashboardValue(jsonText: reply)
+    }
+
+    /// An entity's entry in the entity registry, in full.
+    func entitySettings(of entityId: String) async -> HADashboardValue? {
+        let reply = try? await GetEntityRegistryEntryAppIntent(serverId: serverId, entityId: entityId)
+            .perform().value
+        return HADashboardValue(jsonText: reply)
+    }
+
+    /// Changes fields of an entity's entry in the entity registry.
+    ///
+    /// - Returns: what went wrong, in words, or `nil` when the server took the change.
+    func saveEntitySettings(of entityId: String, changes: [String: HADashboardValue]) async -> String? {
+        guard let json = HADashboardValue.object(changes).jsonText else {
+            return L10n.AppIntents.Error.invalidResponse
+        }
+        do {
+            _ = try await UpdateEntityRegistryEntryAppIntent(serverId: serverId, entityId: entityId, changes: json)
+                .perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: saving the settings of \(entityId) failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Forecasts
 
     /// A weather entity's forecast, which the server only gives to a subscription. It lasts as

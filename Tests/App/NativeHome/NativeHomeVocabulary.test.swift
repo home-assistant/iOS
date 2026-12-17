@@ -45,13 +45,16 @@ struct NativeHomeVocabularyTests {
         (.states, "get_states"),
         (.frontendUserData, "frontend/get_user_data"),
         (.translations, "frontend/get_translations"),
+        (.related, "search/related"),
+        (.entityRegistryEntry, "config/entity_registry/get"),
+        (.updateEntityRegistryEntry, "config/entity_registry/update"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 18)
+        #expect(DashboardServerCommand.allCases.count == 21)
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

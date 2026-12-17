@@ -127,6 +127,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
         context.forecasts = { client.forecasts(of: $0, type: $1) }
+        context.loadRelatedItems = { await client.relatedItems(of: $0) }
+        context.loadEntitySettings = { await client.entitySettings(of: $0) }
+        context.saveEntitySettings = { await client.saveEntitySettings(of: $0, changes: $1) }
         // Whoever watches this object sees where the user is too.
         router.objectWillChange
             .sink { [weak self] _ in

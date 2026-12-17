@@ -4687,26 +4687,36 @@ public enum L10n {
     public enum MoreInfo {
       /// Activity
       public static var activity: String { return L10n.tr("Localizable", "native_home.more_info.activity") }
+      /// Add to…
+      public static var addTo: String { return L10n.tr("Localizable", "native_home.more_info.add_to") }
       /// Current humidity
       public static var currentHumidity: String { return L10n.tr("Localizable", "native_home.more_info.current_humidity") }
       /// Current temperature
       public static var currentTemperature: String { return L10n.tr("Localizable", "native_home.more_info.current_temperature") }
+      /// Details
+      public static var details: String { return L10n.tr("Localizable", "native_home.more_info.details") }
+      /// Device info
+      public static var deviceInfo: String { return L10n.tr("Localizable", "native_home.more_info.device_info") }
       /// Effect
       public static var effect: String { return L10n.tr("Localizable", "native_home.more_info.effect") }
       /// Fan mode
       public static var fanMode: String { return L10n.tr("Localizable", "native_home.more_info.fan_mode") }
       /// History
       public static var history: String { return L10n.tr("Localizable", "native_home.more_info.history") }
-      /// History and settings
-      public static var historyAndSettings: String { return L10n.tr("Localizable", "native_home.more_info.history_and_settings") }
+      /// Menu
+      public static var menu: String { return L10n.tr("Localizable", "native_home.more_info.menu") }
       /// Mode
       public static var mode: String { return L10n.tr("Localizable", "native_home.more_info.mode") }
       /// Preset
       public static var preset: String { return L10n.tr("Localizable", "native_home.more_info.preset") }
       /// Press
       public static var press: String { return L10n.tr("Localizable", "native_home.more_info.press") }
+      /// Related
+      public static var related: String { return L10n.tr("Localizable", "native_home.more_info.related") }
       /// Run
       public static var run: String { return L10n.tr("Localizable", "native_home.more_info.run") }
+      /// Settings
+      public static var settings: String { return L10n.tr("Localizable", "native_home.more_info.settings") }
       /// Show more
       public static var showMore: String { return L10n.tr("Localizable", "native_home.more_info.show_more") }
       /// Source
@@ -4773,6 +4783,26 @@ public enum L10n {
         /// Tilt position
         public static var tiltPosition: String { return L10n.tr("Localizable", "native_home.more_info.cover.tilt_position") }
       }
+      public enum Details {
+        /// Attributes
+        public static var attributes: String { return L10n.tr("Localizable", "native_home.more_info.details.attributes") }
+        /// Copies the value
+        public static var copy: String { return L10n.tr("Localizable", "native_home.more_info.details.copy") }
+        /// Entity
+        public static var entity: String { return L10n.tr("Localizable", "native_home.more_info.details.entity") }
+        /// ID
+        public static var entityId: String { return L10n.tr("Localizable", "native_home.more_info.details.entity_id") }
+        /// Last changed
+        public static var lastChanged: String { return L10n.tr("Localizable", "native_home.more_info.details.last_changed") }
+        /// Last updated
+        public static var lastUpdated: String { return L10n.tr("Localizable", "native_home.more_info.details.last_updated") }
+        /// None
+        public static var `none`: String { return L10n.tr("Localizable", "native_home.more_info.details.none") }
+        /// State
+        public static var state: String { return L10n.tr("Localizable", "native_home.more_info.details.state") }
+        /// Toggle YAML mode
+        public static var yaml: String { return L10n.tr("Localizable", "native_home.more_info.details.yaml") }
+      }
       public enum Fan {
         public enum Speed {
           /// High
@@ -4802,6 +4832,54 @@ public enum L10n {
         public static func favoriteColor(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.more_info.light.favorite_color", p1)
         }
+      }
+      public enum Related {
+        /// Area
+        public static var area: String { return L10n.tr("Localizable", "native_home.more_info.related.area") }
+        /// Automations
+        public static var automation: String { return L10n.tr("Localizable", "native_home.more_info.related.automation") }
+        /// Device
+        public static var device: String { return L10n.tr("Localizable", "native_home.more_info.related.device") }
+        /// No related items found.
+        public static var empty: String { return L10n.tr("Localizable", "native_home.more_info.related.empty") }
+        /// Entities
+        public static var entity: String { return L10n.tr("Localizable", "native_home.more_info.related.entity") }
+        /// Groups
+        public static var group: String { return L10n.tr("Localizable", "native_home.more_info.related.group") }
+        /// Integration
+        public static var integration: String { return L10n.tr("Localizable", "native_home.more_info.related.integration") }
+        /// Scenes
+        public static var scene: String { return L10n.tr("Localizable", "native_home.more_info.related.scene") }
+        /// Scripts
+        public static var script: String { return L10n.tr("Localizable", "native_home.more_info.related.script") }
+      }
+      public enum Settings {
+        /// Area
+        public static var area: String { return L10n.tr("Localizable", "native_home.more_info.settings.area") }
+        /// Cannot change status. Disabled by %@.
+        public static func disabledBy(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.settings.disabled_by", String(describing: p1))
+        }
+        /// Enabled
+        public static var enabled: String { return L10n.tr("Localizable", "native_home.more_info.settings.enabled") }
+        /// Disabled entities will not be added to Home Assistant.
+        public static var enabledDescription: String { return L10n.tr("Localizable", "native_home.more_info.settings.enabled_description") }
+        /// Entity ID
+        public static var entityId: String { return L10n.tr("Localizable", "native_home.more_info.settings.entity_id") }
+        /// The settings could not be saved
+        public static var failed: String { return L10n.tr("Localizable", "native_home.more_info.settings.failed") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.more_info.settings.icon") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.more_info.settings.name") }
+        /// This entity has no settings to change.
+        public static var unavailable: String { return L10n.tr("Localizable", "native_home.more_info.settings.unavailable") }
+        /// Update
+        public static var update: String { return L10n.tr("Localizable", "native_home.more_info.settings.update") }
+        /// Use device area
+        public static var useDeviceArea: String { return L10n.tr("Localizable", "native_home.more_info.settings.use_device_area") }
+        /// Visible
+        public static var visible: String { return L10n.tr("Localizable", "native_home.more_info.settings.visible") }
       }
       public enum Update {
         /// Create backup before updating

@@ -298,6 +298,11 @@ struct DashboardEntityPresenter {
         (try? NumberFormatting.formatNumber(.number(number), locale)) ?? "\(number)"
     }
 
+    /// A date and a time to the second: "August 10, 2021 at 9:15:24 PM".
+    func dateTimeWithSecondsText(_ date: Date) -> String {
+        DateTimeFormatting.formatDateTimeWithSeconds(date, locale, configuration)
+    }
+
     /// A date in words: "August 10, 2021".
     func dateText(_ date: Date) -> String {
         DateFormatting.formatDate(date, locale, configuration)

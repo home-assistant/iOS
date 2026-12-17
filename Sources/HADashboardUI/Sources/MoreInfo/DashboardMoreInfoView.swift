@@ -6,12 +6,15 @@ import SwiftUI
 /// bar of the system's. The app's side of the frontend's more-info dialog, whose own header it
 /// does not copy: a sheet of the app looks like the app's other sheets.
 ///
-/// A domain with controls gets them; any other gets its state over its history. What the
-/// frontend's dialog has beyond that (the logbook, the entity's settings) stays the frontend's:
-/// `onOpenFrontendDialog` hands over to it.
+/// A domain with controls gets them; any other gets its row over its history and activity. The
+/// buttons of the frontend's dialog header are in the bar, each opening a screen of the sheet:
+/// the entity's history, its settings, what it is related to and everything the server says of
+/// it. What has no native version yet (adding the entity to something, a lock's keypad, the
+/// media browser) is the frontend's: `onOpenFrontendDialog` hands over to it.
 public struct DashboardMoreInfoView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
+    @State private var path: [DashboardMoreInfoRoute] = []
 
     private let onClose: () -> Void
     private let onOpenFrontendDialog: () -> Void
@@ -54,7 +57,7 @@ public struct DashboardMoreInfoView: View {
         // device is not said twice.
         let breadcrumb = [entityContext.area?.name, entityContext.device?.displayName].compactMap { $0 }
             .filter { !$0.isEmpty && $0 != title }
-        NavigationStack {
+        NavigationStack(path: $path) {
             GeometryReader { proxy in
                 ScrollView {
                     details
@@ -78,12 +81,72 @@ public struct DashboardMoreInfoView: View {
                     CloseButton(alternativeAction: onClose)
                         .tint(.primary)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onOpenFrontendDialog) {
-                        Image(systemSymbol: .chartXyaxisLine)
+                // What the frontend's dialog has in its header: the entity's history, and for
+                // an administrator its settings and a menu of the rest.
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if let state = entity.entity, DashboardMoreInfoHistorySections.hasOwnScreen(for: state) {
+                        Button {
+                            path.append(.history)
+                        } label: {
+                            Image(systemSymbol: .chartXyaxisLine)
+                        }
+                        .accessibilityLabel(context.strings.history)
                     }
-                    .tint(.primary)
-                    .accessibilityLabel(context.strings.historyAndSettings)
+                    if context.hass.user?.isAdmin == true, entity.entity != nil {
+                        Button {
+                            path.append(.settings)
+                        } label: {
+                            Image(systemSymbol: .gearshape)
+                        }
+                        .accessibilityLabel(context.strings.moreInfoSettings)
+                        Menu {
+                            Button(action: onOpenFrontendDialog) {
+                                Label(context.strings.moreInfoAddTo, systemSymbol: .plusSquareOnSquare)
+                            }
+                            Divider()
+                            if let deviceId = entityContext.device?.id {
+                                Button {
+                                    context
+                                        .perform(.navigate(
+                                            path: RelatedItemKind.device
+                                                .settingsPath(for: deviceId) ?? ""
+                                        ))
+                                } label: {
+                                    Label(context.strings.moreInfoDeviceInfo, systemSymbol: .laptopcomputerAndIphone)
+                                }
+                            }
+                            Button {
+                                path.append(.related)
+                            } label: {
+                                Label(context.strings.moreInfoRelated, systemSymbol: .link)
+                            }
+                            Button {
+                                path.append(.details)
+                            } label: {
+                                Label(context.strings.moreInfoDetails, systemSymbol: .infoCircle)
+                            }
+                        } label: {
+                            Image(systemSymbol: .ellipsis)
+                        }
+                        .accessibilityLabel(context.strings.moreInfoMenu)
+                    }
+                }
+            }
+            .tint(.primary)
+            .navigationDestination(for: DashboardMoreInfoRoute.self) { route in
+                switch route {
+                case .history:
+                    if let state = entity.entity {
+                        DashboardMoreInfoHistoryScreen(entity: state, onShowMore: onOpenFrontendDialog)
+                    }
+                case .settings:
+                    DashboardMoreInfoSettingsScreen(entityId: entity.entityId)
+                case .related:
+                    DashboardMoreInfoRelatedScreen(entityId: entity.entityId)
+                case .details:
+                    if let state = entity.entity {
+                        DashboardMoreInfoDetailsScreen(entity: state)
+                    }
                 }
             }
         }

@@ -35,4 +35,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case frontendUserData = "frontend/get_user_data"
     /// What integrations call their entities' states and attributes, in one language.
     case translations = "frontend/get_translations"
+    /// What an item (an entity, a device, an area) has to do with.
+    case related = "search/related"
+    /// One entity's entry in the entity registry, in full.
+    case entityRegistryEntry = "config/entity_registry/get"
+    /// Changes fields of one entity's entry in the entity registry.
+    case updateEntityRegistryEntry = "config/entity_registry/update"
 }

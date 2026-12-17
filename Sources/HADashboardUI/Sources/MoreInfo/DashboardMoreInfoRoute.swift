@@ -1,0 +1,8 @@
+/// A screen of an entity's details behind its first one: what the buttons of the frontend's
+/// dialog header open (`MoreInfoView` in `ha-more-info-dialog`).
+enum DashboardMoreInfoRoute: String, Hashable, CaseIterable {
+    case history
+    case settings
+    case related
+    case details
+}

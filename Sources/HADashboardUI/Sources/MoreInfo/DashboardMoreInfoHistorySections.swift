@@ -17,6 +17,9 @@ struct DashboardMoreInfoHistorySections: View {
     let now: Date
     /// Opens the frontend's own history and logbook for the entity.
     var onShowMore: (() -> Void)?
+    /// Whether the sections are a screen of their own, which the history button of a domain with
+    /// its own details opens: the domain's details then do not keep them out.
+    var isOwnScreen = false
 
     /// How far back the frontend's dialog looks.
     private static let hours = 24
@@ -28,22 +31,32 @@ struct DashboardMoreInfoHistorySections: View {
             || attributes["unit_of_measurement"] != nil || attributes["state_class"] != nil
     }
 
-    /// `computeShowHistoryComponent`, for a domain without details of its own.
-    static func showsHistory(for entity: HAEntity) -> Bool {
+    /// `computeShowHistoryComponent`, under the details of a domain without details of its own
+    /// or, `onOwnScreen`, for any domain.
+    static func showsHistory(for entity: HAEntity, onOwnScreen: Bool = false) -> Bool {
         let domain = Domain(entityId: entity.entityId)
-        return domain?.hasOwnDetails != true && domain?.hidesHistoryInDetails != true
+        return (onOwnScreen || domain?.hasOwnDetails != true) && domain?.hidesHistoryInDetails != true
     }
 
-    /// `computeShowLogBookComponent`, for a domain without details of its own.
-    static func showsActivity(for entity: HAEntity) -> Bool {
+    /// `computeShowLogBookComponent`, under the same condition.
+    static func showsActivity(for entity: HAEntity, onOwnScreen: Bool = false) -> Bool {
         let domain = Domain(entityId: entity.entityId)
-        guard domain?.hasOwnDetails != true, domain?.hidesHistoryInDetails != true else { return false }
+        guard onOwnScreen || domain?.hasOwnDetails != true, domain?.hidesHistoryInDetails != true else {
+            return false
+        }
         return domain?.isContinuous != true && !(domain == .sensor && isNumeric(entity))
+    }
+
+    /// `_shouldShowHistory`: whether an entity's details have a button to a screen of its history,
+    /// which a domain with details of its own has when there is any history to show.
+    static func hasOwnScreen(for entity: HAEntity) -> Bool {
+        Domain(entityId: entity.entityId)?.hasOwnDetails == true
+            && (showsHistory(for: entity, onOwnScreen: true) || showsActivity(for: entity, onOwnScreen: true))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-            if Self.showsHistory(for: entity) {
+            if Self.showsHistory(for: entity, onOwnScreen: isOwnScreen) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     HAMoreInfoSectionHeader(
                         title: context.strings.history,
@@ -53,7 +66,7 @@ struct DashboardMoreInfoHistorySections: View {
                     chart
                 }
             }
-            if Self.showsActivity(for: entity) {
+            if Self.showsActivity(for: entity, onOwnScreen: isOwnScreen) {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     HAMoreInfoSectionHeader(
                         title: context.strings.activity,
@@ -73,12 +86,12 @@ struct DashboardMoreInfoHistorySections: View {
     }
 
     private func loadHistory() async -> [DashboardHistoryPoint] {
-        guard Self.showsHistory(for: entity) else { return [] }
+        guard Self.showsHistory(for: entity, onOwnScreen: isOwnScreen) else { return [] }
         return await context.loadStateHistory(entity.entityId, Self.hours)
     }
 
     private func loadActivity() async -> [HADashboardValue] {
-        guard Self.showsActivity(for: entity) else { return [] }
+        guard Self.showsActivity(for: entity, onOwnScreen: isOwnScreen) else { return [] }
         return await context.loadLogbook([entity.entityId], Self.hours)
     }
 
