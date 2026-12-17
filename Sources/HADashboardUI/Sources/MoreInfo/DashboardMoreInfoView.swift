@@ -129,8 +129,9 @@ public struct DashboardMoreInfoView: View {
     private var details: some View {
         if let state = entity.entity {
             // The time since the last change is words ("5 minutes ago") everywhere but on a
-            // media player, whose position moves by the second.
-            TimelineView(.periodic(from: .now, by: state.domain == Domain.mediaPlayer.rawValue ? 1 : 30)) { timeline in
+            // media player and a timer, which move by the second.
+            let ticksBySecond = [Domain.mediaPlayer.rawValue, Domain.timer.rawValue].contains(state.domain)
+            TimelineView(.periodic(from: .now, by: ticksBySecond ? 1 : 30)) { timeline in
                 if DashboardMoreInfoHistorySections.showsHistory(for: state) {
                     // A row of the entity's own, then what it read and did: `ha-more-info-info`.
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
@@ -162,8 +163,25 @@ public struct DashboardMoreInfoView: View {
             DashboardMoreInfoFanView(entity: state, now: now)
         case .mediaPlayer:
             DashboardMoreInfoMediaPlayerView(entity: state, now: now)
-        case .scene, .script, .button, .inputButton:
+        case .scene, .button, .inputButton:
             DashboardMoreInfoSceneView(entity: state, now: now)
+        case .script:
+            DashboardMoreInfoScriptView(entity: state, now: now)
+        case .automation:
+            DashboardMoreInfoAutomationView(entity: state, now: now)
+        case .counter:
+            DashboardMoreInfoCounterView(entity: state, now: now)
+        case .sun:
+            DashboardMoreInfoSunView(entity: state, now: now)
+        case .remote:
+            DashboardMoreInfoRemoteView(entity: state, now: now)
+        case .timer:
+            DashboardMoreInfoTimerView(entity: state, now: now)
+        case .group:
+            DashboardMoreInfoGroupView(entity: state, now: now) { member in
+                // The members' kind's own details, which never is a group again.
+                AnyView(controls(for: member, now: now))
+            }
         case .number, .inputNumber:
             DashboardMoreInfoNumberView(entity: state, now: now)
         case .select, .inputSelect:

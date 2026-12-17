@@ -123,6 +123,7 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadEntitySettings = { await client.entitySettings(of: $0) }
         context.loadConvertibleUnits = { await client.convertibleUnits(for: $0, deviceClass: $1) }
         context.loadAutomaticEntityId = { await client.automaticEntityId(of: $0) }
+        context.loadScriptConfiguration = { await client.scriptConfiguration(of: $0) }
         context.saveEntitySettings = { await client.saveEntitySettings(of: $0, changes: $1) }
         context.removeEntity = { await client.removeEntity($0) }
         // What the app itself can add an entity to.

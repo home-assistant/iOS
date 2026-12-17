@@ -32,17 +32,29 @@ public struct HARelativeTime: View {
         self.style = style
     }
 
+    /// The words for `date` as seen from `now`.
+    ///
     /// `Date.RelativeFormatStyle` always measures against the current instant, so the reference date
-    /// goes through `RelativeDateTimeFormatter`, which takes one.
-    private var text: String {
+    /// goes through `RelativeDateTimeFormatter`, which takes one. It names what has a name, as the
+    /// frontend's `Intl.RelativeTimeFormat` does with `numeric: "auto"`: "now" and "yesterday"
+    /// rather than "in 0 seconds" and "1 day ago".
+    public static func text(for date: Date, relativeTo now: Date, locale: Locale, style: Style = .full) -> String {
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = locale
         formatter.unitsStyle = style.formatterStyle
+        formatter.dateTimeStyle = .named
         return formatter.localizedString(for: date, relativeTo: now)
     }
 
+    /// When something last changed, as seen from `now`. A change that came in after `now` was
+    /// read, which a view refreshed on a timer sees all the time, happened now rather than in a
+    /// few seconds.
+    public static func text(forChangeAt date: Date, relativeTo now: Date, locale: Locale) -> String {
+        text(for: min(date, now), relativeTo: now, locale: locale)
+    }
+
     public var body: some View {
-        Text(text)
+        Text(Self.text(for: date, relativeTo: now, locale: locale, style: style))
     }
 }
 

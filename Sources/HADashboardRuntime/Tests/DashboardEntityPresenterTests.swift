@@ -233,6 +233,27 @@ struct DashboardEntityPresenterTests {
         ))
     }
 
+    @Test func anIconOnARowKeepsTheIconsColourAtRest() throws {
+        let presenter = presenter()
+        // A tile at rest is grey; the icon beside a name stays as every icon is.
+        let off = try entity("remote.tv", "off")
+        #expect(presenter.themedBadgeColor(entity: off) == DashboardEntityColor(
+            isActive: false,
+            themeVariables: ["--state-remote-off-color", "--state-remote-inactive-color"],
+            fallback: .icon
+        ))
+        let on = try entity("light.counter", "on", ["rgb_color": [255, 0, 0]])
+        #expect(presenter.themedBadgeColor(entity: on) == presenter.themedColor(entity: on))
+    }
+
+    @Test func aGroupStandingInForALightHasTheLightsColour() throws {
+        let members = [try entity("light.lamp", "on", ["rgb_color": [255, 0, 0]])]
+        let group = try entity("group.lights", "on", ["entity_id": ["light.lamp"]])
+        let shown = try #require(GroupRules.entityAsMemberDomain(group, members: members))
+        #expect(presenter().themedColor(entity: shown).lightRGB == [255, 0, 0])
+        #expect(presenter().themedColor(entity: group).lightRGB == nil)
+    }
+
     @Test func aPersonsColourIsNotTheirTiles() throws {
         let home = try entity("person.bruno", "home")
         // Where they are is said by a badge: the tile itself only has the colour of anything active.

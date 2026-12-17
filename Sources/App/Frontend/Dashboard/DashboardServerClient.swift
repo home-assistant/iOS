@@ -143,6 +143,13 @@ struct DashboardServerClient {
         return HADashboardValue(jsonText: reply)?[entityId]?.stringValue
     }
 
+    /// A script as it was written: its description and the fields it asks for.
+    func scriptConfiguration(of entityId: String) async -> HADashboardValue? {
+        let reply = try? await GetScriptConfigurationAppIntent(serverId: serverId, entityId: entityId)
+            .perform().value
+        return HADashboardValue(jsonText: reply)?["config"]
+    }
+
     /// Changes fields of an entity's entry in the entity registry.
     ///
     /// - Returns: what went wrong, in words, or `nil` when the server took the change.

@@ -56,7 +56,7 @@ public struct HAMoreInfoStateHeader<Accessory: View>: View {
                         } else if showsAbsoluteTime {
                             HAAbsoluteTime(date: lastChanged, now: now)
                         } else {
-                            HARelativeTime(date: lastChanged, now: now)
+                            HARelativeTime(date: min(lastChanged, now), now: now)
                         }
                     }
                     .font(.system(size: 16, weight: .medium))

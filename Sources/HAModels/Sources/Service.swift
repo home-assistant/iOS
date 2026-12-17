@@ -72,4 +72,9 @@ public enum Service: String, CaseIterable {
     case install = "install"
     case cleanSpot = "clean_spot"
     case selectSource = "select_source"
+    case increment = "increment"
+    case decrement = "decrement"
+    case reset = "reset"
+    case cancel = "cancel"
+    case finish = "finish"
 }

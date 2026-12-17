@@ -122,10 +122,7 @@ public struct HAMoreInfoWeather: View {
     }
 
     private var lastChangedText: String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = locale
-        formatter.unitsStyle = .full
-        return formatter.localizedString(for: lastChanged, relativeTo: now)
+        HARelativeTime.text(forChangeAt: lastChanged, relativeTo: now, locale: locale)
     }
 
     private static let iconSize: CGFloat = 64

@@ -99,7 +99,7 @@ struct ServiceTests {
 
         // Test case count
         #expect(
-            Service.allCases.count == 71,
+            Service.allCases.count == 76,
             "Service enum should have 71 cases, but has \(Service.allCases.count). Cases: \(Service.allCases.map(\.rawValue).joined(separator: ", "))"
         )
     }
@@ -124,6 +124,11 @@ struct ServiceTests {
         (.volumeMute, "volume_mute"), (.volumeDown, "volume_down"), (.volumeUp, "volume_up"), (.skip, "skip"),
         (.clearSkipped, "clear_skipped"), (.install, "install"), (.cleanSpot, "clean_spot"),
         (.selectSource, "select_source"),
+        (.increment, "increment"),
+        (.decrement, "decrement"),
+        (.reset, "reset"),
+        (.cancel, "cancel"),
+        (.finish, "finish"),
     ])
     func dashboardActionsAreNamedAsTheServerNamesThem(service: Service, name: String) {
         #expect(service.rawValue == name)

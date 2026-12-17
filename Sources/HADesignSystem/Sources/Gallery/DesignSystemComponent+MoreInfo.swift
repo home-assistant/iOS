@@ -158,6 +158,32 @@ extension DesignSystemComponent {
                         Text("0 items")
                     }
                 },
+                .init("With a toggle") {
+                    HAMoreInfoStateCard(
+                        name: "Morning lights",
+                        icon: .robotIcon,
+                        color: FrontendColors.stateActiveColor.color,
+                        lastChanged: Self.sampleDate.addingTimeInterval(-420),
+                        now: Self.sampleDate
+                    ) {
+                        HAEntityToggle(
+                            isOn: true,
+                            label: "Toggle Morning lights",
+                            turnOnLabel: "Turn on Morning lights",
+                            turnOffLabel: "Turn off Morning lights"
+                        ) { _ in }
+                    }
+                },
+                .init("Name only, as a member of a group") {
+                    HAMoreInfoStateCard(name: "Kitchen lights", icon: .lightbulbIcon) {
+                        HAEntityToggle(
+                            isOn: false,
+                            label: "Toggle Kitchen lights",
+                            turnOnLabel: "Turn on Kitchen lights",
+                            turnOffLabel: "Turn off Kitchen lights"
+                        ) { _ in }
+                    }
+                },
             ]
         case .moreInfoCommandBar:
             [
@@ -787,6 +813,115 @@ extension DesignSystemComponent {
                     )
                 }
             }
+        case .moreInfoAutomation:
+            [
+                .init("Ran two hours ago") {
+                    HAMoreInfoAutomation(
+                        lastTriggeredLabel: "Last triggered",
+                        lastTriggered: Self.sampleDate.addingTimeInterval(-7200),
+                        now: Self.sampleDate,
+                        runTitle: "Run actions"
+                    ) {}
+                },
+                .init("Never ran, unavailable") {
+                    HAMoreInfoAutomation(
+                        lastTriggeredLabel: "Last triggered",
+                        lastTriggered: nil,
+                        now: Self.sampleDate,
+                        runTitle: "Run actions",
+                        isUnavailable: true
+                    ) {}
+                },
+            ]
+        case .moreInfoCounter:
+            [
+                .init("In range") {
+                    HAMoreInfoCounter(actions: [
+                        HAMoreInfoAction(id: "increment", title: "Increment") {},
+                        HAMoreInfoAction(id: "decrement", title: "Decrement") {},
+                        HAMoreInfoAction(id: "reset", title: "Reset") {},
+                    ])
+                },
+                .init("At its minimum") {
+                    HAMoreInfoCounter(actions: [
+                        HAMoreInfoAction(id: "increment", title: "Increment") {},
+                        HAMoreInfoAction(id: "decrement", title: "Decrement", isDisabled: true) {},
+                        HAMoreInfoAction(id: "reset", title: "Reset") {},
+                    ])
+                },
+            ]
+        case .moreInfoSun:
+            [
+                .init("Below the horizon") {
+                    HAMoreInfoSun(
+                        rows: [
+                            HAMoreInfoSunRow(
+                                id: "rising",
+                                label: "Rising",
+                                date: Self.sampleDate.addingTimeInterval(43200),
+                                value: "8:46 AM"
+                            ),
+                            HAMoreInfoSunRow(
+                                id: "setting",
+                                label: "Setting",
+                                date: Self.sampleDate.addingTimeInterval(72000),
+                                value: "4:27 PM"
+                            ),
+                            HAMoreInfoSunRow(id: "elevation", label: "Elevation", value: "-34.24°"),
+                            HAMoreInfoSunRow(id: "azimuth", label: "Azimuth", value: "275.57°"),
+                        ],
+                        now: Self.sampleDate
+                    )
+                },
+            ]
+        case .moreInfoScript:
+            [
+                .init("Idle, never ran") {
+                    HAMoreInfoScript(
+                        state: "Idle",
+                        lastTriggered: nil,
+                        now: Self.sampleDate,
+                        cancelTitle: "Cancel",
+                        runTitle: "Run",
+                        canCancel: false,
+                        canRun: true,
+                        onCancel: {},
+                        onRun: {}
+                    )
+                },
+                .init("Running, with a queue") {
+                    HAMoreInfoScript(
+                        state: "Running…",
+                        lastTriggered: Self.sampleDate.addingTimeInterval(-30),
+                        now: Self.sampleDate,
+                        description: "Turns everything off for the night.",
+                        queueText: "2 queued",
+                        cancelTitle: "Cancel all",
+                        runTitle: "Run",
+                        canCancel: true,
+                        canRun: true,
+                        onCancel: {},
+                        onRun: {}
+                    )
+                },
+                .init("With fields") {
+                    HAMoreInfoScript(
+                        state: "Idle",
+                        lastTriggered: nil,
+                        now: Self.sampleDate,
+                        fieldsTitle: "Run script",
+                        cancelTitle: "Cancel",
+                        runTitle: "Run",
+                        canCancel: false,
+                        canRun: false,
+                        onCancel: {},
+                        onRun: {}
+                    ) {
+                        Text(verbatim: "Message")
+                            .font(.system(size: 14))
+                    }
+                },
+            ]
         case .moreInfoUpdate:
             [
                 .init("Update available, with backup") {

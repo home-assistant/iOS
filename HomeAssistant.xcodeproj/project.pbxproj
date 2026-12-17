@@ -826,6 +826,7 @@
 				AppIntents/Dashboard/GetPanelsAppIntent.swift,
 				AppIntents/Dashboard/GetRelatedItemsAppIntent.swift,
 				AppIntents/Dashboard/GetRepairsAppIntent.swift,
+				AppIntents/Dashboard/GetScriptConfigurationAppIntent.swift,
 				AppIntents/Dashboard/GetServerConfigurationAppIntent.swift,
 				AppIntents/Dashboard/GetStatisticsAppIntent.swift,
 				AppIntents/Dashboard/GetStatisticsMetadataAppIntent.swift,

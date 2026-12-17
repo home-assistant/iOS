@@ -60,6 +60,10 @@ public final class DashboardContext: ObservableObject {
     /// The id an entity would have if nobody had changed it, `nil` when the server cannot say.
     /// Set by whoever hosts the dashboard.
     public var loadAutomaticEntityId: (_ entityId: String) async -> String? = { _ in nil }
+    /// A script as it was written: what it is for under `description`, and what it asks for
+    /// before it runs under `fields`. `nil` for one the server would not show. Set by whoever
+    /// hosts the dashboard.
+    public var loadScriptConfiguration: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
     /// Changes fields of an entity's entry in the entity registry. Answers with what went wrong,
     /// or `nil` when it worked. Set by whoever hosts the dashboard.
     public var saveEntitySettings: (_ entityId: String, _ changes: [String: HADashboardValue]) async

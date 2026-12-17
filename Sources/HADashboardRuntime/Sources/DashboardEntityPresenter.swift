@@ -136,7 +136,8 @@ public struct DashboardEntityPresenter {
             // What a tile is when nothing gives it a colour: the icons' blue when active, grey at rest.
             fallback: isActive ? .icon : .inactive
         )
-        let domain = Domain(entityId: entity.entityId)
+        // The domain it is shown as, which for a group of lights standing in for a light is a light.
+        let domain = Domain(rawValue: entity.domain)
         // A person's colour is on the badge that says where they are.
         if domain == .person || domain == .deviceTracker {
             return color
@@ -149,6 +150,18 @@ public struct DashboardEntityPresenter {
             state: entity.state,
             attributes: entity.attributes.dictionary
         ) ?? []
+        return color
+    }
+
+    /// The colour of an entity's icon on the row that names it, in its details and among a
+    /// group's members: the frontend's `state-badge` told to colour by state.
+    ///
+    /// Unlike a tile, an entity at rest keeps the colour every icon has
+    /// (`--state-inactive-color: initial`) unless its kind has a colour for being at rest.
+    public func themedBadgeColor(entity: HAEntity) -> DashboardEntityColor {
+        var color = themedColor(entity: entity)
+        color.themeVariables.removeAll { $0 == StateColorVariable.inactive.rawValue }
+        color.fallback = .icon
         return color
     }
 

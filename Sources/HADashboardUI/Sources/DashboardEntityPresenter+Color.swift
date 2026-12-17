@@ -11,6 +11,11 @@ extension DashboardEntityPresenter {
         Self.color(themedColor(entity: entity, override: override))
     }
 
+    /// The colour of an entity's icon on the row that names it: the frontend's `state-badge`.
+    func badgeColor(entity: HAEntity) -> Color {
+        Self.color(themedBadgeColor(entity: entity))
+    }
+
     /// Reads a colour in the runtime's terms top to bottom, stopping at the first thing the
     /// theme has.
     static func color(_ themed: DashboardEntityColor) -> Color {

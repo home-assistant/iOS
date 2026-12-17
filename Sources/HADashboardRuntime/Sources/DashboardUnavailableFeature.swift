@@ -28,4 +28,6 @@ public enum DashboardUnavailableFeature: String, CaseIterable, Sendable {
     case activityEntry = "activity_entry"
     /// Saying which of a vacuum's segments is which area of the home.
     case vacuumAreaMapping = "vacuum_area_mapping"
+    /// Filling in what a script asks for before it runs.
+    case scriptFields = "script_fields"
 }

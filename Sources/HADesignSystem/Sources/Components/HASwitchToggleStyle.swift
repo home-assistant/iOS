@@ -7,12 +7,20 @@ public struct HASwitchToggleStyle: ToggleStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
-    public init() {}
+    private let width: CGFloat
+    private let height: CGFloat
+    private let thumbSize: CGFloat
 
-    /// `--ha-switch-width`, `--ha-switch-size` and `--ha-switch-thumb-size`.
-    static var width: CGFloat { 48 }
-    static var height: CGFloat { 24 }
-    static var thumbSize: CGFloat { 18 }
+    /// - Parameters:
+    ///   - width: `--ha-switch-width`, the length of the track.
+    ///   - height: `--ha-switch-size`, how tall the track is.
+    ///   - thumbSize: `--ha-switch-thumb-size`.
+    public init(width: CGFloat = 48, height: CGFloat = 24, thumbSize: CGFloat = 18) {
+        self.width = width
+        self.height = height
+        self.thumbSize = thumbSize
+    }
+
     private static var borderWidth: CGFloat { 1.5 }
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -29,10 +37,10 @@ public struct HASwitchToggleStyle: ToggleStyle {
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     Circle()
                         .fill(configuration.isOn ? Color.haPrimary : Color.haDisabled)
-                        .frame(width: Self.thumbSize, height: Self.thumbSize)
-                        .padding(.horizontal, (Self.height - Self.thumbSize) / 2)
+                        .frame(width: thumbSize, height: thumbSize)
+                        .padding(.horizontal, (height - thumbSize) / 2)
                 }
-                .frame(width: Self.width, height: Self.height)
+                .frame(width: width, height: height)
                 .animation(HAStateTransition.animation(reducesMotion: reducesMotion), value: configuration.isOn)
                 .opacity(isEnabled ? 1 : 0.5)
         }
@@ -51,6 +59,10 @@ public struct HASwitchToggleStyle: ToggleStyle {
 public extension ToggleStyle where Self == HASwitchToggleStyle {
     /// The frontend's switch.
     static var haSwitch: HASwitchToggleStyle { HASwitchToggleStyle() }
+
+    /// The smaller switch beside an entity's name: `ha-entity-toggle`'s `--ha-switch-width: 38px`,
+    /// `--ha-switch-size: 20px` and `--ha-switch-thumb-size: 14px`.
+    static var haEntitySwitch: HASwitchToggleStyle { HASwitchToggleStyle(width: 38, height: 20, thumbSize: 14) }
 }
 
 #Preview {
@@ -60,6 +72,15 @@ public extension ToggleStyle where Self == HASwitchToggleStyle {
         Toggle("", isOn: .constant(true)).labelsHidden().disabled(true)
     }
     .toggleStyle(.haSwitch)
+    .padding()
+}
+
+#Preview("Beside an entity") {
+    VStack(spacing: DesignSystem.Spaces.two) {
+        Toggle("", isOn: .constant(true)).labelsHidden()
+        Toggle("", isOn: .constant(false)).labelsHidden()
+    }
+    .toggleStyle(.haEntitySwitch)
     .padding()
 }
 

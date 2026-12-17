@@ -19,6 +19,7 @@ struct DashboardMoreInfoLightView: View {
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
         let isOn = entity.state == "on"
+        let hasSettings = context.presenter.hass.context(of: entity.entityId).entry != nil
         let modes = LightColorMode.modes(from: attributes.strings("supported_color_modes"))
         let currentBrightness = isOn ? attributes.number("brightness").map { ($0 / 255 * 100).rounded() } : nil
         let hsColor = attributes.numbers("hs_color")
@@ -79,12 +80,13 @@ struct DashboardMoreInfoLightView: View {
             onSetWhite: modes.contains(.white) ? { turnOn(["white": .bool(true)]) } : nil,
             isUnavailable: entity.state == "unavailable",
             // The light's saved favourites are in the entity's settings, which the frontend's
-            // dialog edits; without them these are the ones every light starts with.
-            favoriteColors: LightFavoriteColor.defaults(
+            // dialog edits; without them these are the ones every light starts with. A light
+            // with no settings, such as a group of lights standing in for one, has none.
+            favoriteColors: (hasSettings ? LightFavoriteColor.defaults(
                 supportsColorTemperature: modes.contains(.colorTemperature),
                 supportsColor: supportsColor,
                 kelvinRange: minKelvin ... max(maxKelvin, minKelvin)
-            ).enumerated().map { index, favorite in
+            ) : []).enumerated().map { index, favorite in
                 HAMoreInfoFavoriteColor(
                     id: favorite.id,
                     color: favorite.color,

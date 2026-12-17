@@ -33,6 +33,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case numberConvertibleUnits = "number/device_class_convertible_units"
     /// The ids entities would have if nobody had changed them.
     case automaticEntityIds = "config/entity_registry/get_automatic_entity_ids"
+    /// A script as it was written: its description and the fields it asks for.
+    case scriptConfiguration = "script/config"
     /// Which entities the recorder keeps long-term statistics of, and in what unit.
     case statisticsMetadata = "recorder/get_statistics_metadata"
     /// The statistics of entities over a period: their mean, lowest and highest per stretch.

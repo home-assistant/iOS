@@ -131,16 +131,20 @@ struct EntityStateRulesTests {
             state: "on",
             attributes: ["entity_id": ["light.a", "light.b"]]
         )?.first == "--state-light-on-color")
+    }
+
+    @Test func aGroupOfSeveralKindsOrOfAKindWithNoColourIsColouredAsAGroup() {
+        let asAGroup = ["--state-group-on-color", "--state-group-active-color", "--state-active-color"]
         #expect(EntityStateColor.properties(
             entityId: "group.mixed",
             state: "on",
             attributes: ["entity_id": ["light.a", "switch.b"]]
-        ) == nil)
+        ) == asAGroup)
         #expect(EntityStateColor.properties(
             entityId: "group.sensors",
             state: "on",
             attributes: ["entity_id": ["sensor.a", "sensor.b"]]
-        ) == nil)
+        ) == asAGroup)
     }
 
     // MARK: - Slug

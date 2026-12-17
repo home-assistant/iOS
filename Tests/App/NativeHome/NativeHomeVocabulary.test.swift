@@ -30,6 +30,7 @@ struct NativeHomeVocabularyTests {
         (.frontendUserData, "frontend/get_user_data"),
         (.translations, "frontend/get_translations"),
         (.related, "search/related"),
+        (.scriptConfiguration, "script/config"),
         (.entityRegistryEntry, "config/entity_registry/get"),
         (.updateEntityRegistryEntry, "config/entity_registry/update"),
         (.removeEntityRegistryEntry, "config/entity_registry/remove"),
@@ -39,7 +40,7 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 27)
+        #expect(DashboardServerCommand.allCases.count == 28)
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

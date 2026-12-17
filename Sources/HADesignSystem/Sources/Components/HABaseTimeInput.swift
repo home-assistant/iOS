@@ -208,7 +208,7 @@ public struct HABaseTimeInput: View {
     ) -> some View {
         ZStack(alignment: .topLeading) {
             // Its floating label, which starts at the same place in every box.
-            Text(caption)
+            Text(required ? "\(caption)*" : caption)
                 .font(.system(size: Self.captionFontSize))
                 .foregroundStyle(Color.haOnNeutralQuiet)
                 .padding(.leading, Self.rowInset)

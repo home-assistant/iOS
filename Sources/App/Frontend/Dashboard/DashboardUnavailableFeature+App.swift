@@ -16,6 +16,7 @@ extension DashboardUnavailableFeature {
         case .labels: L10n.NativeHome.Unavailable.labels
         case .activityEntry: L10n.NativeHome.Unavailable.activityEntry
         case .vacuumAreaMapping: L10n.NativeHome.Unavailable.vacuumAreaMapping
+        case .scriptFields: L10n.NativeHome.Unavailable.scriptFields
         }
     }
 }

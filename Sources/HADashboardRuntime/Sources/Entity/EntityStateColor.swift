@@ -32,15 +32,14 @@ public enum EntityStateColor {
         }
 
         let isActive = EntityStateActivity.isActive(entityId: entityId, state: state)
-        // A group of one kind of entity is coloured like that kind.
+        // A group of one kind of entity is coloured like that kind, and any other as a group.
         if domain == .group {
             let members = attributes["entity_id"] as? [String] ?? []
             let domains = Set(members.map(DashboardEntityState.domain(of:)))
-            guard domains.count == 1, let memberDomain = domains.first.flatMap(Domain.init(rawValue:)),
-                  memberDomain.hasStateColor else {
-                return nil
+            if domains.count == 1, let memberDomain = domains.first.flatMap(Domain.init(rawValue:)),
+               memberDomain.hasStateColor {
+                return properties(domain: memberDomain, deviceClass: deviceClass, state: state, isActive: isActive)
             }
-            return properties(domain: memberDomain, deviceClass: deviceClass, state: state, isActive: isActive)
         }
         guard let domain, domain.hasStateColor else {
             return nil

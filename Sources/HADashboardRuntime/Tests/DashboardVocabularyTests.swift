@@ -90,13 +90,8 @@ struct DashboardVocabularyTests {
     }
 
     @Test func detailsThatAreOneSwitch() {
-        #expect(Set(Domain.allCases.filter(\.detailsAreASwitch)) == [
-            .switch,
-            .inputBoolean,
-            .siren,
-            .automation,
-            .group,
-        ])
+        // An automation and a group have a row with a switch and more under it, as in the frontend.
+        #expect(Set(Domain.allCases.filter(\.detailsAreASwitch)) == [.switch, .inputBoolean, .siren])
     }
 
     @Test func rowsDrawnWithASwitch() {

@@ -14,7 +14,7 @@ public extension Domain {
     /// Whether the entity is only on or off, so that its details are one large switch.
     var detailsAreASwitch: Bool {
         switch self {
-        case .switch, .inputBoolean, .siren, .automation, .group: return true
+        case .switch, .inputBoolean, .siren: return true
         default: return false
         }
     }

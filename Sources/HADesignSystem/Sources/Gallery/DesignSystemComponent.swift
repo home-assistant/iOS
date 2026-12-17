@@ -126,6 +126,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case listItemValue
     case listItemButton
     case listItemSwitch
+    case entityToggle
     case input
     case select
     case haSwitch
@@ -161,6 +162,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case moreInfoText
     case moreInfoTimer
     case moreInfoUpdate
+    case moreInfoAutomation
+    case moreInfoCounter
+    case moreInfoSun
+    case moreInfoScript
 
     /// The `home-assistant/frontend` element this component is the counterpart of, or `nil` when it
     /// has none and is the app's own.
@@ -285,6 +290,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemValue: HAListItemValue<AnyView>.frontendComponentName
         case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentName
         case .listItemSwitch: HAListItemSwitch.frontendComponentName
+        case .entityToggle: HAEntityToggle.frontendComponentName
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -320,6 +326,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoText: HAMoreInfoText.frontendComponentName
         case .moreInfoTimer: HAMoreInfoTimer.frontendComponentName
         case .moreInfoUpdate: HAMoreInfoUpdate.frontendComponentName
+        case .moreInfoAutomation: HAMoreInfoAutomation.frontendComponentName
+        case .moreInfoCounter: HAMoreInfoCounter.frontendComponentName
+        case .moreInfoSun: HAMoreInfoSun.frontendComponentName
+        case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentName
         }
     }
 
@@ -442,6 +452,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemValue: HAListItemValue<AnyView>.frontendComponentVersion
         case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentVersion
         case .listItemSwitch: HAListItemSwitch.frontendComponentVersion
+        case .entityToggle: HAEntityToggle.frontendComponentVersion
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -477,6 +488,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoText: HAMoreInfoText.frontendComponentVersion
         case .moreInfoTimer: HAMoreInfoTimer.frontendComponentVersion
         case .moreInfoUpdate: HAMoreInfoUpdate.frontendComponentVersion
+        case .moreInfoAutomation: HAMoreInfoAutomation.frontendComponentVersion
+        case .moreInfoCounter: HAMoreInfoCounter.frontendComponentVersion
+        case .moreInfoSun: HAMoreInfoSun.frontendComponentVersion
+        case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentVersion
         }
     }
 
@@ -598,6 +613,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemValue: "List Item Value"
         case .listItemButton: "List Item Button"
         case .listItemSwitch: "List Item Switch"
+        case .entityToggle: "Entity Toggle"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -633,6 +649,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoText: "Input Text"
         case .moreInfoTimer: "Timer"
         case .moreInfoUpdate: "Update"
+        case .moreInfoAutomation: "Automation"
+        case .moreInfoCounter: "Counter"
+        case .moreInfoSun: "Sun"
+        case .moreInfoScript: "Script"
         }
     }
 
@@ -644,9 +664,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .stateControlCoverButtons, .stateControlVacuumStatus, .stateControlLawnMowerStatus,
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
-             .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate:
+             .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript:
             .moreInfo
-        case .controlSelectMenu, .outlinedIconButton:
+        case .controlSelectMenu, .outlinedIconButton, .entityToggle:
             .controls
         case .primaryButton, .secondaryButton, .outlinedButton, .neutralButton, .negativeButton,
              .secondaryNegativeButton, .criticalButton, .linkButton, .textButton, .glassButton:
@@ -2660,6 +2681,49 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAListItemButton(label: "ID", value: "light.kitchen_lights", endIcon: .contentCopyIcon) {}
                 },
             ]
+        case .entityToggle:
+            [
+                .init("On") {
+                    HAEntityToggle(isOn: true, label: "Toggle", turnOnLabel: "Turn on", turnOffLabel: "Turn off") { _ in
+                    }
+                },
+                .init("Off") {
+                    HAEntityToggle(
+                        isOn: false,
+                        label: "Toggle",
+                        turnOnLabel: "Turn on",
+                        turnOffLabel: "Turn off"
+                    ) { _ in
+                    }
+                },
+                .init("Assumed state, on") {
+                    HAEntityToggle(
+                        isOn: true,
+                        isAssumed: true,
+                        label: "Toggle",
+                        turnOnLabel: "Turn on",
+                        turnOffLabel: "Turn off"
+                    ) { _ in }
+                },
+                .init("Unknown state") {
+                    HAEntityToggle(
+                        isOn: false,
+                        isStateKnown: false,
+                        label: "Toggle",
+                        turnOnLabel: "Turn on",
+                        turnOffLabel: "Turn off"
+                    ) { _ in }
+                },
+                .init("Disabled") {
+                    HAEntityToggle(
+                        isOn: true,
+                        isDisabled: true,
+                        label: "Toggle",
+                        turnOnLabel: "Turn on",
+                        turnOffLabel: "Turn off"
+                    ) { _ in }
+                },
+            ]
         case .listItemSwitch:
             [
                 .init("On") {
@@ -2764,7 +2828,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .stateControlCoverButtons, .stateControlVacuumStatus, .stateControlLawnMowerStatus,
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
-             .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate:
+             .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript:
             moreInfoVariants
         case .assistVoiceOrb:
             // The orb animates, so every variant pins its timeline — otherwise the recorded image
