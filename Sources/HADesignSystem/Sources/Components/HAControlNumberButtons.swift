@@ -85,6 +85,7 @@ public struct HAControlNumberButtons: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .haHapticOnTap()
         // At a bound the step would do nothing, so the button says so rather than going dead.
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)

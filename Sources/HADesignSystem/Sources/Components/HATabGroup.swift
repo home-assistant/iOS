@@ -48,6 +48,7 @@ public struct HATabGroup: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .haHapticOnTap(.step)
                     .accessibilityAddTraits(isActive ? .isSelected : [])
                 }
             }

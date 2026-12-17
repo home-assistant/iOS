@@ -25,14 +25,14 @@ struct DashboardServerClient {
     ///
     /// - Parameter state: the state the entity is in, which decides which way it goes.
     func toggle(entityId: String, state: String) {
-        // The frontend asks the app for the same tap when one of its own tiles is toggled.
-        Current.impactFeedback.impactOccurred(style: .light)
         let intent = ToggleDashboardEntityAppIntent(serverId: serverId, entityId: entityId, state: state)
         Task {
             do {
                 _ = try await intent.perform()
             } catch {
                 Current.Log.error("Dashboard: toggling \(entityId) failed: \(error)")
+                // An action that failed is felt, as in the frontend's `handleAction`.
+                Current.impactFeedback.notificationOccurred(.error)
             }
         }
     }
@@ -50,6 +50,7 @@ struct DashboardServerClient {
                 _ = try await intent.perform()
             } catch {
                 Current.Log.error("Dashboard: \(call.domain).\(call.service) failed: \(error)")
+                Current.impactFeedback.notificationOccurred(.error)
             }
         }
     }

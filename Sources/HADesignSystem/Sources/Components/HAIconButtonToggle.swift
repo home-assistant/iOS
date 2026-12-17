@@ -45,6 +45,7 @@ public struct HAIconButtonToggle: View {
 
     public var body: some View {
         Button {
+            HADesignSystemEnvironment.current.playHaptic(.step)
             isSelected.toggle()
         } label: {
             Group {

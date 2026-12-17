@@ -82,6 +82,9 @@ public struct HASlider: View {
                     .onChanged { drag in
                         let new = value(at: drag.location.x, width: proxy.size.width)
                         if new != dragged {
+                            if let haptic = HASliderHaptics.haptic(from: dragged ?? value, to: new, scale: scale) {
+                                HADesignSystemEnvironment.current.playHaptic(haptic)
+                            }
                             dragged = new
                             onInput?(new)
                         }

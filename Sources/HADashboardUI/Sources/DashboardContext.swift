@@ -126,6 +126,9 @@ public final class DashboardContext: ObservableObject {
             }
         case .toggle:
             if let entityId {
+                // A tap that acts is felt, as in the frontend's `handleAction`; one that only
+                // goes somewhere is not.
+                HADesignSystemEnvironment.current.playHaptic(.tap)
                 perform(.toggle(entityId: entityId))
             }
         case let .navigate(path, _):
@@ -133,6 +136,7 @@ public final class DashboardContext: ObservableObject {
         case let .url(path):
             perform(.openURL(path))
         case let .performAction(call):
+            HADesignSystemEnvironment.current.playHaptic(.tap)
             perform(.performAction(call))
         case .assist:
             perform(.assist)

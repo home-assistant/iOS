@@ -72,6 +72,9 @@ public struct HAControlSelect: View {
             ForEach(options) { option in
                 let isSelected = selection == option.id
                 Button {
+                    if selection != option.id {
+                        HADesignSystemEnvironment.current.playHaptic(.step)
+                    }
                     selection = option.id
                 } label: {
                     VStack(spacing: DesignSystem.Spaces.half) {

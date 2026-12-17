@@ -31,6 +31,7 @@ public struct HAMoreInfoFavoriteColors: View {
                         .frame(width: Self.size, height: Self.size)
                 }
                 .buttonStyle(.plain)
+                .haHapticOnTap()
                 .accessibilityLabel(Text(favorite.label))
             }
         }

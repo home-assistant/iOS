@@ -230,7 +230,13 @@ public struct HAMoreInfoMediaPlayer: View {
                                         .accessibilityLabel(Text(command.label))
                                     case let .select(select):
                                         Menu {
-                                            Picker(select.label, selection: select.selection) {
+                                            Picker(select.label, selection: Binding(
+                                                get: { select.selection.wrappedValue },
+                                                set: { option in
+                                                    HADesignSystemEnvironment.current.playHaptic(.step)
+                                                    select.selection.wrappedValue = option
+                                                }
+                                            )) {
                                                 ForEach(select.options) { option in
                                                     Text(option.label).tag(Optional(option.id))
                                                 }

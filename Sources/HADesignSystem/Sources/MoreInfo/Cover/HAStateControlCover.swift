@@ -368,6 +368,9 @@ public struct HAStateControlCover: View {
                 let pointer = pointerValue(at: gesture.location)
                 if canSetValue {
                     // Let go of a drag where it is; a tap sends the cover to where it was tapped.
+                    if ended == nil {
+                        HADesignSystemEnvironment.current.playHaptic(.tap)
+                    }
                     onSetValue(ended?.value ?? Self.clamped(pointer.rounded()))
                 } else if let action = start.action {
                     let isClosing = action == .close
@@ -377,6 +380,7 @@ public struct HAStateControlCover: View {
                         }
                     } else if (pointer >= 50) != isClosing {
                         // A tap on the half the cover would move into.
+                        HADesignSystemEnvironment.current.playHaptic(.tap)
                         onSwipe(action)
                     }
                 }
@@ -397,6 +401,17 @@ public struct HAStateControlCover: View {
     private func update(_ newDrag: HACoverDrag?) {
         guard newDrag != drag else {
             return
+        }
+        // A dragged cover is felt as a slider is; a swipe is felt where it passes the half of
+        // the way after which letting go carries it out.
+        if let newDrag, let old = drag {
+            if newDrag.swipe == nil {
+                if let haptic = HASliderHaptics.haptic(from: old.value, to: newDrag.value, scale: HASliderScale()) {
+                    HADesignSystemEnvironment.current.playHaptic(haptic)
+                }
+            } else if newDrag.swipe?.passedHalfway != old.swipe?.passedHalfway {
+                HADesignSystemEnvironment.current.playHaptic(.step)
+            }
         }
         drag = newDrag
         onDragChanged(newDrag)

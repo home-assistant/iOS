@@ -31,6 +31,9 @@ public struct HAButtonToggleGroup: View {
             ForEach(buttons) { button in
                 let isActive = selection == button.id
                 Button {
+                    if selection != button.id {
+                        HADesignSystemEnvironment.current.playHaptic(.step)
+                    }
                     selection = button.id
                 } label: {
                     Group {

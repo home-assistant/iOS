@@ -32,6 +32,7 @@ public struct HAMoreInfoFavoritePositions: View {
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .haHapticOnTap()
                 .accessibilityLabel(Text(position.label))
                 .accessibilityAddTraits(position.isActive ? .isSelected : [])
             }

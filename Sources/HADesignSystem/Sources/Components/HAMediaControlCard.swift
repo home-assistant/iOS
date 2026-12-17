@@ -265,6 +265,7 @@ public struct HAMediaControlCard: View {
                 }
         }
         .buttonStyle(.plain)
+        .haHapticOnTap()
         .accessibilityLabel(Text(control.label))
     }
 

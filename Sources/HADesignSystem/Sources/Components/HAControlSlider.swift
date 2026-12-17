@@ -107,9 +107,13 @@ public struct HAControlSlider: View {
                         let position = vertical
                             ? 1 - (drag.location.y / length)
                             : drag.location.x / length
-                        value = scale.stepped(
+                        let dragged = scale.stepped(
                             scale.value(atPercentage: Swift.min(Swift.max(position, 0), 1))
                         )
+                        if let haptic = HASliderHaptics.haptic(from: value, to: dragged, scale: scale) {
+                            HADesignSystemEnvironment.current.playHaptic(haptic)
+                        }
+                        value = dragged
                     }
             )
         }

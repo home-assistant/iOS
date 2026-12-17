@@ -29,7 +29,10 @@ struct DashboardEntityRowView: View {
             if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable {
                 Toggle(isOn: Binding(
                     get: { state?.state == "on" },
-                    set: { _ in context.perform(.toggle(entityId: row.entity)) }
+                    set: { _ in
+                        HADesignSystemEnvironment.current.playHaptic(.toggle)
+                        context.perform(.toggle(entityId: row.entity))
+                    }
                 )) {
                     EmptyView()
                 }

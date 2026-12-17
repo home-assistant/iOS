@@ -292,6 +292,7 @@ public struct HAStateControlCircularSlider: View {
                 .opacity(isSelected ? 1 : 0.7)
         }
         .buttonStyle(.plain)
+        .haHapticOnTap(.step)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

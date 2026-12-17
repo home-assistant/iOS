@@ -54,7 +54,15 @@ public struct HAControlSelectMenu: View {
 
     public var body: some View {
         Menu {
-            Picker(label, selection: $selection) {
+            Picker(label, selection: Binding(
+                get: { selection },
+                set: { option in
+                    if option != selection {
+                        HADesignSystemEnvironment.current.playHaptic(.step)
+                    }
+                    selection = option
+                }
+            )) {
                 ForEach(options) { option in
                     Group {
                         if let icon = option.icon {

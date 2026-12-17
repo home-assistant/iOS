@@ -266,6 +266,7 @@ public struct HAControlCircularSlider: View {
         let value = scale.value(atPercentage: percentage)
 
         guard isDual else {
+            feel(from: low, to: scale.stepped(value))
             low = scale.stepped(value)
             high = low
             return
@@ -274,9 +275,19 @@ public struct HAControlCircularSlider: View {
         // dial with a half-degree step write arbitrary fractions of one.
         let snapped = scale.stepped(value)
         if abs(value - low) <= abs(value - high) {
+            feel(from: low, to: scale.boundedLow(snapped, high: high))
             low = scale.boundedLow(snapped, high: high)
         } else {
+            feel(from: high, to: scale.boundedHigh(snapped, low: low))
             high = scale.boundedHigh(snapped, low: low)
+        }
+    }
+
+    /// Plays what dragging a target from one value to another feels like.
+    private func feel(from old: Double, to new: Double) {
+        let range = HASliderScale(min: scale.min, max: scale.max, step: scale.step)
+        if let haptic = HASliderHaptics.haptic(from: old, to: new, scale: range) {
+            HADesignSystemEnvironment.current.playHaptic(haptic)
         }
     }
 

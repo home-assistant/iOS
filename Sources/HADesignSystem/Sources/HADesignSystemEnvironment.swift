@@ -13,6 +13,14 @@ public struct HADesignSystemEnvironment {
     /// Where `LabsLabel`'s report-issue button points. `Shared` wires this to `AppConstants.WebURLs.issues`.
     public var reportIssueURL = URL(string: "https://companion.home-assistant.io/app/ios/issues")!
 
+    /// Plays a haptic in answer to a control. The package plays it with the system's generators
+    /// until `Shared` hands it the app's own, which tests can silence.
+    public var playHaptic: (HAHaptic) -> Void = { haptic in
+        #if os(iOS)
+        HAHapticPlayer.play(haptic)
+        #endif
+    }
+
     public init() {}
 
     public struct Strings {

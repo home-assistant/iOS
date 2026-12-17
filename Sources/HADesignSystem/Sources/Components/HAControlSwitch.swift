@@ -104,6 +104,7 @@ public struct HAControlSwitch: View {
         .contentShape(Rectangle())
         .onTapGesture {
             guard !isDisabled else { return }
+            HADesignSystemEnvironment.current.playHaptic(.toggle)
             withAnimation(DesignSystem.Animation.easeInOutFaster) { isOn.toggle() }
         }
         .accessibilityElement()

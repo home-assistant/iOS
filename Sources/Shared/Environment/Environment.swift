@@ -266,6 +266,19 @@ public class AppEnvironment {
             $0.vacuumByArea = L10n.Component.Vacuum.byArea
         }
         HADesignSystemEnvironment.current.reportIssueURL = AppConstants.WebURLs.issues
+        #if os(iOS)
+        // The design system's controls are felt through the app's own generator, which a test
+        // can replace.
+        HADesignSystemEnvironment.current.playHaptic = { haptic in
+            switch haptic {
+            case .tap, .toggle: Current.impactFeedback.impactOccurred(style: .light)
+            case .step: Current.impactFeedback.selectionChanged()
+            case .limit: Current.impactFeedback.impactOccurred(style: .rigid)
+            case .success: Current.impactFeedback.notificationOccurred(.success)
+            case .failure: Current.impactFeedback.notificationOccurred(.error)
+            }
+        }
+        #endif
 
         (crashReporter as? CrashReporterImpl)?.setup()
         (servers as? ServerManagerImpl)?.setup()

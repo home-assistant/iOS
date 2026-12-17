@@ -161,10 +161,12 @@ public struct HAMoreInfoUpdate: View {
                 if isSkipped {
                     Button(strings.updateClearSkipped, action: onClearSkipped)
                         .buttonStyle(.plain)
+                        .haHapticOnTap()
                         .foregroundStyle(Color.haPrimary)
                 } else {
                     Button(strings.updateSkip, action: onSkip)
                         .buttonStyle(.plain)
+                        .haHapticOnTap()
                         .foregroundStyle(canSkip && !isInstalling ? Color.haPrimary : Color.secondary)
                         .disabled(!canSkip || isInstalling)
                 }

@@ -146,6 +146,7 @@ public struct HAAreaCard: View {
                 .clipShape(Circle())
         }
         .buttonStyle(.plain)
+        .haHapticOnTap()
         .accessibilityLabel(Text(control.label))
         .accessibilityAddTraits(control.isActive ? .isSelected : [])
     }
