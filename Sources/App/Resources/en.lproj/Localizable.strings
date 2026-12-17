@@ -1663,6 +1663,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.weather.twice_daily" = "Twice daily";
 "native_home.weather.visibility" = "Visibility";
 "native_home.weather.wind_speed" = "Wind speed";
+"native_home.web.error.addon" = "The interface of this add-on could not be opened. Check that the add-on is running.";
+"native_home.web.error.address" = "The address this page is set to cannot be shown here.";
+"native_home.web.error.title" = "This page could not be loaded";
 "native_home.welcome.add_device" = "Add new device";
 "native_home.welcome.content" = "Add lights, switches, sensors, or other smart home devices to get started.";
 "native_home.welcome.edit_areas" = "Edit areas";

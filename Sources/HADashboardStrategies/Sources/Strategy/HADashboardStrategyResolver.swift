@@ -17,7 +17,7 @@ public struct HADashboardStrategyResolver: Sendable {
     }
 
     /// The strategy types this resolver generates.
-    public static let supportedDashboardStrategies: Set<String> = [HomeDashboardStrategy.type]
+    public static let supportedDashboardStrategies: Set<String> = [HomeDashboardStrategy.type, IframeViewStrategy.type]
 
     /// The built-in home dashboard, generated with the options the user saved for it.
     ///
@@ -38,6 +38,10 @@ public struct HADashboardStrategyResolver: Sendable {
         case HomeDashboardStrategy.type:
             let generated = HomeDashboardStrategy.generate(config: strategy.options, hass: hass, strings: strings)
             // What a strategy generates is read the way any other dashboard is.
+            return (try? HADashboardParser.dashboard(from: generated)) ?? dashboard
+        case IframeViewStrategy.type:
+            // A "Webpage" dashboard: one view, which the same strategy generates.
+            let generated = IframeViewStrategy.generateDashboard(config: strategy.options)
             return (try? HADashboardParser.dashboard(from: generated)) ?? dashboard
         default:
             return dashboard
@@ -72,6 +76,18 @@ public struct HADashboardStrategyResolver: Sendable {
         return HADashboardParser.view(from: generated.merging(["path": .string(panel)]))
     }
 
+    /// A dashboard with everything this resolver generates written out: its own strategy, then
+    /// each of its views'. What it does not generate is left as it is.
+    public func resolved(_ dashboard: HADashboard) -> HADashboard {
+        let dashboard = self.dashboard(dashboard)
+        return HADashboard(
+            title: dashboard.title,
+            background: dashboard.background,
+            views: dashboard.views.map(view),
+            strategy: dashboard.strategy
+        )
+    }
+
     public func view(_ view: HADashboardView) -> HADashboardView {
         guard let strategy = view.strategy else {
             return view
@@ -86,6 +102,8 @@ public struct HADashboardStrategyResolver: Sendable {
             generated = HomeMediaPlayersViewStrategy.generate(hass: hass, strings: strings)
         case HomeOtherDevicesViewStrategy.type:
             generated = HomeOtherDevicesViewStrategy.generate(config: strategy.options, hass: hass, strings: strings)
+        case IframeViewStrategy.type:
+            generated = IframeViewStrategy.generate(config: strategy.options)
         default:
             generated = nil
         }

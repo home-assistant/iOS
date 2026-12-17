@@ -35,6 +35,15 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case automaticEntityIds = "config/entity_registry/get_automatic_entity_ids"
     /// A script as it was written: its description and the fields it asks for.
     case scriptConfiguration = "script/config"
+    /// Where an add-on's interface is served, for whoever may open it.
+    case ingressInfo = "supervisor/ingress/info"
+    /// A session that lets a web view load an add-on's interface.
+    case ingressSession = "supervisor/ingress/session"
+    /// Keeps such a session alive, and fails once it has run out.
+    case ingressValidateSession = "supervisor/ingress/validate_session"
+    /// The Supervisor's own API, which servers from before the three commands above pass
+    /// through for administrators.
+    case supervisorAPI = "supervisor/api"
     /// Which entities the recorder keeps long-term statistics of, and in what unit.
     case statisticsMetadata = "recorder/get_statistics_metadata"
     /// The statistics of entities over a period: their mean, lowest and highest per stretch.

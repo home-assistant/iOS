@@ -145,6 +145,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case messageCard
     case picture
     case cardWash
+    case webFrameCard
     case input
     case select
     case haSwitch
@@ -330,6 +331,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .messageCard: HAMessageCard.frontendComponentName
         case .picture: nil
         case .cardWash: nil
+        case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -513,6 +515,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .messageCard: HAMessageCard.frontendComponentVersion
         case .picture: nil
         case .cardWash: nil
+        case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -695,6 +698,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .messageCard: "Message Card"
         case .picture: "Picture"
         case .cardWash: "Card Wash"
+        case .webFrameCard: "Web Frame Card"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -773,7 +777,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .logbookCard, .mediaControlCard, .plantStatusCard, .calendarCard, .areaCard,
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
-             .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash:
+             .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
+             .webFrameCard:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine:
@@ -2912,6 +2917,28 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .picture:
             [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
+        case .webFrameCard:
+            [
+                .init("With a title, half as tall as wide") {
+                    HAWebFrameCard(title: "Grafana") {
+                        Color.haPrimary.opacity(0.2)
+                    }
+                },
+                .init("A quarter as tall, on no card") {
+                    HAWebFrameCard(heightOverWidth: 0.25, showsBackground: false) {
+                        Color.haPrimary.opacity(0.2)
+                    }
+                },
+                .init("A page that could not be loaded") {
+                    HAWebFrameCard(title: "Grafana", heightOverWidth: 0.6) {
+                        HAWebFrameError(
+                            title: "This page could not be loaded",
+                            message: "The server could not be reached.",
+                            retryTitle: "Try again"
+                        )
+                    }
+                },
+            ]
         case .cardWash:
             [
                 .init("A summary with an alert") {

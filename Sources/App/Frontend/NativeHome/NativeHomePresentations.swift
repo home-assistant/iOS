@@ -30,7 +30,7 @@ struct NativeHomePresentations: ViewModifier {
                 )
                 // What the details ask for and cannot have is said over the details.
                 .modifier(NativeHomeAlerts(router: viewModel.router, context: viewModel.context, isActive: true))
-                .environmentObject(viewModel.context)
+                .nativeHomeEnvironment(viewModel)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
                 .modify { view in
                     if #available(iOS 18.0, *), let sourceID = target.sourceID {

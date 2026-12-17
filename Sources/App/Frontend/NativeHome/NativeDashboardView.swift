@@ -39,7 +39,7 @@ struct NativeDashboardView<BarItems: ToolbarContent>: View {
                 }
             }
         }
-        .environmentObject(viewModel.context)
+        .nativeHomeEnvironment(viewModel)
         // What was pushed belongs to the root it was pushed over: another root starts clean.
         .onAppear {
             viewModel.router.popToRoot()

@@ -172,6 +172,23 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.unsupportedAction == nil)
     }
 
+    @Test func aPageThatIsAWebPageIsMovedToRatherThanSaidToBeMissing() async {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+
+        // A site in the sidebar, from a link and from a tap on a card.
+        fixture.router.open(address: "/grafana")
+        await settle()
+        fixture.router.navigate(to: "/grafana")
+        // An add-on's interface, named outright.
+        fixture.router.navigate(to: "/hassio/ingress/core_ssh")
+
+        #expect(fixture.moves() == ["/grafana", "/grafana", "/hassio/ingress/core_ssh"])
+        #expect(fixture.router.areaSheet == nil)
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(fixture.router.path.isEmpty)
+    }
+
     @Test func aLinkToTheHomeDashboardMovesTheAppThere() async {
         let fixture = makeFixture(address: "/lovelace")
 

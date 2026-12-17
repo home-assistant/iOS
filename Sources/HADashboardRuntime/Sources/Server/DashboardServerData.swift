@@ -56,6 +56,9 @@ public struct DashboardServerData {
     public private(set) var dashboardTitles: [String: String] = [:]
     /// How each of the user's dashboards is kept on the server: "storage" or "yaml".
     public private(set) var dashboardModes: [String: String] = [:]
+    /// The panels that are a web page and stay one (a site the user put in the sidebar, the
+    /// interface of an add-on), by the first component of their address.
+    public private(set) var webPanels: [String: DashboardWebPanel] = [:]
 
     /// Takes what the server says about itself and about who is asking.
     public mutating func applyServer(_ responses: [String: HADashboardValue]) {
@@ -86,6 +89,7 @@ public struct DashboardServerData {
         let lovelacePanels = panelsByPath.filter { $0.value["component_name"]?.stringValue == "lovelace" }
         dashboardTitles = lovelacePanels.compactMapValues { $0["title"]?.stringValue }
         dashboardModes = lovelacePanels.mapValues { $0["config"]?["mode"]?.stringValue ?? "storage" }
+        webPanels = panelsByPath.compactMapValues(DashboardWebPanel.init(panel:))
         energyPreferences = responses[Key.energy].map(DashboardEnergyPreferences.init(value:))
         predictedCommonControls = responses[Key.prediction]?["entities"]?.stringArrayValue
         systemData = responses[Key.systemData]?.objectValue ?? [:]

@@ -70,7 +70,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 .id(route)
             }
         }
-        .environmentObject(viewModel.context)
+        .nativeHomeEnvironment(viewModel)
         .task {
             await viewModel.start()
         }

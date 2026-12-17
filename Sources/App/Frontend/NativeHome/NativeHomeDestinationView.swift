@@ -64,7 +64,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                 }
             }
         }
-        .environmentObject(viewModel.context)
+        .nativeHomeEnvironment(viewModel)
     }
 }
 

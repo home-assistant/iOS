@@ -25,6 +25,14 @@ public struct DashboardViewScreen: View {
                 switch view.type {
                 case .sections:
                     DashboardSectionsView(view: view, width: proxy.size.width)
+                case .panel where view.cards.first?.framesAWebPage == true:
+                    // A web page with the view to itself fills it edge to edge, as it does in
+                    // the frontend's panel view, and scrolls on its own.
+                    ForEach(view.cards.prefix(1)) { card in
+                        DashboardCardView(card: card)
+                            .environment(\.haCardFillsHeight, true)
+                            .frame(height: proxy.size.height)
+                    }
                 case .panel:
                     // One card with the view to itself. An empty state sits in the middle of it.
                     VStack(spacing: DesignSystem.Spaces.one) {

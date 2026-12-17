@@ -5426,6 +5426,16 @@ public enum L10n {
         public static var wsw: String { return L10n.tr("Localizable", "native_home.weather.cardinal_direction.wsw") }
       }
     }
+    public enum Web {
+      public enum Error {
+        /// The interface of this add-on could not be opened. Check that the add-on is running.
+        public static var addon: String { return L10n.tr("Localizable", "native_home.web.error.addon") }
+        /// The address this page is set to cannot be shown here.
+        public static var address: String { return L10n.tr("Localizable", "native_home.web.error.address") }
+        /// This page could not be loaded
+        public static var title: String { return L10n.tr("Localizable", "native_home.web.error.title") }
+      }
+    }
     public enum Welcome {
       /// Add new device
       public static var addDevice: String { return L10n.tr("Localizable", "native_home.welcome.add_device") }

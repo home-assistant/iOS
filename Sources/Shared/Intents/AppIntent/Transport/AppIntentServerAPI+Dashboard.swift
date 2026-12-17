@@ -47,7 +47,7 @@ public extension AppIntentServerAPI {
     }
 
     #if !os(watchOS)
-    private static func send(
+    static func send(
         _ command: DashboardServerCommand,
         on server: Server,
         data: [String: Any]

@@ -22,7 +22,7 @@ struct NativeHomeSheetView: View {
                 }
             }
         }
-        .environmentObject(viewModel.context)
+        .nativeHomeEnvironment(viewModel)
         .environment(\.dashboardTransitionNamespace, transitionNamespace)
         .environment(\.dashboardStatusMessage, viewModel.statusMessage)
         .modifier(NativeHomePresentations(

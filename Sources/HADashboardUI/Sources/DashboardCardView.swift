@@ -104,8 +104,10 @@ struct DashboardCardView: View {
                 header: context.strings.recoveryModeHeader,
                 message: context.strings.recoveryModeDescription
             )
+        case let .iframe(iframe):
+            DashboardIframeCardView(card: iframe)
         case .alarmPanel, .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
-             .humidifier, .iframe, .map, .pictureElements, .pictureGlance, .plantStatus, .statistic,
+             .humidifier, .map, .pictureElements, .pictureGlance, .plantStatus, .statistic,
              .statisticsGraph, .timerList, .todoList, .unknown:
             // Read by the parser and with no native view yet, or a custom card: said in place.
             DashboardUnsupportedCardView(type: card.type)

@@ -63,9 +63,12 @@ extension HADashboardCard {
             return HADashboardGridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1)
         case .clock:
             return HADashboardGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
+        case .iframe:
+            // `hui-iframe-card.getGridOptions`.
+            return HADashboardGridOptions(columns: .full, rows: .count(4), minColumns: 3, minRows: 2)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
              .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .alarmPanel, .calendar,
-             .date, .distribution, .energy, .entityFilter, .error, .historyGraph, .humidifier, .iframe, .map,
+             .date, .distribution, .energy, .entityFilter, .error, .historyGraph, .humidifier, .map,
              .pictureElements, .pictureGlance, .plantStatus, .statistic, .statisticsGraph, .timerList, .todoList,
              .unknown:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
