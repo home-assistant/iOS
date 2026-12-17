@@ -51,10 +51,12 @@ struct DeviceNameView: View {
         }
         .onAppear {
             #if DEBUG
-            deviceName = "Simulator \(UUID().uuidString.prefix(4))"
-            #else
-            deviceName = UIDevice.current.name
+            if !Current.isRunningTests {
+                deviceName = "Simulator \(UUID().uuidString.prefix(4))"
+                return
+            }
             #endif
+            deviceName = Current.device.deviceName()
         }
         .onDisappear {
             request.cancel()

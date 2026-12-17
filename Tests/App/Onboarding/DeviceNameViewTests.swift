@@ -1,10 +1,13 @@
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// The device naming step: saving hands the name to the auth flow, a rejected name is explained
 /// inline, and Cancel ends the flow.
+@Suite(.sharedState)
 @MainActor
 struct DeviceNameViewTests {
     private final class Calls {
@@ -14,6 +17,19 @@ struct DeviceNameViewTests {
 
     private func show(_ request: OnboardingDeviceNameRequest) async -> SwiftUIScreenDriver {
         await SwiftUIScreenDriver.show(DeviceNameView(request: request), size: CGSize(width: 390, height: 844))
+    }
+
+    @Test func suggestsTheDeviceNameBeforeEditing() async throws {
+        let previous = Current.device.deviceName
+        Current.device.deviceName = { "Office Mac" }
+        defer { Current.device.deviceName = previous }
+
+        let request = OnboardingDeviceNameRequest(onSave: { _, _ in }, onCancel: {})
+        let driver = await show(request)
+        defer { driver.close() }
+
+        let field = try #require(driver.views(of: UITextField.self).first)
+        #expect(field.text == "Office Mac")
     }
 
     @Test func savesTheNameAndExplainsARejection() async throws {
