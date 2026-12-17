@@ -1,5 +1,6 @@
 import Combine
 import HAKit
+import PromiseKit
 import Shared
 import SwiftUI
 
@@ -44,6 +45,13 @@ final class NativeHomeViewModel: ObservableObject {
     /// this object as well, for the views that watch this one.
     let router: NativeHomeRouter
 
+    /// What the app's own screens are presented over (a widget's editor, the car screen's
+    /// settings): the frontend the app coordinator drives, set by whoever hosts the pages.
+    weak var overlayPresenter: AppOverlayPresenter? {
+        didSet { addToHandler.webViewController = overlayPresenter }
+    }
+
+    private let addToHandler = EntityAddToHandler()
     private let client: DashboardServerClient
     /// What the home dashboard is generated from, as last read from the server.
     private var data = NativeHomeServerData()
@@ -111,6 +119,10 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadRelatedItems = { await client.relatedItems(of: $0) }
         context.loadEntitySettings = { await client.entitySettings(of: $0) }
         context.saveEntitySettings = { await client.saveEntitySettings(of: $0, changes: $1) }
+        context.removeEntity = { await client.removeEntity($0) }
+        // What the app itself can add an entity to.
+        context.loadAddToActions = { [weak self] in await self?.addToActions(for: $0) ?? [] }
+        context.performAddToAction = { [weak self] in self?.performAddToAction($0, entityId: $1) }
         // Whoever watches this object sees where the user is too.
         router.objectWillChange
             .sink { [weak self] _ in
@@ -625,6 +637,40 @@ final class NativeHomeViewModel: ObservableObject {
         router.present(unavailable: NativeHomeUnavailableFeature.editDashboard.name)
     }
 
+    // MARK: - Adding an entity to what the app offers
+
+    /// What the app can add an entity to: its widgets, the watch, the car screen, a link.
+    private func addToActions(for entityId: String) async -> [DashboardAddToAction] {
+        await withCheckedContinuation { continuation in
+            addToHandler.actionsForEntity(entityId: entityId).done { actions in
+                continuation.resume(returning: actions.map { action in
+                    DashboardAddToAction(
+                        id: action.actionType,
+                        name: action.text(),
+                        details: action.details(),
+                        icon: action.mdiIcon,
+                        isEnabled: action.enabled
+                    )
+                })
+            }.catch { error in
+                Current.Log.error("Native home: reading what \(entityId) can be added to failed: \(error)")
+                continuation.resume(returning: [])
+            }
+        }
+    }
+
+    private func performAddToAction(_ action: DashboardAddToAction, entityId: String) {
+        addToHandler.actionsForEntity(entityId: entityId).then { [addToHandler] actions -> Promise<Void> in
+            guard let chosen = actions.first(where: { $0.actionType == action.id }) else {
+                return .value(())
+            }
+            return addToHandler.execute(action: chosen, entityId: entityId)
+        }.catch { [weak self] error in
+            Current.Log.error("Native home: adding \(entityId) to \(action.id) failed: \(error)")
+            self?.router.present(unsupported: error.localizedDescription)
+        }
+    }
+
     // MARK: - Acting on a tap
 
     /// Hands what a card asked for to whoever carries it out: the router for what moves or
@@ -636,7 +682,15 @@ final class NativeHomeViewModel: ObservableObject {
             router.navigate(to: navigationPath)
         case let .moreInfo(entityId):
             let entity = context.states.entity(entityId)
-            if DashboardMoreInfoView.isNative(entity) {
+            if let entity, entity.domain == Domain.camera.rawValue, let overlayPresenter {
+                // A camera's details are what it shows, in the app's own player over the whole screen.
+                CameraOverlayPresenter.shared.show(
+                    entityId: entityId,
+                    server: server,
+                    cameraName: context.entityName(entityId),
+                    on: overlayPresenter
+                )
+            } else if DashboardMoreInfoView.isNative(entity) {
                 router.presentMoreInfo(entityId: entityId)
             } else if entity == nil {
                 router.present(unsupported: L10n.NativeHome.entityNotFound)
@@ -673,6 +727,8 @@ final class NativeHomeViewModel: ObservableObject {
             router.confirmation = request
         case let .unsupported(action):
             router.present(unsupported: L10n.NativeHome.Unsupported.action(action))
+        case let .unsupportedFeature(type):
+            router.present(unsupported: L10n.NativeHome.Unsupported.cardFeature(type))
         case let .unavailable(feature):
             router.present(unavailable: feature.name)
         }

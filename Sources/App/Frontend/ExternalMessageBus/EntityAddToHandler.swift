@@ -10,9 +10,10 @@ import SwiftUI
 /// 1. Determining which actions are available for a given entity based on its type and domain
 /// 2. Executing the selected action to add the entity to the chosen platform feature
 final class EntityAddToHandler {
-    weak var webViewController: WebViewControllerProtocol?
+    /// What the screens an action opens are presented over: the web frontend, or the app's own pages.
+    weak var webViewController: AppOverlayPresenter?
 
-    init(webViewController: WebViewControllerProtocol? = nil) {
+    init(webViewController: AppOverlayPresenter? = nil) {
         self.webViewController = webViewController
     }
 
@@ -146,7 +147,7 @@ final class EntityAddToHandler {
 
     // MARK: - Private Methods
 
-    private func addToCarPlayQuickAccess(entityId: String, webViewController: WebViewControllerProtocol) {
+    private func addToCarPlayQuickAccess(entityId: String, webViewController: AppOverlayPresenter) {
         // Navigate to CarPlay configuration screen
         Current.Log.info("Adding entity \(entityId) to CarPlay quick access")
         let viewModel = CarPlayConfigurationViewModel(prefilledItem: .init(
@@ -161,7 +162,7 @@ final class EntityAddToHandler {
         )
     }
 
-    private func addToWatchItems(entityId: String, webViewController: WebViewControllerProtocol) {
+    private func addToWatchItems(entityId: String, webViewController: AppOverlayPresenter) {
         // Navigate to Watch configuration screen
         Current.Log.info("Adding entity \(entityId) to Watch")
         let viewModel = WatchConfigurationViewModel(prefilledItem: .init(
@@ -178,7 +179,7 @@ final class EntityAddToHandler {
 
     /// Opens the complication builder as a new complication with the entity already picked, the same
     /// screen the Apple Watch settings open from "New complication", minus the source and entity steps.
-    private func openComplicationBuilder(entityId: String, webViewController: WebViewControllerProtocol) {
+    private func openComplicationBuilder(entityId: String, webViewController: AppOverlayPresenter) {
         Current.Log.info("Opening complication builder for entity \(entityId)")
         let editor = WatchComplicationBuilderEditView(
             prefilledEntityId: entityId,
@@ -191,7 +192,7 @@ final class EntityAddToHandler {
         )
     }
 
-    private func addToMacToolbar(entityId: String, webViewController: WebViewControllerProtocol) {
+    private func addToMacToolbar(entityId: String, webViewController: AppOverlayPresenter) {
         Current.Log.info("Adding entity \(entityId) to Mac toolbar")
         let serverId = webViewController.server.identifier.rawValue
 
@@ -233,7 +234,7 @@ final class EntityAddToHandler {
         }
     }
 
-    private func openDeeplink(entityId: String, webViewController: WebViewControllerProtocol) {
+    private func openDeeplink(entityId: String, webViewController: AppOverlayPresenter) {
         DeeplinkPresenter.present(target: .entity(id: entityId), from: webViewController)
     }
 
@@ -256,7 +257,7 @@ final class EntityAddToHandler {
     private func openWidgetBuilder(
         actionType: EntityAddToActionType?,
         entityId: String,
-        webViewController: WebViewControllerProtocol
+        webViewController: AppOverlayPresenter
     ) {
         Current.Log.info("Opening widget selection for entity \(entityId)")
 
@@ -307,7 +308,7 @@ final class EntityAddToHandler {
         widget: CustomWidget?,
         entityId: String,
         serverId: String,
-        webViewController: WebViewControllerProtocol
+        webViewController: AppOverlayPresenter
     ) {
         // Small delay to allow the selection sheet to dismiss
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -334,7 +335,7 @@ final class EntityAddToHandler {
         widget: CustomWidget,
         entityId: String,
         serverId: String,
-        webViewController: WebViewControllerProtocol
+        webViewController: AppOverlayPresenter
     ) {
         Current.Log.info("Adding entity \(entityId) to widget '\(widget.name)'")
 
@@ -371,7 +372,7 @@ final class EntityAddToHandler {
     private func createNewWidgetWithEntity(
         entityId: String,
         serverId: String,
-        webViewController: WebViewControllerProtocol
+        webViewController: AppOverlayPresenter
     ) {
         Current.Log.info("Creating new widget with entity \(entityId)")
 

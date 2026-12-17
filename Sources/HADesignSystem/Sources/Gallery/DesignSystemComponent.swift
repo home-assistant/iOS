@@ -122,6 +122,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case calendarCard
     case areaCard
     case distributionCard
+    case groupedList
+    case listItemValue
+    case listItemButton
+    case listItemSwitch
+    case input
+    case select
+    case haSwitch
     case assistVoiceOrb
     case controlSelectMenu
     case outlinedIconButton
@@ -274,6 +281,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .calendarCard: HACalendarCard.frontendComponentName
         case .areaCard: HAAreaCard.frontendComponentName
         case .distributionCard: HADistributionCard.frontendComponentName
+        case .groupedList: HAGroupedList<AnyView>.frontendComponentName
+        case .listItemValue: HAListItemValue<AnyView>.frontendComponentName
+        case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentName
+        case .listItemSwitch: HAListItemSwitch.frontendComponentName
+        case .input: HAInput<AnyView, AnyView>.frontendComponentName
+        case .select: HASelect<String>.frontendComponentName
+        case .haSwitch: HASwitchToggleStyle.frontendComponentName
         case .assistVoiceOrb: nil
         case .controlSelectMenu: HAControlSelectMenu.frontendComponentName
         case .outlinedIconButton: HAOutlinedIconButton.frontendComponentName
@@ -424,6 +438,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .calendarCard: HACalendarCard.frontendComponentVersion
         case .areaCard: HAAreaCard.frontendComponentVersion
         case .distributionCard: HADistributionCard.frontendComponentVersion
+        case .groupedList: HAGroupedList<AnyView>.frontendComponentVersion
+        case .listItemValue: HAListItemValue<AnyView>.frontendComponentVersion
+        case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentVersion
+        case .listItemSwitch: HAListItemSwitch.frontendComponentVersion
+        case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
+        case .select: HASelect<String>.frontendComponentVersion
+        case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
         case .assistVoiceOrb: nil
         case .controlSelectMenu: HAControlSelectMenu.frontendComponentVersion
         case .outlinedIconButton: HAOutlinedIconButton.frontendComponentVersion
@@ -573,6 +594,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .calendarCard: "Calendar Card"
         case .areaCard: "Area Card"
         case .distributionCard: "Distribution Card"
+        case .groupedList: "Grouped List"
+        case .listItemValue: "List Item Value"
+        case .listItemButton: "List Item Button"
+        case .listItemSwitch: "List Item Switch"
+        case .input: "Input"
+        case .select: "Select"
+        case .haSwitch: "Switch"
         case .assistVoiceOrb: "Assist Voice Orb"
         case .controlSelectMenu: "Control Select Menu"
         case .outlinedIconButton: "Outlined Icon Button"
@@ -625,10 +653,10 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             .buttons
         case .closeButton, .sheetCloseButton, .controlSlider, .controlSwitch, .controlButton,
              .controlButtonGroup, .gauge, .controlSelect, .controlNumberButtons,
-             .controlCircularSlider, .hsColorPicker:
+             .controlCircularSlider, .hsColorPicker, .haSwitch:
             .controls
         case .textField, .selectBox, .formField, .baseTimeInput, .timeInput, .durationInput,
-             .dateInput, .qrScanner:
+             .dateInput, .qrScanner, .input, .select:
             .inputs
         case .card, .floatingPanel, .sectionTitle, .settingsRow, .faded, .collapsible,
              .haCard, .tileCard, .entityCard, .buttonCard, .glanceCard, .gaugeCard, .markdownCard,
@@ -637,7 +665,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .historyGraphCard, .statisticsGraphCard, .energyDistributionCard, .energySourcesTable,
              .energyPeriodSelector, .entityRow, .entitiesCard, .lightCard, .errorCard, .sensorCard,
              .logbookCard, .mediaControlCard, .plantStatusCard, .calendarCard, .areaCard,
-             .distributionCard:
+             .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb:
@@ -2579,6 +2607,115 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         picture: Image(systemSymbol: .photoFill),
                         sensors: ["2 lights on"]
                     )
+                },
+            ]
+        case .groupedList:
+            [
+                .init("With a header") {
+                    HAGroupedList(header: "Entity") {
+                        HAListItemValue(label: "State", value: "On")
+                        HAListItemValue(label: "Brightness", value: "71%")
+                    }
+                },
+                .init("Without a header") {
+                    HAGroupedList {
+                        HAListItemButton(headline: "Kitchen", icon: .sofaIcon) {}
+                        HAListItemButton(headline: "Living room", icon: .sofaIcon) {}
+                    }
+                },
+            ]
+        case .listItemValue:
+            [
+                .init("Short value") { HAListItemValue(label: "State", value: "On") },
+                .init("Long value") {
+                    HAListItemValue(label: "Last changed", value: "December 17, 2026 at 3:09:28 PM")
+                },
+                .init("Long label") {
+                    HAListItemValue(label: "Maximum color temperature (Kelvin)", value: "6,535 K")
+                },
+            ]
+        case .listItemButton:
+            [
+                .init("Headline") { HAListItemButton(headline: "Kitchen Lights") {} },
+                .init("With icons") {
+                    HAListItemButton(
+                        headline: "Create as a new trigger",
+                        icon: .robotOutlineIcon,
+                        endIcon: .plusIcon
+                    ) {}
+                },
+                .init("With supporting text") {
+                    HAListItemButton(
+                        headline: "Voice assistants",
+                        supportingText: "Configure aliases and expose settings for voice assistants"
+                    ) {}
+                },
+                .init("Disabled") {
+                    HAListItemButton(headline: "CarPlay", icon: .carIcon, endIcon: .plusIcon, isDisabled: true) {}
+                },
+                .init("Label and value") {
+                    HAListItemButton(label: "Area", value: "Kitchen", valueIcon: .sofaIcon) {}
+                },
+                .init("Value to copy") {
+                    HAListItemButton(label: "ID", value: "light.kitchen_lights", endIcon: .contentCopyIcon) {}
+                },
+            ]
+        case .listItemSwitch:
+            [
+                .init("On") {
+                    HAListItemSwitch(
+                        headline: "Enabled",
+                        supportingText: "Disabled entities will not be added to Home Assistant.",
+                        isOn: .constant(true)
+                    )
+                },
+                .init("Off") { HAListItemSwitch(headline: "Visible", isOn: .constant(false)) },
+                .init("Disabled") {
+                    HAListItemSwitch(headline: "Use device area (Kitchen)", isOn: .constant(true)).disabled(true)
+                },
+            ]
+        case .input:
+            [
+                .init("Empty") { HAInput(label: "Name", text: .constant("")) },
+                .init("With a value") { HAInput(label: "Name", text: .constant("Kitchen Lights")) },
+                .init("With a prefix and actions") {
+                    HAInput(
+                        label: "Entity ID",
+                        text: .constant("kitchen_lights"),
+                        prefix: "light.",
+                        isRequired: true
+                    ) {
+                        MaterialDesignIconsImage(icon: .contentCopyIcon, size: 24)
+                    }
+                },
+            ]
+        case .select:
+            [
+                .init("Chosen") {
+                    HASelect(
+                        label: "Show as",
+                        options: [
+                            HASelectOption(id: "door", title: "Door"),
+                            HASelectOption(id: "window", title: "Window"),
+                        ],
+                        selection: .constant("door")
+                    )
+                },
+                .init("Nothing chosen, with an icon") {
+                    HASelect(
+                        label: "Area",
+                        options: [HASelectOption(id: "kitchen", title: "Kitchen")],
+                        selection: .constant(""),
+                        icon: .textureBoxIcon
+                    )
+                },
+            ]
+        case .haSwitch:
+            [
+                .init("On") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.haSwitch) },
+                .init("Off") { Toggle("", isOn: .constant(false)).labelsHidden().toggleStyle(.haSwitch) },
+                .init("Disabled") {
+                    Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.haSwitch).disabled(true)
                 },
             ]
         case .distributionCard:

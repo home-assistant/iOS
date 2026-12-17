@@ -243,6 +243,13 @@ struct DashboardEntityPresenter {
         formatter.stateDisplay(DisplayEntity(entityId: "\(domain).\(domain)", state: state, attributes: [:]))
     }
 
+    /// What an integration is called, from the name the server knows it by (`demo`,
+    /// `philips_hue`). The frontend has the integration's own title, which is a translation the
+    /// dashboards do not load; this spells the name out instead: "Demo", "Philips Hue".
+    func integrationName(_ platform: String) -> String {
+        platform.split(separator: "_").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+
     /// One of an entity's attributes in words, with the unit its meaning implies.
     ///
     /// - Parameter value: a value to write in place of the one the entity has now: one of the

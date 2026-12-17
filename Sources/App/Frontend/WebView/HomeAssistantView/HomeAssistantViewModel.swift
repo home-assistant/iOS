@@ -247,6 +247,7 @@ final class HomeAssistantViewModel: ObservableObject {
             self?.tabBar.showRoot()
         }
         nativeFrontend = frontend
+        tabBar.nativeHome.overlayPresenter = frontend
         onNativeFrontend?(frontend)
         // A link the app was opened with leads to one of its own pages, or is said not to.
         if let initialPath {

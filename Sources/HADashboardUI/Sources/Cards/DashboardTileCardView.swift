@@ -52,12 +52,10 @@ struct DashboardTileCardView: View {
                     .map { $0.togglesOnTap || $0.tileIconPresses } == true ? .toggle : HADashboardAction.none
             )
         let isInline = card.featuresPosition == .inline && !card.isVertical
-        let modelled = card.features.filter { feature in
-            if case .unknown = feature.kind {
-                return false
-            }
-            return true
-        }
+        // Every feature takes room: one with no native control yet is drawn as a note.
+        let modelled = card.features
+        let hold = DashboardHold(configured: card.holdAction, hasFeatures: !card.features.isEmpty)
+        let holdAction: HADashboardAction? = if case let .action(action) = hold { action } else { nil }
         HATileCard(
             icon: presenter.icon(entityId: card.entity, entity: state, override: card.icon),
             color: presenter.color(entity: state, override: card.color),
@@ -80,6 +78,7 @@ struct DashboardTileCardView: View {
                 context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
             },
             onIconTap: iconAction.isActionable ? { context.run(iconAction, entityId: card.entity) } : nil,
+            onHold: holdAction.map { action in { context.run(action, entityId: card.entity) } },
             showsIconBackground: iconAction.isActionable,
             badge: Self.badge(for: state),
             image: picture.map(Image.init(uiImage:)),
@@ -105,8 +104,10 @@ struct DashboardTileCardView: View {
         }
         // Held, a tile offers what a tap on it and on its icon do, as a menu of the system's. A
         // tile with features is left alone: a hold on one of its sliders is the start of a drag.
+        // So is a tile whose configuration says what a hold does, `none` included: the frontend's
+        // word on it replaces the menu.
         .contextMenu {
-            if card.features.isEmpty {
+            if hold == .menu {
                 Button {
                     context.run(.moreInfo(entityId: card.entity))
                 } label: {

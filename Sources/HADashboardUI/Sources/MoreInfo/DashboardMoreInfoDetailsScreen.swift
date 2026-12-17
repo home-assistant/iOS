@@ -3,7 +3,8 @@ import SFSafeSymbols
 import SwiftUI
 
 /// Everything the server says about an entity: its id, its state, when it changed, and every
-/// attribute, or the same as YAML. The app's side of the frontend's `ha-more-info-details`.
+/// attribute, or the same as YAML. The app's side of the frontend's `ha-more-info-details`,
+/// drawn as the frontend draws it: two framed lists of facts.
 struct DashboardMoreInfoDetailsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var showsYAML = false
@@ -11,64 +12,18 @@ struct DashboardMoreInfoDetailsScreen: View {
 
     let entity: HAEntity
 
+    /// How long the tick stays after the id was copied, as the frontend's does.
+    private static let copyFeedbackDuration: Duration = .seconds(4)
+
     var body: some View {
-        let presenter = context.presenter
-        let attributes = entity.attributes.dictionary.keys
-            .map { (name: $0, label: presenter.attributeName($0, of: entity)) }
-            .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
-        Group {
+        ScrollView(showsYAML ? [.vertical, .horizontal] : .vertical) {
             if showsYAML {
-                ScrollView([.vertical, .horizontal]) {
-                    Text(YAMLText.text([
-                        ("entity_id", entity.entityId),
-                        ("state", entity.state),
-                        ("last_changed", Self.timestamp.string(from: entity.lastChanged)),
-                        ("last_updated", Self.timestamp.string(from: entity.lastUpdated)),
-                        ("attributes", entity.attributes.dictionary),
-                    ]))
-                    .font(.system(size: 13, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(DesignSystem.Spaces.two)
-                }
+                yaml
             } else {
-                List {
-                    Section(context.strings.detailsEntity) {
-                        Button {
-                            UIPasteboard.general.string = entity.entityId
-                            hasCopied = true
-                        } label: {
-                            LabeledContent(context.strings.detailsEntityId) {
-                                HStack(spacing: DesignSystem.Spaces.one) {
-                                    Text(entity.entityId)
-                                    Image(systemSymbol: hasCopied ? .checkmark : .docOnDoc)
-                                }
-                            }
-                        }
-                        .tint(.primary)
-                        .accessibilityHint(context.strings.detailsCopy)
-                        LabeledContent(context.strings.detailsState, value: presenter.stateText(entity))
-                        LabeledContent(
-                            context.strings.detailsLastChanged,
-                            value: presenter.dateTimeWithSecondsText(entity.lastChanged)
-                        )
-                        LabeledContent(
-                            context.strings.detailsLastUpdated,
-                            value: presenter.dateTimeWithSecondsText(entity.lastUpdated)
-                        )
-                    }
-                    Section(context.strings.detailsAttributes) {
-                        if attributes.isEmpty {
-                            Text(context.strings.detailsNone)
-                                .foregroundStyle(.secondary)
-                        }
-                        ForEach(attributes, id: \.name) { attribute in
-                            LabeledContent(attribute.label, value: presenter.attributeText(attribute.name, of: entity))
-                        }
-                    }
-                }
+                facts
             }
         }
+        .background(Color.haCardBackground.ignoresSafeArea())
         .navigationTitle(context.strings.moreInfoDetails)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -85,9 +40,77 @@ struct DashboardMoreInfoDetailsScreen: View {
         }
         .task(id: hasCopied) {
             guard hasCopied else { return }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: Self.copyFeedbackDuration)
             hasCopied = false
         }
+    }
+
+    private var facts: some View {
+        let presenter = context.presenter
+        let attributes = entity.attributes.dictionary.keys
+            .map { (name: $0, label: presenter.attributeName($0, of: entity)) }
+            .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+        return VStack(spacing: DesignSystem.Spaces.three) {
+            HAGroupedList(header: context.strings.detailsEntity) {
+                HAListItemButton(
+                    label: context.strings.detailsEntityId,
+                    value: entity.entityId,
+                    endIcon: hasCopied ? .checkIcon : .contentCopyIcon
+                ) {
+                    UIPasteboard.general.string = entity.entityId
+                    hasCopied = true
+                }
+                .accessibilityHint(hasCopied ? context.strings.detailsCopied : context.strings.detailsCopy)
+                HAListItemValue(label: context.strings.detailsState, value: presenter.stateText(entity))
+                HAListItemValue(
+                    label: context.strings.detailsLastChanged,
+                    value: presenter.dateTimeWithSecondsText(entity.lastChanged)
+                )
+                HAListItemValue(
+                    label: context.strings.detailsLastUpdated,
+                    value: presenter.dateTimeWithSecondsText(entity.lastUpdated)
+                )
+            }
+            HAGroupedList(header: context.strings.detailsAttributes) {
+                if attributes.isEmpty {
+                    Text(context.strings.detailsNone)
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+                        .padding(.horizontal, DesignSystem.Spaces.two)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.haCardBackground)
+                }
+                ForEach(attributes, id: \.name) { attribute in
+                    HAListItemValue(label: attribute.label, value: text(of: attribute.name))
+                }
+            }
+        }
+        // `--ha-space-6` around the lists, as the frontend's view has.
+        .padding(DesignSystem.Spaces.three)
+    }
+
+    /// An attribute's value in words. An entity that supports no feature says "None", as the
+    /// frontend does; the names of the features it does support are not spelled out here yet.
+    private func text(of attribute: String) -> String {
+        if attribute == "supported_features", entity.attributes.dictionary[attribute] as? Int == 0 {
+            return context.strings.detailsNone
+        }
+        return context.presenter.attributeText(attribute, of: entity)
+    }
+
+    private var yaml: some View {
+        Text(YAMLText.text([
+            ("entity_id", entity.entityId),
+            ("state", entity.state),
+            ("last_changed", Self.timestamp.string(from: entity.lastChanged)),
+            ("last_updated", Self.timestamp.string(from: entity.lastUpdated)),
+            ("attributes", entity.attributes.dictionary),
+        ]))
+        .font(.system(size: 13, design: .monospaced))
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DesignSystem.Spaces.three)
     }
 
     /// How the server writes the moment of a state.

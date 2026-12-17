@@ -5,4 +5,5 @@ enum DashboardMoreInfoRoute: String, Hashable, CaseIterable {
     case settings
     case related
     case details
+    case addTo = "add_to"
 }

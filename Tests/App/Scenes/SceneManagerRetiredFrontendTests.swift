@@ -101,6 +101,59 @@ final class SceneManagerRetiredFrontendTests: XCTestCase {
         XCTAssertIdentical(sut.webViewControllerPromise.value, next)
     }
 
+    /// Whoever only presents over the frontend gets whichever is on screen.
+    func testTheFrontendHandedOutIsTheWebViewUnlessTheAppsOwnPagesAreOnScreen() {
+        let web = makeFrontend(inWindow: true)
+        sut.setWebViewController(web)
+        sut.registerAppCoordinator(makeCoordinator(for: web))
+
+        let handedWeb = expectation(description: "the web view is handed out")
+        sut.withFrontend { frontend in
+            XCTAssertIdentical(frontend, web)
+            handedWeb.fulfill()
+        }
+        wait(for: [handedWeb], timeout: 10)
+
+        // The App Labs native home: its coordinator's frontend is the app's own pages.
+        let native = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake()), showRoot: {})
+        let coordinator = MockAppCoordinator()
+        coordinator.frontend = native
+        coordinators.append(coordinator)
+        sut.registerAppCoordinator(coordinator)
+
+        let handedNative = expectation(description: "the app's own pages are handed out")
+        sut.withFrontend { frontend in
+            XCTAssertIdentical(frontend, native)
+            handedNative.fulfill()
+        }
+        wait(for: [handedNative], timeout: 10)
+    }
+
+    func testTheAppsOwnPagesKeepTrackOfWhatTheyPresented() {
+        let native = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake()), showRoot: {})
+        XCTAssertNil(native.overlayedController)
+
+        var wentBackToRoot = 0
+        let rooted = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake())) { wentBackToRoot += 1 }
+        rooted.navigateToRoot()
+        XCTAssertEqual(wentBackToRoot, 1)
+
+        // With nothing presented there is nothing to dismiss, and whoever asked is told at once.
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        windows.append(window)
+        native.window = window
+        XCTAssertIdentical(native.presentationWindow, window)
+        var dismissed = false
+        native.dismissOverlayController(animated: false) { dismissed = true }
+        XCTAssertTrue(dismissed)
+        XCTAssertEqual(
+            NativeHomeFrontend.address(of: URL(string: "http://ha.local:8123/lovelace/rooms?edit=1")!),
+            "/lovelace/rooms?edit=1"
+        )
+        XCTAssertEqual(NativeHomeFrontend.address(of: URL(string: "http://ha.local:8123/home")!), "/home")
+    }
+
     func testAFrontendStillInUseIsNotForgotten() {
         let open = makeFrontend(inWindow: true)
         sut.setWebViewController(open)

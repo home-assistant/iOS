@@ -22,6 +22,38 @@ public struct DashboardStrings {
     public var moreInfoDeviceInfo = "Device info"
     public var moreInfoRelated = "Related"
     public var moreInfoDetails = "Details"
+    public var moreInfoServiceInfo = "Service info"
+    public var moreInfoEditEntity: (_ domain: String) -> String = { domain in
+        switch domain {
+        case "automation": "Edit automation"
+        case "script": "Edit script"
+        case "scene": "Edit scene"
+        case "person": "Edit person"
+        default: "Edit entity"
+        }
+    }
+
+    public var moreInfoEditFavorites = "Edit favorites"
+    public var moreInfoResetFavorites = "Reset favorites"
+    public var moreInfoCopyFavorites = "Copy favorites to..."
+    public var addToAutomations = "Automations"
+    public var addToScripts = "Scripts"
+    public var addToAppActions = "App actions"
+    public var addToNoActions = "No actions available"
+    public var addToElement: (_ element: DashboardAddToElement) -> String = { element in
+        switch element {
+        case .automationTrigger: "Create as a new trigger"
+        case .automationCondition: "Create as a new condition"
+        case .automationAction, .scriptAction: "Create as a new action"
+        }
+    }
+
+    public var detailsCopied = "Copied to clipboard"
+    public var relatedContext = "Context"
+    public var relatedFloor = "Floor"
+    public var relatedArea = "Area"
+    public var relatedDevice = "Device"
+    public var relatedIntegration = "Integration"
     public var detailsEntity = "Entity"
     public var detailsAttributes = "Attributes"
     public var detailsEntityId = "ID"
@@ -43,6 +75,21 @@ public struct DashboardStrings {
     public var settingsEnabledDescription = "Disabled entities will not be added to Home Assistant."
     public var settingsDisabledBy: (_ cause: String) -> String = { "Cannot change status. Disabled by \($0)." }
     public var settingsUpdate = "Update"
+    public var settingsDelete = "Delete"
+    public var settingsDeleteConfirmation: (_ name: String) -> String = {
+        "Deleting \"\($0)\" is an irreversible action. Are you sure you want to continue?"
+    }
+
+    public var settingsVisibleDescription =
+        "Hidden entities will not be included in auto-populated dashboards or when their area, device or label "
+            + "is referenced. Their history is still tracked and you can still interact with them with actions."
+    public var settingsUseDeviceAreaDescription = "You can change the device area in the device settings"
+    public var settingsVoiceAssistants = "Voice assistants"
+    public var settingsVoiceAssistantsDescription = "Configure aliases and expose settings for voice assistants"
+    public var settingsAddLabel = "Add label"
+    public var settingsRestoreName = "Restore default name"
+    public var settingsCopyEntityId = "Copy entity ID"
+    public var settingsEntityUnavailable = "This entity is unavailable."
     public var settingsUnavailable = "This entity has no settings to change."
     public var settingsFailed = "The settings could not be saved"
     public var logbookEmpty = "No activity found."
@@ -54,6 +101,7 @@ public struct DashboardStrings {
     public var cardNotAvailable = "Card not available"
     public var cardNotAvailableMessage: (_ type: String) -> String = { "The \"\($0)\" card has no native version yet." }
     public var rowNotAvailable = "Row not available"
+    public var featureNotAvailable: (_ type: String) -> String = { "The \"\($0)\" feature has no native version yet." }
 
     // Cards that stand in for the whole dashboard.
     public var startingMessage = "Home Assistant is starting, please wait…"

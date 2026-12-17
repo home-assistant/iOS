@@ -18,6 +18,46 @@ extension DashboardStrings {
         strings.moreInfoDeviceInfo = L10n.NativeHome.MoreInfo.deviceInfo
         strings.moreInfoRelated = L10n.NativeHome.MoreInfo.related
         strings.moreInfoDetails = L10n.NativeHome.MoreInfo.details
+        strings.moreInfoServiceInfo = L10n.NativeHome.MoreInfo.serviceInfo
+        strings.moreInfoEditEntity = { domain in
+            switch Domain(rawValue: domain) {
+            case .automation: L10n.NativeHome.MoreInfo.Edit.automation
+            case .script: L10n.NativeHome.MoreInfo.Edit.script
+            case .scene: L10n.NativeHome.MoreInfo.Edit.scene
+            case .person: L10n.NativeHome.MoreInfo.Edit.person
+            default: L10n.NativeHome.MoreInfo.Edit.entity
+            }
+        }
+        strings.moreInfoEditFavorites = L10n.NativeHome.MoreInfo.Favorites.edit
+        strings.moreInfoResetFavorites = L10n.NativeHome.MoreInfo.Favorites.reset
+        strings.moreInfoCopyFavorites = L10n.NativeHome.MoreInfo.Favorites.copy
+        strings.addToAutomations = L10n.NativeHome.MoreInfo.AddTo.automations
+        strings.addToScripts = L10n.NativeHome.MoreInfo.AddTo.scripts
+        strings.addToAppActions = L10n.NativeHome.MoreInfo.AddTo.appActions
+        strings.addToNoActions = L10n.NativeHome.MoreInfo.AddTo.noActions
+        strings.addToElement = { element in
+            switch element {
+            case .automationTrigger: L10n.NativeHome.MoreInfo.AddTo.newTrigger
+            case .automationCondition: L10n.NativeHome.MoreInfo.AddTo.newCondition
+            case .automationAction, .scriptAction: L10n.NativeHome.MoreInfo.AddTo.newAction
+            }
+        }
+        strings.detailsCopied = L10n.NativeHome.MoreInfo.Details.copied
+        strings.relatedContext = L10n.NativeHome.MoreInfo.Related.context
+        strings.relatedFloor = L10n.NativeHome.MoreInfo.Related.floor
+        strings.relatedArea = L10n.NativeHome.MoreInfo.Related.area
+        strings.relatedDevice = L10n.NativeHome.MoreInfo.Related.device
+        strings.relatedIntegration = L10n.NativeHome.MoreInfo.Related.integration
+        strings.settingsDelete = L10n.NativeHome.MoreInfo.Settings.delete
+        strings.settingsDeleteConfirmation = { L10n.NativeHome.MoreInfo.Settings.deleteConfirmation($0) }
+        strings.settingsVisibleDescription = L10n.NativeHome.MoreInfo.Settings.visibleDescription
+        strings.settingsUseDeviceAreaDescription = L10n.NativeHome.MoreInfo.Settings.useDeviceAreaDescription
+        strings.settingsVoiceAssistants = L10n.NativeHome.MoreInfo.Settings.voiceAssistants
+        strings.settingsVoiceAssistantsDescription = L10n.NativeHome.MoreInfo.Settings.voiceAssistantsDescription
+        strings.settingsAddLabel = L10n.NativeHome.MoreInfo.Settings.addLabel
+        strings.settingsRestoreName = L10n.NativeHome.MoreInfo.Settings.restoreName
+        strings.settingsCopyEntityId = L10n.NativeHome.MoreInfo.Settings.copyEntityId
+        strings.settingsEntityUnavailable = L10n.NativeHome.MoreInfo.Settings.entityUnavailable
         strings.detailsEntity = L10n.NativeHome.MoreInfo.Details.entity
         strings.detailsAttributes = L10n.NativeHome.MoreInfo.Details.attributes
         strings.detailsEntityId = L10n.NativeHome.MoreInfo.Details.entityId
@@ -45,6 +85,7 @@ extension DashboardStrings {
         strings.cardNotAvailable = L10n.NativeHome.UnsupportedCard.title
         strings.cardNotAvailableMessage = { L10n.NativeHome.UnsupportedCard.message($0) }
         strings.rowNotAvailable = L10n.NativeHome.UnsupportedRow.title
+        strings.featureNotAvailable = { L10n.NativeHome.Unsupported.cardFeature($0) }
         strings.startingMessage = L10n.NativeHome.Starting.message
         strings.recoveryModeHeader = L10n.NativeHome.RecoveryMode.header
         strings.recoveryModeDescription = L10n.NativeHome.RecoveryMode.description

@@ -161,6 +161,17 @@ final class SceneManager {
         }
     }
 
+    /// Hands `body` the frontend on screen, whichever kind it is, once there is one: the app's own
+    /// pages while the App Labs native home is on, the web view otherwise. For whoever only presents
+    /// over the frontend or refreshes it. Called on the main queue.
+    func withFrontend(_ body: @escaping (any WebFrontend) -> Void) {
+        if let nativeFrontend = appCoordinatorPromise.value?.frontend as? NativeHomeFrontend {
+            DispatchQueue.main.async { body(nativeFrontend) }
+        } else {
+            webViewControllerPromise.done { body($0) }
+        }
+    }
+
     /// Lets go of a retired frontend that nothing replaced: the App Labs native home has no web view,
     /// so the last one there was would otherwise stay in the promise for as long as the native home is
     /// on. Whoever asks for a frontend meanwhile waits for the next one, as at launch.

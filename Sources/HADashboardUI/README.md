@@ -47,7 +47,7 @@ DashboardMoreInfoView(entity: context.states.observable(for: entityId), onClose:
 - `DashboardCardView` and `Cards/`: one view per card type; the one switch from a card's type to
   its view. A type with no view gets a placeholder that says so.
 - `Features/`: the controls a tile shows under its row.
-- `MoreInfo/`: an entity's details, per domain, and the screens behind the buttons of their bar (`DashboardMoreInfoRoute`: history, settings, related, details).
+- `MoreInfo/`: an entity's details, per domain, and the screens behind the buttons of their bar (`DashboardMoreInfoRoute`: history, settings, related, details, add to). Those screens are drawn as the frontend draws them, with the design system's `HAGroupedList`, `HAListItem…`, `HAInput`, `HASelect` and `HASwitchToggleStyle`, not with the system's `List` and `Form`: the bar over them is the system's, what is under it is Home Assistant's.
 - `Layout/`: how big each card type is in a section's grid when its configuration does not say.
 - `Vocabulary/`: the fixed sets of names the renderer shares with the server (alarm modes, light
   colour modes, groups of states, what each domain means to a dashboard), as enums.

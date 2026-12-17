@@ -19,6 +19,7 @@ public struct HATileCard<Features: View>: View {
     private let isActive: Bool
     private let onTap: (() -> Void)?
     private let onIconTap: (() -> Void)?
+    private let onHold: (() -> Void)?
     private let showsIconBackground: Bool
     private let badge: HATileBadge?
     private let image: Image?
@@ -35,6 +36,8 @@ public struct HATileCard<Features: View>: View {
     ///   - onIconTap: What a tap on the icon alone does, the frontend's `icon_tap_action`: on a
     ///     light the icon toggles while the rest of the tile opens its details. Without one the
     ///     icon is part of the tile and a tap on it is the tile's.
+    ///   - onHold: What holding the tile does, the frontend's `hold_action`. Without one a hold is
+    ///     left to whatever the tile is in: a menu of the system's, for one.
     ///   - showsIconBackground: Fills the circle behind the icon. The frontend draws it only for
     ///     an icon that takes taps of its own, so a tile whose icon is decoration (a summary, an
     ///     area) passes `false`.
@@ -56,6 +59,7 @@ public struct HATileCard<Features: View>: View {
         isActive: Bool = false,
         onTap: (() -> Void)? = nil,
         onIconTap: (() -> Void)? = nil,
+        onHold: (() -> Void)? = nil,
         showsIconBackground: Bool = true,
         badge: HATileBadge? = nil,
         image: Image? = nil,
@@ -71,6 +75,7 @@ public struct HATileCard<Features: View>: View {
         self.isActive = isActive
         self.onTap = onTap
         self.onIconTap = onIconTap
+        self.onHold = onHold
         self.showsIconBackground = showsIconBackground
         self.badge = badge
         self.image = image
@@ -152,6 +157,7 @@ public struct HATileCard<Features: View>: View {
                 // button trait in competition with theirs.
                 .contentShape(Rectangle())
                 .onTapGesture { onTap?() }
+                .haHoldAction(onHold)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(onTap == nil ? [] : .isButton)
                 // The trailing half of the row, over the name's own: two equal halves, less the

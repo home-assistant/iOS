@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The controls under a tile: the app's side of the frontend's `hui-card-features`.
 ///
-/// A feature the app has no native control for yet draws nothing.
+/// A feature the app has no native control for yet is drawn as a note that names it, in the
+/// room the control would take.
 struct DashboardCardFeaturesView: View {
     let features: [HADashboardCardFeature]
     let entity: DashboardEntityObservable
@@ -16,9 +17,7 @@ struct DashboardCardFeaturesView: View {
     static let cornerRadius: CGFloat = 12
 
     var body: some View {
-        // Only the features there is something to draw for take room: a card whose features all
-        // lack a native version is the card without them, not the card over an empty row.
-        let drawn = features.filter(\.kind.hasNativeView)
+        let drawn = features
         if !drawn.isEmpty {
             LazyVGrid(
                 columns: Array(
@@ -46,8 +45,9 @@ struct DashboardCardFeaturesView: View {
                     case .trendGraph:
                         DashboardTrendGraphFeatureView(entity: entity)
                     default:
-                        // Left out above: `hasNativeView` says which kinds are drawn.
-                        EmptyView()
+                        // Read by the parser and with no native control yet, or a custom
+                        // feature: said in place.
+                        DashboardUnsupportedFeatureView(type: feature.raw["type"]?.stringValue ?? "")
                     }
                 }
             }

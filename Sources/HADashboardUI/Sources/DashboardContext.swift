@@ -49,6 +49,14 @@ public final class DashboardContext: ObservableObject {
     /// or `nil` when it worked. Set by whoever hosts the dashboard.
     public var saveEntitySettings: (_ entityId: String, _ changes: [String: HADashboardValue]) async
         -> String? = { _, _ in nil }
+    /// Removes an entity's entry from the entity registry. Answers with what went wrong, or `nil`
+    /// when it worked. Set by whoever hosts the dashboard.
+    public var removeEntity: (_ entityId: String) async -> String? = { _ in nil }
+    /// What whoever hosts the dashboard can add an entity to: a widget, a watch, a car screen. Set
+    /// by them.
+    public var loadAddToActions: (_ entityId: String) async -> [DashboardAddToAction] = { _ in [] }
+    /// Adds an entity to what one of those actions names. Set by whoever hosts the dashboard.
+    public var performAddToAction: (_ action: DashboardAddToAction, _ entityId: String) -> Void = { _, _ in }
     /// Follows a weather entity's forecast of one type (`daily`, `hourly`, `twice_daily`) for as
     /// long as the stream is read: each element is the whole forecast, as the server sends it. Set
     /// by whoever hosts the dashboard.

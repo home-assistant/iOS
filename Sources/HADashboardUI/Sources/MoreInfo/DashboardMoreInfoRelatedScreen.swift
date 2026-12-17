@@ -1,51 +1,64 @@
 import HAKit
 import SwiftUI
 
-/// What an entity has to do with: its device, its area, its integration, and the groups, scenes,
-/// automations and scripts it is part of. The app's side of the frontend's `ha-related-items`.
+/// What an entity has to do with: where it is and what it belongs to (its floor, area, device
+/// and integration), then the groups, scenes, automations and scripts it is part of. The app's
+/// side of the frontend's `ha-more-info-related`, drawn as the frontend draws it.
 ///
-/// An entity among them opens its own details; a device, an area or an integration opens its
-/// page of the frontend's settings.
+/// An entity among them opens its own details. A floor, an area, a device or an integration
+/// leads to its page of the server's settings, which has no native version yet and says so.
 struct DashboardMoreInfoRelatedScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var related: [RelatedItemKind: [String]]?
 
     let entityId: String
 
+    /// The kinds the frontend leaves out of the lists under "Context", which already has them.
+    private static let contextKinds: Set<RelatedItemKind> = [.device, .area, .integration]
+
     var body: some View {
-        Group {
-            if let related {
-                if related.values.allSatisfy(\.isEmpty) {
-                    HAEmptyStateView(icon: .linkVariantIcon, heading: context.strings.relatedEmpty)
-                } else {
-                    List {
-                        ForEach(RelatedItemKind.allCases.filter { related[$0]?.isEmpty == false }, id: \.self) { kind in
-                            Section(context.strings.relatedKind(kind)) {
-                                ForEach(related[kind] ?? [], id: \.self) { id in
-                                    Button {
-                                        open(id, of: kind)
-                                    } label: {
-                                        HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-                                            MaterialDesignIconsImage(icon: icon(of: id, kind: kind), size: 24)
-                                                .foregroundStyle(Color.haPrimary)
-                                            Text(name(of: id, kind: kind))
-                                                .foregroundStyle(Color(uiColor: .label))
-                                            Spacer(minLength: .zero)
-                                            Image(systemSymbol: .chevronForward)
-                                                .font(.footnote.weight(.semibold))
-                                                .foregroundStyle(.tertiary)
-                                        }
-                                    }
+        let places = contextEntries
+        let kinds = RelatedItemKind.allCases.filter {
+            !Self.contextKinds.contains($0) && related?[$0]?.isEmpty == false
+        }
+        ScrollView {
+            VStack(spacing: DesignSystem.Spaces.three) {
+                if !places.isEmpty {
+                    HAGroupedList(header: context.strings.relatedContext) {
+                        ForEach(places) { place in
+                            if let path = place.path {
+                                HAListItemButton(label: place.label, value: place.value, valueIcon: place.icon) {
+                                    context.perform(.navigate(path: path))
                                 }
+                            } else {
+                                HAListItemValue(label: place.label, value: place.value)
                             }
                         }
                     }
                 }
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if related == nil {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(DesignSystem.Spaces.three)
+                } else if places.isEmpty, kinds.isEmpty {
+                    HAEmptyStateView(icon: .linkVariantIcon, heading: context.strings.relatedEmpty)
+                }
+                ForEach(kinds, id: \.self) { kind in
+                    HAGroupedList(header: context.strings.relatedKind(kind)) {
+                        ForEach(related?[kind] ?? [], id: \.self) { id in
+                            HAListItemButton(
+                                headline: context.presenter.name(entityId: id, entity: context.states.entity(id)),
+                                icon: context.presenter.icon(entityId: id, entity: context.states.entity(id))
+                            ) {
+                                context.perform(.moreInfo(entityId: id))
+                            }
+                        }
+                    }
+                }
             }
+            .padding(DesignSystem.Spaces.three)
         }
+        .background(Color.haCardBackground.ignoresSafeArea())
         .navigationTitle(context.strings.moreInfoRelated)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entityId) {
@@ -58,35 +71,44 @@ struct DashboardMoreInfoRelatedScreen: View {
         }
     }
 
-    private func open(_ id: String, of kind: RelatedItemKind) {
-        if let path = kind.settingsPath(for: id) {
-            context.perform(.navigate(path: path))
-        } else {
-            context.perform(.moreInfo(entityId: id))
+    /// Where the entity is and what it belongs to, as the registries say: `getEntityContext`.
+    private var contextEntries: [RelatedContextEntry] {
+        let place = context.hass.context(of: entityId)
+        var entries: [RelatedContextEntry] = []
+        if let floor = place.floor {
+            entries.append(RelatedContextEntry(
+                label: context.strings.relatedFloor,
+                value: floor.name,
+                icon: MaterialDesignIcons(serversideValueNamed: floor.displayIcon, fallback: .homeIcon),
+                path: "/config/areas/dashboard"
+            ))
         }
-    }
-
-    private func name(of id: String, kind: RelatedItemKind) -> String {
-        switch kind {
-        case .device: context.hass.devices[id]?.displayName ?? id
-        case .area: context.hass.area(id)?.name ?? id
-        case .integration: id
-        case .entity, .group, .scene, .automation, .script:
-            context.presenter.name(entityId: id, entity: context.states.entity(id))
+        if let area = place.area {
+            entries.append(RelatedContextEntry(
+                label: context.strings.relatedArea,
+                value: area.name,
+                icon: area.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .textureBoxIcon) }
+                    ?? .textureBoxIcon,
+                path: RelatedItemKind.area.settingsPath(for: area.areaId)
+            ))
         }
-    }
-
-    private func icon(of id: String, kind: RelatedItemKind) -> MaterialDesignIcons {
-        switch kind {
-        case .device: .devicesIcon
-        case .area:
-            context.hass.area(id)?.icon.map {
-                MaterialDesignIcons(serversideValueNamed: $0, fallback: .textureBoxIcon)
-            } ?? .textureBoxIcon
-        case .integration: .puzzleIcon
-        case .entity, .group, .scene, .automation, .script:
-            context.presenter.icon(entityId: id, entity: context.states.entity(id))
+        if let device = place.device, let deviceName = device.displayName {
+            entries.append(RelatedContextEntry(
+                label: context.strings.relatedDevice,
+                value: deviceName,
+                icon: .devicesIcon,
+                path: RelatedItemKind.device.settingsPath(for: device.id)
+            ))
         }
+        if let platform = place.entry?.platform, !platform.isEmpty {
+            entries.append(RelatedContextEntry(
+                label: context.strings.relatedIntegration,
+                value: context.presenter.integrationName(platform),
+                icon: .puzzleIcon,
+                path: RelatedItemKind.integration.settingsPath(for: platform)
+            ))
+        }
+        return entries
     }
 }
 

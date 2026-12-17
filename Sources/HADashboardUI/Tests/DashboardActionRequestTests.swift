@@ -1,5 +1,6 @@
 import Foundation
 @testable import HADashboardUI
+import HAKit
 import Testing
 
 /// What a tap asks of whoever shows the dashboard: an action that is to be confirmed is asked
@@ -63,20 +64,60 @@ struct DashboardActionRequestTests {
 
     @Test func whatHasNoNativeVersionIsNamed() {
         #expect(DashboardUnavailableFeature.allCases.map(\.rawValue) == [
-            "add_to", "history_page", "activity_page", "lock_code", "media_browser", "media_join",
+            "history_page", "activity_page", "lock_code", "media_browser", "media_join",
+            "favorites_edit", "favorites_reset", "favorites_copy", "voice_assistants", "labels",
         ])
     }
 
-    @Test func onlyTheFeaturesWithANativeViewAreDrawn() {
-        let drawn = [
-            "light-brightness", "cover-open-close", "target-temperature", "fan-speed", "alarm-modes",
-            "lock-commands", "toggle", "trend-graph",
-        ]
-        for type in drawn {
-            #expect(HADashboardCardFeature(type: type).kind.hasNativeView, "\(type)")
+    @Test func aConfiguredHoldReplacesTheCardsOwnMenu() {
+        #expect(DashboardHold(configured: nil, hasFeatures: false) == .menu)
+        // A hold on a card with controls is the start of a drag on one of them.
+        #expect(DashboardHold(configured: nil, hasFeatures: true) == .nothing)
+        #expect(DashboardHold(configured: .toggle, hasFeatures: false) == .action(.toggle))
+        #expect(DashboardHold(configured: .toggle, hasFeatures: true) == .action(.toggle))
+        // `action: none` is a word on it too: no action, and no menu either.
+        #expect(DashboardHold(configured: HADashboardAction.none, hasFeatures: false) == .nothing)
+    }
+
+    @Test func addingToAnAutomationOrAScriptOpensItsEditorWithTheEntityInIt() {
+        #expect(DashboardAddToElement.allCases.map(\.rawValue) == [
+            "automation_trigger", "automation_condition", "automation_action", "script_action",
+        ])
+        #expect(
+            DashboardAddToElement.automationTrigger.path(forEntityId: "light.a")
+                == "/config/automation/edit/new?add_automation_element=trigger&target_entity_id=light.a"
+        )
+        #expect(
+            DashboardAddToElement.automationCondition.path(forEntityId: "light.a")
+                == "/config/automation/edit/new?add_automation_element=condition&target_entity_id=light.a"
+        )
+        #expect(
+            DashboardAddToElement.scriptAction.path(forEntityId: "light.a")
+                == "/config/script/edit/new?add_automation_element=action&target_entity_id=light.a"
+        )
+        #expect(DashboardAddToElement.scriptAction.isScript)
+        #expect(!DashboardAddToElement.automationAction.isScript)
+    }
+
+    @Test func aLightWithColoursACoverAndAValveWithPositionsKeepFavourites() {
+        let entity: (String, [String: Any]) -> HAEntity? = { entityId, attributes in
+            DashboardPreviewFixtures.entity(entityId, "on", attributes)
         }
-        for type in ["climate-hvac-modes", "media-player-playback", "bar-gauge", "custom:fancy-feature"] {
-            #expect(!HADashboardCardFeature(type: type).kind.hasNativeView, "\(type)")
+        let expectations: [(String, [String: Any], Bool)] = [
+            ("light.a", ["supported_color_modes": ["hs"]], true),
+            ("light.b", ["supported_color_modes": ["color_temp"]], true),
+            ("light.c", ["supported_color_modes": ["brightness"]], false),
+            ("cover.a", ["supported_features": 4], true),
+            ("cover.b", ["supported_features": 3], false),
+            ("valve.a", ["supported_features": 4], true),
+            ("switch.a", [:], false),
+        ]
+        for (entityId, attributes, expected) in expectations {
+            guard let entity = entity(entityId, attributes) else {
+                Issue.record("\(entityId) could not be made")
+                continue
+            }
+            #expect(DashboardMoreInfoMenu.hasFavorites(entity) == expected, "\(entityId)")
         }
     }
 

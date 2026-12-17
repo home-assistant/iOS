@@ -28,6 +28,8 @@ struct NativeHomePresentations: ViewModifier {
                     entity: viewModel.context.states.observable(for: target.entityId),
                     onClose: { viewModel.router.moreInfo = nil }
                 )
+                // What the details ask for and cannot have is said over the details.
+                .modifier(NativeHomeAlerts(router: viewModel.router, context: viewModel.context, isActive: true))
                 .environmentObject(viewModel.context)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
                 .modify { view in
@@ -58,44 +60,14 @@ struct NativeHomePresentations: ViewModifier {
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
             }
-            // What an action asks before it runs, when its configuration says to ask.
-            .alert(
-                viewModel.router.confirmation?.confirmation.title ?? "",
-                isPresented: Binding(
-                    get: { isOnTop && viewModel.router.confirmation != nil },
-                    set: { isPresented in
-                        if !isPresented {
-                            viewModel.router.confirmation = nil
-                        }
-                    }
-                ),
-                presenting: viewModel.router.confirmation
-            ) { request in
-                Button(request.confirmation.dismissText ?? L10n.cancelLabel, role: .cancel) {}
-                Button(request.confirmation.confirmText ?? L10n.okLabel) {
-                    viewModel.context.confirm(request)
-                }
-            } message: { request in
-                Text(viewModel.context.confirmationText(for: request))
-            }
-            // What was asked for and has no native version yet is said, not swapped for
-            // something else.
-            .alert(
-                L10n.NativeHome.Unsupported.title,
-                isPresented: Binding(
-                    get: { isOnTop && viewModel.router.unsupportedAction != nil },
-                    set: { isPresented in
-                        if !isPresented {
-                            viewModel.router.unsupportedAction = nil
-                        }
-                    }
-                ),
-                presenting: viewModel.router.unsupportedAction
-            ) { _ in
-                Button(L10n.okLabel, role: .cancel) {}
-            } message: { action in
-                Text(action.message)
-            }
+            // The alerts, unless an entity's details are up: an alert is said from whatever is
+            // on top, and the details carry their own.
+            .modifier(NativeHomeAlerts(
+                router: viewModel.router,
+                context: viewModel.context,
+                isActive: isOnTop
+                    && viewModel.router.moreInfo == nil
+            ))
     }
 }
 

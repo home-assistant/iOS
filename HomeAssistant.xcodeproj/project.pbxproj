@@ -826,6 +826,7 @@
 				AppIntents/Dashboard/GetRepairsAppIntent.swift,
 				AppIntents/Dashboard/GetServerConfigurationAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
+				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,
 				AppIntents/EntityState/EntityStateSnippetView.swift,

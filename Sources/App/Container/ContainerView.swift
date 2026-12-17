@@ -112,6 +112,6 @@ struct ContainerView: View {
     /// Re-evaluates the web view after a forced cover (onboarding permissions) is dismissed, mirroring the
     /// old `presentOverlayController`'s `onDisappear { refresh() }`.
     private func refreshWebView() {
-        Current.sceneManager.webViewControllerPromise.done { $0.refresh() }
+        Current.sceneManager.withFrontend { $0.refresh() }
     }
 }

@@ -75,10 +75,10 @@ extension HADashboardCard {
     }
 
     /// `hui-tile-card`'s sizing, which every tile-shaped card repeats.
-    /// How many of a card's features take room on it. One with no native view is not drawn, and
-    /// a row kept for it would be a hole in the card.
+    /// How many of a card's features take room on it: all of them, since one with no native
+    /// control yet is drawn as a note in the room it would take.
     private static func modelledCount(of features: [HADashboardCardFeature]) -> Int {
-        features.filter(\.kind.hasNativeView).count
+        features.count
     }
 
     private static func tileGridOptions(

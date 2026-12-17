@@ -99,6 +99,24 @@ public extension ShapeStyle where Self == Color {
         )
     }
 
+    /// The frontend's `--ha-color-form-background` (`neutral-95` on light, `neutral-20` on dark):
+    /// the fill of a field of a form.
+    static var haFormBackground: Color {
+        adaptive(
+            light: srgb(0xF3, 0xF3, 0xF3, opacity: 1),
+            dark: srgb(0x36, 0x36, 0x36, opacity: 1)
+        )
+    }
+
+    /// The frontend's `--ha-color-border-neutral-loud` (`neutral-40` on light, `neutral-70` on
+    /// dark): the line under a field of a form at rest.
+    static var haBorderNeutralLoud: Color {
+        adaptive(
+            light: srgb(0x5E, 0x5E, 0x5E, opacity: 1),
+            dark: srgb(0xB1, 0xB1, 0xB1, opacity: 1)
+        )
+    }
+
     /// The frontend's `--secondary-background-color`: the recessed track a bar or slider fills.
     static var haSecondaryBackground: Color {
         adaptive(

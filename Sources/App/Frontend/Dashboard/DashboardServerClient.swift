@@ -128,6 +128,18 @@ struct DashboardServerClient {
         }
     }
 
+    /// Removes an entity's entry from the entity registry. Answers with what went wrong, or `nil`
+    /// when it worked.
+    func removeEntity(_ entityId: String) async -> String? {
+        do {
+            _ = try await RemoveEntityRegistryEntryAppIntent(serverId: serverId, entityId: entityId).perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: removing \(entityId) failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Forecasts
 
     /// A weather entity's forecast, which the server only gives to a subscription. It lasts as

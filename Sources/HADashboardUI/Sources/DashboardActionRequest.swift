@@ -21,6 +21,8 @@ public enum DashboardActionRequest: Equatable {
     case confirm(DashboardConfirmationRequest)
     /// An action the dashboard has no way to carry out, by the name its configuration gives it.
     case unsupported(action: String)
+    /// A card feature with no native control yet, by its `type`.
+    case unsupportedFeature(type: String)
     /// Something the dashboards offer that has no native version yet.
     case unavailable(DashboardUnavailableFeature)
 }

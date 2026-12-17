@@ -94,38 +94,9 @@ public struct DashboardMoreInfoView: View {
                             Image(systemSymbol: .gearshape)
                         }
                         .accessibilityLabel(context.strings.moreInfoSettings)
-                        Menu {
-                            Button {
-                                context.perform(.unavailable(.addTo))
-                            } label: {
-                                Label(context.strings.moreInfoAddTo, systemSymbol: .plusSquareOnSquare)
-                            }
-                            Divider()
-                            if let deviceId = entityContext.device?.id {
-                                Button {
-                                    context
-                                        .perform(.navigate(
-                                            path: RelatedItemKind.device
-                                                .settingsPath(for: deviceId) ?? ""
-                                        ))
-                                } label: {
-                                    Label(context.strings.moreInfoDeviceInfo, systemSymbol: .laptopcomputerAndIphone)
-                                }
-                            }
-                            Button {
-                                path.append(.related)
-                            } label: {
-                                Label(context.strings.moreInfoRelated, systemSymbol: .link)
-                            }
-                            Button {
-                                path.append(.details)
-                            } label: {
-                                Label(context.strings.moreInfoDetails, systemSymbol: .infoCircle)
-                            }
-                        } label: {
-                            Image(systemSymbol: .ellipsis)
-                        }
-                        .accessibilityLabel(context.strings.moreInfoMenu)
+                    }
+                    if let state = entity.entity {
+                        DashboardMoreInfoMenu(entity: state) { path.append($0) }
                     }
                 }
             }
@@ -144,6 +115,8 @@ public struct DashboardMoreInfoView: View {
                     if let state = entity.entity {
                         DashboardMoreInfoDetailsScreen(entity: state)
                     }
+                case .addTo:
+                    DashboardMoreInfoAddToScreen(entityId: entity.entityId)
                 }
             }
         }

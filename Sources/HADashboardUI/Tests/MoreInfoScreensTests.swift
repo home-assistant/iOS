@@ -8,7 +8,13 @@ struct MoreInfoScreensTests {
     // MARK: - Which buttons
 
     @Test func theScreensAreTheFrontends() {
-        #expect(DashboardMoreInfoRoute.allCases.map(\.rawValue) == ["history", "settings", "related", "details"])
+        #expect(DashboardMoreInfoRoute.allCases.map(\.rawValue) == [
+            "history",
+            "settings",
+            "related",
+            "details",
+            "add_to",
+        ])
     }
 
     @Test func aDomainWithItsOwnDetailsHasAHistoryScreen() throws {

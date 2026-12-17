@@ -41,4 +41,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case entityRegistryEntry = "config/entity_registry/get"
     /// Changes fields of one entity's entry in the entity registry.
     case updateEntityRegistryEntry = "config/entity_registry/update"
+    /// Removes one entity's entry from the entity registry.
+    case removeEntityRegistryEntry = "config/entity_registry/remove"
 }

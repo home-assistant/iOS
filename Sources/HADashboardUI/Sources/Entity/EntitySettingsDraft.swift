@@ -26,6 +26,23 @@ struct EntitySettingsDraft: Equatable {
         self.isVisible = entry["hidden_by"]?.stringValue == nil
     }
 
+    /// The part of the entity's id that says what kind of entity it is, with its dot: `light.`.
+    /// It is not the user's to change.
+    var domainPrefix: String {
+        entityId.split(separator: ".", maxSplits: 1).first.map { "\($0)." } ?? ""
+    }
+
+    /// The part of the entity's id after its domain, which is the part a user can change.
+    var objectId: String {
+        get {
+            entityId.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false).dropFirst().first
+                .map(String.init) ?? ""
+        }
+        set {
+            entityId = domainPrefix + newValue
+        }
+    }
+
     /// The value the server takes for a switch a user set: `EntityRegistryEntry.disabled_by` and
     /// `hidden_by`.
     private static let byUser = "user"

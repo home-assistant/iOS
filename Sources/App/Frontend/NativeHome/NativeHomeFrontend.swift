@@ -14,6 +14,7 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
 
     private let viewModel: NativeHomeViewModel
     private let showRoot: () -> Void
+    private weak var presentedOverlay: UIViewController?
 
     /// What a link shows that is not a page of the server's interface: files and the API, which
     /// open outside the app.
@@ -40,11 +41,6 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
     /// Shows Assist over the app's own pages, as a link that opens the app on it asks.
     func showAssist(pipelineId: String, startsListening: Bool) {
         viewModel.showAssist(pipelineId: pipelineId, startsListening: startsListening)
-    }
-
-    /// Says that what a link asked for has no native version yet, by its name.
-    func sayUnavailable(_ name: String) {
-        viewModel.router.present(unavailable: name)
     }
 
     func open(inline url: URL, avoidUnnecessaryReload: Bool) {
@@ -75,6 +71,12 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
     }
 
     func dismissOverlayController(animated: Bool, completion: (() -> Void)?) {
+        // What this frontend presented goes on its own, leaving what it was presented over (an
+        // entity's details) in place. With nothing of its own up, everything over the pages goes.
+        if let overlay = overlayedController {
+            overlay.dismiss(animated: animated, completion: completion)
+            return
+        }
         guard let root = presentationWindow?.rootViewController, root.presentedViewController != nil else {
             completion?()
             return
@@ -87,7 +89,13 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
         while let presented = presenter?.presentedViewController {
             presenter = presented
         }
+        presentedOverlay = controller
         presenter?.present(controller, animated: animated)
+    }
+
+    /// What this frontend presented over the pages and is still up.
+    var overlayedController: UIViewController? {
+        presentedOverlay?.presentingViewController == nil ? nil : presentedOverlay
     }
 
     /// The address a URL of the server's names: its path, with its query.
