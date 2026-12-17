@@ -146,6 +146,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case picture
     case cardWash
     case webFrameCard
+    case configNavigationList
+    case configCard
     case input
     case select
     case haSwitch
@@ -332,6 +334,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: nil
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
+        case .configNavigationList: HAConfigNavigationList.frontendComponentName
+        case .configCard: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -516,6 +520,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: nil
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
+        case .configNavigationList: HAConfigNavigationList.frontendComponentVersion
+        case .configCard: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -699,6 +705,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: "Picture"
         case .cardWash: "Card Wash"
         case .webFrameCard: "Web Frame Card"
+        case .configNavigationList: "Config Navigation List"
+        case .configCard: "Config Card"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -778,7 +786,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
              .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
-             .webFrameCard:
+             .webFrameCard, .configNavigationList, .configCard:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine:
@@ -795,6 +803,26 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .markdownText, .qrCode, .sparkline, .analogClock, .logbookCauseBadge, .codeText:
             .dataDisplay
         }
+    }
+
+    /// Two pages of the frontend's settings, for the components that list them.
+    static var sampleConfigItems: [HAConfigNavigationItem] {
+        [
+            HAConfigNavigationItem(
+                id: "devices",
+                title: "Devices & services",
+                description: "Integrations, devices, entities, and helpers",
+                icon: .devicesIcon,
+                iconColor: Color(hex: "#0D47A1")
+            ),
+            HAConfigNavigationItem(
+                id: "automations",
+                title: "Automations & scenes",
+                description: "Automations, scenes, scripts, and blueprints",
+                icon: .robotIcon,
+                iconColor: Color(hex: "#518C43")
+            ),
+        ]
     }
 
     public var variants: [DesignSystemComponentVariant] {
@@ -2917,6 +2945,37 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .picture:
             [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
+        case .configNavigationList:
+            [
+                .init("Pages with a line about each") {
+                    HAConfigNavigationList(items: Self.sampleConfigItems) { _ in }
+                },
+                .init("No disc and no line") {
+                    HAConfigNavigationList(items: [
+                        HAConfigNavigationItem(id: "plain", title: "Sensors", icon: .formatListBulletedIcon),
+                    ]) { _ in }
+                },
+            ]
+        case .configCard:
+            [
+                .init("Edge to edge on a phone") {
+                    HAConfigCard {
+                        HAConfigNavigationList(items: Self.sampleConfigItems) { _ in }
+                    }
+                },
+                .init("With a title") {
+                    HAConfigCard(title: "Stay informed") {
+                        HAConfigNavigationList(items: [
+                            HAConfigNavigationItem(
+                                id: "notifications",
+                                title: "Notifications",
+                                icon: .bellOutlineIcon,
+                                iconColor: Color(hex: "#E48629")
+                            ),
+                        ]) { _ in }
+                    }
+                },
+            ]
         case .webFrameCard:
             [
                 .init("With a title, half as tall as wide") {

@@ -12,7 +12,7 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
     /// The window the pages are in, for what is presented over them. Set by whoever hosts them.
     weak var window: UIWindow?
 
-    private let viewModel: NativeHomeViewModel
+    let viewModel: NativeHomeViewModel
     private let showRoot: () -> Void
     private weak var presentedOverlay: UIViewController?
 
