@@ -5,8 +5,9 @@ import Foundation
 /// Cards do not know how to open a page or call the server; they hand one of these to the
 /// ``DashboardContext``, and whoever shows the dashboard carries it out.
 public enum DashboardActionRequest: Equatable {
-    /// Open a path: another view of the dashboard, or another page of the frontend.
-    case navigate(path: String)
+    /// Open a path: another view of the dashboard, or another page of the frontend. `origin` is
+    /// what was tapped to go there.
+    case navigate(path: String, origin: DashboardNavigationOrigin = .card)
     /// Show the details of an entity.
     case moreInfo(entityId: String)
     /// Run the entity's main action: toggle a light, press a button, lock or unlock a lock.

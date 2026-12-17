@@ -137,6 +137,15 @@ final class SceneManagerRetiredFrontendTests: XCTestCase {
         let rooted = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake())) { wentBackToRoot += 1 }
         rooted.navigateToRoot()
         XCTAssertEqual(wentBackToRoot, 1)
+        // The server's address with no page is the page the app opens on, not one that is missing.
+        rooted.open(address: "/")
+        rooted.openPanel(URL(string: "http://ha.local:8123")!)
+        XCTAssertEqual(wentBackToRoot, 3)
+        // Remembered from last time, it is where the app already is.
+        rooted.restore(address: "/?external_auth=1")
+        XCTAssertEqual(wentBackToRoot, 3)
+        XCTAssertTrue(NativeHomeFrontend.isRoot(""))
+        XCTAssertFalse(NativeHomeFrontend.isRoot("/home"))
 
         // With nothing presented there is nothing to dismiss, and whoever asked is told at once.
         let window = UIWindow(windowScene: scene)

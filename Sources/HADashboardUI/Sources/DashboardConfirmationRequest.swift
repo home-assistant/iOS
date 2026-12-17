@@ -7,11 +7,19 @@ public struct DashboardConfirmationRequest: Equatable {
     /// The card's entity, for the actions that are about "this entity".
     public let entityId: String?
     public let confirmation: HADashboardActionConfirmation
+    /// What was tapped, for an action that goes somewhere.
+    public let origin: DashboardNavigationOrigin
 
-    public init(action: HADashboardAction, entityId: String?, confirmation: HADashboardActionConfirmation) {
+    public init(
+        action: HADashboardAction,
+        entityId: String?,
+        confirmation: HADashboardActionConfirmation,
+        origin: DashboardNavigationOrigin = .card
+    ) {
         self.action = action
         self.entityId = entityId
         self.confirmation = confirmation
+        self.origin = origin
     }
 
     /// What the action is called in the question the frontend asks when the configuration gives

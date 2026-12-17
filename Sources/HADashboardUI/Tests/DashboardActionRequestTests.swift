@@ -62,6 +62,29 @@ struct DashboardActionRequestTests {
         #expect(asked(.unknown("teleport")).contains("“teleport”"))
     }
 
+    @Test func aTapThatGoesSomewhereSaysWhatWasTapped() {
+        let (context, requests) = context()
+        let action = HADashboardAction.navigate(path: "/home/areas-kitchen", replace: false)
+
+        context.run(action)
+        context.run(action, from: .heading)
+        #expect(requests() == [
+            .navigate(path: "/home/areas-kitchen", origin: .card),
+            .navigate(path: "/home/areas-kitchen", origin: .heading),
+        ])
+
+        // Asked about first, it still goes where a heading goes.
+        let confirmation = HADashboardActionConfirmation(text: "Go?")
+        context.run(.confirmed(action, confirmation), from: .heading)
+        guard case let .confirm(request) = requests().last else {
+            Issue.record("The action was not asked about")
+            return
+        }
+        context.confirm(request)
+        #expect(requests().last == .navigate(path: "/home/areas-kitchen", origin: .heading))
+        #expect(DashboardNavigationOrigin.allCases.map(\.rawValue) == ["card", "heading"])
+    }
+
     @Test func whatHasNoNativeVersionIsNamed() {
         #expect(DashboardUnavailableFeature.allCases.map(\.rawValue) == [
             "history_page", "activity_page", "lock_code", "media_browser", "media_join",

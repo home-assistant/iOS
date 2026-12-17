@@ -40,6 +40,28 @@ struct NativeHomePresentations: ViewModifier {
                     }
                 }
             }
+            // A camera, in the app's own player over the whole screen, out of the card that was
+            // tapped.
+            .fullScreenCover(item: Binding(
+                get: { isOnTop ? viewModel.router.camera : nil },
+                set: { viewModel.router.camera = $0 }
+            )) { target in
+                CameraPlayerView(
+                    server: viewModel.server,
+                    cameraEntityId: target.entityId,
+                    cameraName: viewModel.context.entityName(target.entityId)
+                )
+                // A kiosk holds its screensaver back while a camera is on screen.
+                .onAppear { Current.kiosk.setCameraOverlayVisible(true) }
+                .onDisappear { Current.kiosk.setCameraOverlayVisible(false) }
+                .modify { view in
+                    if #available(iOS 18.0, *), let sourceID = target.sourceID {
+                        view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
+                    } else {
+                        view
+                    }
+                }
+            }
             // Assist, which is a screen of the app's own.
             .fullScreenCover(item: Binding(
                 get: { isOnTop ? viewModel.router.assist : nil },
@@ -60,13 +82,14 @@ struct NativeHomePresentations: ViewModifier {
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
             }
-            // The alerts, unless an entity's details are up: an alert is said from whatever is
-            // on top, and the details carry their own.
+            // The alerts, unless an entity's details or a camera are up: an alert is said from
+            // whatever is on top, and the details carry their own.
             .modifier(NativeHomeAlerts(
                 router: viewModel.router,
                 context: viewModel.context,
                 isActive: isOnTop
                     && viewModel.router.moreInfo == nil
+                    && viewModel.router.camera == nil
             ))
     }
 }

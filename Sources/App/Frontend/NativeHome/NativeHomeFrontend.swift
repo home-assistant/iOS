@@ -48,16 +48,31 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
             URLOpener.shared.open(url, options: [:], completionHandler: nil)
             return
         }
-        viewModel.router.open(address: Self.address(of: url))
+        open(address: Self.address(of: url))
     }
 
     func openPanel(_ url: URL) {
-        viewModel.router.open(address: Self.address(of: url))
+        open(address: Self.address(of: url))
     }
 
-    /// Goes to a page by its address, as a link the app was opened with names it.
+    /// Goes to a page by its address, as a link the app was opened with names it. The server's
+    /// address with no page is the page the app opens on.
     func open(address: String) {
+        guard !Self.isRoot(address) else {
+            viewModel.router.dismissAll()
+            showRoot()
+            return
+        }
         viewModel.router.open(address: address)
+    }
+
+    /// Goes back to the page the app was on when it was last closed, which nobody asked for just
+    /// now: one the app does not draw leaves it on the page it opens on, without a word.
+    func restore(address: String) {
+        guard !Self.isRoot(address) else {
+            return
+        }
+        viewModel.router.restore(address: address)
     }
 
     func navigateToRoot() {
@@ -96,6 +111,12 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
     /// What this frontend presented over the pages and is still up.
     var overlayedController: UIViewController? {
         presentedOverlay?.presentingViewController == nil ? nil : presentedOverlay
+    }
+
+    /// Whether an address names no page: the server's own address, which is wherever it opens.
+    static func isRoot(_ address: String) -> Bool {
+        let page = address.prefix { $0 != "?" && $0 != "#" }
+        return page.isEmpty || page == "/"
     }
 
     /// The address a URL of the server's names: its path, with its query.

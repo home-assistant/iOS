@@ -92,12 +92,46 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.areaSheet?.route == "areas-kitchen")
     }
 
+    @Test func anAreaIsPushedFromASectionsHeadingAndShownInASheetFromItsCard() async {
+        let fixture = makeFixture()
+        fixture.router.navigate(to: "lights")
+
+        fixture.router.navigate(to: "/home/areas-kitchen", from: .heading)
+        await settle()
+        #expect(fixture.router.path == ["lights", "areas-kitchen"])
+        #expect(fixture.router.areaSheet == nil)
+
+        // The heading of the area that is already on screen leads nowhere new.
+        fixture.router.navigate(to: "/home/areas-kitchen", from: .heading)
+        #expect(fixture.router.path == ["lights", "areas-kitchen"])
+
+        fixture.router.popToRoot()
+        fixture.router.navigate(to: "/home/areas-kitchen", from: .card)
+        await settle()
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.areaSheet?.route == "areas-kitchen")
+    }
+
     @Test func theOverviewFromAnotherDashboardIsTheHomePage() {
         let fixture = makeFixture(address: "/lovelace/rooms")
 
         fixture.router.navigate(to: "/home")
 
         #expect(fixture.moves() == ["/home"])
+    }
+
+    @Test func aCameraOpensInThePlayerOutOfWhatWasTapped() async {
+        let fixture = makeFixture()
+        fixture.context.lastTapSource = "section/camera-card"
+
+        fixture.router.presentCamera(entityId: "camera.door")
+        await settle()
+
+        #expect(fixture.router.camera?.entityId == "camera.door")
+        #expect(fixture.router.camera?.sourceID == "section/camera-card")
+
+        fixture.router.dismissAll()
+        #expect(fixture.router.camera == nil)
     }
 
     // MARK: - What has no native version
@@ -158,6 +192,23 @@ struct NativeHomeRouterTests {
             fixture.router.unsupportedAction?.message
                 == L10n.NativeHome.Unsupported.page("/config/devices/device/abc")
         )
+    }
+
+    @Test func aRememberedPageIsShownAgainWhenTheAppDrawsItAndIsNotSaidWhenItDoesNot() async {
+        let fixture = makeFixture()
+
+        fixture.router.restore(address: "/config/devices/device/abc")
+        fixture.router.restore(address: "/generated")
+        await settle()
+
+        #expect(fixture.moves().isEmpty)
+        #expect(fixture.router.unsupportedAction == nil)
+
+        fixture.router.restore(address: "/lovelace/garden")
+        await settle()
+
+        #expect(fixture.moves() == ["/lovelace/garden"])
+        #expect(fixture.router.unsupportedAction == nil)
     }
 
     @Test func aLinkThatNamesAnEntityOpensItsDetailsOverThePage() async {

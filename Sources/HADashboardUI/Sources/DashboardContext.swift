@@ -121,7 +121,13 @@ public final class DashboardContext: ObservableObject {
     /// - Parameters:
     ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
     ///   - entityId: the card's entity, for the actions that are about "this entity".
-    func run(_ action: HADashboardAction?, entityId: String? = nil, fallback: HADashboardAction = .none) {
+    ///   - origin: what was tapped, for an action that goes somewhere.
+    func run(
+        _ action: HADashboardAction?,
+        entityId: String? = nil,
+        fallback: HADashboardAction = .none,
+        from origin: DashboardNavigationOrigin = .card
+    ) {
         switch action ?? fallback {
         case .none:
             break
@@ -131,13 +137,14 @@ public final class DashboardContext: ObservableObject {
         case let .confirmed(action, confirmation):
             // The frontend's `handleAction`: asked, unless the user is one of those who are not.
             if let userId = hass.user?.id, confirmation.exemptedUserIds.contains(userId) {
-                run(action, entityId: entityId)
+                run(action, entityId: entityId, from: origin)
             } else {
                 HADesignSystemEnvironment.current.playHaptic(.warning)
                 perform(.confirm(DashboardConfirmationRequest(
                     action: action,
                     entityId: entityId,
-                    confirmation: confirmation
+                    confirmation: confirmation,
+                    origin: origin
                 )))
             }
         case let .moreInfo(actionEntityId):
@@ -152,7 +159,7 @@ public final class DashboardContext: ObservableObject {
                 perform(.toggle(entityId: entityId))
             }
         case let .navigate(path, _):
-            perform(.navigate(path: path))
+            perform(.navigate(path: path, origin: origin))
         case let .url(path):
             perform(.openURL(path))
         case let .performAction(call):
@@ -167,7 +174,7 @@ public final class DashboardContext: ObservableObject {
 
     /// Runs an action that was waiting for a yes.
     public func confirm(_ request: DashboardConfirmationRequest) {
-        run(request.action.unconfirmed, entityId: request.entityId)
+        run(request.action.unconfirmed, entityId: request.entityId, from: request.origin)
     }
 
     /// What to ask before running an action: its own question, or the frontend's about the action.

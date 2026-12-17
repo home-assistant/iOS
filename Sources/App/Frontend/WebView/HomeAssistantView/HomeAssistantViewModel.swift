@@ -249,10 +249,11 @@ final class HomeAssistantViewModel: ObservableObject {
         nativeFrontend = frontend
         tabBar.nativeHome.overlayPresenter = frontend
         onNativeFrontend?(frontend)
-        // A link the app was opened with leads to one of its own pages, or is said not to.
+        // The page the app was last closed on is shown again when it is one of its own. One the
+        // web frontend left behind is not: nobody asked for it now, so nothing is said either.
         if let initialPath {
             self.initialPath = nil
-            frontend.open(address: initialPath)
+            frontend.restore(address: initialPath)
         }
     }
 

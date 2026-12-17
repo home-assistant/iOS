@@ -11,7 +11,7 @@ struct DashboardHeadingCardView: View {
             heading: card.heading ?? "",
             icon: card.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .helpCircleOutlineIcon) },
             style: card.style == .subtitle ? .subtitle : .title,
-            onTap: card.tapAction?.isActionable == true ? { context.run(card.tapAction) } : nil
+            onTap: card.tapAction?.isActionable == true ? { context.run(card.tapAction, from: .heading) } : nil
         ) {
             ForEach(card.badges) { badge in
                 if badge.visibility.isEmpty {

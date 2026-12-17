@@ -14,6 +14,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var path: [String] = []
     /// The entity whose details are shown natively, over the dashboard.
     @Published var moreInfo: DashboardMoreInfoTarget?
+    /// The camera shown in the app's player over the whole screen, out of the card that was tapped.
+    @Published var camera: DashboardMoreInfoTarget?
     /// Assist, shown over the dashboard when asked for.
     @Published var assist: NativeHomeAssistRequest?
     /// An action waiting for a yes, to be asked about in an alert.
@@ -154,6 +156,17 @@ final class NativeHomeRouter: ObservableObject {
     /// shortcut. The page becomes the one the app is on when it is one the app draws; any other
     /// is said to have no native version yet.
     func open(address: String) {
+        go(to: address, sayingWhatIsMissing: true)
+    }
+
+    /// Goes back to the page the app was on when it was last closed, when it is one the app draws.
+    /// Nobody asked for that page just now, so one with no native version is not said: the app
+    /// stays on the page it opens on.
+    func restore(address: String) {
+        go(to: address, sayingWhatIsMissing: false)
+    }
+
+    private func go(to address: String, sayingWhatIsMissing: Bool) {
         let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
         // A link can name an entity whose details to open over the page.
         let entityId = URLComponents(string: address)?.queryItems?
@@ -170,12 +183,16 @@ final class NativeHomeRouter: ObservableObject {
                     await dataSource.loadDashboard(urlPath: urlPath)
                 }
                 guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil else {
-                    present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                    if sayingWhatIsMissing {
+                        present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                    }
                     return
                 }
                 moveClosingWhatIsPresented(to: page)
             case nil:
-                present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                if sayingWhatIsMissing {
+                    present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                }
                 return
             }
             if let entityId {
@@ -192,6 +209,7 @@ final class NativeHomeRouter: ObservableObject {
     /// Takes down everything presented over the pages, for something that takes the screen over.
     func dismissAll() {
         moreInfo = nil
+        camera = nil
         areaSheet = nil
         isShowingNotifications = false
         assist = nil
@@ -202,7 +220,10 @@ final class NativeHomeRouter: ObservableObject {
 
     /// Follows a `navigate` action: to a view of the home dashboard, a view of one of the user's
     /// dashboards, or a page of the server's that may have no native version.
-    func navigate(to navigationPath: String) {
+    ///
+    /// An area opens in a sheet out of its card. From a section's heading it is pushed like any
+    /// other view: the heading shows a chevron, which is what a push looks like.
+    func navigate(to navigationPath: String, from origin: DashboardNavigationOrigin = .card) {
         guard let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath),
               dataSource?.hasView(atPath: viewPath) == true else {
             // A path with no slash is a view of the home dashboard the native home does not draw.
@@ -220,7 +241,7 @@ final class NativeHomeRouter: ObservableObject {
         } else if isHomeRoot {
             if isOverview(viewPath) {
                 path = []
-            } else if viewPath.hasPrefix(Self.areaViewPrefix) {
+            } else if viewPath.hasPrefix(Self.areaViewPrefix), origin != .heading {
                 presentSheet(route: viewPath)
             } else if viewPath != currentViewPath {
                 path.append(viewPath)
@@ -272,6 +293,13 @@ final class NativeHomeRouter: ObservableObject {
     func presentMoreInfo(entityId: String) {
         afterTheTap { router in
             router.moreInfo = DashboardMoreInfoTarget(entityId: entityId, sourceID: router.context.lastTapSource)
+        }
+    }
+
+    /// Shows a camera in the app's player, growing out of what was tapped.
+    func presentCamera(entityId: String) {
+        afterTheTap { router in
+            router.camera = DashboardMoreInfoTarget(entityId: entityId, sourceID: router.context.lastTapSource)
         }
     }
 

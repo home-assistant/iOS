@@ -678,18 +678,14 @@ final class NativeHomeViewModel: ObservableObject {
     private func handle(_ request: DashboardActionRequest) {
         Current.Log.verbose("Native home: \(request)")
         switch request {
-        case let .navigate(navigationPath):
-            router.navigate(to: navigationPath)
+        case let .navigate(navigationPath, origin):
+            router.navigate(to: navigationPath, from: origin)
         case let .moreInfo(entityId):
             let entity = context.states.entity(entityId)
-            if let entity, entity.domain == Domain.camera.rawValue, let overlayPresenter {
-                // A camera's details are what it shows, in the app's own player over the whole screen.
-                CameraOverlayPresenter.shared.show(
-                    entityId: entityId,
-                    server: server,
-                    cameraName: context.entityName(entityId),
-                    on: overlayPresenter
-                )
+            if let entity, entity.domain == Domain.camera.rawValue {
+                // A camera's details are what it shows, in the app's own player over the whole
+                // screen, out of the card that was tapped.
+                router.presentCamera(entityId: entityId)
             } else if DashboardMoreInfoView.isNative(entity) {
                 router.presentMoreInfo(entityId: entityId)
             } else if entity == nil {
