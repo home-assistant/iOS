@@ -41,8 +41,7 @@ public struct HAButtonCard: View {
             HACard {
                 VStack(spacing: DesignSystem.Spaces.one) {
                     if let icon {
-                        MaterialDesignIconsImage(icon: icon, size: iconSize)
-                            .foregroundStyle(color)
+                        HAStateGlyph(icon: icon, size: iconSize, color: color)
                     }
                     if let name {
                         Text(name)

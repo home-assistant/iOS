@@ -13,12 +13,14 @@ public struct HATileBadge: View {
         self.color = color
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
     public var body: some View {
-        MaterialDesignIconsImage(icon: icon, size: 12)
-            .foregroundStyle(.white)
+        HAStateGlyph(icon: icon, size: 12, color: .white)
             .frame(width: 16, height: 16)
             .background(color)
             .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.one))
+            .animation(HAStateTransition.animation(reducesMotion: reducesMotion), value: color)
     }
 }
 

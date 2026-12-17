@@ -42,8 +42,7 @@ public struct HAEntityRow<Trailing: View>: View {
             // row from the control or to operate the control at all.
             HStack(spacing: DesignSystem.Spaces.two) {
                 if let icon {
-                    MaterialDesignIconsImage(icon: icon, size: 24)
-                        .foregroundStyle(color)
+                    HAStateGlyph(icon: icon, size: 24, color: color)
                         .frame(width: 24)
                 }
                 VStack(alignment: .leading, spacing: .zero) {

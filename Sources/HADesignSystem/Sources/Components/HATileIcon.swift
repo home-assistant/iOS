@@ -8,6 +8,7 @@ import SwiftUI
 /// The colour comes from the caller, because what it means — the state of a light, a climate mode —
 /// is the app's business, not the design system's.
 public struct HATileIcon<Badge: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     private let icon: MaterialDesignIcons
     private let color: Color
     private let showsBackground: Bool
@@ -50,18 +51,16 @@ public struct HATileIcon<Badge: View>: View {
                     .frame(width: Self.size, height: Self.size)
                     .clipShape(RoundedRectangle(cornerRadius: imageCornerRadius))
             } else {
-                MaterialDesignIconsImage(icon: icon, size: 24)
-                    .foregroundStyle(color)
-                    // A glyph that changes inside an animation gives way to the next one, where
-                    // an image would otherwise be swapped under the eye.
-                    .id(icon.name)
-                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                // The glyph gives way to the next one and the colours turn, whatever redraws the
+                // icon: a change of state is never a swap under the eye.
+                HAStateGlyph(icon: icon, size: 24, color: color)
                     .frame(width: Self.size, height: Self.size)
                     .background {
                         if showsBackground {
                             Circle().fill(color.opacity(0.2))
                         }
                     }
+                    .animation(HAStateTransition.animation(reducesMotion: reducesMotion), value: color)
             }
         }
         .overlay(alignment: .topTrailing) {

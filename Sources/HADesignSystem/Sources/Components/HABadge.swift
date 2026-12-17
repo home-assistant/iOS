@@ -55,8 +55,7 @@ public struct HABadge<Content: View>: View {
                     .clipShape(Circle())
                     .padding(.leading, iconOnly ? .zero : -DesignSystem.Spaces.oneAndMicro + 3)
             } else if let icon {
-                MaterialDesignIconsImage(icon: icon, size: 18)
-                    .foregroundStyle(color)
+                HAStateGlyph(icon: icon, size: 18, color: color)
             }
             if !iconOnly {
                 VStack(alignment: .leading, spacing: .zero) {

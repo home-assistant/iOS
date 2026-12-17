@@ -29,8 +29,7 @@ public struct HAHeadingBadge: View {
     public var body: some View {
         let content = HStack(spacing: DesignSystem.Spaces.half) {
             if let icon {
-                MaterialDesignIconsImage(icon: icon, size: 14)
-                    .foregroundStyle(color)
+                HAStateGlyph(icon: icon, size: 14, color: color)
             }
             Text(text)
                 .font(.system(size: 14))

@@ -44,8 +44,7 @@ public struct HAEntityCard: View {
                         .lineLimit(1)
                     Spacer(minLength: DesignSystem.Spaces.one)
                     if let icon {
-                        MaterialDesignIconsImage(icon: icon, size: 24)
-                            .foregroundStyle(color)
+                        HAStateGlyph(icon: icon, size: 24, color: color)
                     }
                 }
                 // The unit rides small against the value's baseline, as the frontend styles it

@@ -47,8 +47,7 @@ public struct HAGlanceCard: View {
                                 .lineLimit(1)
                         }
                         if let icon = item.icon {
-                            MaterialDesignIconsImage(icon: icon, size: 24)
-                                .foregroundStyle(item.color)
+                            HAStateGlyph(icon: icon, size: 24, color: item.color)
                         }
                         if showsStates, let state = item.state {
                             Text(state)
