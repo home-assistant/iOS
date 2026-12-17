@@ -27,6 +27,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case repairs = "repairs/list_issues"
     /// The states entities went through over a period.
     case history = "history/history_during_period"
+    /// Which entities the recorder keeps long-term statistics of, and in what unit.
+    case statisticsMetadata = "recorder/get_statistics_metadata"
+    /// The statistics of entities over a period: their mean, lowest and highest per stretch.
+    case statistics = "recorder/statistics_during_period"
     /// What entities did over a period, as the logbook tells it.
     case logbook = "logbook/get_events"
     /// Every state the server holds, in the order it holds them.

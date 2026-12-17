@@ -96,6 +96,7 @@ public struct DashboardStrings {
     public var history = "History"
     public var activity = "Activity"
     public var showMore = "Show more"
+    public var historyAggregate = "5-minute aggregated"
 
     // What stands in for something with no native version.
     public var cardNotAvailable = "Card not available"

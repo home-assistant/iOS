@@ -39,7 +39,7 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 22)
+        #expect(DashboardServerCommand.allCases.count == 24)
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

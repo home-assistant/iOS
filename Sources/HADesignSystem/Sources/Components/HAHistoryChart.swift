@@ -64,13 +64,27 @@ public struct HAHistoryChart: View {
 
     /// The value axis: round bounds around the readings and a mark at each round step.
     private var valueAxis: HAValueAxis {
-        HAValueAxis(values: series.flatMap(\.points).map(\.value))
+        HAValueAxis(
+            values: series.flatMap(\.points).map(\.value)
+                + series.flatMap(\.ranges).flatMap { [$0.low, $0.high] }
+        )
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Chart {
                 ForEach(series) { line in
+                    // The frontend's band between a statistic's lowest and highest.
+                    ForEach(line.ranges) { range in
+                        AreaMark(
+                            x: .value("Time", range.date),
+                            yStart: .value("Low", range.low),
+                            yEnd: .value("High", range.high),
+                            series: .value("Series", "\(line.id)-range")
+                        )
+                        .foregroundStyle(line.color.opacity(0.2))
+                        .interpolationMethod(.linear)
+                    }
                     ForEach(line.points) { point in
                         if showsArea, series.count == 1 {
                             AreaMark(x: .value("Time", point.date), y: .value("Value", point.value))
@@ -86,6 +100,8 @@ public struct HAHistoryChart: View {
                             series: .value("Series", line.id)
                         )
                         .foregroundStyle(line.color)
+                        // `lineStyle: { width: 1.5 }`, as every line of the frontend's charts.
+                        .lineStyle(StrokeStyle(lineWidth: 1.5))
                         .interpolationMethod(isStepped ? .stepEnd : .linear)
                     }
                 }

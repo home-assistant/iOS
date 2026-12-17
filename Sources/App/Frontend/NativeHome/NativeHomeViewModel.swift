@@ -117,6 +117,7 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
+        context.loadStatistics = { await client.statistics(of: $0, hours: $1) }
         context.forecasts = { client.forecasts(of: $0, type: $1) }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }
         context.loadEntitySettings = { await client.entitySettings(of: $0) }

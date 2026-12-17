@@ -41,6 +41,10 @@ public final class DashboardContext: ObservableObject {
     /// Reads every state an entity was in over the last hours, with when it entered each, oldest
     /// first. Set by whoever hosts the dashboard.
     public var loadStateHistory: (_ entityId: String, _ hours: Int) async -> [DashboardHistoryPoint] = { _, _ in [] }
+    /// Reads the statistics the recorder keeps of an entity over the last hours, five minutes at a
+    /// time, oldest first. `nil` when it keeps none of that entity. Set by whoever hosts the
+    /// dashboard.
+    public var loadStatistics: (_ entityId: String, _ hours: Int) async -> [DashboardStatisticsPoint]? = { _, _ in nil }
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }

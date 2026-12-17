@@ -86,6 +86,21 @@ struct DashboardServerClient {
         return (0 ..< Self.historyPointLimit).map { numbers[Int(Double($0) * stride)] }
     }
 
+    /// The statistics the recorder keeps of an entity over the last hours, oldest first. `nil`
+    /// when it keeps none: the frontend asks which entities have statistics before it draws from
+    /// them.
+    func statistics(of entityId: String, hours: Int) async -> [DashboardStatisticsPoint]? {
+        let metadata = try? await GetStatisticsMetadataAppIntent(serverId: serverId, statisticIds: [entityId])
+            .perform().value
+        guard HADashboardValue(jsonText: metadata)?.arrayValue?.isEmpty == false else {
+            return nil
+        }
+        let reply = try? await GetStatisticsAppIntent(serverId: serverId, statisticIds: [entityId], hours: hours)
+            .perform().value
+        return (HADashboardValue(jsonText: reply)?[entityId]?.arrayValue ?? [])
+            .compactMap(DashboardStatisticsPoint.init)
+    }
+
     /// What a set of entities did over the last hours, newest first.
     func logbook(of entityIds: [String], hours: Int) async -> [HADashboardValue] {
         guard !entityIds.isEmpty else {

@@ -23,16 +23,34 @@ public struct HAChartSeries: Identifiable {
         }
     }
 
+    /// The lowest and the highest of the readings a point stands for, where it stands for several.
+    public struct Range: Identifiable, Sendable {
+        public let id: Date
+        public let date: Date
+        public let low: Double
+        public let high: Double
+
+        public init(date: Date, low: Double, high: Double) {
+            self.id = date
+            self.date = date
+            self.low = low
+            self.high = high
+        }
+    }
+
     public let id: String
     public let name: String
     public let color: Color
     public let points: [Point]
+    /// A band drawn behind the line, from the lowest to the highest reading at each time.
+    public let ranges: [Range]
 
-    public init(id: String, name: String, color: Color = .haPrimary, points: [Point]) {
+    public init(id: String, name: String, color: Color = .haPrimary, points: [Point], ranges: [Range] = []) {
         self.id = id
         self.name = name
         self.color = color
         self.points = points
+        self.ranges = ranges
     }
 }
 

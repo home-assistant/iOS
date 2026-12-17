@@ -1448,6 +1448,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.favorites.edit" = "Edit favorites";
 "native_home.more_info.favorites.reset" = "Reset favorites";
 "native_home.more_info.history" = "History";
+"native_home.more_info.history_aggregate" = "5-minute aggregated";
 "native_home.more_info.humidifier.state" = "State";
 "native_home.more_info.lawn_mower.dock" = "Return to dock";
 "native_home.more_info.lawn_mower.pause" = "Pause";

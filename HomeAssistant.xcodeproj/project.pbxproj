@@ -825,6 +825,8 @@
 				AppIntents/Dashboard/GetRelatedItemsAppIntent.swift,
 				AppIntents/Dashboard/GetRepairsAppIntent.swift,
 				AppIntents/Dashboard/GetServerConfigurationAppIntent.swift,
+				AppIntents/Dashboard/GetStatisticsAppIntent.swift,
+				AppIntents/Dashboard/GetStatisticsMetadataAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,

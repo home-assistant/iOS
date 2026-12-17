@@ -4713,6 +4713,8 @@ public enum L10n {
       public static var fanMode: String { return L10n.tr("Localizable", "native_home.more_info.fan_mode") }
       /// History
       public static var history: String { return L10n.tr("Localizable", "native_home.more_info.history") }
+      /// 5-minute aggregated
+      public static var historyAggregate: String { return L10n.tr("Localizable", "native_home.more_info.history_aggregate") }
       /// Menu
       public static var menu: String { return L10n.tr("Localizable", "native_home.more_info.menu") }
       /// Mode

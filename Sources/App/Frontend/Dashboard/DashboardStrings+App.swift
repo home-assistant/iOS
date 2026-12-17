@@ -166,6 +166,7 @@ extension DashboardStrings {
         strings.history = L10n.NativeHome.MoreInfo.history
         strings.activity = L10n.NativeHome.MoreInfo.activity
         strings.showMore = L10n.NativeHome.MoreInfo.showMore
+        strings.historyAggregate = L10n.NativeHome.MoreInfo.historyAggregate
         strings.lightFavoriteColor = { L10n.NativeHome.MoreInfo.Light.favoriteColor($0) }
         strings.alarmEnterCode = L10n.NativeHome.MoreInfo.Alarm.enterCode
         strings.alarmCode = L10n.NativeHome.MoreInfo.Alarm.code

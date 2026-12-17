@@ -11,6 +11,9 @@ import SwiftUI
 struct DashboardMoreInfoHistorySections: View {
     @EnvironmentObject private var context: DashboardContext
     @State private var history: [DashboardHistoryPoint]?
+    /// The recorder's statistics of the entity, when it keeps any: what its history is then
+    /// drawn from, as in the frontend.
+    @State private var statistics: [DashboardStatisticsPoint]?
     @State private var activity: [HADashboardValue]?
 
     let entity: HAEntity
@@ -58,6 +61,8 @@ struct DashboardMoreInfoHistorySections: View {
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                     HAMoreInfoSectionHeader(
                         title: context.strings.history,
+                        // Drawn from statistics, the line is five minutes to a point.
+                        subtitle: statistics == nil ? nil : context.strings.historyAggregate,
                         linkTitle: context.strings.showMore,
                         // The history page has no native version yet.
                         onOpenLink: { context.perform(.unavailable(.historyPage)) }
@@ -78,13 +83,17 @@ struct DashboardMoreInfoHistorySections: View {
         }
         .task(id: entity.entityId) {
             let start = ContinuousClock.now
-            async let points = loadHistory()
             async let events = loadActivity()
-            let (loadedPoints, loadedEvents) = await (points, events)
+            // `_getStateHistory`: a sensor with statistics is drawn from them, and its states
+            // are not asked for.
+            let loadedStatistics = await loadStatistics()
+            let loadedPoints = loadedStatistics == nil ? await loadHistory() : []
+            let loadedEvents = await events
             if isOwnScreen {
                 // The screen was pushed: what came back while it slides in waits for it.
                 await DashboardPushTransition.settle(since: start)
             }
+            statistics = loadedStatistics
             history = loadedPoints
             activity = loadedEvents
         }
@@ -93,6 +102,17 @@ struct DashboardMoreInfoHistorySections: View {
     private func loadHistory() async -> [DashboardHistoryPoint] {
         guard Self.showsHistory(for: entity, onOwnScreen: isOwnScreen) else { return [] }
         return await context.loadStateHistory(entity.entityId, Self.hours)
+    }
+
+    private func loadStatistics() async -> [DashboardStatisticsPoint]? {
+        guard Self.showsHistory(for: entity, onOwnScreen: isOwnScreen), DashboardStatisticsPoint.areKept(
+            for: entity.entityId,
+            attributes: entity.attributes.dictionary,
+            components: context.hass.components
+        ) else {
+            return nil
+        }
+        return await context.loadStatistics(entity.entityId, Self.hours)
     }
 
     private func loadActivity() async -> [HADashboardValue] {
@@ -104,9 +124,22 @@ struct DashboardMoreInfoHistorySections: View {
         let presenter = context.presenter
         let name = presenter.name(entityId: entity.entityId, entity: entity)
         let points = history ?? []
-        let numbers = points.compactMap { point in
+        // From statistics, a point is the average of its five minutes, where they begin.
+        let numbers = statistics.map { statistics in
+            statistics.compactMap { point in
+                point.value.map { HAChartSeries.Point(date: point.start, value: $0) }
+            }
+        } ?? points.compactMap { point in
             Double(point.state).map { HAChartSeries.Point(date: point.date, value: $0) }
         }
+        let spreads = (statistics ?? []).compactMap { point -> HAChartSeries.Range? in
+            guard let low = point.min, let high = point.max else {
+                return nil
+            }
+            return HAChartSeries.Range(date: point.start, low: low, high: high)
+        }
+        // A reading that never moved inside its five minutes has no band to draw.
+        let ranges = spreads.contains { $0.low != $0.high } ? spreads : []
         if history == nil {
             ProgressView()
                 .frame(maxWidth: .infinity)
@@ -119,7 +152,8 @@ struct DashboardMoreInfoHistorySections: View {
                         id: entity.entityId,
                         name: name,
                         color: FrontendColors.color1.color,
-                        points: numbers + [HAChartSeries.Point(date: now, value: numbers[numbers.count - 1].value)]
+                        points: numbers + [HAChartSeries.Point(date: now, value: numbers[numbers.count - 1].value)],
+                        ranges: ranges
                     )],
                     isStepped: false,
                     height: Self.chartHeight,
