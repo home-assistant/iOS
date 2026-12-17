@@ -122,6 +122,10 @@ public struct DashboardMoreInfoView: View {
                 }
             }
             .environment(\.dashboardOpenMoreInfoRoute) { path.append($0) }
+            // On a screen behind one of the bar's buttons (history, settings, details…) a drag
+            // is for the screen: it scrolls, or goes back. Only the details themselves are
+            // pulled down to close.
+            .interactiveDismissDisabled(!path.isEmpty)
         }
     }
 

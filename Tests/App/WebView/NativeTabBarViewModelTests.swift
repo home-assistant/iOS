@@ -628,6 +628,22 @@ struct NativeTabBarViewModelTests {
         #expect(!sut.moreShowsFrontend)
     }
 
+    @Test("A summary the home dashboard opens belongs to the home dashboard's tab")
+    func nativeHomeSummariesStayWithTheHomeDashboard() {
+        let native = makeFixture("nativeSummaries", isNativeHome: true).sut
+        // Lights has an address of its own and no entry in the list: it is a view of the home.
+        #expect(native.itemId(forPath: "/light") == "home")
+        #expect(native.itemId(forPath: "/home/areas-kitchen") == "home")
+        // A page with an entry of its own, or that is no view of the home, is its own.
+        #expect(native.itemId(forPath: "/alpha/garden") == "alpha")
+        #expect(native.itemId(forPath: "/energy") == "energy")
+        #expect(native.itemId(forPath: nil) == nil)
+
+        // With the frontend on screen, an address is the frontend's to place.
+        let web = makeFixture("webSummaries", isNativeHome: false).sut
+        #expect(web.itemId(forPath: "/light") == "light")
+    }
+
     @Test("With the native home on, the gear opens the app's settings even for an administrator")
     func nativeHomeSettingsAreTheApps() {
         let fixture = makeFixture("nativeSettings", isNativeHome: true)

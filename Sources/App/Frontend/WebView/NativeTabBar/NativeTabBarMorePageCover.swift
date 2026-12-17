@@ -33,7 +33,7 @@ struct NativeTabBarMorePageCover: ViewModifier {
                 .modifier(NativeHomeChrome(viewModel: viewModel.nativeHome, level: .cover))
                 .tint(viewModel.accentColor)
                 .modify { view in
-                    if let transitionNamespace, let itemId = MacSidebarItemsBuilder.itemId(forPath: page.address) {
+                    if let transitionNamespace, let itemId = viewModel.itemId(forPath: page.address) {
                         view.navigationTransition(.zoom(
                             sourceID: NativeTabBarViewModel.morePageTransitionID(itemId: itemId),
                             in: transitionNamespace

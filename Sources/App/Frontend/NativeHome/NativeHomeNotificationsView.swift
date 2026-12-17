@@ -2,7 +2,7 @@ import HADashboardUI
 import Shared
 import SwiftUI
 
-/// The server's notifications to its users, newest first, each with a way to dismiss it. The
+/// The server's notifications to its users, newest first, each dismissed by swiping it away. The
 /// app's side of the frontend's `notification-drawer`, the panel its sidebar's bell opens.
 struct NativeHomeNotificationsView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
@@ -17,9 +17,15 @@ struct NativeHomeNotificationsView: View {
                     TimelineView(.periodic(from: .now, by: 30)) { timeline in
                         List {
                             ForEach(viewModel.notifications) { notification in
-                                NativeHomeNotificationRow(notification: notification, now: timeline.date) {
-                                    viewModel.dismiss(notification)
-                                }
+                                NativeHomeNotificationRow(notification: notification, now: timeline.date)
+                                    // Swiped away, as the system's own notifications are.
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        Button(role: .destructive) {
+                                            viewModel.dismiss(notification)
+                                        } label: {
+                                            Label(L10n.NativeHome.Notifications.dismiss, systemSymbol: .xmark)
+                                        }
+                                    }
                             }
                         }
                     }

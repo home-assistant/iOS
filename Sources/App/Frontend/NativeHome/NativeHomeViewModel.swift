@@ -29,6 +29,9 @@ final class NativeHomeViewModel: ObservableObject {
     private var notificationStream = NativeHomeNotificationStream()
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
+    /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
+    /// labels. Whoever hosts the pages says so.
+    @Published var usesVerticalBar = false
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -607,8 +610,12 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     /// Shows the server's notifications, over the dashboard.
-    func showNotifications() {
+    ///
+    /// - Parameter sourceID: the bell that was tapped, as a transition source, for the
+    ///   notifications to grow out of. `nil` when they were asked for some other way.
+    func showNotifications(from sourceID: String? = nil) {
         router.areaSheet = nil
+        router.notificationsSourceID = sourceID
         router.isShowingNotifications = true
     }
 

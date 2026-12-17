@@ -16,6 +16,8 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
     /// Whether this is the tab on screen. Behind another tab it does not follow the app to
     /// another view: it is shown where the app is when it comes back.
     @State private var isOnScreen = false
+    /// What this screen's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -58,7 +60,8 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 NativeHomeMenuItem(
                     viewModel: viewModel,
                     editTitle: viewModel.editTitle(forViewPath: NativeHomePath.overview),
-                    onEdit: { viewModel.edit() }
+                    onEdit: { viewModel.edit() },
+                    notificationsSourceID: notificationsSourceID
                 )
             }
             .navigationDestination(for: String.self) { route in

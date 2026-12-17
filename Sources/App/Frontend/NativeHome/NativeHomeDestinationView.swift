@@ -13,6 +13,8 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
     /// sheet is over.
     private let showsMenu: Bool
     private let barItems: BarItems
+    /// What this screen's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -58,7 +60,8 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                         NativeHomeMenuItem(
                             viewModel: viewModel,
                             editTitle: isHomeRoot ? viewModel.editTitle(forViewPath: route) : nil,
-                            onEdit: { viewModel.edit() }
+                            onEdit: { viewModel.edit() },
+                            notificationsSourceID: notificationsSourceID
                         )
                     }
                 }

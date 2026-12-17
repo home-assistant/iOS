@@ -22,6 +22,9 @@ final class NativeHomeRouter: ObservableObject {
     @Published var confirmation: DashboardConfirmationRequest?
     /// Whether the server's notifications are shown, in a sheet over the dashboard.
     @Published var isShowingNotifications = false
+    /// The bell the notifications were asked for from, as a transition source: they grow out of
+    /// it and close back into it. `nil` when they were asked for some other way.
+    var notificationsSourceID: String?
     /// What was asked for that has no native version yet, to be said in an alert.
     @Published var unsupportedAction: NativeHomeUnsupportedAction?
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.

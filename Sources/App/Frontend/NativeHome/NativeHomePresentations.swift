@@ -80,11 +80,8 @@ struct NativeHomePresentations: ViewModifier {
                     .modify { view in
                         // Out of the bell in the bar, and back into it, where a bar's item can
                         // be what a screen grows out of.
-                        if #available(iOS 26.0, *) {
-                            view.navigationTransition(.zoom(
-                                sourceID: NativeHomeMenuItem.notificationsTransitionID,
-                                in: transitionNamespace
-                            ))
+                        if #available(iOS 26.0, *), let sourceID = viewModel.router.notificationsSourceID {
+                            view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
                         } else {
                             view
                         }

@@ -43,6 +43,7 @@ final class NativeTabBarViewModel: ObservableObject {
     /// whole bar, so moving between tabs does not load it again.
     private(set) lazy var nativeHome: NativeHomeViewModel = {
         let nativeHome = NativeHomeViewModel(server: sidebar.server)
+        nativeHome.usesVerticalBar = usesVerticalBar
         // The page the app is on is this model's to keep, since the tabs follow it.
         nativeHome.router.onMove = { [weak self] address in
             self?.overlayState.currentPath = address
@@ -62,7 +63,15 @@ final class NativeTabBarViewModel: ObservableObject {
     }
 
     /// The vertical bar draws its tabs out of process, so there is no spot on screen to zoom out of.
-    var usesVerticalBar = false
+    var usesVerticalBar = false {
+        didSet {
+            // The app's own pages draw their bar's items for the layout too.
+            if isNativeHome, nativeHome.usesVerticalBar != usesVerticalBar {
+                nativeHome.usesVerticalBar = usesVerticalBar
+            }
+        }
+    }
+
     /// The coordinator of the window this tab bar lives in, so switching servers from it stays in that window.
     var appCoordinator: () -> Guarantee<AppCoordinator> = { Current.sceneManager.appCoordinator }
 
@@ -218,16 +227,33 @@ final class NativeTabBarViewModel: ObservableObject {
     /// and the tab's own page otherwise.
     func address(for item: NativeTabBarItem) -> String? {
         // Read where it is kept: this model's own copy follows it a turn of the run loop later.
-        if let address = overlayState.currentPath, MacSidebarItemsBuilder.itemId(forPath: address) == item.id {
+        if let address = overlayState.currentPath, itemId(forPath: address) == item.id {
             return address
         }
         return item.sidebarItem?.navigationPath
     }
 
+    /// The entry of the server's list of pages an address belongs to.
+    ///
+    /// With the native home on, a summary the home dashboard opens (Lights, Climate, Security) has
+    /// an address of its own (`/light`) and no entry in the list. It is a view of the home
+    /// dashboard there, so it belongs with it: opened from the Overview it stays in the Overview's
+    /// tab, instead of being a page with no tab.
+    func itemId(forPath path: String?) -> String? {
+        guard let itemId = MacSidebarItemsBuilder.itemId(forPath: path) else {
+            return nil
+        }
+        if isNativeHome, itemId != NativeHomePath.panel, NativeHomePath.viewPath(forAddress: path) != nil,
+           !(mainItems + fixedItems + hiddenSidebarItems).contains(where: { $0.id == itemId }) {
+            return NativeHomePath.panel
+        }
+        return itemId
+    }
+
     /// The page the More tab shows once one was opened from its list, and what it is called.
     var morePage: (address: String?, title: String) {
         let address = overlayState.currentPath
-        let itemId = MacSidebarItemsBuilder.itemId(forPath: address)
+        let itemId = itemId(forPath: address)
         let item = (mainItems + fixedItems + hiddenSidebarItems).first { $0.id == itemId }
         return (address, item?.title ?? address ?? "")
     }
@@ -478,7 +504,7 @@ final class NativeTabBarViewModel: ObservableObject {
     ///
     /// - Parameter didMove: whether this is the page changing, rather than the tabs.
     private func syncSelectionWithCurrentPath(didMove: Bool = false) {
-        guard let itemId = MacSidebarItemsBuilder.itemId(forPath: currentPath) else { return }
+        guard let itemId = itemId(forPath: currentPath) else { return }
         guard tabItems.contains(where: { $0.id == itemId }) else {
             // The app's own pages can move to one that has no tab (a link from a dashboard to the
             // home dashboard, kept in More): it shows where the pages without a tab do.

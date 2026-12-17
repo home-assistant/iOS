@@ -9,6 +9,8 @@ struct NativeHomeWebPage<BarItems: ToolbarContent>: View {
     private let panel: DashboardWebPanel
     private let title: String
     private let barItems: BarItems
+    /// What this screen's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -35,7 +37,12 @@ struct NativeHomeWebPage<BarItems: ToolbarContent>: View {
                 .nativeHomeBarStyle()
                 .toolbar {
                     barItems
-                    NativeHomeMenuItem(viewModel: viewModel, editTitle: nil, onEdit: {})
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: nil,
+                        onEdit: {},
+                        notificationsSourceID: notificationsSourceID
+                    )
                 }
         }
     }
