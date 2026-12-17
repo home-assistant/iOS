@@ -2,6 +2,7 @@
 
 require 'json'
 require 'shellwords'
+require 'tmpdir'
 
 # Every available simulator of a platform, as `[runtime, device]` pairs.
 def available_simulators(platform)
@@ -122,6 +123,32 @@ lane :test do
     number_of_retries: 2,
     destination: "platform=iOS Simulator,id=#{simulator}"
   )
+end
+
+# The packages under Sources/ that have tests of their own. The app's test scheme does not run
+# them: each package is its own scheme, opened from the package's directory.
+LOCAL_PACKAGES_WITH_TESTS = %w[HADesignSystem HAEntityDisplay HADashboardRuntime HADashboardUI].freeze
+
+desc "Run the local Swift packages' own tests"
+lane :test_packages do
+  # The same simulator as the app's tests, see `test`.
+  simulator = pinned_ios_simulator('iPhone 17', '27.0')
+  # One DerivedData for all of them: the later packages are built on the earlier ones, and what
+  # they share (HAKit, GRDB) is then compiled once.
+  derived_data = File.join(ENV.fetch('RUNNER_TEMP', Dir.tmpdir), 'package-tests-derived-data')
+  LOCAL_PACKAGES_WITH_TESTS.each do |package|
+    UI.header("Tests of #{package}")
+    Dir.chdir(File.expand_path("../../Sources/#{package}", __dir__)) do
+      sh(
+        'xcodebuild', 'test', '-quiet',
+        '-scheme', package,
+        '-destination', "platform=iOS Simulator,id=#{simulator}",
+        '-derivedDataPath', derived_data,
+        '-skipPackagePluginValidation', '-skipMacroValidation',
+        *test_timeout_xcargs.split
+      )
+    end
+  end
 end
 
 desc 'Run the watchOS tests'

@@ -270,6 +270,25 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
             ~/Library/Logs/scan
 
+  # The packages under Sources/ have tests of their own, which the app's test scheme does not run:
+  # the dashboard runtime's rules, the renderer's, the design system's and the entity display's.
+  # They build and run on their own, beside the app's tests.
+  test-packages:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/prepare-xcode-tests
+        with:
+          developer-dir: ${{ env.DEVELOPER_DIR }}
+          scheme: Tests-Unit
+          # The OS matches the pin in fastlane/lanes/testing.rb, see there.
+          simulators: iOS|iPhone 17|27.0
+
+      - name: Run the packages' tests
+        run: bundle exec fastlane test_packages
+
   # A pull request has to test the code it brings: at least 90% of the lines it adds
   # or changes, and that the unit tests are able to run at all, must actually be run
   # by them. This job measures the number and fails below the bar; the result is
