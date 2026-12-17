@@ -1,13 +1,13 @@
+#if !os(watchOS)
+import HAIconic
 import SwiftUI
 
 /// One area a vacuum can be sent to: its icon over its name, and where it comes in the order
-/// once it is picked. The `.area-card` of the frontend's clean-areas view.
-struct DashboardMoreInfoVacuumAreaCard: View {
-    let area: DashboardArea
-    /// Its place in the order the areas were picked in, counted from one. `nil` while it is not
-    /// picked.
-    let order: Int?
-    let onTap: () -> Void
+/// once it is picked. The `.area-card` of the frontend's `ha-more-info-view-vacuum-clean-areas`.
+public struct HAMoreInfoVacuumAreaCard: View {
+    private let area: HAMoreInfoVacuumArea
+    private let order: Int?
+    private let onTap: () -> Void
 
     private static let minHeight: CGFloat = 80
     private static let iconSize: CGFloat = 28
@@ -15,15 +15,19 @@ struct DashboardMoreInfoVacuumAreaCard: View {
     private static let badgeInset: CGFloat = 6
     private static let nameMinHeight: CGFloat = 32
 
-    var body: some View {
+    /// - Parameter order: its place in the order the areas were picked in, counted from one.
+    ///   `nil` while it is not picked.
+    public init(area: HAMoreInfoVacuumArea, order: Int?, onTap: @escaping () -> Void) {
+        self.area = area
+        self.order = order
+        self.onTap = onTap
+    }
+
+    public var body: some View {
         Button(action: onTap) {
             VStack(spacing: DesignSystem.Spaces.one) {
-                MaterialDesignIconsImage(
-                    icon: area.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .textureBoxIcon) }
-                        ?? .textureBoxIcon,
-                    size: Self.iconSize
-                )
-                .foregroundStyle(order == nil ? Color(uiColor: .secondaryLabel) : Color.haPrimary)
+                MaterialDesignIconsImage(icon: area.icon, size: Self.iconSize)
+                    .foregroundStyle(order == nil ? Color(uiColor: .secondaryLabel) : Color.haPrimary)
                 Text(area.name)
                     .font(.system(size: 14))
                     .foregroundStyle(Color(uiColor: .label))
@@ -62,11 +66,12 @@ struct DashboardMoreInfoVacuumAreaCard: View {
 
 #Preview {
     HStack {
-        DashboardMoreInfoVacuumAreaCard(area: DashboardArea(areaId: "kitchen", name: "Kitchen"), order: nil) {}
-        DashboardMoreInfoVacuumAreaCard(
-            area: DashboardArea(areaId: "living", name: "Living room", icon: "mdi:sofa"),
+        HAMoreInfoVacuumAreaCard(area: HAMoreInfoVacuumArea(id: "kitchen", name: "Kitchen"), order: nil) {}
+        HAMoreInfoVacuumAreaCard(
+            area: HAMoreInfoVacuumArea(id: "living", name: "Living room", icon: .sofaIcon),
             order: 2
         ) {}
     }
     .padding()
 }
+#endif

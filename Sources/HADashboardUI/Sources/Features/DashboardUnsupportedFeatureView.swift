@@ -9,24 +9,9 @@ struct DashboardUnsupportedFeatureView: View {
     let type: String
 
     var body: some View {
-        Button {
+        HAFeaturePlaceholder(title: type, accessibilityLabel: context.strings.featureNotAvailable(type)) {
             context.perform(.unsupportedFeature(type: type))
-        } label: {
-            HStack(spacing: DesignSystem.Spaces.one) {
-                MaterialDesignIconsImage(icon: .hammerWrenchIcon, size: 16)
-                Text(type)
-                    .font(.system(size: 12, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-            .frame(maxWidth: .infinity, minHeight: DashboardCardFeaturesView.height)
-            .background(Color.haNeutralQuietFill)
-            .clipShape(RoundedRectangle(cornerRadius: DashboardCardFeaturesView.cornerRadius))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(context.strings.featureNotAvailable(type))
     }
 }
 

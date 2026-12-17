@@ -874,6 +874,113 @@ extension DesignSystemComponent {
                     )
                 },
             ]
+        case .moreInfoLogbook:
+            [
+                .init("Two days") {
+                    HAMoreInfoLogbook(
+                        days: [
+                            HAMoreInfoLogbookDay(id: "today", title: "Today · August 29, 2026", entries: [
+                                HAMoreInfoLogbookEntry(
+                                    id: "1",
+                                    text: "Turned on",
+                                    color: FrontendColors.stateActiveColor.color,
+                                    cause: .user(initials: "BP"),
+                                    causeName: "Bruno Pantaleão",
+                                    time: "9:41:07 AM"
+                                ),
+                                HAMoreInfoLogbookEntry(
+                                    id: "2",
+                                    text: "Turned off",
+                                    color: FrontendColors.stateInactiveColor.color,
+                                    cause: .icon(.robotIcon),
+                                    causeName: "Goodnight",
+                                    time: "12:02:30 AM"
+                                ),
+                            ]),
+                            HAMoreInfoLogbookDay(id: "yesterday", title: "Yesterday · August 28, 2026", entries: [
+                                HAMoreInfoLogbookEntry(
+                                    id: "3",
+                                    text: "Turned on",
+                                    color: FrontendColors.stateActiveColor.color,
+                                    time: "6:15:00 PM"
+                                ),
+                            ]),
+                        ],
+                        emptyText: "No activity found."
+                    ) { _ in }
+                },
+                .init("Nothing happened") {
+                    HAMoreInfoLogbook(days: [], emptyText: "No activity found.") { _ in }
+                },
+            ]
+        case .moreInfoVacuumCleanAreas:
+            [
+                .init("Two floors, one area picked") {
+                    HAMoreInfoVacuumCleanAreas(
+                        sections: [
+                            HAMoreInfoVacuumAreaSection(id: "ground", title: "Ground", icon: .homeFloor0Icon, areas: [
+                                HAMoreInfoVacuumArea(id: "kitchen", name: "Kitchen", icon: .stoveIcon),
+                                HAMoreInfoVacuumArea(id: "living", name: "Living room", icon: .sofaIcon),
+                            ]),
+                            HAMoreInfoVacuumAreaSection(id: "other", title: "Other areas", areas: [
+                                HAMoreInfoVacuumArea(id: "garage", name: "Garage"),
+                            ]),
+                        ],
+                        selection: ["living"],
+                        orderHint: "Areas are cleaned in the order you pick them.",
+                        startTitle: "Start cleaning",
+                        onToggle: { _ in },
+                        onStart: {}
+                    )
+                    .frame(height: 420)
+                },
+                .init("An area, and one picked second") {
+                    HStack {
+                        HAMoreInfoVacuumAreaCard(
+                            area: HAMoreInfoVacuumArea(id: "kitchen", name: "Kitchen"),
+                            order: nil
+                        ) {}
+                        HAMoreInfoVacuumAreaCard(
+                            area: HAMoreInfoVacuumArea(id: "living", name: "Living room", icon: .sofaIcon),
+                            order: 2
+                        ) {}
+                    }
+                },
+                .init("Nothing mapped") {
+                    HAMoreInfoVacuumNoAreas(
+                        header: "No areas to clean",
+                        text: "Map the vacuum's segments to areas to clean them one by one.",
+                        configureTitle: "Configure"
+                    )
+                },
+            ]
+        case .moreInfoSettingsButtons:
+            [
+                .init("With something to save") {
+                    HAMoreInfoSettingsButtons(
+                        deleteTitle: "Delete",
+                        updateTitle: "Update",
+                        deleteConfirmation: "Delete Ceiling?",
+                        cancelTitle: "Cancel",
+                        canDelete: true,
+                        canUpdate: true,
+                        onDelete: {},
+                        onUpdate: {}
+                    )
+                },
+                .init("Nothing to save or delete") {
+                    HAMoreInfoSettingsButtons(
+                        deleteTitle: "Delete",
+                        updateTitle: "Update",
+                        deleteConfirmation: "Delete Ceiling?",
+                        cancelTitle: "Cancel",
+                        canDelete: false,
+                        canUpdate: false,
+                        onDelete: {},
+                        onUpdate: {}
+                    )
+                },
+            ]
         case .moreInfoScript:
             [
                 .init("Idle, never ran") {

@@ -9,21 +9,10 @@ struct DashboardUnsupportedCardView: View {
     let type: String
 
     var body: some View {
-        HACard {
-            HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-                MaterialDesignIconsImage(icon: .alertCircleOutlineIcon, size: 24)
-                    .foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
-                    Text(context.strings.cardNotAvailable)
-                        .font(DesignSystem.Font.subheadline.weight(.medium))
-                    Text(context.strings.cardNotAvailableMessage(type))
-                        .font(DesignSystem.Font.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(DesignSystem.Spaces.oneAndHalf)
-        }
+        HACardPlaceholder(
+            title: context.strings.cardNotAvailable,
+            message: context.strings.cardNotAvailableMessage(type)
+        )
     }
 }
 

@@ -127,6 +127,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case listItemButton
     case listItemSwitch
     case entityToggle
+    case logbookCauseBadge
+    case featurePlaceholder
+    case cardPlaceholder
     case input
     case select
     case haSwitch
@@ -166,6 +169,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case moreInfoCounter
     case moreInfoSun
     case moreInfoScript
+    case moreInfoLogbook
+    case moreInfoVacuumCleanAreas
+    case moreInfoSettingsButtons
 
     /// The `home-assistant/frontend` element this component is the counterpart of, or `nil` when it
     /// has none and is the app's own.
@@ -291,6 +297,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentName
         case .listItemSwitch: HAListItemSwitch.frontendComponentName
         case .entityToggle: HAEntityToggle.frontendComponentName
+        case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentName
+        case .featurePlaceholder: nil
+        case .cardPlaceholder: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -330,6 +339,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoCounter: HAMoreInfoCounter.frontendComponentName
         case .moreInfoSun: HAMoreInfoSun.frontendComponentName
         case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentName
+        case .moreInfoLogbook: HAMoreInfoLogbook.frontendComponentName
+        case .moreInfoVacuumCleanAreas: HAMoreInfoVacuumCleanAreas.frontendComponentName
+        case .moreInfoSettingsButtons: HAMoreInfoSettingsButtons.frontendComponentName
         }
     }
 
@@ -453,6 +465,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemButton: HAListItemButton<AnyView, AnyView, AnyView>.frontendComponentVersion
         case .listItemSwitch: HAListItemSwitch.frontendComponentVersion
         case .entityToggle: HAEntityToggle.frontendComponentVersion
+        case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentVersion
+        case .featurePlaceholder: nil
+        case .cardPlaceholder: nil
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -492,6 +507,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoCounter: HAMoreInfoCounter.frontendComponentVersion
         case .moreInfoSun: HAMoreInfoSun.frontendComponentVersion
         case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentVersion
+        case .moreInfoLogbook: HAMoreInfoLogbook.frontendComponentVersion
+        case .moreInfoVacuumCleanAreas: HAMoreInfoVacuumCleanAreas.frontendComponentVersion
+        case .moreInfoSettingsButtons: HAMoreInfoSettingsButtons.frontendComponentVersion
         }
     }
 
@@ -614,6 +632,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .listItemButton: "List Item Button"
         case .listItemSwitch: "List Item Switch"
         case .entityToggle: "Entity Toggle"
+        case .logbookCauseBadge: "Logbook Cause Badge"
+        case .featurePlaceholder: "Feature Placeholder"
+        case .cardPlaceholder: "Card Placeholder"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -653,6 +674,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoCounter: "Counter"
         case .moreInfoSun: "Sun"
         case .moreInfoScript: "Script"
+        case .moreInfoLogbook: "Activity"
+        case .moreInfoVacuumCleanAreas: "Vacuum Clean Areas"
+        case .moreInfoSettingsButtons: "Settings Buttons"
         }
     }
 
@@ -665,7 +689,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
              .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
-             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript:
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
+             .moreInfoVacuumCleanAreas, .moreInfoSettingsButtons:
             .moreInfo
         case .controlSelectMenu, .outlinedIconButton, .entityToggle:
             .controls
@@ -691,7 +716,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb:
             .indicators
-        case .alert, .emptyState, .tip, .toast:
+        case .alert, .emptyState, .tip, .toast, .featurePlaceholder, .cardPlaceholder:
             .feedback
         case .assistChip, .filterChip, .inputChip, .buttonToggleGroup, .iconButtonToggle,
              .progressButton, .tabGroup, .iconButtonGroup:
@@ -699,7 +724,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .metric, .label, .bigNumber, .treeIndicator, .badge, .segmentedBar, .marqueeText,
              .tileIcon, .tileBadge, .tileInfo, .historyChart, .historyTimeline, .statisticsChart,
              .labelBadge, .headingBadge, .relativeTime, .sankeyChart, .sunburstChart, .absoluteTime,
-             .markdownText, .qrCode, .sparkline, .analogClock:
+             .markdownText, .qrCode, .sparkline, .analogClock, .logbookCauseBadge:
             .dataDisplay
         }
     }
@@ -2684,6 +2709,32 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAListItemButton(label: "ID", value: "light.kitchen_lights", endIcon: .contentCopyIcon) {}
                 },
             ]
+        case .logbookCauseBadge:
+            [
+                .init("A person, by their initials") {
+                    HALogbookCauseBadge(cause: .user(initials: "BP"), name: "Bruno Pantaleão")
+                },
+                .init("An automation") { HALogbookCauseBadge(cause: .icon(.robotIcon), name: "Morning lights") },
+                .init("An integration") { HALogbookCauseBadge(cause: .icon(.lightbulbIcon), name: "Light") },
+            ]
+        case .featurePlaceholder:
+            [
+                .init("A feature with no native control") {
+                    HAFeaturePlaceholder(
+                        title: "target-humidity",
+                        accessibilityLabel: "The target-humidity feature is not available"
+                    ) {}
+                },
+            ]
+        case .cardPlaceholder:
+            [
+                .init("A card with no native version") {
+                    HACardPlaceholder(
+                        title: "Card not available",
+                        message: "The \"gauge\" card has no native version yet."
+                    )
+                },
+            ]
         case .entityToggle:
             [
                 .init("On") {
@@ -2832,7 +2883,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
              .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
-             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript:
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
+             .moreInfoVacuumCleanAreas, .moreInfoSettingsButtons:
             moreInfoVariants
         case .assistVoiceOrb:
             // The orb animates, so every variant pins its timeline — otherwise the recorded image

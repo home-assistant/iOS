@@ -26,18 +26,17 @@ struct DashboardEntityRowView: View {
             color: presenter.color(entity: state),
             onTap: { context.run(row.tapAction, entityId: row.entity, fallback: .moreInfo(entityId: nil)) }
         ) {
-            if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable {
-                Toggle(isOn: Binding(
-                    get: { state?.state == "on" },
-                    set: { _ in
-                        HADesignSystemEnvironment.current.playHaptic(.toggle)
-                        context.perform(.toggle(entityId: row.entity))
-                    }
-                )) {
-                    EmptyView()
-                }
-                .labelsHidden()
-                .tint(.haPrimary)
+            if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable, let state {
+                // `hui-toggle-entity-row`: the frontend's small switch, or its two buttons for an
+                // entity that cannot say which state it is in.
+                DashboardEntityToggle(
+                    entity: state,
+                    toggle: StateCardToggle(
+                        isOn: state.state == "on",
+                        isAssumed: state.attributes.dictionary["assumed_state"] as? Bool == true,
+                        isStateKnown: EntityActivityState(rawValue: state.state) != .unknown
+                    )
+                )
             } else {
                 Text(state.map(presenter.stateText) ?? context.strings.entityNotFound)
                     .foregroundStyle(.secondary)

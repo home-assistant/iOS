@@ -235,8 +235,13 @@ struct DashboardMoreInfoSettingsScreen: View {
         .scrollDismissesKeyboard(.interactively)
         .disabled(isSaving)
         .safeAreaInset(edge: .bottom, spacing: .zero) {
-            DashboardMoreInfoSettingsButtons(
-                entityName: context.presenter.name(entityId: entityId, entity: entity),
+            HAMoreInfoSettingsButtons(
+                deleteTitle: context.strings.settingsDelete,
+                updateTitle: context.strings.settingsUpdate,
+                deleteConfirmation: context.strings.settingsDeleteConfirmation(
+                    context.presenter.name(entityId: entityId, entity: entity)
+                ),
+                cancelTitle: context.strings.cancel,
                 // The frontend only lets go of an entity its integration no longer provides.
                 canDelete: entity?.attributes.dictionary["restored"] as? Bool == true,
                 canUpdate: !changes.isEmpty,

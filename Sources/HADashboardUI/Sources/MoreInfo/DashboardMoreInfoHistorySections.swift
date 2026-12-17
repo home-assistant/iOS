@@ -203,98 +203,63 @@ struct DashboardMoreInfoHistorySections: View {
     /// a line per change under the day it happened on.
     @ViewBuilder private var activityList: some View {
         if let activity {
-            if activity.isEmpty {
-                Text(context.strings.logbookEmpty)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, Self.listTopMargin)
-            } else {
-                let entries = Array(activity.prefix(Self.maximumEntries))
-                let userNames = LogbookCause.userNames(in: context.states.all)
-                VStack(alignment: .leading, spacing: .zero) {
-                    ForEach(Array(entries.enumerated()), id: \.offset) { index, event in
-                        let when = event["when"]?.doubleValue.map(Date.init(timeIntervalSince1970:))
-                        if let when, index == 0 || !isSameDay(when, entries[index - 1]) {
-                            Text(dayHeader(for: when))
-                                .font(.system(size: 14, weight: .medium))
-                                .padding(.top, Self.listTopMargin)
-                        }
-                        let state = event["state"]?.stringValue
-                        let isFirstOfDay = when.map { index == 0 || !isSameDay($0, entries[index - 1]) } ?? true
-                        let isLastOfDay = when.map {
-                            index + 1 == entries.count || !isSameDay($0, entries[index + 1])
-                        } ?? true
-                        let cause = LogbookCause(
-                            entry: event,
-                            userNames: userNames,
-                            entityName: { entityId in
-                                context.states.entity(entityId).map {
-                                    context.presenter.name(entityId: entityId, entity: $0)
-                                }
-                            },
-                            domainName: context.presenter.integrationName
-                        )
-                        HStack(spacing: DesignSystem.Spaces.one) {
-                            Circle()
-                                .fill(
-                                    state.map { HistoryTimelineColor.color(forState: $0, of: entity) }
-                                        ?? Color.haDisabled
-                                )
-                                .frame(width: Self.dotSize, height: Self.dotSize)
-                                .frame(width: Self.dotColumnWidth)
-                                .frame(maxHeight: .infinity)
-                                // The rail that joins a day's entries, in two pieces that stop
-                                // short of the dot.
-                                .background {
-                                    VStack(spacing: Self.railGap * 2) {
-                                        Rectangle().fill(isFirstOfDay ? Color.clear : Color.haDivider)
-                                        Rectangle().fill(isLastOfDay ? Color.clear : Color.haDivider)
-                                    }
-                                    .frame(width: Self.railWidth)
-                                }
-                            Text(
-                                state.map { context.presenter.stateName($0, of: entity) }
-                                    ?? event["message"]?.stringValue ?? ""
-                            )
-                            .font(.system(size: 14))
-                            .lineLimit(1)
-                            Spacer(minLength: DesignSystem.Spaces.one)
-                            if let cause {
-                                DashboardLogbookCauseBadge(cause: cause)
-                            }
-                            if let when {
-                                Text(context.presenter.timeWithSecondsText(when))
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
-                            }
-                            // `ha-icon-next`: a row leads to what the entry was caused by.
-                            MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
-                                .foregroundStyle(Color(uiColor: .secondaryLabel))
-                                .accessibilityHidden(true)
-                        }
-                        .frame(height: Self.rowHeight)
-                        // A rule under every entry but the last of its day, from the text on.
-                        .overlay(alignment: .bottom) {
-                            if !isLastOfDay {
-                                Rectangle()
-                                    .fill(Color.haDivider)
-                                    .frame(height: DesignSystem.Border.Width.default)
-                                    .padding(.leading, Self.dotColumnWidth + DesignSystem.Spaces.one)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        // The entry's own dialog has no native version yet, which is said.
-                        .onTapGesture { context.perform(.unavailable(.activityEntry)) }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isButton)
-                    }
-                }
+            HAMoreInfoLogbook(
+                days: days(of: Array(activity.prefix(Self.maximumEntries))),
+                emptyText: context.strings
+                    .logbookEmpty
+            ) { _ in
+                // The entry's own dialog has no native version yet, which is said.
+                context.perform(.unavailable(.activityEntry))
             }
         } else {
             ProgressView()
                 .frame(maxWidth: .infinity)
         }
+    }
+
+    /// The logbook's entries as the lines the list draws, under the day each happened on.
+    private func days(of events: [HADashboardValue]) -> [HAMoreInfoLogbookDay] {
+        let userNames = LogbookCause.userNames(in: context.states.all)
+        var days: [(date: Date?, entries: [HAMoreInfoLogbookEntry])] = []
+        for (index, event) in events.enumerated() {
+            let when = event["when"]?.doubleValue.map(Date.init(timeIntervalSince1970:))
+            let state = event["state"]?.stringValue
+            let cause = LogbookCause(
+                entry: event,
+                userNames: userNames,
+                entityName: { entityId in
+                    context.states.entity(entityId).map { context.presenter.name(entityId: entityId, entity: $0) }
+                },
+                domainName: context.presenter.integrationName
+            )
+            let entry = HAMoreInfoLogbookEntry(
+                id: String(index),
+                text: state.map { context.presenter.stateName($0, of: entity) } ?? event["message"]?.stringValue ?? "",
+                color: state.map { HistoryTimelineColor.color(forState: $0, of: entity) } ?? Color.haDisabled,
+                cause: cause.map { badge(for: $0) },
+                causeName: cause?.name ?? "",
+                time: when.map(context.presenter.timeWithSecondsText)
+            )
+            if let last = days.last, isSameDay(when, last.date) {
+                days[days.count - 1].entries.append(entry)
+            } else {
+                days.append((when, [entry]))
+            }
+        }
+        return days.enumerated().map { index, day in
+            HAMoreInfoLogbookDay(id: String(index), title: day.date.map(dayHeader) ?? "", entries: day.entries)
+        }
+    }
+
+    /// A person is drawn by their initials, anything else by its icon.
+    private func badge(for cause: LogbookCause) -> HALogbookCause {
+        if cause.kind == .user {
+            return .user(initials: LogbookCause.initials(of: cause.name))
+        }
+        if let icon = cause.kind.icon {
+            return .icon(icon)
+        }
+        return .icon(cause.domain.flatMap(Domain.init(rawValue:)).map(context.describer.domainIcon) ?? .puzzleIcon)
     }
 
     private var calendar: Calendar {
@@ -303,8 +268,11 @@ struct DashboardMoreInfoHistorySections: View {
         return calendar
     }
 
-    private func isSameDay(_ date: Date, _ other: HADashboardValue) -> Bool {
-        other["when"]?.doubleValue.map { calendar.isDate(date, inSameDayAs: Date(timeIntervalSince1970: $0)) } ?? false
+    private func isSameDay(_ date: Date?, _ other: Date?) -> Bool {
+        guard let date, let other else {
+            return date == nil && other == nil
+        }
+        return calendar.isDate(date, inSameDayAs: other)
     }
 
     /// `_formatDateHeader`: the date in words, after "Today" or "Yesterday" when it is one.
@@ -325,15 +293,6 @@ struct DashboardMoreInfoHistorySections: View {
 
     /// How many of the day's entries the details list before leaving the rest to the frontend.
     private static let maximumEntries = 10
-    /// The `inline` layout of `ha-logbook-entry`: a 10-point dot in a 28-point column, rows of 40.
-    private static let dotSize: CGFloat = 10
-    private static let dotColumnWidth: CGFloat = 28
-    private static let rowHeight: CGFloat = 40
-    /// `.node::before`, `.node::after`: 2 points wide, 9 from the dot's centre.
-    private static let railWidth: CGFloat = 2
-    private static let railGap: CGFloat = 9
-    /// `.date { margin: var(--ha-space-2) 0 0; padding: var(--ha-space-2) ... 0 }`, and a little.
-    private static let listTopMargin: CGFloat = 20
     private static let timelineTopMargin: CGFloat = 11
     /// The frontend's chart starts its band a little in from the section's title.
     private static let timelineLeadingMargin: CGFloat = 12
