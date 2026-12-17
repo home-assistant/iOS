@@ -90,11 +90,12 @@ struct DashboardMoreInfoDetailsScreen: View {
         .padding(DesignSystem.Spaces.three)
     }
 
-    /// An attribute's value in words. An entity that supports no feature says "None", as the
-    /// frontend does; the names of the features it does support are not spelled out here yet.
+    /// An attribute's value in words. What an entity can do is said by the names of its
+    /// features, "None" when it has none, as the frontend's `_renderFeatures` writes it.
     private func text(of attribute: String) -> String {
-        if attribute == "supported_features", entity.attributes.dictionary[attribute] as? Int == 0 {
-            return context.strings.detailsNone
+        if attribute == "supported_features", let features = entity.attributes.dictionary[attribute] as? Int,
+           let names = EntityFeatureNames.names(domain: entity.domain, supportedFeatures: features) {
+            return names.isEmpty ? context.strings.detailsNone : names.joined(separator: ", ")
         }
         return context.presenter.attributeText(attribute, of: entity)
     }

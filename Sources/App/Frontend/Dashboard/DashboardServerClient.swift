@@ -126,6 +126,23 @@ struct DashboardServerClient {
         return HADashboardValue(jsonText: reply)
     }
 
+    /// The units a sensor or a number of a device class can be shown in.
+    func convertibleUnits(for domain: Domain, deviceClass: String) async -> [String] {
+        let reply = try? await GetConvertibleUnitsAppIntent(
+            serverId: serverId,
+            isNumber: domain == .number,
+            deviceClass: deviceClass
+        ).perform().value
+        return HADashboardValue(jsonText: reply)?["units"]?.stringArrayValue ?? []
+    }
+
+    /// The id an entity would have if nobody had changed it.
+    func automaticEntityId(of entityId: String) async -> String? {
+        let reply = try? await GetAutomaticEntityIdsAppIntent(serverId: serverId, entityIds: [entityId])
+            .perform().value
+        return HADashboardValue(jsonText: reply)?[entityId]?.stringValue
+    }
+
     /// Changes fields of an entity's entry in the entity registry.
     ///
     /// - Returns: what went wrong, in words, or `nil` when the server took the change.

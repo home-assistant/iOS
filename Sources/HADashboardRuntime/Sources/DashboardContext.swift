@@ -54,6 +54,12 @@ public final class DashboardContext: ObservableObject {
     /// An entity's entry in the entity registry, in full, or `nil` when it has none. Set by
     /// whoever hosts the dashboard.
     public var loadEntitySettings: (_ entityId: String) async -> HADashboardValue? = { _ in nil }
+    /// The units a sensor or a number of a device class can be shown in. Set by whoever hosts
+    /// the dashboard.
+    public var loadConvertibleUnits: (_ domain: Domain, _ deviceClass: String) async -> [String] = { _, _ in [] }
+    /// The id an entity would have if nobody had changed it, `nil` when the server cannot say.
+    /// Set by whoever hosts the dashboard.
+    public var loadAutomaticEntityId: (_ entityId: String) async -> String? = { _ in nil }
     /// Changes fields of an entity's entry in the entity registry. Answers with what went wrong,
     /// or `nil` when it worked. Set by whoever hosts the dashboard.
     public var saveEntitySettings: (_ entityId: String, _ changes: [String: HADashboardValue]) async

@@ -56,6 +56,15 @@ extension DashboardStrings {
         strings.settingsVoiceAssistantsDescription = L10n.NativeHome.MoreInfo.Settings.voiceAssistantsDescription
         strings.settingsAddLabel = L10n.NativeHome.MoreInfo.Settings.addLabel
         strings.settingsRestoreName = L10n.NativeHome.MoreInfo.Settings.restoreName
+        strings.settingsMainEntity = { L10n.NativeHome.MoreInfo.Settings.mainEntity($0) }
+        strings.settingsMainEntityDescription = L10n.NativeHome.MoreInfo.Settings.mainEntityDescription
+        strings.settingsType = L10n.NativeHome.MoreInfo.Settings.type
+        strings.settingsTypeDefault = { L10n.NativeHome.MoreInfo.Settings.typeDefault($0) }
+        strings.settingsUnitOfMeasurement = L10n.NativeHome.MoreInfo.Settings.unitOfMeasurement
+        strings.settingsPrecision = L10n.NativeHome.MoreInfo.Settings.precision
+        strings.settingsPrecisionDefault = { L10n.NativeHome.MoreInfo.Settings.precisionDefault($0) }
+        strings.settingsRestoreEntityId = L10n.NativeHome.MoreInfo.Settings.restoreEntityId
+        strings.settingsUseDeviceAreaRequired = L10n.NativeHome.MoreInfo.Settings.useDeviceAreaRequired
         strings.settingsCopyEntityId = L10n.NativeHome.MoreInfo.Settings.copyEntityId
         strings.settingsEntityUnavailable = L10n.NativeHome.MoreInfo.Settings.entityUnavailable
         strings.detailsEntity = L10n.NativeHome.MoreInfo.Details.entity

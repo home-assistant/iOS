@@ -314,8 +314,29 @@ struct DashboardEntityPresenterTests {
         #expect(presenter.dateText(date) == "August 10, 2021")
     }
 
+    @Test func aKindOfEntityIsCalledWhatTheServerCallsIt() {
+        let presenter = presenter(wording: DashboardWording(translations: [
+            "component.binary_sensor.entity_component.garage_door.name": "Garagedeur",
+        ]))
+        #expect(presenter.deviceClassName("garage_door", domain: .binarySensor) == "Garagedeur")
+        // Without the server's word for it, the class is spelled out.
+        #expect(presenter.deviceClassName("garage_door", domain: .cover) == "Garage door")
+        #expect(presenter.domainName(.cover) == "cover")
+    }
+
+    @Test func aPrecisionIsShownOnTheReadingItself() {
+        let presenter = presenter()
+        #expect(presenter.number(15.64, decimals: 0) == "16")
+        #expect(presenter.number(15.64, decimals: 1) == "15.6")
+        #expect(presenter.number(15.64, decimals: 4) == "15.6400")
+    }
+
     @Test func anIntegrationIsCalledByItsNameSpelledOut() {
         #expect(presenter().integrationName("philips_hue") == "Philips Hue")
+        // The server's own title for it comes first.
+        let titled = presenter(wording: DashboardWording(translations: ["component.hue.title": "Philips Hue"]))
+        #expect(titled.integrationName("hue") == "Philips Hue")
+        #expect(titled.domainName(.light) == "light")
         #expect(presenter().integrationName("demo") == "Demo")
     }
 }

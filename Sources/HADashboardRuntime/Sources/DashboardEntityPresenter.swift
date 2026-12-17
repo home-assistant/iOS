@@ -244,11 +244,35 @@ public struct DashboardEntityPresenter {
         formatter.stateDisplay(DisplayEntity(entityId: "\(domain).\(domain)", state: state, attributes: [:]))
     }
 
-    /// What an integration is called, from the name the server knows it by (`demo`,
-    /// `philips_hue`). The frontend has the integration's own title, which is a translation the
-    /// dashboards do not load; this spells the name out instead: "Demo", "Philips Hue".
+    /// What a kind of entity of a domain is called ("Door", "Garage door"), in the server's
+    /// words. Without a translation, the device class as a sentence: "Glass break".
+    public func deviceClassName(_ deviceClass: String, domain: Domain) -> String {
+        wording.translations["component.\(domain.rawValue).entity_component.\(deviceClass).name"]
+            ?? deviceClass.replacingOccurrences(of: "_", with: " ").leadingCapitalized
+    }
+
+    /// What a domain is called, in the server's words when it sent its integrations' titles.
+    public func domainName(_ domain: Domain) -> String {
+        wording.translations["component.\(domain.rawValue).title"] ?? domain.rawValue
+    }
+
+    /// A number with exactly `decimals` decimals, in the user's format: how the frontend shows
+    /// what a display precision does to a reading.
+    public func number(_ number: Double, decimals: Int) -> String {
+        let options = NumberFormatOptions(minimumFractionDigits: decimals, maximumFractionDigits: decimals)
+        return (try? NumberFormatting.formatNumber(.number(number), locale, options)) ?? "\(number)"
+    }
+
+    /// What an integration is called: the title the server has for it, in the user's language.
+    /// Where the server sent none, the name it knows the integration by is spelled out: "Demo",
+    /// "Philips Hue".
     public func integrationName(_ platform: String) -> String {
-        platform.split(separator: "_").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+        wording.translations["component.\(platform).title"] ?? Self.spelledOut(platform)
+    }
+
+    /// A name the server writes with underscores, as words: "philips_hue" is "Philips Hue".
+    private static func spelledOut(_ identifier: String) -> String {
+        identifier.split(separator: "_").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
     }
 
     /// One of an entity's attributes in words, with the unit its meaning implies.

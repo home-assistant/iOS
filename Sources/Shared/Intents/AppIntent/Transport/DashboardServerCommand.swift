@@ -27,6 +27,12 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case repairs = "repairs/list_issues"
     /// The states entities went through over a period.
     case history = "history/history_during_period"
+    /// The units a sensor of a device class can be shown in.
+    case sensorConvertibleUnits = "sensor/device_class_convertible_units"
+    /// The units a number of a device class can be shown in.
+    case numberConvertibleUnits = "number/device_class_convertible_units"
+    /// The ids entities would have if nobody had changed them.
+    case automaticEntityIds = "config/entity_registry/get_automatic_entity_ids"
     /// Which entities the recorder keeps long-term statistics of, and in what unit.
     case statisticsMetadata = "recorder/get_statistics_metadata"
     /// The statistics of entities over a period: their mean, lowest and highest per stretch.

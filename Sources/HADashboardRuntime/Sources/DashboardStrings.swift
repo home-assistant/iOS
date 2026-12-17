@@ -88,6 +88,15 @@ public struct DashboardStrings {
     public var settingsVoiceAssistantsDescription = "Configure aliases and expose settings for voice assistants"
     public var settingsAddLabel = "Add label"
     public var settingsRestoreName = "Restore default name"
+    public var settingsMainEntity: (_ device: String) -> String = { "Main entity of the device (\($0))" }
+    public var settingsMainEntityDescription = "Represents the device's main function and has no separate name."
+    public var settingsType = "Type"
+    public var settingsTypeDefault: (_ type: String) -> String = { "Default (\($0))" }
+    public var settingsUnitOfMeasurement = "Unit of measurement"
+    public var settingsPrecision = "Display precision"
+    public var settingsPrecisionDefault: (_ value: String) -> String = { "Default (\($0))" }
+    public var settingsRestoreEntityId = "Restore entity ID"
+    public var settingsUseDeviceAreaRequired = "A main entity always uses the area of its device."
     public var settingsCopyEntityId = "Copy entity ID"
     public var settingsEntityUnavailable = "This entity is unavailable."
     public var settingsUnavailable = "This entity has no settings to change."

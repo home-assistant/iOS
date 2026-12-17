@@ -6,4 +6,6 @@ enum FrontendTranslationCategory: String, CaseIterable {
     case entity
     /// What a domain calls its states and attributes, by device class.
     case entityComponent = "entity_component"
+    /// What each integration is called.
+    case title
 }

@@ -5,9 +5,9 @@ import SwiftUI
 /// is enabled and shown. The app's side of the frontend's `ha-more-info-settings`, drawn as the
 /// frontend draws it: its fields in a column over a bar with Delete and Update.
 ///
-/// These are the settings every entity has. What an integration or a kind of entity adds to them
-/// (the unit of a sensor, what a switch is shown as) is not here yet, and labels and voice
-/// assistants say that they have no native version.
+/// Beside the settings every entity has, a kind of entity adds its own: what a cover or a binary
+/// sensor is shown as, the unit and the precision of a sensor. The rules are the runtime's
+/// ``EntitySettingsDraft``. Labels and voice assistants say that they have no native version.
 struct DashboardMoreInfoSettingsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
@@ -19,6 +19,8 @@ struct DashboardMoreInfoSettingsScreen: View {
     /// Whether the entity has an area of its own, rather than being where its device is.
     @State private var hasOwnArea = false
     @State private var hasCopiedEntityId = false
+    /// The units the entity can be shown in, for what it measures.
+    @State private var convertibleUnits: [String] = []
 
     let entityId: String
 
@@ -41,10 +43,20 @@ struct DashboardMoreInfoSettingsScreen: View {
             let start = ContinuousClock.now
             let entry = await context.loadEntitySettings(entityId)
             await DashboardPushTransition.settle(since: start)
-            original = entry.map(EntitySettingsDraft.init(entry:))
+            let unit = context.states.entity(entityId)?.attributes.dictionary["unit_of_measurement"] as? String
+            original = entry.map { EntitySettingsDraft(entry: $0, unitOfMeasurement: unit) }
             draft = original
             hasOwnArea = original?.areaId != nil
             isLoading = false
+        }
+        .task(id: draft?.effectiveDeviceClass) {
+            // The units depend on what the entity measures, which the type select can change.
+            guard let draft, let domain = Domain(entityId: entityId), domain == .sensor || domain == .number,
+                  let deviceClass = draft.effectiveDeviceClass else {
+                convertibleUnits = []
+                return
+            }
+            convertibleUnits = await context.loadConvertibleUnits(domain, deviceClass)
         }
         .task(id: hasCopiedEntityId) {
             guard hasCopiedEntityId else { return }
@@ -73,14 +85,23 @@ struct DashboardMoreInfoSettingsScreen: View {
                 if entity == nil {
                     HAAlertView(context.strings.settingsEntityUnavailable, alertType: .warning)
                 }
-                HAInput(
-                    label: context.strings.settingsName,
-                    text: binding.name,
-                    placeholder: context.presenter.name(entityId: entityId, entity: entity)
-                ) {
-                    if !binding.wrappedValue.name.isEmpty {
-                        fieldButton(.restoreIcon, label: context.strings.settingsRestoreName) {
-                            binding.wrappedValue.name = ""
+                if let deviceName = device?.displayName {
+                    // An entity that stands for its device's main function has no name of its own.
+                    HAListItemSwitch(
+                        headline: context.strings.settingsMainEntity(deviceName),
+                        supportingText: context.strings.settingsMainEntityDescription,
+                        isOn: Binding(
+                            get: { binding.wrappedValue.isMainEntity },
+                            set: { binding.wrappedValue.setMainEntity($0) }
+                        )
+                    )
+                }
+                if device == nil || !binding.wrappedValue.isMainEntity {
+                    HAInput(label: context.strings.settingsName, text: binding.name) {
+                        if binding.wrappedValue.canRestoreName {
+                            fieldButton(.restoreIcon, label: context.strings.settingsRestoreName) {
+                                binding.wrappedValue.restoreName()
+                            }
                         }
                     }
                 }
@@ -101,6 +122,7 @@ struct DashboardMoreInfoSettingsScreen: View {
                     },
                     end: { EmptyView() }
                 )
+                kindFields(binding, entity: entity)
                 HAInput(
                     label: context.strings.settingsEntityId,
                     text: binding.objectId,
@@ -108,6 +130,14 @@ struct DashboardMoreInfoSettingsScreen: View {
                     isRequired: true,
                     keepsCase: true
                 ) {
+                    fieldButton(.restoreIcon, label: context.strings.settingsRestoreEntityId) {
+                        Task {
+                            // The id the entity would have if nobody had changed it.
+                            if let automatic = await context.loadAutomaticEntityId(entityId) {
+                                binding.wrappedValue.entityId = automatic
+                            }
+                        }
+                    }
                     fieldButton(
                         hasCopiedEntityId ? .checkIcon : .contentCopyIcon,
                         label: context.strings.settingsCopyEntityId
@@ -116,7 +146,12 @@ struct DashboardMoreInfoSettingsScreen: View {
                         hasCopiedEntityId = true
                     }
                 }
-                .padding(.bottom, DesignSystem.Spaces.two)
+                if device == nil {
+                    // An entity with no device has its area right under its id.
+                    areaSelect(binding)
+                }
+                Color.clear
+                    .frame(height: DesignSystem.Spaces.one)
                 // Labels have no native version yet: the field says so.
                 HAFormFieldBox {
                     Button {
@@ -168,12 +203,16 @@ struct DashboardMoreInfoSettingsScreen: View {
                 )
                 .disabled(!binding.wrappedValue.isEnabled)
                 if device != nil {
+                    let mustUseDeviceArea = binding.wrappedValue.mustUseDeviceArea
                     HAListItemSwitch(
                         headline: deviceArea.map { "\(context.strings.settingsUseDeviceArea) (\($0))" }
                             ?? context.strings.settingsUseDeviceArea,
-                        supportingText: context.strings.settingsUseDeviceAreaDescription,
+                        // A main entity is where its device is, with no say in it.
+                        supportingText: binding.wrappedValue.hasOwnName
+                            ? context.strings.settingsUseDeviceAreaDescription
+                            : context.strings.settingsUseDeviceAreaRequired,
                         isOn: Binding(
-                            get: { !hasOwnArea },
+                            get: { mustUseDeviceArea || !hasOwnArea },
                             set: { usesDeviceArea in
                                 hasOwnArea = !usesDeviceArea
                                 if usesDeviceArea {
@@ -182,18 +221,10 @@ struct DashboardMoreInfoSettingsScreen: View {
                             }
                         )
                     )
+                    .disabled(mustUseDeviceArea)
                 }
-                if device == nil || hasOwnArea {
-                    HASelect(
-                        label: context.strings.settingsArea,
-                        options: [HASelectOption(id: "", title: context.strings.detailsNone)]
-                            + context.hass.areas.map { HASelectOption(id: $0.areaId, title: $0.name) },
-                        selection: Binding(
-                            get: { binding.wrappedValue.areaId ?? "" },
-                            set: { binding.wrappedValue.areaId = $0.isEmpty ? nil : $0 }
-                        ),
-                        icon: .textureBoxIcon
-                    )
+                if device != nil, hasOwnArea, !binding.wrappedValue.mustUseDeviceArea {
+                    areaSelect(binding)
                 }
             }
             // `.container` in the frontend: `--ha-space-2` over, `--ha-space-6` beside, `--ha-space-5` under.
@@ -215,6 +246,79 @@ struct DashboardMoreInfoSettingsScreen: View {
             )
         }
     }
+
+    private func areaSelect(_ binding: Binding<EntitySettingsDraft>) -> some View {
+        HASelect(
+            label: context.strings.settingsArea,
+            options: [HASelectOption(id: "", title: context.strings.detailsNone)]
+                + context.hass.areas.map { HASelectOption(id: $0.areaId, title: $0.name) },
+            selection: Binding(
+                get: { binding.wrappedValue.areaId ?? "" },
+                set: { binding.wrappedValue.areaId = $0.isEmpty ? nil : $0 }
+            ),
+            icon: .textureBoxIcon
+        )
+    }
+
+    /// What the kind of entity adds: what it is shown as, its unit, its precision.
+    @ViewBuilder
+    private func kindFields(_ binding: Binding<EntitySettingsDraft>, entity: HAEntity?) -> some View {
+        let draft = binding.wrappedValue
+        let presenter = context.presenter
+        if draft.showsType, let domain = Domain(entityId: entityId) {
+            let options = EntityTypeOptions.options(for: domain, originalDeviceClass: draft.originalDeviceClass)
+            let named: ([String]) -> [HASelectOption<String>] = { classes in
+                classes.map { HASelectOption(id: $0, title: presenter.deviceClassName($0, domain: domain)) }
+                    .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            }
+            let defaultType = draft.originalDeviceClass.map { presenter.deviceClassName($0, domain: domain) }
+                ?? presenter.domainName(domain)
+            HASelect(
+                label: context.strings.settingsType,
+                options: [HASelectOption(
+                    id: Self.defaultOption,
+                    title: context.strings.settingsTypeDefault(defaultType)
+                )]
+                    + named(options.related) + named(options.others),
+                selection: Binding(
+                    get: { draft.deviceClass ?? Self.defaultOption },
+                    set: { binding.wrappedValue.deviceClass = $0 == Self.defaultOption ? nil : $0 }
+                )
+            )
+        }
+        if draft.showsUnit(convertibleUnits: convertibleUnits) {
+            HASelect(
+                label: context.strings.settingsUnitOfMeasurement,
+                options: convertibleUnits.map { HASelectOption(id: $0, title: $0) },
+                selection: Binding(
+                    get: { draft.unitOfMeasurement ?? "" },
+                    set: { binding.wrappedValue.unitOfMeasurement = $0 }
+                )
+            )
+        }
+        if draft.showsPrecision(attributes: entity?.attributes.dictionary ?? [:]) {
+            // Each choice is shown on the entity's own reading: "15.6", "15.64".
+            let reading = entity.flatMap { Double($0.state) } ?? 0
+            let defaultText = draft.suggestedPrecision.map { presenter.number(reading, decimals: $0) }
+                ?? presenter.number(reading)
+            HASelect(
+                label: context.strings.settingsPrecision,
+                options: [HASelectOption(
+                    id: Self.defaultOption,
+                    title: context.strings.settingsPrecisionDefault(defaultText)
+                )] + EntitySettingsDraft.precisions.map {
+                    HASelectOption(id: String($0), title: presenter.number(reading, decimals: $0))
+                },
+                selection: Binding(
+                    get: { draft.precision.map(String.init) ?? Self.defaultOption },
+                    set: { binding.wrappedValue.precision = Int($0) }
+                )
+            )
+        }
+    }
+
+    /// The choice that leaves a setting to the entity's integration.
+    private static let defaultOption = "default"
 
     /// An icon button at the end of a field, acting on its value.
     private func fieldButton(

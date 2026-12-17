@@ -42,14 +42,21 @@ public struct HASelect<ID: Hashable>: View {
                         MaterialDesignIconsImage(icon: icon, size: 24)
                             .foregroundStyle(Color.haOnNeutralQuiet)
                     }
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
+                    ZStack(alignment: .topLeading) {
                         Text(label)
-                            .font(.system(size: selectedTitle == nil ? 16 : 12))
-                            .foregroundStyle(.secondary)
+                            .font(.system(
+                                size: selectedTitle == nil
+                                    ? HAFormFieldMetrics.valueFontSize
+                                    : HAFormFieldMetrics.labelFontSize
+                            ))
+                            .foregroundStyle(Color.haOnNeutralQuiet)
+                            .frame(maxHeight: .infinity, alignment: selectedTitle == nil ? .center : .top)
+                            .padding(.top, selectedTitle == nil ? .zero : HAFormFieldMetrics.labelTop)
                         if let selectedTitle {
                             Text(selectedTitle)
-                                .font(.system(size: 16))
+                                .font(.system(size: HAFormFieldMetrics.valueFontSize))
                                 .foregroundStyle(Color(uiColor: .label))
+                                .padding(.top, HAFormFieldMetrics.valueTop)
                         }
                     }
                     .lineLimit(1)

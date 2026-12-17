@@ -56,12 +56,15 @@ public struct HAInput<Start: View, End: View>: View {
                     .foregroundStyle(Color.haOnNeutralQuiet)
                 ZStack(alignment: .leading) {
                     Text(isRequired ? "\(label)*" : label)
-                        // `--ha-font-size-xs` once raised.
-                        .font(.system(size: isLabelRaised ? 12 : 16))
-                        .foregroundStyle(isFocused ? Color.haPrimary : Color.secondary)
+                        // The value's size at rest, three quarters of it once raised.
+                        .font(.system(
+                            size: isLabelRaised ? HAFormFieldMetrics.labelFontSize : HAFormFieldMetrics
+                                .valueFontSize
+                        ))
+                        .foregroundStyle(isFocused ? Color.haPrimary : Color.haOnNeutralQuiet)
                         .lineLimit(1)
                         .frame(maxHeight: .infinity, alignment: isLabelRaised ? .top : .center)
-                        .padding(.top, isLabelRaised ? DesignSystem.Spaces.oneAndHalf : .zero)
+                        .padding(.top, isLabelRaised ? HAFormFieldMetrics.labelTop : .zero)
                     HStack(spacing: .zero) {
                         if let prefix {
                             Text(prefix)
@@ -72,9 +75,9 @@ public struct HAInput<Start: View, End: View>: View {
                             .textInputAutocapitalization(keepsCase ? .never : .sentences)
                             .autocorrectionDisabled(keepsCase)
                     }
-                    .font(.system(size: 16))
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, DesignSystem.Spaces.oneAndHalf)
+                    .font(.system(size: HAFormFieldMetrics.valueFontSize))
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, HAFormFieldMetrics.valueTop)
                 }
                 end
                     .foregroundStyle(Color.haOnNeutralQuiet)

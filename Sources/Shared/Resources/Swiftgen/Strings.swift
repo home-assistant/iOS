@@ -4938,18 +4938,42 @@ public enum L10n {
         public static var failed: String { return L10n.tr("Localizable", "native_home.more_info.settings.failed") }
         /// Icon
         public static var icon: String { return L10n.tr("Localizable", "native_home.more_info.settings.icon") }
+        /// Main entity of the device (%@)
+        public static func mainEntity(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.settings.main_entity", String(describing: p1))
+        }
+        /// Represents the device's main function and has no separate name.
+        public static var mainEntityDescription: String { return L10n.tr("Localizable", "native_home.more_info.settings.main_entity_description") }
         /// Name
         public static var name: String { return L10n.tr("Localizable", "native_home.more_info.settings.name") }
+        /// Display precision
+        public static var precision: String { return L10n.tr("Localizable", "native_home.more_info.settings.precision") }
+        /// Default (%@)
+        public static func precisionDefault(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.settings.precision_default", String(describing: p1))
+        }
+        /// Restore entity ID
+        public static var restoreEntityId: String { return L10n.tr("Localizable", "native_home.more_info.settings.restore_entity_id") }
         /// Restore default name
         public static var restoreName: String { return L10n.tr("Localizable", "native_home.more_info.settings.restore_name") }
+        /// Type
+        public static var type: String { return L10n.tr("Localizable", "native_home.more_info.settings.type") }
+        /// Default (%@)
+        public static func typeDefault(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.settings.type_default", String(describing: p1))
+        }
         /// This entity has no settings to change.
         public static var unavailable: String { return L10n.tr("Localizable", "native_home.more_info.settings.unavailable") }
+        /// Unit of measurement
+        public static var unitOfMeasurement: String { return L10n.tr("Localizable", "native_home.more_info.settings.unit_of_measurement") }
         /// Update
         public static var update: String { return L10n.tr("Localizable", "native_home.more_info.settings.update") }
         /// Use device area
         public static var useDeviceArea: String { return L10n.tr("Localizable", "native_home.more_info.settings.use_device_area") }
         /// You can change the device area in the device settings
         public static var useDeviceAreaDescription: String { return L10n.tr("Localizable", "native_home.more_info.settings.use_device_area_description") }
+        /// A main entity always uses the area of its device.
+        public static var useDeviceAreaRequired: String { return L10n.tr("Localizable", "native_home.more_info.settings.use_device_area_required") }
         /// Visible
         public static var visible: String { return L10n.tr("Localizable", "native_home.more_info.settings.visible") }
         /// Hidden entities will not be included in auto-populated dashboards or when their area, device or label is referenced. Their history is still tracked and you can still interact with them with actions.
