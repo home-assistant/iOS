@@ -7,12 +7,20 @@ struct NativeHomeMenuItem: ToolbarContent {
     let viewModel: NativeHomeViewModel
     let editTitle: String?
     let onEdit: () -> Void
+    /// What the bell is a transition source in: the one the pages' cards are sources in.
+    @Environment(\.dashboardTransitionNamespace) private var transitionNamespace
+
+    /// What the bell is called as a transition source, for the notifications that grow out of it.
+    static let notificationsTransitionID = "nativeHomeNotifications"
 
     var body: some ToolbarContent {
         // The bell comes after the profile picture, which ends its own container, and before the
         // menu. Where a phone gathers its bars at the side it goes there with the picture.
-        ToolbarItem(placement: .topBarTrailing) {
-            NativeHomeNotificationsButton(viewModel: viewModel)
+        if #available(iOS 26.0, *), let transitionNamespace {
+            // The notifications grow out of the bell.
+            bell.matchedTransitionSource(id: Self.notificationsTransitionID, in: transitionNamespace)
+        } else {
+            bell
         }
         // On a phone that gathers its bars at the side, the menu stays in the bar across the top,
         // opposite the title: it is about the page, not one of the app's destinations.
@@ -26,6 +34,12 @@ struct NativeHomeMenuItem: ToolbarContent {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
             menu
+        }
+    }
+
+    private var bell: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NativeHomeNotificationsButton(viewModel: viewModel)
         }
     }
 

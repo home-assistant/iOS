@@ -28,7 +28,8 @@ struct NativeHomeSheetView: View {
         .modifier(NativeHomePresentations(
             viewModel: viewModel,
             transitionNamespace: transitionNamespace,
-            isInSheet: true
+            // The sheet is there only while it is up, and nothing of the pages goes over it.
+            isOnTop: true
         ))
         .modify { view in
             if #available(iOS 18.0, *), let sourceID = sheet.sourceID {

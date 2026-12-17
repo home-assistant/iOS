@@ -96,17 +96,7 @@ struct NativeTabBarContainerView: View {
                     NavigationStack {
                         NativeTabBarMoreView(viewModel: viewModel, usesVerticalBar: hasVerticalBar, avatar: avatar)
                     }
-                    if viewModel.moreShowsFrontend, nativeHome.isEnabled {
-                        // App Labs: a page opened from the list is the app's own too.
-                        NativeHomePage(
-                            viewModel: viewModel.nativeHome,
-                            address: viewModel.morePage.address,
-                            title: viewModel.morePage.title
-                        ) {
-                            nativeHomeBarItems(avatar: avatar)
-                        }
-                        .transition(.move(edge: .trailing))
-                    } else if viewModel.moreShowsFrontend {
+                    if viewModel.moreShowsFrontend, !nativeHome.isEnabled {
                         NativeTabBarFrontendSlot(
                             controller: webViewController,
                             isActive: viewModel.selection == .more,
@@ -118,6 +108,8 @@ struct NativeTabBarContainerView: View {
                     }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
+                // App Labs: a page opened from the list is the app's own, over the whole screen.
+                .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)
             } label: {
                 Label(L10n.TabBar.More.title, systemSymbol: .ellipsis)
@@ -147,7 +139,10 @@ struct NativeTabBarContainerView: View {
         // App Labs: what the app's own pages present, over whichever tab is on screen.
         .modify { view in
             if nativeHome.isEnabled {
-                view.modifier(NativeHomeChrome(viewModel: viewModel.nativeHome))
+                view.modifier(NativeHomeChrome(
+                    viewModel: viewModel.nativeHome,
+                    level: .tabs(isCovered: viewModel.isShowingMorePage)
+                ))
             } else {
                 view
             }

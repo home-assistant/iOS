@@ -604,6 +604,22 @@ struct NativeTabBarViewModelTests {
         #expect(sut.moreShowsFrontend)
         #expect(sut.morePage.address == "/map")
         #expect(sut.morePage.title == "Map")
+        // It is shown over the whole screen, out of its row of the list.
+        #expect(sut.isShowingMorePage)
+        #expect(NativeTabBarViewModel.morePageTransitionID(itemId: "map") == "nativeTabBarMorePage.map")
+
+        // Closed, the list is back, and the page can be opened again.
+        sut.closeMorePage()
+        #expect(sut.selection == .more)
+        #expect(!sut.isShowingMorePage)
+        sut.open(try item("map", in: sut))
+        #expect(sut.isShowingMorePage)
+        // In a tab, nothing is shown over the screen.
+        sut.didSelect(.panel(id: "alpha"))
+        #expect(!sut.isShowingMorePage)
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.isShowingMorePage)
 
         // Back on the list, the tabs changing does not bring the page back.
         sut.didSelect(.more)

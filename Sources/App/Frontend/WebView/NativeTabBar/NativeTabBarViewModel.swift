@@ -14,6 +14,12 @@ final class NativeTabBarViewModel: ObservableObject {
     static let appSettingsTransitionID = "nativeTabBarAppSettings"
     static let customizeTransitionID = "nativeTabBarCustomize"
 
+    /// What a row of the More tab's list is called as a transition source, for the page that
+    /// grows out of it.
+    static func morePageTransitionID(itemId: String) -> String {
+        "nativeTabBarMorePage.\(itemId)"
+    }
+
     @Published private(set) var tabItems: [NativeTabBarItem] = []
     /// Entries that did not make it into the bar, in list order.
     @Published private(set) var moreItems: [NativeTabBarItem] = []
@@ -506,5 +512,15 @@ final class NativeTabBarViewModel: ObservableObject {
     private func showMoreList() {
         selection = .more
         moreShowsFrontend = false
+    }
+
+    /// Whether a page opened from the More tab's list is on screen.
+    var isShowingMorePage: Bool {
+        selection == .more && moreShowsFrontend
+    }
+
+    /// Goes back from a page opened from the More tab's list to the list.
+    func closeMorePage() {
+        showMoreList()
     }
 }

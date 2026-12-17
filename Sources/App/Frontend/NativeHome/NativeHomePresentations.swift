@@ -5,17 +5,13 @@ import SwiftUI
 /// notifications, Assist, the question an action asks before it runs, and the alert for what has
 /// no native version yet.
 ///
-/// A sheet presents from the screen on top. The pages and the sheet over them both carry this
-/// modifier, and each only answers while it is the one on top.
+/// A sheet presents from the screen on top. The pages, a page shown over them and the sheet over
+/// either all carry this modifier, and each only answers while it is the one on top.
 struct NativeHomePresentations: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
     let transitionNamespace: Namespace.ID
-    /// Whether this is the sheet's copy, which answers while a sheet is up.
-    let isInSheet: Bool
-
-    private var isOnTop: Bool {
-        (viewModel.router.areaSheet != nil) == isInSheet
-    }
+    /// Whether this copy is the one on the screen on top, which is the one that answers.
+    let isOnTop: Bool
 
     func body(content: Content) -> some View {
         content
@@ -81,6 +77,18 @@ struct NativeHomePresentations: ViewModifier {
                 set: { viewModel.router.isShowingNotifications = $0 }
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
+                    .modify { view in
+                        // Out of the bell in the bar, and back into it, where a bar's item can
+                        // be what a screen grows out of.
+                        if #available(iOS 26.0, *) {
+                            view.navigationTransition(.zoom(
+                                sourceID: NativeHomeMenuItem.notificationsTransitionID,
+                                in: transitionNamespace
+                            ))
+                        } else {
+                            view
+                        }
+                    }
             }
             // The alerts, unless an entity's details or a camera are up: an alert is said from
             // whatever is on top, and the details carry their own.
@@ -99,6 +107,6 @@ struct NativeHomePresentations: ViewModifier {
         .modifier(NativeHomePresentations(
             viewModel: NativeHomeViewModel(server: ServerFixture.standard),
             transitionNamespace: Namespace().wrappedValue,
-            isInSheet: false
+            isOnTop: true
         ))
 }
