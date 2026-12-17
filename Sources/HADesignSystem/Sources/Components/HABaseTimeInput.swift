@@ -27,6 +27,21 @@ public struct HABaseTimeInput: View {
     /// content, so the row of boxes is as wide as the boxes and no wider. A `TextField` left to
     /// itself would swallow the whole container instead.
     private static let boxWidth: CGFloat = 60
+    /// `ha-input::part(wa-base) { padding: 4px }`, and 16px where the row begins.
+    private static let boxInset: CGFloat = 4
+    private static let rowInset: CGFloat = 16
+    /// How much of its neighbours the colon's column covers: `margin-inline: -4px`.
+    private static let separatorOverlap: CGFloat = 4
+    /// `--ha-font-size-m`, which the numbers and the AM/PM select are written in.
+    private static let valueFontSize: CGFloat = 14
+    /// A box's caption is its floating label, raised: three quarters of the value's size.
+    private static let captionFontSize: CGFloat = 10.5
+    /// Where a caption and a number sit in the row, from its top: a filled field's raised label
+    /// and the value under it.
+    private static let captionTop: CGFloat = 11.5
+    private static let valueTop: CGFloat = 25
+    /// The AM/PM select's share of the row.
+    private static let periodWidth: CGFloat = 80
 
     @Binding private var value: HATimeComponents
     private let label: String?
@@ -126,21 +141,27 @@ public struct HABaseTimeInput: View {
     private var fields: some View {
         HStack(spacing: 0) {
             if enableDay {
-                box(dayLabel, value: $value.days, max: nil, pad: 1)
+                box(dayLabel, value: $value.days, max: nil, pad: 1, isFirst: true)
                 separator
             }
-            box(hourLabel, value: $value.hours, max: hourMax, pad: 1)
+            box(hourLabel, value: $value.hours, max: hourMax, pad: 1, isFirst: !enableDay)
             separator
-            box(minuteLabel, value: $value.minutes, max: 59, pad: 2)
+            box(
+                minuteLabel,
+                value: $value.minutes,
+                max: 59,
+                pad: 2,
+                isLast: endsWithBox && !enableSecond && !enableMillisecond
+            )
             if enableSecond {
                 separator
-                box(secondLabel, value: $value.seconds, max: 59, pad: 2)
+                box(secondLabel, value: $value.seconds, max: 59, pad: 2, isLast: endsWithBox && !enableMillisecond)
                 if enableMillisecond {
                     separator
                 }
             }
             if enableMillisecond {
-                box(millisecondLabel, value: $value.milliseconds, max: 999, pad: 3)
+                box(millisecondLabel, value: $value.milliseconds, max: 999, pad: 3, isLast: endsWithBox)
             }
             if format == .twelve {
                 periodSelect
@@ -150,38 +171,58 @@ public struct HABaseTimeInput: View {
             }
         }
         .frame(height: Self.rowHeight)
-        .background(Color.haNeutralQuietFill)
+        .background(Color.haFormBackground)
         // Rounded at the top and square at the bottom, so the underline below reads as one
         // continuous rule under the whole row rather than as a border around each box.
         .clipShape(TopRoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.haDivider)
+                .fill(Color.haBorderNeutralLoud)
                 .frame(height: DesignSystem.Border.Width.default)
         }
     }
 
     private var separator: some View {
         Text(":")
-            .font(DesignSystem.Font.body)
-            .foregroundStyle(.secondary)
+            .font(.system(size: Self.valueFontSize))
+            .foregroundStyle(Color.haOnNeutralQuiet)
             .frame(width: Self.separatorWidth)
+            .padding(.horizontal, -Self.separatorOverlap)
     }
 
-    private func box(_ caption: String, value: Binding<Int>, max: Int?, pad: Int) -> some View {
-        VStack(spacing: .zero) {
+    /// Whether the row's last element is a number box, with no select or clear button after it.
+    private var endsWithBox: Bool {
+        format != .twelve && !showsClearButton
+    }
+
+    /// - Parameters:
+    ///   - isFirst: whether the box opens the row, where its number starts further in.
+    ///   - isLast: whether it closes the row, where its number ends further in.
+    private func box(
+        _ caption: String,
+        value: Binding<Int>,
+        max: Int?,
+        pad: Int,
+        isFirst: Bool = false,
+        isLast: Bool = false
+    ) -> some View {
+        ZStack(alignment: .topLeading) {
+            // Its floating label, which starts at the same place in every box.
             Text(caption)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+                .font(.system(size: Self.captionFontSize))
+                .foregroundStyle(Color.haOnNeutralQuiet)
+                .padding(.leading, Self.rowInset)
+                .padding(.top, Self.captionTop)
             TextField("", text: Self.textBinding(for: value, max: max, pad: pad))
-                .font(DesignSystem.Font.body)
+                .font(.system(size: Self.valueFontSize))
                 .multilineTextAlignment(.center)
                 .keyboardType(.numberPad)
                 .disabled(disabled)
+                .padding(.leading, isFirst ? Self.rowInset : Self.boxInset)
+                .padding(.trailing, isLast ? Self.rowInset : Self.boxInset)
+                .padding(.top, Self.valueTop)
         }
-        .padding(.horizontal, DesignSystem.Spaces.half)
-        .padding(.vertical, DesignSystem.Spaces.one)
-        .frame(width: Self.boxWidth)
+        .frame(width: Self.boxWidth, height: Self.rowHeight, alignment: .topLeading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(caption))
     }
@@ -208,14 +249,19 @@ public struct HABaseTimeInput: View {
                 }
             }
         } label: {
-            HStack(spacing: DesignSystem.Spaces.half) {
+            // Measured on the frontend's select: its text 12pt in, its arrow's box ending 12pt
+            // from the row's end, 80pt in all.
+            HStack(spacing: .zero) {
                 Text(value.period.rawValue)
-                    .font(DesignSystem.Font.body)
+                    .font(.system(size: Self.valueFontSize))
                     .foregroundStyle(Color.primary)
-                MaterialDesignIconsImage(icon: .menuDownIcon, size: 18)
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: .zero)
+                MaterialDesignIconsImage(icon: .menuDownIcon, size: 22)
+                    .foregroundStyle(Color.haOnNeutralQuiet)
             }
-            .padding(.horizontal, DesignSystem.Spaces.one)
+            .padding(.leading, DesignSystem.Spaces.oneAndHalf)
+            .padding(.trailing, DesignSystem.Spaces.oneAndHalf)
+            .frame(width: Self.periodWidth)
         }
         .disabled(disabled)
     }

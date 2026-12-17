@@ -5177,6 +5177,8 @@ public enum L10n {
       public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
     }
     public enum Unavailable {
+      /// The details of an activity entry
+      public static var activityEntry: String { return L10n.tr("Localizable", "native_home.unavailable.activity_entry") }
       /// The activity page
       public static var activityPage: String { return L10n.tr("Localizable", "native_home.unavailable.activity_page") }
       /// Editing a dashboard

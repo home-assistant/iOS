@@ -125,7 +125,10 @@ struct DashboardMoreInfoHistorySections: View {
                     height: Self.chartHeight,
                     timeZone: presenter.timeZone,
                     unit: DashboardEntityAttributes(entity).string("unit_of_measurement"),
-                    axisLabel: { presenter.axisText($0, spanning: now.timeIntervalSince(numbers[0].date)) }
+                    axisLabel: { presenter.axisText($0, spanning: now.timeIntervalSince(numbers[0].date)) },
+                    isAxisLabelEmphasized: {
+                        presenter.isAxisTextEmphasized($0, spanning: now.timeIntervalSince(numbers[0].date))
+                    }
                 )
                 .padding(.top, Self.chartTopMargin)
             }
@@ -152,9 +155,11 @@ struct DashboardMoreInfoHistorySections: View {
                 cornerRadius: .zero,
                 showsTrack: false,
                 timeZone: presenter.timeZone,
-                axisLabel: { presenter.axisText($0, spanning: span) }
+                axisLabel: { presenter.axisText($0, spanning: span) },
+                isAxisLabelEmphasized: { presenter.isAxisTextEmphasized($0, spanning: span) }
             )
             // The chart's own margins around the band and its axis.
+            .padding(.leading, Self.timelineLeadingMargin)
             .padding(.top, Self.timelineTopMargin)
             .padding(.bottom, DesignSystem.Spaces.half)
         }
@@ -172,6 +177,7 @@ struct DashboardMoreInfoHistorySections: View {
                     .padding(.top, Self.listTopMargin)
             } else {
                 let entries = Array(activity.prefix(Self.maximumEntries))
+                let userNames = LogbookCause.userNames(in: context.states.all)
                 VStack(alignment: .leading, spacing: .zero) {
                     ForEach(Array(entries.enumerated()), id: \.offset) { index, event in
                         let when = event["when"]?.doubleValue.map(Date.init(timeIntervalSince1970:))
@@ -181,6 +187,20 @@ struct DashboardMoreInfoHistorySections: View {
                                 .padding(.top, Self.listTopMargin)
                         }
                         let state = event["state"]?.stringValue
+                        let isFirstOfDay = when.map { index == 0 || !isSameDay($0, entries[index - 1]) } ?? true
+                        let isLastOfDay = when.map {
+                            index + 1 == entries.count || !isSameDay($0, entries[index + 1])
+                        } ?? true
+                        let cause = LogbookCause(
+                            entry: event,
+                            userNames: userNames,
+                            entityName: { entityId in
+                                context.states.entity(entityId).map {
+                                    context.presenter.name(entityId: entityId, entity: $0)
+                                }
+                            },
+                            domainName: context.presenter.integrationName
+                        )
                         HStack(spacing: DesignSystem.Spaces.one) {
                             Circle()
                                 .fill(
@@ -189,6 +209,16 @@ struct DashboardMoreInfoHistorySections: View {
                                 )
                                 .frame(width: Self.dotSize, height: Self.dotSize)
                                 .frame(width: Self.dotColumnWidth)
+                                .frame(maxHeight: .infinity)
+                                // The rail that joins a day's entries, in two pieces that stop
+                                // short of the dot.
+                                .background {
+                                    VStack(spacing: Self.railGap * 2) {
+                                        Rectangle().fill(isFirstOfDay ? Color.clear : Color.haDivider)
+                                        Rectangle().fill(isLastOfDay ? Color.clear : Color.haDivider)
+                                    }
+                                    .frame(width: Self.railWidth)
+                                }
                             Text(
                                 state.map { context.presenter.stateName($0, of: entity) }
                                     ?? event["message"]?.stringValue ?? ""
@@ -196,13 +226,34 @@ struct DashboardMoreInfoHistorySections: View {
                             .font(.system(size: 14))
                             .lineLimit(1)
                             Spacer(minLength: DesignSystem.Spaces.one)
+                            if let cause {
+                                DashboardLogbookCauseBadge(cause: cause)
+                            }
                             if let when {
                                 Text(context.presenter.timeWithSecondsText(when))
                                     .font(.system(size: 12))
                                     .foregroundStyle(Color(uiColor: .secondaryLabel))
                             }
+                            // `ha-icon-next`: a row leads to what the entry was caused by.
+                            MaterialDesignIconsImage(icon: .chevronRightIcon, size: 24)
+                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .accessibilityHidden(true)
                         }
-                        .frame(minHeight: Self.rowHeight)
+                        .frame(height: Self.rowHeight)
+                        // A rule under every entry but the last of its day, from the text on.
+                        .overlay(alignment: .bottom) {
+                            if !isLastOfDay {
+                                Rectangle()
+                                    .fill(Color.haDivider)
+                                    .frame(height: DesignSystem.Border.Width.default)
+                                    .padding(.leading, Self.dotColumnWidth + DesignSystem.Spaces.one)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        // The entry's own dialog has no native version yet, which is said.
+                        .onTapGesture { context.perform(.unavailable(.activityEntry)) }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
                     }
                 }
             }
@@ -244,9 +295,14 @@ struct DashboardMoreInfoHistorySections: View {
     private static let dotSize: CGFloat = 10
     private static let dotColumnWidth: CGFloat = 28
     private static let rowHeight: CGFloat = 40
+    /// `.node::before`, `.node::after`: 2 points wide, 9 from the dot's centre.
+    private static let railWidth: CGFloat = 2
+    private static let railGap: CGFloat = 9
     /// `.date { margin: var(--ha-space-2) 0 0; padding: var(--ha-space-2) ... 0 }`, and a little.
     private static let listTopMargin: CGFloat = 20
     private static let timelineTopMargin: CGFloat = 11
+    /// The frontend's chart starts its band a little in from the section's title.
+    private static let timelineLeadingMargin: CGFloat = 12
     /// A plot of 162 points over its times, 27 under the section's title.
     private static let chartHeight: CGFloat = 182
     private static let chartTopMargin: CGFloat = 27

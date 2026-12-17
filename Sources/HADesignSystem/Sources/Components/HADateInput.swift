@@ -112,11 +112,11 @@ public struct HADateInput: View {
         .padding(.horizontal, DesignSystem.Spaces.two)
         .frame(height: Self.fieldHeight)
         .frame(maxWidth: .infinity)
-        .background(Color.haNeutralQuietFill)
+        .background(Color.haFormBackground)
         .clipShape(TopRoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.haDivider)
+                .fill(Color.haBorderNeutralLoud)
                 .frame(height: DesignSystem.Border.Width.default)
         }
     }
@@ -129,13 +129,14 @@ public struct HADateInput: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
+                // `--ha-font-size-m`, as the frontend's field writes its value.
                 Text(formattedValue)
-                    .font(DesignSystem.Font.body)
+                    .font(.system(size: 14))
                     .foregroundStyle(Color.primary)
             }
             Spacer(minLength: DesignSystem.Spaces.one)
-            MaterialDesignIconsImage(icon: .calendarIcon, size: 20)
-                .foregroundStyle(.secondary)
+            MaterialDesignIconsImage(icon: .calendarIcon, size: 24)
+                .foregroundStyle(Color.haOnNeutralQuiet)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())

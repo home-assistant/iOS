@@ -299,6 +299,16 @@ struct DashboardEntityPresenterTests {
         // Where a day begins, the day is what is written.
         let midnight = Date(timeIntervalSince1970: 1_628_553_600)
         #expect(presenter.axisText(midnight, spanning: 86400) == "Aug 10")
+        // Where a day, a month or a year begins is written in bold.
+        #expect(presenter.isAxisTextEmphasized(midnight, spanning: 86400))
+        #expect(!presenter.isAxisTextEmphasized(date, spanning: 86400))
+        #expect(!presenter.isAxisTextEmphasized(midnight, spanning: 3 * 86400))
+        let firstOfAugust = Date(timeIntervalSince1970: 1_627_776_000)
+        #expect(presenter.isAxisTextEmphasized(firstOfAugust, spanning: 10 * 86400))
+        #expect(!presenter.isAxisTextEmphasized(midnight, spanning: 10 * 86400))
+        #expect(!presenter.isAxisTextEmphasized(firstOfAugust, spanning: 100 * 86400))
+        let newYear = Date(timeIntervalSince1970: 1_609_459_200)
+        #expect(presenter.isAxisTextEmphasized(newYear, spanning: 100 * 86400))
         #expect(presenter.timeText(date) == "21:15")
         #expect(presenter.weekdayText(date) == "Tue")
         #expect(presenter.dateText(date) == "August 10, 2021")

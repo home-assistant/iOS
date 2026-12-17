@@ -30,12 +30,14 @@ public struct HAHistoryTimeline: View {
     private let showsTrack: Bool
     private let timeZone: TimeZone
     private let axisLabel: ((Date) -> String)?
+    private let isAxisLabelEmphasized: ((Date) -> Bool)?
 
     @Environment(\.locale) private var locale
 
-    /// The axis: a 5-point mark at each round time, and the time under it.
-    private static let axisMarkHeight: CGFloat = 5
-    private static let axisHeight: CGFloat = 26
+    /// The axis: a mark at each round time, starting at the band, and the time under it.
+    private static let axisMarkHeight: CGFloat = 4
+    private static let axisMarkSpacing: CGFloat = 3
+    private static let axisHeight: CGFloat = 22
 
     /// - Parameters:
     ///   - showsNames: Names each row over its band. A timeline of one entity under a heading
@@ -48,6 +50,8 @@ public struct HAHistoryTimeline: View {
     ///   - timeZone: The zone the axis counts its hours in and, without `axisLabel`, writes them in.
     ///   - axisLabel: Writes a time of the axis, for a caller that knows how its user wants times
     ///     written. Left out, the locale's hours and minutes.
+    ///   - isAxisLabelEmphasized: Whether a time of the axis is written in bold, as the frontend
+    ///     writes where a day begins.
     public init(
         rows: [Row],
         rowHeight: CGFloat = 28,
@@ -57,7 +61,8 @@ public struct HAHistoryTimeline: View {
         cornerRadius: CGFloat = DesignSystem.CornerRadius.half,
         showsTrack: Bool = true,
         timeZone: TimeZone = .current,
-        axisLabel: ((Date) -> String)? = nil
+        axisLabel: ((Date) -> String)? = nil,
+        isAxisLabelEmphasized: ((Date) -> Bool)? = nil
     ) {
         self.rows = rows
         self.rowHeight = rowHeight
@@ -68,6 +73,7 @@ public struct HAHistoryTimeline: View {
         self.showsTrack = showsTrack
         self.timeZone = timeZone
         self.axisLabel = axisLabel
+        self.isAxisLabelEmphasized = isAxisLabelEmphasized
     }
 
     private func label(forAxisDate date: Date) -> String {
@@ -157,12 +163,15 @@ public struct HAHistoryTimeline: View {
                         ),
                         id: \.self
                     ) { mark in
-                        VStack(spacing: DesignSystem.Spaces.micro) {
+                        VStack(spacing: Self.axisMarkSpacing) {
                             Rectangle()
-                                .fill(Color(uiColor: .secondaryLabel))
+                                .fill(Color.haDivider)
                                 .frame(width: 1, height: Self.axisMarkHeight)
                             Text(label(forAxisDate: mark))
-                                .font(.system(size: 12))
+                                .font(.system(
+                                    size: 12,
+                                    weight: isAxisLabelEmphasized?(mark) == true ? .bold : .regular
+                                ))
                                 .foregroundStyle(Color(uiColor: .label))
                                 .lineLimit(1)
                                 .fixedSize()
@@ -174,6 +183,7 @@ public struct HAHistoryTimeline: View {
                     }
                 }
                 .frame(height: Self.axisHeight)
+                // The marks start where the bands end.
                 .padding(.top, -DesignSystem.Spaces.one)
                 .accessibilityHidden(true)
             }

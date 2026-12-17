@@ -17,6 +17,7 @@ public struct HAHistoryChart: View {
     private let timeZone: TimeZone
     private let unit: String?
     private let axisLabel: ((Date) -> String)?
+    private let isAxisLabelEmphasized: ((Date) -> Bool)?
 
     /// - Parameters:
     ///   - isStepped: Holds each reading until the next one, which is how a sensor actually behaved
@@ -30,6 +31,8 @@ public struct HAHistoryChart: View {
     ///   - unit: Written over the value axis, as the frontend names the axis after the unit.
     ///   - axisLabel: Writes a time of the axis, for a caller that knows how its user wants times
     ///     written. Left out, the locale's hours and minutes.
+    ///   - isAxisLabelEmphasized: Whether a time of the axis is written in bold, as the frontend
+    ///     writes where a day begins.
     public init(
         series: [HAChartSeries],
         isStepped: Bool = true,
@@ -37,7 +40,8 @@ public struct HAHistoryChart: View {
         height: CGFloat = 160,
         timeZone: TimeZone = .current,
         unit: String? = nil,
-        axisLabel: ((Date) -> String)? = nil
+        axisLabel: ((Date) -> String)? = nil,
+        isAxisLabelEmphasized: ((Date) -> Bool)? = nil
     ) {
         self.series = series
         self.isStepped = isStepped
@@ -46,6 +50,7 @@ public struct HAHistoryChart: View {
         self.timeZone = timeZone
         self.unit = unit
         self.axisLabel = axisLabel
+        self.isAxisLabelEmphasized = isAxisLabelEmphasized
     }
 
     /// The round times the time axis marks: the span of every series, split as ECharts would.
@@ -109,7 +114,7 @@ public struct HAHistoryChart: View {
                                     ?? date
                                     .formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).hour().minute())
                             )
-                            .font(.system(size: 12))
+                            .font(.system(size: 12, weight: isAxisLabelEmphasized?(date) == true ? .bold : .regular))
                             .foregroundStyle(Color(uiColor: .label))
                         }
                     }

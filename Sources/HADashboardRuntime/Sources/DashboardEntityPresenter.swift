@@ -341,6 +341,24 @@ public struct DashboardEntityPresenter {
         return timeText(date)
     }
 
+    /// Whether a mark of a chart's time axis is one the frontend writes in bold, which is how it
+    /// tells where a day, a month or a year begins: the `{bold|…}` of its `formatTimeLabel`.
+    public func isAxisTextEmphasized(_ date: Date, spanning span: TimeInterval) -> Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let days = span / 86400
+        if days > 88 {
+            return calendar.component(.month, from: date) == 1
+        }
+        if days > 7 {
+            return calendar.component(.day, from: date) == 1
+        }
+        if days > 2 || (span > 0 && span < 5 * 60) {
+            return false
+        }
+        return calendar.startOfDay(for: date) == date
+    }
+
     /// A number in the user's format, with at most one decimal, as the dashboards round the
     /// readings they write themselves.
     public func format(_ number: Double) -> String {

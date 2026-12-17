@@ -1566,6 +1566,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.summary.weather" = "Weather";
 "native_home.tile.details" = "Details";
 "native_home.title" = "Overview";
+"native_home.unavailable.activity_entry" = "The details of an activity entry";
 "native_home.unavailable.activity_page" = "The activity page";
 "native_home.unavailable.edit_dashboard" = "Editing a dashboard";
 "native_home.unavailable.favorites_copy" = "Copying favorites to other entities";
