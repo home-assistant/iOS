@@ -134,8 +134,10 @@ public class ServerAlerter {
     /// How many launches show an alert's banner before it stays hidden.
     static let maximumDisplayCount = 2
 
-    /// How long a server gets to say whether the user is an administrator before it counts as "no".
-    static let userTimeout: TimeInterval = 10
+    /// How long a server gets to say whether the user is an administrator before it counts as "no". At
+    /// launch that includes connecting and signing in, which a busy device can take well over 10 seconds
+    /// to do, and only an admin-only alert waits for it.
+    static let userTimeout: TimeInterval = 30
 
     /// How long to keep learning the network while no server can be asked, and how long to wait between
     /// attempts. Non-private for tests.
@@ -186,21 +188,19 @@ public class ServerAlerter {
         }
 
         return firstly {
-            when(fulfilled: URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data), isAdminOnAnyServerPromise())
-        }.map { [self] data, isAdmin -> [ServerAlert] in
+            URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data)
+        }.map { [self] data -> [ServerAlert] in
             try decode(data).filter { alert in
-                guard !isHandled(alert: alert) else {
-                    return false
-                }
-
-                guard !alert.adminOnly || isAdmin else {
-                    return false
-                }
-
-                return alert.applies(
+                !isHandled(alert: alert) && alert.applies(
                     toAppVersion: Current.clientVersion(),
                     serverVersions: Current.servers.all.map(\.info.version)
                 )
+            }
+        }.then { [self] alerts -> Promise<[ServerAlert]> in
+            // Only an admin-only alert needs the servers asked, which can take up to `userTimeout`.
+            guard alerts.contains(where: \.adminOnly) else { return .value(alerts) }
+            return isAdminOnAnyServerPromise().map { isAdmin in
+                alerts.filter { !$0.adminOnly || isAdmin }
             }
         }.firstValue
     }

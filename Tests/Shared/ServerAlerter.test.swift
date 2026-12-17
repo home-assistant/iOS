@@ -702,6 +702,28 @@ class ServerAlerterTests: XCTestCase {
         XCTAssertGreaterThan(refreshes, 1)
     }
 
+    /// Asking the servers whether the user is an administrator can take up to `userTimeout`, so an alert
+    /// that is not admin-only shows without asking.
+    func testAlertsThatAreNotAdminOnlyDoNotAskTheServers() throws {
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        defer { Current.connectivity.refreshNetworkInformation = previousRefresh }
+        var refreshes = 0
+        Current.connectivity.refreshNetworkInformation = { refreshes += 1 }
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: false,
+            ios: .init(min: .init(major: 1), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        try setUp(response: .success([alert]))
+
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+        XCTAssertEqual(refreshes, 0)
+    }
+
     /// The end-to-end tests hand the app their own feed, which only their configuration honours.
     func testOnlyTheEndToEndConfigurationReadsAFeedOverride() throws {
         let suiteName = "ServerAlerterTests.\(UUID().uuidString)"
