@@ -30,7 +30,9 @@ struct DashboardMoreInfoSettingsScreen: View {
         .navigationTitle(context.strings.moreInfoSettings)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entityId) {
+            let start = ContinuousClock.now
             let entry = await context.loadEntitySettings(entityId)
+            await DashboardPushTransition.settle(since: start)
             original = entry.map(EntitySettingsDraft.init(entry:))
             draft = original
             isLoading = false

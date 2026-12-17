@@ -77,10 +77,16 @@ struct DashboardMoreInfoHistorySections: View {
             }
         }
         .task(id: entity.entityId) {
+            let start = ContinuousClock.now
             async let points = loadHistory()
             async let events = loadActivity()
-            history = await points
-            activity = await events
+            let (loadedPoints, loadedEvents) = await (points, events)
+            if isOwnScreen {
+                // The screen was pushed: what came back while it slides in waits for it.
+                await DashboardPushTransition.settle(since: start)
+            }
+            history = loadedPoints
+            activity = loadedEvents
         }
     }
 

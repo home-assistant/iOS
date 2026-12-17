@@ -49,7 +49,9 @@ struct DashboardMoreInfoRelatedScreen: View {
         .navigationTitle(context.strings.moreInfoRelated)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entityId) {
+            let start = ContinuousClock.now
             let reply = await context.loadRelatedItems(entityId)
+            await DashboardPushTransition.settle(since: start)
             related = Dictionary(uniqueKeysWithValues: RelatedItemKind.allCases.map { kind in
                 (kind, reply?[kind.rawValue]?.arrayValue?.compactMap(\.stringValue) ?? [])
             })
