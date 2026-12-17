@@ -53,7 +53,7 @@ struct DeviceNameView: View {
             #if DEBUG
             deviceName = "Simulator \(UUID().uuidString.prefix(4))"
             #else
-            deviceName = UIDevice.current.name
+            deviceName = Current.device.deviceName()
             #endif
         }
         .onDisappear {
