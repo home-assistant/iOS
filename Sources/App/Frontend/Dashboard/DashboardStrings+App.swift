@@ -105,6 +105,15 @@ extension DashboardStrings {
         strings.vacuumStop = L10n.NativeHome.MoreInfo.Vacuum.stop
         strings.vacuumLocate = L10n.NativeHome.MoreInfo.Vacuum.locate
         strings.vacuumCleanSpot = L10n.NativeHome.MoreInfo.Vacuum.cleanSpot
+        strings.vacuumCleanAreas = L10n.NativeHome.MoreInfo.Vacuum.cleanAreas
+        strings.vacuumStartCleaningAreas = L10n.NativeHome.MoreInfo.Vacuum.startCleaningAreas
+        strings.vacuumNoAreasHeader = L10n.NativeHome.MoreInfo.Vacuum.noAreasHeader
+        strings.vacuumNoAreasText = L10n.NativeHome.MoreInfo.Vacuum.noAreasText
+        strings.vacuumNoAreasTextNonAdmin = L10n.NativeHome.MoreInfo.Vacuum.noAreasTextNonAdmin
+        strings.vacuumConfigure = L10n.NativeHome.MoreInfo.Vacuum.configure
+        strings.vacuumConfigureAreaMapping = L10n.NativeHome.MoreInfo.Vacuum.configureAreaMapping
+        strings.vacuumCleanAreasOrderHint = L10n.NativeHome.MoreInfo.Vacuum.cleanAreasOrderHint
+        strings.vacuumOtherAreas = L10n.NativeHome.MoreInfo.Vacuum.otherAreas
         strings.vacuumReturnHome = L10n.NativeHome.MoreInfo.Vacuum.returnHome
         strings.vacuumStartPause = L10n.NativeHome.MoreInfo.Vacuum.startPause
         strings.mediaSoundMode = L10n.NativeHome.Media.soundMode

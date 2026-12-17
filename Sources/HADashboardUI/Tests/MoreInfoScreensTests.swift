@@ -14,6 +14,7 @@ struct MoreInfoScreensTests {
             "related",
             "details",
             "add_to",
+            "vacuum_clean_areas",
         ])
     }
 

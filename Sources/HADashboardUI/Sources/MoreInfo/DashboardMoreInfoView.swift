@@ -117,8 +117,11 @@ public struct DashboardMoreInfoView: View {
                     }
                 case .addTo:
                     DashboardMoreInfoAddToScreen(entityId: entity.entityId)
+                case .vacuumCleanAreas:
+                    DashboardMoreInfoVacuumCleanAreasScreen(entityId: entity.entityId)
                 }
             }
+            .environment(\.dashboardOpenMoreInfoRoute) { path.append($0) }
         }
     }
 

@@ -26,4 +26,6 @@ public enum DashboardUnavailableFeature: String, CaseIterable, Sendable {
     /// What one entry of an entity's activity was caused by and changed: the frontend's dialog
     /// behind a row of the activity list.
     case activityEntry = "activity_entry"
+    /// Saying which of a vacuum's segments is which area of the home.
+    case vacuumAreaMapping = "vacuum_area_mapping"
 }

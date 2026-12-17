@@ -15,6 +15,7 @@ extension DashboardUnavailableFeature {
         case .voiceAssistants: L10n.NativeHome.Unavailable.voiceAssistants
         case .labels: L10n.NativeHome.Unavailable.labels
         case .activityEntry: L10n.NativeHome.Unavailable.activityEntry
+        case .vacuumAreaMapping: L10n.NativeHome.Unavailable.vacuumAreaMapping
         }
     }
 }

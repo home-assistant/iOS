@@ -5,6 +5,7 @@ import SwiftUI
 /// the frontend's `more-info-vacuum`.
 struct DashboardMoreInfoVacuumView: View {
     @EnvironmentObject private var context: DashboardContext
+    @Environment(\.dashboardOpenMoreInfoRoute) private var openRoute
 
     let entity: HAEntity
     let now: Date
@@ -109,7 +110,8 @@ struct DashboardMoreInfoVacuumView: View {
                     isDisabled: isUnavailable
                 ),
             ] : [],
-            isUnavailable: isUnavailable
+            isUnavailable: isUnavailable,
+            onCleanAreas: rules.supports(.cleanArea) ? { openRoute?(.vacuumCleanAreas) } : nil
         )
     }
 }

@@ -4968,16 +4968,34 @@ public enum L10n {
         public static var latestVersion: String { return L10n.tr("Localizable", "native_home.more_info.update.latest_version") }
       }
       public enum Vacuum {
+        /// Clean areas
+        public static var cleanAreas: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.clean_areas") }
+        /// The order in which areas are cleaned may not be supported by your vacuum.
+        public static var cleanAreasOrderHint: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.clean_areas_order_hint") }
         /// Clean spot
         public static var cleanSpot: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.clean_spot") }
+        /// Configure
+        public static var configure: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.configure") }
+        /// Configure area mapping
+        public static var configureAreaMapping: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.configure_area_mapping") }
         /// Locate
         public static var locate: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.locate") }
+        /// No areas mapped
+        public static var noAreasHeader: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.no_areas_header") }
+        /// Map your vacuum's segments to areas in your home to start cleaning by area.
+        public static var noAreasText: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.no_areas_text") }
+        /// Ask an administrator to map your vacuum's segments to areas.
+        public static var noAreasTextNonAdmin: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.no_areas_text_non_admin") }
+        /// Other areas
+        public static var otherAreas: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.other_areas") }
         /// Pause
         public static var pause: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.pause") }
         /// Return home
         public static var returnHome: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.return_home") }
         /// Start
         public static var start: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start") }
+        /// Start cleaning
+        public static var startCleaningAreas: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start_cleaning_areas") }
         /// Start/pause
         public static var startPause: String { return L10n.tr("Localizable", "native_home.more_info.vacuum.start_pause") }
         /// Stop
@@ -5203,6 +5221,8 @@ public enum L10n {
       public static var mediaJoin: String { return L10n.tr("Localizable", "native_home.unavailable.media_join") }
       /// Search
       public static var search: String { return L10n.tr("Localizable", "native_home.unavailable.search") }
+      /// Mapping a vacuum's segments to areas
+      public static var vacuumAreaMapping: String { return L10n.tr("Localizable", "native_home.unavailable.vacuum_area_mapping") }
       /// Voice assistants settings
       public static var voiceAssistants: String { return L10n.tr("Localizable", "native_home.unavailable.voice_assistants") }
       public enum Page {
