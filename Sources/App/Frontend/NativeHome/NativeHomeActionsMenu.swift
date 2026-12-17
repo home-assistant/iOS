@@ -3,16 +3,13 @@ import Shared
 import SwiftUI
 
 /// What the frontend keeps in a dashboard's overflow menu and in its sidebar: its search, Assist,
-/// the server's notifications and the editor of the page on screen. The notifications are a
-/// screen of the app's; the others open in the frontend, over the page the native view is showing.
+/// the server's notifications and the editor of the page on screen. Assist and the notifications
+/// are screens of the app's; search and the editor have no native version yet, and say so.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
     let editTitle: String?
     let onEdit: () -> Void
-    /// Shows the frontend's version of the view on screen, where there is a point in offering it:
-    /// on a dashboard of the user's, which can hold cards the app has no native version of.
-    var onShowWebVersion: (() -> Void)?
 
     var body: some View {
         Menu {
@@ -41,12 +38,6 @@ struct NativeHomeActionsMenu: View {
             if let editTitle {
                 Button(action: onEdit) {
                     Label(editTitle, systemSymbol: .pencil)
-                }
-            }
-            if let onShowWebVersion {
-                Divider()
-                Button(action: onShowWebVersion) {
-                    Label(L10n.NativeHome.Menu.showWebVersion, systemSymbol: .safari)
                 }
             }
         } label: {

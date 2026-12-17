@@ -31,6 +31,14 @@ struct HASliderHapticsTests {
     }
 
     @Test func theKindsOfTouchAreNamed() {
-        #expect(HAHaptic.allCases.map(\.rawValue) == ["tap", "toggle", "step", "limit", "success", "failure"])
+        #expect(HAHaptic.allCases.map(\.rawValue) == [
+            "tap",
+            "toggle",
+            "step",
+            "limit",
+            "success",
+            "failure",
+            "warning",
+        ])
     }
 }

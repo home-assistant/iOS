@@ -10,23 +10,18 @@ import SwiftUI
 /// buttons of the frontend's dialog header are in the bar, each opening a screen of the sheet:
 /// the entity's history, its settings, what it is related to and everything the server says of
 /// it. What has no native version yet (adding the entity to something, a lock's keypad, the
-/// media browser) is the frontend's: `onOpenFrontendDialog` hands over to it.
+/// media browser) is asked of whoever shows the dashboard by name, as a
+/// ``DashboardUnavailableFeature``, to be said rather than swapped for something else.
 public struct DashboardMoreInfoView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var path: [DashboardMoreInfoRoute] = []
 
     private let onClose: () -> Void
-    private let onOpenFrontendDialog: () -> Void
 
-    public init(
-        entity: DashboardEntityObservable,
-        onClose: @escaping () -> Void,
-        onOpenFrontendDialog: @escaping () -> Void
-    ) {
+    public init(entity: DashboardEntityObservable, onClose: @escaping () -> Void) {
         self.entity = entity
         self.onClose = onClose
-        self.onOpenFrontendDialog = onOpenFrontendDialog
     }
 
     private static let topMargin: CGFloat = 21
@@ -100,7 +95,9 @@ public struct DashboardMoreInfoView: View {
                         }
                         .accessibilityLabel(context.strings.moreInfoSettings)
                         Menu {
-                            Button(action: onOpenFrontendDialog) {
+                            Button {
+                                context.perform(.unavailable(.addTo))
+                            } label: {
                                 Label(context.strings.moreInfoAddTo, systemSymbol: .plusSquareOnSquare)
                             }
                             Divider()
@@ -137,7 +134,7 @@ public struct DashboardMoreInfoView: View {
                 switch route {
                 case .history:
                     if let state = entity.entity {
-                        DashboardMoreInfoHistoryScreen(entity: state, onShowMore: onOpenFrontendDialog)
+                        DashboardMoreInfoHistoryScreen(entity: state)
                     }
                 case .settings:
                     DashboardMoreInfoSettingsScreen(entityId: entity.entityId)
@@ -162,11 +159,7 @@ public struct DashboardMoreInfoView: View {
                     // A row of the entity's own, then what it read and did: `ha-more-info-info`.
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                         controls(for: state, now: timeline.date)
-                        DashboardMoreInfoHistorySections(
-                            entity: state,
-                            now: timeline.date,
-                            onShowMore: onOpenFrontendDialog
-                        )
+                        DashboardMoreInfoHistorySections(entity: state, now: timeline.date)
                     }
                 } else {
                     controls(for: state, now: timeline.date)
@@ -188,11 +181,11 @@ public struct DashboardMoreInfoView: View {
         case .climate:
             DashboardMoreInfoClimateView(entity: state, now: now)
         case .lock:
-            DashboardMoreInfoLockView(entity: state, now: now, onNeedsCode: onOpenFrontendDialog)
+            DashboardMoreInfoLockView(entity: state, now: now)
         case .fan:
             DashboardMoreInfoFanView(entity: state, now: now)
         case .mediaPlayer:
-            DashboardMoreInfoMediaPlayerView(entity: state, now: now, onNeedsFrontend: onOpenFrontendDialog)
+            DashboardMoreInfoMediaPlayerView(entity: state, now: now)
         case .scene, .script, .button, .inputButton:
             DashboardMoreInfoSceneView(entity: state, now: now)
         case .number, .inputNumber:
@@ -243,8 +236,7 @@ public struct DashboardMoreInfoView: View {
 #Preview {
     DashboardMoreInfoView(
         entity: DashboardPreviewFixtures.context.states.observable(for: "light.ceiling"),
-        onClose: {},
-        onOpenFrontendDialog: {}
+        onClose: {}
     )
     .environmentObject(DashboardPreviewFixtures.context)
 }

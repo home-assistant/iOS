@@ -276,6 +276,7 @@ public class AppEnvironment {
             case .limit: Current.impactFeedback.impactOccurred(style: .rigid)
             case .success: Current.impactFeedback.notificationOccurred(.success)
             case .failure: Current.impactFeedback.notificationOccurred(.error)
+            case .warning: Current.impactFeedback.notificationOccurred(.warning)
             }
         }
         #endif

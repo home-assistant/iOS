@@ -106,7 +106,10 @@ struct DashboardCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding([.horizontal, .bottom], DesignSystem.Spaces.two)
             }
-        case .unknown:
+        case .alarmPanel, .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
+             .humidifier, .iframe, .map, .pictureElements, .pictureGlance, .plantStatus, .statistic,
+             .statisticsGraph, .timerList, .todoList, .unknown:
+            // Read by the parser and with no native view yet, or a custom card: said in place.
             DashboardUnsupportedCardView(type: card.type)
         }
     }

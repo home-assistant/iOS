@@ -24,6 +24,8 @@ enum HAHapticPlayer {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         case .failure:
             UINotificationFeedbackGenerator().notificationOccurred(.error)
+        case .warning:
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
         }
     }
 }

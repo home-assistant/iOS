@@ -1,0 +1,197 @@
+import Foundation
+@testable import HomeAssistant
+@testable import Shared
+import Testing
+
+/// The router has no web frontend to fall back on: it moves between the pages the app draws, and
+/// says what was asked for when that has no native version yet.
+@MainActor
+struct NativeHomeRouterTests {
+    private struct Fixture {
+        let router: NativeHomeRouter
+        let dataSource: NativeHomeRouterDataSourceStub
+        let context: DashboardContext
+        /// The pages the router asked its host to move to.
+        let moves: () -> [String]
+    }
+
+    private func makeFixture(address: String? = "/home") -> Fixture {
+        let context = DashboardContext()
+        let router = NativeHomeRouter(context: context)
+        let dataSource = NativeHomeRouterDataSourceStub()
+        router.dataSource = dataSource
+        var moves: [String] = []
+        router.onMove = { [weak router] address in
+            moves.append(address)
+            router?.didMove(to: address)
+        }
+        router.didMove(to: address)
+        return Fixture(router: router, dataSource: dataSource, context: context, moves: { moves })
+    }
+
+    /// What the router does after an `await` of its own is done a turn or two later.
+    private func settle() async {
+        for _ in 0 ..< 5 {
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    // MARK: - Taps
+
+    @Test func aPageWithNoNativeVersionIsSaidAndNothingElseHappens() {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/config/integrations/dashboard/add?brand=hue")
+
+        #expect(
+            fixture.router.unsupportedAction?.message
+                == L10n.NativeHome.Unsupported.page("/config/integrations/dashboard/add")
+        )
+        #expect(fixture.moves().isEmpty)
+        #expect(fixture.router.path.isEmpty)
+    }
+
+    @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
+        let fixture = makeFixture()
+
+        fixture.router.navigate(to: "/energy")
+
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/energy"))
+        #expect(fixture.router.path.isEmpty)
+    }
+
+    @Test func aViewOfOneOfTheUsersDashboardsIsPushedOverThePage() async {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/lovelace/garden")
+        await settle()
+
+        #expect(fixture.router.path == ["/lovelace/garden"])
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func aDashboardThatCannotBeDrawnIsSaid() async {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/generated")
+        await settle()
+
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/generated"))
+    }
+
+    @Test func aViewOfTheHomeDashboardIsPushedOrShownInASheet() async {
+        let fixture = makeFixture()
+
+        fixture.router.navigate(to: "lights")
+        #expect(fixture.router.path == ["lights"])
+
+        fixture.router.navigate(to: "areas-kitchen")
+        await settle()
+        #expect(fixture.router.areaSheet?.route == "areas-kitchen")
+    }
+
+    @Test func theOverviewFromAnotherDashboardIsTheHomePage() {
+        let fixture = makeFixture(address: "/lovelace/rooms")
+
+        fixture.router.navigate(to: "/home")
+
+        #expect(fixture.moves() == ["/home"])
+    }
+
+    // MARK: - What has no native version
+
+    @Test func whatHasNoNativeVersionIsSaidByName() {
+        let fixture = makeFixture()
+
+        fixture.router.present(unavailable: "Search")
+
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.feature("Search"))
+    }
+
+    @Test func everyFeatureWithNoNativeVersionHasAName() {
+        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["search", "edit_dashboard"])
+        for feature in NativeHomeUnavailableFeature.allCases {
+            #expect(!feature.name.isEmpty)
+        }
+        for feature in DashboardUnavailableFeature.allCases {
+            #expect(!feature.name.isEmpty)
+        }
+        let names = NativeHomeUnavailableFeature.allCases.map(\.name) + DashboardUnavailableFeature.allCases.map(\.name)
+        #expect(Set(names).count == names.count)
+    }
+
+    // MARK: - From outside the dashboards
+
+    @Test func aLinkToAPageTheAppDrawsMovesTheAppThere() async {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.isShowingNotifications = true
+
+        fixture.router.open(address: "/lovelace/garden?edit=1")
+        await settle()
+
+        #expect(fixture.moves() == ["/lovelace/garden"])
+        #expect(fixture.router.areaSheet == nil)
+        #expect(!fixture.router.isShowingNotifications)
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func aLinkToTheHomeDashboardMovesTheAppThere() async {
+        let fixture = makeFixture(address: "/lovelace")
+
+        fixture.router.open(address: "/home/areas-kitchen")
+        await settle()
+
+        #expect(fixture.moves() == ["/home/areas-kitchen"])
+    }
+
+    @Test func aLinkToAPageWithNoNativeVersionIsSaidAndTheAppStaysWhereItIs() async {
+        let fixture = makeFixture()
+
+        fixture.router.open(address: "/config/devices/device/abc")
+        await settle()
+
+        #expect(fixture.moves().isEmpty)
+        #expect(
+            fixture.router.unsupportedAction?.message
+                == L10n.NativeHome.Unsupported.page("/config/devices/device/abc")
+        )
+    }
+
+    @Test func aLinkThatNamesAnEntityOpensItsDetailsOverThePage() async {
+        let fixture = makeFixture()
+        var requests: [DashboardActionRequest] = []
+        fixture.context.perform = { requests.append($0) }
+
+        fixture.router.open(address: "/home?more-info-entity-id=light.ceiling")
+        await settle()
+
+        #expect(fixture.moves() == ["/home"])
+        #expect(requests == [.moreInfo(entityId: "light.ceiling")])
+    }
+
+    // MARK: - Where the app is
+
+    @Test func leavingTheHomeDashboardClosesTheSheetOverIt() {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+
+        fixture.router.didMove(to: "/home/lights")
+        #expect(fixture.router.areaSheet != nil)
+
+        fixture.router.didMove(to: "/lovelace")
+        #expect(fixture.router.areaSheet == nil)
+        #expect(fixture.router.address == "/lovelace")
+    }
+
+    @Test func addressesOfTheHomeDashboardAreItsViews() {
+        #expect(NativeHomePath.viewPath(forAddress: "/home") == "overview")
+        #expect(NativeHomePath.viewPath(forAddress: "/home/areas-kitchen") == "areas-kitchen")
+        #expect(NativeHomePath.viewPath(forAddress: "/lovelace/rooms") == nil)
+        #expect(NativeHomePath.viewPath(forAddress: nil) == nil)
+        #expect(NativeHomePath.address(forViewPath: "overview") == "/home")
+        #expect(NativeHomePath.address(forViewPath: "areas-kitchen") == "/home/areas-kitchen")
+    }
+}

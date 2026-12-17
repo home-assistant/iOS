@@ -10,9 +10,6 @@ struct DashboardMoreInfoMediaPlayerView: View {
 
     let entity: HAEntity
     let now: Date
-    /// Opens what the app has no native version of yet: the media browser and the list of
-    /// players to join.
-    var onNeedsFrontend: (() -> Void)?
 
     var body: some View {
         let attributes = DashboardEntityAttributes(entity)
@@ -65,22 +62,19 @@ struct DashboardMoreInfoMediaPlayerView: View {
                 )
             ))
         }
-        let frontendCommand: (String, MaterialDesignIcons, String) -> HAMoreInfoMediaPlayer.RowItem? = {
-            id, icon, label in
-            onNeedsFrontend.map { open in
-                .command(HAMoreInfoCommand(id: id, icon: icon, label: label, action: open))
-            }
+        // What has no native version yet keeps its button, which says so.
+        let unavailable: (DashboardUnavailableFeature, MaterialDesignIcons, String) -> HAMoreInfoMediaPlayer.RowItem = {
+            feature, icon, label in
+            .command(HAMoreInfoCommand(id: feature.rawValue, icon: icon, label: label) {
+                context.perform(.unavailable(feature))
+            })
         }
         let row: [HAMoreInfoMediaPlayer.RowItem?] = [
             hasSecondaryStop ? command(.stop).map { .command($0) } : nil,
-            supports(.browseMedia) ? frontendCommand(
-                "browse_media",
-                .playBoxMultipleIcon,
-                context.strings.mediaBrowse
-            ) :
-                nil,
+            supports(.browseMedia)
+                ? unavailable(.mediaBrowser, .playBoxMultipleIcon, context.strings.mediaBrowse) : nil,
             !isUnavailable && supports(.grouping)
-                ? frontendCommand("join", .speakerMultipleIcon, context.strings.mediaJoin) : nil,
+                ? unavailable(.mediaJoin, .speakerMultipleIcon, context.strings.mediaJoin) : nil,
             supports(.selectSource) && !sources.isEmpty
                 ? select("source", context.strings.source, .loginVariantIcon, sources, .selectSource) : nil,
             supports(.selectSoundMode) && !soundModes.isEmpty

@@ -15,8 +15,6 @@ struct DashboardMoreInfoHistorySections: View {
 
     let entity: HAEntity
     let now: Date
-    /// Opens the frontend's own history and logbook for the entity.
-    var onShowMore: (() -> Void)?
     /// Whether the sections are a screen of their own, which the history button of a domain with
     /// its own details opens: the domain's details then do not keep them out.
     var isOwnScreen = false
@@ -61,7 +59,8 @@ struct DashboardMoreInfoHistorySections: View {
                     HAMoreInfoSectionHeader(
                         title: context.strings.history,
                         linkTitle: context.strings.showMore,
-                        onOpenLink: onShowMore
+                        // The history page has no native version yet.
+                        onOpenLink: { context.perform(.unavailable(.historyPage)) }
                     )
                     chart
                 }
@@ -71,7 +70,7 @@ struct DashboardMoreInfoHistorySections: View {
                     HAMoreInfoSectionHeader(
                         title: context.strings.activity,
                         linkTitle: context.strings.showMore,
-                        onOpenLink: onShowMore
+                        onOpenLink: { context.perform(.unavailable(.activityPage)) }
                     )
                     activityList
                 }

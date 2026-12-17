@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "HADashboardStrategies", targets: ["HADashboardStrategies"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.1"),
+        .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
     ],
     targets: [
         .target(

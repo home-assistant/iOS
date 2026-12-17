@@ -16,4 +16,6 @@ public enum HAHaptic: String, CaseIterable, Sendable {
     case success
     /// What was asked for did not work.
     case failure
+    /// A question stands between a tap and what it does.
+    case warning
 }

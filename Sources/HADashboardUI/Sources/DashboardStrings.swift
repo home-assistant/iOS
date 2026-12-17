@@ -8,6 +8,8 @@ import Foundation
 public struct DashboardStrings {
     public var ok = "OK"
     public var cancel = "Cancel"
+    /// What is asked before an action whose configuration says to ask and gives no question.
+    public var confirmAction: (_ action: String) -> String = { "Are you sure you want to run action “\($0)”?" }
     public var entityNotFound = "Entity not found"
     public var areaNotFound = "Area not found"
     public var details = "Details"

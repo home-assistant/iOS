@@ -64,7 +64,10 @@ extension HADashboardCard {
         case .clock:
             return HADashboardGridOptions(columns: .count(6), rows: .auto, minColumns: 3)
         case .markdown, .emptyState, .pictureEntity, .mediaControl, .verticalStack, .horizontalStack, .grid,
-             .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .unknown:
+             .picture, .glance, .gauge, .light, .logbook, .starting, .recoveryMode, .alarmPanel, .calendar,
+             .date, .distribution, .energy, .entityFilter, .error, .historyGraph, .humidifier, .iframe, .map,
+             .pictureElements, .pictureGlance, .plantStatus, .statistic, .statisticsGraph, .timerList, .todoList,
+             .unknown:
             // No `getGridOptions` in the frontend: the full width of one section column, and as
             // tall as the content.
             return HADashboardGridOptions()
@@ -72,15 +75,10 @@ extension HADashboardCard {
     }
 
     /// `hui-tile-card`'s sizing, which every tile-shaped card repeats.
-    /// How many of a card's features take room on it. One with no model is not drawn, and a row
-    /// kept for it would be a hole in the card.
+    /// How many of a card's features take room on it. One with no native view is not drawn, and
+    /// a row kept for it would be a hole in the card.
     private static func modelledCount(of features: [HADashboardCardFeature]) -> Int {
-        features.filter { feature in
-            if case .unknown = feature.kind {
-                return false
-            }
-            return true
-        }.count
+        features.filter(\.kind.hasNativeView).count
     }
 
     private static func tileGridOptions(

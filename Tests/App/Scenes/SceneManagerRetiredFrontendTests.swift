@@ -73,6 +73,43 @@ final class SceneManagerRetiredFrontendTests: XCTestCase {
         XCTAssertIdentical(sut.webViewControllerPromise.value, closed)
     }
 
+    /// The App Labs native home has no web view: the last frontend there was is let go rather than kept
+    /// for as long as the native home is on, and whoever asks for one waits for the next.
+    func testARetiredFrontendThatNothingReplacesCanBeForgotten() {
+        weak var closed: WebViewController?
+        autoreleasepool {
+            let controller = makeFrontend(inWindow: true)
+            closed = controller
+            sut.setWebViewController(controller)
+            controller.retireFrontend()
+            XCTAssertIdentical(sut.webViewControllerPromise.value, controller)
+            windows = []
+        }
+
+        sut.forgetRetiredWebViewController()
+
+        XCTAssertFalse(sut.webViewControllerPromise.isFulfilled)
+        let deadline = Date().addingTimeInterval(30)
+        while closed != nil, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+        }
+        XCTAssertNil(closed)
+
+        // The next frontend is the one handed out again.
+        let next = makeFrontend(inWindow: true)
+        sut.setWebViewController(next)
+        XCTAssertIdentical(sut.webViewControllerPromise.value, next)
+    }
+
+    func testAFrontendStillInUseIsNotForgotten() {
+        let open = makeFrontend(inWindow: true)
+        sut.setWebViewController(open)
+
+        sut.forgetRetiredWebViewController()
+
+        XCTAssertIdentical(sut.webViewControllerPromise.value, open)
+    }
+
     func testARetiredFrontendIsReleasedOnceAnotherTookOver() {
         sut.setWebViewController(makeFrontend(inWindow: true))
         weak var closed: WebViewController?

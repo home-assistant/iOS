@@ -1,10 +1,11 @@
 import Shared
 import SwiftUI
 
-/// What a tap on a native dashboard presents over it: an entity's details, a page with no native
-/// version, and the alert for something that cannot be done natively.
+/// What a tap on a native dashboard presents over it: an entity's details, the server's
+/// notifications, Assist, the question an action asks before it runs, and the alert for what has
+/// no native version yet.
 ///
-/// A sheet presents from the screen on top. The dashboard and the sheet over it both carry this
+/// A sheet presents from the screen on top. The pages and the sheet over them both carry this
 /// modifier, and each only answers while it is the one on top.
 struct NativeHomePresentations: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
@@ -25,8 +26,7 @@ struct NativeHomePresentations: ViewModifier {
             )) { target in
                 DashboardMoreInfoView(
                     entity: viewModel.context.states.observable(for: target.entityId),
-                    onClose: { viewModel.router.moreInfo = nil },
-                    onOpenFrontendDialog: { viewModel.router.openFrontendMoreInfo(entityId: target.entityId) }
+                    onClose: { viewModel.router.moreInfo = nil }
                 )
                 .environmentObject(viewModel.context)
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
@@ -38,17 +38,18 @@ struct NativeHomePresentations: ViewModifier {
                     }
                 }
             }
-            // A page with no native version, over the dashboard rather than in its place.
-            .sheet(item: Binding(
-                get: { isOnTop ? viewModel.router.webPage : nil },
-                set: { viewModel.router.webPage = $0 }
-            )) { page in
-                NativeHomeWebSheet(
+            // Assist, which is a screen of the app's own.
+            .fullScreenCover(item: Binding(
+                get: { isOnTop ? viewModel.router.assist : nil },
+                set: { viewModel.router.assist = $0 }
+            )) { request in
+                AssistView.build(
                     server: viewModel.server,
-                    page: page,
-                    transitionNamespace: transitionNamespace,
-                    onNavigate: { viewModel.router.webPageDidNavigate(to: $0) }
-                )
+                    preferredPipelineId: request.pipelineId,
+                    autoStartRecording: request.startsListening
+                ) {
+                    viewModel.router.assist = nil
+                }
             }
             // The server's notifications, where the frontend has a panel beside its sidebar.
             .sheet(isPresented: Binding(
@@ -57,7 +58,27 @@ struct NativeHomePresentations: ViewModifier {
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
             }
-            // What a tap asked for and the native view cannot do is said, not swapped for
+            // What an action asks before it runs, when its configuration says to ask.
+            .alert(
+                viewModel.router.confirmation?.confirmation.title ?? "",
+                isPresented: Binding(
+                    get: { isOnTop && viewModel.router.confirmation != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.router.confirmation = nil
+                        }
+                    }
+                ),
+                presenting: viewModel.router.confirmation
+            ) { request in
+                Button(request.confirmation.dismissText ?? L10n.cancelLabel, role: .cancel) {}
+                Button(request.confirmation.confirmText ?? L10n.okLabel) {
+                    viewModel.context.confirm(request)
+                }
+            } message: { request in
+                Text(viewModel.context.confirmationText(for: request))
+            }
+            // What was asked for and has no native version yet is said, not swapped for
             // something else.
             .alert(
                 L10n.NativeHome.Unsupported.title,

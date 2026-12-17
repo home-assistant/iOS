@@ -161,6 +161,16 @@ final class SceneManager {
         }
     }
 
+    /// Lets go of a retired frontend that nothing replaced: the App Labs native home has no web view,
+    /// so the last one there was would otherwise stay in the promise for as long as the native home is
+    /// on. Whoever asks for a frontend meanwhile waits for the next one, as at launch.
+    @MainActor
+    func forgetRetiredWebViewController() {
+        registeredWebViewControllers.removeAll { $0.value?.isRetired ?? true }
+        guard webViewControllerPromise.value?.isRetired == true else { return }
+        (webViewControllerPromise, webViewControllerSeal) = Guarantee<WebViewController>.pending()
+    }
+
     /// Hands a retired app-wide frontend, and its coordinator, over to the newest one on screen, if any.
     @MainActor
     private func webViewControllerDidRetire(_ controller: WebViewController) {

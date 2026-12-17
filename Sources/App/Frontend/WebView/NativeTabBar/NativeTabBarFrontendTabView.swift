@@ -31,23 +31,6 @@ struct NativeTabBarFrontendTabView: View {
             )
             .opacity(frontendOpacity)
             .ignoresSafeArea(edges: frontendIgnoredSafeAreaEdges)
-            // App Labs: the native home covers the frontend while this tab shows the home dashboard.
-            .nativeHome(
-                viewModel: viewModel.nativeHome,
-                overlayState: viewModel.overlayState,
-                webViewController: webViewController,
-                isActive: viewModel.selection == item.tab
-            ) {
-                // The native home has a bar of its own over this tab's, so it carries the same items.
-                // The picture on any phone; the bell with it where a vertical bar holds them.
-                NativeTabBarBarItems(
-                    viewModel: viewModel,
-                    avatar: avatar,
-                    isShown: true,
-                    showsNotifications: showsBarItems,
-                    isInNativeHome: true
-                )
-            }
         }
     }
 }

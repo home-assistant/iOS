@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 
 /// One view of one of the user's own dashboards as a screen of a navigation stack: the view the
-/// frontend is on (the stack's root), or one a tap pushed over it.
+/// app is on (the stack's root), or one a tap pushed over it.
 struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
 
@@ -30,7 +30,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
     var body: some View {
         let dashboard = viewModel.userDashboards[urlPath]
         if let dashboard, let view = viewModel.userView(urlPath: urlPath, viewPath: viewPath) {
-            // The views the frontend has a tab for. A subview is reached from a card.
+            // The views the dashboard has a tab for. A subview is reached from a card.
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
             DashboardViewScreen(view: view)
@@ -44,14 +44,14 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                     title: title,
                     views: isRoot && !view.isSubview ? tabs : [],
                     selection: view.id,
-                    onSelect: { viewModel.frontend.open(path: "/\(urlPath)/\($0)") }
+                    onSelect: { viewModel.router.move(to: "/\(urlPath)/\($0)") }
                 ))
                 .toolbar {
                     if isRoot, view.isSubview {
-                        // The frontend opened on a subview: its way back is the view it names.
+                        // The app opened on a subview: its way back is the view it names.
                         ToolbarItem(placement: .topBarLeading) {
                             Button {
-                                viewModel.frontend.open(path: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
+                                viewModel.router.move(to: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
                             } label: {
                                 Image(systemSymbol: .chevronBackward)
                             }
@@ -64,13 +64,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                         viewModel: viewModel,
                         editTitle: viewModel.canEditDashboard(urlPath: urlPath)
                             ? L10n.NativeHome.Menu.editDashboard : nil,
-                        onEdit: { viewModel.editDashboard(urlPath: urlPath, viewPath: view.id) },
-                        onShowWebVersion: { viewModel.router.showWebVersion(
-                            urlPath: urlPath,
-                            viewId: view.id,
-                            isRoot: isRoot
-                        )
-                        }
+                        onEdit: { viewModel.edit() }
                     )
                 }
         } else {

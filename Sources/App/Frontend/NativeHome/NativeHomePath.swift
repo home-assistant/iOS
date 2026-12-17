@@ -1,11 +1,12 @@
 import Foundation
 import Shared
 
-/// Reads and writes the frontend paths of the built-in home dashboard: `/home`, `/home/overview`,
+/// Reads and writes the addresses of the built-in home dashboard: `/home`, `/home/overview`,
 /// `/home/areas-kitchen`.
 ///
-/// The web frontend stays the one that knows where the user is. The native home covers it while it
-/// is on one of these paths, and turns a path into the view to show.
+/// A page of the server's is named by the address the frontend gives it, which is what links,
+/// notifications and the server's own list of pages use. The native home turns an address into
+/// the view to show.
 enum NativeHomePath {
     /// The URL path of the home panel, which every server that has the home dashboard registers
     /// it under.
@@ -13,15 +14,15 @@ enum NativeHomePath {
     /// The view the home dashboard opens on.
     static let overview = "overview"
 
-    /// The view of the home dashboard a frontend path shows, or `nil` when the path is not in the
+    /// The view of the home dashboard an address shows, or `nil` when the address is not in the
     /// home dashboard at all.
     ///
-    /// - Parameter frontendPath: the path of the page the frontend is on, without query or fragment.
-    static func viewPath(forFrontendPath frontendPath: String?) -> String? {
-        guard let frontendPath else {
+    /// - Parameter address: the address of a page, without query or fragment.
+    static func viewPath(forAddress address: String?) -> String? {
+        guard let address else {
             return nil
         }
-        let components = frontendPath.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        let components = address.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard components.first == panel else {
             // A summary's panel is a view of the native home, named after the panel.
             if components.count == 1, HADashboardStrategyResolver.summaryPanels.contains(components[0]) {
@@ -32,8 +33,8 @@ enum NativeHomePath {
         return components.count > 1 ? components[1] : overview
     }
 
-    /// The frontend path of a view of the home dashboard.
-    static func frontendPath(forViewPath viewPath: String) -> String {
+    /// The address of a view of the home dashboard.
+    static func address(forViewPath viewPath: String) -> String {
         if HADashboardStrategyResolver.summaryPanels.contains(viewPath) {
             return "/\(viewPath)"
         }
@@ -41,14 +42,14 @@ enum NativeHomePath {
     }
 
     /// The view a `navigate` action leads to when it stays inside the home dashboard, or `nil`
-    /// when it leaves for another page of the frontend.
+    /// when it leaves for another page of the server's.
     ///
     /// A path without a leading slash names a view of the dashboard it is in (`areas-kitchen`,
-    /// `media-players?historyBack=1`); one with a slash is a frontend path.
+    /// `media-players?historyBack=1`); one with a slash is an address.
     static func viewPath(forNavigationPath navigationPath: String) -> String? {
         let path = navigationPath.split(separator: "?", maxSplits: 1).first.map(String.init) ?? navigationPath
         if path.hasPrefix("/") {
-            return viewPath(forFrontendPath: path)
+            return viewPath(forAddress: path)
         }
         return path.isEmpty ? nil : path
     }

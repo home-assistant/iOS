@@ -7,7 +7,6 @@ struct NativeHomeMenuItem: ToolbarContent {
     let viewModel: NativeHomeViewModel
     let editTitle: String?
     let onEdit: () -> Void
-    var onShowWebVersion: (() -> Void)?
 
     var body: some ToolbarContent {
         // On a phone that gathers its bars at the side, the menu stays in the bar across the top,
@@ -30,8 +29,7 @@ struct NativeHomeMenuItem: ToolbarContent {
             NativeHomeActionsMenu(
                 viewModel: viewModel,
                 editTitle: editTitle,
-                onEdit: onEdit,
-                onShowWebVersion: onShowWebVersion
+                onEdit: onEdit
             )
         }
     }

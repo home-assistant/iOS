@@ -210,42 +210,102 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertTrue(sut.isStandByViewVisible)
     }
 
-    /// A native dashboard drawn over the frontend (from what was saved last time, at launch) is already
-    /// something to look at, so the loader stays off the screen while the frontend loads underneath.
-    func testStandByViewIsHiddenWhileANativeDashboardCoversTheFrontend() {
-        let sut = HomeAssistantViewModel(server: Server.fake())
-        let overlay = UUID()
+    // MARK: - The App Labs native home: no web frontend at all
 
-        sut.tabBar.nativeHome.setCovering(true, by: overlay)
+    /// The app's own pages have no frontend loading behind them, so there is no loader to show.
+    func testStandByViewIsHiddenWhileTheNativeHomeIsOn() {
+        let sut = HomeAssistantViewModel(server: Server.fake(), nativeHomeState: NativeHomeState(isEnabled: true))
 
-        XCTAssertTrue(sut.shouldShowStandByView)
+        XCTAssertTrue(sut.isNativeHome)
+        XCTAssertFalse(sut.isStandByViewVisible)
+    }
+
+    func testNoWebViewIsMadeWhileTheNativeHomeIsOn() {
+        var webViewControllers = 0
+        var nativeFrontends: [NativeHomeFrontend] = []
+        let server = Server.fake()
+        let sut = HomeAssistantViewModel(
+            server: server,
+            nativeHomeState: NativeHomeState(isEnabled: true),
+            onWebViewController: { _ in webViewControllers += 1 },
+            onNativeFrontend: { nativeFrontends.append($0) }
+        )
+
+        // Whoever asks, as the tab bar's slot does when it comes on screen.
+        sut.ensureWebViewController()
+        sut.resetWebFrontend()
+        sut.ensureWebViewController()
+
+        XCTAssertNil(sut.webViewController)
+        XCTAssertEqual(webViewControllers, 0)
+        XCTAssertEqual(nativeFrontends.count, 1)
+        XCTAssertIdentical(nativeFrontends.first, sut.nativeFrontend)
+        XCTAssertIdentical(nativeFrontends.first?.server, server)
+    }
+
+    func testSwitchingTheNativeHomeOnTakesTheWebViewDown() throws {
+        var nativeFrontends = 0
+        let sut = HomeAssistantViewModel(
+            server: Server.fake(),
+            nativeHomeState: NativeHomeState(isEnabled: false),
+            onNativeFrontend: { _ in nativeFrontends += 1 }
+        )
+        sut.ensureWebViewController()
+        let controller = try XCTUnwrap(sut.webViewController)
+        XCTAssertNil(sut.nativeFrontend)
+
+        sut.nativeHomeDidChange(isEnabled: true)
+
+        XCTAssertTrue(controller.isRetired)
+        XCTAssertNil(sut.webViewController)
+        XCTAssertNotNil(sut.nativeFrontend)
+        XCTAssertEqual(nativeFrontends, 1)
         XCTAssertFalse(sut.isStandByViewVisible)
 
-        sut.tabBar.nativeHome.setCovering(false, by: overlay)
-
-        XCTAssertTrue(sut.isStandByViewVisible)
+        // And nothing brings one back for as long as it is on.
+        sut.ensureWebViewController()
+        XCTAssertNil(sut.webViewController)
     }
 
-    /// A problem to report takes the screen whatever is drawn underneath.
-    func testStandByViewShowsAProblemEvenOverANativeDashboard() {
+    func testSwitchingTheNativeHomeOffBringsTheWebFrontendBack() {
+        let sut = HomeAssistantViewModel(server: Server.fake(), nativeHomeState: NativeHomeState(isEnabled: true))
+
+        sut.nativeHomeDidChange(isEnabled: false)
+
+        XCTAssertFalse(sut.isNativeHome)
+        XCTAssertNil(sut.nativeFrontend)
+        XCTAssertTrue(sut.isStandByViewVisible)
+        sut.ensureWebViewController()
+        XCTAssertNotNil(sut.webViewController)
+        sut.webViewController?.retireFrontend()
+    }
+
+    /// The tabs and the bar's buttons have no frontend to send anything to: a tab is one of the
+    /// app's own pages, and what has no native version yet is said.
+    func testTheTabBarIsServedByTheAppsOwnPagesWhileTheNativeHomeIsOn() {
         let overlayState = WebFrontendOverlayState()
-        let sut = HomeAssistantViewModel(server: Server.fake(), overlayState: overlayState)
-        sut.tabBar.nativeHome.setCovering(true, by: UUID())
+        let sut = HomeAssistantViewModel(
+            server: Server.fake(),
+            overlayState: overlayState,
+            nativeHomeState: NativeHomeState(isEnabled: true)
+        )
+        let router = sut.tabBar.nativeHome.router
 
-        overlayState.emptyState = emptyStateContent()
+        sut.sidebar.onNavigate?("/energy")
+        XCTAssertEqual(overlayState.currentPath, "/energy")
 
-        XCTAssertTrue(sut.isStandByViewVisible)
-    }
+        sut.tabBar.onQuickSearch?()
+        XCTAssertEqual(
+            router.unsupportedAction?.message,
+            L10n.NativeHome.Unsupported.feature(L10n.NativeHome.Unavailable.search)
+        )
 
-    func testANativeDashboardCoveringTheFrontendTellsTheViewToUpdate() {
-        let sut = HomeAssistantViewModel(server: Server.fake())
-        var changes = 0
-        let observation = sut.objectWillChange.sink { changes += 1 }
+        sut.tabBar.onAssist?(nil)
+        XCTAssertNotNil(router.assist)
 
-        sut.tabBar.nativeHome.setCovering(true, by: UUID())
-
-        XCTAssertGreaterThan(changes, 0)
-        observation.cancel()
+        sut.sidebar.onShowNotifications?()
+        XCTAssertTrue(router.isShowingNotifications)
+        XCTAssertNil(sut.webViewController)
     }
 
     /// The no-active-URL block replaces the whole frontend, stand-by included, so nothing is layered over it.

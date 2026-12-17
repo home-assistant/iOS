@@ -19,7 +19,15 @@ struct DashboardConditional<Content: View>: View {
     }
 
     var body: some View {
-        if conditions.areMet(in: context.conditionContext(viewColumns: viewColumns)) {
+        if conditions.dependOnTime {
+            // The time passing is a change no state reports: the conditions are checked again
+            // every minute, which is how fine a `time` condition is worth following.
+            TimelineView(.everyMinute) { timeline in
+                if conditions.areMet(in: context.conditionContext(viewColumns: viewColumns, now: timeline.date)) {
+                    content
+                }
+            }
+        } else if conditions.areMet(in: context.conditionContext(viewColumns: viewColumns)) {
             content
         }
     }

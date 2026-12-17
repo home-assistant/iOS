@@ -18,12 +18,7 @@ struct DashboardCardFeaturesView: View {
     var body: some View {
         // Only the features there is something to draw for take room: a card whose features all
         // lack a native version is the card without them, not the card over an empty row.
-        let drawn = features.filter { feature in
-            if case .unknown = feature.kind {
-                return false
-            }
-            return true
-        }
+        let drawn = features.filter(\.kind.hasNativeView)
         if !drawn.isEmpty {
             LazyVGrid(
                 columns: Array(
@@ -50,7 +45,8 @@ struct DashboardCardFeaturesView: View {
                         DashboardToggleFeatureView(entity: entity)
                     case .trendGraph:
                         DashboardTrendGraphFeatureView(entity: entity)
-                    case .unknown:
+                    default:
+                        // Left out above: `hasNativeView` says which kinds are drawn.
                         EmptyView()
                     }
                 }

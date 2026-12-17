@@ -7,10 +7,10 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
 
     private let route: String
-    /// Whether the frontend underneath is on the home dashboard, whose editors it then has.
+    /// Whether the page the screen was pushed over is the home dashboard, whose views can be edited.
     private let isHomeRoot: Bool
-    /// Whether the screen has the page's menu. A sheet has not: what the menu opens (search,
-    /// Assist, an editor) opens on the page the sheet is over.
+    /// Whether the screen has the page's menu. A sheet has not: the menu belongs to the page the
+    /// sheet is over.
     private let showsMenu: Bool
     private let barItems: BarItems
 

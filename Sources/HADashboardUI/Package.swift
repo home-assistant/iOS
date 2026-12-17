@@ -16,7 +16,7 @@ let package = Package(
         .library(name: "HADashboardUI", targets: ["HADashboardUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.3.1"),
+        .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
         .package(path: "../HADashboardStrategies"),

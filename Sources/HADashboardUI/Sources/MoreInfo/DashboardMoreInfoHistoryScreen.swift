@@ -7,8 +7,6 @@ struct DashboardMoreInfoHistoryScreen: View {
     @EnvironmentObject private var context: DashboardContext
 
     let entity: HAEntity
-    /// Opens the frontend's own history and logbook for the entity.
-    var onShowMore: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -16,7 +14,6 @@ struct DashboardMoreInfoHistoryScreen: View {
                 DashboardMoreInfoHistorySections(
                     entity: entity,
                     now: timeline.date,
-                    onShowMore: onShowMore,
                     isOwnScreen: true
                 )
                 .padding(DesignSystem.Spaces.three)

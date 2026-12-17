@@ -2,12 +2,12 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// One of the user's own dashboards, drawn with the app's controls in place of the web page,
-/// under a navigation bar of the system's.
+/// One of the user's own dashboards, drawn with the app's controls under a navigation bar of the
+/// system's.
 ///
-/// The view the frontend is on is the root of a navigation stack. Choosing another of the
-/// dashboard's views moves the frontend to it, and the root follows; a tap that leads elsewhere
-/// (a subview, another dashboard, a view of the home dashboard) pushes that screen over it.
+/// The view the app is on is the root of a navigation stack. Choosing another of the dashboard's
+/// views moves the app to it, and the root follows; a tap that leads elsewhere (a subview,
+/// another dashboard, a view of the home dashboard) pushes that screen over it.
 struct NativeDashboardView<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
 

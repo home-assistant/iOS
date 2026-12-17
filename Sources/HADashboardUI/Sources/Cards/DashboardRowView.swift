@@ -77,7 +77,7 @@ struct DashboardRowView: View {
             DashboardConditional(conditions: conditional.conditions, states: context.states) {
                 DashboardRowView(row: conditional.row)
             }
-        case .buttons, .unknown:
+        case .buttons, .cast, .unknown:
             // Said, rather than left out: the row is in the dashboard and has no native version.
             HAEntityRow(
                 name: context.strings.rowNotAvailable,

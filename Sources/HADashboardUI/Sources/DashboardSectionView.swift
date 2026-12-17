@@ -14,20 +14,20 @@ struct DashboardSectionView: View {
     var body: some View {
         // The section's background is its container's, as in the frontend (`section-container`):
         // it takes a little space around the cards, in a rounded panel.
-        let background = DashboardSectionBackground(section.raw["background"])
+        let background = section.background
         HADashboardGrid(columns: HADashboardGrid.sectionColumns * max(1, columnSpan)) {
             ForEach(section.cards) { card in
                 DashboardGridCardView(card: card, sourceID: "\(section.id)/\(card.id)")
             }
         }
-        .padding(background == nil ? .zero : DashboardSectionBackground.padding)
+        .padding(background == nil ? .zero : HADashboardSectionBackground.padding)
         .background {
             if let background {
-                RoundedRectangle(cornerRadius: DashboardSectionBackground.cornerRadius)
+                RoundedRectangle(cornerRadius: HADashboardSectionBackground.cornerRadius)
                     .fill(background.fill)
             }
         }
-        .padding(.vertical, alignsWithBackground ? DashboardSectionBackground.padding : .zero)
+        .padding(.vertical, alignsWithBackground ? HADashboardSectionBackground.padding : .zero)
     }
 }
 

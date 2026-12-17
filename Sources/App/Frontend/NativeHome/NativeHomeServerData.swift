@@ -20,7 +20,6 @@ struct NativeHomeServerData {
         static let energy = "energy"
         static let prediction = "prediction"
         static let systemData = "system_data"
-        static let landingPath = "landing_path"
         static let entityOrder = "entity_order"
         static let locale = "locale"
         static let translations = "translations"

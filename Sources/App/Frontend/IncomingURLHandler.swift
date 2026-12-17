@@ -194,6 +194,13 @@ class IncomingURLHandler {
                     $0.identifier.rawValue == serverId
                 }) ?? Current.servers.all.first else { return false }
 
+                // The App Labs native home has no web view to go through: Assist opens over its pages.
+                if let nativeFrontend = coordinator?.frontend as? NativeHomeFrontend {
+                    Task { @MainActor in
+                        nativeFrontend.showAssist(pipelineId: pipelineId, startsListening: startlistening)
+                    }
+                    return true
+                }
                 let showAssist: (WebViewController) -> Void = { webViewController in
                     webViewController.webViewExternalMessageHandler.showAssist(
                         server: server,
@@ -613,6 +620,14 @@ class IncomingURLHandler {
         // The handler is a throwaway created per incoming link, so the coordinator is captured up front
         // rather than reached through `self`, which is gone by the time the promise resolves.
         let appCoordinator: AppCoordinator? = coordinator
+        // The App Labs native home has no web view for these screens to be presented over, which
+        // is said rather than left waiting for one.
+        if let nativeFrontend = appCoordinator?.frontend as? NativeHomeFrontend {
+            Task { @MainActor in
+                nativeFrontend.sayUnavailable(L10n.NativeHome.Unavailable.link)
+            }
+            return
+        }
         Current.sceneManager.webViewControllerPromise.done { webViewController in
             guard let appCoordinator else {
                 present(webViewController)
@@ -629,6 +644,11 @@ class IncomingURLHandler {
     /// the screen over, so a sheet the user opened stays where it was.
     private func presentOnTopmost(_ controller: UIViewController, animated: Bool = true) {
         let appCoordinator: AppCoordinator? = coordinator
+        // The App Labs native home has no web view to wait for: the coordinator presents over its pages.
+        if let appCoordinator, appCoordinator.frontend is NativeHomeFrontend {
+            appCoordinator.present(controller, animated: animated, completion: nil)
+            return
+        }
         Current.sceneManager.webViewControllerPromise.done { webViewController in
             guard let appCoordinator else {
                 webViewController.present(controller, animated: animated, completion: nil)

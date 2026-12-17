@@ -4,29 +4,24 @@ import Testing
 /// A section's configured background, against the frontend's `section.ts` and
 /// `sections-background-alignment.ts`.
 struct SectionBackgroundTests {
-    private func background(_ value: Any?) -> DashboardSectionBackground? {
-        DashboardSectionBackground(value.map { HADashboardValue(any: $0) })
+    private func background(_ value: HADashboardValue) -> HADashboardSectionBackground? {
+        HADashboardParser.view(from: ["type": "sections", "sections": [["background": value]]])
+            .sections.first?.background
     }
 
     @Test func aSectionAsksForTheThemesBackgroundOrItsOwn() {
-        #expect(background(nil) == nil)
         #expect(background(false) == nil)
-        #expect(background("yes") == nil)
-
-        let themed = background(true)
-        #expect(themed?.color == nil)
-        #expect(themed?.opacity == nil)
-
-        let own = background(["color": "red", "opacity": 20] as [String: Any])
-        #expect(own?.color == "red")
-        #expect(own?.opacity == 20)
-
-        // An empty mapping is the theme's background too.
-        #expect(background([String: Any]()) != nil)
+        #expect(background(true) == HADashboardSectionBackground())
+        #expect(background(["color": "red", "opacity": 20]) == HADashboardSectionBackground(color: "red", opacity: 20))
     }
 
-    @Test func theDefaultOpacityIsTheFrontends() {
-        #expect(DashboardSectionBackground.defaultOpacity == 50)
+    @Test func theBackgroundIsPaintedAtItsOpacityOrTheFrontendsDefault() {
+        #expect(HADashboardSectionBackground.defaultOpacity == 50)
+        #expect(HADashboardSectionBackground().fillOpacity == 0.5)
+        #expect(HADashboardSectionBackground(opacity: 20).fillOpacity == 0.2)
+        // An opacity out of range is the nearest one in it.
+        #expect(HADashboardSectionBackground(opacity: 250).fillOpacity == 1)
+        #expect(HADashboardSectionBackground(opacity: -5).fillOpacity == 0)
     }
 
     private func margins(_ sections: [(Int, Bool)], columns: Int) -> Set<Int> {

@@ -16,6 +16,11 @@ public enum DashboardActionRequest: Equatable {
     case assist
     /// An event for the home panel: "add a device", "assign an area to this device".
     case homePanel(HADashboardValue)
+    /// Ask before running an action whose configuration says to. Whoever shows the dashboard
+    /// asks, and hands the request back to ``DashboardContext/confirm(_:)`` on a yes.
+    case confirm(DashboardConfirmationRequest)
     /// An action the dashboard has no way to carry out, by the name its configuration gives it.
     case unsupported(action: String)
+    /// Something the dashboards offer that has no native version yet.
+    case unavailable(DashboardUnavailableFeature)
 }

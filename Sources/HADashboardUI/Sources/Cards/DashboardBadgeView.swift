@@ -27,7 +27,8 @@ struct DashboardBadgeView: View {
             DashboardShortcutBadgeView(badge: shortcut)
         case let .alert(alert):
             DashboardAlertBadgeView(badge: alert, entity: context.states.observable(for: alert.entity))
-        case .unknown:
+        case .stateLabel, .entityFilter, .energyTotal, .error, .unknown:
+            // Read by the parser and not drawn yet.
             EmptyView()
         }
     }

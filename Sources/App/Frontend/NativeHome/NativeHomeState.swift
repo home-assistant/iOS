@@ -13,6 +13,11 @@ final class NativeHomeState: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
+    /// A state that follows nothing and stays as it is given, for previews and tests.
+    init(isEnabled: Bool) {
+        self.isEnabled = isEnabled
+    }
+
     init() {
         self.isEnabled = AppLabsFeature.nativeHome.isEnabled
 

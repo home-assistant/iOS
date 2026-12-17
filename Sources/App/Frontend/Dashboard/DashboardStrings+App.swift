@@ -6,6 +6,7 @@ extension DashboardStrings {
         var strings = DashboardStrings()
         strings.ok = L10n.okLabel
         strings.cancel = L10n.cancelLabel
+        strings.confirmAction = { L10n.NativeHome.Confirmation.action($0) }
         strings.entityNotFound = L10n.NativeHome.entityNotFound
         strings.areaNotFound = L10n.NativeHome.Area.notFound
         strings.details = L10n.NativeHome.Tile.details

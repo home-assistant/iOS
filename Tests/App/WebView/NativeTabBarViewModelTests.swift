@@ -46,6 +46,7 @@ struct NativeTabBarViewModelTests {
         panelOrder: [String]? = nil,
         hiddenPanels: [String]? = nil,
         isAdmin: Bool = true,
+        isNativeHome: Bool = false,
         additionalServers: [Server] = []
     ) -> Fixture {
         let suiteName = "NativeTabBarViewModelTests.\(name)"
@@ -71,6 +72,7 @@ struct NativeTabBarViewModelTests {
             sidebar: MacSidebarViewModel(server: server, overlayState: overlayState, snapshotStore: snapshotStore),
             overlayState: overlayState,
             tabBarState: tabBarState,
+            nativeHomeState: NativeHomeState(isEnabled: isNativeHome),
             extrasStore: extrasStore,
             servers: { [server] + additionalServers }
         )
@@ -548,6 +550,92 @@ struct NativeTabBarViewModelTests {
         sut.showCustomize(zoomingFromButton: true)
         #expect(sut.showsCustomize)
         #expect(sut.customizeZoomsFromButton)
+    }
+
+    // MARK: - The App Labs native home: the tabs are the app's own pages
+
+    @Test("With the native home on, the app starts on the selected tab's page")
+    func nativeHomeStartsOnTheSelectedTab() {
+        let fixture = makeFixture("nativeStart", isNativeHome: true)
+
+        #expect(fixture.sut.isNativeHome)
+        #expect(fixture.sut.selection == .panel(id: "home"))
+        #expect(fixture.overlayState.currentPath == "/home")
+        #expect(fixture.sut.nativeHome.router.address == "/home")
+    }
+
+    @Test("Without it, where the app is stays the frontend's to say")
+    func webFrontendSaysWhereItIs() {
+        let fixture = makeFixture("webStart")
+
+        #expect(!fixture.sut.isNativeHome)
+        #expect(fixture.overlayState.currentPath == nil)
+    }
+
+    @Test("A tab shows where the app is when that is inside it, and its own page otherwise")
+    func nativeHomeTabAddresses() throws {
+        let fixture = makeFixture("nativeAddresses", isNativeHome: true)
+        let sut = fixture.sut
+        let home = try item("home", in: sut)
+        let alpha = try item("alpha", in: sut)
+
+        #expect(sut.address(for: home) == "/home")
+        #expect(sut.address(for: alpha) == "/alpha")
+
+        fixture.overlayState.currentPath = "/alpha/garden"
+        #expect(sut.address(for: alpha) == "/alpha/garden")
+        #expect(sut.address(for: home) == "/home")
+    }
+
+    @Test("A page the native home moves to follows into its tab, or into More when it has none")
+    func nativeHomeMovesBetweenTabs() async throws {
+        let fixture = makeFixture("nativeMoves", isNativeHome: true)
+        let sut = fixture.sut
+
+        sut.nativeHome.router.move(to: "/alpha/garden")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.selection == .panel(id: "alpha"))
+        #expect(sut.nativeHome.router.address == "/alpha/garden")
+
+        // The map has no tab: it is in More.
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.selection == .more)
+        #expect(sut.moreShowsFrontend)
+        #expect(sut.morePage.address == "/map")
+        #expect(sut.morePage.title == "Map")
+
+        // Back on the list, the tabs changing does not bring the page back.
+        sut.didSelect(.more)
+        #expect(!sut.moreShowsFrontend)
+        sut.hide(try item("energy", in: sut))
+        #expect(!sut.moreShowsFrontend)
+    }
+
+    @Test("With the native home on, the gear opens the app's settings even for an administrator")
+    func nativeHomeSettingsAreTheApps() {
+        let fixture = makeFixture("nativeSettings", isNativeHome: true)
+        let presenter = AppSettingsPresenter()
+        #expect(fixture.sut.settingsItem != nil)
+
+        fixture.sut.openSettings(using: presenter)
+
+        #expect(presenter.isSheetPresented)
+        #expect(fixture.sut.selection == .panel(id: "home"))
+        #expect(!fixture.sut.moreShowsFrontend)
+    }
+
+    @Test("Going back to the root selects the first tab with nothing pushed over it")
+    func nativeHomeShowRoot() {
+        let fixture = makeFixture("nativeRoot", isNativeHome: true)
+        let sut = fixture.sut
+        sut.didSelect(.panel(id: "alpha"))
+        sut.nativeHome.router.path = ["lights"]
+
+        sut.showRoot()
+
+        #expect(sut.selection == .panel(id: "home"))
+        #expect(sut.nativeHome.router.path.isEmpty)
     }
 
     @Test("Without an injected list the servers are the app's registered servers")

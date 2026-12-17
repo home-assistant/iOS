@@ -38,7 +38,7 @@ struct DashboardSectionsView: View {
             return (content, sidebar)
         }()
         let needingMargin = DashboardSectionBackgroundAlignment.sectionsNeedingMargin(
-            sections.map { ($0.columnSpan, DashboardSectionBackground($0.raw["background"]) != nil) },
+            sections.map { ($0.columnSpan, $0.background != nil) },
             columnCount: contentColumns
         )
         let showsContent = switchLabels == nil || !showsSidebar

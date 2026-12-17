@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the frontend is, when that is somewhere the app can draw natively.
+/// Where an address is, when that is somewhere the app can draw natively.
 enum NativeDashboardLocation: Hashable {
     /// A view of the built-in home dashboard.
     case home(viewPath: String)

@@ -29,7 +29,7 @@ context.perform = { request in /* navigate, toggle, call an action */ }
 DashboardViewScreen(view: view)          // one view of a dashboard, scrolling
     .environmentObject(context)
 
-DashboardMoreInfoView(entity: context.states.observable(for: entityId), onClose: {}, onOpenFrontendDialog: {})
+DashboardMoreInfoView(entity: context.states.observable(for: entityId), onClose: {})
     .environmentObject(context)          // an entity's details
 ```
 

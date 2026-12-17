@@ -120,6 +120,18 @@ public final class DashboardContext: ObservableObject {
         case let .unknown(name):
             // Said, rather than swallowed or swapped for another action.
             perform(.unsupported(action: name))
+        case let .confirmed(action, confirmation):
+            // The frontend's `handleAction`: asked, unless the user is one of those who are not.
+            if let userId = hass.user?.id, confirmation.exemptedUserIds.contains(userId) {
+                run(action, entityId: entityId)
+            } else {
+                HADesignSystemEnvironment.current.playHaptic(.warning)
+                perform(.confirm(DashboardConfirmationRequest(
+                    action: action,
+                    entityId: entityId,
+                    confirmation: confirmation
+                )))
+            }
         case let .moreInfo(actionEntityId):
             if let entityId = actionEntityId ?? entityId {
                 perform(.moreInfo(entityId: entityId))
@@ -143,6 +155,16 @@ public final class DashboardContext: ObservableObject {
         case let .fireDomEvent(event):
             perform(.homePanel(event))
         }
+    }
+
+    /// Runs an action that was waiting for a yes.
+    public func confirm(_ request: DashboardConfirmationRequest) {
+        run(request.action.unconfirmed, entityId: request.entityId)
+    }
+
+    /// What to ask before running an action: its own question, or the frontend's about the action.
+    public func confirmationText(for request: DashboardConfirmationRequest) -> String {
+        request.confirmation.text ?? strings.confirmAction(request.actionName)
     }
 
     /// Calls an action on one entity, which is what a card's own controls do.
@@ -178,7 +200,12 @@ public final class DashboardContext: ObservableObject {
     /// What visibility conditions are checked against.
     ///
     /// - Parameter viewColumns: how many columns the view the condition sits in has room for.
-    func conditionContext(viewColumns: Int?, entityId: String? = nil) -> HADashboardConditionContext {
+    ///   - now: the moment `time` conditions are checked against.
+    func conditionContext(
+        viewColumns: Int?,
+        entityId: String? = nil,
+        now: Date = Date()
+    ) -> HADashboardConditionContext {
         let states = states.snapshot
         return HADashboardConditionContext(
             state: { states[$0]?.state },
@@ -190,7 +217,8 @@ public final class DashboardContext: ObservableObject {
             },
             viewColumns: viewColumns,
             userId: hass.user?.id,
-            entityId: entityId
+            entityId: entityId,
+            now: now
         )
     }
 
