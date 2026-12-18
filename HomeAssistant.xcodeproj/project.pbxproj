@@ -836,6 +836,7 @@
 				AppIntents/Dashboard/GetStatisticsAppIntent.swift,
 				AppIntents/Dashboard/GetStatisticsMetadataAppIntent.swift,
 				AppIntents/Dashboard/GetThemesAppIntent.swift,
+				AppIntents/Dashboard/IgnoreConfigFlowAppIntent.swift,
 				AppIntents/Dashboard/IgnoreRepairsIssueAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,

@@ -310,6 +310,17 @@ struct DashboardServerClient {
         }
     }
 
+    /// Ignores a device an integration discovered. The error to say when it failed.
+    func ignoreConfigFlow(_ flowId: String, title: String) async -> String? {
+        do {
+            _ = try await IgnoreConfigFlowAppIntent(serverId: serverId, flowId: flowId, title: title).perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: ignoring flow \(flowId) failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Forecasts
 
     /// A weather entity's forecast, which the server only gives to a subscription. It lasts as

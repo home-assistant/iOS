@@ -1,4 +1,4 @@
-@testable import HomeAssistant
+@testable import HADashboardRuntime
 import Testing
 
 /// The sources that count as "a device was discovered" are the frontend's `DISCOVERY_SOURCES`,

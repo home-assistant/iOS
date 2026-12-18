@@ -12,6 +12,7 @@ struct NativeHomeVocabularyTests {
             "entity_component",
             "title",
             "issues",
+            "config",
         ])
         #expect(FrontendTranslationCategory.dashboardWording == [.entity, .entityComponent, .title])
     }
@@ -50,8 +51,9 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 35)
+        #expect(DashboardServerCommand.allCases.count == 36)
         #expect(DashboardServerCommand.ignoreRepairsIssue.rawValue == "repairs/ignore_issue")
+        #expect(DashboardServerCommand.ignoreConfigFlow.rawValue == "config_entries/ignore_flow")
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

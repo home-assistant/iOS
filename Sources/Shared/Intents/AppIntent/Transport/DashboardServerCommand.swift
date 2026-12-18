@@ -71,4 +71,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case removeEntityRegistryEntry = "config/entity_registry/remove"
     /// Ignores one of the integrations' issues, or stops ignoring it.
     case ignoreRepairsIssue = "repairs/ignore_issue"
+    /// Ignores a device an integration discovered.
+    case ignoreConfigFlow = "config_entries/ignore_flow"
 }

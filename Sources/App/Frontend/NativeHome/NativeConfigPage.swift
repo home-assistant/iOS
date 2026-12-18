@@ -5,12 +5,15 @@ import Foundation
 enum NativeConfigPage: String, CaseIterable {
     case updates
     case repairs
+    /// The integrations page, for the devices they discovered: what the summary counts.
+    case discoveredDevices
 
     /// The page's address on the server.
     var address: String {
         switch self {
         case .updates: "/config/updates"
         case .repairs: "/config/repairs"
+        case .discoveredDevices: "/config/integrations/dashboard"
         }
     }
 

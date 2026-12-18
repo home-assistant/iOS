@@ -10,6 +10,8 @@ public enum FrontendTranslationCategory: String, CaseIterable, Sendable {
     case title
     /// What integrations call the issues they raise, read for the repairs page alone.
     case issues
+    /// What integrations call their config flows, read for the devices they discovered.
+    case config
 
     /// What every dashboard reads, with the rest of the server's data.
     public static var dashboardWording: [FrontendTranslationCategory] {

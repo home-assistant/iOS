@@ -163,6 +163,33 @@ public struct DashboardLoader: Sendable {
     private static let defaultDashboardPath = "lovelace"
 
     /// How many repairs the server has that were not set aside. `nil` when it did not say.
+    /// What some integrations are called and call their config flows, in a language, by their
+    /// key: what the devices they discovered are named with. The titles of integrations that are
+    /// not set up are not among the dashboards' words.
+    public func configTranslations(language: String, integrations: [String]) async -> [String: String] {
+        guard !integrations.isEmpty else {
+            return [:]
+        }
+        let integrations = integrations.sorted()
+        async let config = server.answer(to: .integrationTranslations(
+            language: language,
+            category: .config,
+            integrations: integrations
+        ))
+        async let titles = server.answer(to: .integrationTranslations(
+            language: language,
+            category: .title,
+            integrations: integrations
+        ))
+        var translations: [String: String] = [:]
+        for reply in await [config, titles] {
+            for (key, value) in reply?["resources"]?.objectValue ?? [:] {
+                translations[key] = value.stringValue
+            }
+        }
+        return translations
+    }
+
     /// The issues the integrations raised and what they call them, in a language. `nil` when the
     /// server could not be asked.
     public func repairs(language: String) async -> RepairsPage? {

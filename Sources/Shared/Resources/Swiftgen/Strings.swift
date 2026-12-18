@@ -4608,6 +4608,20 @@ public enum L10n {
       /// Debug
       public static var title: String { return L10n.tr("Localizable", "native_home.debug.title") }
     }
+    public enum Discovered {
+      /// Add
+      public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
+      /// Adding a device
+      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
+      /// Ignore
+      public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
+      /// No devices were discovered
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered.none") }
+      /// Open device page
+      public static var openConfigurationUrl: String { return L10n.tr("Localizable", "native_home.discovered.open_configuration_url") }
+      /// Discovered
+      public static var title: String { return L10n.tr("Localizable", "native_home.discovered.title") }
+    }
     public enum DiscoveredDevices {
       /// No devices to add
       public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered_devices.none") }

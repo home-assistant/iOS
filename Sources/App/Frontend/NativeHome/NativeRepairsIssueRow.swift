@@ -20,7 +20,7 @@ struct NativeRepairsIssueRow: View {
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
             }
         } icon: {
-            NativeRepairsIssueIcon(domain: issue.issueDomain ?? issue.domain)
+            NativeIntegrationIcon(domain: issue.issueDomain ?? issue.domain)
                 .opacity(issue.isIgnored ? 0.5 : 1)
         }
     }

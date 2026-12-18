@@ -41,6 +41,8 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                     NativeUpdatesPage(viewModel: viewModel)
                 case .repairs:
                     NativeRepairsPage(viewModel: viewModel)
+                case .discoveredDevices:
+                    NativeDiscoveredDevicesPage(viewModel: viewModel)
                 }
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(

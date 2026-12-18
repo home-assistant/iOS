@@ -29,6 +29,8 @@ public enum DashboardServerQuestion: Hashable, Sendable {
     case frontendSystemData(FrontendSystemDataKey)
     /// The server's translations of one category, in a language.
     case translations(language: String, category: FrontendTranslationCategory)
+    /// The server's translations of one category for some integrations only, in a language.
+    case integrationTranslations(language: String, category: FrontendTranslationCategory, integrations: [String])
     /// The configuration of one of the user's dashboards; `nil` for the one at `/lovelace`.
     case dashboardConfiguration(urlPath: String?)
     case repairs

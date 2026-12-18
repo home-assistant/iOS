@@ -83,7 +83,7 @@ struct NativeRepairsIssueView: View {
     /// The issue's title under its integration's icon, and who reported it.
     private var header: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-            NativeRepairsIssueIcon(domain: issue.issueDomain ?? issue.domain, size: 44)
+            NativeIntegrationIcon(domain: issue.issueDomain ?? issue.domain, size: 44)
             Text(page.title(of: issue))
                 .font(.title3.bold())
             Text(L10n.NativeHome.Repairs.reportedBy(context.presenter.integrationName(issue.domain)))

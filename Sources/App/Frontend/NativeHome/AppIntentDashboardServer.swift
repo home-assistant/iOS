@@ -53,6 +53,13 @@ struct AppIntentDashboardServer: DashboardServerAsking {
                 language: language,
                 category: category.rawValue
             ).perform().value
+        case let .integrationTranslations(language, category, integrations):
+            try await GetFrontendTranslationsAppIntent(
+                serverId: serverId,
+                language: language,
+                category: category.rawValue,
+                integrations: integrations
+            ).perform().value
         case let .dashboardConfiguration(urlPath):
             try await GetDashboardConfigurationAppIntent(serverId: serverId, urlPath: urlPath).perform().value
         case .repairs:

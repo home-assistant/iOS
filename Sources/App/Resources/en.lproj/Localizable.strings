@@ -1354,6 +1354,12 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.debug.configuration" = "Native Home configuration";
 "native_home.debug.title" = "Debug";
 "native_home.devices" = "Devices";
+"native_home.discovered.add" = "Add";
+"native_home.discovered.add_device" = "Adding a device";
+"native_home.discovered.ignore" = "Ignore";
+"native_home.discovered.none" = "No devices were discovered";
+"native_home.discovered.open_configuration_url" = "Open device page";
+"native_home.discovered.title" = "Discovered";
 "native_home.discovered_devices.count.one" = "%li device to add";
 "native_home.discovered_devices.count.other" = "%li devices to add";
 "native_home.discovered_devices.none" = "No devices to add";

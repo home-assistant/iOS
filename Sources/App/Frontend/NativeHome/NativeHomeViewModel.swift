@@ -93,7 +93,8 @@ final class NativeHomeViewModel: ObservableObject {
         set { componentIcons.map = newValue }
     }
 
-    private var discoveredFlowIds: Set<String> = []
+    /// The devices the integrations discovered, waiting to be set up, by their flow.
+    @Published private(set) var discoveredFlows: [String: DiscoveredFlow] = [:]
     private var saveTask: Task<Void, Never>?
     private var regenerateTask: Task<Void, Never>?
     private var reloadTask: Task<Void, Never>?
@@ -286,7 +287,7 @@ final class NativeHomeViewModel: ObservableObject {
         regenerateTask?.cancel()
         iconsTask?.cancel()
         saveTask?.cancel()
-        discoveredFlowIds = []
+        discoveredFlows = [:]
         context.discoveredDevicesCount = nil
         hasStarted = false
         // Nothing of the home is kept on the device once the feature is off.
@@ -370,6 +371,29 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
+    /// The devices the integrations discovered, named as the integrations name them.
+    func discoveredDevices() async -> DiscoveredDevicesPage {
+        let flows = Array(discoveredFlows.values)
+        let presenter = context.presenter
+        let translations = await loader?.configTranslations(
+            language: presenter.language.identifier,
+            integrations: Array(Set(flows.map(\.handler)))
+        ) ?? [:]
+        return DiscoveredDevicesPage(flows: flows, translations: translations) { domain in
+            translations["component.\(domain).title"] ?? presenter.integrationName(domain)
+        }
+    }
+
+    /// Ignores a device an integration discovered. The error to say when it failed.
+    func ignore(_ row: DiscoveredDeviceRow) async -> String? {
+        let error = await client.ignoreConfigFlow(row.flow.flowId, title: row.title)
+        if error == nil {
+            discoveredFlows[row.flow.flowId] = nil
+            context.discoveredDevicesCount = discoveredFlows.count
+        }
+        return error
+    }
+
     /// The issues the integrations raised and what they call them, for the repairs page. `nil`
     /// when the server could not be asked.
     func repairs() async -> RepairsPage? {
@@ -406,13 +430,12 @@ final class NativeHomeViewModel: ObservableObject {
                     continue
                 }
                 if message["type"]?.stringValue == "removed" {
-                    discoveredFlowIds.remove(flowId)
-                } else if ConfigFlowDiscoverySource(source: message["flow"]?["context"]?["source"]?.stringValue)
-                    .isDiscovery {
-                    discoveredFlowIds.insert(flowId)
+                    discoveredFlows[flowId] = nil
+                } else if let flow = message["flow"].flatMap(DiscoveredFlow.init(value:)) {
+                    discoveredFlows[flowId] = flow
                 }
             }
-            context.discoveredDevicesCount = discoveredFlowIds.count
+            context.discoveredDevicesCount = discoveredFlows.count
         }
         subscriptions.add(token)
     }

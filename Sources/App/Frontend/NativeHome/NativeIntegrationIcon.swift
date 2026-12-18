@@ -1,9 +1,9 @@
 import Shared
 import SwiftUI
 
-/// The icon of the integration an issue is about, from Home Assistant's brands, as the repairs
-/// list shows it.
-struct NativeRepairsIssueIcon: View {
+/// An integration's icon, from Home Assistant's brands, as the repairs and integrations pages
+/// show it.
+struct NativeIntegrationIcon: View {
     let domain: String
     var size: CGFloat = 30
     @Environment(\.colorScheme) private var colorScheme
@@ -27,5 +27,5 @@ struct NativeRepairsIssueIcon: View {
 }
 
 #Preview {
-    NativeRepairsIssueIcon(domain: "homeassistant")
+    NativeIntegrationIcon(domain: "homeassistant")
 }

@@ -21,19 +21,26 @@ struct GetFrontendTranslationsAppIntent: AppIntent, DashboardServerAppIntent {
     @Parameter(title: "Category")
     var category: String
 
+    /// The integrations to read them for; all of them when empty.
+    @Parameter(title: "Integrations")
+    var integrations: [String]?
+
     init() {}
 
-    init(serverId: String, language: String, category: String) {
+    init(serverId: String, language: String, category: String, integrations: [String]? = nil) {
         self.serverId = serverId
         self.language = language
         self.category = category
+        self.integrations = integrations
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         try await .result(value: AppIntentServerAPI.reply(
             to: .translations,
             on: server(),
-            data: ["language": language, "category": category]
+            data: integrations.flatMap { $0.isEmpty ? nil : $0 }.map {
+                ["language": language, "category": category, "integration": $0]
+            } ?? ["language": language, "category": category]
         ))
     }
 }
