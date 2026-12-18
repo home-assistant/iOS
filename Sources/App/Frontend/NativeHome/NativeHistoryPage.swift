@@ -76,7 +76,7 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
                     )
                 })
                 .navigationTitle(title)
-                .nativeHomeBarStyle()
+                .nativeHomeBarStyle(isSolid: true)
                 .toolbar {
                     barItems
                     NativeHomeMenuItem(

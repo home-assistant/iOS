@@ -2,13 +2,18 @@ import SwiftUI
 
 /// How the native home's screens show their title: large, at the leading edge of the bar, with the
 /// bar's buttons (the user's picture, then the menu) at its trailing edge. The content goes on
-/// under the bar, which is no more than a soft blur at its edge.
+/// under the bar, which is no more than a soft blur at its edge, or a solid bar where the screen
+/// asks for one.
 struct NativeHomeBarStyle: ViewModifier {
+    /// Whether the top bar is solid, with a hard edge, rather than a soft blur.
+    var isSolid = false
+
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
                 .toolbarTitleDisplayMode(.inlineLarge)
-                .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
+                .scrollEdgeEffectStyle(isSolid ? .hard : .soft, for: .top)
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
         } else if #available(iOS 17.0, *) {
             content.toolbarTitleDisplayMode(.inlineLarge)
         } else {
@@ -19,8 +24,10 @@ struct NativeHomeBarStyle: ViewModifier {
 
 extension View {
     /// Gives a screen of the native home its bar: see ``NativeHomeBarStyle``.
-    func nativeHomeBarStyle() -> some View {
-        modifier(NativeHomeBarStyle())
+    ///
+    /// - Parameter isSolid: a solid top bar instead of a soft blur.
+    func nativeHomeBarStyle(isSolid: Bool = false) -> some View {
+        modifier(NativeHomeBarStyle(isSolid: isSolid))
     }
 }
 
