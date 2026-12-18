@@ -86,7 +86,12 @@ public struct HAMoreInfoSettingsButtons: View {
 }
 
 extension HAMoreInfoSettingsButtons: FrontendComponent {
-    public static var frontendComponentName: String { "entity-registry-settings (buttons)" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentName: String {
+        "entity-registry-settings"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-11-25"
+    }
 }
 #endif

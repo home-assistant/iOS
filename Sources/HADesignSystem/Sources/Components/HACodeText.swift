@@ -27,4 +27,14 @@ public struct HACodeText: View {
             .padding()
     }
 }
+
+extension HACodeText: FrontendComponent {
+    public static var frontendComponentName: String {
+        "ha-code-editor"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif

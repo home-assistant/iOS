@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HADesignSystem
 import SwiftUI
 
 /// The variants of the more-info dialogs and the pieces they are built from, kept apart from the

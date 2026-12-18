@@ -1,4 +1,5 @@
 @testable import HADesignSystem
+import HADesignSystemGallery
 import Testing
 
 /// Why a card type needs no component of its own.

@@ -25,4 +25,14 @@ public struct HAPicture: View {
     HAPicture(image: Image(systemSymbol: .photo))
         .padding()
 }
+
+extension HAPicture: FrontendComponent {
+    public static var frontendComponentName: String {
+        "hui-picture-card"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif

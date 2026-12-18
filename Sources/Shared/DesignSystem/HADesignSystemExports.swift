@@ -25,5 +25,6 @@
 @_exported import HADashboardKit
 @_exported import HADashboardStrategies
 @_exported import HADashboardUI
+@_exported import HADesignSystemGallery
 @_exported import HAUtilities
 #endif

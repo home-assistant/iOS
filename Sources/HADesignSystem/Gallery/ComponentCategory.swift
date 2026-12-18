@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import Foundation
+import HADesignSystem
 
 /// How ``ComponentsLibraryView`` groups its components.
 ///
@@ -15,7 +16,9 @@ public enum ComponentCategory: String, CaseIterable, Identifiable {
     case dataDisplay
     case moreInfo
 
-    public var id: String { rawValue }
+    public var id: String {
+        rawValue
+    }
 
     public var title: String {
         switch self {

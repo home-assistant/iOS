@@ -46,7 +46,12 @@ public struct HALogbookCauseBadge: View {
 }
 
 extension HALogbookCauseBadge: FrontendComponent {
-    public static var frontendComponentName: String { "ha-logbook-renderer (cause icon)" }
-    public static var frontendComponentVersion: String { "2026-11-25" }
+    public static var frontendComponentName: String {
+        "ha-logbook-renderer"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-11-25"
+    }
 }
 #endif

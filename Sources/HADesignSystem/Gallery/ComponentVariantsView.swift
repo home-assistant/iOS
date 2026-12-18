@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HADesignSystem
 import SwiftUI
 
 /// Every variant of one component, each under its name.

@@ -41,4 +41,14 @@ public struct HAListItemNavigation: View {
     ) {}
         .padding()
 }
+
+extension HAListItemNavigation: FrontendComponent {
+    public static var frontendComponentName: String {
+        "ha-md-list-item"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif

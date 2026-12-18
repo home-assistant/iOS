@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HADesignSystem
 import SFSafeSymbols
 import SwiftUI
 
@@ -338,18 +339,18 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .pictureEntityCard: HAPictureEntityCard.frontendComponentName
         case .picturePlaceholder: nil
         case .emptyStateCard: HAEmptyStateCard<AnyView>.frontendComponentName
-        case .analogClockCard: nil
-        case .cardTitleBar: nil
+        case .analogClockCard: HAAnalogClockCard.frontendComponentName
+        case .cardTitleBar: HACardTitleBar.frontendComponentName
         case .entitiesSectionRow: HAEntitiesSectionRow.frontendComponentName
-        case .codeText: nil
-        case .groupedListNote: nil
-        case .addChipButton: nil
-        case .listItemNavigation: nil
+        case .codeText: HACodeText.frontendComponentName
+        case .groupedListNote: HAGroupedList<AnyView>.frontendComponentName
+        case .addChipButton: HAAddChipButton.frontendComponentName
+        case .listItemNavigation: HAListItemNavigation.frontendComponentName
         case .statusLine: nil
-        case .sectionPanel: nil
+        case .sectionPanel: HASectionPanel<AnyView>.frontendComponentName
         case .messageCard: HAMessageCard.frontendComponentName
-        case .picture: nil
-        case .cardWash: nil
+        case .picture: HAPicture.frontendComponentName
+        case .cardWash: HATileCard<AnyView>.frontendComponentName
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
         case .map: "ha-map"
         case .calendarMonth: HACalendarMonthView.frontendComponentName
@@ -536,18 +537,18 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .pictureEntityCard: HAPictureEntityCard.frontendComponentVersion
         case .picturePlaceholder: nil
         case .emptyStateCard: HAEmptyStateCard<AnyView>.frontendComponentVersion
-        case .analogClockCard: nil
-        case .cardTitleBar: nil
+        case .analogClockCard: HAAnalogClockCard.frontendComponentVersion
+        case .cardTitleBar: HACardTitleBar.frontendComponentVersion
         case .entitiesSectionRow: HAEntitiesSectionRow.frontendComponentVersion
-        case .codeText: nil
-        case .groupedListNote: nil
-        case .addChipButton: nil
-        case .listItemNavigation: nil
+        case .codeText: HACodeText.frontendComponentVersion
+        case .groupedListNote: HAGroupedList<AnyView>.frontendComponentVersion
+        case .addChipButton: HAAddChipButton.frontendComponentVersion
+        case .listItemNavigation: HAListItemNavigation.frontendComponentVersion
         case .statusLine: nil
-        case .sectionPanel: nil
+        case .sectionPanel: HASectionPanel<AnyView>.frontendComponentVersion
         case .messageCard: HAMessageCard.frontendComponentVersion
-        case .picture: nil
-        case .cardWash: nil
+        case .picture: HAPicture.frontendComponentVersion
+        case .cardWash: HATileCard<AnyView>.frontendComponentVersion
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
         case .map: "2026-11-25"
         case .calendarMonth: HACalendarMonthView.frontendComponentVersion
@@ -603,7 +604,9 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         }
     }
 
-    public var id: String { rawValue }
+    public var id: String {
+        rawValue
+    }
 
     public var title: String {
         switch self {

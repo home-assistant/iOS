@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HADesignSystem
 import HAIconic
 import SwiftUI
 import WidgetKit
@@ -19,7 +20,9 @@ public enum WidgetGalleryItem: String, CaseIterable, Identifiable {
     case gauge
     case details
 
-    public var id: String { rawValue }
+    public var id: String {
+        rawValue
+    }
 
     public var title: String {
         switch self {

@@ -9,9 +9,14 @@ public struct HASectionPanel<Content: View>: View {
     private let content: Content
 
     /// `--ha-section-border-radius`, which defaults to `--ha-border-radius-xl`.
-    public static var cornerRadius: CGFloat { DesignSystem.CornerRadius.two }
+    public static var cornerRadius: CGFloat {
+        DesignSystem.CornerRadius.two
+    }
+
     /// The room the panel takes around its section: `--ha-space-2`.
-    public static var padding: CGFloat { DesignSystem.Spaces.one }
+    public static var padding: CGFloat {
+        DesignSystem.Spaces.one
+    }
 
     public init(fill: Color, @ViewBuilder content: () -> Content) {
         self.fill = fill
@@ -33,5 +38,15 @@ public struct HASectionPanel<Content: View>: View {
         HATileCard(icon: .lightbulbIcon, primary: "Ceiling", secondary: "On")
     }
     .padding()
+}
+
+extension HASectionPanel: FrontendComponent {
+    public static var frontendComponentName: String {
+        "hui-sections-view"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
 }
 #endif

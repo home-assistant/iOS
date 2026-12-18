@@ -1,5 +1,6 @@
 import Foundation
 @testable import HADesignSystem
+import HADesignSystemGallery
 import Testing
 
 /// The mapping from each design-system component to the `home-assistant/frontend` element it was
@@ -20,6 +21,12 @@ struct FrontendComponentMappingTests {
         // The companion app's own Assist orb. The web frontend animates its assist dialog
         // differently and has no equivalent element.
         .assistVoiceOrb,
+        // What stands in for a card, a feature or a picture the app cannot draw yet, and the
+        // line that says the app is still connecting: the native renderer's own.
+        .cardPlaceholder,
+        .featurePlaceholder,
+        .picturePlaceholder,
+        .statusLine,
     ]
 
     @Test(arguments: DesignSystemComponent.allCases)
@@ -54,7 +61,8 @@ struct FrontendComponentMappingTests {
         // `src/components/chart/` are imported directly and so have neither. The more-info controls
         // and the state cards are elements too, registered without a prefix of their own:
         // `more-info-climate`, `state-card-scene`.
-        let isElement = ["ha-", "hui-", "more-info-", "state-card-"].contains { name.hasPrefix($0) }
+        let isElement = ["ha-", "hui-", "more-info-", "state-card-", "dialog-", "entity-registry-"]
+            .contains { name.hasPrefix($0) }
         let isChartModule = name.hasPrefix("state-history-chart-") || name == "statistics-chart"
         #expect(isElement || isChartModule, "\(name) is neither a frontend element nor a chart module")
     }

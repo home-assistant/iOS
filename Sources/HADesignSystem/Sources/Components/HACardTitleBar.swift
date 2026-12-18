@@ -42,4 +42,14 @@ public struct HACardTitleBar: View {
     }
     .padding()
 }
+
+extension HACardTitleBar: FrontendComponent {
+    public static var frontendComponentName: String {
+        "hui-thermostat-card"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif

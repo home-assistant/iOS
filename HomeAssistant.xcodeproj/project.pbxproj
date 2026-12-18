@@ -277,6 +277,7 @@
 		D0EEF301214D8EAB00D1D360 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D0EEF300214D8EAB00D1D360 /* CoreLocation.framework */; };
 		DA6F4C18D66EDBA5DCEAE833 /* Database/DatabaseMigration.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892F0EF22A0B9F20AAEE4CCA /* Database/DatabaseMigration.test.swift */; };
 		DE51600000000000000000A3 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A2 /* HADesignSystem */; };
+		DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000003A2 /* HADesignSystemGallery */; };
 		DE51600000000000000000A5 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A4 /* HADesignSystem */; };
 		DE51600000000000000000B3 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B2 /* WebhookCrypto */; };
 		DE51600000000000000000B5 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B4 /* WebhookCrypto */; };
@@ -3006,6 +3007,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DE51600000000000000000A3 /* HADesignSystem in Frameworks */,
+				DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */,
 				DE51600000000000000000D3 /* HAIconic in Frameworks */,
 				DE51600000000000000000F3 /* HANetworking in Frameworks */,
 				DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */,
@@ -4003,6 +4005,7 @@
 			packageProductDependencies = (
 				427692E22B98B82500F24321 /* SharedPush */,
 				DE51600000000000000000A2 /* HADesignSystem */,
+				DE51600000000000000003A2 /* HADesignSystemGallery */,
 				DE51600000000000000000D2 /* HAIconic */,
 				DE51600000000000000000F2 /* HANetworking */,
 				DE51600000000000000001A2 /* HAAuthKitUI */,
@@ -6928,6 +6931,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
 			productName = HADesignSystem;
+		};
+		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
+			productName = HADesignSystemGallery;
 		};
 		DE51600000000000000000A4 /* HADesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;

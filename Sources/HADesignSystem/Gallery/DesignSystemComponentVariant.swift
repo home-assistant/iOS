@@ -1,4 +1,5 @@
 #if !os(watchOS)
+import HADesignSystem
 import SwiftUI
 
 /// One capability of a component, as shown in `ComponentsLibraryView` and captured by the gallery
@@ -15,7 +16,9 @@ public struct DesignSystemComponentVariant: Identifiable {
     public let name: String
     public let content: AnyView
 
-    public var id: String { name }
+    public var id: String {
+        name
+    }
 
     public init(_ name: String, @ViewBuilder content: () -> some View) {
         self.name = name

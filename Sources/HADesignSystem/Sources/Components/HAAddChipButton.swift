@@ -40,4 +40,14 @@ public struct HAAddChipButton: View {
     }
     .padding()
 }
+
+extension HAAddChipButton: FrontendComponent {
+    public static var frontendComponentName: String {
+        "ha-labels-picker"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif

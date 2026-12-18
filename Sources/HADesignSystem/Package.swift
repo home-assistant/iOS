@@ -9,6 +9,8 @@ let package = Package(
     ],
     products: [
         .library(name: "HADesignSystem", targets: ["HADesignSystem"]),
+        // Every component with its variants, to browse and to snapshot: not part of the library.
+        .library(name: "HADesignSystemGallery", targets: ["HADesignSystemGallery"]),
     ],
     dependencies: [
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
@@ -19,6 +21,11 @@ let package = Package(
             name: "HADesignSystem",
             dependencies: ["SFSafeSymbols", "HAIconic"],
             path: "Sources"
+        ),
+        .target(
+            name: "HADesignSystemGallery",
+            dependencies: ["HADesignSystem", "SFSafeSymbols", "HAIconic"],
+            path: "Gallery"
         ),
         .testTarget(
             name: "HADesignSystemTests",

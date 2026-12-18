@@ -57,4 +57,14 @@ public struct HAAnalogClockCard: View {
     }
     .padding()
 }
+
+extension HAAnalogClockCard: FrontendComponent {
+    public static var frontendComponentName: String {
+        "hui-clock-card"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-12-18"
+    }
+}
 #endif
