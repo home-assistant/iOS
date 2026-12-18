@@ -34,6 +34,139 @@ bundle install
 
 Once this completes, you can launch  `HomeAssistant.xcodeproj` and run the `App-Debug` scheme onto your simulator or iOS device.
 
+## Native audio (proposed)
+
+The iOS app advertises `nativeAudio: { version: 1, queue: true, remote_control: true }` through the external
+app configuration and injects `window.companionAudio` into the Home Assistant page and
+its frames. In the matching frontend, the single local target is called “This device”;
+the Companion preference selects browser or native audio. No browser audio APIs or
+third-party players are intercepted.
+
+The implementation lives in `Sources/App/Frontend/NativeAudio`. The matching TypeScript
+contract and client live in `src/external_app/native_audio.ts` in the frontend repository.
+This capability is not advertised on Mac Catalyst.
+
+### Queue handoff
+
+- A queue entry has a unique `id`, a `title`, optional `artist`/`album`, and an optional `resource`.
+  Repeated occurrences of the same song need distinct queue-entry IDs.
+- A resource contains an absolute HTTP(S) `url`, `mime_type` and optional `expires_at`
+  (Unix seconds). These are in-memory playback inputs, not persistent credentials.
+- Queue replacement supports `start_id` and `autoplay`. Append, remove, reorder and resource
+  updates require a `session_id` and `expected_revision`; stale mutations fail without
+  changing the queue. Reordering preserves the current entry.
+- Removing the current entry selects its next surviving successor; if none exists, the
+  current entry becomes empty rather than replaying an earlier song.
+- The logical queue is separate from the preparation window: the player prepares only
+  the current and next entry, not 1,000 AVPlayer items for a 1,000-entry queue.
+- Resources may be provided lazily. A missing or expired current resource produces
+  `resource_required` rather than silently skipping the entry. Native playback cannot
+  assume suspended webpage JavaScript will resolve resources in the background.
+- Playback state is separate from queue contents. State events use a process-wide monotonic
+  `sequence`; queue revisions change only when queue contents or resources change.
+
+Playback, track advancement and system media controls run natively while the webpage is
+suspended. The queue lives in the app process, not in durable storage. Disposing a webpage
+client does not stop playback; use the explicit `stop` command.
+
+### Webpage and iframe API
+
+The public API is available to configured Home Assistant pages and their embedded HTTPS
+frames, without application-specific domains or adapters. A third-party origin receives
+a native permission prompt on its first queue handoff, and again when taking over another
+origin's playback. Permissions are scoped to the current top-level page. After reloading,
+a caller may invoke `authorize` to reconnect to its existing queue without replacing it.
+An unapproved caller's `state` request returns idle without showing a prompt.
+
+```javascript
+const audio = window.companionAudio;
+if (!audio) throw new Error("Native audio is unavailable");
+await audio.request("capabilities", {});
+const unsubscribe = audio.subscribe((state) => console.log(state));
+const state = await audio.request("queue/replace", {
+  items: [{
+    id: "entry-1",
+    title: "Track",
+    resource: {
+      url: new URL("/media/track.mp3", location.href).href,
+      mime_type: "audio/mpeg"
+    }
+  }],
+  autoplay: true
+});
+await audio.request("pause", { session_id: state.session_id });
+unsubscribe();
+```
+
+Commands include `capabilities`, `authorize`, `state`, `queue/get`, `queue/replace`,
+`queue/append`, `queue/remove`, `queue/reorder`, `queue/resource`, `select`, `pause`,
+`resume`, `stop`, `next`, `previous`, `seek` and `volume`. Requests reject with a safe
+`code` and `message`. State and queue-read responses contain metadata, not media URLs.
+State events include a monotonic `sequence`; queue edits use `expected_revision`.
+Only the owning origin may control its session.
+
+### Optional Home Assistant server control
+
+The Companion setting “Allow Home Assistant Playback Control” is off by default.
+When enabled together with “Prefer Native Player,” the app connects to a Core version
+with the proposed `mobile_app` native audio channel, including while the player is idle.
+An unsupported server fails explicitly; local playback continues.
+Turning the setting off revokes server control without stopping local playback.
+Server control is available only while the Companion app remains connected; a suspended,
+terminated or offline app cannot be woken by this connection.
+
+Permission covers this server, owning origin and current native session only. Replacing
+the local queue, removing the server, or re-registering the device revokes it.
+Resources and credentials are never included in state reports. Control uses the existing
+authenticated, TLS-aware HAKit connection, not webpage JavaScript or the notification channel.
+If playback remains buffering for 30 seconds, the player reports `playback_timeout` rather
+than leaving the device indefinitely in a buffering state.
+
+Core exposes an opt-in `media_player` on the registered device. Control uses standard
+`media_player` services, including play/pause, stop, next, previous, seek, volume and
+`play_media` for audio URLs and Home Assistant Media Source items. New media replaces the
+current item; stopping leaves the authorized player available for a later selection.
+These services complete only after native execution is acknowledged. Browsing media
+stored on the iPhone is not implemented. The Companion-specific WebSocket channel below
+carries commands and state between Core and the authorized app; local queue mutations
+remain available to the owning webpage through the native bridge.
+
+The version 2 WebSocket API consists of `mobile_app/native_audio_channel` (subscription
+with webhook ID, native session ID and version), `mobile_app/native_audio_state`, and
+`mobile_app/native_audio_result`. Publication requires the registration's owner and the
+exact subscribed socket/channel ID. Commands include a unique ID, session, expected
+revision and a 10-second expiration. The app serializes execution, rejects expired or
+stale requests, and does not execute a duplicate command twice.
+For Home Assistant media, Core can send a signed `server_path` instead of an absolute URL.
+The app resolves it against the current connection to that server; unrelated external media
+continues to use its original URL without Home Assistant credentials. Core retains absolute
+URLs for version 1 clients.
+
+State is reported on meaningful changes and approximately every five seconds while the
+app can execute. Core expires availability after 30 seconds. Background audio can keep
+the app reachable; paused, suspended, terminated or offline apps cannot be reliably
+woken through this connection. Timeouts mean execution is unconfirmed, not successful.
+
+### Media compatibility
+
+- Public HTTP(S) audio uses AVFoundation directly, including public audio HLS/live streams
+  when supported by the device.
+- Home Assistant audio uses the app's existing server connection when both the caller
+  and resource belong to that server.
+- Same-origin third-party audio can use a native snapshot of applicable WebView cookies
+  and the client identity previously used for that exact origin. These values stay native.
+- Authenticated resources currently require progressive audio with a known positive
+  length and consistent HTTP byte ranges. Protected HLS and unknown-length protected
+  streams fail explicitly. Authenticated redirects are not followed.
+- Cross-origin authenticated media, arbitrary JavaScript request headers, WebKit-specific
+  trust decisions and custom website authentication are not automatically transferable.
+  Supply a directly playable resource instead; errors do not silently fall back to browser playback.
+- Cookie state is captured on queue replacement. Updating a resource URL does not refresh
+  that snapshot; replace the queue when its page-session context changes.
+
+Device testing uses a separate, locally signed project. Signing workarounds and disabled
+test-build capabilities are not part of this feature.
+
 ## Testing just the frontend
 
 To just test the [frontend](https://github.com/home-assistant/frontend), you can use a simulator version built by our GitHub actions.

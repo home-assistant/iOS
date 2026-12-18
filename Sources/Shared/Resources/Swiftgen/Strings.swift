@@ -4519,6 +4519,21 @@ public enum L10n {
     }
   }
 
+  public enum NativeAudio {
+    /// Allow
+    public static var permissionAllow: String { return L10n.tr("Localizable", "native_audio.permission_allow") }
+    /// Don't allow
+    public static var permissionDeny: String { return L10n.tr("Localizable", "native_audio.permission_deny") }
+    /// Allow %@ to manage audio playback in this Home Assistant window?
+    public static func permissionMessage(_ p1: Any) -> String {
+      return L10n.tr("Localizable", "native_audio.permission_message", String(describing: p1))
+    }
+    /// Allow audio playback?
+    public static var permissionTitle: String { return L10n.tr("Localizable", "native_audio.permission_title") }
+    /// Native audio playback could not be completed. Check the media resource and try again.
+    public static var playbackError: String { return L10n.tr("Localizable", "native_audio.playback_error") }
+  }
+
   public enum NavBar {
     /// Close
     public static var close: String { return L10n.tr("Localizable", "navBar.close") }
@@ -7532,6 +7547,12 @@ public enum L10n {
       public static var bodyMac: String { return L10n.tr("Localizable", "settings_details.general.body_mac") }
       /// General
       public static var title: String { return L10n.tr("Localizable", "settings_details.general.title") }
+      public enum AllowHomeAssistantPlaybackControl {
+        /// Allow Home Assistant to control audio in the Companion app's native player while the app is connected. Native playback works when this is off.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.allow_home_assistant_playback_control.footer") }
+        /// Allow Home Assistant Playback Control
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.allow_home_assistant_playback_control.title") }
+      }
       public enum AppIcon {
         /// App Icon
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.app_icon.title") }
@@ -7628,6 +7649,10 @@ public enum L10n {
         /// Links
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.links.title") }
       }
+      public enum MediaPlayback {
+        /// Media Playback
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.media_playback.title") }
+      }
       public enum MenuBarText {
         /// Menu Bar Text
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.menu_bar_text.title") }
@@ -7669,6 +7694,12 @@ public enum L10n {
       public enum PinchToZoom {
         /// Pinch to Zoom
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.title") }
+      }
+      public enum PreferNativeAudioPlayer {
+        /// When enabled, audio played from Home Assistant's Media Browser uses the Companion app's native player, including audio provided by integrations. Turn this off to use the browser player. Remote players remain selectable in the media browser.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.prefer_native_audio_player.footer") }
+        /// Prefer Native Player
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.prefer_native_audio_player.title") }
       }
       public enum RefreshAfterInactive {
         /// Refresh After 5 Min Inactive
