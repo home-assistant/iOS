@@ -1,0 +1,373 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02490798257169CF1C7A506D /* BrandIconsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EDB997A7A1D79C2FBC5F47C /* BrandIconsView.swift */; };
+		304DEB7FB32F8DFBAACD8138 /* IconDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F08AA7F49168D89B07CBACF /* IconDetailView.swift */; };
+		5604227D844298D0E66139D3 /* IconStyleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F491DE618F773CEC3D101DB /* IconStyleView.swift */; };
+		5C6E981F5415C3E824703E1D /* IconBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60C020D6F5324069482922B3 /* IconBrowserView.swift */; };
+		6E32EF35BB57A60F3AF82528 /* IconSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5580A64DAA9FC5440D81A3 /* IconSearch.swift */; };
+		88536702D1971E9C144E4BE0 /* HAIconicDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6220B57C2151B2EB1029996 /* HAIconicDemoApp.swift */; };
+		A2219D57F6486E3A7C492D5A /* HAIconic in Frameworks */ = {isa = PBXBuildFile; productRef = C897523112C6D5FF3FEC5C3A /* HAIconic */; };
+		CC062DD3343D3746460A6207 /* IconStyleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6BC0471E8147AA6008B7FF /* IconStyleButton.swift */; };
+		CCBEC5952CFA4961C38E7F7C /* IconStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91C8D1836230D9B3729FD20 /* IconStyle.swift */; };
+		E15E16CD01854D7DE050E8FC /* DemoHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66B5C1A30B6782CCAB967B8A /* DemoHomeView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0EDB997A7A1D79C2FBC5F47C /* BrandIconsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandIconsView.swift; sourceTree = "<group>"; };
+		1F08AA7F49168D89B07CBACF /* IconDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconDetailView.swift; sourceTree = "<group>"; };
+		60C020D6F5324069482922B3 /* IconBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBrowserView.swift; sourceTree = "<group>"; };
+		66B5C1A30B6782CCAB967B8A /* DemoHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHomeView.swift; sourceTree = "<group>"; };
+		6C6BC0471E8147AA6008B7FF /* IconStyleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconStyleButton.swift; sourceTree = "<group>"; };
+		7F491DE618F773CEC3D101DB /* IconStyleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconStyleView.swift; sourceTree = "<group>"; };
+		D489668B4C86021FD1A813EA /* HAIconicDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HAIconicDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D6220B57C2151B2EB1029996 /* HAIconicDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HAIconicDemoApp.swift; sourceTree = "<group>"; };
+		F6E9CF3985DB92DD631F7719 /* HAIconic */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HAIconic; path = ../..; sourceTree = SOURCE_ROOT; };
+		F91C8D1836230D9B3729FD20 /* IconStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconStyle.swift; sourceTree = "<group>"; };
+		FF5580A64DAA9FC5440D81A3 /* IconSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconSearch.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9A7DC2F13781933B7159793E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2219D57F6486E3A7C492D5A /* HAIconic in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		068625AC226CCE6E71699790 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F6E9CF3985DB92DD631F7719 /* HAIconic */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		77C02963F6F3FD5C5DC65B9A = {
+			isa = PBXGroup;
+			children = (
+				FA4A43A9CF29420D621C2351 /* HAIconicDemo */,
+				068625AC226CCE6E71699790 /* Packages */,
+				F6926AD78EAAF679F55D3D2D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F6926AD78EAAF679F55D3D2D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D489668B4C86021FD1A813EA /* HAIconicDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FA4A43A9CF29420D621C2351 /* HAIconicDemo */ = {
+			isa = PBXGroup;
+			children = (
+				0EDB997A7A1D79C2FBC5F47C /* BrandIconsView.swift */,
+				66B5C1A30B6782CCAB967B8A /* DemoHomeView.swift */,
+				D6220B57C2151B2EB1029996 /* HAIconicDemoApp.swift */,
+				60C020D6F5324069482922B3 /* IconBrowserView.swift */,
+				1F08AA7F49168D89B07CBACF /* IconDetailView.swift */,
+				FF5580A64DAA9FC5440D81A3 /* IconSearch.swift */,
+				F91C8D1836230D9B3729FD20 /* IconStyle.swift */,
+				6C6BC0471E8147AA6008B7FF /* IconStyleButton.swift */,
+				7F491DE618F773CEC3D101DB /* IconStyleView.swift */,
+			);
+			path = HAIconicDemo;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7C816F4A40B9DED6FFCC3895 /* HAIconicDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE5F53BFDB6B098D3816B1BF /* Build configuration list for PBXNativeTarget "HAIconicDemo" */;
+			buildPhases = (
+				412674B625ACCC9FBAFEE5B1 /* Sources */,
+				9A7DC2F13781933B7159793E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HAIconicDemo;
+			packageProductDependencies = (
+				C897523112C6D5FF3FEC5C3A /* HAIconic */,
+			);
+			productName = HAIconicDemo;
+			productReference = D489668B4C86021FD1A813EA /* HAIconicDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D47E81413B65D46AD45F5E80 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7C816F4A40B9DED6FFCC3895 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 8644021A7EC09A896958F156 /* Build configuration list for PBXProject "HAIconicDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 77C02963F6F3FD5C5DC65B9A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2C53F985AE49BF9CE145C027 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F6926AD78EAAF679F55D3D2D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7C816F4A40B9DED6FFCC3895 /* HAIconicDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		412674B625ACCC9FBAFEE5B1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02490798257169CF1C7A506D /* BrandIconsView.swift in Sources */,
+				E15E16CD01854D7DE050E8FC /* DemoHomeView.swift in Sources */,
+				88536702D1971E9C144E4BE0 /* HAIconicDemoApp.swift in Sources */,
+				5C6E981F5415C3E824703E1D /* IconBrowserView.swift in Sources */,
+				304DEB7FB32F8DFBAACD8138 /* IconDetailView.swift in Sources */,
+				6E32EF35BB57A60F3AF82528 /* IconSearch.swift in Sources */,
+				CCBEC5952CFA4961C38E7F7C /* IconStyle.swift in Sources */,
+				CC062DD3343D3746460A6207 /* IconStyleButton.swift in Sources */,
+				5604227D844298D0E66139D3 /* IconStyleView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3A6672073E2A27C16CFCE097 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Icons;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.haiconic.demo";
+				PRODUCT_NAME = HAIconicDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3B8BAF87F0D38A97E18BAA60 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6147133FF48CE1C0E2C8D502 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Icons;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.haiconic.demo";
+				PRODUCT_NAME = HAIconicDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8ADF790B488B6AD314894A41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8644021A7EC09A896958F156 /* Build configuration list for PBXProject "HAIconicDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8ADF790B488B6AD314894A41 /* Debug */,
+				3B8BAF87F0D38A97E18BAA60 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BE5F53BFDB6B098D3816B1BF /* Build configuration list for PBXNativeTarget "HAIconicDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6147133FF48CE1C0E2C8D502 /* Debug */,
+				3A6672073E2A27C16CFCE097 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2C53F985AE49BF9CE145C027 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C897523112C6D5FF3FEC5C3A /* HAIconic */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HAIconic;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D47E81413B65D46AD45F5E80 /* Project object */;
+}
