@@ -187,9 +187,20 @@ struct DashboardMoreInfoHistorySections: View {
                     openEntry = DashboardLogbookEntryTarget(entry: activity[index])
                 }
             }
-            .sheet(item: $openEntry) { target in
-                DashboardLogbookEntryDetails(entry: target.entry, now: now)
-                    .environmentObject(context)
+            // A row has a chevron, so it pushes its details onto the dialog's stack, as the
+            // dialog's other screens do, rather than opening a sheet over it.
+            .navigationDestination(isPresented: Binding(
+                get: { openEntry != nil },
+                set: {
+                    if !$0 {
+                        openEntry = nil
+                    }
+                }
+            )) {
+                if let target = openEntry {
+                    DashboardLogbookEntryDetails(entry: target.entry, now: now, isPushed: true)
+                        .background(Color.haCardBackground.ignoresSafeArea())
+                }
             }
         } else {
             ProgressView()

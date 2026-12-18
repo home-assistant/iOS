@@ -88,6 +88,17 @@ public struct ModeSelectFeature: Equatable, Sendable {
                 "sound_mode", "sound_mode_list", .mediaPlayer, .selectSoundMode,
                 feature: MediaPlayerFeature.selectSoundMode.rawValue, allowsIcons: false, showsLabel: true
             )
+        case .vacuumFanSpeed:
+            self.init(
+                "fan_speed", "fan_speed_list", .vacuum, .setFanSpeed,
+                feature: VacuumFeature.fanSpeed.rawValue, menuIcon: .fanIcon
+            )
+        case .lightEffect:
+            // An effect is set by turning the light on with it.
+            self.init(
+                "effect", "effect_list", .light, .turnOn,
+                feature: 4, allowsIcons: false, menuIcon: .creationIcon
+            )
         default:
             return nil
         }

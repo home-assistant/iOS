@@ -12,55 +12,73 @@ public struct DashboardLogbookEntryDetails: View {
 
     private let entry: HADashboardValue
     private let now: Date
+    private let isPushed: Bool
 
-    public init(entry: HADashboardValue, now: Date) {
+    /// - Parameter isPushed: whether it is pushed onto a navigation stack, as from a row of an
+    ///   entity's details, rather than presented on its own with a close button.
+    public init(entry: HADashboardValue, now: Date, isPushed: Bool = false) {
         self.entry = entry
         self.now = now
+        self.isPushed = isPushed
     }
 
     public var body: some View {
-        let userNames = LogbookCause.userNames(in: context.states.all)
-        let row = LogbookRow(entry: entry, context: context, userNames: userNames)
-        NavigationStack {
-            ScrollView {
-                if let row {
-                    HALogbookDetails(
-                        subject: HALogbookDetails.Subject(
-                            name: row.subject,
-                            context: row.context,
-                            icon: context.logbookIcon(of: row) ?? .puzzleIcon,
-                            isTappable: row.entityId.flatMap(context.states.entity) != nil
-                        ),
-                        change: change(of: row),
-                        time: context.presenter.dateTimeWithSecondsText(row.when),
-                        relativeTime: Self.relative(row.when, now: now, locale: context.presenter.language),
-                        chain: chain.map { chainItems(row: row, rows: $0, userNames: userNames) },
-                        hasFailed: hasFailed,
-                        labels: HALogbookDetails.Labels(
-                            state: context.strings.logbookDetailsState,
-                            event: context.strings.logbookDetailsEvent,
-                            time: context.strings.logbookDetailsTime,
-                            whatHappened: context.strings.logbookDetailsWhatHappened,
-                            noCause: context.strings.logbookDetailsNoCause,
-                            failed: context.strings.logbookDetailsFailed
-                        ),
-                        onOpenSubject: { row.entityId.map(openDetails(ofEntity:)) },
-                        onOpenStep: { item in openDetails(of: item.id) }
-                    )
-                    .padding(DesignSystem.Spaces.two)
-                }
-            }
-            .navigationTitle(context.strings.logbookDetailsTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton()
+        let row = LogbookRow(
+            entry: entry,
+            context: context,
+            userNames: LogbookCause.userNames(in: context.states.all)
+        )
+        Group {
+            if isPushed {
+                content(row: row)
+            } else {
+                NavigationStack {
+                    content(row: row)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                CloseButton()
+                            }
+                        }
                 }
             }
         }
         .task {
             await load(row: row)
         }
+    }
+
+    private func content(row: LogbookRow?) -> some View {
+        let userNames = LogbookCause.userNames(in: context.states.all)
+        return ScrollView {
+            if let row {
+                HALogbookDetails(
+                    subject: HALogbookDetails.Subject(
+                        name: row.subject,
+                        context: row.context,
+                        icon: context.logbookIcon(of: row) ?? .puzzleIcon,
+                        isTappable: row.entityId.flatMap(context.states.entity) != nil
+                    ),
+                    change: change(of: row),
+                    time: context.presenter.dateTimeWithSecondsText(row.when),
+                    relativeTime: Self.relative(row.when, now: now, locale: context.presenter.language),
+                    chain: chain.map { chainItems(row: row, rows: $0, userNames: userNames) },
+                    hasFailed: hasFailed,
+                    labels: HALogbookDetails.Labels(
+                        state: context.strings.logbookDetailsState,
+                        event: context.strings.logbookDetailsEvent,
+                        time: context.strings.logbookDetailsTime,
+                        whatHappened: context.strings.logbookDetailsWhatHappened,
+                        noCause: context.strings.logbookDetailsNoCause,
+                        failed: context.strings.logbookDetailsFailed
+                    ),
+                    onOpenSubject: { row.entityId.map(openDetails(ofEntity:)) },
+                    onOpenStep: { item in openDetails(of: item.id) }
+                )
+                .padding(DesignSystem.Spaces.two)
+            }
+        }
+        .navigationTitle(context.strings.logbookDetailsTitle)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Facts

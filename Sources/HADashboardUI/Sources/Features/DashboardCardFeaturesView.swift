@@ -46,6 +46,20 @@ struct DashboardCardFeaturesView: View {
                         DashboardTrendGraphFeatureView(entity: entity)
                     case .mediaPlayerPlayback:
                         DashboardMediaPlayerPlaybackFeatureView(feature: feature, entity: entity)
+                    case .numericInput:
+                        DashboardNumericInputFeatureView(feature: feature, entity: entity)
+                    case .vacuumCommands:
+                        DashboardCommandsFeatureView(entity: entity, domain: .vacuum) { state, strings in
+                            FeatureCommands.vacuum(state, commands: feature.choices, strings: strings)
+                        }
+                    case .lawnMowerCommands:
+                        DashboardCommandsFeatureView(entity: entity, domain: .lawnMower) { state, strings in
+                            FeatureCommands.lawnMower(state, commands: feature.choices, strings: strings)
+                        }
+                    case .counterActions:
+                        DashboardCommandsFeatureView(entity: entity, domain: .counter) { state, strings in
+                            FeatureCommands.counter(state, actions: feature.choices, strings: strings)
+                        }
                     default:
                         if let mode = ModeSelectFeature(kind: feature.kind) {
                             DashboardModeSelectFeatureView(feature: feature, mode: mode, entity: entity)

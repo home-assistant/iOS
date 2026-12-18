@@ -100,4 +100,47 @@ struct CardFeatureControlsTests {
         #expect(!mode.drawsIcons(style: .icons))
         #expect(ModeSelectFeature(kind: .lightBrightness) == nil)
     }
+
+    @Test func aVacuumShowsStartStopAndHomeByDefaultAsItsStateAllows() throws {
+        // Pause, stop, return home, state, start.
+        let docked = try #require(Fixtures.entity(
+            "vacuum.robo",
+            "docked",
+            ["supported_features": 4 | 8 | 16 | 4096 | 8192]
+        ))
+        let buttons = FeatureCommands.vacuum(docked, commands: nil, strings: DashboardStrings())
+        #expect(buttons.map(\.id) == ["start_pause", "stop", "return_home"])
+        #expect(buttons.map(\.service) == [.start, .stop, .returnToBase])
+        #expect(buttons.map(\.isDisabled) == [false, true, false])
+
+        let cleaning = try #require(Fixtures.entity("vacuum.robo", "cleaning", ["supported_features": 4 | 4096 | 8192]))
+        // Locate is not supported, so it is left out.
+        #expect(FeatureCommands.vacuum(cleaning, commands: ["start_pause", "locate"], strings: DashboardStrings())
+            .map(\.service) == [.pause])
+    }
+
+    @Test func aMowerAndACounterHaveTheirOwnRows() throws {
+        let mower = try #require(Fixtures.entity("lawn_mower.m", "docked", ["supported_features": 1 | 2 | 4]))
+        let row = FeatureCommands.lawnMower(mower, commands: nil, strings: DashboardStrings())
+        #expect(row.map(\.service) == [.startMowing, .dock])
+        #expect(row.map(\.isDisabled) == [false, true])
+
+        let counter = try #require(Fixtures.entity("counter.c", "10", ["maximum": 10, "minimum": 0]))
+        let actions = FeatureCommands.counter(counter, actions: nil, strings: DashboardStrings())
+        #expect(actions.map(\.service) == [.decrement, .reset, .increment])
+        #expect(actions.map(\.isDisabled) == [false, false, true])
+    }
+
+    @Test func aVacuumsFanSpeedAndALightsEffectArePickedLikeModes() throws {
+        let fanSpeed = try #require(ModeSelectFeature(kind: .vacuumFanSpeed))
+        let vacuum = try #require(Fixtures.entity("vacuum.robo", "docked", [
+            "supported_features": 32, "fan_speed_list": ["quiet", "max"], "fan_speed": "max",
+        ]))
+        #expect(fanSpeed.supports(vacuum))
+        #expect(fanSpeed.data(for: "quiet") == ["fan_speed": .string("quiet")])
+
+        let effect = try #require(ModeSelectFeature(kind: .lightEffect))
+        #expect(effect.service == .turnOn)
+        #expect(effect.data(for: "rainbow") == ["effect": .string("rainbow")])
+    }
 }

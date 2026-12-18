@@ -21,6 +21,14 @@ public struct HAControlSwitch: View {
     private let padding: CGFloat
     private let iconSize: CGFloat
     @Binding private var isOn: Bool
+    /// Where the block is along the track while a finger moves it, from its starting edge; `nil`
+    /// when it rests at one end.
+    @State private var dragOffset: CGFloat?
+    /// Where the block was when the finger came down.
+    @State private var dragStart: CGFloat = .zero
+
+    /// A movement shorter than this is a tap, which toggles.
+    private static let tapSlop: CGFloat = 4
 
     /// - Parameter reversed: Starts the block at the far end, so switching on moves it towards the
     ///   leading edge instead of away from it.
@@ -54,65 +62,92 @@ public struct HAControlSwitch: View {
         self.iconSize = iconSize
     }
 
-    /// On tints with the brand colour, off with the disabled grey — the block and the track behind
-    /// it share the colour, the track at 20%.
-    private var tint: Color {
-        isOn ? onColor : offColor
-    }
-
     /// Switching on moves the block to the far end; `reversed` swaps which end that is.
-    private var isAtFarEnd: Bool {
-        isOn != reversed
-    }
-
-    private var layout: AnyLayout {
-        vertical
-            ? AnyLayout(VStackLayout(spacing: .zero))
-            : AnyLayout(HStackLayout(spacing: .zero))
+    private func isFarEnd(on: Bool) -> Bool {
+        on != reversed
     }
 
     public var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(tint.opacity(0.2))
+        GeometryReader { proxy in
+            let size = proxy.size
+            let length = max((vertical ? size.height : size.width) - padding * 2, .zero)
             // The block is half the track, as `.switch .button { width: 50% }` is — not a thumb.
-            // An equally weighted spacer on one side is what splits it, so no measurement is needed.
-            layout {
-                if isAtFarEnd {
-                    Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+            let travel = length / 2
+            let resting = isFarEnd(on: isOn) ? travel : .zero
+            let offset = dragOffset ?? resting
+            // While dragged, the colours follow the side the block is on, as they will once let go.
+            let showsOn = dragOffset.map { isFarEnd(on: true) == ($0 > travel / 2) } ?? isOn
+            let tint = showsOn ? onColor : offColor
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(tint.opacity(0.2))
                 RoundedRectangle(cornerRadius: cornerRadius - padding)
                     .fill(tint)
                     .overlay {
-                        if let icon = isOn ? iconOn : iconOff {
+                        if let icon = showsOn ? iconOn : iconOff {
                             MaterialDesignIconsImage(icon: icon, size: iconSize)
                                 .foregroundStyle(.white)
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if !isAtFarEnd {
-                    Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                    .frame(
+                        width: vertical ? max(size.width - padding * 2, .zero) : travel,
+                        height: vertical ? travel : max(size.height - padding * 2, .zero)
+                    )
+                    .offset(x: vertical ? .zero : offset, y: vertical ? offset : .zero)
+                    .padding(padding)
             }
-            .padding(padding)
+            .contentShape(Rectangle())
+            // From the first touch, as the slider's: a sheet or a list around it does not take
+            // the drag, and a touch that barely moves is a tap.
+            .gesture(
+                DragGesture(minimumDistance: .zero)
+                    .onChanged { gesture in
+                        guard !isDisabled else { return }
+                        let translation = vertical ? gesture.translation.height : gesture.translation.width
+                        if dragOffset == nil {
+                            guard abs(translation) > Self.tapSlop else { return }
+                            dragStart = resting
+                        }
+                        dragOffset = min(max(dragStart + translation, .zero), travel)
+                    }
+                    .onEnded { gesture in
+                        guard !isDisabled else { return }
+                        guard dragOffset != nil else {
+                            set(!isOn)
+                            return
+                        }
+                        let predicted = vertical
+                            ? gesture.predictedEndTranslation.height
+                            : gesture.predictedEndTranslation.width
+                        let end = min(max(dragStart + predicted, .zero), travel)
+                        let on = isFarEnd(on: true) == (end > travel / 2)
+                        withAnimation(DesignSystem.Animation.easeInOutFaster) { dragOffset = nil }
+                        if on != isOn {
+                            set(on)
+                        }
+                    }
+            )
         }
         .frame(
             width: vertical ? thickness : nil,
             height: vertical ? nil : thickness
         )
         .opacity(isDisabled ? 0.5 : 1)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard !isDisabled else { return }
-            HADesignSystemEnvironment.current.playHaptic(.toggle)
-            withAnimation(DesignSystem.Animation.easeInOutFaster) { isOn.toggle() }
-        }
         .accessibilityElement()
         .accessibilityLabel(optional: label)
         // `.isToggle` is iOS 17; the package targets 16, and a button trait plus an on/off value
         // reads the same way to VoiceOver on both.
         .accessibilityAddTraits(.isButton)
         .accessibilityValue(Text(isOn ? "1" : "0"))
+        .accessibilityAction {
+            guard !isDisabled else { return }
+            set(!isOn)
+        }
+    }
+
+    private func set(_ on: Bool) {
+        HADesignSystemEnvironment.current.playHaptic(.toggle)
+        withAnimation(DesignSystem.Animation.easeInOutFaster) { isOn = on }
     }
 }
 
@@ -142,8 +177,13 @@ public struct HAControlSwitch: View {
 }
 
 extension HAControlSwitch: FrontendComponent {
-    public static var frontendComponentName: String { "ha-control-switch" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentName: String {
+        "ha-control-switch"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-08-28"
+    }
 }
 
 #endif
