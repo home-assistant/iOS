@@ -5911,10 +5911,36 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "native_home.unsupported_row.title") }
     }
     public enum Updates {
+      /// Check for updates
+      public static var check: String { return L10n.tr("Localizable", "native_home.updates.check") }
+      /// Apps
+      public static var groupApps: String { return L10n.tr("Localizable", "native_home.updates.group_apps") }
+      /// Home Assistant
+      public static var groupSystem: String { return L10n.tr("Localizable", "native_home.updates.group_system") }
+      /// Installing
+      public static var installing: String { return L10n.tr("Localizable", "native_home.updates.installing") }
+      /// No area
+      public static var noArea: String { return L10n.tr("Localizable", "native_home.updates.no_area") }
+      /// No new updates found
+      public static var noNewUpdates: String { return L10n.tr("Localizable", "native_home.updates.no_new_updates") }
+      /// No updates available
+      public static var noUpdates: String { return L10n.tr("Localizable", "native_home.updates.no_updates") }
       /// Up to date
       public static var `none`: String { return L10n.tr("Localizable", "native_home.updates.none") }
+      /// Not installable
+      public static var notInstallableTitle: String { return L10n.tr("Localizable", "native_home.updates.not_installable_title") }
+      /// Show skipped updates
+      public static var showSkipped: String { return L10n.tr("Localizable", "native_home.updates.show_skipped") }
+      /// Skipped
+      public static var skipped: String { return L10n.tr("Localizable", "native_home.updates.skipped") }
+      /// Skipped updates
+      public static var skippedTitle: String { return L10n.tr("Localizable", "native_home.updates.skipped_title") }
       /// Updates
       public static var title: String { return L10n.tr("Localizable", "native_home.updates.title") }
+      /// Update
+      public static var update: String { return L10n.tr("Localizable", "native_home.updates.update") }
+      /// Update all
+      public static var updateAll: String { return L10n.tr("Localizable", "native_home.updates.update_all") }
       public enum Count {
         /// %li update available
         public static func one(_ p1: Int) -> String {
@@ -5924,6 +5950,16 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.updates.count.other", p1)
         }
+      }
+      public enum NoUpdateEntities {
+        /// You do not have any integrations that provide updates.
+        public static var message: String { return L10n.tr("Localizable", "native_home.updates.no_update_entities.message") }
+        /// Unable to check for updates
+        public static var title: String { return L10n.tr("Localizable", "native_home.updates.no_update_entities.title") }
+      }
+      public enum NotLoaded {
+        /// The integrations that provide updates are not loaded. Try again later.
+        public static var message: String { return L10n.tr("Localizable", "native_home.updates.not_loaded.message") }
       }
     }
     public enum Weather {

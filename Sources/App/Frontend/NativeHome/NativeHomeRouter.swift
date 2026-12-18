@@ -274,6 +274,11 @@ final class NativeHomeRouter: ObservableObject {
     /// yet, which is said: nothing stands in for it.
     func openPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        // One of the settings' pages the app draws: pushed over the screen it was opened from.
+        if let page = NativeConfigPage(address: address), dataSource?.isAdmin == true {
+            push(route: page.route)
+            return
+        }
         switch dataSource?.location(forAddress: address) {
         case .web, .energy, .map:
             // A page of its own (a site in the sidebar or an add-on's interface among them): the
@@ -317,6 +322,17 @@ final class NativeHomeRouter: ObservableObject {
             } else {
                 present(unsupported: L10n.NativeHome.Unsupported.page(address))
             }
+        }
+    }
+
+    /// Pushes a screen over the one on top: inside the sheet when one is up.
+    private func push(route: String) {
+        if areaSheet != nil {
+            if sheetPath.last != route {
+                sheetPath.append(route)
+            }
+        } else if path.last != route {
+            path.append(route)
         }
     }
 
