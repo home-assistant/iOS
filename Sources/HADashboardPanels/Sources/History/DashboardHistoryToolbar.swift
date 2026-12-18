@@ -13,21 +13,37 @@ struct DashboardHistoryToolbar: View {
     let onPickRange: () -> Void
 
     var body: some View {
-        // No line under it: the content scrolls under it, into the bar's soft edge.
-        ScrollView(.horizontal, showsIndicators: false) {
+        // On one row when both fit; the date under the chip on a narrow screen, as the frontend's
+        // toolbar wraps, rather than cut off at the edge. No line under it: the content scrolls
+        // under it, into the bar's soft edge.
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: DesignSystem.Spaces.two) {
-                HAFilterPaneChip(sourcesLabel, isActive: hasSources, action: onSources)
-                HADateRangeNav(
-                    label: presenter.dateRangeText(interval),
-                    isDisabled: isLoading,
-                    onPrevious: { interval = HistoryRange.shift(interval, by: -1, calendar: calendar) },
-                    onNext: { interval = HistoryRange.shift(interval, by: 1, calendar: calendar) },
-                    onPick: onPickRange
-                )
+                sourcesChip
+                dateRange
             }
-            .padding(.horizontal, DesignSystem.Spaces.two)
             .frame(height: 56)
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                sourcesChip
+                dateRange
+            }
+            .padding(.vertical, DesignSystem.Spaces.one)
         }
+        .padding(.horizontal, DesignSystem.Spaces.two)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var sourcesChip: some View {
+        HAFilterPaneChip(sourcesLabel, isActive: hasSources, action: onSources)
+    }
+
+    private var dateRange: some View {
+        HADateRangeNav(
+            label: presenter.dateRangeText(interval),
+            isDisabled: isLoading,
+            onPrevious: { interval = HistoryRange.shift(interval, by: -1, calendar: calendar) },
+            onNext: { interval = HistoryRange.shift(interval, by: 1, calendar: calendar) },
+            onPick: onPickRange
+        )
     }
 
     private var calendar: Calendar {

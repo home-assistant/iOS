@@ -188,22 +188,11 @@ public struct HAHistoryTimeline: View {
                         ),
                         id: \.self
                     ) { mark in
-                        VStack(spacing: Self.axisMarkSpacing) {
-                            Rectangle()
-                                .fill(Color.haDivider)
-                                .frame(width: 1, height: Self.axisMarkHeight)
-                            Text(label(forAxisDate: mark))
-                                .font(.system(
-                                    size: 12,
-                                    weight: isAxisLabelEmphasized?(mark) == true ? .bold : .regular
-                                ))
-                                .foregroundStyle(Color(uiColor: .label))
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                        .position(
+                        AxisMark(
+                            text: label(forAxisDate: mark),
+                            isEmphasized: isAxisLabelEmphasized?(mark) == true,
                             x: proxy.size.width * mark.timeIntervalSince(timelineStart) / totalDuration,
-                            y: Self.axisHeight / 2
+                            width: proxy.size.width
                         )
                     }
                 }
@@ -212,6 +201,39 @@ public struct HAHistoryTimeline: View {
                 .padding(.top, -DesignSystem.Spaces.one)
                 .accessibilityHidden(true)
             }
+        }
+    }
+}
+
+fileprivate extension HAHistoryTimeline {
+    /// A mark of the axis and its time. A time that would cross an edge of the axis is left out,
+    /// as the frontend's chart hides a label that does not fit, rather than cut in half or pushed
+    /// into its neighbour; its mark stays.
+    struct AxisMark: View {
+        let text: String
+        let isEmphasized: Bool
+        let x: CGFloat
+        let width: CGFloat
+        @State private var labelWidth: CGFloat = .zero
+
+        var body: some View {
+            VStack(spacing: HAHistoryTimeline.axisMarkSpacing) {
+                Rectangle()
+                    .fill(Color.haDivider)
+                    .frame(width: 1, height: HAHistoryTimeline.axisMarkHeight)
+                Text(text)
+                    .font(.system(size: 12, weight: isEmphasized ? .bold : .regular))
+                    .foregroundStyle(Color(uiColor: .label))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { labelWidth = $0 }
+                    .opacity(fits ? 1 : 0)
+            }
+            .position(x: x, y: HAHistoryTimeline.axisHeight / 2)
+        }
+
+        private var fits: Bool {
+            x - labelWidth / 2 >= .zero && x + labelWidth / 2 <= width
         }
     }
 }
@@ -246,8 +268,13 @@ private func sampleSegment(_ startHour: Double, _ endHour: Double, _ label: Stri
 }
 
 extension HAHistoryTimeline: FrontendComponent {
-    public static var frontendComponentName: String { "state-history-chart-timeline" }
-    public static var frontendComponentVersion: String { "2026-08-28" }
+    public static var frontendComponentName: String {
+        "state-history-chart-timeline"
+    }
+
+    public static var frontendComponentVersion: String {
+        "2026-08-28"
+    }
 }
 
 #endif
