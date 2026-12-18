@@ -21,4 +21,6 @@ enum NativeDashboardLocation: Hashable {
     case logbook
     /// The to-do lists, which the app draws itself.
     case todo
+    /// The calendars, which the app draws itself.
+    case calendar
 }

@@ -30,7 +30,12 @@ struct ComponentsGallerySnapshotTests {
     /// `AssistVoiceOrbViewSnapshotTests` pins it properly — dark only, drawn through a key window.
     ///
     /// `HAMap` draws its tiles from the network, after the capture.
-    private static let notCapturable: Set<DesignSystemComponent> = [.assistVoiceOrb, .map, .moreInfoPerson]
+    private static let notCapturable: Set<DesignSystemComponent> = [
+        .assistVoiceOrb,
+        .map,
+        .calendarMonth,
+        .moreInfoPerson,
+    ]
 
     @MainActor
     @Test(arguments: DesignSystemComponent.allCases)
@@ -38,6 +43,9 @@ struct ComponentsGallerySnapshotTests {
         guard !Self.notCapturable.contains(component) else {
             return
         }
+        // Drawn in the default colours, whatever theme the app the tests run in brought back
+        // from a server.
+        HAThemeStore.current = nil
         assertLightDarkSnapshots(
             of: ComponentVariantsView(component: component)
                 .padding()

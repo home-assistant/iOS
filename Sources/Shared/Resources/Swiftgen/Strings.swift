@@ -4566,6 +4566,70 @@ public enum L10n {
       /// Showing saved data. Connecting…
       public static var connecting: String { return L10n.tr("Localizable", "native_home.cache.connecting") }
     }
+    public enum Calendar {
+      /// Add event
+      public static var addEvent: String { return L10n.tr("Localizable", "native_home.calendar.add_event") }
+      /// All day
+      public static var allDay: String { return L10n.tr("Localizable", "native_home.calendar.all_day") }
+      /// Calendar
+      public static var calendar: String { return L10n.tr("Localizable", "native_home.calendar.calendar") }
+      /// My calendars
+      public static var calendars: String { return L10n.tr("Localizable", "native_home.calendar.calendars") }
+      /// Delete event
+      public static var deleteEvent: String { return L10n.tr("Localizable", "native_home.calendar.delete_event") }
+      /// Do you want to delete this event?
+      public static var deletePrompt: String { return L10n.tr("Localizable", "native_home.calendar.delete_prompt") }
+      /// Description
+      public static var description: String { return L10n.tr("Localizable", "native_home.calendar.description") }
+      /// Edit event
+      public static var editEvent: String { return L10n.tr("Localizable", "native_home.calendar.edit_event") }
+      /// End
+      public static var end: String { return L10n.tr("Localizable", "native_home.calendar.end") }
+      /// Location
+      public static var location: String { return L10n.tr("Localizable", "native_home.calendar.location") }
+      /// There are no calendars.
+      public static var noCalendars: String { return L10n.tr("Localizable", "native_home.calendar.no_calendars") }
+      /// No events
+      public static var noEvents: String { return L10n.tr("Localizable", "native_home.calendar.no_events") }
+      /// Which events do you want to delete?
+      public static var recurringDeletePrompt: String { return L10n.tr("Localizable", "native_home.calendar.recurring_delete_prompt") }
+      /// Which events do you want to update?
+      public static var recurringUpdatePrompt: String { return L10n.tr("Localizable", "native_home.calendar.recurring_update_prompt") }
+      /// Repeat
+      public static var `repeat`: String { return L10n.tr("Localizable", "native_home.calendar.repeat") }
+      /// Custom
+      public static var repeatCustom: String { return L10n.tr("Localizable", "native_home.calendar.repeat_custom") }
+      /// Daily
+      public static var repeatDaily: String { return L10n.tr("Localizable", "native_home.calendar.repeat_daily") }
+      /// Repeat interval: %li
+      public static func repeatInterval(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.calendar.repeat_interval", p1)
+      }
+      /// Monthly
+      public static var repeatMonthly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_monthly") }
+      /// No repeat
+      public static var repeatNone: String { return L10n.tr("Localizable", "native_home.calendar.repeat_none") }
+      /// Weekly
+      public static var repeatWeekly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_weekly") }
+      /// Yearly
+      public static var repeatYearly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_yearly") }
+      /// Save event
+      public static var save: String { return L10n.tr("Localizable", "native_home.calendar.save") }
+      /// Start
+      public static var start: String { return L10n.tr("Localizable", "native_home.calendar.start") }
+      /// Summary
+      public static var summary: String { return L10n.tr("Localizable", "native_home.calendar.summary") }
+      /// Tentative
+      public static var tentative: String { return L10n.tr("Localizable", "native_home.calendar.tentative") }
+      /// This and all future events
+      public static var thisAndFuture: String { return L10n.tr("Localizable", "native_home.calendar.this_and_future") }
+      /// Only this event
+      public static var thisEvent: String { return L10n.tr("Localizable", "native_home.calendar.this_event") }
+      /// Today
+      public static var today: String { return L10n.tr("Localizable", "native_home.calendar.today") }
+      /// Update event
+      public static var updateEvent: String { return L10n.tr("Localizable", "native_home.calendar.update_event") }
+    }
     public enum CommonControls {
       /// This place will soon fill up with the entities you use most often, based on your activity.
       public static var noData: String { return L10n.tr("Localizable", "native_home.common_controls.no_data") }

@@ -75,4 +75,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case ignoreConfigFlow = "config_entries/ignore_flow"
     /// Moves an item of a to-do list after another one.
     case moveTodoItem = "todo/item/move"
+    /// Adds an event to a calendar.
+    case createCalendarEvent = "calendar/event/create"
+    /// Changes an event of a calendar, or some occurrences of a repeating one.
+    case updateCalendarEvent = "calendar/event/update"
+    /// Removes an event of a calendar, or some occurrences of a repeating one.
+    case deleteCalendarEvent = "calendar/event/delete"
 }

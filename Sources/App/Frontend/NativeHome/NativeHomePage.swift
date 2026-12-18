@@ -68,6 +68,10 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                     barItems
                 }
                 .id(address)
+            case .calendar:
+                NativeCalendarPage(viewModel: viewModel, title: title) {
+                    barItems
+                }
             case .map:
                 NativeMapPage(viewModel: viewModel, title: title) {
                     barItems

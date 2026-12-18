@@ -378,6 +378,50 @@ struct DashboardServerClient {
         }
     }
 
+    /// Follows a calendar's events over a stretch for as long as the stream is read.
+    func calendarEvents(of entityId: String, from start: Date, to end: Date) -> AsyncStream<[HADashboardValue]> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            let formatter = ISO8601DateFormatter()
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .calendarEvents,
+                data: [
+                    "entity_id": entityId,
+                    "start": formatter.string(from: start),
+                    "end": formatter.string(from: end),
+                ]
+            ) { message in
+                continuation.yield(message["events"]?.arrayValue ?? [])
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
+    /// Adds, changes or removes an event. The error to say when it failed.
+    func changeCalendarEvent(_ action: CalendarEventAction) async -> String? {
+        let command: DashboardServerCommand = switch action {
+        case .create: .createCalendarEvent
+        case .update: .updateCalendarEvent
+        case .delete: .deleteCalendarEvent
+        }
+        do {
+            _ = try await ChangeCalendarEventAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: action.data.jsonText ?? "{}"
+            ).perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: changing a calendar event failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.

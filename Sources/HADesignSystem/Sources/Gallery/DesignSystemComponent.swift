@@ -152,6 +152,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case cardWash
     case webFrameCard
     case map
+    case calendarMonth
     case dateRangeNav
     case filterPaneChip
     case logbookList
@@ -351,6 +352,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
         case .map: "ha-map"
+        case .calendarMonth: HACalendarMonthView.frontendComponentName
         case .dateRangeNav: HADateRangeNav.frontendComponentName
         case .filterPaneChip: HAFilterPaneChip.frontendComponentName
         case .logbookList: HALogbookList.frontendComponentName
@@ -548,6 +550,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
         case .map: "2026-11-25"
+        case .calendarMonth: HACalendarMonthView.frontendComponentVersion
         case .dateRangeNav: HADateRangeNav.frontendComponentVersion
         case .filterPaneChip: HAFilterPaneChip.frontendComponentVersion
         case .logbookList: HALogbookList.frontendComponentVersion
@@ -744,6 +747,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: "Card Wash"
         case .webFrameCard: "Web Frame Card"
         case .map: "Map"
+        case .calendarMonth: "Calendar Month"
         case .dateRangeNav: "Date Range Nav"
         case .filterPaneChip: "Filter Pane Chip"
         case .logbookList: "Logbook List"
@@ -831,7 +835,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
              .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
-             .webFrameCard, .map, .logbookList, .logbookChain,
+             .webFrameCard, .map, .calendarMonth, .logbookList, .logbookChain,
              .logbookDetails, .mapOverview:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
@@ -3247,6 +3251,20 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         onSettings: {}
                     )
                     .frame(height: 300)
+                },
+            ]
+        case .calendarMonth:
+            [
+                .init("Days with events") {
+                    HACalendarMonthView(
+                        selection: .constant(DateComponents(year: 2026, month: 12, day: 18)),
+                        visibleMonth: .constant(DateComponents(year: 2026, month: 12)),
+                        dots: [
+                            DateComponents(year: 2026, month: 12, day: 18): [.blue, .orange],
+                            DateComponents(year: 2026, month: 12, day: 24): [.green],
+                        ],
+                        calendar: Calendar(identifier: .gregorian)
+                    )
                 },
             ]
         case .map:

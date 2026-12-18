@@ -111,6 +111,16 @@ public final class DashboardContext: ObservableObject {
         nil
     }
 
+    /// Follows a calendar's events over a stretch for as long as the stream is read: each element
+    /// is every event, as the server sends them. Set by whoever hosts the dashboard.
+    public var calendarEvents: (_ entityId: String, _ start: Date, _ end: Date) -> AsyncStream<[HADashboardValue]> = {
+        _, _, _ in AsyncStream { $0.finish() }
+    }
+
+    /// Creates, changes or removes an event. Set by whoever hosts the dashboard; the error to say
+    /// when it failed.
+    public var changeCalendarEvent: (_ action: CalendarEventAction) async -> String? = { _ in nil }
+
     private var updateEntityIds: [String] = []
 
     /// `UpdateEntityFeature.INSTALL`.
