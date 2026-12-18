@@ -1,0 +1,122 @@
+▿ EnergyUsageGraph
+  - compareSeries: 0 elements
+  ▿ netCost: Optional<Double>
+    - some: 0.81
+  ▿ series: 7 elements
+    ▿ EnergyUsageSeries
+      ▿ colorIndex: Optional<Int>
+        - some: 0
+      - id: "bat.in-to_battery"
+      - kind: EnergyUsageSeriesKind.toBattery
+      ▿ label: EnergyLabel
+        - statistic: "bat.in"
+      ▿ points: 3 elements
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T08:00:00Z
+          - value: -0.5
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T09:00:00Z
+          - value: -1.0
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T10:00:00Z
+          - value: 0.0
+      ▿ statistic: Optional<String>
+        - some: "bat.in"
+    ▿ EnergyUsageSeries
+      ▿ colorIndex: Optional<Int>
+        - some: 0
+      - id: "grid.out-to_grid"
+      - kind: EnergyUsageSeriesKind.toGrid
+      ▿ label: EnergyLabel
+        ▿ phrased: (2 elements)
+          - .0: EnergyPhrase.namedGridExported
+          ▿ name: EnergyLabel
+            - name: "Main"
+      ▿ points: 3 elements
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T08:00:00Z
+          - value: 0.0
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T09:00:00Z
+          - value: -1.5
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T10:00:00Z
+          - value: -0.3
+      ▿ statistic: Optional<String>
+        - some: "grid.out"
+    ▿ EnergyUsageSeries
+      - colorIndex: Optional<Int>.none
+      - id: "used_solar-used_solar"
+      - kind: EnergyUsageSeriesKind.usedSolar
+      ▿ label: EnergyLabel
+        - phrase: EnergyPhrase.consumedSolar
+      ▿ points: 3 elements
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T08:00:00Z
+          - value: 0.0
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T09:00:00Z
+          - value: 0.5
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T10:00:00Z
+          - value: 0.7
+      - statistic: Optional<String>.none
+    ▿ EnergyUsageSeries
+      ▿ colorIndex: Optional<Int>
+        - some: 0
+      - id: "bat.out-from_battery"
+      - kind: EnergyUsageSeriesKind.fromBattery
+      ▿ label: EnergyLabel
+        - statistic: "bat.out"
+      ▿ points: 3 elements
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T08:00:00Z
+          - value: 0.2
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T09:00:00Z
+          - value: 0.0
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T10:00:00Z
+          - value: 1.1
+      ▿ statistic: Optional<String>
+        - some: "bat.out"
+    ▿ EnergyUsageSeries
+      - colorIndex: Optional<Int>.none
+      - id: "used_battery-used_battery"
+      - kind: EnergyUsageSeriesKind.usedBattery
+      ▿ label: EnergyLabel
+        - phrase: EnergyPhrase.consumedBattery
+      - points: 0 elements
+      - statistic: Optional<String>.none
+    ▿ EnergyUsageSeries
+      ▿ colorIndex: Optional<Int>
+        - some: 0
+      - id: "grid.in-from_grid"
+      - kind: EnergyUsageSeriesKind.fromGrid
+      ▿ label: EnergyLabel
+        ▿ phrased: (2 elements)
+          - .0: EnergyPhrase.namedGridConsumed
+          ▿ name: EnergyLabel
+            - name: "Main"
+      ▿ points: 3 elements
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T08:00:00Z
+          - value: 0.7
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T09:00:00Z
+          - value: 0.1
+        ▿ EnergyChartPoint
+          - start: 2027-01-15T10:00:00Z
+          - value: 2.0
+      ▿ statistic: Optional<String>
+        - some: "grid.in"
+    ▿ EnergyUsageSeries
+      - colorIndex: Optional<Int>.none
+      - id: "used_grid-used_grid"
+      - kind: EnergyUsageSeriesKind.usedGrid
+      ▿ label: EnergyLabel
+        - phrase: EnergyPhrase.combinedFromGrid
+      - points: 0 elements
+      - statistic: Optional<String>.none
+  ▿ totalConsumption: Optional<Double>
+    - some: 5.3

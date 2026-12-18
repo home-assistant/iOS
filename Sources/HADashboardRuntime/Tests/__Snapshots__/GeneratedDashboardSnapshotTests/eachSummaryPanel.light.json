@@ -1,0 +1,536 @@
+{
+  "max_columns" : 2,
+  "path" : "light",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "heading" : "Ground floor",
+          "icon" : "mdi:home-floor-0",
+          "type" : "heading"
+        },
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Living room",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.ceiling",
+                    "light.floor_lamp"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.ceiling",
+                          "state" : "on"
+                        },
+                        {
+                          "condition" : "state",
+                          "entity" : "light.floor_lamp",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Living room",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.ceiling",
+                    "light.floor_lamp"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.ceiling",
+                      "state" : "on"
+                    },
+                    {
+                      "condition" : "state",
+                      "entity" : "light.floor_lamp",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Living room",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        },
+        {
+          "color" : "amber",
+          "entities" : [
+            "light.ceiling",
+            "light.floor_lamp"
+          ],
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 1
+          },
+          "type" : "toggle-group",
+          "visibility" : [
+            {
+              "condition" : "view_columns",
+              "min" : 2
+            }
+          ]
+        },
+        {
+          "entity" : "light.ceiling",
+          "type" : "tile"
+        },
+        {
+          "entity" : "light.floor_lamp",
+          "type" : "tile"
+        },
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Kitchen",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.kitchen"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.kitchen",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Kitchen",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.kitchen"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.kitchen",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Kitchen",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        },
+        {
+          "color" : "amber",
+          "entities" : [
+            "light.kitchen"
+          ],
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 1
+          },
+          "type" : "toggle-group",
+          "visibility" : [
+            {
+              "condition" : "view_columns",
+              "min" : 2
+            }
+          ]
+        },
+        {
+          "entity" : "light.kitchen",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "First floor",
+          "icon" : "mdi:home-floor-1",
+          "type" : "heading"
+        },
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Bedroom",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.bedside"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.bedside",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Bedroom",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.bedside"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.bedside",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Bedroom",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        },
+        {
+          "color" : "amber",
+          "entities" : [
+            "light.bedside"
+          ],
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 1
+          },
+          "type" : "toggle-group",
+          "visibility" : [
+            {
+              "condition" : "view_columns",
+              "min" : 2
+            }
+          ]
+        },
+        {
+          "entity" : "light.bedside",
+          "type" : "tile"
+        },
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Office",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.desk"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.desk",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Office",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.desk"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.desk",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Office",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        },
+        {
+          "color" : "amber",
+          "entities" : [
+            "light.desk"
+          ],
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 1
+          },
+          "type" : "toggle-group",
+          "visibility" : [
+            {
+              "condition" : "view_columns",
+              "min" : 2
+            }
+          ]
+        },
+        {
+          "entity" : "light.desk",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "Other areas",
+          "type" : "heading"
+        },
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Garden",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.garden"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.garden",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Garden",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.garden"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "view_columns",
+                  "max" : 1
+                },
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.garden",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Garden",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        },
+        {
+          "color" : "amber",
+          "entities" : [
+            "light.garden"
+          ],
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 1
+          },
+          "type" : "toggle-group",
+          "visibility" : [
+            {
+              "condition" : "view_columns",
+              "min" : 2
+            }
+          ]
+        },
+        {
+          "entity" : "light.garden",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    }
+  ],
+  "type" : "sections"
+}

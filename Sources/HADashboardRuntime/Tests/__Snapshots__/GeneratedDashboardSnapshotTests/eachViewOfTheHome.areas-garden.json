@@ -1,0 +1,135 @@
+{
+  "badges" : [
+
+  ],
+  "header" : {
+    "badges_position" : "bottom"
+  },
+  "max_columns" : 3,
+  "path" : "areas-garden",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Garden",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.garden"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.garden",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Garden",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.garden"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.garden",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Lights",
+          "icon" : "mdi:lamps",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/light?historyBack=1"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "light.garden",
+          "type" : "tile"
+        }
+      ],
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        }
+      ],
+      "column_span" : 3,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "badges" : [
+            {
+              "entity" : "sensor.mower_battery",
+              "tap_action" : {
+                "action" : "more-info"
+              },
+              "type" : "entity"
+            }
+          ],
+          "heading" : "Mower",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/config/devices/device/mower"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "lawn_mower.mower",
+          "name" : {
+            "type" : "entity"
+          },
+          "type" : "tile"
+        }
+      ],
+      "type" : "grid"
+    }
+  ],
+  "subview" : true,
+  "title" : "Garden",
+  "type" : "sections"
+}

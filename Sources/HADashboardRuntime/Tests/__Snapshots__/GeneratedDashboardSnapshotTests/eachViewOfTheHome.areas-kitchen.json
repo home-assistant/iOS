@@ -1,0 +1,129 @@
+{
+  "badges" : [
+
+  ],
+  "header" : {
+    "badges_position" : "bottom"
+  },
+  "max_columns" : 3,
+  "path" : "areas-kitchen",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "badges" : [
+            {
+              "icon" : "mdi:power",
+              "label" : "Off, turn on all lights in Kitchen",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_on",
+                "target" : {
+                  "entity_id" : [
+                    "light.kitchen"
+                  ]
+                }
+              },
+              "text" : "Off",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "not",
+                  "conditions" : [
+                    {
+                      "condition" : "or",
+                      "conditions" : [
+                        {
+                          "condition" : "state",
+                          "entity" : "light.kitchen",
+                          "state" : "on"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "color" : "orange",
+              "icon" : "mdi:power",
+              "label" : "On, turn off all lights in Kitchen",
+              "tap_action" : {
+                "action" : "perform-action",
+                "perform_action" : "light.turn_off",
+                "target" : {
+                  "entity_id" : [
+                    "light.kitchen"
+                  ]
+                }
+              },
+              "text" : "On",
+              "type" : "button",
+              "visibility" : [
+                {
+                  "condition" : "or",
+                  "conditions" : [
+                    {
+                      "condition" : "state",
+                      "entity" : "light.kitchen",
+                      "state" : "on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "heading" : "Lights",
+          "icon" : "mdi:lamps",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/light?historyBack=1"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "light.kitchen",
+          "type" : "tile"
+        }
+      ],
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "",
+          "heading_style" : "subtitle",
+          "type" : "heading"
+        }
+      ],
+      "column_span" : 3,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "badges" : [
+
+          ],
+          "heading" : "Coffee machine",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/config/devices/device/coffee"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "switch.coffee_machine",
+          "name" : {
+            "type" : "entity"
+          },
+          "type" : "tile"
+        }
+      ],
+      "type" : "grid"
+    }
+  ],
+  "subview" : true,
+  "title" : "Kitchen",
+  "type" : "sections"
+}

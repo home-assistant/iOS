@@ -1,0 +1,39 @@
+▿ EnergyDevicesTotals
+  ▿ entries: 4 elements
+    ▿ EnergyDeviceTotal
+      - compareValue: Optional<Double>.none
+      ▿ label: EnergyLabel
+        - name: "Heat pump"
+      ▿ paletteIndex: Optional<Int>
+        - some: 0
+      ▿ statistic: Optional<String>
+        - some: "heat_pump"
+      - value: 2.5999999999999996
+    ▿ EnergyDeviceTotal
+      - compareValue: Optional<Double>.none
+      ▿ label: EnergyLabel
+        - phrase: EnergyPhrase.untrackedConsumption
+      - paletteIndex: Optional<Int>.none
+      - statistic: Optional<String>.none
+      - value: 1.4000000000000004
+    ▿ EnergyDeviceTotal
+      - compareValue: Optional<Double>.none
+      ▿ label: EnergyLabel
+        - device: "dryer"
+      ▿ paletteIndex: Optional<Int>
+        - some: 2
+      ▿ statistic: Optional<String>
+        - some: "dryer"
+      - value: 0.7
+    ▿ EnergyDeviceTotal
+      - compareValue: Optional<Double>.none
+      ▿ label: EnergyLabel
+        ▿ suffixed: (2 elements)
+          ▿ .0: EnergyLabel
+            - device: "washer"
+          - .1: EnergyPhrase.untracked
+      ▿ paletteIndex: Optional<Int>
+        - some: 1
+      ▿ statistic: Optional<String>
+        - some: "washer"
+      - value: 0.6000000000000001

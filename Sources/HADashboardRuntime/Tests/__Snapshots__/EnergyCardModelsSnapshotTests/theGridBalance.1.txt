@@ -1,0 +1,4 @@
+▿ EnergyGridBalance
+  - exported: 1.8
+  - imported: 3.3
+  - net: 1.4999999999999998

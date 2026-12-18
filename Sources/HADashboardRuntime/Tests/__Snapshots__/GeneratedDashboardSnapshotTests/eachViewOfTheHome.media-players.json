@@ -1,0 +1,34 @@
+{
+  "icon" : "mdi:multimedia",
+  "max_columns" : 2,
+  "path" : "media-players",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "heading" : "Ground floor",
+          "icon" : "mdi:home-floor-0",
+          "type" : "heading"
+        },
+        {
+          "heading" : "Living room",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "areas-living_room"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "media_player.tv",
+          "type" : "media-control"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    }
+  ],
+  "subview" : true,
+  "title" : "Media players",
+  "type" : "sections"
+}

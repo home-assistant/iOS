@@ -1,0 +1,16 @@
+{
+  "cards" : [
+    {
+      "content" : "There are no unassigned devices left. All devices are organized into areas.",
+      "content_only" : true,
+      "icon" : "mdi:check-all",
+      "title" : "All devices are organized",
+      "type" : "empty-state"
+    }
+  ],
+  "icon" : "mdi:devices",
+  "path" : "other-devices",
+  "subview" : true,
+  "title" : "Devices",
+  "type" : "panel"
+}

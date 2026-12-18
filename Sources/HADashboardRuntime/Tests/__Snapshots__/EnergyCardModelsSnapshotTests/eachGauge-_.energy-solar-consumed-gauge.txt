@@ -1,0 +1,13 @@
+▿ EnergyGauge
+  - isHidden: false
+  - kind: EnergyGaugeKind.solarConsumed
+  - netEnergy: Optional<Double>.none
+  ▿ severity: Optional<EnergyGaugeSeverity>
+    - some: EnergyGaugeSeverity.normal
+  ▿ text: Optional<EnergyGaugeText>
+    - some: EnergyGaugeText.selfConsumedSolar
+  ▿ tooltip: 2 elements
+    - EnergyGaugeText.solarConsumedTooltip
+    - EnergyGaugeText.solarConsumedBatteryTooltip
+  ▿ value: Optional<Double>
+    - some: 55.00000000000001

@@ -1,0 +1,105 @@
+▿ 1 element
+  ▿ EnergyDashboardView
+    - badges: 0 elements
+    - isDense: false
+    - maxColumns: Optional<Int>.none
+    - path: EnergyViewPath.electricity
+    ▿ sections: 4 elements
+      ▿ EnergyDashboardSection
+        ▿ cards: 1 element
+          ▿ EnergyPlacedCard
+            - card: EnergyCard.distribution
+            - width: EnergyCardWidth.automatic
+        - columnSpan: 1
+        - onlyOnSmallScreens: true
+      ▿ EnergyDashboardSection
+        ▿ cards: 1 element
+          ▿ EnergyPlacedCard
+            - card: EnergyCard.gridBalance
+            - width: EnergyCardWidth.automatic
+        - columnSpan: 1
+        - onlyOnSmallScreens: true
+      ▿ EnergyDashboardSection
+        ▿ cards: 4 elements
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              - gauge: EnergyGaugeKind.gridNeutrality
+            ▿ width: EnergyCardWidth
+              - columns: 6
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              - gauge: EnergyGaugeKind.solarConsumed
+            ▿ width: EnergyCardWidth
+              - columns: 6
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              - gauge: EnergyGaugeKind.selfSufficiency
+            ▿ width: EnergyCardWidth
+              - columns: 6
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              - gauge: EnergyGaugeKind.carbonConsumed
+            ▿ width: EnergyCardWidth
+              - columns: 6
+        - columnSpan: 1
+        - onlyOnSmallScreens: true
+      ▿ EnergyDashboardSection
+        ▿ cards: 7 elements
+          ▿ EnergyPlacedCard
+            - card: EnergyCard.compare
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              ▿ usageGraph: (1 element)
+                - combine: Optional<Bool>.none
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              ▿ solarGraph: (1 element)
+                - combine: Optional<Bool>.none
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              ▿ sourcesTable: (3 elements)
+                ▿ types: Optional<Array<EnergySourceKind>>
+                  ▿ some: 4 elements
+                    - EnergySourceKind.grid
+                    - EnergySourceKind.solar
+                    - EnergySourceKind.battery
+                    - EnergySourceKind.home
+                - onlyTotals: false
+                - combine: Optional<Bool>.none
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            - card: EnergyCard.devicesDetailGraph
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            - card: EnergyCard.devicesGraph
+            ▿ width: EnergyCardWidth
+              - columns: 36
+          ▿ EnergyPlacedCard
+            ▿ card: EnergyCard
+              ▿ energySankey: (1 element)
+                - groupByFloorAndArea: true
+            ▿ width: EnergyCardWidth
+              - columns: 36
+        - columnSpan: 3
+        - onlyOnSmallScreens: false
+    - showsCombineSourcesToggle: false
+    - showsDateSelection: true
+    ▿ sidebar: 3 elements
+      - EnergyCard.distribution
+      - EnergyCard.gridBalance
+      ▿ EnergyCard
+        ▿ gaugeGrid: (2 elements)
+          ▿ .0: 4 elements
+            - EnergyGaugeKind.gridNeutrality
+            - EnergyGaugeKind.solarConsumed
+            - EnergyGaugeKind.selfSufficiency
+            - EnergyGaugeKind.carbonConsumed
+          - columns: 2

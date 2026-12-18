@@ -1,0 +1,282 @@
+▿ 21 elements
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-alarm_control_panel-armed_home-color"
+        - "--state-alarm_control_panel-active-color"
+        - "--state-active-color"
+    - entityId: "alarm_control_panel.home"
+    - isActive: true
+    - name: "Alarm"
+    - state: "armed_home"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 4 elements
+        - "--state-binary_sensor-door-off-color"
+        - "--state-binary_sensor-off-color"
+        - "--state-binary_sensor-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "binary_sensor.front_door"
+    - isActive: false
+    - name: "Front door"
+    - state: "off"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 4 elements
+        - "--state-binary_sensor-smoke-off-color"
+        - "--state-binary_sensor-off-color"
+        - "--state-binary_sensor-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "binary_sensor.smoke"
+    - isActive: false
+    - name: "Smoke"
+    - state: "off"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-climate-heat-color"
+        - "--state-climate-active-color"
+        - "--state-active-color"
+    - entityId: "climate.living_room"
+    - isActive: true
+    - name: "Thermostat"
+    - state: "heat"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 4 elements
+        - "--state-cover-blind-closed-color"
+        - "--state-cover-closed-color"
+        - "--state-cover-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "cover.bedroom_blinds"
+    - isActive: false
+    - name: "Bedroom blinds"
+    - state: "closed"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-lawn_mower-docked-color"
+        - "--state-lawn_mower-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "lawn_mower.mower"
+    - isActive: false
+    - name: "Mower"
+    - state: "docked"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-light-off-color"
+        - "--state-light-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "light.bedside"
+    - isActive: false
+    - name: "Bedside lamp"
+    - state: "off"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-light-on-color"
+        - "--state-light-active-color"
+        - "--state-active-color"
+    - entityId: "light.ceiling"
+    - isActive: true
+    - name: "Ceiling"
+    - state: "on"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-light-off-color"
+        - "--state-light-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "light.desk"
+    - isActive: false
+    - name: "Desk lamp"
+    - state: "off"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-light-off-color"
+        - "--state-light-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "light.floor_lamp"
+    - isActive: false
+    - name: "Floor lamp"
+    - state: "off"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 1 element
+        - "--state-unavailable-color"
+    - entityId: "light.garden"
+    - isActive: false
+    - name: "Garden lights"
+    - state: "Unavailable"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-light-on-color"
+        - "--state-light-active-color"
+        - "--state-active-color"
+    - entityId: "light.kitchen"
+    - isActive: true
+    - name: "Kitchen lights"
+    - state: "on"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.inactive
+      - isActive: false
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-lock-locked-color"
+        - "--state-lock-inactive-color"
+        - "--state-inactive-color"
+    - entityId: "lock.front_door"
+    - isActive: false
+    - name: "Front door lock"
+    - state: "locked"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-media_player-playing-color"
+        - "--state-media_player-active-color"
+        - "--state-active-color"
+    - entityId: "media_player.tv"
+    - isActive: true
+    - name: "Living room TV"
+    - state: "playing"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      - themeVariables: 0 elements
+    - entityId: "person.alex"
+    - isActive: true
+    - name: "Alex"
+    - state: "home"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      - themeVariables: 0 elements
+    - entityId: "sensor.coffee_machine_power"
+    - isActive: true
+    - name: "Coffee machine Power use"
+    - state: "1,450 W"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      - themeVariables: 0 elements
+    - entityId: "sensor.living_room_humidity"
+    - isActive: true
+    - name: "Living room humidity"
+    - state: "47%"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      - themeVariables: 0 elements
+    - entityId: "sensor.living_room_temperature"
+    - isActive: true
+    - name: "Living room temperature"
+    - state: "20.5 °C"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 1 element
+        - "--state-sensor-battery-low-color"
+    - entityId: "sensor.mower_battery"
+    - isActive: true
+    - name: "Mower Battery"
+    - state: "18%"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-switch-on-color"
+        - "--state-switch-active-color"
+        - "--state-active-color"
+    - entityId: "switch.coffee_machine"
+    - isActive: true
+    - name: "Coffee machine Power"
+    - state: "on"
+  ▿ EntityReading
+    ▿ color: DashboardEntityColor
+      - configuredName: Optional<String>.none
+      - fallback: StateColorVariable.icon
+      - isActive: true
+      - lightRGB: Optional<Array<Double>>.none
+      ▿ themeVariables: 3 elements
+        - "--state-weather-rainy-color"
+        - "--state-weather-active-color"
+        - "--state-active-color"
+    - entityId: "weather.home"
+    - isActive: true
+    - name: "Home"
+    - state: "rainy"

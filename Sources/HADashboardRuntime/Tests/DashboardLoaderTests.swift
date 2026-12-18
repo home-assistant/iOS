@@ -114,4 +114,90 @@ struct DashboardLoaderTests {
         #expect(data.themes.themes["Ocean"]?.variables == ["primary-color": "#0b5394"])
         #expect(data.themeSettings == ThemeSettings(theme: "Ocean", dark: true))
     }
+
+    @Test func aServerIsAskedAboutEnergyAndPredictionsOnlyWhenItRunsThem() async throws {
+        let server = Server([
+            .areas: [],
+            .entities: ["entities": []],
+            .energyPreferences: ["energy_sources": [["type": "solar", "stat_energy_from": "sensor.solar"]]],
+            .commonControls: ["entities": ["light.a"]],
+        ])
+        let responses = try #require(await DashboardLoader(server: server).registryResponses(
+            over: [:],
+            components: [ServerComponent.energy.rawValue, ServerComponent.usagePrediction.rawValue],
+            fallbackLanguage: "en"
+        ))
+
+        #expect(server.questions.contains(.energyPreferences))
+        #expect(server.questions.contains(.commonControls))
+        #expect(responses[Key.energy]?["energy_sources"]?.arrayValue?.count == 1)
+        #expect(responses[Key.prediction] == ["entities": ["light.a"]])
+    }
+
+    @Test func withoutAProfileLanguageTheNamesAreReadInTheFallbackOne() async throws {
+        let server = Server([
+            .areas: [],
+            .entities: ["entities": []],
+            .translations(language: "de", category: .entity): ["resources": ["a": "An"]],
+        ])
+        let responses = try #require(await DashboardLoader(server: server).registryResponses(
+            over: [Key.locale: ["language": "nl"]],
+            components: [],
+            fallbackLanguage: "de"
+        ))
+
+        #expect(server.questions.contains(.translations(language: "de", category: .entity)))
+        #expect(!server.questions.contains(.translations(language: "nl", category: .entity)))
+        #expect(responses[Key.translations] == ["a": "An"])
+        // No profile data at all leaves the formats there were.
+        #expect(responses[Key.locale] == ["language": "nl"])
+    }
+
+    @Test func translationsThatDidNotComeLeaveTheOnesThereWere() async throws {
+        let server = Server([.areas: [], .entities: ["entities": []]])
+        let responses = try #require(await DashboardLoader(server: server).registryResponses(
+            over: [Key.translations: ["a": "Aan"], Key.themes: ["themes": [:]]],
+            components: [],
+            fallbackLanguage: "en"
+        ))
+
+        #expect(responses[Key.translations] == ["a": "Aan"])
+        #expect(responses[Key.themes] == ["themes": [:]])
+    }
+
+    @Test func theDiscoveredDevicesAreNamedInTheIntegrationsOwnWords() async {
+        let server = Server([
+            .integrationTranslations(language: "en", category: .config, integrations: ["hue", "shelly"]): [
+                "resources": ["component.hue.config.flow_title": "Hue Bridge ({host})"],
+            ],
+            .integrationTranslations(language: "en", category: .title, integrations: ["hue", "shelly"]): [
+                "resources": ["component.hue.title": "Philips Hue", "component.shelly.title": "Shelly"],
+            ],
+        ])
+        let loader = DashboardLoader(server: server)
+
+        // Asked for in name order, whatever order they come in.
+        #expect(await loader.configTranslations(language: "en", integrations: ["shelly", "hue"]) == [
+            "component.hue.config.flow_title": "Hue Bridge ({host})",
+            "component.hue.title": "Philips Hue",
+            "component.shelly.title": "Shelly",
+        ])
+        #expect(await loader.configTranslations(language: "en", integrations: []) == [:])
+        #expect(server.questions.count == 2)
+    }
+
+    @Test func theRepairsComeWithTheirWords() async throws {
+        let server = Server([
+            .repairs: ["issues": [["domain": "demo", "issue_id": "old", "translation_key": "old"]]],
+            .translations(language: "en", category: .issues): [
+                "resources": ["component.demo.issues.old.title": "Something is old"],
+            ],
+        ])
+
+        let page = try #require(await DashboardLoader(server: server).repairs(language: "en"))
+
+        #expect(page.issues.map(\.issueId) == ["old"])
+        #expect(page.title(of: page.issues[0]) == "Something is old")
+        #expect(await DashboardLoader(server: Server([:])).repairs(language: "en") == nil)
+    }
 }

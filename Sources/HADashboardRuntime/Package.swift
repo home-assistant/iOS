@@ -19,6 +19,9 @@ let package = Package(
         .package(path: "../HAEntityDisplay"),
         .package(path: "../HAIconic"),
         .package(path: "../HAVocabulary"),
+        // Test-only: the snapshot references of what the runtime works out. Pinned exactly so a
+        // minor release changing how values are written cannot fail every reference at once.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(
@@ -35,8 +38,12 @@ let package = Package(
         ),
         .testTarget(
             name: "HADashboardRuntimeTests",
-            dependencies: ["HADashboardRuntime"],
-            path: "Tests"
+            dependencies: [
+                "HADashboardRuntime",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )

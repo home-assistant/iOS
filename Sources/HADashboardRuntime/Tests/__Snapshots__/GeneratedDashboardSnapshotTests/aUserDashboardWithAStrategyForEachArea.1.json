@@ -1,0 +1,21 @@
+[
+  {
+    "strategy" : {
+      "area" : "living_room",
+      "type" : "area"
+    },
+    "title" : "Living room"
+  },
+  {
+    "cards" : [
+      {
+        "entity" : "light.kitchen",
+        "type" : "tile"
+      },
+      {
+        "type" : "custom:mushroom-card"
+      }
+    ],
+    "title" : "Kitchen"
+  }
+]
