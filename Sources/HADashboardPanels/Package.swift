@@ -21,6 +21,9 @@ let package = Package(
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
         .package(path: "../HADashboardUI"),
+        // Test-only: the pages' snapshot references. Pinned exactly so a minor release changing how
+        // images are rendered or compared cannot fail every reference at once.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(
@@ -34,8 +37,13 @@ let package = Package(
         ),
         .testTarget(
             name: "HADashboardPanelsTests",
-            dependencies: ["HADashboardPanels"],
-            path: "Tests"
+            dependencies: [
+                "HADashboardPanels",
+                "SFSafeSymbols",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )
