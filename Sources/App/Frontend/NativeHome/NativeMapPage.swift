@@ -3,26 +3,45 @@ import Shared
 import SwiftUI
 
 /// The map dashboard, drawn by the app: the map card of the frontend's map strategy in its panel
-/// view, with its overview drawer. People, devices and zones are listed by tab; tapping one, on
-/// the map or in the list, selects it: the map focuses on it and the drawer shows it with its
-/// activity. Anything else on the map opens its details.
+/// view, under a bar that is no more than a blur at its edge, with its overview (people, devices
+/// and zones, by tab) in a sheet of the system's. Tapping one, on the map or in the list, selects
+/// it: the map focuses on it and the sheet shows it with its activity. Anything else on the map
+/// opens its details.
+///
+/// The sheet covers the tab bar, so it is up only when asked for (with the list button, or by
+/// selecting something) where the tab bar is at the foot, and from the start where it is not.
 struct NativeMapPage<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
-    @ObservedObject private var states: DashboardStateStore
+    /// Not observed: the places and the overview are worked out again when the states move, and
+    /// kept, so that a state that moves without changing them redraws nothing.
+    private let states: DashboardStateStore
+    @State private var mapPlaces: [MapPlace] = []
+    @State private var rows: [MapOverviewTab: [MapOverviewRow]] = [:]
     @State private var selectedID: String?
     @State private var tab = MapOverviewTab.people.rawValue
-    @State private var drawer = HABottomDrawerPosition.half
+    @State private var detent = Self.peekDetent
+    /// How much of the screen the sheet covers, which the map's fits leave free.
+    @State private var sheetHeight: CGFloat = 0
     @State private var activity: [HAMapActivityEntry]?
     @State private var activityFailed = false
     /// What this page's bell is called as a transition source.
     @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
+    /// What the sheet's own presentations grow out of when the pages have no namespace.
+    @Namespace private var sheetNamespace
+    @Environment(\.dashboardTransitionNamespace) private var transitionNamespace
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private let title: String
     private let barItems: BarItems
 
-    /// The domains the drawer selects rather than opening their details.
+    /// The domains the overview selects rather than opening their details.
     private static var selectableDomains: Set<Domain> {
         [.person, .deviceTracker, .zone]
+    }
+
+    /// The sheet's lowest height: its tabs and the first few rows.
+    private static var peekDetent: PresentationDetent {
+        .fraction(0.3)
     }
 
     init(viewModel: NativeHomeViewModel, title: String, @ToolbarContentBuilder barItems: () -> BarItems) {
@@ -36,59 +55,43 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
         viewModel.context
     }
 
-    private var hiddenEntityIds: Set<String> {
-        Set(context.hass.entities.values.filter(\.isHidden).map(\.entityId))
+    private var isShowingOverview: Binding<Bool> {
+        Binding(
+            get: { viewModel.router.isShowingMapOverview },
+            set: { viewModel.router.isShowingMapOverview = $0 }
+        )
+    }
+
+    /// Where the tab bar is not at the foot of the screen, the sheet covers nothing and stays up.
+    private var keepsOverviewUp: Bool {
+        horizontalSizeClass == .regular
     }
 
     var body: some View {
         NavigationStack {
             GeometryReader { proxy in
-                ZStack(alignment: .bottom) {
-                    if #available(iOS 17.0, *) {
-                        HAMap(
-                            places: places,
-                            selectedID: selectedID,
-                            bottomInset: HABottomDrawer<EmptyView>.coveredHeight(at: drawer, in: proxy.size.height),
-                            showsControls: true,
-                            labels: HAMap.Labels(
-                                zoomIn: L10n.NativeHome.Map.zoomIn,
-                                zoomOut: L10n.NativeHome.Map.zoomOut,
-                                resetFocus: L10n.NativeHome.Map.resetFocus
-                            ),
-                            onSelect: { place in select(place.id) },
-                            onDeselect: { deselect() }
+                // In a scroll view that does not scroll: the bar softens what is under it only over
+                // a scroll view, and is a hard-edged band over anything else.
+                ScrollView {
+                    map(insets: proxy.safeAreaInsets, height: proxy.size.height)
+                        .frame(
+                            width: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing,
+                            height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
                         )
-                        .ignoresSafeArea(edges: .bottom)
-                    } else {
-                        HAEmptyStateView(icon: .mapIcon, description: L10n.NativeHome.Unavailable.Page.message)
-                    }
-                    if !tabs.isEmpty {
-                        HABottomDrawer(position: $drawer) {
-                            HAMapOverview(
-                                tabs: tabs,
-                                selectedTab: $tab,
-                                detail: detail,
-                                labels: HAMapOverview.Labels(
-                                    back: L10n.NativeHome.Map.back,
-                                    directions: L10n.NativeHome.Map.directions,
-                                    settings: L10n.NativeHome.Map.settings,
-                                    activity: L10n.NativeHome.Map.activity,
-                                    noActivity: L10n.NativeHome.Map.noActivity,
-                                    activityUnavailable: L10n.NativeHome.Map.activityUnavailable,
-                                    showMore: L10n.NativeHome.Map.showMore
-                                ),
-                                onSelect: { item in select(item.id) },
-                                onBack: { deselect() },
-                                onDirections: openDirections,
-                                onSettings: { selectedID.map { context.run(.moreInfo(entityId: $0)) } }
-                            )
-                        }
-                    }
+                }
+                .scrollDisabled(true)
+                .ignoresSafeArea()
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if #available(iOS 17.0, *), !viewModel.router.isShowingMapOverview, !tabs.isEmpty {
+                    listButton
                 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .nativeHomeBarStyle()
+            // The map goes on under the bar, with nothing of the bar over it but its buttons.
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 barItems
                 NativeHomeMenuItem(
@@ -99,8 +102,141 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
                 )
             }
         }
+        .sheet(isPresented: isShowingOverview, onDismiss: { selectedID = nil }) {
+            overviewSheet
+        }
+        .onReceive(states.$revision) { _ in
+            refresh()
+        }
+        .onAppear {
+            if keepsOverviewUp {
+                viewModel.router.isShowingMapOverview = true
+            }
+        }
+        .onDisappear {
+            viewModel.router.isShowingMapOverview = false
+        }
         .task(id: selectedID) {
             await loadActivity()
+        }
+    }
+
+    /// The map over the whole screen, with what it fits and its button kept clear of the bar at
+    /// the top, and of the tab bar or the sheet at the foot.
+    @ViewBuilder
+    private func map(insets: EdgeInsets, height: CGFloat) -> some View {
+        if #available(iOS 17.0, *) {
+            let sheet = viewModel.router.isShowingMapOverview ? min(sheetHeight, height * 0.6) : 0
+            HAMap(
+                places: places,
+                selectedID: selectedID,
+                bottomInset: max(sheet, insets.bottom),
+                showsControls: true,
+                labels: HAMap.Labels(resetFocus: L10n.NativeHome.Map.resetFocus),
+                onSelect: { place in select(place.id) },
+                onDeselect: { deselect() }
+            )
+            .safeAreaPadding(.top, insets.top)
+        } else {
+            HAEmptyStateView(icon: .mapIcon, description: L10n.NativeHome.Unavailable.Page.message)
+        }
+    }
+
+    /// Brings the overview back up once it has been put away.
+    @available(iOS 17.0, *)
+    private var listButton: some View {
+        let button = Button {
+            detent = Self.peekDetent
+            viewModel.router.isShowingMapOverview = true
+        } label: {
+            Image(systemSymbol: .listBullet)
+                .font(.title3)
+                .frame(width: 32, height: 32)
+        }
+        .tint(.primary)
+        .accessibilityLabel(L10n.NativeHome.Map.showList)
+        return Group {
+            if #available(iOS 26.0, *) {
+                button
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+            } else {
+                button
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
+            }
+        }
+        .padding(DesignSystem.Spaces.two)
+    }
+
+    /// The people, devices and zones, or the one selected, in the system's sheet: resting low over
+    /// the map, which stays in reach under it, and pulled up for more.
+    private var overviewSheet: some View {
+        HAMapOverview(
+            tabs: tabs,
+            selectedTab: $tab,
+            detail: detail,
+            labels: HAMapOverview.Labels(
+                back: L10n.NativeHome.Map.back,
+                directions: L10n.NativeHome.Map.directions,
+                settings: L10n.NativeHome.Map.settings,
+                activity: L10n.NativeHome.Map.activity,
+                noActivity: L10n.NativeHome.Map.noActivity,
+                activityUnavailable: L10n.NativeHome.Map.activityUnavailable,
+                showMore: L10n.NativeHome.Map.showMore
+            ),
+            onSelect: { item in select(item.id) },
+            onBack: { deselect() },
+            onDirections: openDirections,
+            onSettings: { selectedID.map { context.run(.moreInfo(entityId: $0)) } }
+        )
+        .padding(.top, DesignSystem.Spaces.two)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetHeight = $0 }
+        // What is presented over the pages is presented from here while the sheet is up.
+        .modifier(NativeHomePresentations(
+            viewModel: viewModel,
+            transitionNamespace: transitionNamespace ?? sheetNamespace,
+            isOnTop: true
+        ))
+        .nativeHomeEnvironment(viewModel)
+        // Resting low over the map, which stays in reach under it, and pulled up for more.
+        .presentationDetents([Self.peekDetent, .medium, .large], selection: $detent)
+        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDragIndicator(.visible)
+        // Where it stays up, nothing puts it away but leaving the page.
+        .interactiveDismissDisabled(keepsOverviewUp)
+        .modify { view in
+            if #available(iOS 27.0, *), keepsOverviewUp {
+                // At the side, as a map's card is on a large screen.
+                view.presentationPlacement(.leading)
+            } else {
+                view
+            }
+        }
+    }
+
+    /// Works the places and the overview out again from the states, keeping them as they were
+    /// when nothing in them changed.
+    private func refresh() {
+        let hiddenEntityIds = Set(context.hass.entities.values.filter(\.isHidden).map(\.entityId))
+        let entities = states.all
+        let places = MapRules.places(entities: entities, presenter: context.presenter, hiddenEntityIds: hiddenEntityIds)
+            .sorted { $0.entityId < $1.entityId }
+        if places != mapPlaces {
+            mapPlaces = places
+        }
+        var newRows: [MapOverviewTab: [MapOverviewRow]] = [:]
+        for tab in MapOverviewTab.allCases {
+            newRows[tab] = MapOverview.rows(
+                tab,
+                entities: entities,
+                presenter: context.presenter,
+                hiddenEntityIds: hiddenEntityIds,
+                userId: context.hass.user?.id
+            )
+        }
+        if newRows != rows {
+            rows = newRows
         }
     }
 
@@ -109,7 +245,7 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
     /// What the map shows on this tab: people on People, devices on Devices, zones and anything
     /// else always, and the one selected whatever the tab (`_filterEntitiesForTab`).
     private var places: [HAMapPlace] {
-        MapRules.places(entities: states.all, presenter: context.presenter, hiddenEntityIds: hiddenEntityIds)
+        mapPlaces
             .filter { place in
                 if place.entityId == selectedID {
                     return true
@@ -147,22 +283,14 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
         }
     }
 
-    // MARK: - The drawer
+    // MARK: - The overview
 
     private var tabs: [HAMapOverview.Tab] {
         MapOverviewTab.allCases.compactMap { tab in
-            let rows = MapOverview.rows(
-                tab,
-                entities: states.all,
-                presenter: context.presenter,
-                hiddenEntityIds: hiddenEntityIds,
-                userId: context.hass.user?.id
-            )
-            return rows.isEmpty ? nil : HAMapOverview.Tab(
-                id: tab.rawValue,
-                title: title(of: tab),
-                items: rows.map(item)
-            )
+            guard let rows = rows[tab], !rows.isEmpty else {
+                return nil
+            }
+            return HAMapOverview.Tab(id: tab.rawValue, title: title(of: tab), items: rows.map(item))
         }
     }
 
@@ -243,10 +371,10 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
         }
         activity = nil
         selectedID = entityId
-        if drawer == .collapsed {
-            withAnimation(.spring(duration: 0.3)) {
-                drawer = .half
-            }
+        // Opened for it at half height; already up, it stays the height the user left it at.
+        if !viewModel.router.isShowingMapOverview {
+            detent = .medium
+            viewModel.router.isShowingMapOverview = true
         }
     }
 

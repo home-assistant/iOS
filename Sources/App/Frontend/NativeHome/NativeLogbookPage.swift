@@ -55,48 +55,48 @@ struct NativeLogbookPage<BarItems: ToolbarContent>: View {
     var body: some View {
         let entityIds = entityIds
         NavigationStack {
-            VStack(spacing: .zero) {
-                NativeHistoryToolbar(
-                    sourcesLabel: entityIds.map { L10n.NativeHome.History.sourcesCount($0.count) }
-                        ?? L10n.NativeHome.History.sources,
-                    hasSources: entityIds != nil,
-                    interval: $interval,
-                    presenter: context.presenter,
-                    isLoading: isLoading,
-                    onSources: { isShowingSources = true },
-                    onPickRange: { isPickingRange = true }
-                )
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
-            .navigationTitle(title)
-            .nativeHomeBarStyle()
-            .toolbar {
-                barItems
-                NativeHomeMenuItem(
-                    viewModel: viewModel,
-                    editTitle: nil,
-                    onEdit: {},
-                    notificationsSourceID: notificationsSourceID
-                )
-            }
-            .sheet(isPresented: $isShowingSources) {
-                NativeHistorySourcesSheet(
-                    target: $target,
-                    context: context,
-                    noTargetsText: L10n.NativeHome.Logbook.noTargets,
-                    resultCount: entityIds?.count ?? 0
-                )
-                .presentationDetents([.large])
-            }
-            .sheet(isPresented: $isPickingRange) {
-                NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
-            }
-            .sheet(item: $openEntry) { entry in
-                DashboardLogbookEntryDetails(entry: entry.entry, now: now)
-                    .environmentObject(context)
-            }
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .modifier(NativeHomeScreenBar(edge: .top) {
+                    NativeHistoryToolbar(
+                        sourcesLabel: entityIds.map { L10n.NativeHome.History.sourcesCount($0.count) }
+                            ?? L10n.NativeHome.History.sources,
+                        hasSources: entityIds != nil,
+                        interval: $interval,
+                        presenter: context.presenter,
+                        isLoading: isLoading,
+                        onSources: { isShowingSources = true },
+                        onPickRange: { isPickingRange = true }
+                    )
+                })
+                .navigationTitle(title)
+                .nativeHomeBarStyle()
+                .toolbar {
+                    barItems
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: nil,
+                        onEdit: {},
+                        notificationsSourceID: notificationsSourceID
+                    )
+                }
+                .sheet(isPresented: $isShowingSources) {
+                    NativeHistorySourcesSheet(
+                        target: $target,
+                        context: context,
+                        noTargetsText: L10n.NativeHome.Logbook.noTargets,
+                        resultCount: entityIds?.count ?? 0
+                    )
+                    .presentationDetents([.large])
+                }
+                .sheet(isPresented: $isPickingRange) {
+                    NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
+                }
+                .sheet(item: $openEntry) { entry in
+                    DashboardLogbookEntryDetails(entry: entry.entry, now: now)
+                        .environmentObject(context)
+                }
         }
         .nativeHomeEnvironment(viewModel)
         .task(

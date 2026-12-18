@@ -1544,10 +1544,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.map.people_count" = "%li people";
 "native_home.map.reset_focus" = "Reset focus";
 "native_home.map.settings" = "Settings";
+"native_home.map.show_list" = "People, devices and zones";
 "native_home.map.show_more" = "Show more";
 "native_home.map.zones" = "Zones";
-"native_home.map.zoom_in" = "Zoom in";
-"native_home.map.zoom_out" = "Zoom out";
 "native_home.media.browse" = "Browse media";
 "native_home.media.join" = "Join";
 "native_home.media.next_track" = "Next track";

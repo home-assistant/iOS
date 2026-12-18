@@ -307,6 +307,11 @@ final class NativeTabBarViewModel: ObservableObject {
                 moreShowsFrontend = false
             }
         case .search, .assist:
+            if tab == .search, isNativeHome {
+                // App Labs: the app's own search is a tab of its own, with its field in the bar.
+                selection = .search
+                return
+            }
             if tab == .search {
                 revealFrontend()
             }
@@ -319,6 +324,17 @@ final class NativeTabBarViewModel: ObservableObject {
                 guard let self, selection == tab else { return }
                 selection = previousTab
             }
+        }
+    }
+
+    /// App Labs: leaves the search tab for the tab it was opened from, for what a result opens to
+    /// show there.
+    func leaveSearch() {
+        guard selection == .search else { return }
+        if let lastFrontendTab, tabItems.contains(where: { $0.tab == lastFrontendTab }) || lastFrontendTab == .more {
+            selection = lastFrontendTab
+        } else {
+            selection = tabItems.first?.sidebarItem.map { .panel(id: $0.id) } ?? .more
         }
     }
 
@@ -525,6 +541,8 @@ final class NativeTabBarViewModel: ObservableObject {
         guard showsFrontend || isNativeHome else { return }
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
+        // App Labs: the search tab stays up over news of the page it was opened from.
+        if selection == .search, tab == lastFrontendTab { return }
         selection = tab
         lastFrontendTab = tab
     }

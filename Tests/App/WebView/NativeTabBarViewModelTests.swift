@@ -446,6 +446,27 @@ struct NativeTabBarViewModelTests {
         #expect(sut.showsFrontend)
     }
 
+    @Test("With the native home on, the Search tab is a tab of its own, left for the tab it came from")
+    func nativeHomeSearchIsATab() async throws {
+        let sut = makeFixture("nativeSearch", isNativeHome: true).sut
+        var quickSearchCount = 0
+        sut.onQuickSearch = { quickSearchCount += 1 }
+        // Where the app starts is said once it has started.
+        try await Task.sleep(for: .milliseconds(50))
+
+        sut.didSelect(.panel(id: "alpha"))
+        sut.didSelect(.search)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(quickSearchCount == 0)
+        #expect(sut.selection == .search)
+
+        sut.leaveSearch()
+        #expect(sut.selection == .panel(id: "alpha"))
+        // Anywhere but on the search, leaving it does nothing.
+        sut.leaveSearch()
+        #expect(sut.selection == .panel(id: "alpha"))
+    }
+
     @Test("Notifications reveal the frontend and open the drawer; header pages open from More")
     func headerItemsOpen() throws {
         let sut = makeFixture("headerOpen").sut

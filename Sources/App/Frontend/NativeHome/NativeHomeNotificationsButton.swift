@@ -1,8 +1,8 @@
 import Shared
 import SwiftUI
 
-/// The bell in the native home's bar: it opens the server's notifications, and counts them in the
-/// frontend's accent colour the way the tab bar's bell does.
+/// The bell in the native home's bar: it opens the server's notifications, with their count in the
+/// bar item's own badge.
 ///
 /// The count is the native home's own, the one the screen it opens lists.
 struct NativeHomeNotificationsButton: View {
@@ -13,49 +13,55 @@ struct NativeHomeNotificationsButton: View {
     }
 
     @ObservedObject var viewModel: NativeHomeViewModel
-    @Environment(\.colorScheme) private var colorScheme
     /// What this bell is called as a transition source, for the notifications to grow out of it.
     var sourceID: String?
 
     var body: some View {
         let count = viewModel.notifications.count
-        let theme = Current.frontendTheme()
-        let serverId = viewModel.server.identifier.rawValue
-        let badgeColor = theme.color(FrontendColors.accentColor, for: serverId)
-        let badgeTextColor = theme.color(of: Constants.textAccentColorName, fallback: .textPrimaryColor, for: serverId)
+        if #available(iOS 26.0, *) {
+            // The bar badges its own items, at the side of the screen as well as across the top.
+            button(count: count)
+                .badge(count)
+        } else {
+            button(count: count)
+        }
+    }
+
+    private func button(count: Int) -> some View {
         Button {
             viewModel.showNotifications(from: sourceID)
         } label: {
-            if viewModel.usesVerticalBar {
-                // Gathered at the side of the screen with the profile picture, which only a label
-                // is: the count is drawn into its picture.
+            if #available(iOS 26.0, *) {
                 Label {
                     Text(L10n.NativeHome.Notifications.title)
                 } icon: {
-                    Image(uiImage: NativeHomeBellImage.image(
-                        count: count,
-                        glyphColor: UIColor.label.resolvedColor(
-                            with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
-                        ),
-                        badgeColor: UIColor(badgeColor),
-                        badgeTextColor: UIColor(badgeTextColor)
-                    ))
-                    .renderingMode(.original)
+                    Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
+                        .renderingMode(.template)
                 }
             } else {
-                // The image itself and not a `Label`: the bar draws a label's icon without what is
-                // laid over it, and the count would be lost.
+                // Before iOS 26 a bar's item has no badge: the count is laid over the bell, and the
+                // bell is the image itself, as the bar draws a label's icon without what is over it.
                 Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
                     .renderingMode(.template)
                     .overlay(alignment: .topTrailing) {
-                        NativeTabBarNotificationsBadge(count: count, color: badgeColor, textColor: badgeTextColor)
+                        legacyBadge(count: count)
                     }
             }
         }
-        // The bell is the colour of the bar's other glyphs; the accent is for its badge.
+        // The bell is the colour of the bar's other glyphs.
         .tint(.primary)
         .accessibilityLabel(L10n.NativeHome.Notifications.title)
         .accessibilityValue(NativeTabBarNotificationsBadge.text(for: count))
+    }
+
+    private func legacyBadge(count: Int) -> some View {
+        let theme = Current.frontendTheme()
+        let serverId = viewModel.server.identifier.rawValue
+        return NativeTabBarNotificationsBadge(
+            count: count,
+            color: theme.color(FrontendColors.accentColor, for: serverId),
+            textColor: theme.color(of: Constants.textAccentColorName, fallback: .textPrimaryColor, for: serverId)
+        )
     }
 }
 

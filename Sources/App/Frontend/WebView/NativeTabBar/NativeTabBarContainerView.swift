@@ -124,7 +124,16 @@ struct NativeTabBarContainerView: View {
             if let searchRoleItem = viewModel.searchRoleItem {
                 if searchRoleItem.kind == .search {
                     Tab(value: NativeTabBarTab.search, role: .search) {
-                        Color.clear
+                        if nativeHome.isEnabled {
+                            // App Labs: the app's own search, as the tab itself rather than a sheet
+                            // opened over another tab.
+                            NativeHomeSearchView(viewModel: viewModel.nativeHome) {
+                                viewModel.leaveSearch()
+                            }
+                            .nativeHomeEnvironment(viewModel.nativeHome)
+                        } else {
+                            Color.clear
+                        }
                     }
                 } else {
                     Tab(value: searchRoleItem.tab, role: .search) {

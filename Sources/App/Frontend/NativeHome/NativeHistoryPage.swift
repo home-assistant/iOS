@@ -36,7 +36,10 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
         calendar.timeZone = viewModel.context.presenter.timeZone
         self.viewModel = viewModel
         self.states = viewModel.context.states
-        self._target = State(initialValue: query.target)
+        // Without sources in its address, the page opens on the ones it last showed.
+        self._target = State(
+            initialValue: query.target.isEmpty ? viewModel.lastHistoryTarget ?? query.target : query.target
+        )
         self._interval = State(initialValue: query.interval(now: Date(), calendar: calendar))
         self.title = title
         self.barItems = barItems()
@@ -58,45 +61,51 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
     var body: some View {
         let entityIds = entityIds
         NavigationStack {
-            VStack(spacing: .zero) {
-                NativeHistoryToolbar(
-                    sourcesLabel: sourcesLabel,
-                    hasSources: !target.isEmpty,
-                    interval: $interval,
-                    presenter: context.presenter,
-                    isLoading: isLoading,
-                    onSources: { isShowingSources = true },
-                    onPickRange: { isPickingRange = true }
-                )
-                content(entityIds: entityIds)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
-            .navigationTitle(title)
-            .nativeHomeBarStyle()
-            .toolbar {
-                barItems
-                NativeHomeMenuItem(
-                    viewModel: viewModel,
-                    editTitle: nil,
-                    onEdit: {},
-                    notificationsSourceID: notificationsSourceID
-                )
-            }
-            .sheet(isPresented: $isShowingSources) {
-                NativeHistorySourcesSheet(
-                    target: $target,
-                    context: context,
-                    noTargetsText: L10n.NativeHome.History.noTargets,
-                    resultCount: entityIds.count
-                )
-                .presentationDetents([.large])
-            }
-            .sheet(isPresented: $isPickingRange) {
-                NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
-            }
+            content(entityIds: entityIds)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .modifier(NativeHomeScreenBar(edge: .top) {
+                    NativeHistoryToolbar(
+                        sourcesLabel: sourcesLabel,
+                        hasSources: !target.isEmpty,
+                        interval: $interval,
+                        presenter: context.presenter,
+                        isLoading: isLoading,
+                        onSources: { isShowingSources = true },
+                        onPickRange: { isPickingRange = true }
+                    )
+                })
+                .navigationTitle(title)
+                .nativeHomeBarStyle()
+                .toolbar {
+                    barItems
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: nil,
+                        onEdit: {},
+                        notificationsSourceID: notificationsSourceID
+                    )
+                }
+                .sheet(isPresented: $isShowingSources) {
+                    NativeHistorySourcesSheet(
+                        target: $target,
+                        context: context,
+                        noTargetsText: L10n.NativeHome.History.noTargets,
+                        resultCount: entityIds.count
+                    )
+                    .presentationDetents([.large])
+                }
+                .sheet(isPresented: $isPickingRange) {
+                    NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
+                }
         }
         .nativeHomeEnvironment(viewModel)
+        .onAppear {
+            viewModel.lastHistoryTarget = target
+        }
+        .onChange(of: target) { target in
+            viewModel.lastHistoryTarget = target
+        }
         // While the sources are being picked nothing is read: it is, once they are closed.
         .task(
             id: isShowingSources ? nil :

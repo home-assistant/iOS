@@ -8,8 +8,14 @@ import SwiftUI
 ///
 /// A result is opened where the native home has it: an entity's details, an area's view, a page,
 /// a screen of the settings. What has no native version yet is said.
+///
+/// It is the tab bar's search tab, with its field in the tab bar, or a sheet when it is opened
+/// from a menu.
 struct NativeHomeSearchView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
+    /// As the search tab: goes back to the tab the search was opened from, for a page a result
+    /// opens to show there. `nil` in a sheet, which closes instead.
+    var leaveTab: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
     @State private var query = ""
@@ -49,7 +55,10 @@ struct NativeHomeSearchView: View {
                 }
             }
             .modify { view in
-                if #available(iOS 17.0, *) {
+                if leaveTab != nil {
+                    // The tab's own field, in the tab bar.
+                    view.searchable(text: $query, prompt: Text(L10n.NativeHome.Search.prompt))
+                } else if #available(iOS 17.0, *) {
                     view.searchable(
                         text: $query,
                         isPresented: $isSearchPresented,
@@ -72,9 +81,11 @@ struct NativeHomeSearchView: View {
             .navigationTitle(L10n.NativeHome.Search.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton {
-                        dismiss()
+                if leaveTab == nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CloseButton {
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -88,7 +99,8 @@ struct NativeHomeSearchView: View {
                 Text(L10n.NativeHome.Unsupported.feature(name))
             }
         }
-        .task {
+        // Again each time it is on screen: a tab stays alive between visits.
+        .onAppear {
             items = viewModel.sidebarSearchItems()
                 + NativeHomeSearchSettings.items(hass: hass)
                 + DashboardSearch.items(entities: viewModel.context.states.all, presenter: viewModel.context.presenter)
@@ -122,7 +134,12 @@ struct NativeHomeSearchView: View {
         let router = viewModel.router
         switch item.target {
         case let .entity(entityId):
-            close { router.presentMoreInfo(entityId: entityId) }
+            if leaveTab != nil {
+                // Over the search, which stays where it was under the details.
+                router.presentMoreInfo(entityId: entityId)
+            } else {
+                close { router.presentMoreInfo(entityId: entityId) }
+            }
         case let .area(areaId):
             close { router.navigate(to: "areas-\(areaId)") }
         case let .page(path):
@@ -138,9 +155,13 @@ struct NativeHomeSearchView: View {
         }
     }
 
-    /// Closes the search, then opens what was picked once the sheet is gone.
+    /// Closes the search (or leaves its tab), then opens what was picked once it is gone.
     private func close(then open: @escaping @MainActor () -> Void) {
-        dismiss()
+        if let leaveTab {
+            leaveTab()
+        } else {
+            dismiss()
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.dismissDelay) {
             open()
         }

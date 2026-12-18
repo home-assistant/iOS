@@ -5,7 +5,7 @@ import SwiftUI
 /// leading end, where the screen's title would be.
 struct NativeDashboardViewMenuItem: ToolbarContent {
     let title: String
-    let views: [HADashboardView]
+    let views: [NativeDashboardViewChoice]
     let selection: String
     let onSelect: (String) -> Void
     var placement: ToolbarItemPlacement = .topBarLeading
@@ -33,7 +33,7 @@ struct NativeDashboardViewMenuItem: ToolbarContent {
             .toolbar {
                 NativeDashboardViewMenuItem(
                     title: "Home",
-                    views: [DashboardPreviewFixtures.overview],
+                    views: [NativeDashboardViewChoice(DashboardPreviewFixtures.overview)],
                     selection: DashboardPreviewFixtures.overview.id,
                     onSelect: { _ in }
                 )

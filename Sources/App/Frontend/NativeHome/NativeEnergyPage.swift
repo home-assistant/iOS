@@ -3,8 +3,9 @@ import Shared
 import SwiftUI
 
 /// The energy dashboard, drawn by the app as the frontend draws it: the views its energy
-/// strategy makes of the preferences (Summary, Electricity, Gas, Water) as tabs, each view's
-/// cards in the frontend's order, and the date selection floating at the foot.
+/// strategy makes of the preferences (Summary, Electricity, Gas, Water) in the view picker a
+/// dashboard has, each view's cards in the frontend's order, and the date selection floating at
+/// the foot.
 ///
 /// A home with nothing set up gets the frontend's setup wizard there, which has no native
 /// version yet: it is said.
@@ -68,41 +69,42 @@ struct NativeEnergyPage<BarItems: ToolbarContent>: View {
     var body: some View {
         let views = views
         let view = views.first { $0.path.rawValue == path } ?? views.first
+        // With several views, the one on screen names the screen, as a dashboard's does.
+        let screenTitle = views.count > 1 ? view?.path.title ?? title : title
         NavigationStack {
-            VStack(spacing: .zero) {
-                if views.count > 1 {
-                    HATabGroup(
-                        tabs: views.map { HATabItem(id: $0.path.rawValue, name: $0.path.title) },
-                        selection: Binding(get: { view?.path.rawValue }, set: { path = $0 })
+            content(view)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                .modifier(NativeHomeScreenBar(edge: .bottom) {
+                    if let view, view.showsDateSelection {
+                        dateSelection(view)
+                            .padding(.horizontal, DesignSystem.Spaces.one)
+                            .padding(.bottom, DesignSystem.Spaces.one)
+                    }
+                })
+                .navigationTitle(screenTitle)
+                // The views are gone between as a dashboard's are, in the picker the Native Home
+                // configuration chooses.
+                .modifier(NativeDashboardViewPickerModifier(
+                    title: screenTitle,
+                    views: views.map { NativeDashboardViewChoice(id: $0.path.rawValue, title: $0.path.title) },
+                    selection: view?.path.rawValue ?? "",
+                    onSelect: { path = $0 }
+                ))
+                .toolbar {
+                    barItems
+                    NativeHomeMenuItem(
+                        viewModel: viewModel,
+                        editTitle: nil,
+                        onEdit: {},
+                        notificationsSourceID: notificationsSourceID
                     )
                 }
-                content(view)
-            }
-            .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) {
-                if let view, view.showsDateSelection {
-                    dateSelection(view)
-                        .padding(.horizontal, DesignSystem.Spaces.one)
-                        .padding(.bottom, DesignSystem.Spaces.one)
+                .sheet(isPresented: $isPickingRange) {
+                    NativeEnergyRangeSheet(range: $range, presenter: presenter)
+                        .presentationDetents([.large])
                 }
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .nativeHomeBarStyle()
-            .toolbar {
-                barItems
-                NativeHomeMenuItem(
-                    viewModel: viewModel,
-                    editTitle: nil,
-                    onEdit: {},
-                    notificationsSourceID: notificationsSourceID
-                )
-            }
-            .sheet(isPresented: $isPickingRange) {
-                NativeEnergyRangeSheet(range: $range, presenter: presenter)
-                    .presentationDetents([.large])
-            }
-            .shareSheet(item: $download)
+                .shareSheet(item: $download)
         }
         .nativeHomeEnvironment(viewModel)
         .task(
@@ -140,6 +142,8 @@ struct NativeEnergyPage<BarItems: ToolbarContent>: View {
             .refreshable {
                 await load()
             }
+            // Each view opens at its top.
+            .id(view.path)
         } else if hasFailed {
             HAEmptyStateView(icon: .alertCircleOutlineIcon, description: L10n.NativeHome.Energy.failed)
                 .frame(maxHeight: .infinity)

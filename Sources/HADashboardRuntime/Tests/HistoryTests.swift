@@ -26,6 +26,18 @@ struct HistoryTests {
         ))
     }
 
+    @Test func whatWasPickedIsKeptAsItWas() throws {
+        let target = HistoryTarget(
+            entityIds: ["sensor.a"],
+            deviceIds: ["device"],
+            areaIds: ["kitchen"],
+            floorIds: ["ground"],
+            labelIds: ["energy"]
+        )
+        let kept = try JSONDecoder().decode(HistoryTarget.self, from: JSONEncoder().encode(target))
+        #expect(kept == target)
+    }
+
     @Test func anAddressIsWrittenAsTheFrontendWritesIt() {
         let address = HistoryPageAddress(
             entityIds: ["sensor.a", "light.b"],

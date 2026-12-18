@@ -24,6 +24,9 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isShowingNotifications = false
     /// Whether the search is over the pages.
     @Published var isShowingSearch = false
+    /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
+    /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
+    @Published var isShowingMapOverview = false
     /// The bell the notifications were asked for from, as a transition source: they grow out of
     /// it and close back into it. `nil` when they were asked for some other way.
     var notificationsSourceID: String?
@@ -223,6 +226,7 @@ final class NativeHomeRouter: ObservableObject {
         areaSheet = nil
         isShowingNotifications = false
         isShowingSearch = false
+        isShowingMapOverview = false
         assist = nil
         confirmation = nil
     }

@@ -46,5 +46,10 @@ public struct HAMapPlace: Identifiable, Equatable {
         self.icon = icon
         self.showsRadius = showsRadius
     }
+
+    /// What a fit of the map depends on: which place it is and where.
+    var fitKey: String {
+        "\(id)|\(latitude)|\(longitude)"
+    }
 }
 #endif

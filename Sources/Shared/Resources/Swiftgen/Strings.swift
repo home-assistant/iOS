@@ -5077,14 +5077,12 @@ public enum L10n {
       public static var resetFocus: String { return L10n.tr("Localizable", "native_home.map.reset_focus") }
       /// Settings
       public static var settings: String { return L10n.tr("Localizable", "native_home.map.settings") }
+      /// People, devices and zones
+      public static var showList: String { return L10n.tr("Localizable", "native_home.map.show_list") }
       /// Show more
       public static var showMore: String { return L10n.tr("Localizable", "native_home.map.show_more") }
       /// Zones
       public static var zones: String { return L10n.tr("Localizable", "native_home.map.zones") }
-      /// Zoom in
-      public static var zoomIn: String { return L10n.tr("Localizable", "native_home.map.zoom_in") }
-      /// Zoom out
-      public static var zoomOut: String { return L10n.tr("Localizable", "native_home.map.zoom_out") }
     }
     public enum Media {
       /// Browse media

@@ -14,24 +14,20 @@ struct NativeHistoryToolbar: View {
     let onPickRange: () -> Void
 
     var body: some View {
-        VStack(spacing: .zero) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DesignSystem.Spaces.two) {
-                    HAFilterPaneChip(sourcesLabel, isActive: hasSources, action: onSources)
-                    HADateRangeNav(
-                        label: presenter.dateRangeText(interval),
-                        isDisabled: isLoading,
-                        onPrevious: { interval = HistoryRange.shift(interval, by: -1, calendar: calendar) },
-                        onNext: { interval = HistoryRange.shift(interval, by: 1, calendar: calendar) },
-                        onPick: onPickRange
-                    )
-                }
-                .padding(.horizontal, DesignSystem.Spaces.two)
-                .frame(height: 56)
+        // No line under it: the content scrolls under it, into the bar's soft edge.
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DesignSystem.Spaces.two) {
+                HAFilterPaneChip(sourcesLabel, isActive: hasSources, action: onSources)
+                HADateRangeNav(
+                    label: presenter.dateRangeText(interval),
+                    isDisabled: isLoading,
+                    onPrevious: { interval = HistoryRange.shift(interval, by: -1, calendar: calendar) },
+                    onNext: { interval = HistoryRange.shift(interval, by: 1, calendar: calendar) },
+                    onPick: onPickRange
+                )
             }
-            Rectangle()
-                .fill(Color.haDivider)
-                .frame(height: DesignSystem.Border.Width.default)
+            .padding(.horizontal, DesignSystem.Spaces.two)
+            .frame(height: 56)
         }
     }
 

@@ -9,10 +9,14 @@ import SwiftUI
 ///
 /// It fits what it shows as the frontend's `fitMap` does (half the span again on every side, no
 /// closer than street level, one point centred) until the user moves the map, and again on
-/// Reset focus or when the selection is cleared.
+/// Reset focus or when the selection is cleared. It is zoomed by pinching, as maps are on iOS,
+/// so it has no zoom buttons.
 @available(iOS 17.0, *)
 public struct HAMap: View {
     private let places: [HAMapPlace]
+    /// The zones and the entities apart, worked out once rather than on every redraw.
+    private let zones: [HAMapPlace]
+    private let entities: [HAMapPlace]
     private let selectedID: String?
     private let bottomInset: CGFloat
     private let showsControls: Bool
@@ -28,15 +32,11 @@ public struct HAMap: View {
     /// Set while the app moves the camera, so that the move is not taken for the user's.
     @State private var isMovingCamera = false
 
-    /// What the map's buttons are called.
+    /// What the map's button is called.
     public struct Labels {
-        public let zoomIn: String
-        public let zoomOut: String
         public let resetFocus: String
 
-        public init(zoomIn: String = "Zoom in", zoomOut: String = "Zoom out", resetFocus: String = "Reset focus") {
-            self.zoomIn = zoomIn
-            self.zoomOut = zoomOut
+        public init(resetFocus: String = "Reset focus") {
             self.resetFocus = resetFocus
         }
     }
@@ -45,7 +45,7 @@ public struct HAMap: View {
     ///   - selectedID: the place selected, drawn larger, with its point and accuracy, and
     ///     focused on.
     ///   - bottomInset: how much of the map's foot something covers, which fits leave free.
-    ///   - showsControls: the zoom buttons and Reset focus of the map dashboard.
+    ///   - showsControls: the map dashboard's Reset focus button.
     ///   - onDeselect: a tap on the map away from any marker.
     public init(
         places: [HAMapPlace],
@@ -57,6 +57,8 @@ public struct HAMap: View {
         onDeselect: @escaping () -> Void = {}
     ) {
         self.places = places
+        self.zones = places.filter(\.isZone)
+        self.entities = places.filter { !$0.isZone }
         self.selectedID = selectedID
         self.bottomInset = bottomInset
         self.showsControls = showsControls
@@ -68,7 +70,7 @@ public struct HAMap: View {
     public var body: some View {
         GeometryReader { proxy in
             Map(position: $position, interactionModes: [.pan, .zoom]) {
-                ForEach(places.filter(\.isZone)) { zone in
+                ForEach(zones) { zone in
                     let center = CLLocationCoordinate2D(latitude: zone.latitude, longitude: zone.longitude)
                     if zone.showsRadius || zone.id == selectedID, let radius = zone.radius, radius > 0 {
                         MapCircle(center: center, radius: radius)
@@ -85,7 +87,7 @@ public struct HAMap: View {
                     }
                     .annotationTitles(.hidden)
                 }
-                ForEach(places.filter { !$0.isZone }) { place in
+                ForEach(entities) { place in
                     let point = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
                     let isSelected = place.id == selectedID
                     // Only the selected entity shows how far off it may be, as on the dashboard.
@@ -114,6 +116,13 @@ public struct HAMap: View {
             .onTapGesture {
                 onDeselect()
             }
+            // The user's pan or pinch pauses fitting as soon as it starts, so that nothing the map
+            // is told meanwhile moves it from under their finger.
+            .onMapCameraChange(frequency: .continuous) {
+                if !isMovingCamera, !isFitPaused {
+                    isFitPaused = true
+                }
+            }
             .onMapCameraChange(frequency: .onEnd) { context in
                 region = context.region
                 if isMovingCamera {
@@ -135,7 +144,8 @@ public struct HAMap: View {
                 size = newSize
             }
         }
-        .onChange(of: places) {
+        // Only where things are matters to the fit, not what they look like.
+        .onChange(of: places.map(\.fitKey)) {
             if selectedID == nil, !isFitPaused {
                 fit(animated: true)
             }
@@ -236,57 +246,36 @@ public struct HAMap: View {
         }
     }
 
-    private func zoom(by factor: Double) {
-        guard let region else {
-            return
-        }
-        let span = MKCoordinateSpan(
-            latitudeDelta: min(region.span.latitudeDelta * factor, 170),
-            longitudeDelta: min(region.span.longitudeDelta * factor, 360)
-        )
-        isFitPaused = true
-        move(to: MKCoordinateRegion(center: region.center, span: span), animated: true)
-        isFitPaused = true
-    }
-
     // MARK: - Controls
 
-    /// The zoom buttons, without a compass, and Reset focus under them.
+    /// Reset focus, floating in the corner as the system's map controls do.
+    @ViewBuilder
     private var controls: some View {
-        VStack(spacing: DesignSystem.Spaces.one) {
-            VStack(spacing: .zero) {
-                controlButton(.plusIcon, label: labels.zoomIn) { zoom(by: 0.5) }
-                Rectangle().fill(Color.haDivider).frame(width: 29, height: 1)
-                controlButton(.minusIcon, label: labels.zoomOut) { zoom(by: 2) }
+        let button = Button {
+            isFitPaused = false
+            if let selectedID {
+                focus(on: selectedID)
+            } else {
+                fit(animated: true)
             }
-            .background(Color.haCardBackground, in: RoundedRectangle(cornerRadius: 4))
-            .shadow(color: .black.opacity(0.1), radius: 2)
-            Button {
-                isFitPaused = false
-                if let selectedID {
-                    focus(on: selectedID)
-                } else {
-                    fit(animated: true)
-                }
-            } label: {
-                MaterialDesignIconsImage(icon: .imageFilterCenterFocusIcon, size: 24)
-                    .foregroundStyle(Color(uiColor: .label))
-                    .frame(width: 48, height: 48)
+        } label: {
+            MaterialDesignIconsImage(icon: .imageFilterCenterFocusIcon, size: 24)
+                .frame(width: 32, height: 32)
+        }
+        .tint(Color(uiColor: .label))
+        .accessibilityLabel(Text(labels.resetFocus))
+        Group {
+            if #available(iOS 26.0, *) {
+                button
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+            } else {
+                button
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(labels.resetFocus))
         }
-        .padding(10)
-    }
-
-    private func controlButton(_ icon: MaterialDesignIcons, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            MaterialDesignIconsImage(icon: icon, size: 18)
-                .foregroundStyle(Color(uiColor: .label))
-                .frame(width: 29, height: 29)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
+        .padding(DesignSystem.Spaces.two)
     }
 }
 

@@ -4,7 +4,7 @@ import HAKit
 
 /// What the history and logbook pages are asked about: the entities, devices, areas, floors and
 /// labels picked, as the frontend's target picker holds them.
-public struct HistoryTarget: Equatable, Sendable {
+public struct HistoryTarget: Equatable, Codable, Sendable {
     public var entityIds: [String]
     public var deviceIds: [String]
     public var areaIds: [String]

@@ -10,7 +10,7 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
     /// The name of the view on screen.
     let title: String
     /// The views to go between. Fewer than two, and there is nothing to pick.
-    let views: [HADashboardView]
+    let views: [NativeDashboardViewChoice]
     let selection: String
     let onSelect: (String) -> Void
 
@@ -57,7 +57,7 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
     /// icon, in place of the bar's own title (which is text alone).
     private struct TitleMenu: ViewModifier {
         let title: String
-        let views: [HADashboardView]
+        let views: [NativeDashboardViewChoice]
         let selection: String
         let onSelect: (String) -> Void
 
@@ -94,7 +94,7 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
     /// The segmented control as a bar of the screen, which the content scrolls under the way it
     /// does under the system's bars.
     private struct TopBar: ViewModifier {
-        let views: [HADashboardView]
+        let views: [NativeDashboardViewChoice]
         let selection: String
         let onSelect: (String) -> Void
 
@@ -119,7 +119,10 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
             .navigationTitle("Home")
             .modifier(NativeDashboardViewPickerModifier(
                 title: "Home",
-                views: [DashboardPreviewFixtures.overview, DashboardPreviewFixtures.view(atPath: "areas-living_room")],
+                views: [
+                    NativeDashboardViewChoice(DashboardPreviewFixtures.overview),
+                    NativeDashboardViewChoice(DashboardPreviewFixtures.view(atPath: "areas-living_room")),
+                ],
                 selection: DashboardPreviewFixtures.overview.id,
                 onSelect: { _ in }
             ))
