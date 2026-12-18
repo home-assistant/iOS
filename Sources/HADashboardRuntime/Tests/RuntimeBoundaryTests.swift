@@ -9,10 +9,14 @@ struct RuntimeBoundaryTests {
     ]
 
     @Test func noSourceFileImportsAUIFrameworkTheDesignSystemOrTheApp() throws {
-        let sources = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("Sources")
+        let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        // Beside the tests in the runtime's own package; in `Sources/HADashboardRuntime` where it is
+        // published as a target of HADashboardKit.
+        let sources = try #require([
+            tests.deletingLastPathComponent().appendingPathComponent("Sources"),
+            tests.deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Sources/HADashboardRuntime"),
+        ].first { FileManager.default.fileExists(atPath: $0.path) })
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
             .compactMap { $0 as? URL }
             .filter { $0.pathExtension == "swift" }
