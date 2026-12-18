@@ -38,4 +38,13 @@ extension ConfigDashboardPage {
         case .about: L10n.NativeHome.Settings.Page.About.description
         }
     }
+
+    /// Whether a search finds the page: by its name, or by what it is about.
+    func matches(searchQuery: String) -> Bool {
+        let query = searchQuery.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else {
+            return true
+        }
+        return title.localizedStandardContains(query) || summary.localizedStandardContains(query)
+    }
 }

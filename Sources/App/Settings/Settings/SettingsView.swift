@@ -14,6 +14,10 @@ struct SettingsView: View {
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    @ObservedObject private var nativeHome = NativeHomeState.shared
+    /// The page of Home Assistant's that was asked for and has no native version yet.
+    @State private var unavailableHomeAssistantPage: String?
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
@@ -153,6 +157,9 @@ struct SettingsView: View {
                     matching: nil
                 )
 
+                // App Labs native home: Home Assistant's own settings come first.
+                homeAssistantPageSections(matching: nil)
+
                 // Servers section
                 Section(
                     header: Text(L10n.Settings.ConnectionSection.serversHeader),
@@ -217,6 +224,20 @@ struct SettingsView: View {
             }
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)
+        // A page of Home Assistant's that has no native version yet is said, as anywhere else in
+        // the native home.
+        .alert(
+            L10n.NativeHome.Unsupported.title,
+            isPresented: Binding(
+                get: { unavailableHomeAssistantPage != nil },
+                set: { if !$0 { unavailableHomeAssistantPage = nil } }
+            ),
+            presenting: unavailableHomeAssistantPage
+        ) { _ in
+            Button(L10n.okLabel, role: .cancel) {}
+        } message: { page in
+            Text(L10n.NativeHome.Unsupported.feature(page))
+        }
         .searchable(
             text: $searchText,
             placement: .navigationBarDrawer(displayMode: .always),
@@ -304,6 +325,9 @@ struct SettingsView: View {
         if !serverSearchResults.isEmpty {
             return true
         }
+        if homeAssistantPageGroups.joined().contains(where: { $0.matches(searchQuery: trimmedSearchQuery) }) {
+            return true
+        }
         return SettingsSection.allCases.contains { !$0.items(matching: trimmedSearchQuery).isEmpty }
     }
 
@@ -347,9 +371,68 @@ struct SettingsView: View {
                     }
                 }
             }
+            homeAssistantPageSections(matching: trimmedSearchQuery)
             settingsSections(SettingsSection.allCases, matching: trimmedSearchQuery)
         } else {
             noSearchResultsSection
+        }
+    }
+
+    // MARK: - Home Assistant's settings (App Labs native home)
+
+    /// The pages of Home Assistant's settings, by group, while the App Labs native home is on and
+    /// the server on screen is known: what the frontend's settings list, for an administrator.
+    private var homeAssistantPageGroups: [[ConfigDashboardPage]] {
+        guard nativeHome.isEnabled, !Current.isCatalyst,
+              let hass = (appSettingsPresenter?.appCoordinator?.frontend as? NativeHomeFrontend)?.viewModel.context
+              .hass else {
+            return []
+        }
+        return ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+    }
+
+    /// Home Assistant's pages, a section per group under one header, or the ones whose name
+    /// matches a search.
+    @ViewBuilder
+    private func homeAssistantPageSections(matching searchQuery: String?) -> some View {
+        let groups = homeAssistantPageGroups.map { pages in
+            searchQuery.map { query in pages.filter { $0.matches(searchQuery: query) } } ?? pages
+        }
+        .filter { !$0.isEmpty }
+        ForEach(Array(groups.enumerated()), id: \.offset) { index, pages in
+            Section {
+                ForEach(pages, id: \.self) { page in
+                    Button {
+                        unavailableHomeAssistantPage = page.title
+                    } label: {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading) {
+                                    Text(page.title)
+                                        .foregroundStyle(Color.primary)
+                                    // Found by what the page is about, it says so.
+                                    if let searchQuery, !page.title.localizedStandardContains(searchQuery) {
+                                        Text(page.summary)
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            } icon: {
+                                MaterialDesignIconsImage(icon: page.icon, size: SettingsItem.iconSize)
+                            }
+                            Spacer(minLength: DesignSystem.Spaces.one)
+                            // Every page leads somewhere, as a link of the list does.
+                            Image(systemSymbol: .chevronRight)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                }
+            } header: {
+                if index == 0 {
+                    Text(L10n.NativeHome.Settings.HomeAssistant.header)
+                }
+            }
         }
     }
 

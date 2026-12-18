@@ -4,7 +4,6 @@ import SwiftUI
 
 struct ConditionalContainerView: View {
     @StateObject private var kiosk = Current.kiosk
-    @ObservedObject private var nativeHome = NativeHomeState.shared
     /// Settings is presented per scene: iPad multi-window keeps one container (and one presenter) per
     /// window, so a request only opens Settings in the window it came from.
     @StateObject private var appSettings: AppSettingsPresenter
@@ -36,7 +35,7 @@ struct ConditionalContainerView: View {
         ZStack {
             if appSettings.isFullSettingsMounted {
                 let isCovered = appSettings.mode == .serverSelection
-                settings
+                SettingsView()
                     .opacity(isCovered ? 0 : 1)
                     .allowsHitTesting(!isCovered)
                     .accessibilityHidden(isCovered)
@@ -88,17 +87,6 @@ struct ConditionalContainerView: View {
                 }
             }
         #endif
-    }
-
-    /// The settings the sheet shows. With the App Labs native home on they are Home Assistant's own,
-    /// drawn by the app, with the app's settings among them. The Mac keeps the app's, which are a
-    /// window of their own there.
-    @ViewBuilder private var settings: some View {
-        if nativeHome.isEnabled, !Current.isCatalyst {
-            NativeHomeSettingsView()
-        } else {
-            SettingsView()
-        }
     }
 
     /// A sheet showing the picker keeps its detent whatever the servers do; one opened on Settings only offers
