@@ -1570,6 +1570,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.security.activity" = "Activity";
 "native_home.sensor.humidity" = "Humidity";
 "native_home.sensor.temperature" = "Temperature";
+"native_home.settings.companion.description" = "Sensors, widgets, notifications and more";
+"native_home.settings.companion.title" = "Companion app";
 "native_home.settings.home_assistant.header" = "Home Assistant";
 "native_home.settings.page.about.description" = "Version information, credit, and more";
 "native_home.settings.page.about.title" = "About";

@@ -5151,6 +5151,12 @@ public enum L10n {
       public static var temperature: String { return L10n.tr("Localizable", "native_home.sensor.temperature") }
     }
     public enum Settings {
+      public enum Companion {
+        /// Sensors, widgets, notifications and more
+        public static var description: String { return L10n.tr("Localizable", "native_home.settings.companion.description") }
+        /// Companion app
+        public static var title: String { return L10n.tr("Localizable", "native_home.settings.companion.title") }
+      }
       public enum HomeAssistant {
         /// Home Assistant
         public static var header: String { return L10n.tr("Localizable", "native_home.settings.home_assistant.header") }
