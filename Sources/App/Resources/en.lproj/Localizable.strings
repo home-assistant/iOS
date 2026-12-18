@@ -1456,6 +1456,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.cover.set_tilt_position" = "Set tilt position to %@";
 "native_home.more_info.cover.stop_label" = "Stop cover";
 "native_home.more_info.cover.tilt_position" = "Tilt position";
+"native_home.more_info.create_zone" = "Create zone";
 "native_home.more_info.current_humidity" = "Current humidity";
 "native_home.more_info.current_temperature" = "Current temperature";
 "native_home.more_info.details" = "Details";
@@ -1680,6 +1681,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.tile.details" = "Details";
 "native_home.title" = "Overview";
 "native_home.unavailable.activity_entry" = "The details of an activity entry";
+"native_home.unavailable.create_zone" = "Creating a zone";
 "native_home.unavailable.device_page" = "The page of a device";
 "native_home.unavailable.edit_dashboard" = "Editing a dashboard";
 "native_home.unavailable.favorites_copy" = "Copying favorites to other entities";

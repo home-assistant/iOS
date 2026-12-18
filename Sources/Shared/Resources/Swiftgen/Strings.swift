@@ -4769,6 +4769,8 @@ public enum L10n {
       public static var activity: String { return L10n.tr("Localizable", "native_home.more_info.activity") }
       /// Add to…
       public static var addTo: String { return L10n.tr("Localizable", "native_home.more_info.add_to") }
+      /// Create zone
+      public static var createZone: String { return L10n.tr("Localizable", "native_home.more_info.create_zone") }
       /// Current humidity
       public static var currentHumidity: String { return L10n.tr("Localizable", "native_home.more_info.current_humidity") }
       /// Current temperature
@@ -5481,6 +5483,8 @@ public enum L10n {
     public enum Unavailable {
       /// The details of an activity entry
       public static var activityEntry: String { return L10n.tr("Localizable", "native_home.unavailable.activity_entry") }
+      /// Creating a zone
+      public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
       /// The page of a device
       public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
       /// Editing a dashboard

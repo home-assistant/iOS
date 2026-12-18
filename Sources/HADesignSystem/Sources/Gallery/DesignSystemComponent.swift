@@ -185,6 +185,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case moreInfoUpdate
     case moreInfoAutomation
     case moreInfoCounter
+    case moreInfoPerson
     case moreInfoSun
     case moreInfoScript
     case moreInfoLogbook
@@ -373,6 +374,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoUpdate: HAMoreInfoUpdate.frontendComponentName
         case .moreInfoAutomation: HAMoreInfoAutomation.frontendComponentName
         case .moreInfoCounter: HAMoreInfoCounter.frontendComponentName
+        case .moreInfoPerson: "more-info-person"
         case .moreInfoSun: HAMoreInfoSun.frontendComponentName
         case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentName
         case .moreInfoLogbook: HAMoreInfoLogbook.frontendComponentName
@@ -559,6 +561,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoUpdate: HAMoreInfoUpdate.frontendComponentVersion
         case .moreInfoAutomation: HAMoreInfoAutomation.frontendComponentVersion
         case .moreInfoCounter: HAMoreInfoCounter.frontendComponentVersion
+        case .moreInfoPerson: "2026-12-18"
         case .moreInfoSun: HAMoreInfoSun.frontendComponentVersion
         case .moreInfoScript: HAMoreInfoScript<AnyView>.frontendComponentVersion
         case .moreInfoLogbook: HAMoreInfoLogbook.frontendComponentVersion
@@ -744,6 +747,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .moreInfoUpdate: "Update"
         case .moreInfoAutomation: "Automation"
         case .moreInfoCounter: "Counter"
+        case .moreInfoPerson: "Person"
         case .moreInfoSun: "Sun"
         case .moreInfoScript: "Script"
         case .moreInfoLogbook: "Activity"
@@ -761,7 +765,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
              .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
-             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoPerson, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
              .moreInfoVacuumCleanAreas, .moreInfoSettingsButtons:
             .moreInfo
         case .controlSelectMenu, .outlinedIconButton, .entityToggle:
@@ -3155,7 +3159,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoClimate, .moreInfoHumidifier, .moreInfoWaterHeater, .moreInfoFan, .moreInfoCover,
              .moreInfoLock, .moreInfoLawnMower, .moreInfoVacuum, .moreInfoLight, .moreInfoScene,
              .moreInfoMediaPlayer, .moreInfoNumber, .moreInfoText, .moreInfoTimer, .moreInfoUpdate,
-             .moreInfoAutomation, .moreInfoCounter, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
+             .moreInfoAutomation, .moreInfoCounter, .moreInfoPerson, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
              .moreInfoVacuumCleanAreas, .moreInfoSettingsButtons:
             moreInfoVariants
         case .assistVoiceOrb:

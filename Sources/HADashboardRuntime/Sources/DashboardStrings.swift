@@ -102,6 +102,8 @@ public struct DashboardStrings {
     public var settingsUnavailable = "This entity has no settings to change."
     public var settingsFailed = "The settings could not be saved"
     public var logbookEmpty = "No activity found."
+    /// `ui.dialogs.more_info_control.person.create_zone`.
+    public var createZone = "Create zone"
     /// `ui.components.history_charts.no_history_found`.
     public var historyEmpty = "No state history found."
     public var history = "History"

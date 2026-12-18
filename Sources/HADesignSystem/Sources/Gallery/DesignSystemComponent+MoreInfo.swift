@@ -833,6 +833,24 @@ extension DesignSystemComponent {
                     ) {}
                 },
             ]
+        case .moreInfoPerson:
+            [
+                .init("Away, for an administrator") {
+                    if #available(iOS 17.0, *) {
+                        HAMoreInfoPerson(
+                            places: [HAMapPlace(
+                                id: "person.anne",
+                                name: "Anne",
+                                label: "A",
+                                latitude: 52.37,
+                                longitude: 4.895,
+                                radius: 30
+                            )],
+                            actions: [HAMoreInfoAction(id: "create_zone", title: "Create zone") {}]
+                        )
+                    }
+                },
+            ]
         case .moreInfoCounter:
             [
                 .init("In range") {

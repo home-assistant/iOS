@@ -210,6 +210,11 @@ public struct DashboardMoreInfoView: View {
             DashboardMoreInfoAlarmView(entity: state, now: now)
         case .weather:
             DashboardMoreInfoWeatherView(entity: state, now: now)
+        case .person:
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                DashboardMoreInfoStateView(entity: state, now: now)
+                DashboardMoreInfoPersonView(entity: state)
+            }
         case let domain? where domain.detailsAreASwitch:
             DashboardMoreInfoToggleView(entity: state, now: now)
         default:

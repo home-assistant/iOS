@@ -50,6 +50,25 @@ public enum MapRules {
         return places.sorted { ($0.kind == .zone ? 0 : 1, $0.name) < ($1.kind == .zone ? 0 : 1, $1.name) }
     }
 
+    /// Where an entity says it is, for its own details: its own coordinates only, at home or not,
+    /// as the frontend's person details put it on a map. `nil` when it says none.
+    public static func place(of entity: HAEntity, presenter: DashboardEntityPresenter) -> MapPlace? {
+        let attributes = entity.attributes.dictionary
+        guard let latitude = number(attributes["latitude"]), let longitude = number(attributes["longitude"]) else {
+            return nil
+        }
+        let name = presenter.name(entityId: entity.entityId, entity: entity)
+        return MapPlace(
+            entityId: entity.entityId,
+            kind: .entity,
+            name: name,
+            label: label(for: name),
+            latitude: latitude,
+            longitude: longitude,
+            radius: number(attributes["gps_accuracy"])
+        )
+    }
+
     /// Where an entity is: its own coordinates, or for a person the first active zone it is in.
     static func location(
         of entity: HAEntity,

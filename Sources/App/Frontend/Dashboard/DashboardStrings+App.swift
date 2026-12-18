@@ -92,6 +92,7 @@ extension DashboardStrings {
         strings.settingsFailed = L10n.NativeHome.MoreInfo.Settings.failed
         strings.logbookEmpty = L10n.NativeHome.Logbook.empty
         strings.historyEmpty = L10n.NativeHome.History.noHistory
+        strings.createZone = L10n.NativeHome.MoreInfo.createZone
         strings.cardNotAvailable = L10n.NativeHome.UnsupportedCard.title
         strings.cardNotAvailableMessage = { L10n.NativeHome.UnsupportedCard.message($0) }
         strings.rowNotAvailable = L10n.NativeHome.UnsupportedRow.title

@@ -26,4 +26,6 @@ public enum DashboardUnavailableFeature: String, CaseIterable, Sendable {
     case vacuumAreaMapping = "vacuum_area_mapping"
     /// Filling in what a script asks for before it runs.
     case scriptFields = "script_fields"
+    /// Making a zone of where a person is: the zone editor, from a person's details.
+    case createZone = "create_zone"
 }

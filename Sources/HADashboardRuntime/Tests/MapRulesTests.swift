@@ -80,4 +80,21 @@ struct MapRulesTests {
         #expect(MapRules.label(for: "Anne de Vries") == "AD")
         #expect(MapRules.label(for: "") == "?")
     }
+
+    @Test func anEntitysOwnDetailsPutItOnTheMapWhereverItSaysItIs() throws {
+        let atHome = try entity("person.anne", "home", [
+            "latitude": 52.37, "longitude": 4.89, "gps_accuracy": 12, "friendly_name": "Anne Therese",
+        ])
+        #expect(MapRules.place(of: atHome, presenter: presenter) == MapPlace(
+            entityId: "person.anne",
+            kind: .entity,
+            name: "Anne Therese",
+            label: "AT",
+            latitude: 52.37,
+            longitude: 4.89,
+            radius: 12
+        ))
+        let nowhere = try entity("person.bob", "not_home", ["in_zones": ["zone.home"]])
+        #expect(MapRules.place(of: nowhere, presenter: presenter) == nil)
+    }
 }
