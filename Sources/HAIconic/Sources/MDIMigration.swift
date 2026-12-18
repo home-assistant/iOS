@@ -1,8 +1,8 @@
 import Foundation
 
-// https://github.com/home-assistant/frontend/blob/92d30a889663008317f7a28faa65beea025f0bfd/src/components/ha-icon.ts
+/// https://github.com/home-assistant/frontend/blob/92d30a889663008317f7a28faa65beea025f0bfd/src/components/ha-icon.ts
 public enum MDIMigration {
-    // MDI Version number is based on number of icons, so count is directly related to version
+    /// MDI Version number is based on number of icons, so count is directly related to version
     public static let migrationNumber: Int = MaterialDesignIcons.count / 1000 - 5
 
     public static func migrate(icon old: String) -> String {
@@ -15,7 +15,8 @@ public enum MDIMigration {
         }
     }
 
-    private static let renamed = [
+    /// Internal rather than private so the tests can check every entry against the font.
+    static let renamed = [
         // 5
         "account_badge": "badge_account",
         "account_badge_alert": "badge_account_alert",
@@ -238,7 +239,7 @@ public enum MDIMigration {
         "vector-point": "vector-point-select",
     ]
 
-    private static let removed = Set([
+    static let removed = Set([
         // 5
         "accusoft",
         "amazon_drive",
