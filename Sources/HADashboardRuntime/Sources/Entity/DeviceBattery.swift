@@ -1,6 +1,6 @@
 import Foundation
 import HAKit
-import HAModels
+import HAVocabulary
 
 /// The battery of the device an entity belongs to, as the details of a vacuum or a mower show
 /// it: the frontend's `findBatteryEntity` and `findBatteryChargingEntity`.

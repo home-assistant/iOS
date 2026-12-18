@@ -3,4 +3,4 @@
 @_exported import HADashboardKit
 @_exported import HADashboardStrategies
 @_exported import HAIconic
-@_exported import HAModels
+@_exported import HAVocabulary

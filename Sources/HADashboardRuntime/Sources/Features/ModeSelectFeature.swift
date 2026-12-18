@@ -66,7 +66,7 @@ public struct ModeSelectFeature: Equatable, Sendable {
         case .humidifierModes:
             self.init(
                 "mode", "available_modes", .humidifier, .setMode,
-                feature: 1, menuIcon: .tuneVariantIcon
+                feature: HumidifierFeature.modes.rawValue, menuIcon: .tuneVariantIcon
             )
         case .waterHeaterOperationModes:
             self.init(
@@ -97,7 +97,7 @@ public struct ModeSelectFeature: Equatable, Sendable {
             // An effect is set by turning the light on with it.
             self.init(
                 "effect", "effect_list", .light, .turnOn,
-                feature: 4, allowsIcons: false, menuIcon: .creationIcon
+                feature: LightFeature.effect.rawValue, allowsIcons: false, menuIcon: .creationIcon
             )
         default:
             return nil

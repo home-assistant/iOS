@@ -18,7 +18,7 @@ let package = Package(
         .package(path: "../HADashboardStrategies"),
         .package(path: "../HAEntityDisplay"),
         .package(path: "../HAIconic"),
-        .package(path: "../HAModels"),
+        .package(path: "../HAVocabulary"),
     ],
     targets: [
         .target(
@@ -28,7 +28,7 @@ let package = Package(
                 "HADashboardStrategies",
                 "HAEntityDisplay",
                 "HAIconic",
-                "HAModels",
+                "HAVocabulary",
                 .product(name: "HAKit", package: "HAKit"),
             ],
             path: "Sources"

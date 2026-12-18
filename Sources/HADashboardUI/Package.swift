@@ -1,12 +1,12 @@
 // swift-tools-version:5.9
 import PackageDescription
 
-// Draws a parsed Home Assistant dashboard with SwiftUI, and holds what a dashboard runs on while
-// it is shown: the live states, the actions its cards ask for, and the names of the things it
-// talks about.
-//
-// It knows nothing of the app. What it needs from one (words, how an entity reads and which icon
-// it has, the server) is handed to its `DashboardContext`.
+/// Draws a parsed Home Assistant dashboard with SwiftUI, and holds what a dashboard runs on while
+/// it is shown: the live states, the actions its cards ask for, and the names of the things it
+/// talks about.
+///
+/// It knows nothing of the app. What it needs from one (words, how an entity reads and which icon
+/// it has, the server) is handed to its `DashboardContext`.
 let package = Package(
     name: "HADashboardUI",
     platforms: [
@@ -24,7 +24,7 @@ let package = Package(
         .package(path: "../HADesignSystem"),
         .package(path: "../HAEntityDisplay"),
         .package(path: "../HAIconic"),
-        .package(path: "../HAModels"),
+        .package(path: "../HAVocabulary"),
     ],
     targets: [
         .target(
@@ -36,7 +36,7 @@ let package = Package(
                 "HADesignSystem",
                 "HAEntityDisplay",
                 "HAIconic",
-                "HAModels",
+                "HAVocabulary",
                 "SFSafeSymbols",
                 .product(name: "HAKit", package: "HAKit"),
             ],

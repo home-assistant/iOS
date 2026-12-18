@@ -143,4 +143,17 @@ struct CardFeatureControlsTests {
         #expect(effect.service == .turnOn)
         #expect(effect.data(for: "rainbow") == ["effect": .string("rainbow")])
     }
+
+    @Test func theCommandNamesAreTheFrontends() {
+        #expect(VacuumCommand.allCases.map(\.rawValue) == [
+            "start_pause",
+            "stop",
+            "clean_spot",
+            "locate",
+            "return_home",
+        ])
+        #expect(VacuumCommand.defaults == [.startPause, .stop, .returnHome])
+        #expect(LawnMowerCommand.allCases.map(\.rawValue) == ["start_pause", "dock"])
+        #expect(CounterAction.allCases.map(\.rawValue) == ["decrement", "reset", "increment"])
+    }
 }

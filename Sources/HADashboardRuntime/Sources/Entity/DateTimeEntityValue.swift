@@ -1,5 +1,5 @@
 import Foundation
-import HAModels
+import HAVocabulary
 
 /// The day and the time of day an entity holds, read from its state: a `date`, a `time`, a
 /// `datetime` or an `input_datetime`, which each write theirs differently, and take a change

@@ -1,4 +1,4 @@
-import HAModels
+import HAVocabulary
 
 /// What a vacuum can be asked to do now, read from its state and features: the frontend's helpers
 /// in `data/vacuum.ts` and the start/pause rules of `more-info-vacuum`.

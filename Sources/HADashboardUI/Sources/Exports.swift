@@ -5,4 +5,4 @@
 @_exported import HADashboardStrategies
 @_exported import HADesignSystem
 @_exported import HAIconic
-@_exported import HAModels
+@_exported import HAVocabulary
