@@ -28,7 +28,9 @@ struct ComponentsGallerySnapshotTests {
     /// capture used here comes back with only its glyph on a transparent background. Its light
     /// appearance also shifts between OS versions by more than the comparison tolerance allows.
     /// `AssistVoiceOrbViewSnapshotTests` pins it properly — dark only, drawn through a key window.
-    private static let notCapturable: Set<DesignSystemComponent> = [.assistVoiceOrb]
+    ///
+    /// `HAMap` draws its tiles from the network, after the capture.
+    private static let notCapturable: Set<DesignSystemComponent> = [.assistVoiceOrb, .map]
 
     @MainActor
     @Test(arguments: DesignSystemComponent.allCases)

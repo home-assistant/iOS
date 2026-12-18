@@ -13,4 +13,6 @@ enum NativeDashboardLocation: Hashable {
     case web(DashboardWebPanel)
     /// The energy dashboard, which the app draws itself.
     case energy
+    /// The map of where people and things are, which the app draws itself.
+    case map
 }

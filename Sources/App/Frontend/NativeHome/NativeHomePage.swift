@@ -52,6 +52,10 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } else {
                     loading
                 }
+            case .map:
+                NativeMapPage(viewModel: viewModel, title: title) {
+                    barItems
+                }
             case .energy:
                 NativeEnergyPage(viewModel: viewModel, title: title) {
                     barItems

@@ -146,6 +146,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case picture
     case cardWash
     case webFrameCard
+    case map
     case input
     case select
     case haSwitch
@@ -332,6 +333,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: nil
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
+        case .map: "ha-map"
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -516,6 +518,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: nil
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
+        case .map: "2026-11-25"
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -699,6 +702,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .picture: "Picture"
         case .cardWash: "Card Wash"
         case .webFrameCard: "Web Frame Card"
+        case .map: "Map"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -778,7 +782,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
              .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
-             .webFrameCard:
+             .webFrameCard, .map:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine:
@@ -2917,6 +2921,27 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .picture:
             [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
+        case .map:
+            [
+                .init("A zone and a person") {
+                    if #available(iOS 17.0, *) {
+                        HAMap(places: [
+                            HAMapPlace(
+                                id: "zone.home",
+                                name: "Home",
+                                label: "Home",
+                                latitude: 52.3731,
+                                longitude: 4.8922,
+                                radius: 120,
+                                isZone: true,
+                                color: .orange
+                            ),
+                            HAMapPlace(id: "person.anne", name: "Anne", label: "A", latitude: 52.37, longitude: 4.895),
+                        ])
+                        .frame(height: 240)
+                    }
+                },
+            ]
         case .webFrameCard:
             [
                 .init("With a title, half as tall as wide") {
