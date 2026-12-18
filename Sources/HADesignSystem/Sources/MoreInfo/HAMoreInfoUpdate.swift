@@ -111,13 +111,18 @@ public struct HAMoreInfoUpdate: View {
                 Text(state)
                     .multilineTextAlignment(.trailing)
             }
+            // `state-card-content`'s 16 below, and the heading's own margin above it.
+            .padding(.bottom, DesignSystem.Spaces.two)
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
                 if isInstalling {
                     HAProgressBar(value: progress.map { $0 / 100 })
+                        .padding(.bottom, DesignSystem.Spaces.one)
                 }
                 if let title {
                     Text(title)
                         .font(.headline)
+                        // The heading's margin below it (`h3`).
+                        .padding(.bottom, DesignSystem.Spaces.one)
                 }
                 if let error {
                     HAAlertView(error, alertType: .error)
@@ -141,33 +146,47 @@ public struct HAMoreInfoUpdate: View {
                 Divider()
                 HAMarkdownText(releaseNotes)
             }
+            // The footer stays at the foot of the sheet, whatever the summary's length, as the
+            // frontend pins it (`justify-content: space-between`).
+            Spacer(minLength: DesignSystem.Spaces.two)
+            footer
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// The backup switch and the buttons under a line across the whole sheet (`.footer`).
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: .zero) {
             Divider()
+                .padding(.horizontal, -DesignSystem.Spaces.three)
             if let backup {
+                // `ha-row-item`: 12 above and below, at least 48 high, its title at 14.
                 Toggle(isOn: backup.isOn) {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
                         Text(backup.title)
+                            .font(.system(size: 14))
                         if let description = backup.description {
                             Text(description)
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .tint(.haPrimary)
+                .toggleStyle(.haSwitch)
                 .disabled(isInstalling)
+                .padding(.vertical, DesignSystem.Spaces.oneAndHalf)
+                .frame(minHeight: 48)
             }
+            // `.actions`: 16 around, the buttons 16 from the sheet's edges.
             HStack(spacing: DesignSystem.Spaces.one) {
                 Spacer()
                 if isSkipped {
                     Button(strings.updateClearSkipped, action: onClearSkipped)
-                        .buttonStyle(.plain)
-                        .haHapticOnTap()
-                        .foregroundStyle(Color.haPrimary)
+                        .buttonStyle(.haCompact(appearance: .plain))
                 } else {
                     Button(strings.updateSkip, action: onSkip)
-                        .buttonStyle(.plain)
-                        .haHapticOnTap()
-                        .foregroundStyle(canSkip && !isInstalling ? Color.haPrimary : Color.secondary)
+                        .buttonStyle(.haCompact(appearance: .plain))
                         .disabled(!canSkip || isInstalling)
                 }
                 if let onInstall {
@@ -180,13 +199,13 @@ public struct HAMoreInfoUpdate: View {
                             Text(strings.updateInstall)
                         }
                     }
-                    .buttonStyle(.primaryButton)
+                    .buttonStyle(.haCompact())
                     .fixedSize()
                     .disabled(!canInstall || isInstalling)
                 }
             }
-            .font(.system(size: 14, weight: .medium))
-            .padding(.horizontal, DesignSystem.Spaces.one)
+            .padding(.vertical, DesignSystem.Spaces.two)
+            .padding(.horizontal, -DesignSystem.Spaces.one)
         }
     }
 }
