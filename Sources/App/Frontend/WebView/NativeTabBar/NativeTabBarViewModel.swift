@@ -44,6 +44,13 @@ final class NativeTabBarViewModel: ObservableObject {
     private(set) lazy var nativeHome: NativeHomeViewModel = {
         let nativeHome = NativeHomeViewModel(server: sidebar.server)
         nativeHome.usesVerticalBar = usesVerticalBar
+        // Its search finds the pages of the sidebar, hidden ones too.
+        nativeHome.sidebarSearchItems = { [weak self] in
+            guard let self else {
+                return []
+            }
+            return (mainItems + hiddenSidebarItems).compactMap(\.searchItem)
+        }
         // The page the app is on is this model's to keep, since the tabs follow it.
         nativeHome.router.onMove = { [weak self] address in
             self?.overlayState.currentPath = address

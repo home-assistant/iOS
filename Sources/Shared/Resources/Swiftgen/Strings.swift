@@ -5138,6 +5138,36 @@ public enum L10n {
       /// Run
       public static var run: String { return L10n.tr("Localizable", "native_home.row.run") }
     }
+    public enum Search {
+      /// Search entities, devices, areas and pages
+      public static var prompt: String { return L10n.tr("Localizable", "native_home.search.prompt") }
+      /// Search
+      public static var title: String { return L10n.tr("Localizable", "native_home.search.title") }
+      public enum Scope {
+        /// All
+        public static var all: String { return L10n.tr("Localizable", "native_home.search.scope.all") }
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.search.scope.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.search.scope.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.search.scope.entities") }
+        /// Pages
+        public static var pages: String { return L10n.tr("Localizable", "native_home.search.scope.pages") }
+      }
+      public enum Section {
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.search.section.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.search.section.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.search.section.entities") }
+        /// Pages
+        public static var pages: String { return L10n.tr("Localizable", "native_home.search.section.pages") }
+        /// Settings
+        public static var settings: String { return L10n.tr("Localizable", "native_home.search.section.settings") }
+      }
+    }
     public enum Security {
       /// Active alerts
       public static var activeAlerts: String { return L10n.tr("Localizable", "native_home.security.active_alerts") }
@@ -5377,6 +5407,8 @@ public enum L10n {
       public static var activityEntry: String { return L10n.tr("Localizable", "native_home.unavailable.activity_entry") }
       /// The activity page
       public static var activityPage: String { return L10n.tr("Localizable", "native_home.unavailable.activity_page") }
+      /// The page of a device
+      public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
       /// Editing a dashboard
       public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
       /// Copying favorites to other entities
@@ -5397,8 +5429,6 @@ public enum L10n {
       public static var mediaJoin: String { return L10n.tr("Localizable", "native_home.unavailable.media_join") }
       /// Running a script that asks for values
       public static var scriptFields: String { return L10n.tr("Localizable", "native_home.unavailable.script_fields") }
-      /// Search
-      public static var search: String { return L10n.tr("Localizable", "native_home.unavailable.search") }
       /// Mapping a vacuum's segments to areas
       public static var vacuumAreaMapping: String { return L10n.tr("Localizable", "native_home.unavailable.vacuum_area_mapping") }
       /// Voice assistants settings

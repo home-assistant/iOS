@@ -1,0 +1,152 @@
+import HADashboardUI
+import Shared
+import SwiftUI
+
+/// A search of the server: its pages, the settings, its entities, and for an administrator its
+/// devices and areas. The app's side of the frontend's quick bar (`ha-quick-bar`), in the style
+/// of an iOS search.
+///
+/// A result is opened where the native home has it: an entity's details, an area's view, a page,
+/// a screen of the settings. What has no native version yet is said.
+struct NativeHomeSearchView: View {
+    @ObservedObject var viewModel: NativeHomeViewModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    @State private var query = ""
+    @State private var scope: NativeHomeSearchScope = .all
+    @State private var isSearchPresented = true
+    /// What was asked for and has no native version yet.
+    @State private var unavailable: String?
+    /// Everything the search can find, gathered when it opens.
+    @State private var items: [DashboardSearchItem] = []
+
+    /// How long the sheet takes to go away before what a result opens is shown.
+    private static let dismissDelay: TimeInterval = 0.35
+
+    var body: some View {
+        let hass = viewModel.context.hass
+        let results = DashboardSearch.results(items.filter { scope.kinds.contains($0.kind) }, matching: query)
+        let sections = DashboardSearchKind.allCases.compactMap { kind -> (
+            DashboardSearchKind,
+            [DashboardSearchItem]
+        )? in
+            let found = results.filter { $0.kind == kind }
+            return found.isEmpty ? nil : (kind, found)
+        }
+        NavigationStack {
+            List {
+                ForEach(sections, id: \.0) { kind, found in
+                    Section(kind.sectionTitle) {
+                        ForEach(found) { item in
+                            row(item)
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if sections.isEmpty, !query.isEmpty, #available(iOS 17.0, *) {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
+            .modify { view in
+                if #available(iOS 17.0, *) {
+                    view.searchable(
+                        text: $query,
+                        isPresented: $isSearchPresented,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: Text(L10n.NativeHome.Search.prompt)
+                    )
+                } else {
+                    view.searchable(
+                        text: $query,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: Text(L10n.NativeHome.Search.prompt)
+                    )
+                }
+            }
+            .searchScopes($scope) {
+                ForEach(NativeHomeSearchScope.available(isAdmin: hass.user?.isAdmin == true), id: \.self) { scope in
+                    Text(scope.title).tag(scope)
+                }
+            }
+            .navigationTitle(L10n.NativeHome.Search.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton {
+                        dismiss()
+                    }
+                }
+            }
+            .alert(
+                L10n.NativeHome.Unsupported.title,
+                isPresented: Binding(get: { unavailable != nil }, set: { if !$0 { unavailable = nil } }),
+                presenting: unavailable
+            ) { _ in
+                Button(L10n.okLabel, role: .cancel) {}
+            } message: { name in
+                Text(L10n.NativeHome.Unsupported.feature(name))
+            }
+        }
+        .task {
+            items = viewModel.sidebarSearchItems()
+                + NativeHomeSearchSettings.items(hass: hass)
+                + DashboardSearch.items(entities: viewModel.context.states.all, presenter: viewModel.context.presenter)
+        }
+    }
+
+    private func row(_ item: DashboardSearchItem) -> some View {
+        Button {
+            open(item)
+        } label: {
+            Label {
+                VStack(alignment: .leading) {
+                    Text(item.title)
+                        .foregroundStyle(Color.primary)
+                    if let secondary = item.secondary {
+                        Text(secondary)
+                            .font(.footnote)
+                            // A button tints what it holds; the line under the title stays grey.
+                            .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    }
+                }
+            } icon: {
+                if let icon = item.icon {
+                    MaterialDesignIconsImage(icon: icon, size: 24)
+                }
+            }
+        }
+    }
+
+    private func open(_ item: DashboardSearchItem) {
+        let router = viewModel.router
+        switch item.target {
+        case let .entity(entityId):
+            close { router.presentMoreInfo(entityId: entityId) }
+        case let .area(areaId):
+            close { router.navigate(to: "areas-\(areaId)") }
+        case let .page(path):
+            close { router.open(address: path) }
+        case .device:
+            unavailable = NativeHomeUnavailableFeature.devicePage.name
+        case let .setting(id):
+            if let page = NativeHomeSearchSettings.homeAssistantPage(id) {
+                unavailable = page.title
+            } else if let settingsItem = NativeHomeSearchSettings.appItem(id) {
+                close { appSettingsPresenter?.presentSettings(item: settingsItem) }
+            }
+        }
+    }
+
+    /// Closes the search, then opens what was picked once the sheet is gone.
+    private func close(then open: @escaping @MainActor () -> Void) {
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.dismissDelay) {
+            open()
+        }
+    }
+}
+
+#Preview {
+    NativeHomeSearchView(viewModel: NativeHomeViewModel(server: ServerFixture.standard))
+}

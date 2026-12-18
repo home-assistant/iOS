@@ -22,6 +22,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var confirmation: DashboardConfirmationRequest?
     /// Whether the server's notifications are shown, in a sheet over the dashboard.
     @Published var isShowingNotifications = false
+    /// Whether the search is over the pages.
+    @Published var isShowingSearch = false
     /// The bell the notifications were asked for from, as a transition source: they grow out of
     /// it and close back into it. `nil` when they were asked for some other way.
     var notificationsSourceID: String?
@@ -215,6 +217,7 @@ final class NativeHomeRouter: ObservableObject {
         camera = nil
         areaSheet = nil
         isShowingNotifications = false
+        isShowingSearch = false
         assist = nil
         confirmation = nil
     }

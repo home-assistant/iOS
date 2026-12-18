@@ -32,6 +32,8 @@ final class NativeHomeViewModel: ObservableObject {
     /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
     /// labels. Whoever hosts the pages says so.
     @Published var usesVerticalBar = false
+    /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
+    var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -606,7 +608,8 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Search has no native version yet, which is said.
     func showSearch() {
-        router.present(unavailable: NativeHomeUnavailableFeature.search.name)
+        router.areaSheet = nil
+        router.isShowingSearch = true
     }
 
     /// Shows the server's notifications, over the dashboard.

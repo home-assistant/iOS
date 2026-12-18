@@ -295,10 +295,8 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertEqual(overlayState.currentPath, "/energy")
 
         sut.tabBar.onQuickSearch?()
-        XCTAssertEqual(
-            router.unsupportedAction?.message,
-            L10n.NativeHome.Unsupported.feature(L10n.NativeHome.Unavailable.search)
-        )
+        XCTAssertTrue(router.isShowingSearch)
+        XCTAssertNil(router.unsupportedAction)
 
         sut.tabBar.onAssist?(nil)
         XCTAssertNotNil(router.assist)

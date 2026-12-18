@@ -145,7 +145,7 @@ struct NativeHomeRouterTests {
     }
 
     @Test func everyFeatureWithNoNativeVersionHasAName() {
-        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["search", "edit_dashboard"])
+        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["device_page", "edit_dashboard"])
         for feature in NativeHomeUnavailableFeature.allCases {
             #expect(!feature.name.isEmpty)
         }

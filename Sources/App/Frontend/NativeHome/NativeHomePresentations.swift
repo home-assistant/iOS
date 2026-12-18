@@ -71,6 +71,14 @@ struct NativeHomePresentations: ViewModifier {
                     viewModel.router.assist = nil
                 }
             }
+            // The search, which the tab bar's search button and the menu open.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isShowingSearch },
+                set: { viewModel.router.isShowingSearch = $0 }
+            )) {
+                NativeHomeSearchView(viewModel: viewModel)
+                    .nativeHomeEnvironment(viewModel)
+            }
             // The server's notifications, where the frontend has a panel beside its sidebar.
             .sheet(isPresented: Binding(
                 get: { isOnTop && viewModel.router.isShowingNotifications },

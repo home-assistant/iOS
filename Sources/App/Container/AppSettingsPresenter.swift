@@ -58,6 +58,16 @@ final class AppSettingsPresenter: ObservableObject {
             }
     }
 
+    /// A screen of the settings to show as soon as they are on screen, which they show and then
+    /// clear: what a search of the native home picked.
+    @Published var requestedItem: SettingsItem?
+
+    /// Opens the sheet on one screen of the settings.
+    func presentSettings(item: SettingsItem) {
+        requestedItem = item
+        presentSettings()
+    }
+
     /// Opens the sheet on Settings itself.
     func presentSettings(zoomingFrom sourceID: String? = nil) {
         guard !openSettingsSceneIfCatalyst() else { return }

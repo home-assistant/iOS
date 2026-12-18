@@ -1,3 +1,4 @@
+import Combine
 import Shared
 import SwiftUI
 
@@ -18,6 +19,8 @@ struct SettingsView: View {
     @ObservedObject private var nativeHome = NativeHomeState.shared
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
+    /// The screens pushed over the first one.
+    @State private var path: [SettingsItem] = []
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
@@ -138,7 +141,7 @@ struct SettingsView: View {
     // MARK: - iOS List View
 
     private var iOSView: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 // App Labs native home: Home Assistant's own settings first, the app's behind a row.
                 if homeAssistantPageGroups.isEmpty {
@@ -150,6 +153,15 @@ struct SettingsView: View {
             .navigationDestination(for: SettingsItem.self) { item in
                 item.destinationView
             }
+        }
+        // A screen asked for from elsewhere (the native home's search) is shown straight away.
+        .onReceive(appSettingsPresenter?.$requestedItem.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) {
+            item in
+            guard let item else {
+                return
+            }
+            path = [item]
+            appSettingsPresenter?.requestedItem = nil
         }
     }
 
@@ -440,7 +452,7 @@ struct SettingsView: View {
                                     if let searchQuery, !page.title.localizedStandardContains(searchQuery) {
                                         Text(page.summary)
                                             .font(.footnote)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color(uiColor: .secondaryLabel))
                                     }
                                 }
                             } icon: {
