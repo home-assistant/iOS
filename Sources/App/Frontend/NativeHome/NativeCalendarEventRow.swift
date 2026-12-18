@@ -12,12 +12,12 @@ struct NativeCalendarEventRow: View {
 
     var body: some View {
         HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-            RoundedRectangle(cornerRadius: 2)
+            Capsule()
                 .fill(color)
-                .frame(width: 4)
-                .padding(.vertical, DesignSystem.Spaces.micro)
-            VStack(alignment: .leading, spacing: 2) {
+                .frame(width: DesignSystem.Spaces.half)
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
                 Text(event.summary)
+                    .font(.body.weight(.medium))
                     .foregroundStyle(Color(uiColor: .label))
                 Text(time)
                     .font(.subheadline)
@@ -31,8 +31,12 @@ struct NativeCalendarEventRow: View {
             }
             Spacer(minLength: .zero)
         }
+        // A little more than the row's own inset, as the system's calendar spaces its events.
+        .padding(.vertical, DesignSystem.Spaces.half)
         .opacity(event.status == .tentative ? 0.6 : 1)
         .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

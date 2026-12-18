@@ -78,6 +78,15 @@ struct NativeCalendarPage<BarItems: ToolbarContent>: View {
                                 calendar: calendar,
                                 locale: context.presenter.language
                             )
+                            // The month keeps its own margins above its name and under its last
+                            // week, so the row adds none; at the sides, enough for the month's
+                            // name and arrows to sit off the card's edges.
+                            .listRowInsets(EdgeInsets(
+                                top: .zero,
+                                leading: DesignSystem.Spaces.oneAndHalf,
+                                bottom: .zero,
+                                trailing: DesignSystem.Spaces.oneAndHalf
+                            ))
                         }
                         Section {
                             let dayEvents = events(of: allEvents, on: day)
@@ -101,6 +110,14 @@ struct NativeCalendarPage<BarItems: ToolbarContent>: View {
                         }
                     }
                     .listStyle(.insetGrouped)
+                    // The day's events read as the month's, not as a separate block further down.
+                    .modify { view in
+                        if #available(iOS 17.0, *) {
+                            view.listSectionSpacing(.compact)
+                        } else {
+                            view
+                        }
+                    }
                 }
             }
             .navigationTitle(title)
@@ -158,22 +175,27 @@ struct NativeCalendarPage<BarItems: ToolbarContent>: View {
 
     /// The day picked, and Today to go back to it.
     private func dayHeader(_ day: Date) -> some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Spaces.one) {
             Text(day.formatted(Date.FormatStyle(
                 date: .complete,
                 time: .omitted,
                 locale: context.presenter.language,
                 calendar: calendar
             )))
+            .font(.headline)
+            .foregroundStyle(Color(uiColor: .label))
             Spacer(minLength: .zero)
             if !calendar.isDateInToday(day) {
                 Button(L10n.NativeHome.Calendar.today) {
                     selection = calendar.dateComponents([.year, .month, .day], from: Date())
                 }
                 .font(.subheadline.weight(.semibold))
-                .textCase(nil)
+                .buttonStyle(.borderless)
             }
         }
+        // A title for the day, not a grouped list's small capitals label.
+        .textCase(nil)
+        .padding(.bottom, DesignSystem.Spaces.half)
     }
 
     // MARK: - Reading

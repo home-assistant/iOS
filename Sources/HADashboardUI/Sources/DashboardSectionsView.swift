@@ -53,6 +53,10 @@ struct DashboardSectionsView: View {
                 .pickerStyle(.segmented)
             }
             DashboardViewHeaderView(view: view)
+                // A first section that opens with a heading comes closer to the header than the
+                // web's row gap: the heading carries the air of its own band above it, and the
+                // badges read as part of the page's top rather than a section of their own.
+                .padding(.bottom, hasHeader && opensWithHeading(sections) ? Self.headerGapReduction : .zero)
             HADashboardGrid(
                 columns: isStacked ? 1 : columnCount,
                 columnSpacing: columns.spacing,
@@ -90,6 +94,29 @@ struct DashboardSectionsView: View {
         // Columns stop growing at their maximum width; past it the view centers.
         .frame(maxWidth: columns.maximumContentWidth(count: columnCount) + columns.spacing * 2)
         .frame(maxWidth: .infinity)
+    }
+
+    /// Whether the view shows anything above its sections: a card or a badge it can draw.
+    private var hasHeader: Bool {
+        view.header?.card != nil || view.badges.contains { badge in
+            if case .unknown = badge.content {
+                return false
+            }
+            return true
+        }
+    }
+
+    /// Whether the first section shown starts with a heading.
+    private func opensWithHeading(_ sections: [HADashboardSection]) -> Bool {
+        guard let card = sections.first?.cards.first, case .heading = card.content else {
+            return false
+        }
+        return true
+    }
+
+    /// What the gap under the header gives back of the row gap: 8 points are left.
+    private static var headerGapReduction: CGFloat {
+        DesignSystem.Spaces.one - HADashboardColumns.rowSpacing
     }
 }
 

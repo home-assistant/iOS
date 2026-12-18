@@ -61,7 +61,9 @@ struct NativeCalendarEventDetail: View {
                         Label {
                             Text(source.name)
                         } icon: {
-                            Circle().fill(color).frame(width: 12, height: 12)
+                            Circle()
+                                .fill(color)
+                                .frame(width: DesignSystem.Spaces.oneAndHalf, height: DesignSystem.Spaces.oneAndHalf)
                         }
                     }
                 }

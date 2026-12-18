@@ -47,6 +47,8 @@ public struct HACalendarMonthView: UIViewRepresentable {
         selectionBehavior.selectedDate = selection
         view.selectionBehavior = selectionBehavior
         view.setContentHuggingPriority(.required, for: .vertical)
+        // Narrower than its intrinsic width when the container is, rather than spilling past it.
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return view
     }
 
@@ -66,6 +68,21 @@ public struct HACalendarMonthView: UIViewRepresentable {
         if !changed.isEmpty {
             view.reloadDecorations(forDateComponents: Array(changed), animated: false)
         }
+    }
+
+    /// As wide as offered and as tall as the system's view needs at that width. Left to its
+    /// intrinsic size, the view asks for a fixed width wider than a grouped list's row, and for a
+    /// height worked out for that width rather than the one it is given.
+    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: UICalendarView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > .zero else {
+            return nil
+        }
+        let fitting = uiView.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        return CGSize(width: width, height: fitting.height)
     }
 
     private static func month(of components: DateComponents) -> DateComponents {
@@ -132,12 +149,21 @@ public struct HACalendarMonthView: UIViewRepresentable {
 
 #Preview {
     let today = Calendar.current.dateComponents([.year, .month, .day], from: Date())
-    HACalendarMonthView(
-        selection: .constant(today),
-        visibleMonth: .constant(DateComponents(year: today.year, month: today.month)),
-        dots: [today: [.blue, .orange]],
-        calendar: .current
-    )
+    List {
+        HACalendarMonthView(
+            selection: .constant(today),
+            visibleMonth: .constant(DateComponents(year: today.year, month: today.month)),
+            dots: [today: [.blue, .orange]],
+            calendar: .current
+        )
+        .listRowInsets(EdgeInsets(
+            top: .zero,
+            leading: DesignSystem.Spaces.oneAndHalf,
+            bottom: .zero,
+            trailing: DesignSystem.Spaces.oneAndHalf
+        ))
+    }
+    .listStyle(.insetGrouped)
 }
 
 extension HACalendarMonthView: FrontendComponent {
