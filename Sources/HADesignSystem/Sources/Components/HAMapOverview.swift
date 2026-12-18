@@ -103,6 +103,11 @@ public struct HAMapOverview: View {
         self.onSettings = onSettings
     }
 
+    /// The margin each side, which no bar at the side of the screen adds to.
+    private static var horizontalMargin: CGFloat {
+        DesignSystem.Spaces.two
+    }
+
     public var body: some View {
         if let detail {
             detailView(detail)
@@ -131,6 +136,15 @@ public struct HAMapOverview: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // Edge to edge, under a bar at the side of the screen too, with the same margin each side.
+        .ignoresSafeArea(.container, edges: .horizontal)
+        .modify { view in
+            if #available(iOS 17.0, *) {
+                view.contentMargins(.horizontal, Self.horizontalMargin, for: .scrollContent)
+            } else {
+                view
+            }
+        }
         .modify { view in
             if #available(iOS 26.0, *) {
                 view.safeAreaBar(edge: .top, spacing: .zero) { tabBar }
@@ -138,6 +152,7 @@ public struct HAMapOverview: View {
                 view.safeAreaInset(edge: .top, spacing: .zero) { tabBar }
             }
         }
+        .ignoresSafeArea(.container, edges: .horizontal)
     }
 
     /// The tabs over the list: the system's segmented control, or the one tab's name.
@@ -226,9 +241,12 @@ public struct HAMapOverview: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .ignoresSafeArea(.container, edges: .horizontal)
         .modify { view in
             if #available(iOS 17.0, *) {
-                view.contentMargins(.top, .zero, for: .scrollContent)
+                view
+                    .contentMargins(.top, .zero, for: .scrollContent)
+                    .contentMargins(.horizontal, Self.horizontalMargin, for: .scrollContent)
             } else {
                 view
             }
@@ -248,16 +266,7 @@ public struct HAMapOverview: View {
                     .lineLimit(1)
             }
             Spacer(minLength: .zero)
-            // Maps' round close button: back to the list.
-            Button(action: onBack) {
-                Image(systemSymbol: .xmark)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
-                    .frame(width: 30, height: 30)
-                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text(labels.back))
+            closeButton
         }
         .listRowInsets(EdgeInsets(
             top: DesignSystem.Spaces.one,
@@ -265,6 +274,27 @@ public struct HAMapOverview: View {
             bottom: DesignSystem.Spaces.one,
             trailing: .zero
         ))
+    }
+
+    /// Maps' round close button, on glass where the system has it: back to the list.
+    @ViewBuilder
+    private var closeButton: some View {
+        let button = Button(action: onBack) {
+            Image(systemSymbol: .xmark)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color(uiColor: .label))
+                .frame(width: 32, height: 32)
+        }
+        .accessibilityLabel(Text(labels.back))
+        if #available(iOS 26.0, *) {
+            button
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+        } else {
+            button
+                .buttonStyle(.borderless)
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+        }
     }
 
     /// Directions first and filled, as Maps has it, then Settings.
