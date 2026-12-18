@@ -52,6 +52,10 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } else {
                     loading
                 }
+            case .energy:
+                NativeEnergyPage(viewModel: viewModel, title: title) {
+                    barItems
+                }
             case let .web(panel):
                 NativeHomeWebPage(viewModel: viewModel, panel: panel, title: title) {
                     barItems

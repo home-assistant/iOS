@@ -41,11 +41,15 @@ public struct DashboardServerData {
     /// The server's units by what they measure, and its time zone.
     public private(set) var unitSystem: [String: String] = [:]
     public private(set) var timeZone: String?
+    /// The currency costs are counted in, as the server's configuration names it: `EUR`.
+    public private(set) var currency: String?
     /// What the frontend saved of the user's language and formats.
     public private(set) var locale: HADashboardValue?
     /// What the server's integrations call their entities' states, by translation key.
     public private(set) var translations: [String: String] = [:]
     public private(set) var energyPreferences: DashboardEnergyPreferences?
+    /// What the energy dashboard is set up to read, in full.
+    public private(set) var energy = EnergyDashboardPreferences()
     public private(set) var predictedCommonControls: [String]?
     /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
     public private(set) var systemData: [String: HADashboardValue] = [:]
@@ -63,6 +67,7 @@ public struct DashboardServerData {
     /// Takes what the server says about itself and about who is asking.
     public mutating func applyServer(_ responses: [String: HADashboardValue]) {
         if let config = responses[Key.config] {
+            currency = config["currency"]?.stringValue
             components = Set(config["components"]?.stringArrayValue ?? [])
             isRunning = config["state"]?.stringValue.map { $0 == "RUNNING" } ?? true
             isRecoveryMode = config["recovery_mode"]?.boolValue ?? false
@@ -91,6 +96,7 @@ public struct DashboardServerData {
         dashboardModes = lovelacePanels.mapValues { $0["config"]?["mode"]?.stringValue ?? "storage" }
         webPanels = panelsByPath.compactMapValues(DashboardWebPanel.init(panel:))
         energyPreferences = responses[Key.energy].map(DashboardEnergyPreferences.init(value:))
+        energy = responses[Key.energy].map(EnergyDashboardPreferences.init(value:)) ?? EnergyDashboardPreferences()
         predictedCommonControls = responses[Key.prediction]?["entities"]?.stringArrayValue
         systemData = responses[Key.systemData]?.objectValue ?? [:]
         platformIcons = responses[Key.platformIcons] ?? platformIcons

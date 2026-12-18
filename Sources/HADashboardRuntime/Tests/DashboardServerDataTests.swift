@@ -15,6 +15,7 @@ struct DashboardServerDataTests {
             "recovery_mode": false,
             "unit_system": ["temperature": "°C", "length": "km"],
             "time_zone": "Europe/Amsterdam",
+            "currency": "EUR",
         ],
         Key.user: ["id": "user-1", "name": "Bruno", "is_admin": true],
     ]
@@ -63,6 +64,7 @@ struct DashboardServerDataTests {
         #expect(!data.isRecoveryMode)
         #expect(data.unitSystem == ["temperature": "°C", "length": "km"])
         #expect(data.timeZone == "Europe/Amsterdam")
+        #expect(data.currency == "EUR")
         #expect(data.user == DashboardUser(id: "user-1", name: "Bruno", isAdmin: true))
     }
 

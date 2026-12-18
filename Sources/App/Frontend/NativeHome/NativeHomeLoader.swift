@@ -29,6 +29,7 @@ struct NativeHomeLoader {
                 "recovery_mode": config["recovery_mode"] ?? .null,
                 "unit_system": config["unit_system"] ?? .null,
                 "time_zone": config["time_zone"] ?? .null,
+                "currency": config["currency"] ?? .null,
             ]
         }
         if let currentUser = await userValue {

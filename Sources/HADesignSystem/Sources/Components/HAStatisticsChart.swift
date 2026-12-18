@@ -14,22 +14,35 @@ public struct HAStatisticsChart: View {
     private let colors: [String: Color]
     private let height: CGFloat
     private let timeZone: TimeZone
+    private let unit: Calendar.Component
+    private let domain: ClosedRange<Date>?
+    private let axisLabel: ((Date) -> String)?
 
     /// - Parameters:
     ///   - colors: Colour per contribution name, so a source keeps its colour across every bar.
     ///     Names without one fall back to the brand colour.
     ///   - timeZone: Which zone the axis labels are written in — explicit for the same reason
     ///     ``HAHistoryChart``'s is.
+    ///   - unit: What each bar covers: an hour, a day, a month.
+    ///   - domain: The stretch the axis runs over, so that a stretch with few bars still reads as
+    ///     the whole of it. `nil` fits the axis to the bars.
+    ///   - axisLabel: What a mark of the axis says. `nil` writes its day and month.
     public init(
         bars: [HAStatisticsBar],
         colors: [String: Color] = [:],
         height: CGFloat = 160,
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        unit: Calendar.Component = .day,
+        domain: ClosedRange<Date>? = nil,
+        axisLabel: ((Date) -> String)? = nil
     ) {
         self.bars = bars
         self.colors = colors
         self.height = height
         self.timeZone = timeZone
+        self.unit = unit
+        self.domain = domain
+        self.axisLabel = axisLabel
     }
 
     /// Every distinct contribution, in the order the bars first mention them, so the legend is
@@ -49,7 +62,7 @@ public struct HAStatisticsChart: View {
                 ForEach(bars) { bar in
                     ForEach(bar.contributions) { contribution in
                         BarMark(
-                            x: .value("Period", bar.date, unit: .day),
+                            x: .value("Period", bar.date, unit: unit),
                             y: .value("Value", contribution.value)
                         )
                         .foregroundStyle(color(for: contribution.name))
@@ -57,13 +70,20 @@ public struct HAStatisticsChart: View {
                 }
             }
             .chartLegend(.hidden)
+            .modify { chart in
+                if let domain {
+                    chart.chartXScale(domain: domain)
+                } else {
+                    chart
+                }
+            }
             .chartXAxis {
                 AxisMarks { value in
                     AxisGridLine()
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
                             Text(
-                                date.formatted(
+                                axisLabel?(date) ?? date.formatted(
                                     Date.FormatStyle(locale: locale, timeZone: timeZone)
                                         .day().month(.abbreviated)
                                 )

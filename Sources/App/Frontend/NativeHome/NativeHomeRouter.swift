@@ -181,7 +181,7 @@ final class NativeHomeRouter: ObservableObject {
                 return
             }
             switch dataSource.location(forAddress: page) {
-            case .home, .web:
+            case .home, .web, .energy:
                 moveClosingWhatIsPresented(to: page)
             case let .dashboard(urlPath, viewPath):
                 if !dataSource.isDashboardLoaded(urlPath: urlPath) {
@@ -265,6 +265,14 @@ final class NativeHomeRouter: ObservableObject {
     /// yet, which is said: nothing stands in for it.
     func openPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        switch dataSource?.location(forAddress: address) {
+        case .web, .energy:
+            // A page of its own: the app moves to it.
+            moveClosingWhatIsPresented(to: address)
+            return
+        default:
+            break
+        }
         if case .web = dataSource?.location(forAddress: address) {
             // A site in the sidebar or an add-on's interface is a page of its own: the app moves
             // to it.

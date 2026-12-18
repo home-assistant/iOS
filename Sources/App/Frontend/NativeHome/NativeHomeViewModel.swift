@@ -793,11 +793,38 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         if dashboardModes[urlPath] != nil {
             return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
         }
+        if urlPath == Self.energyPanel, context.hass.panels.contains(Self.energyPanel) {
+            return .energy
+        }
         // A site in the sidebar or an add-on's interface, by its panel or named outright.
         if let panel = webPanels[urlPath] ?? DashboardWebPanel(address: address) {
             return .web(panel)
         }
         return nil
+    }
+
+    /// The panel the energy dashboard is served under.
+    static let energyPanel = "energy"
+
+    /// What the energy dashboard is set up to read.
+    var energyPreferences: EnergyDashboardPreferences {
+        data.energy
+    }
+
+    /// The currency the server counts costs in.
+    var currency: String? {
+        data.currency
+    }
+
+    /// How much a set of statistics grew over a stretch, part by part.
+    func energyChanges(of statisticIds: [String], in interval: DateInterval, period: EnergyPeriod) async
+        -> EnergyChanges? {
+        await client.energyChanges(of: statisticIds, in: interval, period: period.statisticsPeriod)
+    }
+
+    /// What a set of statistics are called and measured in.
+    func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
+        await client.statisticsMetadata(of: statisticIds)
     }
 
     /// The web view that shows a page which stays a web page: a site a card or a panel frames, or

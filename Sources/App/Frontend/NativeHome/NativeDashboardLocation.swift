@@ -11,4 +11,6 @@ enum NativeDashboardLocation: Hashable {
     /// A page that is a web page and stays one: a site the user put in the sidebar, or the
     /// interface of an add-on. It is shown in a web view.
     case web(DashboardWebPanel)
+    /// The energy dashboard, which the app draws itself.
+    case energy
 }

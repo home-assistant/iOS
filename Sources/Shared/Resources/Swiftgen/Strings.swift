@@ -4624,6 +4624,48 @@ public enum L10n {
         }
       }
     }
+    public enum Energy {
+      /// Battery
+      public static var battery: String { return L10n.tr("Localizable", "native_home.energy.battery") }
+      /// Into the battery
+      public static var charged: String { return L10n.tr("Localizable", "native_home.energy.charged") }
+      /// Individual devices
+      public static var devices: String { return L10n.tr("Localizable", "native_home.energy.devices") }
+      /// Energy distribution
+      public static var distribution: String { return L10n.tr("Localizable", "native_home.energy.distribution") }
+      /// The energy statistics could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.energy.failed") }
+      /// Gas
+      public static var gas: String { return L10n.tr("Localizable", "native_home.energy.gas") }
+      /// Grid
+      public static var grid: String { return L10n.tr("Localizable", "native_home.energy.grid") }
+      /// Home
+      public static var home: String { return L10n.tr("Localizable", "native_home.energy.home") }
+      /// The energy dashboard has not been set up yet. Setting it up has no native version yet.
+      public static var notSetUp: String { return L10n.tr("Localizable", "native_home.energy.not_set_up") }
+      /// Returned to the grid
+      public static var returned: String { return L10n.tr("Localizable", "native_home.energy.returned") }
+      /// Solar
+      public static var solar: String { return L10n.tr("Localizable", "native_home.energy.solar") }
+      /// Total
+      public static var total: String { return L10n.tr("Localizable", "native_home.energy.total") }
+      /// Totals
+      public static var totals: String { return L10n.tr("Localizable", "native_home.energy.totals") }
+      /// Electricity
+      public static var usage: String { return L10n.tr("Localizable", "native_home.energy.usage") }
+      /// Water
+      public static var water: String { return L10n.tr("Localizable", "native_home.energy.water") }
+      public enum Period {
+        /// Day
+        public static var day: String { return L10n.tr("Localizable", "native_home.energy.period.day") }
+        /// Month
+        public static var month: String { return L10n.tr("Localizable", "native_home.energy.period.month") }
+        /// Week
+        public static var week: String { return L10n.tr("Localizable", "native_home.energy.period.week") }
+        /// Year
+        public static var year: String { return L10n.tr("Localizable", "native_home.energy.period.year") }
+      }
+    }
     public enum Error {
       /// Try again
       public static var retry: String { return L10n.tr("Localizable", "native_home.error.retry") }

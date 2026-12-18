@@ -101,6 +101,44 @@ struct DashboardServerClient {
             .compactMap(DashboardStatisticsPoint.init)
     }
 
+    /// How much a set of statistics grew over a stretch, part by part. `nil` when the server could
+    /// not be asked.
+    func energyChanges(of statisticIds: [String], in interval: DateInterval, period: String) async -> EnergyChanges? {
+        guard !statisticIds.isEmpty else {
+            return EnergyChanges(byStatistic: [:])
+        }
+        do {
+            let reply = try await GetEnergyStatisticsAppIntent(
+                serverId: serverId,
+                statisticIds: statisticIds,
+                start: interval.start,
+                end: interval.end,
+                period: period
+            ).perform().value
+            return HADashboardValue(jsonText: reply).map(EnergyChanges.init(value:))
+        } catch {
+            Current.Log.error("Dashboard: reading energy statistics failed: \(error)")
+            return nil
+        }
+    }
+
+    /// What a set of statistics are called and measured in, by statistic.
+    func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
+        guard !statisticIds.isEmpty else {
+            return [:]
+        }
+        let reply = try? await GetStatisticsMetadataAppIntent(serverId: serverId, statisticIds: statisticIds)
+            .perform().value
+        var metadata: [String: (name: String?, unit: String?)] = [:]
+        for item in HADashboardValue(jsonText: reply)?.arrayValue ?? [] {
+            guard let id = item["statistic_id"]?.stringValue else {
+                continue
+            }
+            metadata[id] = (item["name"]?.stringValue, item["statistics_unit_of_measurement"]?.stringValue)
+        }
+        return metadata
+    }
+
     /// What a set of entities did over the last hours, newest first.
     func logbook(of entityIds: [String], hours: Int) async -> [HADashboardValue] {
         guard !entityIds.isEmpty else {
