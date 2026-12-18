@@ -117,9 +117,58 @@ public enum DashboardPreviewFixtures {
         user: DashboardUser(id: "user", name: "Bruno", isAdmin: true)
     )
 
+    /// Icons for the preview home's entities: the entity's own, else its kind's. The app gives
+    /// each entity the icon the frontend would; a few by domain are enough for a preview.
+    public static let describer: DashboardEntityDescriber = {
+        var describer = DashboardEntityDescriber()
+        describer.domainIcon = icon(of:)
+        describer.icon = { entity in
+            if let icon = entity.attributes.dictionary["icon"] as? String {
+                return MaterialDesignIcons(serversideValueNamed: icon, fallback: .helpCircleOutlineIcon)
+            }
+            switch entity.attributes.dictionary["device_class"] as? String {
+            case "temperature": return .thermometerIcon
+            case "humidity": return .waterPercentIcon
+            case "battery": return .batteryIcon
+            default: return Domain(rawValue: entity.domain).map(icon(of:)) ?? .helpCircleOutlineIcon
+            }
+        }
+        return describer
+    }()
+
+    /// A domain's icon, for the domains the preview home and the tests have.
+    public static func icon(of domain: Domain) -> MaterialDesignIcons {
+        switch domain {
+        case .light: .lightbulbIcon
+        case .climate: .thermostatIcon
+        case .cover: .windowShutterIcon
+        case .fan: .fanIcon
+        case .lock: .lockIcon
+        case .alarmControlPanel: .shieldHomeIcon
+        case .mediaPlayer: .speakerIcon
+        case .switch: .toggleSwitchIcon
+        case .weather: .weatherSunnyIcon
+        case .zone: .mapMarkerRadiusIcon
+        case .person: .accountIcon
+        case .vacuum: .robotVacuumIcon
+        case .lawnMower: .robotMowerIcon
+        case .counter: .counterIcon
+        case .number: .rayVertexIcon
+        case .select: .formatListBulletedIcon
+        case .calendar: .calendarIcon
+        case .todo: .clipboardListIcon
+        case .update: .packageUpIcon
+        default: .eyeIcon
+        }
+    }
+
     /// A context over the preview home. Taps go nowhere.
     public static let context: DashboardContext = {
-        let context = DashboardContext(hass: hass, states: DashboardStateStore(entities: entities))
+        let context = DashboardContext(
+            hass: hass,
+            states: DashboardStateStore(entities: entities),
+            describer: describer
+        )
         context.connectRenderer()
         context.repairsCount = 1
         context.discoveredDevicesCount = 0

@@ -123,6 +123,7 @@ public enum DashboardPanelsPreviewFixtures {
         let context = DashboardContext(
             hass: hass,
             states: DashboardStateStore(entities: entities),
+            describer: DashboardPreviewFixtures.describer,
             // Times in the server's zone rather than the device's, as the frontend's profile allows.
             wording: DashboardWording(
                 userData: ["language": "en", "time_zone": "server"],
