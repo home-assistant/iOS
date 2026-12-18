@@ -814,6 +814,7 @@
 				AppIntents/Dashboard/GetDashboardPictureAppIntent.swift,
 				AppIntents/Dashboard/GetDeviceRegistryAppIntent.swift,
 				AppIntents/Dashboard/GetEnergyPreferencesAppIntent.swift,
+				AppIntents/Dashboard/GetEnergyInfoAppIntent.swift,
 				AppIntents/Dashboard/GetEnergyStatisticsAppIntent.swift,
 				AppIntents/Dashboard/GetEntityHistoryAppIntent.swift,
 				AppIntents/Dashboard/GetEntityIconsAppIntent.swift,

@@ -122,6 +122,13 @@ struct DashboardServerClient {
         }
     }
 
+    /// The cost sensor core keeps for each energy source priced by an entity or a number, by
+    /// the statistic it prices. Empty when the server did not answer.
+    func energyCostSensors() async -> [String: String] {
+        let reply = try? await GetEnergyInfoAppIntent(serverId: serverId).perform().value
+        return (HADashboardValue(jsonText: reply)?["cost_sensors"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
+    }
+
     /// What a set of statistics are called and measured in, by statistic.
     func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
         guard !statisticIds.isEmpty else {

@@ -20,6 +20,9 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     /// The icons integrations give their own entities, services and components.
     case icons = "frontend/get_icons"
     case energyPreferences = "energy/get_prefs"
+    /// The cost sensors core keeps for energy sources priced by an entity or a number, and the
+    /// integrations that forecast solar.
+    case energyInfo = "energy/info"
     /// The controls the server predicts the user reaches for at this time of day.
     case commonControls = "usage_prediction/common_control"
     /// What the frontend saved for the user under a key: favorites, hidden entities, shortcuts.
