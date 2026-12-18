@@ -27,6 +27,8 @@ struct ThemeColorTests {
 
     @Test func aChannelCanBeAPercentage() {
         #expect(ThemeColor(css: "rgb(100%, 0%, 100%)")?.hex == "#ff00ff")
+        // Half of 255 rounds up, as a browser rounds it: 50 × 2.55 lands just under 127.5.
+        #expect(ThemeColor(css: "rgb(50%, 50%, 50%)")?.hex == "#808080")
         #expect(ThemeColor(css: "rgba(0%, 0%, 0%, 25%)")?.alpha == 0.25)
     }
 

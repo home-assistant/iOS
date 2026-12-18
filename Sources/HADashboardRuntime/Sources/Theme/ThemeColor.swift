@@ -65,7 +65,7 @@ public struct ThemeColor: Equatable, Hashable, Sendable {
             return nil
         }
         func channel(_ text: String) -> Double? {
-            text.hasSuffix("%") ? Double(text.dropLast()).map { $0 * 2.55 } : Double(text)
+            text.hasSuffix("%") ? Double(text.dropLast()).map { $0 / 100 * 255 } : Double(text)
         }
         guard let red = channel(parts[0]), let green = channel(parts[1]), let blue = channel(parts[2]) else {
             return nil

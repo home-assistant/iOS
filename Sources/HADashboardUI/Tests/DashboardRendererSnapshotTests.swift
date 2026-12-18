@@ -9,8 +9,9 @@ import UIKit
 /// Draws what the renderer draws natively, over the preview home, in light and dark: each card
 /// type, a tile with each feature, and the details of an entity of each domain with controls.
 ///
-/// References were recorded on an iPhone 17 Pro simulator running iOS 27.2. Other devices and OS
-/// versions draw text and shadows slightly differently, so re-record on that pair. To record, set
+/// References were recorded on an iPhone 17 simulator running iOS 27.0, the one CI pins in
+/// `fastlane/lanes/testing.rb`. Other devices and OS versions draw text and shadows slightly differently, so
+/// re-record on that pair. To record, set
 /// `SNAPSHOT_TESTING_RECORD=all` in the test scheme's environment (or pass `record: .all` below),
 /// run the tests once, and run them again without it to confirm the new references.
 ///

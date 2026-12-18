@@ -11,8 +11,9 @@ import UIKit
 /// in light and dark: the cards the energy page shows, without the page's period selector, which
 /// writes the day the test runs on.
 ///
-/// References were recorded on an iPhone 17 Pro simulator running iOS 27.2. Other devices and OS
-/// versions draw text and charts slightly differently, so re-record on that pair. To record, set
+/// References were recorded on an iPhone 17 simulator running iOS 27.0, the one CI pins in
+/// `fastlane/lanes/testing.rb`. Other devices and OS versions draw text and charts slightly differently, so
+/// re-record on that pair. To record, set
 /// `SNAPSHOT_TESTING_RECORD=all` in the test scheme's environment (or pass `record: .all` below),
 /// run the tests once, and run them again without it to confirm the new references.
 @MainActor

@@ -289,6 +289,15 @@ jobs:
       - name: Run the packages' tests
         run: bundle exec fastlane test_packages
 
+      # What the packages' own tests run counts toward patch coverage too: the gate merges this
+      # with the app's tracefile, line by line.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload the Packages' Coverage Tracefile"
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage-lcov-packages
+          path: fastlane/test_output/packages-coverage.lcov
+
   # A pull request has to test the code it brings: at least 90% of the lines it adds
   # or changes, and that the unit tests are able to run at all, must actually be run
   # by them. This job measures the number and fails below the bar; the result is
@@ -297,7 +306,7 @@ jobs:
   # the shortfall into a changes-requested review where the discussion is.
   patch-coverage:
     name: Patch coverage
-    needs: test
+    needs: [test, test-packages]
     # Runs even when the tests failed, which leaves no tracefile behind: the job has
     # nothing to measure then, uploads a result without a number, and the review
     # workflow reads that as a run with nothing to hold against the pull request.
@@ -323,6 +332,13 @@ jobs:
           name: coverage-lcov
           path: fastlane/test_output
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        name: "Download the Packages' Coverage Tracefile"
+        continue-on-error: true
+        with:
+          name: coverage-lcov-packages
+          path: fastlane/test_output
+
       # Coverage that could not be measured must not block: when the conversion or the
       # artifact is missing, this step is skipped and sets no output, which leaves the
       # gate reporting nothing, rather than blocking on a number nobody can act on. The
@@ -337,6 +353,7 @@ jobs:
         run: |
           git fetch origin "+$BASE_REF:refs/remotes/origin/$BASE_REF"
           python3 Tools/diff_coverage.py fastlane/test_output/coverage.lcov \
+            fastlane/test_output/packages-coverage.lcov \
             --base "origin/$BASE_REF" \
             --threshold "$COVERAGE_THRESHOLD" \
             --summary "$GITHUB_STEP_SUMMARY" \
