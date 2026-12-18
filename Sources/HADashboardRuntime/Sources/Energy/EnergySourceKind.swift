@@ -7,4 +7,8 @@ public enum EnergySourceKind: String, CaseIterable, Sendable {
     case battery
     case gas
     case water
+    /// A meter of what the whole home used.
+    case home
+    /// A kind this build does not know; its source is left out.
+    case unknown
 }

@@ -16,7 +16,9 @@ struct EnergyTests {
     ])
 
     @Test func theKindsAreTheServers() {
-        #expect(EnergySourceKind.allCases.map(\.rawValue) == ["grid", "solar", "battery", "gas", "water"])
+        #expect(EnergySourceKind.allCases.map(\.rawValue) == [
+            "grid", "solar", "battery", "gas", "water", "home", "unknown",
+        ])
         #expect(EnergyPeriod.allCases.map(\.rawValue) == ["day", "week", "month", "year"])
     }
 
