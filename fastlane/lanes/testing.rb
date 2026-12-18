@@ -129,8 +129,8 @@ end
 # them: each package is its own scheme, opened from the package's directory. Their snapshot
 # references are recorded on the same pinned simulator as the app's.
 LOCAL_PACKAGES_WITH_TESTS = %w[
-  HAVocabulary HADesignSystem HAEntityDisplay HADashboardStrategies HADashboardRuntime HADashboardUI
-  HADashboardPanels
+  HAIconic HAVocabulary HADesignSystem HAEntityDisplay HADashboardStrategies HADashboardRuntime
+  HADashboardUI HADashboardPanels
 ].freeze
 
 # The scheme that runs a package's tests: the package's name, or `<name>-Package` for a package
