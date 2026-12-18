@@ -89,7 +89,7 @@ struct DashboardActionRequestTests {
         #expect(DashboardUnavailableFeature.allCases.map(\.rawValue) == [
             "lock_code", "media_browser", "media_join",
             "favorites_edit", "favorites_reset", "favorites_copy", "voice_assistants", "labels",
-            "activity_entry", "vacuum_area_mapping", "script_fields", "create_zone",
+            "vacuum_area_mapping", "script_fields", "create_zone",
         ])
     }
 

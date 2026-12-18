@@ -33,6 +33,7 @@ public struct HAHistoryTimeline: View {
     private let isAxisLabelEmphasized: ((Date) -> Bool)?
     private let domain: ClosedRange<Date>?
     private let approximateTickCount: Int
+    private let namesBelowBars: Bool
 
     @Environment(\.locale) private var locale
 
@@ -40,6 +41,7 @@ public struct HAHistoryTimeline: View {
     private static let axisMarkHeight: CGFloat = 4
     private static let axisMarkSpacing: CGFloat = 3
     private static let axisHeight: CGFloat = 22
+    private static let labelledRowHeight: CGFloat = 64
 
     /// - Parameters:
     ///   - showsNames: Names each row over its band. A timeline of one entity under a heading
@@ -57,6 +59,8 @@ public struct HAHistoryTimeline: View {
     ///   - domain: The stretch the bands are measured against, when it is not their own: a page
     ///     that shows a stretch of time shows all of it.
     ///   - approximateTickCount: About how many round times the axis marks.
+    ///   - namesBelowBars: Writes each row's name under its band, in a row 64 points tall, as the
+    ///     frontend's history panel draws its timeline (`inside-labels`).
     public init(
         rows: [Row],
         rowHeight: CGFloat = 28,
@@ -69,8 +73,10 @@ public struct HAHistoryTimeline: View {
         axisLabel: ((Date) -> String)? = nil,
         isAxisLabelEmphasized: ((Date) -> Bool)? = nil,
         domain: ClosedRange<Date>? = nil,
-        approximateTickCount: Int = 5
+        approximateTickCount: Int = 5,
+        namesBelowBars: Bool = false
     ) {
+        self.namesBelowBars = namesBelowBars
         self.domain = domain
         self.approximateTickCount = approximateTickCount
         self.rows = rows
@@ -119,10 +125,10 @@ public struct HAHistoryTimeline: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        VStack(alignment: .leading, spacing: namesBelowBars ? .zero : DesignSystem.Spaces.one) {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.micro) {
-                    if showsNames {
+                    if showsNames, !namesBelowBars {
                         Text(row.name)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
@@ -160,7 +166,16 @@ public struct HAHistoryTimeline: View {
                     .frame(height: rowHeight)
                     .background(showsTrack ? Color.haDisabled.opacity(0.2) : Color.clear)
                     .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                    if showsNames, namesBelowBars {
+                        Text(row.name)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color(uiColor: .label))
+                            .lineLimit(1)
+                            .padding(.leading, 2)
+                    }
                 }
+                // `rows × 64`: the band centred in its row, the name under it.
+                .frame(height: namesBelowBars ? Self.labelledRowHeight : nil, alignment: .center)
             }
             if showsAxis, let timelineStart, totalDuration > 0 {
                 GeometryReader { proxy in

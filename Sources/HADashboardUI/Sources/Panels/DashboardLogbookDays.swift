@@ -1,40 +1,31 @@
 import HAKit
 import SwiftUI
 
-/// The list of the logbook page: what happened, newest first, a card for each day. The app's
-/// side of the frontend's `ha-logbook` in its panel. An entry opens its entity's details.
+/// The list of the activity page: what happened, newest first, under the day it happened on. The
+/// app's side of the frontend's `ha-logbook` in its panel. A row is what ``LogbookRow`` makes of
+/// an entry; tapping it is the caller's.
 public struct DashboardLogbookDays: View {
     @EnvironmentObject private var context: DashboardContext
 
     private let events: [HADashboardValue]
     private let now: Date
+    private let onOpen: (HADashboardValue) -> Void
 
-    /// - Parameter events: the server's logbook entries, newest first.
-    public init(events: [HADashboardValue], now: Date) {
+    /// - Parameters:
+    ///   - events: the server's logbook entries, newest first.
+    ///   - onOpen: a row was tapped, with its entry.
+    public init(events: [HADashboardValue], now: Date, onOpen: @escaping (HADashboardValue) -> Void) {
         self.events = events
         self.now = now
+        self.onOpen = onOpen
     }
 
     public var body: some View {
-        let days = days
-        if days.isEmpty {
-            HAEmptyStateView(icon: .formatListBulletedIcon, description: context.strings.logbookEmpty)
-        } else {
-            LazyVStack(spacing: DesignSystem.Spaces.two) {
-                ForEach(days, id: \.title) { day in
-                    HALogbookCard(title: day.title, entries: day.entries) { entry in
-                        if let entityId = entry.id.split(separator: Self.idSeparator).dropFirst().first {
-                            context.run(.moreInfo(entityId: String(entityId)))
-                        }
-                    }
-                }
+        HALogbookList(days: days) { entry in
+            if let index = Int(entry.id), events.indices.contains(index) {
+                onOpen(events[index])
             }
         }
-    }
-
-    private struct Day {
-        let title: String
-        var entries: [HALogbookEntry]
     }
 
     private var calendar: Calendar {
@@ -43,39 +34,51 @@ public struct DashboardLogbookDays: View {
         return calendar
     }
 
-    /// The entries as the cards draw them, under the day each happened on.
-    private var days: [Day] {
+    /// The entries as the list draws them, under the day each happened on.
+    private var days: [HALogbookListDay] {
         let presenter = context.presenter
-        var days: [Day] = []
-        var lastDay: Date?
+        let userNames = LogbookCause.userNames(in: context.states.all)
+        var days: [HALogbookListDay] = []
+        var current: (day: Date, entries: [HALogbookListEntry])?
         for (index, event) in events.enumerated() {
-            guard let when = event["when"]?.doubleValue.map(Date.init(timeIntervalSince1970:)) else {
+            guard let row = LogbookRow(entry: event, context: context, userNames: userNames) else {
                 continue
             }
-            let entityId = event["entity_id"]?.stringValue ?? ""
-            let entity = context.states.entity(entityId)
-            let domain = DashboardEntityState.domain(of: entityId)
-            let entry = HALogbookEntry(
-                id: [String(index), entityId].joined(separator: String(Self.idSeparator)),
-                when: when,
-                name: entity.map { presenter.name(entityId: entityId, entity: $0) }
-                    ?? event["name"]?.stringValue ?? entityId,
-                message: event["message"]?.stringValue
-                    ?? event["state"]?.stringValue.map { presenter.stateName($0, domain: domain) } ?? "",
-                icon: entityId.isEmpty ? nil : presenter.icon(entityId: entityId, entity: entity)
+            let cause = row.causePhrase(strings: context.strings)
+            let entry = HALogbookListEntry(
+                id: String(index),
+                subject: row.subject,
+                value: row.value.flatMap { $0.isEmpty ? nil : $0 },
+                valueIsState: row.valueIsState,
+                context: row.context,
+                cause: cause.map { HALogbookListEntry.Cause(phrase: $0.phrase, name: $0.name) },
+                time: presenter.timeWithSecondsText(row.when),
+                color: context.logbookColor(of: row),
+                icon: context.logbookIcon(of: row),
+                isRun: row.category == .automation,
+                isUnavailable: row.state == Domain.State.unavailable.rawValue
             )
-            let day = calendar.startOfDay(for: when)
-            if day == lastDay, !days.isEmpty {
-                days[days.count - 1].entries.append(entry)
+            let day = calendar.startOfDay(for: row.when)
+            if let open = current, open.day == day {
+                current?.entries.append(entry)
             } else {
-                days.append(Day(title: title(of: day), entries: [entry]))
-                lastDay = day
+                if let open = current {
+                    days.append(HALogbookListDay(
+                        id: title(of: open.day),
+                        title: title(of: open.day),
+                        entries: open.entries
+                    ))
+                }
+                current = (day, [entry])
             }
+        }
+        if let open = current {
+            days.append(HALogbookListDay(id: title(of: open.day), title: title(of: open.day), entries: open.entries))
         }
         return days
     }
 
-    /// The day in words, after "Today" or "Yesterday" when it is one, as the details' list says it.
+    /// `_formatDateHeader`: the date in words, after "Today" or "Yesterday" when it is one.
     private func title(of day: Date) -> String {
         let fullDate = context.presenter.dateText(day)
         let daysAgo = calendar.dateComponents([.day], from: day, to: calendar.startOfDay(for: now)).day ?? 0
@@ -86,8 +89,6 @@ public struct DashboardLogbookDays: View {
         let relative = formatter.localizedString(from: DateComponents(day: -daysAgo))
         return [relative.leadingCapitalized, fullDate].joined(separator: DashboardEntityPresenter.separator)
     }
-
-    private static let idSeparator: Character = "|"
 }
 
 #Preview {
@@ -107,8 +108,7 @@ public struct DashboardLogbookDays: View {
                 ],
             ],
             now: now
-        )
-        .padding()
+        ) { _ in }
     }
     .environmentObject(DashboardPreviewFixtures.context)
 }

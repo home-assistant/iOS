@@ -2,18 +2,23 @@ import HADashboardUI
 import Shared
 import SwiftUI
 
-/// The logbook page, drawn by the app: what happened over a stretch of time, to the entities
-/// picked or anywhere in the home when none is. The app's side of the frontend's logbook panel,
-/// which opens on the entities and the stretch its address names, as the details' "Show more"
-/// does.
+/// The activity page, drawn by the app: what happened over a stretch of time, to the sources
+/// picked or anywhere in the home when none is. The app's side of the frontend's logbook panel:
+/// its toolbar (the sources and the date range), its empty states and its list. It opens on what
+/// its address names, as the details' "Show more" does.
 struct NativeLogbookPage<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
-    @State private var entityIds: [String]
+    @ObservedObject private var states: DashboardStateStore
+    @State private var target: HistoryTarget
     @State private var interval: DateInterval
     @State private var events: [HADashboardValue]?
     @State private var hasFailed = false
-    /// When what is shown was read: where a stretch that runs into the future stops.
+    @State private var isLoading = false
     @State private var now = Date()
+    @State private var isShowingSources = false
+    @State private var isPickingRange = false
+    /// The entry whose details are open.
+    @State private var openEntry: DashboardLogbookEntryTarget?
     /// What this page's bell is called as a transition source.
     @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
@@ -31,32 +36,40 @@ struct NativeLogbookPage<BarItems: ToolbarContent>: View {
         var calendar = Calendar.current
         calendar.timeZone = viewModel.context.presenter.timeZone
         self.viewModel = viewModel
-        self._entityIds = State(initialValue: query.entityIds)
+        self.states = viewModel.context.states
+        self._target = State(initialValue: query.target)
         self._interval = State(initialValue: query.interval(now: Date(), calendar: calendar))
         self.title = title
         self.barItems = barItems()
     }
 
+    private var context: DashboardContext {
+        viewModel.context
+    }
+
+    /// The entities the sources stand for; `nil` for everything that happened.
+    private var entityIds: [String]? {
+        target.isEmpty ? nil : target.logbookEntityIds(in: context.hass) { states.entity($0) }
+    }
+
     var body: some View {
+        let entityIds = entityIds
         NavigationStack {
-            ScrollView {
-                VStack(spacing: DesignSystem.Spaces.two) {
-                    NativeHistoryFilters(entityIds: $entityIds, interval: $interval, context: viewModel.context)
-                    if let events {
-                        DashboardLogbookDays(events: events, now: now)
-                    } else if hasFailed {
-                        HAEmptyStateView(icon: .alertCircleOutlineIcon, description: L10n.NativeHome.Logbook.failed)
-                    } else {
-                        ProgressView()
-                            .padding(DesignSystem.Spaces.four)
-                    }
-                }
-                .padding(DesignSystem.Spaces.two)
+            VStack(spacing: .zero) {
+                NativeHistoryToolbar(
+                    sourcesLabel: entityIds.map { L10n.NativeHome.History.sourcesCount($0.count) }
+                        ?? L10n.NativeHome.History.sources,
+                    hasSources: entityIds != nil,
+                    interval: $interval,
+                    presenter: context.presenter,
+                    isLoading: isLoading,
+                    onSources: { isShowingSources = true },
+                    onPickRange: { isPickingRange = true }
+                )
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
-            .refreshable {
-                await load()
-            }
             .navigationTitle(title)
             .nativeHomeBarStyle()
             .toolbar {
@@ -68,16 +81,84 @@ struct NativeLogbookPage<BarItems: ToolbarContent>: View {
                     notificationsSourceID: notificationsSourceID
                 )
             }
+            .sheet(isPresented: $isShowingSources) {
+                NativeHistorySourcesSheet(
+                    target: $target,
+                    context: context,
+                    noTargetsText: L10n.NativeHome.Logbook.noTargets,
+                    resultCount: entityIds?.count ?? 0
+                )
+                .presentationDetents([.large])
+            }
+            .sheet(isPresented: $isPickingRange) {
+                NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
+            }
+            .sheet(item: $openEntry) { entry in
+                DashboardLogbookEntryDetails(entry: entry.entry, now: now)
+                    .environmentObject(context)
+            }
         }
         .nativeHomeEnvironment(viewModel)
-        .task(id: "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)") {
-            await load()
+        .task(
+            id: isShowingSources ? nil :
+                "\(entityIds ?? [])|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)"
+        ) {
+            guard !isShowingSources else {
+                return
+            }
+            await load(entityIds: entityIds)
         }
     }
 
-    private func load() async {
+    @ViewBuilder
+    private var content: some View {
+        if let events {
+            if events.isEmpty {
+                if target.isEmpty {
+                    Text(context.strings.logbookEmpty)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .padding(DesignSystem.Spaces.two)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                } else {
+                    HAEmptyStateView(
+                        icon: .textBoxOutlineIcon,
+                        heading: L10n.NativeHome.History.noResultsTitle,
+                        description: L10n.NativeHome.Logbook.noResults
+                    ) {
+                        Button(L10n.NativeHome.History.changeSources) {
+                            isShowingSources = true
+                        }
+                        .buttonStyle(.linkButton)
+                    }
+                }
+            } else {
+                ScrollView {
+                    DashboardLogbookDays(events: events, now: now) { entry in
+                        openEntry = DashboardLogbookEntryTarget(entry: entry)
+                    }
+                    .padding(.bottom, DesignSystem.Spaces.two)
+                }
+                .refreshable {
+                    await load(entityIds: entityIds)
+                }
+            }
+        } else if hasFailed {
+            HAEmptyStateView(icon: .alertCircleOutlineIcon, description: L10n.NativeHome.Logbook.failed) {}
+        } else {
+            ProgressView()
+        }
+    }
+
+    private func load(entityIds: [String]?) async {
+        if let entityIds, entityIds.isEmpty {
+            events = []
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
         now = Date()
-        let loaded = await viewModel.logbook(of: entityIds, in: interval)
+        let loaded = await viewModel.logbook(of: entityIds ?? [], in: interval)
         hasFailed = loaded == nil
         events = loaded
     }
@@ -86,8 +167,8 @@ struct NativeLogbookPage<BarItems: ToolbarContent>: View {
 #Preview {
     NativeLogbookPage(
         viewModel: NativeHomeViewModel(server: ServerFixture.standard),
-        address: "/logbook?entity_id=light.kitchen",
-        title: "Logbook"
+        address: "/logbook",
+        title: "Activity"
     ) {
         ToolbarItem(placement: .topBarTrailing) {
             Image(systemSymbol: .bell)

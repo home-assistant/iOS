@@ -4673,19 +4673,41 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "native_home.error.title") }
     }
     public enum History {
-      /// Add entity
-      public static var addEntity: String { return L10n.tr("Localizable", "native_home.history.add_entity") }
-      /// Start by selecting an entity above.
-      public static var chooseEntities: String { return L10n.tr("Localizable", "native_home.history.choose_entities") }
+      /// Change sources
+      public static var changeSources: String { return L10n.tr("Localizable", "native_home.history.change_sources") }
+      /// Clear filter
+      public static var clearFilter: String { return L10n.tr("Localizable", "native_home.history.clear_filter") }
       /// The history could not be read.
       public static var failed: String { return L10n.tr("Localizable", "native_home.history.failed") }
       /// No state history found.
       public static var noHistory: String { return L10n.tr("Localizable", "native_home.history.no_history") }
+      /// No history for the current selection. Try changing the targets, filters, or time range.
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.history.no_results") }
+      /// No results found
+      public static var noResultsTitle: String { return L10n.tr("Localizable", "native_home.history.no_results_title") }
+      /// No targets selected
+      public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.no_targets") }
+      /// Show %li results
+      public static func showResults(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.history.show_results", p1)
+      }
+      /// Sources
+      public static var sources: String { return L10n.tr("Localizable", "native_home.history.sources") }
+      /// Sources: %li
+      public static func sourcesCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.history.sources_count", p1)
+      }
+      /// Select areas, devices, entities or labels to see their history
+      public static var startSearch: String { return L10n.tr("Localizable", "native_home.history.start_search") }
+      /// Nothing to show yet
+      public static var startSearchTitle: String { return L10n.tr("Localizable", "native_home.history.start_search_title") }
       public enum EntityPicker {
         /// Choose entity
         public static var title: String { return L10n.tr("Localizable", "native_home.history.entity_picker.title") }
       }
       public enum Range {
+        /// Last 12 hours
+        public static var last12Hours: String { return L10n.tr("Localizable", "native_home.history.range.last12_hours") }
         /// Last 24 hours
         public static var last24Hours: String { return L10n.tr("Localizable", "native_home.history.range.last24_hours") }
         /// Last 30 days
@@ -4694,14 +4716,42 @@ public enum L10n {
         public static var last7Days: String { return L10n.tr("Localizable", "native_home.history.range.last7_days") }
         /// Last hour
         public static var lastHour: String { return L10n.tr("Localizable", "native_home.history.range.last_hour") }
+        /// Select
+        public static var select: String { return L10n.tr("Localizable", "native_home.history.range.select") }
+        /// This month
+        public static var thisMonth: String { return L10n.tr("Localizable", "native_home.history.range.this_month") }
         /// This week
         public static var thisWeek: String { return L10n.tr("Localizable", "native_home.history.range.this_week") }
-        /// Period
-        public static var title: String { return L10n.tr("Localizable", "native_home.history.range.title") }
+        /// This year
+        public static var thisYear: String { return L10n.tr("Localizable", "native_home.history.range.this_year") }
+        /// Time from
+        public static var timeFrom: String { return L10n.tr("Localizable", "native_home.history.range.time_from") }
+        /// Time to
+        public static var timeTo: String { return L10n.tr("Localizable", "native_home.history.range.time_to") }
         /// Today
         public static var today: String { return L10n.tr("Localizable", "native_home.history.range.today") }
         /// Yesterday
         public static var yesterday: String { return L10n.tr("Localizable", "native_home.history.range.yesterday") }
+      }
+      public enum Target {
+        /// Add target
+        public static var add: String { return L10n.tr("Localizable", "native_home.history.target.add") }
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.history.target.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.history.target.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.history.target.entities") }
+        /// %li entities
+        public static func entitiesCount(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.history.target.entities_count", p1)
+        }
+        /// Labels
+        public static var labels: String { return L10n.tr("Localizable", "native_home.history.target.labels") }
+        /// No targets
+        public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.target.no_targets") }
+        /// Remove
+        public static var remove: String { return L10n.tr("Localizable", "native_home.history.target.remove") }
       }
     }
     public enum Lights {
@@ -4719,10 +4769,78 @@ public enum L10n {
       }
     }
     public enum Logbook {
+      /// Activated
+      public static var activated: String { return L10n.tr("Localizable", "native_home.logbook.activated") }
+      /// By automation: 
+      public static var byAutomation: String { return L10n.tr("Localizable", "native_home.logbook.by_automation") }
+      /// By script: 
+      public static var byScript: String { return L10n.tr("Localizable", "native_home.logbook.by_script") }
+      /// By state change: 
+      public static var byStateChange: String { return L10n.tr("Localizable", "native_home.logbook.by_state_change") }
+      /// By %@
+      public static func byUser(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.logbook.by_user", String(describing: p1))
+      }
+      /// Command sent
+      public static var commandSent: String { return L10n.tr("Localizable", "native_home.logbook.command_sent") }
+      /// Detected
+      public static var detected: String { return L10n.tr("Localizable", "native_home.logbook.detected") }
       /// No activity found.
       public static var empty: String { return L10n.tr("Localizable", "native_home.logbook.empty") }
+      /// Event detected
+      public static var eventDetected: String { return L10n.tr("Localizable", "native_home.logbook.event_detected") }
       /// The logbook could not be read.
       public static var failed: String { return L10n.tr("Localizable", "native_home.logbook.failed") }
+      /// Home Assistant starting
+      public static var homeAssistantStarting: String { return L10n.tr("Localizable", "native_home.logbook.home_assistant_starting") }
+      /// Home Assistant stopping
+      public static var homeAssistantStopping: String { return L10n.tr("Localizable", "native_home.logbook.home_assistant_stopping") }
+      /// Manual event received
+      public static var manualEvent: String { return L10n.tr("Localizable", "native_home.logbook.manual_event") }
+      /// No activity for the current selection. Try changing the targets, filters, or time range.
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.logbook.no_results") }
+      /// Showing all activity. Add targets to narrow it down.
+      public static var noTargets: String { return L10n.tr("Localizable", "native_home.logbook.no_targets") }
+      /// Pressed
+      public static var pressed: String { return L10n.tr("Localizable", "native_home.logbook.pressed") }
+      /// Ran
+      public static var ran: String { return L10n.tr("Localizable", "native_home.logbook.ran") }
+      /// Responded
+      public static var responded: String { return L10n.tr("Localizable", "native_home.logbook.responded") }
+      /// Scanned
+      public static var scanned: String { return L10n.tr("Localizable", "native_home.logbook.scanned") }
+      /// Scheduled
+      public static var scheduled: String { return L10n.tr("Localizable", "native_home.logbook.scheduled") }
+      /// Sent
+      public static var sent: String { return L10n.tr("Localizable", "native_home.logbook.sent") }
+      /// Spoke
+      public static var spoke: String { return L10n.tr("Localizable", "native_home.logbook.spoke") }
+      /// Transcribed
+      public static var transcribed: String { return L10n.tr("Localizable", "native_home.logbook.transcribed") }
+      /// Triggered
+      public static var triggered: String { return L10n.tr("Localizable", "native_home.logbook.triggered") }
+      /// Updated
+      public static var updated: String { return L10n.tr("Localizable", "native_home.logbook.updated") }
+      /// Via %@
+      public static func via(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.logbook.via", String(describing: p1))
+      }
+      public enum Details {
+        /// Event
+        public static var event: String { return L10n.tr("Localizable", "native_home.logbook.details.event") }
+        /// Could not load activity
+        public static var failed: String { return L10n.tr("Localizable", "native_home.logbook.details.failed") }
+        /// No cause was recorded for this activity.
+        public static var noCause: String { return L10n.tr("Localizable", "native_home.logbook.details.no_cause") }
+        /// State
+        public static var state: String { return L10n.tr("Localizable", "native_home.logbook.details.state") }
+        /// Time
+        public static var time: String { return L10n.tr("Localizable", "native_home.logbook.details.time") }
+        /// Activity details
+        public static var title: String { return L10n.tr("Localizable", "native_home.logbook.details.title") }
+        /// What happened
+        public static var whatHappened: String { return L10n.tr("Localizable", "native_home.logbook.details.what_happened") }
+      }
     }
     public enum Media {
       /// Browse media
@@ -5481,8 +5599,6 @@ public enum L10n {
       public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
     }
     public enum Unavailable {
-      /// The details of an activity entry
-      public static var activityEntry: String { return L10n.tr("Localizable", "native_home.unavailable.activity_entry") }
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
       /// The page of a device

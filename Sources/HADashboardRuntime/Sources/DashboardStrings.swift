@@ -102,6 +102,39 @@ public struct DashboardStrings {
     public var settingsUnavailable = "This entity has no settings to change."
     public var settingsFailed = "The settings could not be saved"
     public var logbookEmpty = "No activity found."
+    /// `ui.components.logbook.cause.*`: "By {name}", and the phrases before an automation's,
+    /// a script's or an entity's name.
+    public var logbookByUser: (_ name: String) -> String = { "By \($0)" }
+    public var logbookByAutomation = "By automation: "
+    public var logbookByScript = "By script: "
+    public var logbookByStateChange = "By state change: "
+    public var logbookScheduled = "Scheduled"
+    public var logbookVia: (_ name: String) -> String = { "Via \($0)" }
+    public var logbookHomeAssistantStarting = "Home Assistant starting"
+    public var logbookHomeAssistantStopping = "Home Assistant stopping"
+    public var logbookManualEvent = "Manual event received"
+    /// `ui.components.logbook.messages.*`: what a run or a moment-in-time entity did.
+    public var logbookTriggered = "Triggered"
+    public var logbookRan = "Ran"
+    public var logbookEventDetected = "Event detected"
+    public var logbookPressed = "Pressed"
+    public var logbookActivated = "Activated"
+    public var logbookScanned = "Scanned"
+    public var logbookUpdated = "Updated"
+    public var logbookSent = "Sent"
+    public var logbookDetected = "Detected"
+    public var logbookTranscribed = "Transcribed"
+    public var logbookSpoke = "Spoke"
+    public var logbookResponded = "Responded"
+    public var logbookCommandSent = "Command sent"
+    /// `ui.dialogs.logbook_detail.*`.
+    public var logbookDetailsTitle = "Activity details"
+    public var logbookDetailsState = "State"
+    public var logbookDetailsEvent = "Event"
+    public var logbookDetailsTime = "Time"
+    public var logbookDetailsWhatHappened = "What happened"
+    public var logbookDetailsNoCause = "No cause was recorded for this activity."
+    public var logbookDetailsFailed = "Could not load activity"
     /// `ui.dialogs.more_info_control.person.create_zone`.
     public var createZone = "Create zone"
     /// `ui.components.history_charts.no_history_found`.

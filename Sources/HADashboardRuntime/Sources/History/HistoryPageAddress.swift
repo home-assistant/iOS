@@ -4,15 +4,20 @@ import Foundation
 /// writes the entities and the stretch of time into the query, `/history?entity_id=a,b&start_date=…`,
 /// which is how the details' "Show more" opens them on one entity.
 public struct HistoryPageAddress: Equatable, Sendable {
-    /// The entities to show, in the order they were chosen.
-    public var entityIds: [String]
+    /// What to show: the entities, devices, areas, floors and labels picked.
+    public var target: HistoryTarget
     public var start: Date?
     public var end: Date?
 
-    public init(entityIds: [String] = [], start: Date? = nil, end: Date? = nil) {
-        self.entityIds = entityIds
+    public init(target: HistoryTarget = HistoryTarget(), start: Date? = nil, end: Date? = nil) {
+        self.target = target
         self.start = start
         self.end = end
+    }
+
+    /// The page on some entities, as an entity's details open it.
+    public init(entityIds: [String], start: Date? = nil, end: Date? = nil) {
+        self.init(target: HistoryTarget(entityIds: entityIds), start: start, end: end)
     }
 
     /// Reads the query of a page's address. What it does not name is left out.
@@ -21,8 +26,17 @@ public struct HistoryPageAddress: Equatable, Sendable {
         func value(_ name: QueryName) -> String? {
             items.first { $0.name == name.rawValue }?.value.flatMap { $0.isEmpty ? nil : $0 }
         }
+        func list(_ name: QueryName) -> [String] {
+            value(name)?.split(separator: ",").map { String($0) } ?? []
+        }
         self.init(
-            entityIds: value(.entityId)?.split(separator: ",").map { String($0) } ?? [],
+            target: HistoryTarget(
+                entityIds: list(.entityId),
+                deviceIds: list(.deviceId),
+                areaIds: list(.areaId),
+                floorIds: list(.floorId),
+                labelIds: list(.labelId)
+            ),
             start: value(.startDate).flatMap(Self.date(from:)),
             end: value(.endDate).flatMap(Self.date(from:))
         )
@@ -52,8 +66,12 @@ public struct HistoryPageAddress: Equatable, Sendable {
         var components = URLComponents()
         components.path = "/\(panel.rawValue)"
         var items: [URLQueryItem] = []
-        if !entityIds.isEmpty {
-            items.append(URLQueryItem(name: QueryName.entityId.rawValue, value: entityIds.joined(separator: ",")))
+        // In the frontend's order.
+        for (name, ids) in [
+            (QueryName.entityId, target.entityIds), (.labelId, target.labelIds), (.floorId, target.floorIds),
+            (.areaId, target.areaIds), (.deviceId, target.deviceIds),
+        ] where !ids.isEmpty {
+            items.append(URLQueryItem(name: name.rawValue, value: ids.joined(separator: ",")))
         }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -80,6 +98,10 @@ public struct HistoryPageAddress: Equatable, Sendable {
     /// The names of the query's items, as the frontend writes them.
     private enum QueryName: String {
         case entityId = "entity_id"
+        case labelId = "label_id"
+        case floorId = "floor_id"
+        case areaId = "area_id"
+        case deviceId = "device_id"
         case startDate = "start_date"
         case endDate = "end_date"
     }

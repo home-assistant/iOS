@@ -130,6 +130,25 @@ final class NativeHomeViewModel: ObservableObject {
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
+        context.loadLogbookContext = { contextId, until in
+            // `resolveLogbookChain`: the day before, by context; the server sends it oldest first.
+            await client.logbook(
+                of: [],
+                // No end, as the frontend asks: what the context did after the entry is in it too.
+                in: DateInterval(
+                    start: until.addingTimeInterval(-24 * 3600),
+                    end: max(Date(), until.addingTimeInterval(1))
+                ),
+                contextId: contextId
+            ).map { $0.reversed() }
+        }
+        context.loadPreviousState = { entityId, before in
+            let history = await client.stateHistory(
+                of: [entityId],
+                in: DateInterval(start: before.addingTimeInterval(-0.001), end: before)
+            )
+            return history?[entityId]?.first?.state
+        }
         context.loadStatistics = { await client.statistics(of: $0, hours: $1) }
         context.forecasts = { client.forecasts(of: $0, type: $1) }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }

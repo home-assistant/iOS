@@ -13,6 +13,8 @@ struct DashboardMoreInfoHistorySections: View {
     /// drawn from, as in the frontend.
     @State private var statistics: [DashboardStatisticsPoint]?
     @State private var activity: [HADashboardValue]?
+    /// The entry of the activity whose details are open.
+    @State private var openEntry: DashboardLogbookEntryTarget?
 
     let entity: HAEntity
     let now: Date
@@ -180,9 +182,14 @@ struct DashboardMoreInfoHistorySections: View {
                 days: days(of: Array(activity.prefix(Self.maximumEntries))),
                 emptyText: context.strings
                     .logbookEmpty
-            ) { _ in
-                // The entry's own dialog has no native version yet, which is said.
-                context.perform(.unavailable(.activityEntry))
+            ) { line in
+                if let index = Int(line.id), activity.indices.contains(index) {
+                    openEntry = DashboardLogbookEntryTarget(entry: activity[index])
+                }
+            }
+            .sheet(item: $openEntry) { target in
+                DashboardLogbookEntryDetails(entry: target.entry, now: now)
+                    .environmentObject(context)
             }
         } else {
             ProgressView()

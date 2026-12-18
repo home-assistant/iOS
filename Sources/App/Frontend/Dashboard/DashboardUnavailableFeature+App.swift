@@ -12,7 +12,6 @@ extension DashboardUnavailableFeature {
         case .favoritesCopy: L10n.NativeHome.Unavailable.favoritesCopy
         case .voiceAssistants: L10n.NativeHome.Unavailable.voiceAssistants
         case .labels: L10n.NativeHome.Unavailable.labels
-        case .activityEntry: L10n.NativeHome.Unavailable.activityEntry
         case .vacuumAreaMapping: L10n.NativeHome.Unavailable.vacuumAreaMapping
         case .scriptFields: L10n.NativeHome.Unavailable.scriptFields
         case .createZone: L10n.NativeHome.Unavailable.createZone

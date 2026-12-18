@@ -23,13 +23,18 @@ struct GetLogbookPeriodAppIntent: AppIntent, DashboardServerAppIntent {
     @Parameter(title: "End")
     var end: Date
 
+    /// Only what was done in one context: everything one action, automation or script did.
+    @Parameter(title: "Context ID")
+    var contextId: String?
+
     init() {}
 
-    init(serverId: String, entityIds: [String], start: Date, end: Date) {
+    init(serverId: String, entityIds: [String], start: Date, end: Date, contextId: String? = nil) {
         self.serverId = serverId
         self.entityIds = entityIds
         self.start = start
         self.end = end
+        self.contextId = contextId
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
@@ -40,6 +45,9 @@ struct GetLogbookPeriodAppIntent: AppIntent, DashboardServerAppIntent {
         ]
         if !entityIds.isEmpty {
             data["entity_ids"] = entityIds
+        }
+        if let contextId {
+            data["context_id"] = contextId
         }
         return try await .result(value: AppIntentServerAPI.reply(to: .logbook, on: server(), data: data))
     }

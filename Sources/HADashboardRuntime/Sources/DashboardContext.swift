@@ -48,6 +48,11 @@ public final class DashboardContext: ObservableObject {
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
+    /// Everything one context did over the day before a moment, oldest first: what an action,
+    /// automation or script led to. `nil` when the server could not be asked.
+    public var loadLogbookContext: (_ contextId: String, _ until: Date) async -> [HADashboardValue]? = { _, _ in nil }
+    /// The state an entity was in just before a moment. `nil` when it is not known.
+    public var loadPreviousState: (_ entityId: String, _ before: Date) async -> String? = { _, _ in nil }
     /// What an entity has to do with, by kind: the reply of the server's `search/related`, or
     /// `nil` when it could not be read. Set by whoever hosts the dashboard.
     public var loadRelatedItems: (_ entityId: String) async -> HADashboardValue? = { _ in nil }

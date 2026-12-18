@@ -29,41 +29,47 @@ public struct DashboardHistoryCharts: View {
         if timelineRows.isEmpty, lines.isEmpty {
             HAEmptyStateView(icon: .chartLineIcon, description: context.strings.historyEmpty)
         } else {
-            VStack(spacing: DesignSystem.Spaces.two) {
+            // `state-history-charts`: the timeline first, then a line chart per unit, each after
+            // the first under a 2-point rule, full width rather than on cards.
+            VStack(alignment: .leading, spacing: .zero) {
                 if !timelineRows.isEmpty {
-                    HACard {
-                        HAHistoryTimeline(
-                            rows: timelineRows,
-                            showsNames: true,
-                            showsSegmentLabels: true,
-                            showsAxis: true,
-                            // The frontend's chart draws its bands square and leaves a gap empty.
-                            cornerRadius: .zero,
-                            showsTrack: false,
-                            timeZone: context.presenter.timeZone,
-                            axisLabel: axisLabel,
-                            isAxisLabelEmphasized: isAxisLabelEmphasized,
-                            domain: interval.start ... interval.end,
-                            approximateTickCount: Self.tickCount
-                        )
-                        .padding(DesignSystem.Spaces.two)
-                    }
+                    HAHistoryTimeline(
+                        rows: timelineRows,
+                        rowHeight: Self.timelineBarHeight,
+                        showsNames: true,
+                        showsSegmentLabels: true,
+                        showsAxis: true,
+                        cornerRadius: .zero,
+                        showsTrack: false,
+                        timeZone: context.presenter.timeZone,
+                        axisLabel: axisLabel,
+                        isAxisLabelEmphasized: isAxisLabelEmphasized,
+                        domain: interval.start ... end,
+                        approximateTickCount: Self.tickCount,
+                        namesBelowBars: true
+                    )
                 }
-                ForEach(lines, id: \.unit) { line in
-                    HACard {
-                        HAHistoryChart(
-                            series: line.series,
-                            isStepped: false,
-                            height: Self.chartHeight,
-                            timeZone: context.presenter.timeZone,
-                            unit: line.unit,
-                            axisLabel: axisLabel,
-                            isAxisLabelEmphasized: isAxisLabelEmphasized,
-                            domain: interval.start ... interval.end,
-                            approximateTickCount: Self.tickCount
-                        )
-                        .padding(DesignSystem.Spaces.two)
+                ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                    if index > 0 || !timelineRows.isEmpty {
+                        Rectangle()
+                            .fill(Color.haDivider)
+                            .frame(height: 2)
+                            .padding(.top, DesignSystem.Spaces.two)
                     }
+                    HAHistoryChart(
+                        series: line.series,
+                        isStepped: true,
+                        height: Self.chartHeight,
+                        timeZone: context.presenter.timeZone,
+                        unit: line.unit,
+                        axisLabel: axisLabel,
+                        isAxisLabelEmphasized: isAxisLabelEmphasized,
+                        domain: interval.start ... end,
+                        approximateTickCount: Self.tickCount,
+                        legendValues: line.values,
+                        onLegendLabel: { series in context.run(.moreInfo(entityId: series.id)) }
+                    )
+                    .padding(.top, DesignSystem.Spaces.one)
                 }
             }
         }
@@ -107,8 +113,11 @@ public struct DashboardHistoryCharts: View {
     }
 
     private struct Line {
+        let id: String
         let unit: String?
         let series: [HAChartSeries]
+        /// Each series' reading now, for the legend.
+        let values: [String: String]
     }
 
     /// A line chart of one unit's entities. The reading each has now carries its line on to the
@@ -128,7 +137,15 @@ public struct DashboardHistoryCharts: View {
                 points: points + [HAChartSeries.Point(date: end, value: last.value)]
             )
         }
-        return series.isEmpty ? nil : Line(unit: group.unit, series: series)
+        let values = Dictionary(uniqueKeysWithValues: series.compactMap { line -> (String, String)? in
+            context.states.entity(line.id).map { (line.id, context.presenter.stateText($0)) }
+        })
+        return series.isEmpty ? nil : Line(
+            id: group.entityIds.joined(separator: ","),
+            unit: group.unit,
+            series: series,
+            values: values
+        )
     }
 
     /// The frontend's chart colours, one line after the other.
@@ -136,9 +153,12 @@ public struct DashboardHistoryCharts: View {
         [.color1, .color2, .color3, .color4, .color5, .color6, .color7, .color8, .color9, .color10]
     }
 
-    private static let chartHeight: CGFloat = 220
-    /// Fewer round times than a card's chart marks: a page's stretch is written with its dates.
-    private static let tickCount = 3
+    /// `max(width / 2, 200)`, which on a phone is 200.
+    private static let chartHeight: CGFloat = 200
+    /// `bars 20px`, in rows of 64 with the name under the bar.
+    private static let timelineBarHeight: CGFloat = 20
+    /// About as many round times as the frontend's axis fits on a phone.
+    private static let tickCount = 5
 }
 
 #Preview {

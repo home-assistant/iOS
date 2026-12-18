@@ -184,13 +184,15 @@ struct DashboardServerClient {
 
     /// What happened over a stretch of time, newest first: to a set of entities, or anywhere in
     /// the home when the set is empty. `nil` when the server could not be asked.
-    func logbook(of entityIds: [String], in interval: DateInterval) async -> [HADashboardValue]? {
+    func logbook(of entityIds: [String], in interval: DateInterval, contextId: String? = nil) async
+        -> [HADashboardValue]? {
         do {
             let reply = try await GetLogbookPeriodAppIntent(
                 serverId: serverId,
                 entityIds: entityIds,
                 start: interval.start,
-                end: interval.end
+                end: interval.end,
+                contextId: contextId
             ).perform().value
             return (HADashboardValue(jsonText: reply)?.arrayValue ?? []).reversed()
         } catch {

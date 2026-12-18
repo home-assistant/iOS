@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import Charts
+import HAIconic
 import SwiftUI
 
 /// A line chart of one or more numeric histories over time. The SwiftUI counterpart of the
@@ -20,6 +21,10 @@ public struct HAHistoryChart: View {
     private let isAxisLabelEmphasized: ((Date) -> Bool)?
     private let domain: ClosedRange<Date>?
     private let approximateTickCount: Int
+    private let legendValues: [String: String]?
+    private let onLegendLabel: ((HAChartSeries) -> Void)?
+    /// The series the user switched off in the legend.
+    @State private var hiddenSeries: Set<String> = []
 
     /// - Parameters:
     ///   - isStepped: Holds each reading until the next one, which is how a sensor actually behaved
@@ -38,6 +43,11 @@ public struct HAHistoryChart: View {
     ///   - domain: The stretch the time axis runs over, when it is not the readings' own: a page
     ///     that shows a stretch of time shows all of it.
     ///   - approximateTickCount: About how many round times the axis marks.
+    ///   - legendValues: Turns the legend into the frontend's panel legend, by series: a toggle
+    ///     that hides the series, its name and this value (its reading now), shown even for one
+    ///     series.
+    ///   - onLegendLabel: A tap on a series' name in that legend, which the frontend answers with
+    ///     the entity's details.
     public init(
         series: [HAChartSeries],
         isStepped: Bool = true,
@@ -48,8 +58,12 @@ public struct HAHistoryChart: View {
         axisLabel: ((Date) -> String)? = nil,
         isAxisLabelEmphasized: ((Date) -> Bool)? = nil,
         domain: ClosedRange<Date>? = nil,
-        approximateTickCount: Int = 5
+        approximateTickCount: Int = 5,
+        legendValues: [String: String]? = nil,
+        onLegendLabel: ((HAChartSeries) -> Void)? = nil
     ) {
+        self.legendValues = legendValues
+        self.onLegendLabel = onLegendLabel
         self.domain = domain
         self.approximateTickCount = approximateTickCount
         self.series = series
@@ -76,15 +90,15 @@ public struct HAHistoryChart: View {
     /// The value axis: round bounds around the readings and a mark at each round step.
     private var valueAxis: HAValueAxis {
         HAValueAxis(
-            values: series.flatMap(\.points).map(\.value)
-                + series.flatMap(\.ranges).flatMap { [$0.low, $0.high] }
+            values: visibleSeries.flatMap(\.points).map(\.value)
+                + visibleSeries.flatMap(\.ranges).flatMap { [$0.low, $0.high] }
         )
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
             Chart {
-                ForEach(series) { line in
+                ForEach(visibleSeries) { line in
                     // The frontend's band between a statistic's lowest and highest.
                     ForEach(line.ranges) { range in
                         AreaMark(
@@ -172,7 +186,9 @@ public struct HAHistoryChart: View {
 
             // Its own legend rather than the chart's, so a single series can omit it entirely and
             // the swatches match the line colours exactly.
-            if series.count > 1 {
+            if legendValues != nil {
+                panelLegend
+            } else if series.count > 1 {
                 FlowLayout(spacing: DesignSystem.Spaces.oneAndHalf) {
                     ForEach(series) { line in
                         HStack(spacing: DesignSystem.Spaces.half) {
@@ -187,6 +203,55 @@ public struct HAHistoryChart: View {
                 }
             }
         }
+    }
+
+    /// The series still drawn: all but the ones switched off in the legend.
+    private var visibleSeries: [HAChartSeries] {
+        series.filter { !hiddenSeries.contains($0.id) }
+    }
+
+    /// The legend of the frontend's panels: each series with a toggle, its name and its value now.
+    private var panelLegend: some View {
+        FlowLayout(spacing: DesignSystem.Spaces.one, centersRows: true) {
+            ForEach(series) { line in
+                let isHidden = hiddenSeries.contains(line.id)
+                HStack(spacing: DesignSystem.Spaces.half) {
+                    Button {
+                        if isHidden {
+                            hiddenSeries.remove(line.id)
+                        } else {
+                            hiddenSeries.insert(line.id)
+                        }
+                    } label: {
+                        MaterialDesignIconsImage(icon: isHidden ? .circleOutlineIcon : .checkCircleIcon, size: 18)
+                            .foregroundStyle(isHidden ? Color(uiColor: .secondaryLabel) : line.color)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(line.name))
+                    .accessibilityAddTraits(isHidden ? [] : .isSelected)
+                    Button {
+                        onLegendLabel?(line)
+                    } label: {
+                        HStack(spacing: DesignSystem.Spaces.half) {
+                            Text(line.name)
+                                .foregroundStyle(isHidden ? Color(uiColor: .secondaryLabel) : Color(uiColor: .label))
+                                .lineLimit(1)
+                            if let value = legendValues?[line.id] {
+                                Text(value)
+                                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(onLegendLabel == nil)
+                }
+                .font(.system(size: 12))
+                .frame(minHeight: 40)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, DesignSystem.Spaces.oneAndHalf)
     }
 }
 

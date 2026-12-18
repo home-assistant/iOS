@@ -75,7 +75,9 @@ struct LogbookCauseTests {
     }
 
     @Test func theKindsAreTheFrontendsAndEachHasItsIcon() {
-        #expect(LogbookCauseKind.allCases.map(\.rawValue) == ["user", "automation", "script", "state", "integration"])
+        #expect(LogbookCauseKind.allCases.map(\.rawValue) == [
+            "user", "automation", "script", "state", "integration", "scheduled", "homeassistant",
+        ])
         #expect(LogbookCauseKind.automation.icon == .robotIcon)
         #expect(LogbookCauseKind.script.icon == .scriptTextIcon)
         #expect(LogbookCauseKind.state.icon == .stateMachineIcon)

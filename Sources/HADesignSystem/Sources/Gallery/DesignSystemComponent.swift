@@ -147,7 +147,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case cardWash
     case webFrameCard
     case map
-    case historyFilterCard
+    case dateRangeNav
+    case filterPaneChip
+    case logbookList
+    case logbookChain
+    case logbookDetails
     case input
     case select
     case haSwitch
@@ -336,7 +340,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentName
         case .map: "ha-map"
-        case .historyFilterCard: HAHistoryFilterCard.frontendComponentName
+        case .dateRangeNav: HADateRangeNav.frontendComponentName
+        case .filterPaneChip: HAFilterPaneChip.frontendComponentName
+        case .logbookList: HALogbookList.frontendComponentName
+        case .logbookChain: HALogbookChain.frontendComponentName
+        case .logbookDetails: HALogbookDetails.frontendComponentName
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -523,7 +531,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: nil
         case .webFrameCard: HAWebFrameCard<AnyView>.frontendComponentVersion
         case .map: "2026-11-25"
-        case .historyFilterCard: HAHistoryFilterCard.frontendComponentVersion
+        case .dateRangeNav: HADateRangeNav.frontendComponentVersion
+        case .filterPaneChip: HAFilterPaneChip.frontendComponentVersion
+        case .logbookList: HALogbookList.frontendComponentVersion
+        case .logbookChain: HALogbookChain.frontendComponentVersion
+        case .logbookDetails: HALogbookDetails.frontendComponentVersion
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -709,7 +721,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .cardWash: "Card Wash"
         case .webFrameCard: "Web Frame Card"
         case .map: "Map"
-        case .historyFilterCard: "History Filter Card"
+        case .dateRangeNav: "Date Range Nav"
+        case .filterPaneChip: "Filter Pane Chip"
+        case .logbookList: "Logbook List"
+        case .logbookChain: "Logbook Chain"
+        case .logbookDetails: "Logbook Details"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -790,7 +806,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
              .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
-             .webFrameCard, .map, .historyFilterCard:
+             .webFrameCard, .map, .logbookList, .logbookChain,
+             .logbookDetails:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine:
@@ -799,7 +816,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .emptyStateCard:
             .feedback
         case .assistChip, .filterChip, .inputChip, .buttonToggleGroup, .iconButtonToggle,
-             .progressButton, .tabGroup, .iconButtonGroup, .addChipButton:
+             .progressButton, .tabGroup, .iconButtonGroup, .addChipButton, .dateRangeNav, .filterPaneChip:
             .buttons
         case .metric, .label, .bigNumber, .treeIndicator, .badge, .segmentedBar, .marqueeText,
              .tileIcon, .tileBadge, .tileInfo, .historyChart, .historyTimeline, .statisticsChart,
@@ -2929,35 +2946,98 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
             ]
         case .picture:
             [.init("At its own proportions") { HAPicture(image: Image(systemSymbol: .photo)) }]
-        case .historyFilterCard:
+        case .dateRangeNav:
             [
-                .init("Entities picked") {
-                    HAHistoryFilterCard(
-                        label: "18 Dec 2026, 09:00 – 12:00",
-                        ranges: [HAToggleButton(id: "today", label: "Today")],
-                        chips: [
-                            .init(id: "sensor.living_room", name: "Living room temperature", icon: .thermometerIcon),
-                            .init(id: "light.kitchen", name: "Kitchen light", icon: .lightbulbIcon),
-                        ],
-                        addTitle: "Add entity",
-                        onSelectRange: { _ in },
+                .init("A stretch of time") {
+                    HADateRangeNav(label: "Dec 18, 2:00 AM – Dec 18, 5:00 AM", onPrevious: {}, onNext: {}, onPick: {})
+                },
+                .init("While loading") {
+                    HADateRangeNav(
+                        label: "Dec 18, 2:00 AM – Dec 18, 5:00 AM",
+                        isDisabled: true,
                         onPrevious: {},
                         onNext: {},
-                        onAdd: {},
-                        onRemove: { _ in }
+                        onPick: {}
                     )
                 },
-                .init("Nothing picked") {
-                    HAHistoryFilterCard(
-                        label: "Today",
-                        ranges: [HAToggleButton(id: "today", label: "Today")],
-                        chips: [],
-                        addTitle: "Add entity",
-                        onSelectRange: { _ in },
-                        onPrevious: {},
-                        onNext: {},
-                        onAdd: {},
-                        onRemove: { _ in }
+            ]
+        case .filterPaneChip:
+            [
+                .init("Nothing picked") { HAFilterPaneChip("Sources", isActive: false) {} },
+                .init("Sources picked") { HAFilterPaneChip("Sources: 3", isActive: true) {} },
+                .init("With filters") { HAFilterPaneChip("Sources: 12", isActive: true, badge: 2) {} },
+            ]
+        case .logbookList:
+            [
+                .init("Phone") {
+                    HALogbookList(days: DesignSystemComponent.sampleLogbookDays) { _ in }
+                },
+                .init("Wide") {
+                    HALogbookList(days: DesignSystemComponent.sampleLogbookDays) { _ in }
+                        .environment(\.horizontalSizeClass, .regular)
+                },
+            ]
+        case .logbookChain:
+            [
+                .init("Caused by an automation") {
+                    HAGroupedList(header: "What happened") {
+                        HALogbookChain(items: [
+                            HALogbookChainItem(id: "1", name: "Bruno", color: .blue, initials: "B"),
+                            HALogbookChainItem(
+                                id: "2", name: "Evening lights", value: "Triggered", time: "6:00:00 PM",
+                                color: .cyan, icon: .robotIcon, isRun: true, isTappable: true
+                            ),
+                            HALogbookChainItem(
+                                id: "3", name: "Kitchen light", secondary: "Kitchen", value: "On", time: "6:00:01 PM",
+                                color: .orange, icon: .lightbulbIcon, isTappable: true
+                            ),
+                        ]) { _ in }
+                    }
+                },
+            ]
+        case .logbookDetails:
+            [
+                .init("A state change with its cause") {
+                    HALogbookDetails(
+                        subject: .init(
+                            name: "Kitchen light",
+                            context: "Kitchen ▸ Ceiling",
+                            icon: .lightbulbIcon,
+                            isTappable: true
+                        ),
+                        change: .state(old: "Off", new: "On"),
+                        time: "August 29, 2026 at 9:41:07 AM",
+                        relativeTime: "2 minutes ago",
+                        chain: [
+                            HALogbookChainItem(
+                                id: "1", name: "Evening lights", value: "Triggered", color: .cyan, icon: .robotIcon,
+                                isRun: true
+                            ),
+                            HALogbookChainItem(
+                                id: "2",
+                                name: "Kitchen light",
+                                value: "On",
+                                color: .orange,
+                                icon: .lightbulbIcon
+                            ),
+                        ],
+                        hasFailed: false,
+                        labels: DesignSystemComponent.sampleLogbookLabels,
+                        onOpenSubject: {},
+                        onOpenStep: { _ in }
+                    )
+                },
+                .init("No cause, and the chain could not be read") {
+                    HALogbookDetails(
+                        subject: .init(name: "Front door", context: nil, icon: .doorIcon, isTappable: false),
+                        change: .event("was opened"),
+                        time: "August 29, 2026 at 9:02:40 AM",
+                        relativeTime: "40 minutes ago",
+                        chain: [],
+                        hasFailed: true,
+                        labels: DesignSystemComponent.sampleLogbookLabels,
+                        onOpenSubject: {},
+                        onOpenStep: { _ in }
                     )
                 },
             ]
@@ -3247,6 +3327,48 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     ]
 
     /// Shared by the energy period selector's variants.
+    static let sampleLogbookLabels = HALogbookDetails.Labels(
+        state: "State",
+        event: "Event",
+        time: "Time",
+        whatHappened: "What happened",
+        noCause: "No cause was recorded for this activity.",
+        failed: "Could not load activity"
+    )
+
+    static let sampleLogbookDays = [
+        HALogbookListDay(id: "today", title: "Today · August 29, 2026", entries: [
+            HALogbookListEntry(
+                id: "1",
+                subject: "Kitchen light",
+                value: "On",
+                context: "Kitchen ▸ Ceiling",
+                cause: .init(phrase: "By automation: ", name: "Evening lights"),
+                time: "9:41:07 AM",
+                color: .orange,
+                icon: .lightbulbIcon
+            ),
+            HALogbookListEntry(
+                id: "2",
+                subject: "Notify on start",
+                value: "Triggered",
+                cause: .init(phrase: "Home Assistant starting"),
+                time: "9:30:12 AM",
+                color: .cyan,
+                icon: .robotIcon,
+                isRun: true
+            ),
+            HALogbookListEntry(
+                id: "3",
+                subject: "Front door",
+                value: "Unavailable",
+                time: "9:02:40 AM",
+                color: .gray,
+                isUnavailable: true
+            ),
+        ]),
+    ]
+
     private static let samplePeriods = [
         HAToggleButton(id: "day", label: "Day"),
         HAToggleButton(id: "week", label: "Week"),

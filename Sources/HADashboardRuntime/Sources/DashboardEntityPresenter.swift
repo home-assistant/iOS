@@ -348,6 +348,25 @@ public struct DashboardEntityPresenter {
         DateTimeFormatting.formatDateTimeWithSeconds(date, locale, configuration)
     }
 
+    /// A short date and time, with the year only when it is not this one: "Dec 18, 1:00 PM", as
+    /// the frontend's date range writes its ends.
+    public func shortDateTimeText(_ date: Date) -> String {
+        // `Intl` joins the day and the time with a comma where Foundation says "at".
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let formatter = DateFormatter()
+        formatter.locale = language
+        formatter.timeZone = timeZone
+        let thisYear = calendar.component(.year, from: Date()) == calendar.component(.year, from: date)
+        formatter.setLocalizedDateFormatFromTemplate(thisYear ? "MMMd" : "MMMdy")
+        return "\(formatter.string(from: date)), \(timeText(date))"
+    }
+
+    /// A stretch of time as the frontend's date range writes it: "Dec 18, 1:00 PM – Dec 18, 4:00 PM".
+    public func dateRangeText(_ interval: DateInterval) -> String {
+        "\(shortDateTimeText(interval.start)) – \(shortDateTimeText(interval.end))"
+    }
+
     /// A date in words: "August 10, 2021".
     public func dateText(_ date: Date) -> String {
         DateFormatting.formatDate(date, locale, configuration)

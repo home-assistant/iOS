@@ -2,17 +2,22 @@ import HADashboardUI
 import Shared
 import SwiftUI
 
-/// The history page, drawn by the app: what the entities picked read and went through over a
-/// stretch of time, as charts. The app's side of the frontend's history panel, which opens on
-/// the entities and the stretch its address names, as the details' "Show more" does.
+/// The history page, drawn by the app: what the sources picked read and went through over a
+/// stretch of time. The app's side of the frontend's history panel: its toolbar (the sources and
+/// the date range), its empty states, and its charts (a timeline, then a line chart per unit).
+/// It opens on what its address names, as the details' "Show more" does.
 struct NativeHistoryPage<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
-    @State private var entityIds: [String]
+    @ObservedObject private var states: DashboardStateStore
+    @State private var target: HistoryTarget
     @State private var interval: DateInterval
     @State private var history: [String: [DashboardHistoryPoint]]?
     @State private var hasFailed = false
+    @State private var isLoading = false
     /// When what is shown was read: where a stretch that runs into the future stops.
     @State private var now = Date()
+    @State private var isShowingSources = false
+    @State private var isPickingRange = false
     /// What this page's bell is called as a transition source.
     @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
@@ -30,34 +35,43 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
         var calendar = Calendar.current
         calendar.timeZone = viewModel.context.presenter.timeZone
         self.viewModel = viewModel
-        self._entityIds = State(initialValue: query.entityIds)
+        self.states = viewModel.context.states
+        self._target = State(initialValue: query.target)
         self._interval = State(initialValue: query.interval(now: Date(), calendar: calendar))
         self.title = title
         self.barItems = barItems()
     }
 
+    private var context: DashboardContext {
+        viewModel.context
+    }
+
+    /// The entities the sources stand for.
+    private var entityIds: [String] {
+        target.resolvedEntityIds(in: context.hass) { states.entity($0) != nil }
+    }
+
+    private var sourcesLabel: String {
+        target.isEmpty ? L10n.NativeHome.History.sources : L10n.NativeHome.History.sourcesCount(entityIds.count)
+    }
+
     var body: some View {
+        let entityIds = entityIds
         NavigationStack {
-            ScrollView {
-                VStack(spacing: DesignSystem.Spaces.two) {
-                    NativeHistoryFilters(entityIds: $entityIds, interval: $interval, context: viewModel.context)
-                    if entityIds.isEmpty {
-                        HAEmptyStateView(icon: .chartLineIcon, description: L10n.NativeHome.History.chooseEntities)
-                    } else if let history {
-                        DashboardHistoryCharts(entityIds: entityIds, history: history, interval: interval, now: now)
-                    } else if hasFailed {
-                        HAEmptyStateView(icon: .alertCircleOutlineIcon, description: L10n.NativeHome.History.failed)
-                    } else {
-                        ProgressView()
-                            .padding(DesignSystem.Spaces.four)
-                    }
-                }
-                .padding(DesignSystem.Spaces.two)
+            VStack(spacing: .zero) {
+                NativeHistoryToolbar(
+                    sourcesLabel: sourcesLabel,
+                    hasSources: !target.isEmpty,
+                    interval: $interval,
+                    presenter: context.presenter,
+                    isLoading: isLoading,
+                    onSources: { isShowingSources = true },
+                    onPickRange: { isPickingRange = true }
+                )
+                content(entityIds: entityIds)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
-            .refreshable {
-                await load()
-            }
             .navigationTitle(title)
             .nativeHomeBarStyle()
             .toolbar {
@@ -69,18 +83,82 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
                     notificationsSourceID: notificationsSourceID
                 )
             }
+            .sheet(isPresented: $isShowingSources) {
+                NativeHistorySourcesSheet(
+                    target: $target,
+                    context: context,
+                    noTargetsText: L10n.NativeHome.History.noTargets,
+                    resultCount: entityIds.count
+                )
+                .presentationDetents([.large])
+            }
+            .sheet(isPresented: $isPickingRange) {
+                NativeDateRangeSheet(interval: $interval, presenter: context.presenter)
+            }
         }
         .nativeHomeEnvironment(viewModel)
-        .task(id: "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)") {
-            await load()
+        // While the sources are being picked nothing is read: it is, once they are closed.
+        .task(
+            id: isShowingSources ? nil :
+                "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)"
+        ) {
+            guard !isShowingSources else {
+                return
+            }
+            await load(entityIds: entityIds)
         }
     }
 
-    private func load() async {
+    @ViewBuilder
+    private func content(entityIds: [String]) -> some View {
+        if target.isEmpty {
+            HAEmptyStateView(
+                icon: .chartBoxOutlineIcon,
+                heading: L10n.NativeHome.History.startSearchTitle,
+                description: L10n.NativeHome.History.startSearch
+            ) {
+                changeSourcesButton
+            }
+        } else if let history {
+            if entityIds.isEmpty || history.values.allSatisfy(\.isEmpty) {
+                HAEmptyStateView(
+                    icon: .chartBoxOutlineIcon,
+                    heading: L10n.NativeHome.History.noResultsTitle,
+                    description: L10n.NativeHome.History.noResults
+                ) {
+                    changeSourcesButton
+                }
+            } else {
+                ScrollView {
+                    DashboardHistoryCharts(entityIds: entityIds, history: history, interval: interval, now: now)
+                        .padding(.horizontal, DesignSystem.Spaces.one)
+                        .padding(.vertical, DesignSystem.Spaces.two)
+                }
+                .refreshable {
+                    await load(entityIds: entityIds)
+                }
+            }
+        } else if hasFailed {
+            HAEmptyStateView(icon: .alertCircleOutlineIcon, description: L10n.NativeHome.History.failed) {}
+        } else {
+            ProgressView()
+        }
+    }
+
+    private var changeSourcesButton: some View {
+        Button(L10n.NativeHome.History.changeSources) {
+            isShowingSources = true
+        }
+        .buttonStyle(.linkButton)
+    }
+
+    private func load(entityIds: [String]) async {
         guard !entityIds.isEmpty else {
             history = [:]
             return
         }
+        isLoading = true
+        defer { isLoading = false }
         now = Date()
         let loaded = await viewModel.history(of: entityIds, in: interval)
         hasFailed = loaded == nil
