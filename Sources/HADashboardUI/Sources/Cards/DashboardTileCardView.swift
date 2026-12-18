@@ -75,7 +75,12 @@ struct DashboardTileCardView: View {
             // The colour already says whether the entity is active or at rest.
             isActive: true,
             onTap: {
-                context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
+                context.run(
+                    card.tapAction,
+                    entityId: card.entity,
+                    fallback: .moreInfo(entityId: nil),
+                    doubleTap: card.doubleTapAction
+                )
             },
             onIconTap: iconAction.isActionable ? { context.run(iconAction, entityId: card.entity) } : nil,
             onHold: holdAction.map { action in { context.run(action, entityId: card.entity) } },

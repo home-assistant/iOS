@@ -32,7 +32,12 @@ struct DashboardLightCardView: View {
             color: state?.state == "off" ? FrontendColors.stateIconColor.color : presenter.color(entity: state),
             // The frontend only says what the light is doing when it cannot be reached.
             secondary: state.flatMap { $0.state == "unavailable" ? presenter.stateText($0) : nil },
-            onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .toggle) },
+            onTap: { context.run(
+                card.tapAction,
+                entityId: card.entity,
+                fallback: .toggle,
+                doubleTap: card.doubleTapAction
+            ) },
             onMore: { context.run(.moreInfo(entityId: card.entity)) },
             onHold: context.hold(card.holdAction, entityId: card.entity),
             brightness: state == nil || !modes.supportBrightness ? nil : Binding(

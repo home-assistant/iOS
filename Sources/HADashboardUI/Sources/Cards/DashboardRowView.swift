@@ -47,7 +47,8 @@ struct DashboardRowView: View {
                     context.run(
                         button.tapAction,
                         entityId: button.entity,
-                        fallback: button.entity == nil ? .none : .moreInfo(entityId: nil)
+                        fallback: button.entity == nil ? .none : .moreInfo(entityId: nil),
+                        doubleTap: button.doubleTapAction
                     )
                 }
                 .tint(.haPrimary)

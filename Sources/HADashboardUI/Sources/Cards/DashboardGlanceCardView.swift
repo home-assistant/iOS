@@ -40,7 +40,12 @@ struct DashboardGlanceCardView: View {
                 guard let row = card.entities.first(where: { $0.id == item.id }) else {
                     return
                 }
-                context.run(row.tapAction, entityId: row.entity, fallback: .moreInfo(entityId: nil))
+                context.run(
+                    row.tapAction,
+                    entityId: row.entity,
+                    fallback: .moreInfo(entityId: nil),
+                    doubleTap: row.doubleTapAction
+                )
             },
             onHold: { item in
                 card.entities.first { $0.id == item.id }.flatMap { context.hold($0.holdAction, entityId: $0.entity) }

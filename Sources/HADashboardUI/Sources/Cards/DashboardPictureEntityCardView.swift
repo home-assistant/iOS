@@ -24,7 +24,12 @@ struct DashboardPictureEntityCardView: View {
         let presenter = context.presenter
         let name = presenter.text(card.name, defaultParts: [], entityId: card.entity, entity: entity.entity)
             ?? presenter.name(entityId: card.entity, entity: entity.entity)
-        let onTap = { context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil)) }
+        let onTap = { context.run(
+            card.tapAction,
+            entityId: card.entity,
+            fallback: .moreInfo(entityId: nil),
+            doubleTap: card.doubleTapAction
+        ) }
         Group {
             if let image {
                 // The frame comes from the grid; the picture fills it and is cropped to it.

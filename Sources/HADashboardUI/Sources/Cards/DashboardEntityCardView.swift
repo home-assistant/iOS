@@ -28,7 +28,12 @@ struct DashboardEntityCardView: View {
             color: presenter.color(entity: state, override: card.color),
             value: number.map(context.presenter.format) ?? text ?? context.strings.entityNotFound,
             unit: number == nil ? (card.attribute == nil ? nil : card.unit) : unit,
-            onTap: { context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil)) }
+            onTap: { context.run(
+                card.tapAction,
+                entityId: card.entity,
+                fallback: .moreInfo(entityId: nil),
+                doubleTap: card.doubleTapAction
+            ) }
         )
         .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
     }

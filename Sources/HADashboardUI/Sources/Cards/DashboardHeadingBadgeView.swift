@@ -15,7 +15,7 @@ struct DashboardHeadingBadgeView: View {
                     .map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .helpCircleOutlineIcon) },
                 color: DashboardColor.color(named: button.color),
                 label: button.label,
-                action: { context.run(button.tapAction) }
+                action: { context.run(button.tapAction, doubleTap: button.doubleTapAction) }
             )
             .haHoldAction(context.hold(button.holdAction), isOverButton: true)
         case let .entity(entity):

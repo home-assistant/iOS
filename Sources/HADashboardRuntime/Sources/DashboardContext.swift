@@ -135,6 +135,53 @@ public final class DashboardContext: ObservableObject {
 
     // MARK: - Acting on a tap
 
+    /// A tap on something with a double-tap action, waiting to know whether a second one follows:
+    /// what was tapped, and the single tap's action, which runs when none does.
+    private var pendingTap: (key: String, task: Task<Void, Never>)?
+
+    /// How long a tap waits for a second one where a double tap does something: the frontend's
+    /// `action-handler` waits 250 ms.
+    static let doubleTapInterval: Duration = .milliseconds(250)
+
+    /// Runs what a card's configuration says a tap does.
+    ///
+    /// - Parameters:
+    ///   - action: the configured action. `nil` runs `fallback`, the card type's default.
+    ///   - entityId: the card's entity, for the actions that are about "this entity".
+    ///   - origin: what was tapped, for an action that goes somewhere.
+    ///   - doubleTap: the configured `double_tap_action`. Where it does something, a tap waits
+    ///     to see whether a second follows, as in the frontend: two taps run it instead.
+    public func run(
+        _ action: HADashboardAction?,
+        entityId: String? = nil,
+        fallback: HADashboardAction = .none,
+        from origin: DashboardNavigationOrigin = .card,
+        doubleTap: HADashboardAction?
+    ) {
+        guard let doubleTap, doubleTap.isActionable else {
+            run(action, entityId: entityId, fallback: fallback, from: origin)
+            return
+        }
+        let key = "\(entityId ?? "")|\(String(describing: action))|\(String(describing: doubleTap))"
+        if let pendingTap, pendingTap.key == key {
+            pendingTap.task.cancel()
+            self.pendingTap = nil
+            run(doubleTap, entityId: entityId, from: origin)
+            return
+        }
+        let task = Task { [weak self] in
+            try? await Task.sleep(for: Self.doubleTapInterval)
+            guard let self, !Task.isCancelled else {
+                return
+            }
+            if pendingTap?.key == key {
+                pendingTap = nil
+            }
+            run(action, entityId: entityId, fallback: fallback, from: origin)
+        }
+        pendingTap = (key, task)
+    }
+
     /// Runs what a card's configuration says a tap does.
     ///
     /// - Parameters:

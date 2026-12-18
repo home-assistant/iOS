@@ -53,6 +53,27 @@ struct DashboardContextTests {
         ])
     }
 
+    @Test func whereADoubleTapDoesSomethingATapWaitsForASecond() async throws {
+        let (context, requests) = context()
+        let wait = DashboardContext.doubleTapInterval * 3
+
+        // One tap: the tap's action, once the wait is over.
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        #expect(requests().isEmpty)
+        try await Task.sleep(for: wait)
+        #expect(requests() == [.toggle(entityId: "light.a")])
+
+        // Two: the double tap's action instead.
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        context.run(.toggle, entityId: "light.a", doubleTap: .moreInfo(entityId: nil))
+        try await Task.sleep(for: wait)
+        #expect(requests() == [.toggle(entityId: "light.a"), .moreInfo(entityId: "light.a")])
+
+        // A double tap that does nothing does not hold the tap back.
+        context.run(.toggle, entityId: "light.b", doubleTap: HADashboardAction.none)
+        #expect(requests().last == .toggle(entityId: "light.b"))
+    }
+
     @Test func anActionThatActsIsFeltAndOneThatOnlyGoesSomewhereIsNot() {
         let (context, _) = context()
         var felt: [DashboardFeedback] = []

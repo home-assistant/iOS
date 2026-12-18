@@ -32,7 +32,8 @@ struct DashboardButtonCardView: View {
                 context.run(
                     card.tapAction,
                     entityId: entityId,
-                    fallback: isToggle ? .toggle : .moreInfo(entityId: nil)
+                    fallback: isToggle ? .toggle : .moreInfo(entityId: nil),
+                    doubleTap: card.doubleTapAction
                 )
             }
         )

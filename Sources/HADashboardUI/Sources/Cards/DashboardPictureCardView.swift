@@ -22,7 +22,7 @@ struct DashboardPictureCardView: View {
                 HAPicture(image: Image(uiImage: image))
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        context.run(card.tapAction)
+                        context.run(card.tapAction, doubleTap: card.doubleTapAction)
                     }
                     .haHoldAction(context.hold(card.holdAction))
                     .accessibilityLabel(card.altText ?? "")

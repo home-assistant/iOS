@@ -27,7 +27,7 @@ struct DashboardHeadingEntityBadgeView: View {
                 : nil,
             color: DashboardColor.color(named: badge.color) ?? .secondary,
             action: badge.tapAction?.isActionable == true
-                ? { context.run(badge.tapAction, entityId: badge.entity) }
+                ? { context.run(badge.tapAction, entityId: badge.entity, doubleTap: badge.doubleTapAction) }
                 : nil
         )
         .haHoldAction(context.hold(badge.holdAction, entityId: badge.entity), isOverButton: true)

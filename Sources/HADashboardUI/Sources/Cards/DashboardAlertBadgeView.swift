@@ -28,7 +28,12 @@ struct DashboardAlertBadgeView: View {
                 ? DashboardColor.color(named: badge.alertColor) ?? FrontendColors.errorColor.color
                 : DashboardColor.color(named: badge.clearColor) ?? .secondary,
             iconOnly: content == nil,
-            action: { context.run(badge.tapAction, entityId: badge.entity, fallback: .moreInfo(entityId: nil)) }
+            action: { context.run(
+                badge.tapAction,
+                entityId: badge.entity,
+                fallback: .moreInfo(entityId: nil),
+                doubleTap: badge.doubleTapAction
+            ) }
         ) {
             Text(content ?? "")
         }

@@ -60,7 +60,7 @@ struct DashboardSystemSummaryCardView: View {
                 secondary: status,
                 vertical: card.isVertical,
                 isActive: true,
-                onTap: { context.run(card.tapAction, fallback: fallback) },
+                onTap: { context.run(card.tapAction, fallback: fallback, doubleTap: card.doubleTapAction) },
                 showsIconBackground: false
             )
             .haHoldAction(context.hold(card.holdAction))

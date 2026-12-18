@@ -25,7 +25,7 @@ struct DashboardHomeSummaryCardView: View {
             secondary: context.strings.summaryText(status),
             vertical: card.isVertical,
             isActive: true,
-            onTap: { context.run(card.tapAction) },
+            onTap: { context.run(card.tapAction, doubleTap: card.doubleTapAction) },
             showsIconBackground: false
         )
         .haHoldAction(context.hold(card.holdAction))

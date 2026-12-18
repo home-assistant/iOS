@@ -66,7 +66,12 @@ struct DashboardWeatherForecastCardView: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            context.run(card.tapAction, entityId: card.entity, fallback: .moreInfo(entityId: nil))
+            context.run(
+                card.tapAction,
+                entityId: card.entity,
+                fallback: .moreInfo(entityId: nil),
+                doubleTap: card.doubleTapAction
+            )
         }
         .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
         .accessibilityElement(children: .combine)

@@ -41,7 +41,12 @@ struct DashboardEntityBadgeView: View {
                 color: presenter.color(entity: state, override: badge.color),
                 iconOnly: !showsContent || content == nil,
                 image: badge.showsIcon ? picture.map(Image.init(uiImage:)) : nil,
-                action: { context.run(badge.tapAction, entityId: badge.entity, fallback: .moreInfo(entityId: nil)) }
+                action: { context.run(
+                    badge.tapAction,
+                    entityId: badge.entity,
+                    fallback: .moreInfo(entityId: nil),
+                    doubleTap: badge.doubleTapAction
+                ) }
             ) {
                 Text(content ?? "")
             }

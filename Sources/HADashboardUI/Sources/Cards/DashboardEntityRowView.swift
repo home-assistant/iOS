@@ -24,7 +24,12 @@ struct DashboardEntityRowView: View {
                 ?? presenter.name(entityId: row.entity, entity: state),
             icon: presenter.icon(entityId: row.entity, entity: state, override: row.icon),
             color: presenter.color(entity: state),
-            onTap: { context.run(row.tapAction, entityId: row.entity, fallback: .moreInfo(entityId: nil)) }
+            onTap: { context.run(
+                row.tapAction,
+                entityId: row.entity,
+                fallback: .moreInfo(entityId: nil),
+                doubleTap: row.doubleTapAction
+            ) }
         ) {
             if Domain(rawValue: domain)?.hasToggleRow == true, !isUnavailable, let state {
                 // `hui-toggle-entity-row`: the frontend's small switch, or its two buttons for an

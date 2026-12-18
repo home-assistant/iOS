@@ -24,7 +24,7 @@ struct DashboardMarkdownCardView: View {
             if card.tapAction?.isActionable == true {
                 view
                     .contentShape(Rectangle())
-                    .onTapGesture { context.run(card.tapAction) }
+                    .onTapGesture { context.run(card.tapAction, doubleTap: card.doubleTapAction) }
                     .accessibilityAddTraits(.isButton)
             } else {
                 view

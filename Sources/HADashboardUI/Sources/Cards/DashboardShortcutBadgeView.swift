@@ -20,7 +20,10 @@ struct DashboardShortcutBadgeView: View {
             icon: MaterialDesignIcons(serversideValueNamed: badge.icon ?? "mdi:link", fallback: .linkIcon),
             color: DashboardColor.color(named: badge.color) ?? .secondary,
             iconOnly: text.isEmpty,
-            action: badge.tapAction?.isActionable == true ? { context.run(badge.tapAction) } : nil
+            action: badge.tapAction?.isActionable == true ? { context.run(
+                badge.tapAction,
+                doubleTap: badge.doubleTapAction
+            ) } : nil
         ) {
             Text(text)
         }

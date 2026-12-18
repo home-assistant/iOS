@@ -22,7 +22,7 @@ struct DashboardShortcutCardView: View {
             secondary: card.description,
             vertical: card.isVertical,
             isActive: true,
-            onTap: { context.run(card.tapAction) },
+            onTap: { context.run(card.tapAction, doubleTap: card.doubleTapAction) },
             showsIconBackground: false
         )
         .haHoldAction(context.hold(card.holdAction))
