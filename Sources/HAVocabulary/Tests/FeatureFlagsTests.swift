@@ -19,6 +19,7 @@ struct FeatureFlagsTests {
     @Test func theOtherFlagsAreTheServersBitsToo() {
         #expect(CoverFeature.allCases.map(\.rawValue) == [1, 2, 4, 8, 16, 32, 64, 128])
         #expect(ValveFeature.allCases.map(\.rawValue) == [1, 2, 4, 8])
+        #expect(LockFeature.allCases.map(\.rawValue) == [1])
         #expect(WaterHeaterFeature.allCases.map(\.rawValue) == [1, 2, 4, 8])
         #expect(CalendarEntityFeature.allCases.map(\.rawValue) == [1, 2, 4])
         #expect(TodoListFeature.allCases.map(\.rawValue) == [1, 2, 4, 8, 16, 32, 64])
