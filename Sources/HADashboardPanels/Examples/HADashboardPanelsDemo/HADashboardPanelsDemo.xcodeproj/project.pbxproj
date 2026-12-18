@@ -1,0 +1,379 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0370D6A5630742D1E2F73B8E /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = 47A5A80FC937BE2084A8C5F1 /* SFSafeSymbols */; };
+		3C6428621138D8F0641EED92 /* DemoPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1B75D9E6E1A96DC110A146 /* DemoPageView.swift */; };
+		49B7BC8E27689EAE856A4BDB /* HADashboardPanels in Frameworks */ = {isa = PBXBuildFile; productRef = E9D83F97172B04B52CAD82F2 /* HADashboardPanels */; };
+		55801A0B267DAE38497CCB5E /* DemoRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0628F096FFFCD0F5588EBDB /* DemoRootView.swift */; };
+		65A69B690E88D1BB80DA38FA /* DemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA8AE95CF44321B050EE7F7 /* DemoPage.swift */; };
+		9A81079A8A44A385FD70633E /* HADashboardPanelsDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A44A1848C7201F5A621DD2 /* HADashboardPanelsDemoApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		5EA8AE95CF44321B050EE7F7 /* DemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPage.swift; sourceTree = "<group>"; };
+		B0628F096FFFCD0F5588EBDB /* DemoRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRootView.swift; sourceTree = "<group>"; };
+		B105508ED6254CC55162FA0B /* HADashboardPanelsDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HADashboardPanelsDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A44A1848C7201F5A621DD2 /* HADashboardPanelsDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HADashboardPanelsDemoApp.swift; sourceTree = "<group>"; };
+		D910B9C9092B22D3D7A4DA22 /* HADashboardPanels */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HADashboardPanels; path = ../..; sourceTree = SOURCE_ROOT; };
+		ED1B75D9E6E1A96DC110A146 /* DemoPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPageView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4DE8E9CC9201555961F714CF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				49B7BC8E27689EAE856A4BDB /* HADashboardPanels in Frameworks */,
+				0370D6A5630742D1E2F73B8E /* SFSafeSymbols in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0022820A4B04435CB86C8A4F = {
+			isa = PBXGroup;
+			children = (
+				67CA179699D9C3F7C4D467C5 /* HADashboardPanelsDemo */,
+				D2A18C54D7005DC32860BD68 /* Packages */,
+				926B3653FBC18EB803E80885 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		67CA179699D9C3F7C4D467C5 /* HADashboardPanelsDemo */ = {
+			isa = PBXGroup;
+			children = (
+				5EA8AE95CF44321B050EE7F7 /* DemoPage.swift */,
+				ED1B75D9E6E1A96DC110A146 /* DemoPageView.swift */,
+				B0628F096FFFCD0F5588EBDB /* DemoRootView.swift */,
+				C1A44A1848C7201F5A621DD2 /* HADashboardPanelsDemoApp.swift */,
+			);
+			path = HADashboardPanelsDemo;
+			sourceTree = "<group>";
+		};
+		926B3653FBC18EB803E80885 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B105508ED6254CC55162FA0B /* HADashboardPanelsDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D2A18C54D7005DC32860BD68 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				D910B9C9092B22D3D7A4DA22 /* HADashboardPanels */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3A4D4213E53C489D544FEB48 /* HADashboardPanelsDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7BD82BF347811AC57C836B97 /* Build configuration list for PBXNativeTarget "HADashboardPanelsDemo" */;
+			buildPhases = (
+				587560F20F239A0DA82FC8AA /* Sources */,
+				4DE8E9CC9201555961F714CF /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HADashboardPanelsDemo;
+			packageProductDependencies = (
+				E9D83F97172B04B52CAD82F2 /* HADashboardPanels */,
+				47A5A80FC937BE2084A8C5F1 /* SFSafeSymbols */,
+			);
+			productName = HADashboardPanelsDemo;
+			productReference = B105508ED6254CC55162FA0B /* HADashboardPanelsDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A123ADEF812C022BAA972CD6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					3A4D4213E53C489D544FEB48 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 8B0ACC1356B66C50E5868EDE /* Build configuration list for PBXProject "HADashboardPanelsDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0022820A4B04435CB86C8A4F;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7E139625A7FF77E065364DB6 /* XCRemoteSwiftPackageReference "SFSafeSymbols" */,
+				78429B4BBCEC25D59EBD0257 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 926B3653FBC18EB803E80885 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3A4D4213E53C489D544FEB48 /* HADashboardPanelsDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		587560F20F239A0DA82FC8AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65A69B690E88D1BB80DA38FA /* DemoPage.swift in Sources */,
+				3C6428621138D8F0641EED92 /* DemoPageView.swift in Sources */,
+				55801A0B267DAE38497CCB5E /* DemoRootView.swift in Sources */,
+				9A81079A8A44A385FD70633E /* HADashboardPanelsDemoApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1F8BFA0E0C016E1844217998 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "HA Panels";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.hadashboardpanels.demo";
+				PRODUCT_NAME = HADashboardPanelsDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6A3FB6E8BD776FCA820B7AE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E1BDEDC04B674D68CD5DBB4A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "HA Panels";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.hadashboardpanels.demo";
+				PRODUCT_NAME = HADashboardPanelsDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		EE96CA0521B26FF6B2AC7073 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7BD82BF347811AC57C836B97 /* Build configuration list for PBXNativeTarget "HADashboardPanelsDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F8BFA0E0C016E1844217998 /* Debug */,
+				E1BDEDC04B674D68CD5DBB4A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8B0ACC1356B66C50E5868EDE /* Build configuration list for PBXProject "HADashboardPanelsDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE96CA0521B26FF6B2AC7073 /* Debug */,
+				6A3FB6E8BD776FCA820B7AE3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		78429B4BBCEC25D59EBD0257 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7E139625A7FF77E065364DB6 /* XCRemoteSwiftPackageReference "SFSafeSymbols" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SFSafeSymbols/SFSafeSymbols";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		47A5A80FC937BE2084A8C5F1 /* SFSafeSymbols */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E139625A7FF77E065364DB6 /* XCRemoteSwiftPackageReference "SFSafeSymbols" */;
+			productName = SFSafeSymbols;
+		};
+		E9D83F97172B04B52CAD82F2 /* HADashboardPanels */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HADashboardPanels;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A123ADEF812C022BAA972CD6 /* Project object */;
+}
