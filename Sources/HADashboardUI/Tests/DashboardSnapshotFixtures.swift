@@ -65,6 +65,36 @@ enum DashboardSnapshotFixtures {
             // Pause, volume, previous, next, play.
             "supported_features": 1 | 4 | 16 | 32 | 16384,
         ]),
+        // Covers, valves and actions.
+        // Every position and tilt feature, three quarters open with its slats a quarter turned.
+        DashboardPreviewFixtures.entity("cover.office_blinds", "open", [
+            "friendly_name": "Office blinds",
+            "device_class": "blind",
+            "current_position": 75,
+            "current_tilt_position": 25,
+            "supported_features": 255,
+        ]),
+        // Open, close, set position.
+        DashboardPreviewFixtures.entity("valve.garden", "open", [
+            "friendly_name": "Garden valve",
+            "current_position": 75,
+            "supported_features": 1 | 2 | 4,
+        ]),
+        // Open the door.
+        DashboardPreviewFixtures.entity("lock.back_door", "locked", [
+            "friendly_name": "Back door",
+            "supported_features": 1,
+        ]),
+        DashboardPreviewFixtures.entity("button.doorbell", "unknown", ["friendly_name": "Doorbell"]),
+        // Install, backup.
+        DashboardPreviewFixtures.entity("update.core", "on", [
+            "friendly_name": "Home Assistant Core",
+            "title": "Home Assistant Core",
+            "installed_version": "2026.12.1",
+            "latest_version": "2026.12.2",
+            "supported_features": 1 | 8,
+        ]),
+        DashboardPreviewFixtures.entity("date.trip", "2026-12-24", ["friendly_name": "Trip"]),
     ].compactMap { $0 }
 
     /// Every entity, changed two hours before the tests run: the details say how long ago an
@@ -94,6 +124,8 @@ enum DashboardSnapshotFixtures {
         }
         hass.entities["climate.bedroom"] = DashboardEntityRegistryEntry(entityId: "climate.bedroom", areaId: "bedroom")
         hass.entities["fan.bedroom"] = DashboardEntityRegistryEntry(entityId: "fan.bedroom", areaId: "bedroom")
+        // Hidden, so the updates card keeps counting the two it was drawn with.
+        hass.entities["update.core"] = DashboardEntityRegistryEntry(entityId: "update.core", isHidden: true)
         return hass
     }()
 

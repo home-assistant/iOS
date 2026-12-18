@@ -4956,6 +4956,44 @@ public enum L10n {
       /// Could not load your home
       public static var title: String { return L10n.tr("Localizable", "native_home.error.title") }
     }
+    public enum Feature {
+      /// Cover favorite positions
+      public static var coverFavoritePositions: String { return L10n.tr("Localizable", "native_home.feature.cover_favorite_positions") }
+      /// Cover favorite tilt positions
+      public static var coverFavoriteTiltPositions: String { return L10n.tr("Localizable", "native_home.feature.cover_favorite_tilt_positions") }
+      /// Valve favorite positions
+      public static var valveFavoritePositions: String { return L10n.tr("Localizable", "native_home.feature.valve_favorite_positions") }
+      public enum DateSet {
+        /// Select date
+        public static var pickerTitle: String { return L10n.tr("Localizable", "native_home.feature.date_set.picker_title") }
+        /// Set date
+        public static var setDate: String { return L10n.tr("Localizable", "native_home.feature.date_set.set_date") }
+        /// Today
+        public static var today: String { return L10n.tr("Localizable", "native_home.feature.date_set.today") }
+      }
+      public enum Update {
+        /// Create
+        public static var backupCreate: String { return L10n.tr("Localizable", "native_home.feature.update.backup_create") }
+        /// No
+        public static var backupNo: String { return L10n.tr("Localizable", "native_home.feature.update.backup_no") }
+        /// This will create a backup before installing.
+        public static var backupText: String { return L10n.tr("Localizable", "native_home.feature.update.backup_text") }
+        /// Create backup?
+        public static var backupTitle: String { return L10n.tr("Localizable", "native_home.feature.update.backup_title") }
+        /// Install
+        public static var install: String { return L10n.tr("Localizable", "native_home.feature.update.install") }
+        /// Skip
+        public static var skip: String { return L10n.tr("Localizable", "native_home.feature.update.skip") }
+      }
+      public enum Valve {
+        /// Close valve
+        public static var closeLabel: String { return L10n.tr("Localizable", "native_home.feature.valve.close_label") }
+        /// Open valve
+        public static var openLabel: String { return L10n.tr("Localizable", "native_home.feature.valve.open_label") }
+        /// Stop valve
+        public static var stopLabel: String { return L10n.tr("Localizable", "native_home.feature.valve.stop_label") }
+      }
+    }
     public enum History {
       /// Change sources
       public static var changeSources: String { return L10n.tr("Localizable", "native_home.history.change_sources") }

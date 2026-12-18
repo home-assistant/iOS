@@ -214,6 +214,22 @@ extension DashboardStrings {
         strings.updateInstalledVersion = L10n.NativeHome.MoreInfo.Update.installedVersion
         strings.updateLatestVersion = L10n.NativeHome.MoreInfo.Update.latestVersion
         strings.updateBackup = L10n.NativeHome.MoreInfo.Update.backup
+        // Covers, valves and actions: the features under a tile.
+        strings.valveOpenLabel = L10n.NativeHome.Feature.Valve.openLabel
+        strings.valveCloseLabel = L10n.NativeHome.Feature.Valve.closeLabel
+        strings.valveStopLabel = L10n.NativeHome.Feature.Valve.stopLabel
+        strings.coverFavoritePositions = L10n.NativeHome.Feature.coverFavoritePositions
+        strings.coverFavoriteTiltPositions = L10n.NativeHome.Feature.coverFavoriteTiltPositions
+        strings.valveFavoritePositions = L10n.NativeHome.Feature.valveFavoritePositions
+        strings.updateSkip = L10n.NativeHome.Feature.Update.skip
+        strings.updateInstall = L10n.NativeHome.Feature.Update.install
+        strings.updateBackupTitle = L10n.NativeHome.Feature.Update.backupTitle
+        strings.updateBackupText = L10n.NativeHome.Feature.Update.backupText
+        strings.updateBackupCreate = L10n.NativeHome.Feature.Update.backupCreate
+        strings.updateBackupNo = L10n.NativeHome.Feature.Update.backupNo
+        strings.dateSetSetDate = L10n.NativeHome.Feature.DateSet.setDate
+        strings.dateSetPickerTitle = L10n.NativeHome.Feature.DateSet.pickerTitle
+        strings.dateSetToday = L10n.NativeHome.Feature.DateSet.today
         strings.mediaTurnOn = L10n.NativeHome.Media.turnOn
         strings.mediaTurnOff = L10n.NativeHome.Media.turnOff
         strings.mediaPlay = L10n.NativeHome.Media.play

@@ -11,6 +11,18 @@ extension DashboardEntityPresenter {
         Self.color(themedColor(entity: entity, override: override))
     }
 
+    /// The colour of an entity as if it were in another state: the frontend's
+    /// `stateColorCss(stateObj, state)`.
+    func color(entity: HAEntity, inState state: String) -> Color {
+        Self.color(themedColor(entity: entity, inState: state))
+    }
+
+    /// The colour of an entity, drawn at rest in its colour in another state: what the position
+    /// features use, so a closed cover's slider is not grey.
+    func color(entity: HAEntity, inactiveAs state: String) -> Color {
+        Self.color(themedColor(entity: entity, inactiveAs: state))
+    }
+
     /// The colour of an entity's icon on the row that names it: the frontend's `state-badge`.
     func badgeColor(entity: HAEntity) -> Color {
         Self.color(themedBadgeColor(entity: entity))

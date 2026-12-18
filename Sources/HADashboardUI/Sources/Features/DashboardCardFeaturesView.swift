@@ -60,6 +60,29 @@ struct DashboardCardFeaturesView: View {
                         DashboardCommandsFeatureView(entity: entity, domain: .counter) { state, strings in
                             FeatureCommands.counter(state, actions: feature.choices, strings: strings)
                         }
+                    // Covers, valves and actions
+                    case .coverPosition, .coverTiltPosition, .valvePosition:
+                        if let slider = PositionSliderFeature(kind: feature.kind) {
+                            DashboardPositionSliderFeatureView(slider: slider, entity: entity)
+                        }
+                    case .coverPositionFavorite, .coverTiltFavorite, .valvePositionFavorite:
+                        if let favorites = FavoritePositionsFeature(kind: feature.kind) {
+                            DashboardFavoritePositionsFeatureView(favorites: favorites, entity: entity)
+                        }
+                    case .coverTilt:
+                        DashboardCommandsFeatureView(entity: entity, domain: .cover) { state, strings in
+                            FeatureCommands.coverTilt(state, strings: strings)
+                        }
+                    case .valveOpenClose:
+                        DashboardValveOpenCloseFeatureView(entity: entity)
+                    case .lockOpenDoor:
+                        DashboardLockOpenDoorFeatureView(entity: entity)
+                    case .button:
+                        DashboardButtonFeatureView(feature: feature, entity: entity)
+                    case .updateActions:
+                        DashboardUpdateActionsFeatureView(feature: feature, entity: entity)
+                    case .dateSet:
+                        DashboardDateSetFeatureView(entity: entity)
                     default:
                         if let mode = ModeSelectFeature(kind: feature.kind) {
                             DashboardModeSelectFeatureView(feature: feature, mode: mode, entity: entity)

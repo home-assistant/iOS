@@ -18,6 +18,19 @@ enum DashboardSnapshotFeature: String, CaseIterable {
     case climatePresetModes = "climate-preset-modes"
     case fanPresetModes = "fan-preset-modes"
     case selectOptions = "select-options"
+    // Covers, valves and actions
+    case coverPosition = "cover-position"
+    case coverTilt = "cover-tilt"
+    case coverTiltPosition = "cover-tilt-position"
+    case coverPositionFavorite = "cover-position-favorite"
+    case coverTiltFavorite = "cover-tilt-favorite"
+    case valveOpenClose = "valve-open-close"
+    case valvePosition = "valve-position"
+    case valvePositionFavorite = "valve-position-favorite"
+    case lockOpenDoor = "lock-open-door"
+    case button
+    case updateActions = "update-actions"
+    case dateSet = "date-set"
     case unsupported = "light-color-temp"
 
     var entityId: String {
@@ -37,6 +50,14 @@ enum DashboardSnapshotFeature: String, CaseIterable {
         case .counterActions: "counter.visitors"
         case .climateHvacModes, .climatePresetModes: "climate.bedroom"
         case .selectOptions: "select.heating_mode"
+        // Covers, valves and actions
+        case .coverPosition, .coverTilt, .coverTiltPosition, .coverPositionFavorite, .coverTiltFavorite:
+            "cover.office_blinds"
+        case .valveOpenClose, .valvePosition, .valvePositionFavorite: "valve.garden"
+        case .lockOpenDoor: "lock.back_door"
+        case .button: "button.doorbell"
+        case .updateActions: "update.core"
+        case .dateSet: "date.trip"
         }
     }
 
@@ -52,6 +73,11 @@ enum DashboardSnapshotFeature: String, CaseIterable {
         case .mediaPlayerPlayback, .numericInput, .lightBrightness, .coverOpenClose, .targetTemperature, .fanSpeed,
              .lockCommands, .toggle, .trendGraph, .climatePresetModes, .fanPresetModes, .selectOptions,
              .unsupported: ""
+        // Covers, valves and actions
+        case .button: "\n    action_name: Ring"
+        case .updateActions: "\n    backup: ask"
+        case .coverPosition, .coverTilt, .coverTiltPosition, .coverPositionFavorite, .coverTiltFavorite,
+             .valveOpenClose, .valvePosition, .valvePositionFavorite, .lockOpenDoor, .dateSet: ""
         }
     }
 
