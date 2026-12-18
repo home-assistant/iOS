@@ -13,6 +13,10 @@ let package = Package(
     products: [
         .library(name: "HAEntityDisplay", targets: ["HAEntityDisplay"]),
     ],
+    dependencies: [
+        // For the tests only, at the version the app resolves.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
+    ],
     targets: [
         .target(
             name: "HAEntityDisplay",
@@ -20,8 +24,12 @@ let package = Package(
         ),
         .testTarget(
             name: "HAEntityDisplayTests",
-            dependencies: ["HAEntityDisplay"],
-            path: "Tests"
+            dependencies: [
+                "HAEntityDisplay",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )

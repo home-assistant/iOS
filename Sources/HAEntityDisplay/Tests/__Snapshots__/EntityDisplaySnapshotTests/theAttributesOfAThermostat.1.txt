@@ -1,0 +1,8 @@
+Current temperature: 19.5⍽°C
+Fan modes: auto, low
+Friendly name: Thermostat
+Hvac action: heating
+Max temp: 35⍽°C
+Min temp: 7⍽°C
+Preset mode: eco
+Temperature: 21⍽°C

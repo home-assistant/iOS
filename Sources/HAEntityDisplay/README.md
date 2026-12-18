@@ -232,3 +232,10 @@ The tests are the frontend's own (`test/common/entity`, `test/common/datetime`,
 `test/common/string`, `test/data/timer.test.ts`), ported case by case and run as an English browser
 in UTC like the frontend runs them, plus the rules of `state-display`, which the frontend does not
 test, and entities as a live dashboard has them.
+
+`EntityDisplaySnapshotTests` writes a table of fixture entities (`Tests/DisplayFixtures.swift`), in
+English, in German and with 24-hour times and decimal commas, into `Tests/__Snapshots__`. No-break
+spaces show as `⍽` there. After a deliberate change, re-record them with
+`SNAPSHOT_TESTING_RECORD=all swift test` and review the diff.
+
+`Examples/HAEntityDisplayDemo` is an app to type an entity and see how it reads. See its README.

@@ -77,6 +77,21 @@ struct DateFormattingTests {
         #expect(DateFormatting.formatDateWeekdayShort(dateObj, english, config, host: host) == "Sat")
     }
 
+    @Test func formatDateMonthShortFormatsShortMonth() {
+        #expect(DateFormatting.formatDateMonthShort(dateObj, english, config, host: host) == "Nov")
+        #expect(DateFormatting.formatDateMonthShort(dateObj, locale("de"), config, host: host) == "Nov")
+    }
+
+    @Test func formatDateWeekdayVeryShortDateFormatsWeekdayMonthAndDay() {
+        #expect(DateFormatting.formatDateWeekdayVeryShortDate(dateObj, english, config, host: host) == "Sat, Nov 18")
+    }
+
+    @Test func formatDateWeekdayShortDateAddsTheYear() {
+        #expect(
+            DateFormatting.formatDateWeekdayShortDate(dateObj, english, config, host: host) == "Sat, Nov 18, 2017"
+        )
+    }
+
     // MARK: - formatCallyMonthYear
 
     // How cally hands out a calendar day: a Date anchored to UTC midnight

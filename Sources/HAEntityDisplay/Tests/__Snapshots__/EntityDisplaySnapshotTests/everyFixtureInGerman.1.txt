@@ -1,0 +1,30 @@
+sensor.outside_temperature: 15,6⍽°C | 15,6⍽°C
+sensor.outside_humidity: 48,0⍽% | 48,0⍽%
+sensor.pressure: 1.013,00⍽hPa | 1.013,00⍽hPa
+sensor.power: 1.234,6⍽W | 1.234,6⍽W
+sensor.energy: 0,00⍽MWh | 0,00⍽MWh
+sensor.outside_temperature_low: -3,5⍽°C | -3,5⍽°C
+sensor.phone_battery: 5⍽% | 5⍽%
+sensor.last_boot: 16. Dezember 2026 um 09:30 | Vor 2 Stunden
+sensor.mode: eco | eco
+sensor.broken: Unavailable | Unavailable
+binary_sensor.hallway_motion: Detected | Detected
+binary_sensor.hallway_motion_clear: Clear | Clear
+light.kitchen: On | 50⍽%
+light.bedroom: Off | Off
+cover.garage: Open | Open · 70⍽%
+cover.blind: Closed | Closed
+climate.thermostat: Heat | Heat · 19,5⍽°C
+fan.ceiling: On | 33⍽%
+humidifier.bedroom: On | On · 41⍽%
+valve.garden: Open | Open · 25⍽%
+timer.pasta: Active | 4:30
+timer.laundry: Idle | Idle
+update.core: Update available | Update available
+input_number.volume: 42 | 42
+input_datetime.wake_up: 7:30 | 7:30
+input_datetime.trip: 24. Dezember 2026 | 24. Dezember 2026
+button.restart: 16. Dezember 2026 um 11:55 | Vor 5 Minuten
+scene.movie_night: 15. Dezember 2026 um 20:00 | Vor 16 Stunden
+select.speed: Ridiculous speed | Ridiculous speed
+weather.home: sunny | sunny

@@ -120,6 +120,15 @@ struct JavaScriptSemanticsTests {
         guard case .string("on") = JSValue("on") else { Issue.record("on is not a string"); return }
     }
 
+    /// `String([1, null, "a", [2, 3]])`: the elements joined with commas, null and undefined as
+    /// nothing, and nested arrays flattened the same way.
+    @Test func stringOfAnArray() {
+        #expect(JSValue([1, NSNull(), "a", [2, 3]] as [Any]).string == "1,,a,2,3")
+        #expect(JSValue([Any]()).string == "")
+        #expect(JSValue([true, 1.5] as [Any]).string == "true,1.5")
+        #expect(JSValue(["a": 1]).string == "[object Object]")
+    }
+
     @Test func truthiness() {
         #expect(!JSValue(nil).isTruthy)
         #expect(!JSValue(NSNull()).isTruthy)
