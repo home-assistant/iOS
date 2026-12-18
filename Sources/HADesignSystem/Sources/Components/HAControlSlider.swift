@@ -204,6 +204,28 @@ public struct HAControlSlider: View {
         }
     }
 
+    /// `generateTiltSliderTrackBackgroundGradient`: 24 slats, each a little thicker than the one
+    /// before it from the start of the track, the track a cover's tilt is set on. Passed as
+    /// `trackGradient`, with the `.cursor` mode.
+    public static func tiltSlats(color: Color) -> Gradient {
+        let count = 24
+        let minStrokeWidth = 0.2
+        var stops: [Gradient.Stop] = []
+        for index in 0 ..< count {
+            let start = Double(index) / Double(count)
+            let end = start
+                + (Double(index) / Double(count * count)) * (1 - minStrokeWidth)
+                + minStrokeWidth / Double(count)
+            if index != 0 {
+                stops.append(.init(color: .clear, location: start))
+            }
+            stops.append(.init(color: color, location: start))
+            stops.append(.init(color: color, location: end))
+            stops.append(.init(color: .clear, location: end))
+        }
+        return Gradient(stops: stops)
+    }
+
     private var endAlignment: Alignment {
         switch (mode, vertical) {
         case (.end, false): .trailing

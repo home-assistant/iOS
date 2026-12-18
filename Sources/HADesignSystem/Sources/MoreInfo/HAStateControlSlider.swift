@@ -77,21 +77,7 @@ public struct HAStateControlSlider: View {
     /// `generateTiltSliderTrackBackgroundGradient`: 24 slats, each a little thicker than the one
     /// above it, so the track reads as blinds opening towards the bottom.
     static func slats(color: Color) -> Gradient {
-        let count = 24
-        let minStrokeWidth = 0.2
-        var stops: [Gradient.Stop] = []
-        for index in 0 ..< count {
-            let start = Double(index) / Double(count)
-            let end = start
-                + (Double(index) / Double(count * count)) * (1 - minStrokeWidth)
-                + minStrokeWidth / Double(count)
-            if index != 0 {
-                stops.append(.init(color: .clear, location: start))
-            }
-            stops.append(.init(color: color, location: start))
-            stops.append(.init(color: color, location: end))
-            stops.append(.init(color: .clear, location: end))
-        }
+        let stops = HAControlSlider.tiltSlats(color: color).stops
         return Gradient(stops: stops.reversed().map { .init(color: $0.color, location: 1 - $0.location) })
     }
 }
