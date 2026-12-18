@@ -1,0 +1,46 @@
+▿ ClimateControlState
+  ▿ currentHumidity: Optional<Double>
+    - some: 45.0
+  ▿ currentTemperature: Optional<Double>
+    - some: 19.5
+  ▿ fanMode: Optional<String>
+    - some: "auto"
+  ▿ fanModes: 3 elements
+    - "auto"
+    - "low"
+    - "high"
+  ▿ features: ClimateEntityFeature
+    - rawValue: 59
+  ▿ hvacAction: Optional<String>
+    - some: "heating"
+  - hvacMode: "heat"
+  ▿ hvacModes: 4 elements
+    - "off"
+    - "heat"
+    - "cool"
+    - "heat_cool"
+  - maxHumidity: 80.0
+  - maxTemperature: 30.0
+  - minHumidity: 20.0
+  - minTemperature: 5.0
+  ▿ presetMode: Optional<String>
+    - some: "eco"
+  ▿ presetModes: 2 elements
+    - "eco"
+    - "comfort"
+  - swingHorizontalMode: Optional<String>.none
+  - swingHorizontalModes: 0 elements
+  ▿ swingMode: Optional<String>
+    - some: "off"
+  ▿ swingModes: 2 elements
+    - "off"
+    - "vertical"
+  ▿ targetHumidity: Optional<Double>
+    - some: 50.0
+  ▿ targetTemperature: Optional<Double>
+    - some: 21.0
+  ▿ targetTemperatureHigh: Optional<Double>
+    - some: 24.0
+  ▿ targetTemperatureLow: Optional<Double>
+    - some: 18.0
+  - temperatureStep: 0.1

@@ -1,0 +1,381 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0118C2DE1AC6FEB1E1ED4204 /* FeatureFlag.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7B15512058B57A8BCAC23D /* FeatureFlag.swift */; };
+		08787FE324D05DFC1B54641A /* RawValueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E569D2D82870FFE8EBB15B5 /* RawValueListView.swift */; };
+		22A34E9DDAB3F6E5540450E2 /* RawValueRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638007F1108C8651DC6F5EDF /* RawValueRow.swift */; };
+		42DC3DD3D8B1B014754B2DA1 /* DomainListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6378A2D5B1C7D1653F11B80F /* DomainListView.swift */; };
+		70D798F716DAD812310E5581 /* DemoFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7556C7E58B7FE29DE1485F /* DemoFixtures.swift */; };
+		79BE2AA6A223DE5A6DF56223 /* HAVocabularyDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F4DD44B48DCEEB9E4CD89F0 /* HAVocabularyDemoApp.swift */; };
+		8178B0A72DA51257667DC110 /* FeatureKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = A64B115C2C794C9464AA0C53 /* FeatureKind.swift */; };
+		8F5F513D7B7EE521B5DE46ED /* VocabularyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FAFD06BF9C66FFA26F982 /* VocabularyHomeView.swift */; };
+		940394F7CBAA8CF4B50C9CD5 /* DomainDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FD4928F6DBBB6A038C2BA0 /* DomainDetailView.swift */; };
+		9C0947EC81E236DA19C2D937 /* FeatureFlagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E522BAE6E96B7BB469A2BB0B /* FeatureFlagsView.swift */; };
+		D82982347CEDAEC87DF1781F /* ClimateStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19229994AC9885FF4740CD9C /* ClimateStateView.swift */; };
+		EA5981A8953E8008C363D5B7 /* HAVocabulary in Frameworks */ = {isa = PBXBuildFile; productRef = 2AA58485B3A303C26DFCA993 /* HAVocabulary */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		19229994AC9885FF4740CD9C /* ClimateStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClimateStateView.swift; sourceTree = "<group>"; };
+		2CD6E90293D18F40CE85F566 /* HAVocabularyDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HAVocabularyDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C8DB047A8462FC3EA88E90C /* HAVocabulary */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HAVocabulary; path = ../..; sourceTree = SOURCE_ROOT; };
+		4F4DD44B48DCEEB9E4CD89F0 /* HAVocabularyDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HAVocabularyDemoApp.swift; sourceTree = "<group>"; };
+		5E569D2D82870FFE8EBB15B5 /* RawValueListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawValueListView.swift; sourceTree = "<group>"; };
+		6378A2D5B1C7D1653F11B80F /* DomainListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainListView.swift; sourceTree = "<group>"; };
+		638007F1108C8651DC6F5EDF /* RawValueRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawValueRow.swift; sourceTree = "<group>"; };
+		7F4FAFD06BF9C66FFA26F982 /* VocabularyHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyHomeView.swift; sourceTree = "<group>"; };
+		A64B115C2C794C9464AA0C53 /* FeatureKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureKind.swift; sourceTree = "<group>"; };
+		BE7B15512058B57A8BCAC23D /* FeatureFlag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlag.swift; sourceTree = "<group>"; };
+		D8FD4928F6DBBB6A038C2BA0 /* DomainDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainDetailView.swift; sourceTree = "<group>"; };
+		E522BAE6E96B7BB469A2BB0B /* FeatureFlagsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlagsView.swift; sourceTree = "<group>"; };
+		EA7556C7E58B7FE29DE1485F /* DemoFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoFixtures.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A5CE9C2CF26C0BDF4C7B9412 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA5981A8953E8008C363D5B7 /* HAVocabulary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		12C0B9953866C62DF27E87ED = {
+			isa = PBXGroup;
+			children = (
+				CA39761CFFF8251DC17A963C /* HAVocabularyDemo */,
+				51F22EFAC25B9702902FE871 /* Packages */,
+				A8492D62929E6DFF870F206F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		51F22EFAC25B9702902FE871 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3C8DB047A8462FC3EA88E90C /* HAVocabulary */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		A8492D62929E6DFF870F206F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2CD6E90293D18F40CE85F566 /* HAVocabularyDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CA39761CFFF8251DC17A963C /* HAVocabularyDemo */ = {
+			isa = PBXGroup;
+			children = (
+				19229994AC9885FF4740CD9C /* ClimateStateView.swift */,
+				EA7556C7E58B7FE29DE1485F /* DemoFixtures.swift */,
+				D8FD4928F6DBBB6A038C2BA0 /* DomainDetailView.swift */,
+				6378A2D5B1C7D1653F11B80F /* DomainListView.swift */,
+				BE7B15512058B57A8BCAC23D /* FeatureFlag.swift */,
+				E522BAE6E96B7BB469A2BB0B /* FeatureFlagsView.swift */,
+				A64B115C2C794C9464AA0C53 /* FeatureKind.swift */,
+				4F4DD44B48DCEEB9E4CD89F0 /* HAVocabularyDemoApp.swift */,
+				5E569D2D82870FFE8EBB15B5 /* RawValueListView.swift */,
+				638007F1108C8651DC6F5EDF /* RawValueRow.swift */,
+				7F4FAFD06BF9C66FFA26F982 /* VocabularyHomeView.swift */,
+			);
+			path = HAVocabularyDemo;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A44EF4DB228D54AC67F2AC85 /* HAVocabularyDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B43C57706B3DFA7E61547DEE /* Build configuration list for PBXNativeTarget "HAVocabularyDemo" */;
+			buildPhases = (
+				26191E3E43F92CA191590F0A /* Sources */,
+				A5CE9C2CF26C0BDF4C7B9412 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HAVocabularyDemo;
+			packageProductDependencies = (
+				2AA58485B3A303C26DFCA993 /* HAVocabulary */,
+			);
+			productName = HAVocabularyDemo;
+			productReference = 2CD6E90293D18F40CE85F566 /* HAVocabularyDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		90A11D380185985FC72008F4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A44EF4DB228D54AC67F2AC85 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 1155233385692DDCA90EA90B /* Build configuration list for PBXProject "HAVocabularyDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 12C0B9953866C62DF27E87ED;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0B1C47D418BF85F5D7A144B8 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A8492D62929E6DFF870F206F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A44EF4DB228D54AC67F2AC85 /* HAVocabularyDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		26191E3E43F92CA191590F0A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D82982347CEDAEC87DF1781F /* ClimateStateView.swift in Sources */,
+				70D798F716DAD812310E5581 /* DemoFixtures.swift in Sources */,
+				940394F7CBAA8CF4B50C9CD5 /* DomainDetailView.swift in Sources */,
+				42DC3DD3D8B1B014754B2DA1 /* DomainListView.swift in Sources */,
+				0118C2DE1AC6FEB1E1ED4204 /* FeatureFlag.swift in Sources */,
+				9C0947EC81E236DA19C2D937 /* FeatureFlagsView.swift in Sources */,
+				8178B0A72DA51257667DC110 /* FeatureKind.swift in Sources */,
+				79BE2AA6A223DE5A6DF56223 /* HAVocabularyDemoApp.swift in Sources */,
+				08787FE324D05DFC1B54641A /* RawValueListView.swift in Sources */,
+				22A34E9DDAB3F6E5540450E2 /* RawValueRow.swift in Sources */,
+				8F5F513D7B7EE521B5DE46ED /* VocabularyHomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		29A29964219CC4412690243F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Vocabulary;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.havocabulary.demo";
+				PRODUCT_NAME = HAVocabularyDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8C1C4C02087DE97D3F035832 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Vocabulary;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.home-assistant.havocabulary.demo";
+				PRODUCT_NAME = HAVocabularyDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D0C07BB906B81FAE5CF904CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FF6C063EE8AB7EE4D66A77DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1155233385692DDCA90EA90B /* Build configuration list for PBXProject "HAVocabularyDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF6C063EE8AB7EE4D66A77DB /* Debug */,
+				D0C07BB906B81FAE5CF904CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B43C57706B3DFA7E61547DEE /* Build configuration list for PBXNativeTarget "HAVocabularyDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8C1C4C02087DE97D3F035832 /* Debug */,
+				29A29964219CC4412690243F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0B1C47D418BF85F5D7A144B8 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2AA58485B3A303C26DFCA993 /* HAVocabulary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HAVocabulary;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 90A11D380185985FC72008F4 /* Project object */;
+}

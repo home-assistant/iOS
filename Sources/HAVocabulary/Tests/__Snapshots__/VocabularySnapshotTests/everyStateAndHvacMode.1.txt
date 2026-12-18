@@ -1,0 +1,21 @@
+locked = locked
+unlocked = unlocked
+jammed = jammed
+locking = locking
+unlocking = unlocking
+on = on
+off = off
+opening = opening
+closing = closing
+closed = closed
+open = open
+unknown = unknown
+unavailable = unavailable
+
+off = off
+heat = heat
+cool = cool
+heatCool = heat_cool
+auto = auto
+dry = dry
+fanOnly = fan_only

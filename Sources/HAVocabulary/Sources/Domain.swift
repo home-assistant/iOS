@@ -77,7 +77,7 @@ public enum Domain: String, CaseIterable {
         self.init(rawValue: domainString)
     }
 
-    public enum State: String, Codable {
+    public enum State: String, CaseIterable, Codable {
         case locked
         case unlocked
         case jammed
@@ -94,5 +94,11 @@ public enum Domain: String, CaseIterable {
 
         case unknown
         case unavailable
+
+        /// A state this list does not name decodes as `unknown` rather than failing the payload.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try State(rawValue: container.decode(String.self)) ?? .unknown
+        }
     }
 }

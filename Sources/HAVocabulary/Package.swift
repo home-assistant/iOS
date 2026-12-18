@@ -14,8 +14,20 @@ let package = Package(
     products: [
         .library(name: "HAVocabulary", targets: ["HAVocabulary"]),
     ],
+    dependencies: [
+        // For the tests only, at the version the app resolves.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
+    ],
     targets: [
         .target(name: "HAVocabulary", path: "Sources"),
-        .testTarget(name: "HAVocabularyTests", dependencies: ["HAVocabulary"], path: "Tests"),
+        .testTarget(
+            name: "HAVocabularyTests",
+            dependencies: [
+                "HAVocabulary",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
+        ),
     ]
 )
