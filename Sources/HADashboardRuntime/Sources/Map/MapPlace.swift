@@ -1,23 +1,35 @@
 import Foundation
 
-/// Something the map of the home shows: an entity where it is, or a zone.
+/// Something with a place on the map: a zone, or an entity that says where it is.
 public struct MapPlace: Identifiable, Equatable, Sendable {
     public enum Kind: String, Sendable {
         case entity
         case zone
     }
 
+    /// The colour a place is drawn in, as the frontend's `entityMapColor` and `zoneColor` give it.
+    public enum Color: Equatable, Sendable {
+        /// `--primary-color`: the home zone.
+        case primary
+        /// `--secondary-text-color`: a passive zone.
+        case secondaryText
+        /// `--color-N`, N from 1 to 54.
+        case palette(Int)
+    }
+
     public let entityId: String
     public let kind: Kind
     public let name: String
-    /// What its marker says: a person's initials, an entity's first letters.
+    /// What its marker says: an entity's first three initials, a zone's first two.
     public let label: String
     public let latitude: Double
     public let longitude: Double
-    /// How far it may be from there, in metres, or a zone's radius.
+    /// A zone's radius, or how far off an entity's position may be, in metres.
     public let radius: Double?
-    /// A zone that only tracks, without taking people in it: drawn lighter.
     public let isPassive: Bool
+    public let color: Color
+    /// A zone's own icon, as the server names it.
+    public let icon: String?
 
     public var id: String { entityId }
 
@@ -29,7 +41,9 @@ public struct MapPlace: Identifiable, Equatable, Sendable {
         latitude: Double,
         longitude: Double,
         radius: Double? = nil,
-        isPassive: Bool = false
+        isPassive: Bool = false,
+        color: Color = .palette(1),
+        icon: String? = nil
     ) {
         self.entityId = entityId
         self.kind = kind
@@ -39,5 +53,7 @@ public struct MapPlace: Identifiable, Equatable, Sendable {
         self.longitude = longitude
         self.radius = radius
         self.isPassive = isPassive
+        self.color = color
+        self.icon = icon
     }
 }

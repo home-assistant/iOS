@@ -4842,6 +4842,44 @@ public enum L10n {
         public static var whatHappened: String { return L10n.tr("Localizable", "native_home.logbook.details.what_happened") }
       }
     }
+    public enum Map {
+      /// Activity
+      public static var activity: String { return L10n.tr("Localizable", "native_home.map.activity") }
+      /// Activity couldn't be loaded
+      public static var activityUnavailable: String { return L10n.tr("Localizable", "native_home.map.activity_unavailable") }
+      /// Back
+      public static var back: String { return L10n.tr("Localizable", "native_home.map.back") }
+      /// Devices
+      public static var devices: String { return L10n.tr("Localizable", "native_home.map.devices") }
+      /// Directions
+      public static var directions: String { return L10n.tr("Localizable", "native_home.map.directions") }
+      /// Me
+      public static var me: String { return L10n.tr("Localizable", "native_home.map.me") }
+      /// No recent activity
+      public static var noActivity: String { return L10n.tr("Localizable", "native_home.map.no_activity") }
+      /// No one here
+      public static var noOneHere: String { return L10n.tr("Localizable", "native_home.map.no_one_here") }
+      /// 1 person
+      public static var onePerson: String { return L10n.tr("Localizable", "native_home.map.one_person") }
+      /// People
+      public static var people: String { return L10n.tr("Localizable", "native_home.map.people") }
+      /// %li people
+      public static func peopleCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.map.people_count", p1)
+      }
+      /// Reset focus
+      public static var resetFocus: String { return L10n.tr("Localizable", "native_home.map.reset_focus") }
+      /// Settings
+      public static var settings: String { return L10n.tr("Localizable", "native_home.map.settings") }
+      /// Show more
+      public static var showMore: String { return L10n.tr("Localizable", "native_home.map.show_more") }
+      /// Zones
+      public static var zones: String { return L10n.tr("Localizable", "native_home.map.zones") }
+      /// Zoom in
+      public static var zoomIn: String { return L10n.tr("Localizable", "native_home.map.zoom_in") }
+      /// Zoom out
+      public static var zoomOut: String { return L10n.tr("Localizable", "native_home.map.zoom_out") }
+    }
     public enum Media {
       /// Browse media
       public static var browse: String { return L10n.tr("Localizable", "native_home.media.browse") }
@@ -4887,7 +4925,7 @@ public enum L10n {
       public static var activity: String { return L10n.tr("Localizable", "native_home.more_info.activity") }
       /// Add to…
       public static var addTo: String { return L10n.tr("Localizable", "native_home.more_info.add_to") }
-      /// Create zone
+      /// Create zone from current location
       public static var createZone: String { return L10n.tr("Localizable", "native_home.more_info.create_zone") }
       /// Current humidity
       public static var currentHumidity: String { return L10n.tr("Localizable", "native_home.more_info.current_humidity") }

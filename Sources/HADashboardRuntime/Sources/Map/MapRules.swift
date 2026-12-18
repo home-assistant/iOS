@@ -1,23 +1,32 @@
 import Foundation
 import HAKit
 
-/// What the map of the home shows, and where: the frontend's map panel (`ha-panel-map`) with its
-/// `getEntityLocation`.
+/// What the map dashboard shows, and where: the frontend's map card with `show_all` in the map
+/// strategy's panel view, with its `getEntityLocation` and `entity-map-colors`.
 public enum MapRules {
-    /// Everything with a place on the map: each zone, and each entity that says where it is and is
-    /// not at home. A person stands in for the tracker it follows, which is then left out.
-    public static func places(entities: some Sequence<HAEntity>, presenter: DashboardEntityPresenter) -> [MapPlace] {
+    /// Every zone, and every entity that says where it is: the map card's `_getAllEntities`.
+    /// What the registry hides is left out, and so is a tracker a person stands for.
+    ///
+    /// - Parameter includesPassiveZones: the map dashboard leaves passive zones out
+    ///   (`renderPassive` is off in a panel view).
+    public static func places(
+        entities: some Sequence<HAEntity>,
+        presenter: DashboardEntityPresenter,
+        hiddenEntityIds: Set<String> = [],
+        includesPassiveZones: Bool = false
+    ) -> [MapPlace] {
         let entities = Array(entities)
         let byId = Dictionary(entities.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
         let personSources = Set(entities.compactMap { entity in
             Domain(entityId: entity.entityId) == .person ? entity.attributes.dictionary["source"] as? String : nil
         })
         var places: [MapPlace] = []
-        for entity in entities {
+        for entity in entities where !hiddenEntityIds.contains(entity.entityId) {
             let attributes = entity.attributes.dictionary
             let name = presenter.name(entityId: entity.entityId, entity: entity)
             if Domain(entityId: entity.entityId) == .zone {
-                guard let latitude = number(attributes["latitude"]),
+                let isPassive = attributes["passive"] as? Bool == true
+                guard includesPassiveZones || !isPassive, let latitude = number(attributes["latitude"]),
                       let longitude = number(attributes["longitude"]) else {
                     continue
                 }
@@ -25,36 +34,46 @@ public enum MapRules {
                     entityId: entity.entityId,
                     kind: .zone,
                     name: name,
-                    label: name,
+                    label: initials(of: name, count: 2),
                     latitude: latitude,
                     longitude: longitude,
                     radius: number(attributes["radius"]),
-                    isPassive: attributes["passive"] as? Bool == true
+                    isPassive: isPassive,
+                    color: zoneColor(entity.entityId, isPassive: isPassive),
+                    icon: attributes["icon"] as? String
                 ))
                 continue
             }
-            guard entity.state != "home", !personSources.contains(entity.entityId),
-                  let location = location(of: entity, states: byId) else {
+            guard !personSources.contains(entity.entityId), let location = location(of: entity, states: byId) else {
                 continue
             }
             places.append(MapPlace(
                 entityId: entity.entityId,
                 kind: .entity,
                 name: name,
-                label: label(for: name),
+                label: initials(of: name, count: 3),
                 latitude: location.latitude,
                 longitude: location.longitude,
-                radius: location.accuracy
+                radius: location.accuracy,
+                color: .palette(paletteIndex(of: entity.entityId))
             ))
         }
-        return places.sorted { ($0.kind == .zone ? 0 : 1, $0.name) < ($1.kind == .zone ? 0 : 1, $1.name) }
+        return places
     }
 
-    /// Where an entity says it is, for its own details: its own coordinates only, at home or not,
-    /// as the frontend's person details put it on a map. `nil` when it says none.
+    /// Where an entity says it is, for its own details: its own coordinates or, for a person, the
+    /// zone it is in, as the frontend's person details put it on a map. `nil` when it says none.
     public static func place(of entity: HAEntity, presenter: DashboardEntityPresenter) -> MapPlace? {
-        let attributes = entity.attributes.dictionary
-        guard let latitude = number(attributes["latitude"]), let longitude = number(attributes["longitude"]) else {
+        place(of: entity, presenter: presenter, states: [:])
+    }
+
+    /// The same, with the states the zones a person is in are read from.
+    public static func place(
+        of entity: HAEntity,
+        presenter: DashboardEntityPresenter,
+        states: [String: HAEntity]
+    ) -> MapPlace? {
+        guard let location = location(of: entity, states: states) else {
             return nil
         }
         let name = presenter.name(entityId: entity.entityId, entity: entity)
@@ -62,14 +81,16 @@ public enum MapRules {
             entityId: entity.entityId,
             kind: .entity,
             name: name,
-            label: label(for: name),
-            latitude: latitude,
-            longitude: longitude,
-            radius: number(attributes["gps_accuracy"])
+            label: initials(of: name, count: 3),
+            latitude: location.latitude,
+            longitude: location.longitude,
+            radius: location.accuracy,
+            color: .palette(paletteIndex(of: entity.entityId))
         )
     }
 
-    /// Where an entity is: its own coordinates, or for a person the first active zone it is in.
+    /// `getEntityLocation`: an entity's own coordinates, or for a person the first active zone it
+    /// is in.
     static func location(
         of entity: HAEntity,
         states: [String: HAEntity]
@@ -91,15 +112,35 @@ public enum MapRules {
         return nil
     }
 
-    /// What a marker says of a name: the first letters of its first two words, as the frontend's
-    /// map writes a marker without a picture.
-    public static func label(for name: String) -> String {
-        let words = name.split(whereSeparator: \.isWhitespace)
-        let letters = words.prefix(2).compactMap(\.first)
-        return letters.isEmpty ? "?" : String(letters).uppercased()
+    /// What a marker says of a name: the first character of each word, as many as `count`
+    /// (three on an entity's pin, two on a zone).
+    public static func initials(of name: String, count: Int) -> String {
+        let letters = name.split(separator: " ").compactMap(\.first).prefix(count)
+        return letters.isEmpty ? "?" : String(letters)
     }
 
-    private static func number(_ value: Any?) -> Double? {
+    /// `zoneColor`: the home zone in the primary colour, a passive one in the secondary text
+    /// colour, any other as an entity.
+    public static func zoneColor(_ entityId: String, isPassive: Bool) -> MapPlace.Color {
+        if entityId == homeZone {
+            return .primary
+        }
+        return isPassive ? .secondaryText : .palette(paletteIndex(of: entityId))
+    }
+
+    /// `entityMapColor` for an entity the registry does not order: `hashIndex`, a djb2 hash of
+    /// its id, on the palette of 54.
+    public static func paletteIndex(of entityId: String) -> Int {
+        var hash: Int64 = 5381
+        for unit in entityId.utf16 {
+            hash = (hash * 33 + Int64(unit)) % 2_147_483_647
+        }
+        return Int(hash % 54) + 1
+    }
+
+    public static let homeZone = "zone.home"
+
+    static func number(_ value: Any?) -> Double? {
         (value as? NSNumber)?.doubleValue
     }
 }

@@ -152,6 +152,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case logbookList
     case logbookChain
     case logbookDetails
+    case mapOverview
     case input
     case select
     case haSwitch
@@ -345,6 +346,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookList: HALogbookList.frontendComponentName
         case .logbookChain: HALogbookChain.frontendComponentName
         case .logbookDetails: HALogbookDetails.frontendComponentName
+        case .mapOverview: HAMapOverview.frontendComponentName
         case .input: HAInput<AnyView, AnyView>.frontendComponentName
         case .select: HASelect<String>.frontendComponentName
         case .haSwitch: HASwitchToggleStyle.frontendComponentName
@@ -536,6 +538,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookList: HALogbookList.frontendComponentVersion
         case .logbookChain: HALogbookChain.frontendComponentVersion
         case .logbookDetails: HALogbookDetails.frontendComponentVersion
+        case .mapOverview: HAMapOverview.frontendComponentVersion
         case .input: HAInput<AnyView, AnyView>.frontendComponentVersion
         case .select: HASelect<String>.frontendComponentVersion
         case .haSwitch: HASwitchToggleStyle.frontendComponentVersion
@@ -726,6 +729,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .logbookList: "Logbook List"
         case .logbookChain: "Logbook Chain"
         case .logbookDetails: "Logbook Details"
+        case .mapOverview: "Map Overview"
         case .input: "Input"
         case .select: "Select"
         case .haSwitch: "Switch"
@@ -807,7 +811,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
              .listItemNavigation, .sectionPanel, .messageCard, .picture, .cardWash,
              .webFrameCard, .map, .logbookList, .logbookChain,
-             .logbookDetails:
+             .logbookDetails, .mapOverview:
             .containers
         case .progressView, .fullScreenLoader, .pill, .bar, .progressRing, .progressBar,
              .assistVoiceOrb, .statusLine:
@@ -3041,6 +3045,65 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     )
                 },
             ]
+        case .mapOverview:
+            [
+                .init("People") {
+                    HAMapOverview(
+                        tabs: [
+                            .init(id: "people", title: "People", items: [
+                                HAMapOverviewItem(
+                                    id: "1",
+                                    name: "Me",
+                                    supporting: "Home · 5 min. ago",
+                                    avatar: .initials("BP")
+                                ),
+                                HAMapOverviewItem(
+                                    id: "2", name: "Anne", supporting: "Unknown · 1 hr. ago", avatar: .initials("A"),
+                                    isDimmed: true
+                                ),
+                            ]),
+                            .init(id: "zones", title: "Zones", items: []),
+                        ],
+                        selectedTab: .constant("people"),
+                        detail: nil,
+                        labels: DesignSystemComponent.sampleMapLabels,
+                        onSelect: { _ in },
+                        onBack: {},
+                        onDirections: {},
+                        onSettings: {}
+                    )
+                    .frame(height: 220)
+                },
+                .init("Someone selected") {
+                    HAMapOverview(
+                        tabs: [],
+                        selectedTab: .constant("people"),
+                        detail: .init(
+                            item: HAMapOverviewItem(
+                                id: "2",
+                                name: "Anne",
+                                supporting: "Away · 5 min. ago",
+                                avatar: .initials("A")
+                            ),
+                            canGetDirections: true,
+                            canOpenSettings: true,
+                            activity: [
+                                HAMapActivityEntry(id: "a", title: "Away", line: "6:02 PM · 5 min. ago"),
+                                HAMapActivityEntry(
+                                    id: "b", title: "Home", line: "8:15 AM · 10 hr. ago",
+                                    avatar: .zone(.homeIcon, .haPrimary)
+                                ),
+                            ]
+                        ),
+                        labels: DesignSystemComponent.sampleMapLabels,
+                        onSelect: { _ in },
+                        onBack: {},
+                        onDirections: {},
+                        onSettings: {}
+                    )
+                    .frame(height: 300)
+                },
+            ]
         case .map:
             [
                 .init("A zone and a person") {
@@ -3327,6 +3390,16 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     ]
 
     /// Shared by the energy period selector's variants.
+    static let sampleMapLabels = HAMapOverview.Labels(
+        back: "Back",
+        directions: "Directions",
+        settings: "Settings",
+        activity: "Activity",
+        noActivity: "No recent activity",
+        activityUnavailable: "Activity couldn't be loaded",
+        showMore: "Show more"
+    )
+
     static let sampleLogbookLabels = HALogbookDetails.Labels(
         state: "State",
         event: "Event",

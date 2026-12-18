@@ -10,10 +10,13 @@ struct DashboardMoreInfoPersonView: View {
     let entity: HAEntity
 
     var body: some View {
-        let place = MapRules.place(of: entity, presenter: context.presenter)
-        // A zone is made of a place, by someone who may make one, for a person away from them all.
-        let canCreateZone = place != nil && context.hass.user?.isAdmin == true
-            && entity.state == PresenceState.notHome.rawValue
+        let states = Dictionary(context.states.all.map { ($0.entityId, $0) }, uniquingKeysWith: { first, _ in first })
+        // On the map where they say they are, or in the zone they are in.
+        let place = MapRules.place(of: entity, presenter: context.presenter, states: states)
+        // A zone is made of their own coordinates, by someone who may make one.
+        let hasOwnLocation = entity.attributes.dictionary["latitude"] is NSNumber
+            && entity.attributes.dictionary["longitude"] is NSNumber
+        let canCreateZone = hasOwnLocation && context.hass.user?.isAdmin == true
         if #available(iOS 17.0, *), place != nil || canCreateZone {
             HAMoreInfoPerson(
                 places: place.map { place in
@@ -24,13 +27,21 @@ struct DashboardMoreInfoPersonView: View {
                         latitude: place.latitude,
                         longitude: place.longitude,
                         radius: place.radius,
-                        color: FrontendColors.color1.color
+                        color: Self.color(place.color)
                     )]
                 } ?? [],
                 actions: canCreateZone ? [HAMoreInfoAction(id: "create_zone", title: context.strings.createZone) {
                     context.perform(.unavailable(.createZone))
                 }] : []
             )
+        }
+    }
+
+    private static func color(_ color: MapPlace.Color) -> Color {
+        switch color {
+        case .primary: .haPrimary
+        case .secondaryText: Color(uiColor: .secondaryLabel)
+        case let .palette(index): FrontendColors(rawValue: "--color-\(index)")?.color ?? .haPrimary
         }
     }
 }
