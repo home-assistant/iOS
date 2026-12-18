@@ -40,7 +40,8 @@ public struct HAAnalogClockCard: View {
             if let title {
                 Text(title)
                     .font(DesignSystem.Font.body)
-                    .foregroundStyle(.secondary)
+                    // `--primary-text-color`, as the web writes it.
+                    .foregroundStyle(.primary)
             }
             HAAnalogClock(date: date, diameter: diameter, showsSeconds: showsSeconds)
         }

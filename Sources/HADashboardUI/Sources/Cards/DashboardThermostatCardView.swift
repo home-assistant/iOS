@@ -33,7 +33,9 @@ struct DashboardThermostatCardView: View {
         let isUnavailable = state == nil || state?.state == "unavailable"
         let isActive = climate.hvacMode != "off" && !isUnavailable
         let color = presenter.color(entity: state)
-        let mode = context.strings.hvacModeName(climate.hvacMode)
+        // What it is doing ("Cooling"), as the details' dial says it, glowing in its colour.
+        let mode = context.climateActionText(climate)
+        let modeColor = context.climateActionColor(climate, of: state)
         // The measured temperature, under the target it is being brought to.
         let current = climate.currentTemperature.map { "\(context.presenter.format($0)) \(unit)" }
         let setTemperature: ([String: HADashboardValue]) -> Void = { data in
@@ -66,6 +68,7 @@ struct DashboardThermostatCardView: View {
                         isInactive: !isActive,
                         isDisabled: isUnavailable,
                         label: mode,
+                        labelColor: modeColor,
                         secondary: current,
                         secondaryIcon: .thermometerIcon,
                         unit: unit,
@@ -86,6 +89,7 @@ struct DashboardThermostatCardView: View {
                         isInactive: !isActive,
                         isDisabled: isUnavailable,
                         label: mode,
+                        labelColor: modeColor,
                         secondary: current,
                         secondaryIcon: .thermometerIcon,
                         unit: unit,
@@ -100,7 +104,8 @@ struct DashboardThermostatCardView: View {
                         color: color,
                         isInactive: !isActive,
                         isDisabled: isUnavailable,
-                        label: mode
+                        label: mode,
+                        labelColor: modeColor
                     )
                 }
                 // The dial's step buttons hang below its frame, into the gap of its arc.

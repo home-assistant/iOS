@@ -91,8 +91,8 @@ struct DashboardMoreInfoClimateView: View {
             unit: unit,
             fractionLength: climate.temperatureStep.rounded() == climate.temperatureStep ? 0 : 1,
             color: context.presenter.color(entity: entity),
-            action: actionText(climate),
-            actionColor: actionColor(climate),
+            action: context.climateActionText(climate),
+            actionColor: context.climateActionColor(climate, of: entity),
             isActive: climate.hvacMode != "off",
             isUnavailable: isUnavailable,
             selects: [
@@ -136,22 +136,6 @@ struct DashboardMoreInfoClimateView: View {
         .onChange(of: climate.targetTemperature) { target.sync($0 ?? climate.minTemperature) }
         .onChange(of: climate.targetTemperatureLow) { low.sync($0 ?? climate.minTemperature) }
         .onChange(of: climate.targetTemperatureHigh) { high.sync($0 ?? climate.maxTemperature) }
-    }
-
-    /// What the thermostat is doing, or its mode when it does not say.
-    /// The colour of what the thermostat is doing, which is its mode's. `nil` while it does
-    /// nothing, or is switched off.
-    private func actionColor(_ climate: ClimateControlState) -> Color? {
-        guard let action = climate.hvacAction.flatMap(HvacAction.init(rawValue:)), action.isWorking,
-              EntityStateActivity.isActive(entityId: entity.entityId, state: entity.state) else {
-            return nil
-        }
-        return EntityStateColor.properties(entityId: entity.entityId, state: action.mode, attributes: [:])?
-            .lazy.compactMap { FrontendColors(rawValue: $0)?.color }.first
-    }
-
-    private func actionText(_ climate: ClimateControlState) -> String {
-        climate.hvacAction.map(context.strings.hvacActionName) ?? context.strings.hvacModeName(climate.hvacMode)
     }
 }
 
