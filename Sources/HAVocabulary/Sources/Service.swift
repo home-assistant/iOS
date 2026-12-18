@@ -55,6 +55,7 @@ public enum Service: String, CaseIterable {
     case setCoverTiltPosition = "set_cover_tilt_position"
     case setMode = "set_mode"
     case mediaSeek = "media_seek"
+    case playMedia = "play_media"
     case mediaPlayPause = "media_play_pause"
     case mediaPlay = "media_play"
     case mediaPause = "media_pause"

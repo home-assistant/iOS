@@ -102,6 +102,12 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } menuItems: {
                     menuItem
                 }
+            case .mediaBrowser:
+                DashboardMediaBrowserPage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
             case .energy:
                 DashboardEnergyPage(host: viewModel, title: title) {
                     barItems

@@ -81,4 +81,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case updateCalendarEvent = "calendar/event/update"
     /// Removes an event of a calendar, or some occurrences of a repeating one.
     case deleteCalendarEvent = "calendar/event/delete"
+    case browseMediaPlayer = "media_player/browse_media"
+    case browseMediaSource = "media_source/browse_media"
+    case resolveMediaSource = "media_source/resolve_media"
 }

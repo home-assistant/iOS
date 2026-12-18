@@ -23,6 +23,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case repairs
     case repairsIssue = "repairs-issue"
     case discoveredDevices = "discovered-devices"
+    case mediaBrowser = "media-browser"
+    case mediaBrowserFolder = "media-browser-folder"
 
     /// The page on a host of its own, as the app would show it.
     @MainActor
@@ -62,6 +64,24 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             } menuItems: {
                 Self.menuItems
             }
+        case .mediaBrowser:
+            DashboardMediaBrowserPage(host: host, address: "/media-browser/browser", title: "Media") {
+                Self.barItems
+            } menuItems: {
+                Self.menuItems
+            }
+        case .mediaBrowserFolder:
+            NavigationStack {
+                DashboardMediaFolderView(
+                    host: host,
+                    player: .thisDevice,
+                    item: DashboardMediaPreviewLibrary.albums.children[0],
+                    rootTitle: "Media",
+                    onOpen: { _ in },
+                    onPlay: { _ in }
+                )
+            }
+            .environmentObject(host.context)
         case .logbook:
             DashboardLogbookPage(
                 host: host,

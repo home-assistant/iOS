@@ -206,6 +206,18 @@ public struct DashboardPanelStrings {
     public var mapShowList = "People, devices and zones"
     public var mapShowMore = "Show more"
     public var mapZones = "Zones"
+    public var mediaBrowserChoosePlayer = "Choose player"
+    public var mediaBrowserError = "Media browsing error"
+    public var mediaBrowserNoItems = "No items"
+    /// "Hidden because the selected player can't play them: %li"
+    public var mediaBrowserNotShown: (Int) -> String = { String(
+        format: "Hidden because the selected player can't play them: %li",
+        $0
+    ) }
+    public var mediaBrowserNothingPlaying = "Nothing playing"
+    public var mediaBrowserPlay = "Play"
+    public var mediaBrowserRetry = "Try again"
+    public var mediaBrowserThisDevice = "This device"
     public var okLabel = "OK"
     /// "This stops working in version %@. Please address before upgrading."
     public var repairsBreaksInVersion: (String) -> String = { String(

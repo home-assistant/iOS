@@ -38,6 +38,12 @@ struct DemoPageView: View {
             ) { closeItem } menuItems: { menuItem }
         case .map:
             DashboardMapPage(host: host, title: page.title) { closeItem } menuItems: { menuItem }
+        case .media:
+            DashboardMediaBrowserPage(host: host, address: "/media-browser/browser", title: page.title) {
+                closeItem
+            } menuItems: {
+                menuItem
+            }
         case .updates:
             settings { DashboardUpdatesPage(host: host) }
         case .repairs:

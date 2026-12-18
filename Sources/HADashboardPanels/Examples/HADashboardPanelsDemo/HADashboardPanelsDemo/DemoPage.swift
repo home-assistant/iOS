@@ -11,6 +11,7 @@ enum DemoPage: String, CaseIterable, Identifiable {
     case updates
     case repairs
     case discoveredDevices = "discovered_devices"
+    case media
 
     var id: String {
         rawValue
@@ -27,6 +28,7 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .updates: "Updates"
         case .repairs: "Repairs"
         case .discoveredDevices: "Discovered devices"
+        case .media: "Media"
         }
     }
 
@@ -41,6 +43,7 @@ enum DemoPage: String, CaseIterable, Identifiable {
         case .updates: .arrowTriangle2Circlepath
         case .repairs: .wrenchAndScrewdriver
         case .discoveredDevices: .antennaRadiowavesLeftAndRight
+        case .media: .playRectangle
         }
     }
 
@@ -48,7 +51,7 @@ enum DemoPage: String, CaseIterable, Identifiable {
     /// pushed onto one, as the settings pages are.
     var hasOwnNavigation: Bool {
         switch self {
-        case .calendar, .todo, .energy, .history, .logbook, .map: true
+        case .calendar, .todo, .energy, .history, .logbook, .map, .media: true
         case .updates, .repairs, .discoveredDevices: false
         }
     }

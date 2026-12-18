@@ -52,6 +52,7 @@ setDatetime = set_datetime
 setCoverTiltPosition = set_cover_tilt_position
 setMode = set_mode
 mediaSeek = media_seek
+playMedia = play_media
 mediaPlayPause = media_play_pause
 mediaPlay = media_play
 mediaPause = media_pause

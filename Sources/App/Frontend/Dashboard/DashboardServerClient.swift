@@ -422,6 +422,60 @@ struct DashboardServerClient {
         }
     }
 
+    // MARK: - Media
+
+    /// A folder of the media a player offers, or the server's own media sources for this device:
+    /// the root when `item` is `nil`. The error to say when it failed.
+    func browseMedia(
+        player: MediaBrowsePlayer,
+        item: MediaBrowseItem?
+    ) async -> Result<MediaBrowseItem, DashboardPanelError> {
+        var data: [String: Any] = [:]
+        let command: DashboardServerCommand
+        switch player {
+        case .thisDevice:
+            command = .browseMediaSource
+        case let .entity(entityId):
+            command = .browseMediaPlayer
+            data["entity_id"] = entityId
+            if let item {
+                data["media_content_type"] = item.contentType
+            }
+        }
+        if let item {
+            data["media_content_id"] = item.contentId
+        }
+        return await mediaReply(command, data: data).flatMap { value in
+            MediaBrowseItem(value: value).map(Result.success) ?? .failure(DashboardPanelError(message: nil))
+        }
+    }
+
+    /// Where a piece of the server's media can be fetched from, to play it here.
+    func resolveMedia(contentId: String) async -> Result<ResolvedMedia, DashboardPanelError> {
+        await mediaReply(.resolveMediaSource, data: ["media_content_id": contentId]).flatMap { value in
+            ResolvedMedia(value: value).map(Result.success) ?? .failure(DashboardPanelError(message: nil))
+        }
+    }
+
+    private func mediaReply(_ command: DashboardServerCommand, data: [String: Any]) async
+        -> Result<HADashboardValue, DashboardPanelError> {
+        do {
+            let json = try JSONSerialization.data(withJSONObject: data)
+            let reply = try await BrowseMediaAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: String(decoding: json, as: UTF8.self)
+            ).perform().value
+            guard let value = HADashboardValue(jsonText: reply) else {
+                return .failure(DashboardPanelError(message: nil))
+            }
+            return .success(value)
+        } catch {
+            Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.

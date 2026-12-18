@@ -51,7 +51,10 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 40)
+        #expect(DashboardServerCommand.allCases.count == 43)
+        #expect(DashboardServerCommand.browseMediaPlayer.rawValue == "media_player/browse_media")
+        #expect(DashboardServerCommand.browseMediaSource.rawValue == "media_source/browse_media")
+        #expect(DashboardServerCommand.resolveMediaSource.rawValue == "media_source/resolve_media")
         #expect(DashboardServerCommand.ignoreRepairsIssue.rawValue == "repairs/ignore_issue")
         #expect(DashboardServerCommand.ignoreConfigFlow.rawValue == "config_entries/ignore_flow")
         #expect(DashboardServerCommand.moveTodoItem.rawValue == "todo/item/move")

@@ -5194,6 +5194,26 @@ public enum L10n {
       /// Volume up
       public static var volumeUp: String { return L10n.tr("Localizable", "native_home.media.volume_up") }
     }
+    public enum MediaBrowser {
+      /// Choose player
+      public static var choosePlayer: String { return L10n.tr("Localizable", "native_home.media_browser.choose_player") }
+      /// Media browsing error
+      public static var error: String { return L10n.tr("Localizable", "native_home.media_browser.error") }
+      /// No items
+      public static var noItems: String { return L10n.tr("Localizable", "native_home.media_browser.no_items") }
+      /// Hidden because the selected player can't play them: %li
+      public static func notShown(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.media_browser.not_shown", p1)
+      }
+      /// Nothing playing
+      public static var nothingPlaying: String { return L10n.tr("Localizable", "native_home.media_browser.nothing_playing") }
+      /// Play
+      public static var play: String { return L10n.tr("Localizable", "native_home.media_browser.play") }
+      /// Try again
+      public static var retry: String { return L10n.tr("Localizable", "native_home.media_browser.retry") }
+      /// This device
+      public static var thisDevice: String { return L10n.tr("Localizable", "native_home.media_browser.this_device") }
+    }
     public enum Menu {
       /// Assist
       public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }

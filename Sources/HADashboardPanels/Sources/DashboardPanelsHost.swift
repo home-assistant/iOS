@@ -63,6 +63,17 @@ public protocol DashboardPanelsHost: ObservableObject {
     func energyInfo() async -> EnergyInfo
     func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)]
 
+    // MARK: Media
+
+    /// A folder of the media a player offers, or of the server's own media for this device: the
+    /// root when `item` is `nil`.
+    func browseMedia(player: MediaBrowsePlayer, item: MediaBrowseItem?) async
+        -> Result<MediaBrowseItem, DashboardPanelError>
+    /// Where a piece of the server's media can be fetched from, to play it on this device.
+    func resolveMedia(contentId: String) async -> Result<ResolvedMedia, DashboardPanelError>
+    /// The address of something the server serves, to play or show it on this device.
+    func serverURL(_ path: String) async -> URL?
+
     // MARK: Settings
 
     /// The issues the integrations raised, for the repairs page. `nil` when the server could not

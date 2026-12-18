@@ -121,6 +121,19 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
         nil
     }
 
+    public func browseMedia(player: MediaBrowsePlayer, item: MediaBrowseItem?) async
+        -> Result<MediaBrowseItem, DashboardPanelError> {
+        .success(DashboardMediaPreviewLibrary.folder(for: item))
+    }
+
+    public func resolveMedia(contentId: String) async -> Result<ResolvedMedia, DashboardPanelError> {
+        .failure(DashboardPanelError(message: "Nothing plays without a server."))
+    }
+
+    public func serverURL(_ path: String) async -> URL? {
+        URL(string: path)
+    }
+
     /// The views as a menu in the bar.
     private struct PreviewViewPicker: ViewModifier {
         let views: [DashboardViewChoice]

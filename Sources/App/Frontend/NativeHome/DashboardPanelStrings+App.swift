@@ -234,6 +234,14 @@ extension DashboardPanelStrings {
         strings.updatesTitle = L10n.NativeHome.Updates.title
         strings.updatesUpdate = L10n.NativeHome.Updates.update
         strings.updatesUpdateAll = L10n.NativeHome.Updates.updateAll
+        strings.mediaBrowserChoosePlayer = L10n.NativeHome.MediaBrowser.choosePlayer
+        strings.mediaBrowserError = L10n.NativeHome.MediaBrowser.error
+        strings.mediaBrowserNoItems = L10n.NativeHome.MediaBrowser.noItems
+        strings.mediaBrowserNotShown = { L10n.NativeHome.MediaBrowser.notShown($0) }
+        strings.mediaBrowserNothingPlaying = L10n.NativeHome.MediaBrowser.nothingPlaying
+        strings.mediaBrowserPlay = L10n.NativeHome.MediaBrowser.play
+        strings.mediaBrowserRetry = L10n.NativeHome.MediaBrowser.retry
+        strings.mediaBrowserThisDevice = L10n.NativeHome.MediaBrowser.thisDevice
         return strings
     }
 }

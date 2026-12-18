@@ -23,4 +23,6 @@ enum NativeDashboardLocation: Hashable {
     case todo
     /// The calendars, which the app draws itself.
     case calendar
+    /// The media browser, which the app draws itself. The player is in the address.
+    case mediaBrowser
 }

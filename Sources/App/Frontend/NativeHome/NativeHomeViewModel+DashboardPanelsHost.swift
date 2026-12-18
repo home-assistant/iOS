@@ -1,4 +1,5 @@
 import HADashboardPanels
+import HADashboardUI
 import SwiftUI
 
 /// The native home is what hosts the built-in pages: they read the server through it, keep their
@@ -36,5 +37,24 @@ extension NativeHomeViewModel: DashboardPanelsHost {
 
     func presentUnavailable(_ name: String) {
         router.present(unavailable: name)
+    }
+
+    func browseMedia(player: MediaBrowsePlayer, item: MediaBrowseItem?) async
+        -> Result<MediaBrowseItem, DashboardPanelError> {
+        await serverClient.browseMedia(player: player, item: item)
+    }
+
+    func resolveMedia(contentId: String) async -> Result<ResolvedMedia, DashboardPanelError> {
+        await serverClient.resolveMedia(contentId: contentId)
+    }
+
+    func serverURL(_ path: String) async -> URL? {
+        if let url = URL(string: path), url.scheme != nil {
+            return url
+        }
+        guard let base = await server.activeURL() else {
+            return nil
+        }
+        return URL(string: path, relativeTo: base)?.absoluteURL
     }
 }

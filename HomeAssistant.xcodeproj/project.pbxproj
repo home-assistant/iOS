@@ -805,6 +805,7 @@
 				AppIntents/Control/ThermostatAppEntityQuery.swift,
 				AppIntents/Control/TurnOnOffActionAppEnum.swift,
 				AppIntents/Control/TurnOnOffEntityAppIntent.swift,
+				AppIntents/Dashboard/BrowseMediaAppIntent.swift,
 				AppIntents/Dashboard/ChangeCalendarEventAppIntent.swift,
 				AppIntents/Dashboard/DashboardServerAppIntent.swift,
 				AppIntents/Dashboard/GetAddonIngressAppIntent.swift,
