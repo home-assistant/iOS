@@ -38,11 +38,11 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                 // One of the settings' pages, drawn the way the app's settings are.
                 switch page {
                 case .updates:
-                    NativeUpdatesPage(viewModel: viewModel)
+                    DashboardUpdatesPage(host: viewModel)
                 case .repairs:
-                    NativeRepairsPage(viewModel: viewModel)
+                    DashboardRepairsPage(host: viewModel)
                 case .discoveredDevices:
-                    NativeDiscoveredDevicesPage(viewModel: viewModel)
+                    DashboardDiscoveredDevicesPage(host: viewModel)
                 }
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
@@ -63,7 +63,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                             }
                     }
                 }
-                .nativeHomeBarStyle()
+                .dashboardBarStyle()
                 .toolbar {
                     barItems
                     if showsMenu {

@@ -34,7 +34,7 @@ struct NativeHomeWebPage<BarItems: ToolbarContent>: View {
                 .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
-                .nativeHomeBarStyle()
+                .dashboardBarStyle()
                 .toolbar {
                     barItems
                     NativeHomeMenuItem(

@@ -23,6 +23,7 @@
 #if os(iOS)
 @_exported import HAAuthKitUI
 @_exported import HADashboardKit
+@_exported import HADashboardPanels
 @_exported import HADashboardStrategies
 @_exported import HADashboardUI
 @_exported import HADesignSystemGallery

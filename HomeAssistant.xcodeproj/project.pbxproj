@@ -277,7 +277,6 @@
 		D0EEF301214D8EAB00D1D360 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D0EEF300214D8EAB00D1D360 /* CoreLocation.framework */; };
 		DA6F4C18D66EDBA5DCEAE833 /* Database/DatabaseMigration.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892F0EF22A0B9F20AAEE4CCA /* Database/DatabaseMigration.test.swift */; };
 		DE51600000000000000000A3 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A2 /* HADesignSystem */; };
-		DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000003A2 /* HADesignSystemGallery */; };
 		DE51600000000000000000A5 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A4 /* HADesignSystem */; };
 		DE51600000000000000000B3 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B2 /* WebhookCrypto */; };
 		DE51600000000000000000B5 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B4 /* WebhookCrypto */; };
@@ -294,6 +293,8 @@
 		DE51600000000000000002A3 /* HADashboardKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002A2 /* HADashboardKit */; };
 		DE51600000000000000002B3 /* HADashboardStrategies in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002B2 /* HADashboardStrategies */; };
 		DE51600000000000000002C3 /* HADashboardUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000002C2 /* HADashboardUI */; };
+		DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000003A2 /* HADesignSystemGallery */; };
+		DE51600000000000000003B3 /* HADashboardPanels in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000003B2 /* HADashboardPanels */; };
 		E33F645682064B22AC4CDFBB /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = C6ACD1840F0E4F5FBFDDE88B /* SFSafeSymbols */; };
 		FA11C0DE0000000000000101 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11C0DE0000000000000100 /* BackgroundRefreshManager.swift */; };
 		FF145C6710814841A155EF62 /* ForceCloseWarningManager.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74711C3AB8FE4BA7A9C3175D /* ForceCloseWarningManager.test.swift */; };
@@ -3019,6 +3020,7 @@
 				DE51600000000000000002A3 /* HADashboardKit in Frameworks */,
 				DE51600000000000000002B3 /* HADashboardStrategies in Frameworks */,
 				DE51600000000000000002C3 /* HADashboardUI in Frameworks */,
+				DE51600000000000000003B3 /* HADashboardPanels in Frameworks */,
 				223B508E6D6C41C599FC6838 /* SFSafeSymbols in Frameworks */,
 				42886D362FFE882F004EB33B /* PromiseKitDynamic in Frameworks */,
 				42ED095B30033B750051FC9B /* Dependencies in Frameworks */,
@@ -4017,6 +4019,7 @@
 				DE51600000000000000002A2 /* HADashboardKit */,
 				DE51600000000000000002B2 /* HADashboardStrategies */,
 				DE51600000000000000002C2 /* HADashboardUI */,
+				DE51600000000000000003B2 /* HADashboardPanels */,
 				4237E6382E5333370023B673 /* ZIPFoundation */,
 				638EC9AD85B8C58C9C77DCC7 /* GRDB */,
 				42A1F0A22E000000000000A2 /* Alamofire */,
@@ -4318,6 +4321,7 @@
 				42ED095930033A7B0051FC9B /* XCRemoteSwiftPackageReference "swift-dependencies" */,
 				42D14C47301BAF720058088E /* XCLocalSwiftPackageReference "Sources/HAWatchComplications" */,
 				DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */,
+				DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */,
 			);
 			preferredProjectObjectVersion = 55;
 			productRefGroup = B657A8E71CA646EB00121384 /* Products */;
@@ -6367,6 +6371,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HADashboardUI;
 		};
+		DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Sources/HADashboardPanels;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -6932,11 +6940,6 @@
 			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
 			productName = HADesignSystem;
 		};
-		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
-			productName = HADesignSystemGallery;
-		};
 		DE51600000000000000000A4 /* HADesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
@@ -7016,6 +7019,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */;
 			productName = HADashboardUI;
+		};
+		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
+			productName = HADesignSystemGallery;
+		};
+		DE51600000000000000003B2 /* HADashboardPanels */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */;
+			productName = HADashboardPanels;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
 			isa = XCSwiftPackageProductDependency;

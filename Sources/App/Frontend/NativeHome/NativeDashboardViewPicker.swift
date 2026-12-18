@@ -7,7 +7,7 @@ import SwiftUI
 /// The segments keep their own width. With more of them than the screen is wide, the control
 /// scrolls sideways rather than squeezing its labels.
 struct NativeDashboardViewPicker: View {
-    let views: [NativeDashboardViewChoice]
+    let views: [DashboardViewChoice]
     let selection: String
     let onSelect: (String) -> Void
 
@@ -61,7 +61,7 @@ struct NativeDashboardViewPicker: View {
 
 #Preview {
     NativeDashboardViewPicker(
-        views: [NativeDashboardViewChoice(DashboardPreviewFixtures.overview)],
+        views: [DashboardViewChoice(DashboardPreviewFixtures.overview)],
         selection: DashboardPreviewFixtures.overview.id,
         onSelect: { _ in }
     )

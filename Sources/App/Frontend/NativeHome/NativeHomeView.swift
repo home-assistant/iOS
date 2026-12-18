@@ -53,7 +53,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 }
             }
             .navigationTitle(L10n.NativeHome.title)
-            .nativeHomeBarStyle()
+            .dashboardBarStyle()
             .toolbar {
                 // The tab's buttons, then the menu in a container of its own.
                 barItems

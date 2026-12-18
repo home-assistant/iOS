@@ -6,7 +6,7 @@ import SwiftUI
 /// icon it was given: the frontend's row of tabs, folded into one control.
 struct NativeDashboardViewMenu: View {
     let title: String
-    let views: [NativeDashboardViewChoice]
+    let views: [DashboardViewChoice]
     let selection: String
     let onSelect: (String) -> Void
     /// The symbol that says the name opens a menu.
@@ -54,7 +54,7 @@ struct NativeDashboardViewMenu: View {
 #Preview {
     NativeDashboardViewMenu(
         title: "Home",
-        views: [NativeDashboardViewChoice(DashboardPreviewFixtures.overview)],
+        views: [DashboardViewChoice(DashboardPreviewFixtures.overview)],
         selection: DashboardPreviewFixtures.overview.id,
         onSelect: { _ in }
     )

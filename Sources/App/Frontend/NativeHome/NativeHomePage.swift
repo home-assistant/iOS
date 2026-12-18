@@ -17,6 +17,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
     /// What the page is called where the app lists it, for the note that says it is not drawn.
     private let title: String
     private let barItems: BarItems
+    /// What this page's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -30,11 +32,25 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
         self.barItems = barItems()
     }
 
+    /// The menu at the end of a built-in page's bar: notifications, settings and the rest.
+    private var menuItem: NativeHomeMenuItem {
+        NativeHomeMenuItem(
+            viewModel: viewModel,
+            editTitle: nil,
+            onEdit: {},
+            notificationsSourceID: notificationsSourceID
+        )
+    }
+
     var body: some View {
         let location = viewModel.location(forAddress: address)
         // The dashboard of the user's the page is, whether or not it can be drawn: it has to be
         // read to know.
-        let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location { urlPath } else { nil }
+        let userDashboardPath: String? = if case let .dashboard(urlPath, _) = location {
+            urlPath
+        } else {
+            nil
+        }
         Group {
             switch location {
             case let .home(viewPath):
@@ -53,32 +69,44 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                     loading
                 }
             case .history:
-                NativeHistoryPage(viewModel: viewModel, address: address, title: title) {
+                DashboardHistoryPage(host: viewModel, address: address, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
                 // Another address is another question, which starts afresh.
                 .id(address)
             case .logbook:
-                NativeLogbookPage(viewModel: viewModel, address: address, title: title) {
+                DashboardLogbookPage(host: viewModel, address: address, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
                 .id(address)
             case .todo:
-                NativeTodoPage(viewModel: viewModel, address: address, title: title) {
+                DashboardTodoPage(host: viewModel, address: address, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
                 .id(address)
             case .calendar:
-                NativeCalendarPage(viewModel: viewModel, title: title) {
+                DashboardCalendarPage(host: viewModel, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
             case .map:
-                NativeMapPage(viewModel: viewModel, title: title) {
+                DashboardMapPage(host: viewModel, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
             case .energy:
-                NativeEnergyPage(viewModel: viewModel, title: title) {
+                DashboardEnergyPage(host: viewModel, title: title) {
                     barItems
+                } menuItems: {
+                    menuItem
                 }
             case let .web(panel):
                 NativeHomeWebPage(viewModel: viewModel, panel: panel, title: title) {
@@ -106,7 +134,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
                 .navigationTitle(title)
-                .nativeHomeBarStyle()
+                .dashboardBarStyle()
                 .toolbar { barItems }
         }
     }
@@ -117,7 +145,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
         NavigationStack {
             NativeHomeUnavailablePageView(title: title, message: message)
                 .navigationTitle(title)
-                .nativeHomeBarStyle()
+                .dashboardBarStyle()
                 .toolbar { barItems }
         }
     }

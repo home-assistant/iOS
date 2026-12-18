@@ -44,7 +44,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                 // the stack's own back button leads its bar.
                 .modifier(NativeDashboardViewPickerModifier(
                     title: title,
-                    views: isRoot && !view.isSubview ? tabs.map(NativeDashboardViewChoice.init) : [],
+                    views: isRoot && !view.isSubview ? tabs.map(DashboardViewChoice.init) : [],
                     selection: view.id,
                     onSelect: { viewModel.router.move(to: "/\(urlPath)/\($0)") }
                 ))
