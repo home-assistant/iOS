@@ -19,4 +19,6 @@ enum NativeDashboardLocation: Hashable {
     case history
     /// The logbook page, which the app draws itself.
     case logbook
+    /// The to-do lists, which the app draws itself.
+    case todo
 }

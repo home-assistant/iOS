@@ -186,7 +186,7 @@ final class NativeHomeRouter: ObservableObject {
             switch dataSource.location(forAddress: page) {
             case .home, .web, .energy, .map:
                 moveClosingWhatIsPresented(to: page)
-            case .history, .logbook:
+            case .history, .logbook, .todo:
                 // Its query is what the page shows.
                 moveClosingWhatIsPresented(to: address)
             case let .dashboard(urlPath, viewPath):
@@ -285,7 +285,7 @@ final class NativeHomeRouter: ObservableObject {
             // app moves to it.
             moveClosingWhatIsPresented(to: address)
             return
-        case .history, .logbook:
+        case .history, .logbook, .todo:
             // Its query is what the page shows.
             moveClosingWhatIsPresented(to: path)
             return

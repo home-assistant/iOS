@@ -51,9 +51,10 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 36)
+        #expect(DashboardServerCommand.allCases.count == 37)
         #expect(DashboardServerCommand.ignoreRepairsIssue.rawValue == "repairs/ignore_issue")
         #expect(DashboardServerCommand.ignoreConfigFlow.rawValue == "config_entries/ignore_flow")
+        #expect(DashboardServerCommand.moveTodoItem.rawValue == "todo/item/move")
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {
@@ -63,7 +64,7 @@ struct NativeHomeVocabularyTests {
     @Test func subscriptionsAreNamedAsTheServerNamesThem() {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
-            "persistent_notification/subscribe",
+            "persistent_notification/subscribe", "todo/item/subscribe",
         ])
     }
 }

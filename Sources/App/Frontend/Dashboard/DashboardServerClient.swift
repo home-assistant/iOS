@@ -343,6 +343,41 @@ struct DashboardServerClient {
         }
     }
 
+    /// Follows a to-do list's items for as long as the stream is read.
+    func todoItems(of entityId: String) -> AsyncStream<[HADashboardValue]> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .todoItems,
+                data: ["entity_id": entityId]
+            ) { message in
+                continuation.yield(message["items"]?.arrayValue ?? [])
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
+    /// Moves an item of a to-do list after another one. The error to say when it failed.
+    func moveTodoItem(entityId: String, uid: String, previousUid: String?) async -> String? {
+        do {
+            _ = try await MoveTodoItemAppIntent(
+                serverId: serverId,
+                entityId: entityId,
+                uid: uid,
+                previousUid: previousUid
+            ).perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: moving a to-do item failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.

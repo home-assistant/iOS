@@ -99,6 +99,18 @@ public final class DashboardContext: ObservableObject {
         AsyncStream { $0.finish() }
     }
 
+    /// Follows a to-do list's items for as long as the stream is read: each element is every item,
+    /// in the list's order, as the server sends them. Set by whoever hosts the dashboard.
+    public var todoItems: (_ entityId: String) -> AsyncStream<[HADashboardValue]> = { _ in
+        AsyncStream { $0.finish() }
+    }
+
+    /// Moves an item of a to-do list after another one, or to the top with none. Set by whoever
+    /// hosts the dashboard; the error to say when it failed.
+    public var moveTodoItem: (_ entityId: String, _ uid: String, _ previousUid: String?) async -> String? = { _, _, _ in
+        nil
+    }
+
     private var updateEntityIds: [String] = []
 
     /// `UpdateEntityFeature.INSTALL`.

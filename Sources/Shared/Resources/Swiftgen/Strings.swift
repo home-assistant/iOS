@@ -5892,6 +5892,44 @@ public enum L10n {
       /// Details
       public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
     }
+    public enum Todo {
+      /// Active
+      public static var active: String { return L10n.tr("Localizable", "native_home.todo.active") }
+      /// Add item
+      public static var addItem: String { return L10n.tr("Localizable", "native_home.todo.add_item") }
+      /// The completed items will be permanently removed from the to-do list.
+      public static var clearConfirmMessage: String { return L10n.tr("Localizable", "native_home.todo.clear_confirm_message") }
+      /// Remove completed items?
+      public static var clearConfirmTitle: String { return L10n.tr("Localizable", "native_home.todo.clear_confirm_title") }
+      /// Remove completed items
+      public static var clearItems: String { return L10n.tr("Localizable", "native_home.todo.clear_items") }
+      /// Completed
+      public static var completed: String { return L10n.tr("Localizable", "native_home.todo.completed") }
+      /// Do you want to delete this item?
+      public static var deleteConfirm: String { return L10n.tr("Localizable", "native_home.todo.delete_confirm") }
+      /// Delete item
+      public static var deleteItem: String { return L10n.tr("Localizable", "native_home.todo.delete_item") }
+      /// Description
+      public static var description: String { return L10n.tr("Localizable", "native_home.todo.description") }
+      /// Due date
+      public static var due: String { return L10n.tr("Localizable", "native_home.todo.due") }
+      /// Time
+      public static var dueTime: String { return L10n.tr("Localizable", "native_home.todo.due_time") }
+      /// Edit item
+      public static var editItem: String { return L10n.tr("Localizable", "native_home.todo.edit_item") }
+      /// More info
+      public static var moreInfo: String { return L10n.tr("Localizable", "native_home.todo.more_info") }
+      /// You have no to-do items!
+      public static var noItems: String { return L10n.tr("Localizable", "native_home.todo.no_items") }
+      /// There are no to-do lists.
+      public static var noLists: String { return L10n.tr("Localizable", "native_home.todo.no_lists") }
+      /// Save item
+      public static var save: String { return L10n.tr("Localizable", "native_home.todo.save") }
+      /// Task name
+      public static var summary: String { return L10n.tr("Localizable", "native_home.todo.summary") }
+      /// Today
+      public static var today: String { return L10n.tr("Localizable", "native_home.todo.today") }
+    }
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }

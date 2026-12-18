@@ -73,4 +73,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case ignoreRepairsIssue = "repairs/ignore_issue"
     /// Ignores a device an integration discovered.
     case ignoreConfigFlow = "config_entries/ignore_flow"
+    /// Moves an item of a to-do list after another one.
+    case moveTodoItem = "todo/item/move"
 }

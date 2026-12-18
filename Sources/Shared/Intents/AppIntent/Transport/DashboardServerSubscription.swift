@@ -13,4 +13,6 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     /// The server's notifications to its users: what is there, then every one added, changed
     /// or dismissed.
     case persistentNotifications = "persistent_notification/subscribe"
+    /// A to-do list's items: all of them, then again whenever one changes.
+    case todoItems = "todo/item/subscribe"
 }
