@@ -370,6 +370,20 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
+    /// The issues the integrations raised and what they call them, for the repairs page. `nil`
+    /// when the server could not be asked.
+    func repairs() async -> RepairsPage? {
+        await loader?.repairs(language: context.presenter.language.identifier)
+    }
+
+    /// Ignores an issue, or stops ignoring it, and counts the repairs again for the summary. The
+    /// error to say when it failed.
+    func setIgnored(_ isIgnored: Bool, issue: RepairsIssue) async -> String? {
+        let error = await client.ignoreRepairsIssue(domain: issue.domain, issueId: issue.issueId, ignore: isIgnored)
+        await loadRepairs()
+        return error
+    }
+
     private func loadRepairs() async {
         guard data.user?.isAdmin == true, let count = await loader?.activeRepairsCount() else {
             return

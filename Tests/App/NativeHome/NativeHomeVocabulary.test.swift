@@ -7,7 +7,13 @@ import Testing
 struct NativeHomeVocabularyTests {
     @Test func frontendUserDataAndTranslationsAreNamedAsTheServerNamesThem() {
         #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language", "theme"])
-        #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == ["entity", "entity_component", "title"])
+        #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == [
+            "entity",
+            "entity_component",
+            "title",
+            "issues",
+        ])
+        #expect(FrontendTranslationCategory.dashboardWording == [.entity, .entityComponent, .title])
     }
 
     @Test(arguments: [
@@ -44,7 +50,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 34)
+        #expect(DashboardServerCommand.allCases.count == 35)
+        #expect(DashboardServerCommand.ignoreRepairsIssue.rawValue == "repairs/ignore_issue")
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

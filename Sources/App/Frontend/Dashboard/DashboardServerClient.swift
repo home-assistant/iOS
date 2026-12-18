@@ -293,6 +293,23 @@ struct DashboardServerClient {
         }
     }
 
+    /// Ignores one of the integrations' issues, or stops ignoring it. The error to say when it
+    /// failed.
+    func ignoreRepairsIssue(domain: String, issueId: String, ignore: Bool) async -> String? {
+        do {
+            _ = try await IgnoreRepairsIssueAppIntent(
+                serverId: serverId,
+                domain: domain,
+                issueId: issueId,
+                ignore: ignore
+            ).perform()
+            return nil
+        } catch {
+            Current.Log.error("Dashboard: ignoring \(domain).\(issueId) failed: \(error)")
+            return error.localizedDescription
+        }
+    }
+
     // MARK: - Forecasts
 
     /// A weather entity's forecast, which the server only gives to a subscription. It lasts as

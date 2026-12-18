@@ -119,7 +119,7 @@ public struct DashboardLoader: Sendable {
         var resources: [String: HADashboardValue] = [:]
         var answered = false
         await withTaskGroup(of: HADashboardValue?.self) { group in
-            for category in FrontendTranslationCategory.allCases {
+            for category in FrontendTranslationCategory.dashboardWording {
                 group.addTask {
                     await server.answer(to: .translations(language: language, category: category))
                 }
@@ -163,6 +163,21 @@ public struct DashboardLoader: Sendable {
     private static let defaultDashboardPath = "lovelace"
 
     /// How many repairs the server has that were not set aside. `nil` when it did not say.
+    /// The issues the integrations raised and what they call them, in a language. `nil` when the
+    /// server could not be asked.
+    public func repairs(language: String) async -> RepairsPage? {
+        async let issues = server.answer(to: .repairs)
+        async let words = server.answer(to: .translations(language: language, category: .issues))
+        guard let issues = await issues else {
+            return nil
+        }
+        var translations: [String: String] = [:]
+        for (key, value) in await words?["resources"]?.objectValue ?? [:] {
+            translations[key] = value.stringValue
+        }
+        return RepairsPage(issues: issues, translations: translations)
+    }
+
     public func activeRepairsCount() async -> Int? {
         guard let issues = await server.answer(to: .repairs)?["issues"]?.arrayValue else {
             return nil

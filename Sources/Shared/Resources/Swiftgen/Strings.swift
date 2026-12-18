@@ -5557,10 +5557,48 @@ public enum L10n {
       public static var header: String { return L10n.tr("Localizable", "native_home.recovery_mode.header") }
     }
     public enum Repairs {
+      /// This stops working in version %@. Please address before upgrading.
+      public static func breaksInVersion(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.breaks_in_version", String(describing: p1))
+      }
+      /// %@ by %@
+      public static func createdAtBy(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.created_at_by", String(describing: p1), String(describing: p2))
+      }
+      /// Critical
+      public static var critical: String { return L10n.tr("Localizable", "native_home.repairs.critical") }
+      /// Error
+      public static var error: String { return L10n.tr("Localizable", "native_home.repairs.error") }
+      /// The repairs could not be loaded.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.repairs.failed") }
+      /// Ignore
+      public static var ignore: String { return L10n.tr("Localizable", "native_home.repairs.ignore") }
+      /// This issue was ignored in version %@.
+      public static func ignoredInVersion(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.ignored_in_version", String(describing: p1))
+      }
+      /// Ignored in version %@
+      public static func ignoredInVersionShort(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.ignored_in_version_short", String(describing: p1))
+      }
+      /// Learn more
+      public static var learnMore: String { return L10n.tr("Localizable", "native_home.repairs.learn_more") }
+      /// There are currently no repairs pending
+      public static var noRepairs: String { return L10n.tr("Localizable", "native_home.repairs.no_repairs") }
       /// No issues
       public static var `none`: String { return L10n.tr("Localizable", "native_home.repairs.none") }
+      /// Repair
+      public static var repair: String { return L10n.tr("Localizable", "native_home.repairs.repair") }
+      /// Reported by %@
+      public static func reportedBy(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.reported_by", String(describing: p1))
+      }
+      /// Show ignored repairs
+      public static var showIgnored: String { return L10n.tr("Localizable", "native_home.repairs.show_ignored") }
       /// Repairs
       public static var title: String { return L10n.tr("Localizable", "native_home.repairs.title") }
+      /// Unignore
+      public static var unignore: String { return L10n.tr("Localizable", "native_home.repairs.unignore") }
       public enum Count {
         /// %li issue
         public static func one(_ p1: Int) -> String {

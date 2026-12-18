@@ -8,4 +8,11 @@ public enum FrontendTranslationCategory: String, CaseIterable, Sendable {
     case entityComponent = "entity_component"
     /// What each integration is called.
     case title
+    /// What integrations call the issues they raise, read for the repairs page alone.
+    case issues
+
+    /// What every dashboard reads, with the rest of the server's data.
+    public static var dashboardWording: [FrontendTranslationCategory] {
+        [.entity, .entityComponent, .title]
+    }
 }

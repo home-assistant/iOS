@@ -4,11 +4,13 @@ import Foundation
 /// from: what the home's summaries of the system lead to.
 enum NativeConfigPage: String, CaseIterable {
     case updates
+    case repairs
 
     /// The page's address on the server.
     var address: String {
         switch self {
         case .updates: "/config/updates"
+        case .repairs: "/config/repairs"
         }
     }
 

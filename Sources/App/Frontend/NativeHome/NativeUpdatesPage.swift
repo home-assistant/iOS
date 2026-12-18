@@ -88,7 +88,17 @@ struct NativeUpdatesPage: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Toggle(L10n.NativeHome.Updates.showSkipped, isOn: $showsSkipped)
+                    // A button with a tick rather than a toggle: a toggle in a bar's menu here does
+                    // not take a tap.
+                    Button {
+                        showsSkipped.toggle()
+                    } label: {
+                        if showsSkipped {
+                            Label(L10n.NativeHome.Updates.showSkipped, systemSymbol: .checkmark)
+                        } else {
+                            Text(L10n.NativeHome.Updates.showSkipped)
+                        }
+                    }
                 } label: {
                     Label(L10n.NativeHome.Updates.title, systemSymbol: .ellipsis)
                 }

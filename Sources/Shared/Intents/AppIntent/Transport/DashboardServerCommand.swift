@@ -69,4 +69,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case updateEntityRegistryEntry = "config/entity_registry/update"
     /// Removes one entity's entry from the entity registry.
     case removeEntityRegistryEntry = "config/entity_registry/remove"
+    /// Ignores one of the integrations' issues, or stops ignoring it.
+    case ignoreRepairsIssue = "repairs/ignore_issue"
 }
