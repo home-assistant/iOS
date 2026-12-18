@@ -65,6 +65,14 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
             if #available(iOS 18.0, *) {
                 content
                     .navigationBarTitleDisplayMode(.inline)
+                    .modify { view in
+                        // The bar's soft edges, which the title's own style would have given.
+                        if #available(iOS 26.0, *) {
+                            view.scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
+                        } else {
+                            view
+                        }
+                    }
                     .toolbar(removing: .title)
                     .toolbar {
                         NativeDashboardViewMenuItem(

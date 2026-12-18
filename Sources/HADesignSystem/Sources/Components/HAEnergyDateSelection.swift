@@ -27,6 +27,7 @@ public struct HAEnergyDateSelection: View {
     private let onToggleCompare: () -> Void
     private let onToggleCombineSources: () -> Void
     private let onDownload: () -> Void
+    private let background: HAEnergyDateSelectionBackground
 
     /// - Parameters:
     ///   - title: The period, e.g. "Fri, Dec 18", "December", "Oct–Dec".
@@ -51,8 +52,10 @@ public struct HAEnergyDateSelection: View {
         onNext: @escaping () -> Void,
         onToggleCompare: @escaping () -> Void,
         onToggleCombineSources: @escaping () -> Void = {},
-        onDownload: @escaping () -> Void
+        onDownload: @escaping () -> Void,
+        background: HAEnergyDateSelectionBackground = .card
     ) {
+        self.background = background
         self.title = title
         self.subtitle = subtitle
         self.labels = labels
@@ -76,7 +79,7 @@ public struct HAEnergyDateSelection: View {
         let previousIcon: MaterialDesignIcons = .chevronLeftIcon
         let nextIcon: MaterialDesignIcons = .chevronRightIcon
 
-        HACard(raised: true) {
+        backed {
             HStack(spacing: .zero) {
                 Button(action: onPickPeriod) {
                     MaterialDesignIconsImage(icon: .calendarIcon, size: isNarrow ? 16 : 24)
@@ -224,6 +227,23 @@ public struct HAEnergyDateSelection: View {
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }, action: { width = $0 })
     }
+
+    /// The row on its card, or on glass.
+    @ViewBuilder
+    private func backed(@ViewBuilder _ content: () -> some View) -> some View {
+        switch background {
+        case .card:
+            HACard(raised: true, content: content)
+        case .glass:
+            if #available(iOS 26.0, *) {
+                content()
+                    .glassEffect(.regular, in: Capsule())
+            } else {
+                content()
+                    .background(.regularMaterial, in: Capsule())
+            }
+        }
+    }
 }
 
 private let sampleLabels = HAEnergyDateSelectionLabels(
@@ -278,6 +298,19 @@ private let sampleLabels = HAEnergyDateSelectionLabels(
             onDownload: {}
         )
         .frame(width: 260)
+        HAEnergyDateSelection(
+            title: "Fri, Dec 18",
+            labels: sampleLabels,
+            isComparing: false,
+            onPickPeriod: {},
+            onNow: {},
+            onPrevious: {},
+            onNext: {},
+            onToggleCompare: {},
+            onDownload: {},
+            background: .glass
+        )
+        .frame(width: 386)
     }
     .padding()
     .background(Color.haNeutralQuietFill)

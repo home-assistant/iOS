@@ -8,7 +8,10 @@ import SwiftUI
 /// It opens on what its address names, as the details' "Show more" does.
 struct NativeHistoryPage<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
-    @ObservedObject private var states: DashboardStateStore
+    /// Not observed: a long list redrawn each time a state moves stutters as it scrolls. What the
+    /// sources stand for is worked out again once the states are first in.
+    private let states: DashboardStateStore
+    @State private var hasStates = false
     @State private var target: HistoryTarget
     @State private var interval: DateInterval
     @State private var history: [String: [DashboardHistoryPoint]]?
@@ -36,6 +39,7 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
         calendar.timeZone = viewModel.context.presenter.timeZone
         self.viewModel = viewModel
         self.states = viewModel.context.states
+        self._hasStates = State(initialValue: !viewModel.context.states.all.isEmpty)
         // Without sources in its address, the page opens on the ones it last showed.
         self._target = State(
             initialValue: query.target.isEmpty ? viewModel.lastHistoryTarget ?? query.target : query.target
@@ -100,6 +104,11 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
                 }
         }
         .nativeHomeEnvironment(viewModel)
+        .onReceive(states.$revision) { _ in
+            if !hasStates, !states.all.isEmpty {
+                hasStates = true
+            }
+        }
         .onAppear {
             viewModel.lastHistoryTarget = target
         }
@@ -109,7 +118,8 @@ struct NativeHistoryPage<BarItems: ToolbarContent>: View {
         // While the sources are being picked nothing is read: it is, once they are closed.
         .task(
             id: isShowingSources ? nil :
-                "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)"
+                // Asked again once the states are in, for what the sources stand for.
+                "\(hasStates)|\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)"
         ) {
             guard !isShowingSources else {
                 return

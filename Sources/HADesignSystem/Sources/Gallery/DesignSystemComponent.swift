@@ -2239,6 +2239,29 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         onDownload: {}
                     )
                 },
+                .init("On glass") {
+                    HAEnergyDateSelection(
+                        title: "Fri, Dec 18",
+                        labels: HAEnergyDateSelectionLabels(
+                            selectPeriod: "Select time period",
+                            now: "Now",
+                            previous: "Previous",
+                            next: "Next",
+                            moreOptions: "More options",
+                            compare: "Compare data",
+                            combineSources: "Combine sources",
+                            downloadData: "Download data"
+                        ),
+                        isComparing: false,
+                        onPickPeriod: {},
+                        onNow: {},
+                        onPrevious: {},
+                        onNext: {},
+                        onToggleCompare: {},
+                        onDownload: {},
+                        background: .glass
+                    )
+                },
             ]
         case .energyPeriodSelector:
             [

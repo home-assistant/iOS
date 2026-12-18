@@ -1,8 +1,9 @@
 #if !os(watchOS)
 import HAIconic
+import SFSafeSymbols
 import SwiftUI
 
-/// The overview of a map dashboard, in its drawer: the people, devices and zones on the map by
+/// The overview of a map dashboard, in its sheet: the people, devices and zones on the map by
 /// tab, and the one selected with its activity. The SwiftUI counterpart of the frontend's
 /// `hui-map-overview`.
 public struct HAMapOverview: View {
@@ -104,208 +105,239 @@ public struct HAMapOverview: View {
 
     public var body: some View {
         if let detail {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                    header(detail)
-                    activity(detail)
-                }
-                .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-                .padding(.bottom, DesignSystem.Spaces.oneAndHalf)
-            }
+            detailView(detail)
         } else {
-            VStack(spacing: DesignSystem.Spaces.one) {
-                if tabs.count > 1 {
-                    segmented
-                } else if let tab = tabs.first {
-                    Text(tab.title)
-                        .font(.system(size: 16, weight: .medium))
-                        .padding(.vertical, DesignSystem.Spaces.one)
-                        .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                ScrollView {
-                    LazyVStack(spacing: .zero) {
-                        ForEach((tabs.first { $0.id == selectedTab } ?? tabs.first)?.items ?? []) { item in
-                            Button {
-                                onSelect(item)
-                            } label: {
-                                row(item)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
+            listView
         }
     }
 
-    // MARK: - Tabs
+    private var currentItems: [HAMapOverviewItem] {
+        (tabs.first { $0.id == selectedTab } ?? tabs.first)?.items ?? []
+    }
 
-    /// The segmented control: a neutral track with the selected tab on a raised pill.
-    private var segmented: some View {
-        HStack(spacing: DesignSystem.Spaces.half) {
-            ForEach(tabs) { tab in
-                let isSelected = tab.id == selectedTab
+    // MARK: - The list
+
+    /// The people, devices or zones as the system lists them, as Find My does, under the tabs.
+    private var listView: some View {
+        List {
+            ForEach(currentItems) { item in
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        selectedTab = tab.id
-                    }
+                    onSelect(item)
                 } label: {
-                    Text(tab.title)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(isSelected ? Color(uiColor: .label) : Color(uiColor: .secondaryLabel))
-                        .padding(.vertical, DesignSystem.Spaces.one)
-                        .frame(maxWidth: .infinity)
-                        .background {
-                            if isSelected {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(Color.haCardBackground)
-                                    .shadow(color: .black.opacity(0.1), radius: 1.5, y: 1)
-                            }
-                        }
+                    row(item)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .listRowBackground(Color.clear)
             }
         }
-        .padding(DesignSystem.Spaces.half)
-        .background(Color.haNeutralQuietFill, in: RoundedRectangle(cornerRadius: 12))
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .modify { view in
+            if #available(iOS 26.0, *) {
+                view.safeAreaBar(edge: .top, spacing: .zero) { tabBar }
+            } else {
+                view.safeAreaInset(edge: .top, spacing: .zero) { tabBar }
+            }
+        }
+    }
+
+    /// The tabs over the list: the system's segmented control, or the one tab's name.
+    @ViewBuilder
+    private var tabBar: some View {
+        if tabs.count > 1 {
+            Picker(selection: $selectedTab) {
+                ForEach(tabs) { tab in
+                    Text(tab.title).tag(tab.id)
+                }
+            } label: {
+                Text((tabs.first { $0.id == selectedTab } ?? tabs.first)?.title ?? "")
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, DesignSystem.Spaces.two)
+            .padding(.vertical, DesignSystem.Spaces.one)
+        } else if let tab = tabs.first {
+            Text(tab.title)
+                .font(.title2.bold())
+                .padding(.horizontal, DesignSystem.Spaces.two)
+                .padding(.vertical, DesignSystem.Spaces.one)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func row(_ item: HAMapOverviewItem) -> some View {
         HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-            avatar(item.avatar, size: 48)
+            avatar(item.avatar, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .font(.system(size: 16, weight: .medium))
-                    .lineLimit(1)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(item.isDimmed ? Color(uiColor: .secondaryLabel) : Color(uiColor: .label))
                 Text(item.supporting)
-                    .font(.system(size: 14))
+                    .font(.subheadline)
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
-                    .lineLimit(1)
             }
-            .foregroundStyle(item.isDimmed ? Color(uiColor: .secondaryLabel) : Color(uiColor: .label))
+            .lineLimit(1)
             Spacer(minLength: .zero)
         }
-        .padding(.horizontal, DesignSystem.Spaces.one)
-        .padding(.vertical, DesignSystem.Spaces.one)
         .contentShape(Rectangle())
     }
 
+    /// What stands for a row: a round avatar, as contacts have.
     @ViewBuilder
     private func avatar(_ avatar: HAMapOverviewItem.Avatar, size: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12)
         switch avatar {
         case let .initials(text):
             Text(text)
-                .font(.system(size: size / 3, weight: .medium))
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white)
                 .frame(width: size, height: size)
-                .background(Color.haNeutralQuietFill, in: shape)
+                .background(Color(uiColor: .systemGray2), in: Circle())
         case let .icon(icon):
-            MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
+            MaterialDesignIconsImage(icon: icon, size: size * 0.5)
+                .foregroundStyle(Color.white)
                 .frame(width: size, height: size)
-                .background(Color.haNeutralQuietFill, in: shape)
+                .background(Color(uiColor: .systemGray2), in: Circle())
         case let .zone(icon, color):
-            MaterialDesignIconsImage(icon: icon, size: 24)
+            MaterialDesignIconsImage(icon: icon, size: size * 0.5)
                 .foregroundStyle(ColorContrast.contrastingForeground(on: color))
                 .frame(width: size, height: size)
-                .background(color, in: shape)
+                .background(color, in: Circle())
         }
     }
 
-    // MARK: - Detail
+    // MARK: - The one selected
+
+    /// The selected one as Maps shows a place: its name large, a close button, its actions as
+    /// buttons across, and what it did in a section under them.
+    private func detailView(_ detail: Detail) -> some View {
+        List {
+            Section {
+                header(detail)
+                if detail.canGetDirections || detail.canOpenSettings {
+                    actions(detail)
+                }
+            }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            Section {
+                activity(detail)
+            } header: {
+                Text(labels.activity)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .modify { view in
+            if #available(iOS 17.0, *) {
+                view.contentMargins(.top, .zero, for: .scrollContent)
+            } else {
+                view
+            }
+        }
+    }
 
     private func header(_ detail: Detail) -> some View {
-        HStack(spacing: DesignSystem.Spaces.half) {
-            iconButton(.arrowLeftIcon, label: labels.back, action: onBack)
+        HStack(alignment: .top, spacing: DesignSystem.Spaces.oneAndHalf) {
+            avatar(detail.item.avatar, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(detail.item.name)
-                    .font(.system(size: 16, weight: .medium))
-                    .lineLimit(1)
+                    .font(.title2.bold())
+                    .lineLimit(2)
                 Text(detail.item.supporting)
-                    .font(.system(size: 12))
+                    .font(.subheadline)
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
                     .lineLimit(1)
             }
             Spacer(minLength: .zero)
+            // Maps' round close button: back to the list.
+            Button(action: onBack) {
+                Image(systemSymbol: .xmark)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .frame(width: 30, height: 30)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text(labels.back))
+        }
+        .listRowInsets(EdgeInsets(
+            top: DesignSystem.Spaces.one,
+            leading: .zero,
+            bottom: DesignSystem.Spaces.one,
+            trailing: .zero
+        ))
+    }
+
+    /// Directions first and filled, as Maps has it, then Settings.
+    private func actions(_ detail: Detail) -> some View {
+        HStack(spacing: DesignSystem.Spaces.one) {
             if detail.canGetDirections {
-                iconButton(.directionsIcon, label: labels.directions, action: onDirections)
+                Button(action: onDirections) {
+                    Label(labels.directions, systemSymbol: .arrowTriangleTurnUpRightDiamondFill)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
             }
             if detail.canOpenSettings {
-                iconButton(.cogOutlineIcon, label: labels.settings, action: onSettings)
+                Button(action: onSettings) {
+                    Label(labels.settings, systemSymbol: .gearshape)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
         }
-        .padding(.vertical, DesignSystem.Spaces.half)
-        .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-        .background(Color.haNeutralQuietFill, in: RoundedRectangle(cornerRadius: 12))
+        .labelStyle(.titleAndIcon)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .controlSize(.large)
+        .buttonBorderShape(.roundedRectangle(radius: 14))
+        .listRowInsets(EdgeInsets(
+            top: DesignSystem.Spaces.half,
+            leading: .zero,
+            bottom: DesignSystem.Spaces.one,
+            trailing: .zero
+        ))
     }
 
-    private func iconButton(_ icon: MaterialDesignIcons, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            MaterialDesignIconsImage(icon: icon, size: 24)
-                .foregroundStyle(Color(uiColor: .label))
-                .frame(width: 40, height: 40)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
-    }
-
+    @ViewBuilder
     private func activity(_ detail: Detail) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.oneAndHalf) {
-            HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-                MaterialDesignIconsImage(icon: .historyIcon, size: 24)
-                    .foregroundStyle(Color.haPrimary)
-                    .frame(width: 48, height: 48)
-                    .background(Color.haCardBackground, in: RoundedRectangle(cornerRadius: 12))
-                Text(labels.activity)
-                    .font(.system(size: 14, weight: .medium))
-            }
-            if let entries = detail.activity {
-                if entries.isEmpty || detail.activityFailed {
-                    Text(detail.activityFailed ? labels.activityUnavailable : labels.noActivity)
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
-                } else {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                        ForEach(showsAllActivity ? entries : Array(entries.prefix(5))) { entry in
-                            HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
-                                if let avatar = entry.avatar {
-                                    self.avatar(avatar, size: 48)
-                                } else {
-                                    Rectangle()
-                                        .fill(Color.haDivider)
-                                        .frame(width: 2, height: 48)
-                                        .frame(width: 48)
-                                }
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.title)
-                                        .font(.system(size: 14, weight: .medium))
-                                    Text(entry.line)
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(Color(uiColor: .secondaryLabel))
-                                }
-                            }
+        if detail.activityFailed {
+            Text(labels.activityUnavailable)
+                .foregroundStyle(Color(uiColor: .secondaryLabel))
+        } else if let entries = detail.activity {
+            if entries.isEmpty {
+                Text(labels.noActivity)
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+            } else {
+                ForEach(showsAllActivity ? entries : Array(entries.prefix(5))) { entry in
+                    HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+                        if let avatar = entry.avatar {
+                            self.avatar(avatar, size: 32)
+                        } else {
+                            Image(systemSymbol: .clock)
+                                .font(.subheadline)
+                                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                .frame(width: 32, height: 32)
+                                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.title)
+                            Text(entry.line)
+                                .font(.subheadline)
+                                .foregroundStyle(Color(uiColor: .secondaryLabel))
                         }
                     }
-                    if entries.count > 5, !showsAllActivity {
-                        Divider()
-                        Button(labels.showMore) {
-                            showsAllActivity = true
-                        }
-                        .buttonStyle(.linkButton)
+                    .accessibilityElement(children: .combine)
+                }
+                if entries.count > 5, !showsAllActivity {
+                    Button(labels.showMore) {
+                        showsAllActivity = true
                     }
                 }
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
             }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity)
         }
-        .padding(DesignSystem.Spaces.oneAndHalf)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.haNeutralQuietFill, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

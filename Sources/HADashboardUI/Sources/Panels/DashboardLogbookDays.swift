@@ -10,6 +10,8 @@ public struct DashboardLogbookDays: View {
     private let events: [HADashboardValue]
     private let now: Date
     private let onOpen: (HADashboardValue) -> Void
+    /// The rows, worked out once for what was read rather than again each time the states move.
+    @State private var cachedDays: [HALogbookListDay]?
 
     /// - Parameters:
     ///   - events: the server's logbook entries, newest first.
@@ -21,10 +23,17 @@ public struct DashboardLogbookDays: View {
     }
 
     public var body: some View {
-        HALogbookList(days: days) { entry in
+        HALogbookList(days: cachedDays ?? days) { entry in
             if let index = Int(entry.id), events.indices.contains(index) {
                 onOpen(events[index])
             }
+        }
+        .onAppear {
+            cachedDays = days
+        }
+        // A new reading comes with a new `now`.
+        .onChange(of: "\(events.count)|\(now.timeIntervalSince1970)") { _ in
+            cachedDays = days
         }
     }
 

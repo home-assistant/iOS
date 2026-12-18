@@ -207,7 +207,9 @@ struct NativeEnergyPage<BarItems: ToolbarContent>: View {
             onNext: { range = range.shifted(forward: true, calendar: calendar) },
             onToggleCompare: { isComparing.toggle() },
             onToggleCombineSources: { combinesSources.toggle() },
-            onDownload: downloadData
+            onDownload: downloadData,
+            // Floating over the content as an iOS toolbar does, not on the frontend's card.
+            background: .glass
         )
     }
 

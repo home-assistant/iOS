@@ -38,6 +38,18 @@ struct HistoryTests {
         #expect(kept == target)
     }
 
+    @Test func aShortLineIsDrawnAsItIs() {
+        let readings: [Double] = [3, 1, 4, 1, 5]
+        #expect(HistoryThinning.thin(readings, buckets: 2) { $0 } == readings)
+    }
+
+    @Test func aLongLineKeepsItsEndsAndEachBucketsLowAndHigh() {
+        // 0, 1, 2, … 99, with a spike of 1000 at 50.
+        let readings = (0 ..< 100).map { $0 == 50 ? 1000.0 : Double($0) }
+        // Buckets 1–24, 25–49, 50–73 and 74–98, each its low and high in the order they came.
+        #expect(HistoryThinning.thin(readings, buckets: 4) { $0 } == [0, 1, 24, 25, 49, 1000, 51, 74, 98, 99])
+    }
+
     @Test func anAddressIsWrittenAsTheFrontendWritesIt() {
         let address = HistoryPageAddress(
             entityIds: ["sensor.a", "light.b"],

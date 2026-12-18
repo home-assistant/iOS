@@ -11,6 +11,9 @@ public struct DashboardHistoryCharts: View {
     private let history: [String: [DashboardHistoryPoint]]
     private let interval: DateInterval
     private let now: Date
+    /// What the charts are drawn from, worked out once for what was read rather than again each
+    /// time the states move.
+    @State private var model: Model?
 
     /// - Parameters:
     ///   - history: the states each entity went through, oldest first.
@@ -23,15 +26,42 @@ public struct DashboardHistoryCharts: View {
     }
 
     public var body: some View {
+        charts(model ?? makeModel())
+            .onAppear {
+                model = makeModel()
+            }
+            .onChange(of: modelKey) { _ in
+                model = makeModel()
+            }
+    }
+
+    /// What was read and over which stretch: a new reading comes with a new `now`.
+    private var modelKey: String {
+        "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)|"
+            + "\(now.timeIntervalSince1970)"
+    }
+
+    private struct Model {
+        let timelineRows: [HAHistoryTimeline.Row]
+        let lines: [Line]
+    }
+
+    private func makeModel() -> Model {
         let groups = HistoryChartGroups(entityIds: entityIds) { context.states.entity($0) }
-        let timelineRows = timelineRows(groups.timeline)
-        let lines = groups.lines.compactMap(line)
+        return Model(timelineRows: timelineRows(groups.timeline), lines: groups.lines.compactMap(line))
+    }
+
+    @ViewBuilder
+    private func charts(_ model: Model) -> some View {
+        let timelineRows = model.timelineRows
+        let lines = model.lines
         if timelineRows.isEmpty, lines.isEmpty {
             HAEmptyStateView(icon: .chartLineIcon, description: context.strings.historyEmpty)
         } else {
             // `state-history-charts`: the timeline first, then a line chart per unit, each after
             // the first under a 2-point rule, full width rather than on cards.
-            VStack(alignment: .leading, spacing: .zero) {
+            // Lazily: a chart off the screen is not drawn.
+            LazyVStack(alignment: .leading, spacing: .zero) {
                 if !timelineRows.isEmpty {
                     HAHistoryTimeline(
                         rows: timelineRows,
@@ -124,9 +154,10 @@ public struct DashboardHistoryCharts: View {
     /// end of the chart.
     private func line(_ group: HistoryChartGroups.Line) -> Line? {
         let series = group.entityIds.enumerated().compactMap { index, entityId -> HAChartSeries? in
-            let points = (history[entityId] ?? []).compactMap { point in
+            // A busy sensor sends far more readings than the chart has points across.
+            let points = HistoryThinning.thin((history[entityId] ?? []).compactMap { point in
                 Double(point.state).map { HAChartSeries.Point(date: point.date, value: $0) }
-            }
+            }) { $0.value }
             guard let last = points.last else {
                 return nil
             }

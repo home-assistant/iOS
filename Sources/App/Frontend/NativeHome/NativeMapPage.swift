@@ -20,8 +20,6 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
     @State private var selectedID: String?
     @State private var tab = MapOverviewTab.people.rawValue
     @State private var detent = Self.peekDetent
-    /// How much of the screen the sheet covers, which the map's fits leave free.
-    @State private var sheetHeight: CGFloat = 0
     @State private var activity: [HAMapActivityEntry]?
     @State private var activityFailed = false
     /// What this page's bell is called as a transition source.
@@ -40,8 +38,17 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
     }
 
     /// The sheet's lowest height: its tabs and the first few rows.
+    private static var peekFraction: CGFloat { 0.3 }
+
     private static var peekDetent: PresentationDetent {
-        .fraction(0.3)
+        .fraction(peekFraction)
+    }
+
+    /// How much of the screen the sheet covers at a height, which the map's fits leave free. Read
+    /// from the height it settles at rather than measured as it moves: a fit on every frame of a
+    /// drag is what made dragging the sheet stutter.
+    private func coveredFraction(at detent: PresentationDetent) -> CGFloat {
+        detent == .medium ? 0.5 : Self.peekFraction
     }
 
     init(viewModel: NativeHomeViewModel, title: String, @ToolbarContentBuilder barItems: () -> BarItems) {
@@ -102,6 +109,8 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
                 )
             }
         }
+        // Shown over the tabs, the map is not swiped away: a drag on it moves the map.
+        .interactiveDismissDisabled()
         .sheet(isPresented: isShowingOverview, onDismiss: { selectedID = nil }) {
             overviewSheet
         }
@@ -126,7 +135,8 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
     @ViewBuilder
     private func map(insets: EdgeInsets, height: CGFloat) -> some View {
         if #available(iOS 17.0, *) {
-            let sheet = viewModel.router.isShowingMapOverview ? min(sheetHeight, height * 0.6) : 0
+            let screenHeight = height + insets.top + insets.bottom
+            let sheet = viewModel.router.isShowingMapOverview ? screenHeight * coveredFraction(at: detent) : 0
             HAMap(
                 places: places,
                 selectedID: selectedID,
@@ -191,7 +201,6 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
             onSettings: { selectedID.map { context.run(.moreInfo(entityId: $0)) } }
         )
         .padding(.top, DesignSystem.Spaces.two)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetHeight = $0 }
         // What is presented over the pages is presented from here while the sheet is up.
         .modifier(NativeHomePresentations(
             viewModel: viewModel,
@@ -200,7 +209,8 @@ struct NativeMapPage<BarItems: ToolbarContent>: View {
         ))
         .nativeHomeEnvironment(viewModel)
         // Resting low over the map, which stays in reach under it, and pulled up for more.
-        .presentationDetents([Self.peekDetent, .medium, .large], selection: $detent)
+        // Half the screen at most: the map stays the page.
+        .presentationDetents([Self.peekDetent, .medium], selection: $detent)
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         .presentationDragIndicator(.visible)
         // Where it stays up, nothing puts it away but leaving the page.

@@ -5,9 +5,6 @@ import SwiftUI
 /// and the point itself while it is selected. The SwiftUI counterpart of the frontend's floating
 /// `ha-entity-marker`.
 struct HAMapPin: View {
-    /// Room around the marker for its shadows when it is flattened.
-    private static let shadowMargin: CGFloat = 4
-
     let label: String
     let isSelected: Bool
 
@@ -50,11 +47,6 @@ struct HAMapPin: View {
         .compositingGroup()
         .shadow(color: .black.opacity(0.08), radius: 1, y: 1)
         .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
-        // Flattened into one image, shadows included, so that a map moving many of them does not
-        // draw each one's shadows again on every frame.
-        .padding(Self.shadowMargin)
-        .drawingGroup()
-        .padding(-Self.shadowMargin)
         .accessibilityLabel(Text(label))
     }
 }
