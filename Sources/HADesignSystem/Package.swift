@@ -5,6 +5,9 @@ let package = Package(
     name: "HADesignSystem",
     platforms: [
         .iOS(.v16),
+        // A minimum only, for a package beside it that builds on macOS to resolve: the components draw
+        // with UIKit.
+        .macOS(.v13),
         .watchOS(.v9),
     ],
     products: [
