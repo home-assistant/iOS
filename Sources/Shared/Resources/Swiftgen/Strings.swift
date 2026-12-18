@@ -5187,6 +5187,12 @@ public enum L10n {
       public static var turnOff: String { return L10n.tr("Localizable", "native_home.media.turn_off") }
       /// Turn on
       public static var turnOn: String { return L10n.tr("Localizable", "native_home.media.turn_on") }
+      /// Volume down
+      public static var volumeDown: String { return L10n.tr("Localizable", "native_home.media.volume_down") }
+      /// Mute
+      public static var volumeMute: String { return L10n.tr("Localizable", "native_home.media.volume_mute") }
+      /// Volume up
+      public static var volumeUp: String { return L10n.tr("Localizable", "native_home.media.volume_up") }
     }
     public enum Menu {
       /// Assist

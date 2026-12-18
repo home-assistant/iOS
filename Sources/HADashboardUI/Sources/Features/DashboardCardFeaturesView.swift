@@ -44,10 +44,16 @@ struct DashboardCardFeaturesView: View {
                         DashboardToggleFeatureView(entity: entity)
                     case .trendGraph:
                         DashboardTrendGraphFeatureView(entity: entity)
+                    case .mediaPlayerPlayback:
+                        DashboardMediaPlayerPlaybackFeatureView(feature: feature, entity: entity)
                     default:
-                        // Read by the parser and with no native control yet, or a custom
-                        // feature: said in place.
-                        DashboardUnsupportedFeatureView(type: feature.raw["type"]?.stringValue ?? "")
+                        if let mode = ModeSelectFeature(kind: feature.kind) {
+                            DashboardModeSelectFeatureView(feature: feature, mode: mode, entity: entity)
+                        } else {
+                            // Read by the parser and with no native control yet, or a custom
+                            // feature: said in place.
+                            DashboardUnsupportedFeatureView(type: feature.raw["type"]?.stringValue ?? "")
+                        }
                     }
                 }
             }

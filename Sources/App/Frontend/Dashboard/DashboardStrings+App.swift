@@ -223,6 +223,9 @@ extension DashboardStrings {
         strings.mediaPreviousTrack = L10n.NativeHome.Media.previousTrack
         strings.mediaShuffle = L10n.NativeHome.Media.shuffle
         strings.mediaRepeat = L10n.NativeHome.Media.repeat
+        strings.mediaVolumeDown = L10n.NativeHome.Media.volumeDown
+        strings.mediaVolumeUp = L10n.NativeHome.Media.volumeUp
+        strings.mediaVolumeMute = L10n.NativeHome.Media.volumeMute
         strings.mediaBrowse = L10n.NativeHome.Media.browse
         strings.mediaJoin = L10n.NativeHome.Media.join
         strings.alarmModeHome = L10n.NativeHome.MoreInfo.Alarm.Mode.home

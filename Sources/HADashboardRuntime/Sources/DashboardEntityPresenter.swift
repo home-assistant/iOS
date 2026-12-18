@@ -112,6 +112,19 @@ public struct DashboardEntityPresenter {
         return icons?["state"]?[state]?.stringValue ?? icons?["default"]?.stringValue
     }
 
+    /// The icon an entity's integration gives one of the values an attribute can take (a fan's
+    /// preset, a thermostat's fan mode), or `nil` when it gives none: `ha-attribute-icon`, as far
+    /// as the integration's icons go.
+    public func attributeIcon(_ attribute: String, value: String, of entity: HAEntity) -> MaterialDesignIcons? {
+        guard let entry = hass.entities[entity.entityId], let platform = entry.platform,
+              let key = entry.translationKey,
+              let icons = platformIcons?[platform]?[entity.domain]?[key]?["state_attributes"]?[attribute],
+              let name = icons["state"]?[value]?.stringValue ?? icons["default"]?.stringValue else {
+            return nil
+        }
+        return MaterialDesignIcons(serversideValueNamed: name, fallback: .helpCircleOutlineIcon)
+    }
+
     /// Whether the entity counts as active in the state it is in, as the frontend decides it.
     public func isActive(_ entity: HAEntity?) -> Bool {
         guard let entity else {

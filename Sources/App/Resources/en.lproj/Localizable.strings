@@ -1595,6 +1595,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.media.stop" = "Stop";
 "native_home.media.turn_off" = "Turn off";
 "native_home.media.turn_on" = "Turn on";
+"native_home.media.volume_down" = "Volume down";
+"native_home.media.volume_mute" = "Mute";
+"native_home.media.volume_up" = "Volume up";
 "native_home.menu.assist" = "Assist";
 "native_home.menu.edit_area" = "Edit area";
 "native_home.menu.edit_dashboard" = "Edit dashboard";
