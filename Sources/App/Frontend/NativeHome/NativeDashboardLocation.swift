@@ -15,4 +15,8 @@ enum NativeDashboardLocation: Hashable {
     case energy
     /// The map of where people and things are, which the app draws itself.
     case map
+    /// The history page, which the app draws itself.
+    case history
+    /// The logbook page, which the app draws itself.
+    case logbook
 }

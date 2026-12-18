@@ -183,11 +183,16 @@ final class NativeHomeRouter: ObservableObject {
             switch dataSource.location(forAddress: page) {
             case .home, .web, .energy, .map:
                 moveClosingWhatIsPresented(to: page)
+            case .history, .logbook:
+                // Its query is what the page shows.
+                moveClosingWhatIsPresented(to: address)
             case let .dashboard(urlPath, viewPath):
                 if !dataSource.isDashboardLoaded(urlPath: urlPath) {
                     await dataSource.loadDashboard(urlPath: urlPath)
                 }
-                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil else {
+                // Read, it may turn out to be the map.
+                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil
+                    || dataSource.location(forAddress: page) == .map else {
                     if sayingWhatIsMissing {
                         present(unsupported: L10n.NativeHome.Unsupported.page(page))
                     }
@@ -267,17 +272,16 @@ final class NativeHomeRouter: ObservableObject {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
         switch dataSource?.location(forAddress: address) {
         case .web, .energy, .map:
-            // A page of its own: the app moves to it.
+            // A page of its own (a site in the sidebar or an add-on's interface among them): the
+            // app moves to it.
             moveClosingWhatIsPresented(to: address)
+            return
+        case .history, .logbook:
+            // Its query is what the page shows.
+            moveClosingWhatIsPresented(to: path)
             return
         default:
             break
-        }
-        if case .web = dataSource?.location(forAddress: address) {
-            // A site in the sidebar or an add-on's interface is a page of its own: the app moves
-            // to it.
-            moveClosingWhatIsPresented(to: address)
-            return
         }
         guard let dataSource,
               case let .dashboard(urlPath, viewPath) = dataSource.location(forAddress: address) else {
@@ -291,6 +295,11 @@ final class NativeHomeRouter: ObservableObject {
             // A dashboard nothing has shown yet has to be read to know whether it can be drawn.
             if !dataSource.isDashboardLoaded(urlPath: urlPath) {
                 await dataSource.loadDashboard(urlPath: urlPath)
+            }
+            // Read, it may turn out to be the map, which is a page of its own.
+            if dataSource.location(forAddress: address) == .map {
+                moveClosingWhatIsPresented(to: address)
+                return
             }
             if let view = dataSource.userView(urlPath: urlPath, viewPath: viewPath) {
                 let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)

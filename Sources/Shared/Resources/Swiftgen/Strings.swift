@@ -4672,6 +4672,38 @@ public enum L10n {
       /// Could not load your home
       public static var title: String { return L10n.tr("Localizable", "native_home.error.title") }
     }
+    public enum History {
+      /// Add entity
+      public static var addEntity: String { return L10n.tr("Localizable", "native_home.history.add_entity") }
+      /// Start by selecting an entity above.
+      public static var chooseEntities: String { return L10n.tr("Localizable", "native_home.history.choose_entities") }
+      /// The history could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.history.failed") }
+      /// No state history found.
+      public static var noHistory: String { return L10n.tr("Localizable", "native_home.history.no_history") }
+      public enum EntityPicker {
+        /// Choose entity
+        public static var title: String { return L10n.tr("Localizable", "native_home.history.entity_picker.title") }
+      }
+      public enum Range {
+        /// Last 24 hours
+        public static var last24Hours: String { return L10n.tr("Localizable", "native_home.history.range.last24_hours") }
+        /// Last 30 days
+        public static var last30Days: String { return L10n.tr("Localizable", "native_home.history.range.last30_days") }
+        /// Last 7 days
+        public static var last7Days: String { return L10n.tr("Localizable", "native_home.history.range.last7_days") }
+        /// Last hour
+        public static var lastHour: String { return L10n.tr("Localizable", "native_home.history.range.last_hour") }
+        /// This week
+        public static var thisWeek: String { return L10n.tr("Localizable", "native_home.history.range.this_week") }
+        /// Period
+        public static var title: String { return L10n.tr("Localizable", "native_home.history.range.title") }
+        /// Today
+        public static var today: String { return L10n.tr("Localizable", "native_home.history.range.today") }
+        /// Yesterday
+        public static var yesterday: String { return L10n.tr("Localizable", "native_home.history.range.yesterday") }
+      }
+    }
     public enum Lights {
       /// Off
       public static var off: String { return L10n.tr("Localizable", "native_home.lights.off") }
@@ -4689,6 +4721,8 @@ public enum L10n {
     public enum Logbook {
       /// No activity found.
       public static var empty: String { return L10n.tr("Localizable", "native_home.logbook.empty") }
+      /// The logbook could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.logbook.failed") }
     }
     public enum Media {
       /// Browse media
@@ -5447,8 +5481,6 @@ public enum L10n {
     public enum Unavailable {
       /// The details of an activity entry
       public static var activityEntry: String { return L10n.tr("Localizable", "native_home.unavailable.activity_entry") }
-      /// The activity page
-      public static var activityPage: String { return L10n.tr("Localizable", "native_home.unavailable.activity_page") }
       /// The page of a device
       public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
       /// Editing a dashboard
@@ -5459,8 +5491,6 @@ public enum L10n {
       public static var favoritesEdit: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_edit") }
       /// Resetting favorites
       public static var favoritesReset: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_reset") }
-      /// The history page
-      public static var historyPage: String { return L10n.tr("Localizable", "native_home.unavailable.history_page") }
       /// Labels
       public static var labels: String { return L10n.tr("Localizable", "native_home.unavailable.labels") }
       /// The keypad of a lock

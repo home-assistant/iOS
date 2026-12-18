@@ -52,6 +52,17 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } else {
                     loading
                 }
+            case .history:
+                NativeHistoryPage(viewModel: viewModel, address: address, title: title) {
+                    barItems
+                }
+                // Another address is another question, which starts afresh.
+                .id(address)
+            case .logbook:
+                NativeLogbookPage(viewModel: viewModel, address: address, title: title) {
+                    barItems
+                }
+                .id(address)
             case .map:
                 NativeMapPage(viewModel: viewModel, title: title) {
                     barItems

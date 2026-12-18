@@ -149,6 +149,56 @@ struct DashboardServerClient {
         return (HADashboardValue(jsonText: reply)?.arrayValue ?? []).reversed()
     }
 
+    /// Every state a set of entities was in over a stretch of time, with when it entered each,
+    /// oldest first, by entity. `nil` when the server could not be asked.
+    func stateHistory(of entityIds: [String], in interval: DateInterval) async -> [String: [DashboardHistoryPoint]]? {
+        guard !entityIds.isEmpty else {
+            return [:]
+        }
+        do {
+            let reply = try await GetHistoryPeriodAppIntent(
+                serverId: serverId,
+                entityIds: entityIds,
+                start: interval.start,
+                end: interval.end
+            ).perform().value
+            var history: [String: [DashboardHistoryPoint]] = [:]
+            for (entityId, entries) in HADashboardValue(jsonText: reply)?.objectValue ?? [:] {
+                history[entityId] = (entries.arrayValue ?? []).compactMap { entry in
+                    guard let state = entry["s"]?.stringValue, let changed = entry["lu"]?.doubleValue else {
+                        return nil
+                    }
+                    // The first entry is the state the stretch opened in, which began before it.
+                    return DashboardHistoryPoint(
+                        date: max(Date(timeIntervalSince1970: changed), interval.start),
+                        state: state
+                    )
+                }
+            }
+            return history
+        } catch {
+            Current.Log.error("Dashboard: reading history failed: \(error)")
+            return nil
+        }
+    }
+
+    /// What happened over a stretch of time, newest first: to a set of entities, or anywhere in
+    /// the home when the set is empty. `nil` when the server could not be asked.
+    func logbook(of entityIds: [String], in interval: DateInterval) async -> [HADashboardValue]? {
+        do {
+            let reply = try await GetLogbookPeriodAppIntent(
+                serverId: serverId,
+                entityIds: entityIds,
+                start: interval.start,
+                end: interval.end
+            ).perform().value
+            return (HADashboardValue(jsonText: reply)?.arrayValue ?? []).reversed()
+        } catch {
+            Current.Log.error("Dashboard: reading the logbook failed: \(error)")
+            return nil
+        }
+    }
+
     // MARK: - An entity's own screens
 
     /// What an entity has to do with, by kind.

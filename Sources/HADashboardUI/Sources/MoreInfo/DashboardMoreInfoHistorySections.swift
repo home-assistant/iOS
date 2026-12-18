@@ -29,8 +29,7 @@ struct DashboardMoreInfoHistorySections: View {
                         // Drawn from statistics, the line is five minutes to a point.
                         subtitle: statistics == nil ? nil : context.strings.historyAggregate,
                         linkTitle: context.strings.showMore,
-                        // The history page has no native version yet.
-                        onOpenLink: { context.perform(.unavailable(.historyPage)) }
+                        onOpenLink: { openPage(.history) }
                     )
                     chart
                 }
@@ -40,7 +39,7 @@ struct DashboardMoreInfoHistorySections: View {
                     HAMoreInfoSectionHeader(
                         title: context.strings.activity,
                         linkTitle: context.strings.showMore,
-                        onOpenLink: { context.perform(.unavailable(.activityPage)) }
+                        onOpenLink: { openPage(.logbook) }
                     )
                     activityList
                 }
@@ -62,6 +61,15 @@ struct DashboardMoreInfoHistorySections: View {
             history = loadedPoints
             activity = loadedEvents
         }
+    }
+
+    /// `Show more`: the history or logbook page, on this entity over the day the details show.
+    private func openPage(_ panel: HistoryPanel) {
+        let address = HistoryPageAddress(
+            entityIds: [entity.entityId],
+            start: now.addingTimeInterval(-Double(EntityHistoryRules.hours) * 3600)
+        )
+        context.perform(.navigate(path: address.address(panel: panel)))
     }
 
     private func loadHistory() async -> [DashboardHistoryPoint] {

@@ -18,6 +18,8 @@ public struct HAHistoryChart: View {
     private let unit: String?
     private let axisLabel: ((Date) -> String)?
     private let isAxisLabelEmphasized: ((Date) -> Bool)?
+    private let domain: ClosedRange<Date>?
+    private let approximateTickCount: Int
 
     /// - Parameters:
     ///   - isStepped: Holds each reading until the next one, which is how a sensor actually behaved
@@ -33,6 +35,9 @@ public struct HAHistoryChart: View {
     ///     written. Left out, the locale's hours and minutes.
     ///   - isAxisLabelEmphasized: Whether a time of the axis is written in bold, as the frontend
     ///     writes where a day begins.
+    ///   - domain: The stretch the time axis runs over, when it is not the readings' own: a page
+    ///     that shows a stretch of time shows all of it.
+    ///   - approximateTickCount: About how many round times the axis marks.
     public init(
         series: [HAChartSeries],
         isStepped: Bool = true,
@@ -41,8 +46,12 @@ public struct HAHistoryChart: View {
         timeZone: TimeZone = .current,
         unit: String? = nil,
         axisLabel: ((Date) -> String)? = nil,
-        isAxisLabelEmphasized: ((Date) -> Bool)? = nil
+        isAxisLabelEmphasized: ((Date) -> Bool)? = nil,
+        domain: ClosedRange<Date>? = nil,
+        approximateTickCount: Int = 5
     ) {
+        self.domain = domain
+        self.approximateTickCount = approximateTickCount
         self.series = series
         self.isStepped = isStepped
         self.showsArea = showsArea
@@ -56,8 +65,10 @@ public struct HAHistoryChart: View {
     /// The round times the time axis marks: the span of every series, split as ECharts would.
     private var timeMarks: [Date] {
         let dates = series.flatMap(\.points).map(\.date)
-        guard let first = dates.min(), let last = dates.max() else { return [] }
-        return HATimeAxisTicks.dates(from: first, to: last, timeZone: timeZone)
+        guard let first = domain?.lowerBound ?? dates.min(), let last = domain?.upperBound ?? dates.max() else {
+            return []
+        }
+        return HATimeAxisTicks.dates(from: first, to: last, timeZone: timeZone, approximateCount: approximateTickCount)
     }
 
     private static var gridLine: Color { Color(uiColor: .separator) }
@@ -107,6 +118,13 @@ public struct HAHistoryChart: View {
                 }
             }
             .chartLegend(.hidden)
+            .modify { chart in
+                if let domain {
+                    chart.chartXScale(domain: domain)
+                } else {
+                    chart
+                }
+            }
             // The frontend's value axis starts near the readings, not at zero, and is on the
             // leading side; its grid is drawn in full lines.
             .chartYScale(domain: valueAxis.lowerBound ... valueAxis.upperBound)

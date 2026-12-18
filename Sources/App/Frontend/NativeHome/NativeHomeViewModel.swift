@@ -797,7 +797,9 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         if let viewPath = NativeHomePath.viewPath(forAddress: address) {
             return .home(viewPath: viewPath)
         }
-        let components = address.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        // What follows the page's address says what is on it, not which page it is.
+        let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
+        let components = page.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard let urlPath = components.first else {
             return nil
         }
@@ -812,6 +814,12 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         }
         if urlPath == Self.mapPanel, context.hass.panels.contains(Self.mapPanel) {
             return .map
+        }
+        if let panel = HistoryPanel(rawValue: urlPath), context.hass.panels.contains(urlPath) {
+            switch panel {
+            case .history: return .history
+            case .logbook: return .logbook
+            }
         }
         // A site in the sidebar or an add-on's interface, by its panel or named outright.
         if let panel = webPanels[urlPath] ?? DashboardWebPanel(address: address) {
@@ -846,6 +854,18 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
     /// What a set of statistics are called and measured in.
     func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
         await client.statisticsMetadata(of: statisticIds)
+    }
+
+    /// The states a set of entities went through over a stretch, by entity. `nil` when the server
+    /// could not be asked.
+    func history(of entityIds: [String], in interval: DateInterval) async -> [String: [DashboardHistoryPoint]]? {
+        await client.stateHistory(of: entityIds, in: interval)
+    }
+
+    /// What happened over a stretch, newest first: to a set of entities, or anywhere when it is
+    /// empty. `nil` when the server could not be asked.
+    func logbook(of entityIds: [String], in interval: DateInterval) async -> [HADashboardValue]? {
+        await client.logbook(of: entityIds, in: interval)
     }
 
     /// The web view that shows a page which stays a web page: a site a card or a panel frames, or

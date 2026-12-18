@@ -31,6 +31,8 @@ public struct HAHistoryTimeline: View {
     private let timeZone: TimeZone
     private let axisLabel: ((Date) -> String)?
     private let isAxisLabelEmphasized: ((Date) -> Bool)?
+    private let domain: ClosedRange<Date>?
+    private let approximateTickCount: Int
 
     @Environment(\.locale) private var locale
 
@@ -52,6 +54,9 @@ public struct HAHistoryTimeline: View {
     ///     written. Left out, the locale's hours and minutes.
     ///   - isAxisLabelEmphasized: Whether a time of the axis is written in bold, as the frontend
     ///     writes where a day begins.
+    ///   - domain: The stretch the bands are measured against, when it is not their own: a page
+    ///     that shows a stretch of time shows all of it.
+    ///   - approximateTickCount: About how many round times the axis marks.
     public init(
         rows: [Row],
         rowHeight: CGFloat = 28,
@@ -62,8 +67,12 @@ public struct HAHistoryTimeline: View {
         showsTrack: Bool = true,
         timeZone: TimeZone = .current,
         axisLabel: ((Date) -> String)? = nil,
-        isAxisLabelEmphasized: ((Date) -> Bool)? = nil
+        isAxisLabelEmphasized: ((Date) -> Bool)? = nil,
+        domain: ClosedRange<Date>? = nil,
+        approximateTickCount: Int = 5
     ) {
+        self.domain = domain
+        self.approximateTickCount = approximateTickCount
         self.rows = rows
         self.rowHeight = rowHeight
         self.showsNames = showsNames
@@ -84,14 +93,14 @@ public struct HAHistoryTimeline: View {
     /// The instant every row is measured from, so a position along a band means the same time on
     /// each of them.
     private var timelineStart: Date? {
-        rows.flatMap(\.segments).map(\.start).min()
+        domain?.lowerBound ?? rows.flatMap(\.segments).map(\.start).min()
     }
 
     /// Every row is measured against the same span, so bands line up vertically and a gap in one
     /// entity's history reads against its neighbours.
     private var totalDuration: TimeInterval {
         let ends = rows.flatMap(\.segments).map(\.end)
-        guard let first = timelineStart, let last = ends.max() else { return 0 }
+        guard let first = timelineStart, let last = domain?.upperBound ?? ends.max() else { return 0 }
         return Swift.max(0, last.timeIntervalSince(first))
     }
 
@@ -159,7 +168,8 @@ public struct HAHistoryTimeline: View {
                         HATimeAxisTicks.dates(
                             from: timelineStart,
                             to: timelineStart.addingTimeInterval(totalDuration),
-                            timeZone: timeZone
+                            timeZone: timeZone,
+                            approximateCount: approximateTickCount
                         ),
                         id: \.self
                     ) { mark in

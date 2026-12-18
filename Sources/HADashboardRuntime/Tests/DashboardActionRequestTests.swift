@@ -87,7 +87,7 @@ struct DashboardActionRequestTests {
 
     @Test func whatHasNoNativeVersionIsNamed() {
         #expect(DashboardUnavailableFeature.allCases.map(\.rawValue) == [
-            "history_page", "activity_page", "lock_code", "media_browser", "media_join",
+            "lock_code", "media_browser", "media_join",
             "favorites_edit", "favorites_reset", "favorites_copy", "voice_assistants", "labels",
             "activity_entry", "vacuum_area_mapping", "script_fields",
         ])
