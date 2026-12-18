@@ -25,6 +25,9 @@ let package = Package(
         .package(path: "../HAEntityDisplay"),
         .package(path: "../HAIconic"),
         .package(path: "../HAVocabulary"),
+        // Test-only: the renderer's snapshot references. Pinned exactly so a minor release changing
+        // how images are rendered or compared cannot fail every reference at once.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(
@@ -44,8 +47,12 @@ let package = Package(
         ),
         .testTarget(
             name: "HADashboardUITests",
-            dependencies: ["HADashboardUI"],
-            path: "Tests"
+            dependencies: [
+                "HADashboardUI",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )
