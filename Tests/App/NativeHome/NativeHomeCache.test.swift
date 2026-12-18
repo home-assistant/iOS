@@ -75,8 +75,7 @@ struct NativeHomeCacheTests {
         NativeHomeCache(responses: registries).save(serverId: gone)
 
         // The test runs inside the app: what the app itself saved is named too, so that it stays.
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-        let others = ((try? caches.map { try FileManager.default.contentsOfDirectory(atPath: $0.path) }) ?? [])
+        let others = ((try? FileManager.default.contentsOfDirectory(atPath: NativeHomeCache.directory.path)) ?? [])
             .filter { $0.hasPrefix("native-home-") && $0.hasSuffix(".json") }
             .map { String($0.dropFirst("native-home-".count).dropLast(".json".count)) }
             .filter { $0 != gone.replacingOccurrences(of: "/", with: "-") }
@@ -84,5 +83,24 @@ struct NativeHomeCacheTests {
 
         #expect(NativeHomeCache.load(serverId: kept) != nil)
         #expect(NativeHomeCache.load(serverId: gone) == nil)
+    }
+
+    @Test func aCacheAnEarlierBuildKeptInTheAppsCachesMovesToTheAppGroup() throws {
+        let serverId = "test/\(UUID().uuidString)"
+        defer { NativeHomeCache.remove(serverId: serverId) }
+        let legacy = try #require(NativeHomeCache.legacyDirectory)
+            .appendingPathComponent(NativeHomeCache.fileName(serverId: serverId))
+        let root: [String: Any] = ["responses": [DashboardServerData.Key.areas: []], "dashboards": [:], "states": []]
+        try JSONSerialization.data(withJSONObject: root).write(to: legacy)
+
+        #expect(NativeHomeCache.load(serverId: serverId)?.responses == [DashboardServerData.Key.areas: []])
+        #expect(!FileManager.default.fileExists(atPath: legacy.path))
+        #expect(FileManager.default.fileExists(
+            atPath: NativeHomeCache.directory.appendingPathComponent(NativeHomeCache.fileName(serverId: serverId)).path
+        ))
+        #expect(
+            try NativeHomeCache.directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+                == true
+        )
     }
 }
