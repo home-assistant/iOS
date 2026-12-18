@@ -1,24 +1,24 @@
-import AppIntents
 import Foundation
-import Shared
 
-/// Asks a server for what the native dashboards are drawn from, and hands the answers back by
-/// name, the way they are kept and saved.
+/// Asks a server for what the dashboards are drawn from, and hands the answers back by name
+/// (``DashboardServerData/Key``), the way they are kept and saved.
 ///
-/// Each question is an App Intent of its own. This only says which to ask, in what order, and
-/// reads their JSON replies.
-@MainActor
-struct NativeHomeLoader {
-    /// The identifier of the server to ask.
-    let serverId: String
+/// It only says which questions to ask, in what order, and what of the answers to keep. Putting
+/// them to the server is ``DashboardServerAsking``'s.
+public struct DashboardLoader: Sendable {
+    private let server: any DashboardServerAsking
 
     private typealias Key = DashboardServerData.Key
 
+    public init(server: any DashboardServerAsking) {
+        self.server = server
+    }
+
     /// What the server says about itself and about who is asking, over the answers there were.
     /// Which other questions are worth asking depends on it.
-    func serverResponses(over responses: [String: HADashboardValue]) async -> [String: HADashboardValue] {
-        async let configValue = value { try await GetServerConfigurationAppIntent(serverId: serverId).perform().value }
-        async let userValue = value { try await GetCurrentUserAppIntent(serverId: serverId).perform().value }
+    public func serverResponses(over responses: [String: HADashboardValue]) async -> [String: HADashboardValue] {
+        async let configValue = server.answer(to: .config)
+        async let userValue = server.answer(to: .currentUser)
         var fresh = responses
         // Only what is read of them is kept: the rest (where the home is, who else has an
         // account) has no place in a file on the device.
@@ -45,31 +45,30 @@ struct NativeHomeLoader {
     /// The registries and settings the home dashboard is generated from, over the answers there
     /// were.
     ///
-    /// - Parameter components: what the server runs, so that it is not asked for what it has not.
+    /// - Parameters:
+    ///   - components: what the server runs, so that it is not asked for what it has not.
+    ///   - fallbackLanguage: the language to read the names in when the user chose none in their
+    ///     profile, which is where the frontend falls back to the browser's.
     /// - Returns: `nil` when the server did not give its areas and entities, without which there
     ///   is no home to draw.
-    func registryResponses(
+    public func registryResponses(
         over responses: [String: HADashboardValue],
         components: Set<String>,
         fallbackLanguage: String
     ) async -> [String: HADashboardValue]? {
-        async let areasValue = value { try await GetAreaRegistryAppIntent(serverId: serverId).perform().value }
-        async let floorsValue = value { try await GetFloorRegistryAppIntent(serverId: serverId).perform().value }
-        async let devicesValue = value { try await GetDeviceRegistryAppIntent(serverId: serverId).perform().value }
-        async let entitiesValue = value { try await GetEntityRegistryAppIntent(serverId: serverId).perform().value }
-        async let panelsValue = value { try await GetPanelsAppIntent(serverId: serverId).perform().value }
-        async let platformIconsValue = value { try await GetEntityIconsAppIntent(serverId: serverId).perform().value }
+        async let areasValue = server.answer(to: .areas)
+        async let floorsValue = server.answer(to: .floors)
+        async let devicesValue = server.answer(to: .devices)
+        async let entitiesValue = server.answer(to: .entities)
+        async let panelsValue = server.answer(to: .panels)
+        async let platformIconsValue = server.answer(to: .entityIcons)
         // Asking for these on a server that does not run the integration is an error in its log.
         let hasEnergy = components.contains(ServerComponent.energy.rawValue)
         let hasUsagePrediction = components.contains(ServerComponent.usagePrediction.rawValue)
-        async let energyValue = hasEnergy
-            ? value { try await GetEnergyPreferencesAppIntent(serverId: serverId).perform().value }
-            : nil
-        async let predictionValue = hasUsagePrediction
-            ? value { try await GetCommonControlsAppIntent(serverId: serverId).perform().value }
-            : nil
+        async let energyValue = hasEnergy ? server.answer(to: .energyPreferences) : nil
+        async let predictionValue = hasUsagePrediction ? server.answer(to: .commonControls) : nil
         async let savedSettings = systemData()
-        async let orderValue = value { try await GetEntityOrderAppIntent(serverId: serverId).perform().value }
+        async let orderValue = server.answer(to: .entityOrder)
         async let wording = wording(fallbackLanguage: fallbackLanguage)
 
         guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
@@ -101,16 +100,11 @@ struct NativeHomeLoader {
     /// How the user wants things written, and what the server's integrations call their
     /// entities' states in the user's language.
     ///
-    /// - Parameter fallbackLanguage: the language to read the names in when the user chose none
-    ///   in their profile, which is where the frontend falls back to the browser's.
     /// - Returns: the user's formats as the frontend saved them, and the names by their key,
     ///   each `nil` when the server did not answer.
     private func wording(fallbackLanguage: String) async
         -> (locale: HADashboardValue?, translations: HADashboardValue?) {
-        let saved = await value {
-            try await GetFrontendUserDataAppIntent(serverId: serverId, key: FrontendUserDataKey.language.rawValue)
-                .perform().value
-        }
+        let saved = await server.answer(to: .frontendUserData(.language))
         let locale = saved?["value"]
         let language = locale?["language"]?.stringValue ?? fallbackLanguage
         var resources: [String: HADashboardValue] = [:]
@@ -118,13 +112,7 @@ struct NativeHomeLoader {
         await withTaskGroup(of: HADashboardValue?.self) { group in
             for category in FrontendTranslationCategory.allCases {
                 group.addTask {
-                    await value {
-                        try await GetFrontendTranslationsAppIntent(
-                            serverId: serverId,
-                            language: language,
-                            category: category.rawValue
-                        ).perform().value
-                    }
+                    await server.answer(to: .translations(language: language, category: category))
                 }
             }
             for await reply in group {
@@ -144,9 +132,7 @@ struct NativeHomeLoader {
         await withTaskGroup(of: (String, HADashboardValue?).self) { group in
             for key in FrontendSystemDataKey.allCases {
                 group.addTask {
-                    let reply = await value {
-                        try await GetFrontendSystemDataAppIntent(serverId: serverId, key: key.rawValue).perform().value
-                    }
+                    let reply = await server.answer(to: .frontendSystemData(key))
                     return (key.rawValue, reply?["value"])
                 }
             }
@@ -159,36 +145,19 @@ struct NativeHomeLoader {
 
     /// The configuration of one of the user's dashboards. `nil` when the server has none for it,
     /// which is a dashboard the frontend generates on its own, or did not answer.
-    func dashboardConfiguration(urlPath: String) async -> HADashboardValue? {
+    public func dashboardConfiguration(urlPath: String) async -> HADashboardValue? {
         // The dashboard at `/lovelace` is the one with no address of its own.
-        let ownPath = urlPath == Self.defaultDashboardPath ? nil : urlPath
-        return await value {
-            try await GetDashboardConfigurationAppIntent(serverId: serverId, urlPath: ownPath).perform().value
-        }
+        await server.answer(to: .dashboardConfiguration(urlPath: urlPath == Self.defaultDashboardPath ? nil : urlPath))
     }
 
     /// The address of the dashboard that has none of its own.
     private static let defaultDashboardPath = "lovelace"
 
     /// How many repairs the server has that were not set aside. `nil` when it did not say.
-    func activeRepairsCount() async -> Int? {
-        let reply = await value { try await GetRepairsAppIntent(serverId: serverId).perform().value }
-        guard let issues = reply?["issues"]?.arrayValue else {
+    public func activeRepairsCount() async -> Int? {
+        guard let issues = await server.answer(to: .repairs)?["issues"]?.arrayValue else {
             return nil
         }
         return issues.filter { $0["ignored"]?.boolValue != true }.count
-    }
-
-    /// Runs one of the reading intents and reads its JSON reply.
-    ///
-    /// - Returns: `nil` when the server refused the question (it does not know it, or the user
-    ///   may not ask it), could not be reached, or the task was cancelled.
-    private func value(_ reply: () async throws -> String?) async -> HADashboardValue? {
-        do {
-            return try await HADashboardValue(jsonText: reply())
-        } catch {
-            Current.Log.info("Native home: a question to the server failed: \(error)")
-            return nil
-        }
     }
 }

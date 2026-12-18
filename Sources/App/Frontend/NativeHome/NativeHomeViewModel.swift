@@ -8,8 +8,10 @@ import SwiftUI
 /// what they are drawn from, generates the home dashboard, follows the states and registries as
 /// they change, and hands each tap to whoever carries it out.
 ///
-/// The pieces each have one job. ``NativeHomeLoader`` asks the server, ``DashboardServerData``
-/// holds what it answered, ``NativeHomeRouter`` knows where the user is and what is presented,
+/// The pieces each have one job. ``DashboardLoader`` asks the server (through
+/// ``AppIntentDashboardServer``), ``DashboardServerData`` holds what it answered,
+/// ``DashboardGenerator`` makes the dashboards of it, ``NativeHomeRouter`` knows where the user is
+/// and what is presented,
 /// ``DashboardServerClient`` answers what the cards ask of the server, and ``NativeHomeCache``
 /// keeps a copy for the next launch. There is no web frontend behind any of it: what the app does
 /// not draw itself yet is said, by name, and nothing stands in for it.
@@ -165,8 +167,10 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     /// The questions to the server, which can only be asked once it has a connection.
-    private var loader: NativeHomeLoader? {
-        Current.api(for: server) == nil ? nil : NativeHomeLoader(serverId: server.identifier.rawValue)
+    private var loader: DashboardLoader? {
+        Current.api(for: server) == nil ? nil : DashboardLoader(
+            server: AppIntentDashboardServer(serverId: server.identifier.rawValue)
+        )
     }
 
     private var connection: DashboardServerConnection? {
