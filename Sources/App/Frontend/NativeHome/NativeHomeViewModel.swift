@@ -846,6 +846,21 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
     }
 
     /// What a set of statistics are called and measured in.
+    /// How much a set of statistics grew over a stretch, by the period the frontend picks for it.
+    func energyChanges(of statisticIds: [String], in range: EnergyDateRange, period: EnergyStatisticsPeriod) async
+        -> EnergyChanges? {
+        await client.energyChanges(
+            of: statisticIds,
+            in: DateInterval(start: range.start, end: max(range.end, range.start)),
+            period: period.rawValue
+        )
+    }
+
+    /// The cost sensors core keeps for priced energy sources.
+    func energyInfo() async -> HADashboardRuntime.EnergyInfo {
+        HADashboardRuntime.EnergyInfo(costSensors: await client.energyCostSensors())
+    }
+
     func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
         await client.statisticsMetadata(of: statisticIds)
     }

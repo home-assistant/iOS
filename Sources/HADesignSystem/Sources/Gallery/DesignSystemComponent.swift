@@ -101,6 +101,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case sunburstChart
     case energySourcesTable
     case energyPeriodSelector
+    case energyGridBalance
+    case energyGaugeCard
+    case energyGraphCard
+    case energyDevicesChart
+    case energyDateSelection
     case entityRow
     case entitiesCard
     case lightCard
@@ -295,6 +300,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .sunburstChart: HASunburstChart.frontendComponentName
         case .energySourcesTable: HAEnergySourcesTable.frontendComponentName
         case .energyPeriodSelector: HAEnergyPeriodSelector.frontendComponentName
+        case .energyGridBalance: HAEnergyGridBalance.frontendComponentName
+        case .energyGaugeCard: HAEnergyGaugeCard.frontendComponentName
+        case .energyGraphCard: HAEnergyGraphCard<EmptyView, EmptyView>.frontendComponentName
+        case .energyDevicesChart: HAEnergyDevicesChart.frontendComponentName
+        case .energyDateSelection: HAEnergyDateSelection.frontendComponentName
         case .entityRow: HAEntityRow<AnyView>.frontendComponentName
         case .entitiesCard: HAEntitiesCard<AnyView>.frontendComponentName
         case .lightCard: HALightCard.frontendComponentName
@@ -487,6 +497,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .sunburstChart: HASunburstChart.frontendComponentVersion
         case .energySourcesTable: HAEnergySourcesTable.frontendComponentVersion
         case .energyPeriodSelector: HAEnergyPeriodSelector.frontendComponentVersion
+        case .energyGridBalance: HAEnergyGridBalance.frontendComponentVersion
+        case .energyGaugeCard: HAEnergyGaugeCard.frontendComponentVersion
+        case .energyGraphCard: HAEnergyGraphCard<EmptyView, EmptyView>.frontendComponentVersion
+        case .energyDevicesChart: HAEnergyDevicesChart.frontendComponentVersion
+        case .energyDateSelection: HAEnergyDateSelection.frontendComponentVersion
         case .entityRow: HAEntityRow<AnyView>.frontendComponentVersion
         case .entitiesCard: HAEntitiesCard<AnyView>.frontendComponentVersion
         case .lightCard: HALightCard.frontendComponentVersion
@@ -678,6 +693,11 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .sunburstChart: "Sunburst Chart"
         case .energySourcesTable: "Energy Sources Table"
         case .energyPeriodSelector: "Energy Period Selector"
+        case .energyGridBalance: "Energy Grid Balance"
+        case .energyGaugeCard: "Energy Gauge Card"
+        case .energyGraphCard: "Energy Graph Card"
+        case .energyDevicesChart: "Energy Devices Chart"
+        case .energyDateSelection: "Energy Date Selection"
         case .entityRow: "Entity Row"
         case .entitiesCard: "Entities Card"
         case .lightCard: "Light Card"
@@ -805,7 +825,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .headingCard, .clockCard, .thermostatCard, .todoListCard, .weatherForecastCard, .dialogHeader,
              .pictureCard, .alarmPanelCard, .statisticCard, .humidifierCard, .pictureGlanceCard,
              .historyGraphCard, .statisticsGraphCard, .energyDistributionCard, .energySourcesTable,
-             .energyPeriodSelector, .entityRow, .entitiesCard, .lightCard, .errorCard, .sensorCard,
+             .energyPeriodSelector, .energyGridBalance, .energyGaugeCard, .energyGraphCard, .energyDevicesChart,
+             .energyDateSelection, .entityRow, .entitiesCard, .lightCard, .errorCard, .sensorCard,
              .logbookCard, .mediaControlCard, .plantStatusCard, .calendarCard, .areaCard,
              .distributionCard, .groupedList, .listItemValue, .listItemButton, .listItemSwitch,
              .pictureEntityCard, .analogClockCard, .cardTitleBar, .entitiesSectionRow, .groupedListNote,
@@ -2115,6 +2136,107 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     HAEnergySourcesTable(
                         groups: [DesignSystemComponent.sampleEnergyGroups[0]],
                         totalEnergy: "15.5 kWh"
+                    )
+                },
+            ]
+        case .energyGridBalance:
+            [
+                .init("Net imported") {
+                    HAEnergyGridBalance(
+                        title: "Grid energy balance",
+                        imported: 2.7,
+                        exported: 0.8,
+                        importedText: "2.7 kWh",
+                        exportedText: "0.8 kWh",
+                        netText: "1.9 kWh"
+                    )
+                },
+            ]
+        case .energyGaugeCard:
+            [
+                .init("Needle") {
+                    HAEnergyGaugeCard(
+                        value: 0.6,
+                        valueText: "2.7 kWh",
+                        name: "Net imported from the grid",
+                        info: "This card indicates your grid energy usage.",
+                        levels: [HAGaugeLevel(level: -1, color: .purple), HAGaugeLevel(level: 0, color: .blue)]
+                    )
+                },
+                .init("Value") {
+                    HAEnergyGaugeCard(value: 64, valueText: "64 %", name: "Self-sufficiency", color: .green)
+                },
+                .init("Not calculated") {
+                    HAEnergyGaugeCard(fallback: "You have not produced any solar energy")
+                },
+            ]
+        case .energyGraphCard:
+            [
+                .init("With a chip") {
+                    HAEnergyGraphCard(title: "Gas consumption") {
+                        HAEnergyGraphChip("0.02 m³", tooltip: "Total 0.02 m³")
+                    } content: {
+                        Color.haNeutralQuietFill.frame(height: 120)
+                    }
+                },
+                .init("No data") {
+                    HAEnergyGraphCard(title: "Solar production", noDataText: "There is no data for this period.") {
+                        Color.clear.frame(height: 120)
+                    }
+                },
+            ]
+        case .energyDevicesChart:
+            [
+                .init("Bars") {
+                    HAEnergyDevicesChart(
+                        title: "Individual devices",
+                        items: [
+                            HAEnergyDevicesChartItem(
+                                id: "1",
+                                name: "Fridge",
+                                value: 1.2,
+                                valueText: "1.2 kWh",
+                                color: .orange
+                            ),
+                            HAEnergyDevicesChartItem(
+                                id: "2",
+                                name: "Washer",
+                                value: 0.4,
+                                valueText: "0.4 kWh",
+                                color: .blue
+                            ),
+                        ],
+                        unit: "kWh",
+                        totalLabel: "Total",
+                        totalText: { "\($0) kWh" },
+                        changeChartTypeLabel: "Change chart type",
+                        mode: .constant(.bar),
+                        hidden: .constant([])
+                    )
+                },
+            ]
+        case .energyDateSelection:
+            [
+                .init("A day") {
+                    HAEnergyDateSelection(
+                        title: "Fri, Dec 18",
+                        labels: HAEnergyDateSelectionLabels(
+                            selectPeriod: "Select time period",
+                            now: "Now",
+                            previous: "Previous",
+                            next: "Next",
+                            moreOptions: "More options",
+                            compare: "Compare data",
+                            combineSources: "Combine sources",
+                            downloadData: "Download data"
+                        ),
+                        isComparing: false,
+                        onPickPeriod: {},
+                        onNow: {},
+                        onPrevious: {},
+                        onNext: {},
+                        onToggleCompare: {},
+                        onDownload: {}
                     )
                 },
             ]

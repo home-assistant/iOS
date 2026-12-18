@@ -17,6 +17,9 @@ public struct HAStatisticsChart: View {
     private let unit: Calendar.Component
     private let domain: ClosedRange<Date>?
     private let axisLabel: ((Date) -> String)?
+    private let valueUnit: String?
+    private let isOutlined: Bool
+    private let showsLegend: Bool
 
     /// - Parameters:
     ///   - colors: Colour per contribution name, so a source keeps its colour across every bar.
@@ -27,6 +30,10 @@ public struct HAStatisticsChart: View {
     ///   - domain: The stretch the axis runs over, so that a stretch with few bars still reads as
     ///     the whole of it. `nil` fits the axis to the bars.
     ///   - axisLabel: What a mark of the axis says. `nil` writes its day and month.
+    ///   - valueUnit: Written over the value axis, as the frontend's energy charts name it.
+    ///   - isOutlined: Draws a bar lighter, as the frontend's energy charts fill theirs at half
+    ///     their colour inside a line of the full colour.
+    ///   - showsLegend: Leave it out for a caller that draws its own, as the energy cards do.
     public init(
         bars: [HAStatisticsBar],
         colors: [String: Color] = [:],
@@ -34,8 +41,14 @@ public struct HAStatisticsChart: View {
         timeZone: TimeZone = .current,
         unit: Calendar.Component = .day,
         domain: ClosedRange<Date>? = nil,
-        axisLabel: ((Date) -> String)? = nil
+        axisLabel: ((Date) -> String)? = nil,
+        valueUnit: String? = nil,
+        isOutlined: Bool = false,
+        showsLegend: Bool = true
     ) {
+        self.valueUnit = valueUnit
+        self.isOutlined = isOutlined
+        self.showsLegend = showsLegend
         self.bars = bars
         self.colors = colors
         self.height = height
@@ -65,11 +78,28 @@ public struct HAStatisticsChart: View {
                             x: .value("Period", bar.date, unit: unit),
                             y: .value("Value", contribution.value)
                         )
-                        .foregroundStyle(color(for: contribution.name))
+                        // Swift Charts draws no line around a bar: the half fill stands for both.
+                        .foregroundStyle(color(for: contribution.name).opacity(isOutlined ? 0.6 : 1))
                     }
                 }
             }
             .chartLegend(.hidden)
+            .chartYAxis {
+                AxisMarks(position: .leading) { _ in
+                    AxisGridLine()
+                    AxisValueLabel()
+                        .font(.system(size: 12))
+                }
+            }
+            .padding(.top, valueUnit == nil ? 0 : DesignSystem.Spaces.two)
+            .overlay(alignment: .topLeading) {
+                if let valueUnit {
+                    Text(valueUnit)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color(uiColor: .label))
+                        .padding(.leading, DesignSystem.Spaces.three)
+                }
+            }
             .modify { chart in
                 if let domain {
                     chart.chartXScale(domain: domain)
@@ -94,7 +124,7 @@ public struct HAStatisticsChart: View {
             }
             .frame(height: height)
 
-            if contributionNames.count > 1 {
+            if showsLegend, contributionNames.count > 1 {
                 FlowLayout(spacing: DesignSystem.Spaces.oneAndHalf) {
                     ForEach(contributionNames, id: \.self) { name in
                         HStack(spacing: DesignSystem.Spaces.half) {

@@ -4655,6 +4655,144 @@ public enum L10n {
       public static var usage: String { return L10n.tr("Localizable", "native_home.energy.usage") }
       /// Water
       public static var water: String { return L10n.tr("Localizable", "native_home.energy.water") }
+      public enum Balance {
+        /// Total energy exported: %@
+        public static func exported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.exported", String(describing: p1))
+        }
+        /// Total energy imported: %@
+        public static func imported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.imported", String(describing: p1))
+        }
+        /// Net energy exported: %@
+        public static func netExport(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.net_export", String(describing: p1))
+        }
+        /// Net energy imported: %@
+        public static func netImport(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.net_import", String(describing: p1))
+        }
+      }
+      public enum Card {
+        /// Individual devices detail
+        public static var devicesDetail: String { return L10n.tr("Localizable", "native_home.energy.card.devices_detail") }
+        /// Energy flow
+        public static var energyFlow: String { return L10n.tr("Localizable", "native_home.energy.card.energy_flow") }
+        /// Gas consumption
+        public static var gasConsumption: String { return L10n.tr("Localizable", "native_home.energy.card.gas_consumption") }
+        /// Gas flow
+        public static var gasFlow: String { return L10n.tr("Localizable", "native_home.energy.card.gas_flow") }
+        /// Current gas flow
+        public static var gasFlowNow: String { return L10n.tr("Localizable", "native_home.energy.card.gas_flow_now") }
+        /// Grid energy balance
+        public static var gridBalance: String { return L10n.tr("Localizable", "native_home.energy.card.grid_balance") }
+        /// Current power flow
+        public static var powerFlow: String { return L10n.tr("Localizable", "native_home.energy.card.power_flow") }
+        /// Power profile
+        public static var powerProfile: String { return L10n.tr("Localizable", "native_home.energy.card.power_profile") }
+        /// Solar production
+        public static var solarProduction: String { return L10n.tr("Localizable", "native_home.energy.card.solar_production") }
+        /// Water consumption
+        public static var waterConsumption: String { return L10n.tr("Localizable", "native_home.energy.card.water_consumption") }
+        /// Water flow
+        public static var waterFlow: String { return L10n.tr("Localizable", "native_home.energy.card.water_flow") }
+        /// Current water flow
+        public static var waterFlowNow: String { return L10n.tr("Localizable", "native_home.energy.card.water_flow_now") }
+      }
+      public enum Compare {
+        /// You are comparing the period %@ with the period %@
+        public static func info(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.compare.info", String(describing: p1), String(describing: p2))
+        }
+        /// (Compare previous period)
+        public static var previousPeriod: String { return L10n.tr("Localizable", "native_home.energy.compare.previous_period") }
+        /// (Compare previous year)
+        public static var previousYear: String { return L10n.tr("Localizable", "native_home.energy.compare.previous_year") }
+      }
+      public enum Date {
+        /// Combine sources
+        public static var combineSources: String { return L10n.tr("Localizable", "native_home.energy.date.combine_sources") }
+        /// Compare data
+        public static var compare: String { return L10n.tr("Localizable", "native_home.energy.date.compare") }
+        /// Download data
+        public static var downloadData: String { return L10n.tr("Localizable", "native_home.energy.date.download_data") }
+        /// Last 12 months
+        public static var last12Months: String { return L10n.tr("Localizable", "native_home.energy.date.last12_months") }
+        /// Last 365 days
+        public static var last365Days: String { return L10n.tr("Localizable", "native_home.energy.date.last365_days") }
+        /// More options
+        public static var moreOptions: String { return L10n.tr("Localizable", "native_home.energy.date.more_options") }
+        /// Next
+        public static var next: String { return L10n.tr("Localizable", "native_home.energy.date.next") }
+        /// Now
+        public static var now: String { return L10n.tr("Localizable", "native_home.energy.date.now") }
+        /// Previous
+        public static var previous: String { return L10n.tr("Localizable", "native_home.energy.date.previous") }
+        /// Select time period
+        public static var selectPeriod: String { return L10n.tr("Localizable", "native_home.energy.date.select_period") }
+        /// This quarter
+        public static var thisQuarter: String { return L10n.tr("Localizable", "native_home.energy.date.this_quarter") }
+      }
+      public enum Gauge {
+        /// Entity not found
+        public static var entityNotFound: String { return L10n.tr("Localizable", "native_home.energy.gauge.entity_not_found") }
+        /// Low-carbon electricity consumed
+        public static var lowCarbonConsumed: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_consumed") }
+        /// Consumed low-carbon electricity couldn't be calculated
+        public static var lowCarbonNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_not_calculated") }
+        /// This card indicates how much of the electricity consumed by your home was generated using non-fossil fuels like solar, wind, and nuclear. The higher, the better!
+        public static var lowCarbonTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_tooltip") }
+        /// Net imported from the grid
+        public static var netConsumedGrid: String { return L10n.tr("Localizable", "native_home.energy.gauge.net_consumed_grid") }
+        /// Net exported to the grid
+        public static var netReturnedGrid: String { return L10n.tr("Localizable", "native_home.energy.gauge.net_returned_grid") }
+        /// If the needle is in the purple, you exported more energy to the grid than you imported from it. If it's in the blue, you imported more energy from the grid than you exported.
+        public static var neutralityColors: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_colors") }
+        /// Grid neutrality could not be calculated
+        public static var neutralityNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_not_calculated") }
+        /// This card indicates your grid energy usage.
+        public static var neutralityTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_tooltip") }
+        /// You have not produced any solar energy
+        public static var notProducedSolar: String { return L10n.tr("Localizable", "native_home.energy.gauge.not_produced_solar") }
+        /// Self-consumed solar energy
+        public static var selfConsumedSolar: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_consumed_solar") }
+        /// Self-sufficiency
+        public static var selfSufficiency: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency") }
+        /// Self-sufficiency couldn't be calculated
+        public static var selfSufficiencyNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency_not_calculated") }
+        /// This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).
+        public static var selfSufficiencyTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency_tooltip") }
+        /// If this number is typically very low, indicating excess solar production, you might want to consider charging a home battery or electric car from your solar panels at times of high solar production.
+        public static var solarConsumedBatteryTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_battery_tooltip") }
+        /// Self-consumed solar energy couldn't be calculated
+        public static var solarConsumedNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_not_calculated") }
+        /// This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid.
+        public static var solarConsumedTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_tooltip") }
+      }
+      public enum Graph {
+        /// Change chart type
+        public static var changeChartType: String { return L10n.tr("Localizable", "native_home.energy.graph.change_chart_type") }
+        /// Net grid cost %@
+        public static func netCost(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.net_cost", String(describing: p1))
+        }
+        /// There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard.
+        public static var noData: String { return L10n.tr("Localizable", "native_home.energy.graph.no_data") }
+        /// There is no data for this period.
+        public static var noDataPeriod: String { return L10n.tr("Localizable", "native_home.energy.graph.no_data_period") }
+        /// Production %@
+        public static func production(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.production", String(describing: p1))
+        }
+        /// Total %@
+        public static func total(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.total", String(describing: p1))
+        }
+        /// Total produced %@
+        public static func totalProduced(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.total_produced", String(describing: p1))
+        }
+      }
       public enum Period {
         /// Day
         public static var day: String { return L10n.tr("Localizable", "native_home.energy.period.day") }
@@ -4664,6 +4802,74 @@ public enum L10n {
         public static var week: String { return L10n.tr("Localizable", "native_home.energy.period.week") }
         /// Year
         public static var year: String { return L10n.tr("Localizable", "native_home.energy.period.year") }
+      }
+      public enum Phrase {
+        /// Battery total
+        public static var batteryTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.battery_total") }
+        /// Gas total
+        public static var gasTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.gas_total") }
+        /// Grid total
+        public static var gridTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.grid_total") }
+        /// Low-carbon
+        public static var lowCarbon: String { return L10n.tr("Localizable", "native_home.energy.phrase.low_carbon") }
+        /// %@ charged
+        public static func namedBatteryCharged(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_battery_charged", String(describing: p1))
+        }
+        /// %@ discharged
+        public static func namedBatteryDischarged(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_battery_discharged", String(describing: p1))
+        }
+        /// %@ consumed
+        public static func namedGridConsumed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_consumed", String(describing: p1))
+        }
+        /// %@ exported
+        public static func namedGridExported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_exported", String(describing: p1))
+        }
+        /// %@ imported
+        public static func namedGridImported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_imported", String(describing: p1))
+        }
+        /// Over-reported consumption
+        public static var overReportedConsumption: String { return L10n.tr("Localizable", "native_home.energy.phrase.over_reported_consumption") }
+        /// Solar total
+        public static var solarTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.solar_total") }
+        /// Total costs
+        public static var totalCosts: String { return L10n.tr("Localizable", "native_home.energy.phrase.total_costs") }
+        /// %@ (untracked)
+        public static func untracked(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.untracked", String(describing: p1))
+        }
+        /// Untracked consumption
+        public static var untrackedConsumption: String { return L10n.tr("Localizable", "native_home.energy.phrase.untracked_consumption") }
+        /// Water total
+        public static var waterTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.water_total") }
+      }
+      public enum Table {
+        /// Cost
+        public static var cost: String { return L10n.tr("Localizable", "native_home.energy.table.cost") }
+        /// Energy
+        public static var energy: String { return L10n.tr("Localizable", "native_home.energy.table.energy") }
+        /// Previous cost
+        public static var previousCost: String { return L10n.tr("Localizable", "native_home.energy.table.previous_cost") }
+        /// Previous energy
+        public static var previousEnergy: String { return L10n.tr("Localizable", "native_home.energy.table.previous_energy") }
+        /// Source
+        public static var source: String { return L10n.tr("Localizable", "native_home.energy.table.source") }
+      }
+      public enum View {
+        /// Electricity
+        public static var electricity: String { return L10n.tr("Localizable", "native_home.energy.view.electricity") }
+        /// Gas
+        public static var gas: String { return L10n.tr("Localizable", "native_home.energy.view.gas") }
+        /// Now
+        public static var now: String { return L10n.tr("Localizable", "native_home.energy.view.now") }
+        /// Summary
+        public static var summary: String { return L10n.tr("Localizable", "native_home.energy.view.summary") }
+        /// Water
+        public static var water: String { return L10n.tr("Localizable", "native_home.energy.view.water") }
       }
     }
     public enum Error {
