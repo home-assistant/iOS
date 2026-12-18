@@ -357,13 +357,13 @@ struct NativeEnergyCardView: View {
                 isOutlined: true,
                 showsLegend: false
             )
-            HAEnergyChartLegend(
-                // A series with nothing in the stretch has no place in the legend.
-                items: series.filter { $0.points.contains { $0.value != 0 } }.map {
-                    HAEnergyChartLegendItem(id: $0.id, name: $0.name, color: $0.color, value: legendValues[$0.id])
-                },
-                hidden: $hidden
-            )
+            let items = series.filter { $0.points.contains { $0.value != 0 } }.map {
+                HAEnergyChartLegendItem(id: $0.id, name: $0.name, color: $0.color, value: legendValues[$0.id])
+            }
+            // One series needs no legend, as in the frontend's charts.
+            if items.count > 1 {
+                HAEnergyChartLegend(items: items, hidden: $hidden)
+            }
         }
     }
 
