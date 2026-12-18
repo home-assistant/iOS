@@ -34,6 +34,11 @@ final class NativeHomeViewModel: ObservableObject {
     /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
     /// labels. Whoever hosts the pages says so.
     @Published var usesVerticalBar = false
+    /// The theme the native home is drawn in: the one the user chose in their profile, or the
+    /// server's default, as the frontend applies it. `nil` until the server's are known.
+    @Published private(set) var themePalette: HAThemePalette?
+    /// The mode the theme draws in whatever the device's, `nil` to follow it.
+    @Published private(set) var themeColorScheme: ColorScheme?
     /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
     var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
     /// The user's own dashboards, by the first component of their address, with how each is kept
@@ -511,6 +516,16 @@ final class NativeHomeViewModel: ObservableObject {
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
         )
         dashboard = generator.home
+        let palette = context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
+        if palette != themePalette {
+            // Set where colours read it before the views that draw them are rebuilt.
+            HAThemeStore.current = palette
+            themePalette = palette
+        }
+        let scheme = context.appColorScheme(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
+        if scheme != themeColorScheme {
+            themeColorScheme = scheme
+        }
         router.dashboardDidChange()
     }
 

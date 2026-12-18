@@ -10,6 +10,12 @@ struct DashboardCardView: View {
     let card: HADashboardCard
 
     var body: some View {
+        // A card can name a theme of its own (`theme:`), which it is drawn in.
+        content
+            .dashboardTheme(card.raw["theme"]?.stringValue)
+    }
+
+    @ViewBuilder private var content: some View {
         let states = context.states
         switch card.content {
         case let .heading(heading):

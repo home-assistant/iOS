@@ -23,6 +23,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     /// The cost sensors core keeps for energy sources priced by an entity or a number, and the
     /// integrations that forecast solar.
     case energyInfo = "energy/info"
+    /// The server's themes, and which it gives everyone.
+    case themes = "frontend/get_themes"
     /// The controls the server predicts the user reaches for at this time of day.
     case commonControls = "usage_prediction/common_control"
     /// What the frontend saved for the user under a key: favorites, hidden entities, shortcuts.

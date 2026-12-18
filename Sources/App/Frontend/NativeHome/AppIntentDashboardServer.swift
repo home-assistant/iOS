@@ -37,6 +37,8 @@ struct AppIntentDashboardServer: DashboardServerAsking {
             try await GetEntityIconsAppIntent(serverId: serverId).perform().value
         case .energyPreferences:
             try await GetEnergyPreferencesAppIntent(serverId: serverId).perform().value
+        case .themes:
+            try await GetThemesAppIntent(serverId: serverId).perform().value
         case .commonControls:
             try await GetCommonControlsAppIntent(serverId: serverId).perform().value
         case .entityOrder:

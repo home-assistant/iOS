@@ -12,6 +12,12 @@ struct DashboardSectionView: View {
     var alignsWithBackground = false
 
     var body: some View {
+        // A section can name a theme of its own, which its cards are drawn in.
+        sectionBody
+            .dashboardTheme(section.theme)
+    }
+
+    @ViewBuilder private var sectionBody: some View {
         // The section's background is its container's, as in the frontend (`section-container`):
         // it takes a little space around the cards, in a rounded panel.
         let background = section.background

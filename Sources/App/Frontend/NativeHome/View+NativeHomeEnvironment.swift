@@ -6,6 +6,7 @@ extension View {
     /// its cards frame.
     func nativeHomeEnvironment(_ viewModel: NativeHomeViewModel) -> some View {
         environmentObject(viewModel.context)
+            .modifier(NativeHomeThemeModifier(viewModel: viewModel))
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }

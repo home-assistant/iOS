@@ -6,7 +6,7 @@ import Testing
 /// change what is sent.
 struct NativeHomeVocabularyTests {
     @Test func frontendUserDataAndTranslationsAreNamedAsTheServerNamesThem() {
-        #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language"])
+        #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language", "theme"])
         #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == ["entity", "entity_component", "title"])
     }
 
@@ -44,7 +44,7 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 33)
+        #expect(DashboardServerCommand.allCases.count == 34)
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

@@ -17,6 +17,8 @@ public enum DashboardServerQuestion: Hashable, Sendable {
     /// The icons integrations give their entities.
     case entityIcons
     case energyPreferences
+    /// The server's themes.
+    case themes
     /// The entities the server predicts the user will want at hand.
     case commonControls
     /// The order the user sorted the entities in.

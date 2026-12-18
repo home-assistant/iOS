@@ -31,6 +31,7 @@ public final class DashboardGenerator {
             platformIcons: data.platformIcons,
             wording: data.wording(fallbackLanguage: fallbackLanguage)
         )
+        context.themes = data.themes
         resolvedViews = [:]
         home = resolver(context).homeDashboard(options: data.strategyOptions)
     }

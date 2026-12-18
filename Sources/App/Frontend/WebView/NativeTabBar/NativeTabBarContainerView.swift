@@ -47,6 +47,13 @@ struct NativeTabBarContainerView: View {
     }
 
     private func tabView(avatar: UIImage) -> some View {
+        tabs(avatar: avatar)
+            // Everything native under the tabs, their bar and what they present is drawn in the
+            // server's theme.
+            .nativeHomeTheme(nativeHome.isEnabled ? viewModel.nativeHome : nil)
+    }
+
+    private func tabs(avatar: UIImage) -> some View {
         TabView(selection: Binding(
             get: { viewModel.selection },
             set: { viewModel.didSelect($0) }

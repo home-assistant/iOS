@@ -23,6 +23,10 @@ public struct DashboardServerData {
         public static let entityOrder = "entity_order"
         public static let locale = "locale"
         public static let translations = "translations"
+        /// `frontend/get_themes`: the server's themes and its default ones.
+        public static let themes = "themes"
+        /// The theme the user chose in their profile, under the `theme` key of their data.
+        public static let themeSettings = "theme_settings"
     }
 
     public init() {}
@@ -51,6 +55,10 @@ public struct DashboardServerData {
     /// What the energy dashboard is set up to read, in full.
     public private(set) var energy = EnergyDashboardPreferences()
     public private(set) var predictedCommonControls: [String]?
+    /// The server's themes; none, the frontend's own, until it says.
+    public private(set) var themes = DashboardThemes()
+    /// The theme the user chose; `nil` when they never chose.
+    public private(set) var themeSettings: ThemeSettings?
     /// The frontend's system data, by key: the user's favorites, hidden entities and shortcuts.
     public private(set) var systemData: [String: HADashboardValue] = [:]
     /// The icons integrations give their own entities, as `frontend/get_icons` answers.
@@ -103,6 +111,8 @@ public struct DashboardServerData {
         entityOrder = responses[Key.entityOrder]?.stringArrayValue ?? entityOrder
         locale = responses[Key.locale] ?? locale
         translations = responses[Key.translations]?.objectValue?.compactMapValues(\.stringValue) ?? translations
+        themes = responses[Key.themes].map(DashboardThemes.init(value:)) ?? themes
+        themeSettings = responses[Key.themeSettings].map(ThemeSettings.init(value:)) ?? themeSettings
     }
 
     /// How this server and its user want things written.

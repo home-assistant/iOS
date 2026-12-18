@@ -20,7 +20,12 @@ public extension FrontendColors {
     /// `color.globals.ts` (for example the `--ha-color-*` core palette) cannot
     /// be resolved and fall back to `.clear`.
     var color: Color {
+        #if os(watchOS)
         Self.adaptiveColor(light: lightColor, dark: darkColor)
+        #else
+        // The theme of where it is drawn, else the frontend's default.
+        Color(UIColor.haThemed(rawValue, fallback: UIColor(Self.adaptiveColor(light: lightColor, dark: darkColor))))
+        #endif
     }
 }
 

@@ -95,4 +95,23 @@ struct DashboardLoaderTests {
         #expect(await DashboardLoader(server: server).activeRepairsCount() == 2)
         #expect(await DashboardLoader(server: Server([:])).activeRepairsCount() == nil)
     }
+
+    @Test func theThemesAndTheUsersChoiceAreKeptAndRead() async throws {
+        let server = Server([
+            .areas: [],
+            .entities: ["entities": []],
+            .themes: ["themes": ["Ocean": ["primary-color": "#0b5394"]], "default_theme": "Ocean"],
+            .frontendUserData(.theme): ["value": ["theme": "Ocean", "dark": true]],
+        ])
+        let responses = try #require(await DashboardLoader(server: server).registryResponses(
+            over: [:],
+            components: [],
+            fallbackLanguage: "en"
+        ))
+        var data = DashboardServerData()
+        data.applyRegistries(responses)
+        #expect(data.themes.defaultTheme == "Ocean")
+        #expect(data.themes.themes["Ocean"]?.variables == ["primary-color": "#0b5394"])
+        #expect(data.themeSettings == ThemeSettings(theme: "Ocean", dark: true))
+    }
 }

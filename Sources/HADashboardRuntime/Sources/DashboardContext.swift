@@ -48,6 +48,17 @@ public final class DashboardContext: ObservableObject {
     /// Reads what a set of entities did over the last hours, newest first, as the server's logbook
     /// tells it. Set by whoever hosts the dashboard.
     public var loadLogbook: (_ entityIds: [String], _ hours: Int) async -> [HADashboardValue] = { _, _ in [] }
+    /// The server's themes, which a view, a section or a card can name to be drawn in.
+    public var themes = DashboardThemes() {
+        didSet {
+            if themes != oldValue {
+                themesVersion += 1
+            }
+        }
+    }
+
+    /// Counts the changes to ``themes``, for what is worked out of them to know when to redo it.
+    public private(set) var themesVersion = 0
     /// Everything one context did over the day before a moment, oldest first: what an action,
     /// automation or script led to. `nil` when the server could not be asked.
     public var loadLogbookContext: (_ contextId: String, _ until: Date) async -> [HADashboardValue]? = { _, _ in nil }

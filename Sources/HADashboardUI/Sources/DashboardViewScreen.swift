@@ -15,6 +15,12 @@ public struct DashboardViewScreen: View {
     private static let maximumColumnWidth = HADashboardColumns.maximumColumnWidth
 
     public var body: some View {
+        // A view can name a theme of its own, in place of the dashboard's.
+        screen
+            .dashboardTheme(view.theme)
+    }
+
+    private var screen: some View {
         GeometryReader { proxy in
             ScrollView {
                 if let statusMessage {

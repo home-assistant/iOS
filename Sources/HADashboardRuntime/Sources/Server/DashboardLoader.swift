@@ -70,6 +70,8 @@ public struct DashboardLoader: Sendable {
         async let savedSettings = systemData()
         async let orderValue = server.answer(to: .entityOrder)
         async let wording = wording(fallbackLanguage: fallbackLanguage)
+        async let themesValue = server.answer(to: .themes)
+        async let themeValue = server.answer(to: .frontendUserData(.theme))
 
         guard let areasValue = await areasValue, let entitiesValue = await entitiesValue else {
             return nil
@@ -90,6 +92,13 @@ public struct DashboardLoader: Sendable {
         // An answer that did not come leaves the order there was.
         if let order = await orderValue {
             fresh[Key.entityOrder] = order
+        }
+        // An answer that did not come leaves the themes there were.
+        if let themes = await themesValue {
+            fresh[Key.themes] = themes
+        }
+        if let theme = await themeValue {
+            fresh[Key.themeSettings] = theme["value"] ?? .null
         }
         let (locale, translations) = await wording
         fresh[Key.locale] = locale ?? fresh[Key.locale]
