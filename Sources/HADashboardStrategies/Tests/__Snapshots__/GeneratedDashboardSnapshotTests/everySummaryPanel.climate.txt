@@ -1,0 +1,98 @@
+{
+  "max_columns" : 2,
+  "path" : "climate",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "heading" : "Ground floor",
+          "icon" : "mdi:home-floor-0",
+          "type" : "heading"
+        },
+        {
+          "heading" : "Living room",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/home/areas-living_room"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "sensor.living_room_temperature",
+          "features" : [
+            {
+              "type" : "trend-graph"
+            }
+          ],
+          "name" : "Temperature",
+          "type" : "tile"
+        },
+        {
+          "entity" : "sensor.living_room_humidity",
+          "features" : [
+            {
+              "type" : "trend-graph"
+            }
+          ],
+          "name" : "Humidity",
+          "type" : "tile"
+        },
+        {
+          "entity" : "climate.thermostat",
+          "features" : [
+            {
+              "type" : "target-temperature"
+            }
+          ],
+          "type" : "tile"
+        },
+        {
+          "heading" : "Kitchen",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/home/areas-kitchen"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "binary_sensor.kitchen_window",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "Upstairs",
+          "icon" : "mdi:home-floor-1",
+          "type" : "heading"
+        },
+        {
+          "heading" : "Bedroom",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/home/areas-bedroom"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "cover.bedroom_blind",
+          "features" : [
+            {
+              "type" : "cover-open-close"
+            }
+          ],
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    }
+  ],
+  "type" : "sections"
+}

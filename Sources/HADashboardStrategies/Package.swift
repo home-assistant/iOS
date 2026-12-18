@@ -16,12 +16,24 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.4.0"),
+        // For the tests only, at the version the app resolves.
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],
     targets: [
         .target(
             name: "HADashboardStrategies",
             dependencies: ["HADashboardKit"],
             path: "Sources"
+        ),
+        .testTarget(
+            name: "HADashboardStrategiesTests",
+            dependencies: [
+                "HADashboardStrategies",
+                "HADashboardKit",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            path: "Tests",
+            exclude: ["__Snapshots__"]
         ),
     ]
 )

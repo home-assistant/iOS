@@ -1,0 +1,58 @@
+{
+  "badges" : [
+
+  ],
+  "header" : {
+    "badges_position" : "bottom"
+  },
+  "max_columns" : 2,
+  "path" : "areas-garage",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "heading" : "Security",
+          "icon" : "mdi:security",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/security?historyBack=1"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "camera.driveway",
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 2
+          },
+          "show_name" : false,
+          "show_state" : false,
+          "type" : "picture-entity"
+        },
+        {
+          "entity" : "lock.garage",
+          "features" : [
+            {
+              "type" : "lock-commands"
+            }
+          ],
+          "type" : "tile"
+        },
+        {
+          "entity" : "cover.garage_door",
+          "features" : [
+            {
+              "type" : "cover-open-close"
+            }
+          ],
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    }
+  ],
+  "subview" : true,
+  "title" : "Garage",
+  "type" : "sections"
+}

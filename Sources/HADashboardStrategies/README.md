@@ -57,9 +57,20 @@ Two things differ from the frontend on purpose:
   `HomeDashboardStrings`, which the caller fills from its own translations. The frontend's are not
   available outside it.
 
-## Building
+## Building and testing
 
 ```bash
 cd Sources/HADashboardStrategies
 swift build
+swift test
 ```
+
+The tests use `Tests/FixtureHome.swift`, a home with floors, areas, devices and the awkward cases
+(a device in an area through its parent, entities without a device or a registry entry, a hidden
+entity, a light group). `EntityFilterTests` and `HomeShortcutItemTests` port the frontend's own
+tests; the rest check what each strategy generates. `GeneratedDashboardSnapshotTests` writes every
+generated view out as JSON into `Tests/__Snapshots__`; after a deliberate change, re-record them
+with `SNAPSHOT_TESTING_RECORD=all swift test` and review the diff.
+
+`Examples/HADashboardStrategiesDemo` is an app that shows the generated dashboards of fixture homes
+as an outline. See its README.

@@ -1,0 +1,79 @@
+[
+  {
+    "icon" : "mdi:home",
+    "path" : "overview",
+    "strategy" : {
+      "home_panel" : true,
+      "type" : "home-overview"
+    }
+  },
+  {
+    "path" : "areas-living_room",
+    "strategy" : {
+      "area" : "living_room",
+      "home_panel" : true,
+      "type" : "home-area"
+    },
+    "subview" : true,
+    "title" : "Living room"
+  },
+  {
+    "path" : "areas-kitchen",
+    "strategy" : {
+      "area" : "kitchen",
+      "home_panel" : true,
+      "type" : "home-area"
+    },
+    "subview" : true,
+    "title" : "Kitchen"
+  },
+  {
+    "path" : "areas-bedroom",
+    "strategy" : {
+      "area" : "bedroom",
+      "home_panel" : true,
+      "type" : "home-area"
+    },
+    "subview" : true,
+    "title" : "Bedroom"
+  },
+  {
+    "path" : "areas-garage",
+    "strategy" : {
+      "area" : "garage",
+      "home_panel" : true,
+      "type" : "home-area"
+    },
+    "subview" : true,
+    "title" : "Garage"
+  },
+  {
+    "path" : "areas-attic",
+    "strategy" : {
+      "area" : "attic",
+      "home_panel" : true,
+      "type" : "home-area"
+    },
+    "subview" : true,
+    "title" : "Attic"
+  },
+  {
+    "icon" : "mdi:multimedia",
+    "path" : "media-players",
+    "strategy" : {
+      "type" : "home-media-players"
+    },
+    "subview" : true,
+    "title" : "Media players"
+  },
+  {
+    "icon" : "mdi:devices",
+    "path" : "other-devices",
+    "strategy" : {
+      "home_panel" : true,
+      "type" : "home-other-devices"
+    },
+    "subview" : true,
+    "title" : "Devices"
+  }
+]

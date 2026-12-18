@@ -1,0 +1,108 @@
+{
+  "panels": ["home", "light", "climate", "security", "maintenance", "energy"],
+  "components": ["logbook", "usage_prediction"],
+  "predicted_common_controls": ["light.kitchen", "camera.driveway", "switch.coffee_machine"],
+  "energy_prefs": {
+    "energy_sources": [
+      { "type": "grid", "stat_energy_from": "sensor.grid_import" },
+      { "type": "battery", "stat_soc": "sensor.home_battery_soc" }
+    ]
+  },
+  "floor_registry": [
+    { "floor_id": "ground", "name": "Ground floor", "level": 0 },
+    { "floor_id": "upstairs", "name": "Upstairs", "level": 1 }
+  ],
+  "area_registry": [
+    {
+      "area_id": "living_room",
+      "name": "Living room",
+      "icon": "mdi:sofa",
+      "floor_id": "ground",
+      "temperature_entity_id": "sensor.living_room_temperature",
+      "humidity_entity_id": "sensor.living_room_humidity"
+    },
+    { "area_id": "kitchen", "name": "Kitchen", "icon": "mdi:stove", "floor_id": "ground" },
+    { "area_id": "bedroom", "name": "Bedroom", "icon": "mdi:bed", "floor_id": "upstairs" },
+    { "area_id": "office", "name": "Office", "icon": "mdi:desk", "floor_id": "upstairs" },
+    { "area_id": "garage", "name": "Garage", "icon": "mdi:garage" }
+  ],
+  "device_registry": [
+    { "id": "dev_ceiling", "name": "Ceiling light", "area_id": "living_room" },
+    { "id": "dev_thermostat", "name": "Thermostat", "area_id": "living_room" },
+    { "id": "dev_climate_sensor", "name": "Climate sensor", "area_id": "living_room" },
+    { "id": "dev_tv", "name": "TV", "name_by_user": "Living room TV", "area_id": "living_room" },
+    { "id": "dev_coffee", "name": "Coffee machine", "area_id": "kitchen" },
+    { "id": "dev_kitchen_window", "name": "Window sensor", "area_id": "kitchen" },
+    { "id": "dev_dishwasher", "name": "Dishwasher", "area_id": "kitchen" },
+    { "id": "dev_bedroom_lamp", "name": "Bedroom lamp", "area_id": "bedroom" },
+    { "id": "dev_blind", "name": "Blind", "area_id": "bedroom" },
+    { "id": "dev_desk_lamp", "name": "Desk lamp", "area_id": "office" },
+    { "id": "dev_speaker", "name": "Office speaker", "area_id": "office" },
+    { "id": "dev_garage_door", "name": "Garage door", "area_id": "garage" },
+    { "id": "dev_camera", "name": "Driveway camera", "area_id": "garage" },
+    { "id": "dev_printer", "name": "Printer" }
+  ],
+  "entity_registry_display": {
+    "entity_categories": { "0": "config", "1": "diagnostic" },
+    "entities": [
+      { "ei": "light.living_room_ceiling", "di": "dev_ceiling", "pl": "hue" },
+      { "ei": "light.living_room_lamp", "ai": "living_room", "pl": "tplink" },
+      { "ei": "climate.thermostat", "di": "dev_thermostat", "pl": "nest" },
+      { "ei": "sensor.living_room_temperature", "di": "dev_climate_sensor", "pl": "zha" },
+      { "ei": "sensor.living_room_humidity", "di": "dev_climate_sensor", "pl": "zha" },
+      { "ei": "sensor.climate_sensor_battery", "di": "dev_climate_sensor", "pl": "zha" },
+      { "ei": "media_player.living_room_tv", "di": "dev_tv", "pl": "cast" },
+      { "ei": "scene.movie_night", "ai": "living_room", "pl": "homeassistant" },
+      { "ei": "automation.lights_at_sunset", "ai": "living_room", "pl": "automation" },
+      { "ei": "light.kitchen", "ai": "kitchen", "pl": "hue" },
+      { "ei": "switch.coffee_machine", "di": "dev_coffee", "pl": "tuya" },
+      { "ei": "sensor.coffee_machine_firmware", "di": "dev_coffee", "pl": "tuya", "ec": 0 },
+      { "ei": "binary_sensor.kitchen_window", "di": "dev_kitchen_window", "pl": "zha" },
+      { "ei": "binary_sensor.dishwasher_problem", "di": "dev_dishwasher", "pl": "home_connect" },
+      { "ei": "light.bedroom_lamp", "di": "dev_bedroom_lamp", "pl": "hue" },
+      { "ei": "cover.bedroom_blind", "di": "dev_blind", "pl": "somfy" },
+      { "ei": "light.desk_lamp", "di": "dev_desk_lamp", "pl": "hue" },
+      { "ei": "media_player.office_speaker", "di": "dev_speaker", "pl": "sonos" },
+      { "ei": "cover.garage_door", "di": "dev_garage_door", "pl": "ratgdo" },
+      { "ei": "camera.driveway", "di": "dev_camera", "pl": "unifiprotect" },
+      { "ei": "lock.garage", "ai": "garage", "pl": "nuki" },
+      { "ei": "alarm_control_panel.home", "pl": "manual" },
+      { "ei": "binary_sensor.hallway_smoke", "pl": "zha" },
+      { "ei": "sensor.printer_ink", "di": "dev_printer", "pl": "ipp" },
+      { "ei": "sensor.printer_status", "di": "dev_printer", "pl": "ipp", "ec": 1 },
+      { "ei": "weather.home", "pl": "met" },
+      { "ei": "person.alex", "pl": "person" },
+      { "ei": "zone.home", "pl": "zone" }
+    ]
+  },
+  "states": [
+    { "entity_id": "light.living_room_ceiling", "state": "on", "attributes": { "supported_color_modes": ["brightness"] } },
+    { "entity_id": "light.living_room_lamp", "state": "off", "attributes": { "supported_color_modes": ["onoff"] } },
+    { "entity_id": "climate.thermostat", "state": "heat", "attributes": { "supported_features": 1 } },
+    { "entity_id": "sensor.living_room_temperature", "state": "21.5", "attributes": { "device_class": "temperature" } },
+    { "entity_id": "sensor.living_room_humidity", "state": "45", "attributes": { "device_class": "humidity" } },
+    { "entity_id": "sensor.climate_sensor_battery", "state": "12", "attributes": { "device_class": "battery" } },
+    { "entity_id": "media_player.living_room_tv", "state": "playing" },
+    { "entity_id": "scene.movie_night", "state": "2026-12-01T20:00:00+00:00" },
+    { "entity_id": "automation.lights_at_sunset", "state": "on" },
+    { "entity_id": "light.kitchen", "state": "on", "attributes": { "supported_color_modes": ["color_temp"] } },
+    { "entity_id": "switch.coffee_machine", "state": "off" },
+    { "entity_id": "sensor.coffee_machine_firmware", "state": "1.2" },
+    { "entity_id": "binary_sensor.kitchen_window", "state": "off", "attributes": { "device_class": "window" } },
+    { "entity_id": "binary_sensor.dishwasher_problem", "state": "on", "attributes": { "device_class": "problem" } },
+    { "entity_id": "light.bedroom_lamp", "state": "off", "attributes": { "supported_color_modes": ["hs"] } },
+    { "entity_id": "cover.bedroom_blind", "state": "open", "attributes": { "device_class": "blind", "supported_features": 3 } },
+    { "entity_id": "light.desk_lamp", "state": "on", "attributes": { "supported_color_modes": ["brightness"] } },
+    { "entity_id": "media_player.office_speaker", "state": "idle" },
+    { "entity_id": "cover.garage_door", "state": "closed", "attributes": { "device_class": "garage", "supported_features": 3 } },
+    { "entity_id": "camera.driveway", "state": "idle" },
+    { "entity_id": "lock.garage", "state": "locked" },
+    { "entity_id": "alarm_control_panel.home", "state": "disarmed" },
+    { "entity_id": "binary_sensor.hallway_smoke", "state": "off", "attributes": { "device_class": "smoke" } },
+    { "entity_id": "sensor.printer_ink", "state": "40" },
+    { "entity_id": "sensor.printer_status", "state": "idle" },
+    { "entity_id": "weather.home", "state": "sunny" },
+    { "entity_id": "person.alex", "state": "home" },
+    { "entity_id": "zone.home", "state": "1" }
+  ]
+}

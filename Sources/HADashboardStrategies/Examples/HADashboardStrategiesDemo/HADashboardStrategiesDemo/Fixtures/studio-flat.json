@@ -1,0 +1,36 @@
+{
+  "panels": ["home", "light", "climate", "security", "maintenance"],
+  "components": [],
+  "floor_registry": [],
+  "area_registry": [
+    { "area_id": "studio", "name": "Studio", "icon": "mdi:home" },
+    { "area_id": "bathroom", "name": "Bathroom", "icon": "mdi:shower" }
+  ],
+  "device_registry": [
+    { "id": "dev_strip", "name": "LED strip", "area_id": "studio" },
+    { "id": "dev_heater", "name": "Heater", "area_id": "studio" },
+    { "id": "dev_fan", "name": "Bathroom fan", "area_id": "bathroom" },
+    { "id": "dev_leak", "name": "Leak sensor", "area_id": "bathroom" },
+    { "id": "dev_speaker", "name": "Speaker" }
+  ],
+  "entity_registry_display": {
+    "entities": [
+      { "ei": "light.led_strip", "di": "dev_strip", "pl": "wled" },
+      { "ei": "climate.heater", "di": "dev_heater", "pl": "tado" },
+      { "ei": "fan.bathroom", "di": "dev_fan", "pl": "shelly" },
+      { "ei": "binary_sensor.bathroom_leak", "di": "dev_leak", "pl": "zha" },
+      { "ei": "sensor.leak_sensor_battery", "di": "dev_leak", "pl": "zha" },
+      { "ei": "media_player.speaker", "di": "dev_speaker", "pl": "sonos" },
+      { "ei": "zone.home", "pl": "zone" }
+    ]
+  },
+  "states": [
+    { "entity_id": "light.led_strip", "state": "on", "attributes": { "supported_color_modes": ["rgb"] } },
+    { "entity_id": "climate.heater", "state": "off", "attributes": { "supported_features": 1 } },
+    { "entity_id": "fan.bathroom", "state": "off", "attributes": { "supported_features": 1 } },
+    { "entity_id": "binary_sensor.bathroom_leak", "state": "off", "attributes": { "device_class": "moisture" } },
+    { "entity_id": "sensor.leak_sensor_battery", "state": "64", "attributes": { "device_class": "battery" } },
+    { "entity_id": "media_player.speaker", "state": "paused" },
+    { "entity_id": "zone.home", "state": "0" }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "max_columns" : 3,
+  "path" : "security",
+  "sections" : [
+    {
+      "cards" : [
+        {
+          "heading" : "Favorites",
+          "heading_style" : "title",
+          "type" : "heading"
+        },
+        {
+          "entity" : "camera.driveway",
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 2
+          },
+          "show_name" : false,
+          "show_state" : false,
+          "type" : "picture-entity"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "Ground floor",
+          "icon" : "mdi:home-floor-0",
+          "type" : "heading"
+        },
+        {
+          "heading" : "Kitchen",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/home/areas-kitchen"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "binary_sensor.kitchen_window",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "Other areas",
+          "type" : "heading"
+        },
+        {
+          "heading" : "Garage",
+          "heading_style" : "subtitle",
+          "tap_action" : {
+            "action" : "navigate",
+            "navigation_path" : "/home/areas-garage"
+          },
+          "type" : "heading"
+        },
+        {
+          "entity" : "camera.driveway",
+          "grid_options" : {
+            "columns" : 6,
+            "rows" : 2
+          },
+          "show_name" : false,
+          "show_state" : false,
+          "type" : "picture-entity"
+        },
+        {
+          "entity" : "lock.garage",
+          "type" : "tile"
+        },
+        {
+          "entity" : "cover.garage_door",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    },
+    {
+      "cards" : [
+        {
+          "heading" : "Other devices",
+          "type" : "heading"
+        },
+        {
+          "entity" : "alarm_control_panel.home",
+          "type" : "tile"
+        },
+        {
+          "entity" : "binary_sensor.hallway_smoke",
+          "type" : "tile"
+        }
+      ],
+      "column_span" : 2,
+      "type" : "grid"
+    }
+  ],
+  "sidebar" : {
+    "content_label" : "Devices",
+    "sections" : [
+      {
+        "cards" : [
+          {
+            "heading" : "Active alerts",
+            "heading_style" : "title",
+            "type" : "heading"
+          },
+          {
+            "alert_color" : "red",
+            "entity" : "binary_sensor.hallway_smoke",
+            "grid_options" : {
+              "columns" : 12
+            },
+            "type" : "alert",
+            "visibility" : [
+              {
+                "condition" : "state",
+                "entity" : "binary_sensor.hallway_smoke",
+                "state" : "on"
+              }
+            ]
+          }
+        ],
+        "type" : "grid",
+        "visibility" : [
+          {
+            "condition" : "or",
+            "conditions" : [
+              {
+                "condition" : "state",
+                "entity" : "binary_sensor.hallway_smoke",
+                "state" : "on"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cards" : [
+          {
+            "heading" : "Activity",
+            "heading_style" : "title",
+            "type" : "heading"
+          },
+          {
+            "grid_options" : {
+              "columns" : 12
+            },
+            "hours_to_show" : 24,
+            "target" : {
+              "entity_id" : [
+                "camera.driveway",
+                "alarm_control_panel.home",
+                "lock.garage",
+                "cover.garage_door",
+                "binary_sensor.kitchen_window",
+                "binary_sensor.hallway_smoke",
+                "person.bruno"
+              ]
+            },
+            "type" : "logbook"
+          }
+        ],
+        "type" : "grid"
+      }
+    ],
+    "sidebar_label" : "Activity"
+  },
+  "type" : "sections"
+}
