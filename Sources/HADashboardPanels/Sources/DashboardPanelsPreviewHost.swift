@@ -1,9 +1,11 @@
 import HADashboardUI
 import SwiftUI
 
-/// A host with no server behind it, for previews, tests and the demo app: the preview fixtures'
-/// states, no history, no energy, no issues and no discovered devices. What a page would present
-/// is only recorded.
+/// A host with no server behind it, for previews, tests and the demo app: the states, history,
+/// activity, energy statistics, issues and discovered devices of ``DashboardPanelsPreviewFixtures``.
+/// What a page would present is only recorded, and what it would change on the server is not.
+///
+/// What it answers with can be changed for a page that should draw an empty or failed state.
 @MainActor
 public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     public let context: DashboardContext
@@ -12,8 +14,15 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     @Published public var lastHistoryTarget: HistoryTarget?
     /// The names of what pages said has no native version, newest last.
     @Published public private(set) var unavailable: [String] = []
+    /// Whether the history and the activity can be read; `false` draws the pages' failure.
+    public var canReadHistory = true
+    public var energyPreferences = DashboardPanelsPreviewFixtures.energyPreferences
+    public var currency: String? = "EUR"
+    /// The issues the repairs page lists; `nil` draws its failure.
+    public var repairsPage: RepairsPage? = DashboardPanelsPreviewFixtures.repairs
+    public var discoveredFlows = DashboardPanelsPreviewFixtures.discoveredFlows
 
-    public init(context: DashboardContext = DashboardPreviewFixtures.context) {
+    public init(context: DashboardContext = DashboardPanelsPreviewFixtures.context) {
         self.context = context
     }
 
@@ -39,24 +48,26 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     }
 
     public func history(of entityIds: [String], in interval: DateInterval) async -> [String: [DashboardHistoryPoint]]? {
-        [:]
+        guard canReadHistory else {
+            return nil
+        }
+        return Dictionary(uniqueKeysWithValues: entityIds.map { entityId in
+            (entityId, DashboardPanelsPreviewFixtures.history(of: entityId, in: interval))
+        })
     }
 
     public func logbook(of entityIds: [String], in interval: DateInterval) async -> [HADashboardValue]? {
-        []
-    }
-
-    public var energyPreferences: EnergyDashboardPreferences {
-        EnergyDashboardPreferences()
-    }
-
-    public var currency: String? {
-        nil
+        canReadHistory ? DashboardPanelsPreviewFixtures.logbook(of: entityIds, in: interval) : nil
     }
 
     public func energyChanges(of statisticIds: [String], in interval: DateInterval, period: EnergyPeriod) async
         -> EnergyChanges? {
-        nil
+        DashboardPanelsPreviewFixtures.energyChanges(
+            of: statisticIds,
+            from: interval.start,
+            to: interval.end,
+            step: period == .day ? .hour : .day
+        )
     }
 
     public func energyChanges(
@@ -64,7 +75,18 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
         in range: EnergyDateRange,
         period: EnergyStatisticsPeriod
     ) async -> EnergyChanges? {
-        nil
+        let step: Calendar.Component = switch period {
+        case .fiveMinutes: .minute
+        case .hour: .hour
+        case .day: .day
+        case .month: .month
+        }
+        return DashboardPanelsPreviewFixtures.energyChanges(
+            of: statisticIds,
+            from: range.start,
+            to: range.end,
+            step: step
+        )
     }
 
     public func energyInfo() async -> EnergyInfo {
@@ -72,11 +94,11 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     }
 
     public func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
-        [:]
+        DashboardPanelsPreviewFixtures.energyMetadata.filter { statisticIds.contains($0.key) }
     }
 
     public func repairs() async -> RepairsPage? {
-        RepairsPage(issues: [])
+        repairsPage
     }
 
     public func setIgnored(_ isIgnored: Bool, issue: RepairsIssue) async -> String? {
@@ -84,11 +106,15 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     }
 
     public var discoveredFlowIds: [String] {
-        []
+        discoveredFlows.map(\.flowId)
     }
 
     public func discoveredDevices() async -> DiscoveredDevicesPage {
-        DiscoveredDevicesPage(flows: [], translations: [:]) { $0 }
+        DiscoveredDevicesPage(
+            flows: discoveredFlows,
+            translations: [:],
+            integrationName: context.presenter.integrationName
+        )
     }
 
     public func ignore(_ row: DiscoveredDeviceRow) async -> String? {
