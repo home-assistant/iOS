@@ -138,7 +138,9 @@ class MacBridgeStatusItemCallbackInfoImpl: MacBridgeStatusItemCallbackInfo {
     }
 
     var isActive: Bool {
-        NSApp.normalAppWindows.contains { window in
+        // A window that another app covers stays visible, so a click on the status item
+        // after Cmd-Tab must bring it to the front, not hide it.
+        NSApp.isActive && NSApp.normalAppWindows.contains { window in
             window.isVisible && !window.isMiniaturized
         }
     }
