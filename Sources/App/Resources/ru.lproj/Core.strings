@@ -33,7 +33,7 @@
 "common::state::very_high" = "Очень высокий";
 "common::state::very_low" = "Очень низкий";
 "common::state::yes" = "Да";
-"component::ai_task::title" = "AI task";
+"component::ai_task::title" = "Задача ИИ";
 "component::airzone::entity::select::sleep_times::state::off" = "Выключено";
 "component::alarm_control_panel::entity_component::_::state::armed" = "Под охраной";
 "component::alarm_control_panel::entity_component::_::state::armed_away" = "Охрана (не дома)";
