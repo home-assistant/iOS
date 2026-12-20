@@ -29,6 +29,9 @@ public struct ModeSelectFeature: Equatable, Sendable {
     public let menuIcon: MaterialDesignIcons?
     /// How the modes are put in order before the feature's own choice of them.
     let order: ModeSelectOrder
+    /// The modes of a feature that offers the same ones to every entity, such as a fan's two
+    /// directions, rather than the ones the entity lists.
+    let fixedModes: [String]?
 
     /// The feature of a kind, for the kinds that pick a mode.
     public init?(kind: HADashboardCardFeatureKind) {
@@ -93,6 +96,13 @@ public struct ModeSelectFeature: Equatable, Sendable {
                 "fan_speed", "fan_speed_list", .vacuum, .setFanSpeed,
                 feature: VacuumFeature.fanSpeed.rawValue, menuIcon: .fanIcon
             )
+        case .fanDirection:
+            // A fan turns one of two ways, whatever it lists: the frontend's `FAN_DIRECTIONS`.
+            self.init(
+                "direction", "direction", .fan, .setDirection,
+                feature: FanFeature.direction.rawValue, defaultStyle: .icons,
+                fixedModes: FanDirection.allCases.map(\.rawValue)
+            )
         case .lightEffect:
             // An effect is set by turning the light on with it.
             self.init(
@@ -117,7 +127,8 @@ public struct ModeSelectFeature: Equatable, Sendable {
         menuIcon: MaterialDesignIcons? = nil,
         defaultStyle: HADashboardCardFeatureStyle = .dropdown,
         order: ModeSelectOrder = .server,
-        domains: Set<Domain>? = nil
+        domains: Set<Domain>? = nil,
+        fixedModes: [String]? = nil
     ) {
         self.attribute = attribute
         self.modesAttribute = modesAttribute
@@ -131,6 +142,7 @@ public struct ModeSelectFeature: Equatable, Sendable {
         self.showsLabel = showsLabel
         self.menuIcon = menuIcon
         self.order = order
+        self.fixedModes = fixedModes
     }
 
     public static func == (lhs: ModeSelectFeature, rhs: ModeSelectFeature) -> Bool {
@@ -147,7 +159,7 @@ public struct ModeSelectFeature: Equatable, Sendable {
         if let requiredFeature, !attributes.supports(requiredFeature) {
             return false
         }
-        return !attributes.strings(modesAttribute).isEmpty
+        return fixedModes != nil || !attributes.strings(modesAttribute).isEmpty
     }
 
     /// Whether the modes are drawn as a row of icons, for the style the feature asks for.
@@ -162,11 +174,18 @@ public struct ModeSelectFeature: Equatable, Sendable {
 
     /// The modes to pick from: the entity's, in order, limited to the ones the feature chose.
     public func modes(of entity: HAEntity, chosen: [String]?) -> [String] {
-        let modes = order.sorted(DashboardEntityAttributes(entity).strings(modesAttribute))
+        let modes = order.sorted(fixedModes ?? DashboardEntityAttributes(entity).strings(modesAttribute))
         guard let chosen else {
             return modes
         }
         return chosen.filter(modes.contains)
+    }
+
+    /// The icon a mode has when the entity's integration gives it none: the one Home Assistant
+    /// gives the attribute's value for every entity of the domain, as `ha-attribute-icon` falls
+    /// back to.
+    public func defaultIcon(for mode: String) -> MaterialDesignIcons? {
+        domain == .fan && attribute == "direction" ? FanDirection(rawValue: mode)?.icon : nil
     }
 
     /// What the action that sets a mode is sent with, besides the entity.

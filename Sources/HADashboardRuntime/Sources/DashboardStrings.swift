@@ -262,6 +262,46 @@ public struct DashboardStrings {
     public var mediaBrowse = "Browse media"
     public var mediaJoin = "Join"
     public var mediaSoundMode = "Sound mode"
+    // The features under a tile: `ui.card.*`, `ui.common.*` and `ui.card_features.*`.
+    public var mediaVolume = "Volume"
+    public var mediaVolumeMuteOn = "Volume mute"
+    public var mediaVolumeMuteOff = "Volume unmute"
+    public var lightHue = "Hue"
+    public var lightSaturation = "Saturation"
+    public var lightColorTemperature = "Color temperature"
+    public var fanOscillate = "Oscillate"
+    public var yes = "Yes"
+    public var no = "No"
+    public var timerStart = "Start"
+    public var timerRestart = "Restart"
+    public var timerPause = "Pause"
+    public var timerCancel = "Cancel"
+    public var timerFinish = "Finish"
+    public var timerPresets = "Presets"
+    /// What a preset's button does, by the duration it says.
+    public var timerStartPreset: (_ duration: String) -> String = { "Start timer for \($0)" }
+    public var forecastEmpty = "No forecast data available"
+    /// What an `area-controls` button does to the area's entities of its kind: `isOn` turns them
+    /// on or opens them, else off or closed.
+    public var areaControl: (_ control: AreaControlDomain, _ isOn: Bool) -> String = { control, isOn in
+        let verb = control.domain == .cover ? (isOn ? "Open" : "Close") : (isOn ? "Turn on" : "Turn off")
+        return switch control {
+        case .light: "\(verb) area lights"
+        case .fan: "\(verb) area fans"
+        case .switch: "\(verb) area switches"
+        case .coverAwning: "\(verb) area awnings"
+        case .coverBlind: "\(verb) area blinds"
+        case .coverCurtain: "\(verb) area curtains"
+        case .coverDamper: "\(verb) area dampers"
+        case .coverDoor: "\(verb) area doors"
+        case .coverGarage: "\(verb) garage door"
+        case .coverGate: "\(verb) area gates"
+        case .coverShade: "\(verb) area shades"
+        case .coverShutter: "\(verb) area shutters"
+        case .coverWindow: "\(verb) area windows"
+        }
+    }
+
     // A weather entity's details.
     public var weatherAirPressure = "Air pressure"
     public var weatherHumidity = "Humidity"

@@ -10,6 +10,8 @@ public enum WeatherPresentation {
         public let temperature: Double?
         public let low: Double?
         public let precipitation: Double?
+        /// How likely precipitation is, in percent.
+        public let precipitationProbability: Double?
         /// `nil` when the forecast does not say, which reads as day.
         public let isDaytime: Bool?
 
@@ -22,6 +24,7 @@ public enum WeatherPresentation {
             self.temperature = value["temperature"]?.doubleValue
             self.low = value["templow"]?.doubleValue
             self.precipitation = value["precipitation"]?.doubleValue
+            self.precipitationProbability = value["precipitation_probability"]?.doubleValue
             self.isDaytime = value["is_daytime"]?.boolValue
         }
 
@@ -31,7 +34,8 @@ public enum WeatherPresentation {
             temperature: Double? = nil,
             low: Double? = nil,
             precipitation: Double? = nil,
-            isDaytime: Bool? = nil
+            isDaytime: Bool? = nil,
+            precipitationProbability: Double? = nil
         ) {
             self.date = date
             self.condition = condition
@@ -39,6 +43,7 @@ public enum WeatherPresentation {
             self.low = low
             self.precipitation = precipitation
             self.isDaytime = isDaytime
+            self.precipitationProbability = precipitationProbability
         }
     }
 
