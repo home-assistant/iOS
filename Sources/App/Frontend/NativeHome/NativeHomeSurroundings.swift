@@ -1,4 +1,4 @@
-import HADashboardPanels
+import HADashboardPanelsKit
 import SwiftUI
 
 /// What everything the native home draws is drawn inside: the dashboard context, the server's

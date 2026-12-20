@@ -1,5 +1,5 @@
 import Foundation
-import HADashboardUI
+import HADashboardUIKit
 
 /// One of the server's notifications to its users: the frontend's `PersistentNotification`.
 struct NativeHomeNotification: Identifiable, Equatable {

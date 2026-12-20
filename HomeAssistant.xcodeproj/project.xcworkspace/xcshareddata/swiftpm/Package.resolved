@@ -1,5 +1,5 @@
 {
-  "originHash" : "8365443beddf48caeac801532bc14469138dd84e96dfc062fe0caf7301aedda7",
+  "originHash" : "d66145d82f71e97a97d1b84ad7fa252fbacbc352ece390caa942d9fd4f34d1f2",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,26 +132,26 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "750954c0412a871806340747a52dfb22a3d4b084",
-        "version" : "0.5.0"
+        "revision" : "d881db4f9f1292a1abbe6cdb9f08059b0ce33f96",
+        "version" : "0.6.0"
       }
     },
     {
-      "identity" : "hadesignsystem",
+      "identity" : "hadesignsystemkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bgoncal/HADesignSystem.git",
+      "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "979a8ed382398b129170678fdee9071287a56d8c",
-        "version" : "0.1.3"
+        "revision" : "48009bc092b75955e03da5701c876033dcd98e7b",
+        "version" : "0.2.0"
       }
     },
     {
-      "identity" : "haiconic",
+      "identity" : "haiconickit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bgoncal/HAIconic.git",
+      "location" : "https://github.com/bgoncal/HAIconicKit.git",
       "state" : {
-        "revision" : "c88b37075af4d9f193b0e339594fe56a19c32525",
-        "version" : "0.1.0"
+        "revision" : "64ac31fd210ccba778b40dfdc83ef8fafba13693",
+        "version" : "0.2.0"
       }
     },
     {
@@ -164,12 +164,12 @@
       }
     },
     {
-      "identity" : "havocabulary",
+      "identity" : "havocabularykit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bgoncal/HAVocabulary.git",
+      "location" : "https://github.com/bgoncal/HAVocabularyKit.git",
       "state" : {
-        "revision" : "15426c94e92b19432f9355a4023e854c47729165",
-        "version" : "0.1.1"
+        "revision" : "e07803ecfb5b57d6f99d590fcd009970ee52613d",
+        "version" : "0.2.0"
       }
     },
     {

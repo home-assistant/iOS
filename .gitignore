@@ -89,6 +89,3 @@ vendor/bundle
 /.claude/worktrees
 
 # Local SPM package transient files
-Sources/HADesignSystem/Package.resolved
-Sources/HADashboardStrategies/Package.resolved
-Sources/HADashboardUI/Package.resolved

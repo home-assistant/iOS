@@ -190,7 +190,7 @@ public class AppEnvironment {
             Current.onboardingObservation.needed(.unauthenticated(server.identifier.rawValue, statusCode))
         }
 
-        // Point the HADesignSystem package's injected environment at the app's localized strings and
+        // Point the HADesignSystemKit package's injected environment at the app's localized strings and
         // constants. Like HANetworking, the package can't import Shared (cycle), so it reads these
         // through `HADesignSystemEnvironment`.
         HADesignSystemEnvironment.current.strings = with(.init()) {

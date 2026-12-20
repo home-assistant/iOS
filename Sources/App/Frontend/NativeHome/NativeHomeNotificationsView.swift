@@ -1,4 +1,4 @@
-import HADashboardUI
+import HADashboardUIKit
 import Shared
 import SwiftUI
 

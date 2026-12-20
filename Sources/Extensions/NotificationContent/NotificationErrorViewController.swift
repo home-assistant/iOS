@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import PromiseKit
 import SFSafeSymbols
 import Shared

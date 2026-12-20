@@ -1,4 +1,4 @@
-import HADashboardUI
+import HADashboardUIKit
 import Shared
 
 /// The entries of the settings as the search finds them: Home Assistant's pages, and the app's

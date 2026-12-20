@@ -1,4 +1,4 @@
-import HADashboardUI
+import HADashboardUIKit
 import SwiftUI
 
 /// Puts the native home's theme in the environment of what it wraps, following it as it changes.

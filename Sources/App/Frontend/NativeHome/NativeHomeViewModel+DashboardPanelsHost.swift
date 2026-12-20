@@ -1,5 +1,5 @@
-import HADashboardPanels
-import HADashboardUI
+import HADashboardPanelsKit
+import HADashboardUIKit
 import SwiftUI
 
 /// The native home is what hosts the built-in pages: they read the server through it, keep their

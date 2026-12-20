@@ -1,4 +1,4 @@
-import HADashboardUI
+import HADashboardUIKit
 import Shared
 
 /// What a search is narrowed to, as the frontend's quick bar narrows it by its sections.

@@ -1,5 +1,5 @@
 import Foundation
-import HADashboardUI
+import HADashboardUIKit
 
 /// The server's notifications as its subscription tells them: what there was to begin with,
 /// kept up with every message since. The frontend's `NotificationStream`.

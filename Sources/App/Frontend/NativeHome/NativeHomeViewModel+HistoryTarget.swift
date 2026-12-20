@@ -1,5 +1,5 @@
 import Foundation
-import HADashboardUI
+import HADashboardUIKit
 
 extension NativeHomeViewModel {
     /// The sources the history page was last showing for this server, for it to open on again when

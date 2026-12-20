@@ -1,4 +1,4 @@
-import HADashboardPanels
+import HADashboardPanelsKit
 import Shared
 
 extension DashboardPanelStrings {

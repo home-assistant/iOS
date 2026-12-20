@@ -1,4 +1,4 @@
-import HADashboardUI
+import HADashboardUIKit
 import Shared
 
 /// What a direction of the wind is called in the user's language.

@@ -1,5 +1,5 @@
 import Foundation
-import HADashboardUI
+import HADashboardUIKit
 @testable import HomeAssistant
 import Testing
 

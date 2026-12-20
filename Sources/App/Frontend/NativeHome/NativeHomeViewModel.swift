@@ -940,8 +940,8 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
     }
 
     /// The cost sensors core keeps for priced energy sources.
-    func energyInfo() async -> HADashboardRuntime.EnergyInfo {
-        await HADashboardRuntime.EnergyInfo(costSensors: client.energyCostSensors())
+    func energyInfo() async -> HADashboardRuntimeKit.EnergyInfo {
+        await HADashboardRuntimeKit.EnergyInfo(costSensors: client.energyCostSensors())
     }
 
     func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {
