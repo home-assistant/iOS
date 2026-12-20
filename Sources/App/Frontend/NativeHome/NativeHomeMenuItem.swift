@@ -24,8 +24,11 @@ struct NativeHomeMenuItem: ToolbarContent {
 
     var body: some ToolbarContent {
         // The bell comes after the profile picture, which ends its own container, and before the
-        // menu. Where a phone gathers its bars at the side it goes there, under the picture.
-        sourcedBell
+        // menu. Where a phone gathers its bars at the side it goes there, under the picture. It is
+        // there only while there are notifications: with none, there is nothing for it to open.
+        if !viewModel.notifications.isEmpty {
+            sourcedBell
+        }
         // There the menu stays in the bar across the top, opposite the title: it is about the
         // page, not one of the app's destinations.
         if #available(iOS 27.1, *) {

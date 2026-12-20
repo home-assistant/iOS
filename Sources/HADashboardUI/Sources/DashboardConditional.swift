@@ -25,10 +25,12 @@ struct DashboardConditional<Content: View>: View {
             TimelineView(.everyMinute) { timeline in
                 if conditions.areMet(in: context.conditionContext(viewColumns: viewColumns, now: timeline.date)) {
                     content
+                        .transition(.haGrow)
                 }
             }
         } else if conditions.areMet(in: context.conditionContext(viewColumns: viewColumns)) {
             content
+                .transition(.haGrow)
         }
     }
 }

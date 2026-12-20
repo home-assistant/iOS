@@ -29,10 +29,12 @@ struct DashboardAnyConditional<Content: View>: View {
             TimelineView(.everyMinute) { timeline in
                 if isAnyMet(now: timeline.date) {
                     content
+                        .transition(.haGrow)
                 }
             }
         } else if isAnyMet(now: Date()) {
             content
+                .transition(.haGrow)
         }
     }
 
