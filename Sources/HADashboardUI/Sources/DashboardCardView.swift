@@ -112,8 +112,12 @@ struct DashboardCardView: View {
             )
         case let .iframe(iframe):
             DashboardIframeCardView(card: iframe)
-        case .alarmPanel, .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
-             .humidifier, .map, .pictureElements, .pictureGlance, .plantStatus, .statistic,
+        case let .alarmPanel(alarm):
+            DashboardAlarmPanelCardView(card: alarm, entity: states.observable(for: alarm.entity))
+        case let .plantStatus(plant):
+            DashboardPlantStatusCardView(card: plant, entity: states.observable(for: plant.entity))
+        case .calendar, .date, .distribution, .energy, .entityFilter, .error, .historyGraph,
+             .humidifier, .map, .pictureElements, .pictureGlance, .statistic,
              .statisticsGraph, .timerList, .todoList, .unknown:
             // Read by the parser and with no native view yet, or a custom card: said in place.
             DashboardUnsupportedCardView(type: card.type)
