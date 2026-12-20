@@ -3,6 +3,7 @@ import SwiftUI
 /// A section of a dashboard view: its cards on the section's grid. The app's side of the
 /// frontend's `hui-grid-section`.
 struct DashboardSectionView: View {
+    @EnvironmentObject private var context: DashboardContext
     let section: HADashboardSection
     /// How many columns of the view the section ends up spanning, which may be fewer than it
     /// asked for on a narrow screen. Its grid has twelve columns for each.
@@ -12,9 +13,36 @@ struct DashboardSectionView: View {
     var alignsWithBackground = false
 
     var body: some View {
+        // A section whose cards all have conditions is there only while one of them shows, so a
+        // hidden one leaves no gap (nor an empty panel) between the others, as in the frontend.
+        if let alternatives = Self.cardConditions(section.cards) {
+            DashboardAnyConditional(anyOf: alternatives, states: context.states) {
+                themedBody
+            }
+        } else {
+            themedBody
+        }
+    }
+
+    private var themedBody: some View {
         // A section can name a theme of its own, which its cards are drawn in.
         sectionBody
             .dashboardTheme(section.theme)
+    }
+
+    /// What decides whether each card shows: its visibility, and a `conditional` card's own
+    /// conditions. `nil` when a card always shows, or there are no cards, and so the section does.
+    static func cardConditions(_ cards: [HADashboardCard]) -> [[HADashboardCondition]]? {
+        let alternatives = cards.map { card in
+            if case let .conditional(conditional) = card.content {
+                return card.visibility + conditional.conditions
+            }
+            return card.visibility
+        }
+        guard !alternatives.isEmpty, alternatives.allSatisfy({ !$0.isEmpty }) else {
+            return nil
+        }
+        return alternatives
     }
 
     @ViewBuilder private var sectionBody: some View {

@@ -138,11 +138,24 @@ public struct HADashboardGrid: Layout {
             }
         }
 
+        // A row where nothing is drawn (every child in it hidden) takes no room, nor the gap after
+        // it, as hidden cards and sections take none in the frontend's grid.
+        var isDrawn = [Bool](repeating: false, count: rowCount)
+        for (index, placement) in placements.enumerated() where placement.hasFixedRows || measured[index] > 0 {
+            for row in placement.row ..< placement.row + placement.rowSpan {
+                isDrawn[row] = true
+            }
+        }
         var rowOffsets = [CGFloat](repeating: 0, count: rowCount)
         var offset: CGFloat = 0
+        var drawnRows = 0
         for row in 0 ..< rowCount {
             rowOffsets[row] = offset
+            guard isDrawn[row] else {
+                continue
+            }
             offset += rowHeights[row] + rowSpacing
+            drawnRows += 1
         }
 
         cache.frames = placements.enumerated().map { index, placement in
@@ -153,7 +166,7 @@ public struct HADashboardGrid: Layout {
                 height: measured[index]
             )
         }
-        cache.height = rowCount == 0 ? 0 : offset - rowSpacing
+        cache.height = drawnRows == 0 ? 0 : offset - rowSpacing
         cache.width = width
         cache.subviewCount = subviews.count
     }

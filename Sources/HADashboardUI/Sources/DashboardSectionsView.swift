@@ -56,7 +56,12 @@ struct DashboardSectionsView: View {
                 // A first section that opens with a heading comes closer to the header than the
                 // web's row gap: the heading carries the air of its own band above it, and the
                 // badges read as part of the page's top rather than a section of their own.
-                .padding(.bottom, hasHeader && opensWithHeading(sections) ? Self.headerGapReduction : .zero)
+                .padding(
+                    .bottom,
+                    hasHeader && opensWithHeading(shownSections(sections, conditions: conditions))
+                        ? Self.headerGapReduction
+                        : .zero
+                )
             HADashboardGrid(
                 columns: isStacked ? 1 : columnCount,
                 columnSpacing: columns.spacing,
@@ -107,6 +112,19 @@ struct DashboardSectionsView: View {
     }
 
     /// Whether the first section shown starts with a heading.
+    /// The sections showing now: a section whose cards all have conditions shows while one of
+    /// them holds (``DashboardSectionView``).
+    private func shownSections(
+        _ sections: [HADashboardSection],
+        conditions: HADashboardConditionContext
+    ) -> [HADashboardSection] {
+        sections.filter { section in
+            DashboardSectionView.cardConditions(section.cards).map { alternatives in
+                alternatives.contains { $0.areMet(in: conditions) }
+            } ?? true
+        }
+    }
+
     private func opensWithHeading(_ sections: [HADashboardSection]) -> Bool {
         guard let card = sections.first?.cards.first, case .heading = card.content else {
             return false
