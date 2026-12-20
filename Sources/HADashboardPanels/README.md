@@ -1,8 +1,8 @@
 # HADashboardPanels
 
 The pages a Home Assistant server offers beside its dashboards, drawn natively in SwiftUI: the calendar, the
-to-do lists, the energy dashboard, history, the logbook (activity), the map, and the settings pages for
-updates, repairs and discovered devices.
+to-do lists, the energy dashboard, history, the logbook (activity), the map, the media browser, the user's
+profile, and the settings pages for updates, repairs and discovered devices.
 
 It knows nothing of the app that shows it. A host conforms to `DashboardPanelsHost`: it hands over the
 `DashboardContext` (states, the server's answers, actions), what the pages read beyond it (history, logbook,

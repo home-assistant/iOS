@@ -74,6 +74,17 @@ public protocol DashboardPanelsHost: ObservableObject {
     /// The address of something the server serves, to play or show it on this device.
     func serverURL(_ path: String) async -> URL?
 
+    // MARK: Profile
+
+    /// Reads or changes what the profile shows: the server's answer, or what it said went wrong.
+    /// Once something that changes how the pages are drawn is saved
+    /// (``ProfileServerRequest/changesHowPagesAreDrawn``), the host reads again what it draws them
+    /// from, so the change shows on them.
+    func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
+    /// The user asked to log out from the profile. The app keeps its servers in its own settings,
+    /// so what that means is the host's to decide.
+    func logOut()
+
     // MARK: Settings
 
     /// The issues the integrations raised, for the repairs page. `nil` when the server could not

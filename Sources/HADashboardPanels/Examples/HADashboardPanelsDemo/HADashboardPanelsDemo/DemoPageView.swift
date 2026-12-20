@@ -44,6 +44,12 @@ struct DemoPageView: View {
             } menuItems: {
                 menuItem
             }
+        case .profile:
+            DashboardProfilePage(host: host, address: "/profile/general", title: page.title) {
+                closeItem
+            } menuItems: {
+                menuItem
+            }
         case .updates:
             settings { DashboardUpdatesPage(host: host) }
         case .repairs:

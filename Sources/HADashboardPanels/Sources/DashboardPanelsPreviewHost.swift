@@ -21,9 +21,14 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     /// The issues the repairs page lists; `nil` draws its failure.
     public var repairsPage: RepairsPage? = DashboardPanelsPreviewFixtures.repairs
     public var discoveredFlows = DashboardPanelsPreviewFixtures.discoveredFlows
+    /// What the profile reads and changes.
+    public let profileServer: DashboardProfilePreviewServer
+    /// How many times the profile asked to log out.
+    @Published public private(set) var logOutRequests = 0
 
     public init(context: DashboardContext = DashboardPanelsPreviewFixtures.context) {
         self.context = context
+        self.profileServer = DashboardProfilePreviewServer(language: context.presenter.wording.userData)
     }
 
     public func surroundings() -> some ViewModifier {
@@ -132,6 +137,14 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
 
     public func serverURL(_ path: String) async -> URL? {
         URL(string: path)
+    }
+
+    public func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        profileServer.answer(request)
+    }
+
+    public func logOut() {
+        logOutRequests += 1
     }
 
     /// The views as a menu in the bar.

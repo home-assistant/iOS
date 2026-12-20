@@ -49,6 +49,26 @@ struct DashboardPanelStringsTests {
         #expect(strings.repairsReportedBy("Demo") == "Reported by Demo")
     }
 
+    @Test func theProfilesStringsPutTheirValuesIn() {
+        #expect(strings.profileCurrentUser("Alex") == "You are currently logged in as Alex.")
+        #expect(strings.profileTimeZoneLocal("Europe/Amsterdam") == "Use your local time zone (Europe/Amsterdam)")
+        #expect(strings.profileTimeZoneServer("UTC") == "Use server time zone (UTC)")
+        #expect(strings.profileMFAConfirmDisable("Notify") == "Are you sure you want to disable Notify?")
+        #expect(strings.profileSessionsCreated("2 days ago") == "Created 2 days ago")
+        #expect(strings.profileSessionsExpires("in 3 days") == "Expires in 3 days")
+        #expect(strings.profileSessionsLastUsed("3 hours ago", "192.0.2.24") == "Last used 3 hours ago from 192.0.2.24")
+        #expect(strings.profileSessionsConfirmDeleteText("iOS app").hasPrefix(
+            "The refresh token for 'iOS app' will be permanently deleted."
+        ))
+        #expect(strings.profileSessionsConfirmDisableExpirationText("iOS app").hasPrefix(
+            "The refresh token for 'iOS app' will never expire."
+        ))
+        #expect(strings.profileAccessTokensCreated("yesterday") == "Created yesterday")
+        #expect(strings.profileAccessTokensCreatedTitle("Grafana") == "Token created: Grafana")
+        #expect(strings.profileAccessTokensConfirmDeleteText("Grafana")
+            == "Are you sure you want to delete the long-lived access token for Grafana?")
+    }
+
     @Test func aStringWithTwoValuesPutsThemInInOrder() {
         #expect(strings.energyCompareInfo("June", "May") == "You are comparing the period June with the period May")
         #expect(strings.repairsCreatedAtBy("2 days ago", "Demo") == "2 days ago by Demo")

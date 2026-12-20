@@ -25,6 +25,8 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
     case discoveredDevices = "discovered-devices"
     case mediaBrowser = "media-browser"
     case mediaBrowserFolder = "media-browser-folder"
+    case profileGeneral = "profile-general"
+    case profileSecurity = "profile-security"
 
     /// The page on a host of its own, as the app would show it.
     @MainActor
@@ -66,6 +68,18 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
             }
         case .mediaBrowser:
             DashboardMediaBrowserPage(host: host, address: "/media-browser/browser", title: "Media") {
+                Self.barItems
+            } menuItems: {
+                Self.menuItems
+            }
+        case .profileGeneral:
+            DashboardProfilePage(host: host, address: "/profile/general", title: "Profile") {
+                Self.barItems
+            } menuItems: {
+                Self.menuItems
+            }
+        case .profileSecurity:
+            DashboardProfilePage(host: host, address: "/profile/security", title: "Profile") {
                 Self.barItems
             } menuItems: {
                 Self.menuItems
@@ -113,6 +127,15 @@ enum DashboardPanelsSnapshotPage: String, CaseIterable {
                 DashboardDiscoveredDevicesPage(host: host)
             }
             .environmentObject(host.context)
+        }
+    }
+
+    /// How much of the page is drawn: a phone's screen, or all of a long settings page.
+    var size: CGSize {
+        switch self {
+        case .profileGeneral: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1800)
+        case .profileSecurity: CGSize(width: PanelSnapshotRenderer.phone.width, height: 1600)
+        default: PanelSnapshotRenderer.phone
         }
     }
 

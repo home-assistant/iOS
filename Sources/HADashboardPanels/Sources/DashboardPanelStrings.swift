@@ -219,6 +219,173 @@ public struct DashboardPanelStrings {
     public var mediaBrowserRetry = "Try again"
     public var mediaBrowserThisDevice = "This device"
     public var okLabel = "OK"
+    public var profileAccessTokensConfirmDeleteText: (String) -> String = { String(
+        format: "Are you sure you want to delete the long-lived access token for %@?",
+        $0
+    ) }
+    public var profileAccessTokensConfirmDeleteTitle = "Delete long-lived access token?"
+    public var profileAccessTokensCreate = "Create token"
+    /// "Created %@"
+    public var profileAccessTokensCreated: (String) -> String = { String(format: "Created %@", $0) }
+    /// "Token created: %@"
+    public var profileAccessTokensCreatedTitle: (String) -> String = { String(format: "Token created: %@", $0) }
+    public var profileAccessTokensCreateFailed = "Failed to create the access token."
+    public var profileAccessTokensDeleteFailed = "Failed to delete the access token."
+    public var profileAccessTokensDescription = """
+    Create long-lived access tokens to allow your scripts to interact with your Home Assistant instance. \
+    Each token will be valid for 10 years from creation. The following long-lived access tokens are \
+    currently active.
+    """
+    public var profileAccessTokensEmpty = "You have no long-lived access tokens yet."
+    public var profileAccessTokensGenerateQRCode = "Generate QR code"
+    public var profileAccessTokensHeader = "Long-lived access tokens"
+    public var profileAccessTokensLearnMore = "Learn how to make authenticated requests."
+    public var profileAccessTokensName = "Name"
+    public var profileAccessTokensNameExists = "A token with this name already exists."
+    public var profileAccessTokensPromptCopy = "Copy your access token. It will not be shown again."
+    public var profileAccentColor = "Accent color"
+    public var profileChangePassword = "Change password"
+    public var profileChangePasswordConfirm = "Confirm new password"
+    public var profileChangePasswordCurrent = "Current password"
+    public var profileChangePasswordDeleteFailed = "Not all devices could be logged out"
+    public var profileChangePasswordLogOutAll = "Do you want to log out from all devices?"
+    public var profileChangePasswordLogOutAllText = """
+    This will require you to log in again on all devices with your new password, including this one.
+    """
+    public var profileChangePasswordMismatch = "Entered new password values do not match"
+    public var profileChangePasswordNew = "New password"
+    public var profileChangePasswordNewIsOld = "New password must be different than current password"
+    public var profileChangePasswordSubmit = "Submit"
+    public var profileChangePasswordSuccess = "Password changed successfully"
+    public var profileCopied = "Copied to clipboard"
+    public var profileCopy = "Copy"
+    /// "You are currently logged in as %@."
+    public var profileCurrentUser: (String) -> String = { String(format: "You are currently logged in as %@.", $0) }
+    public var profileCustomizeSidebar = "Change the order and hide items from the sidebar"
+    public var profileDashboard = "Dashboard"
+    public var profileDashboardClimate = "Climate"
+    public var profileDashboardDescription = "Pick a default dashboard to show."
+    public var profileDashboardEnergy = "Energy"
+    public var profileDashboardHome = "Overview"
+    public var profileDashboardLight = "Lights"
+    public var profileDashboardLovelace = "Overview"
+    public var profileDashboardMaintenance = "Maintenance"
+    public var profileDashboardSecurity = "Security"
+    public var profileDashboardSystem = "Auto (use system settings)"
+    public var profileDateFormat = "Date format"
+    public var profileDateFormatDescription = "Choose how dates are formatted."
+    public var profileDateFormatDMY = "Day-Month-Year"
+    public var profileDateFormatMDY = "Month-Day-Year"
+    public var profileDateFormatYMD = "Year-Month-Day"
+    public var profileDelete = "Delete"
+    public var profileDeleteAll = "Delete all"
+    public var profileDisable = "Disable"
+    public var profileEdit = "Edit"
+    public var profileEntityIdPicker = "Display entity IDs in picker"
+    public var profileEntityIdPickerDescription = "Shows the full entity IDs when selecting entities from a menu list."
+    public var profileFirstWeekday = "First day of the week"
+    public var profileFirstWeekdayDescription = "Choose the starting day for calendars."
+    public var profileFormatLanguage = "Auto (use language setting)"
+    public var profileFormatSystem = "Use system locale"
+    public var profileGeneral = "General"
+    public var profileHelpTranslating = "Help translating"
+    public var profileIsOwner = "You are an owner."
+    public var profileLanguage = "Language"
+    public var profileLocalization = "Localization"
+    public var profileLocalizationDetail = """
+    These settings are tied to your account and control how dates, times, and numbers are displayed.
+    """
+    public var profileLogOut = "Log out"
+    public var profileLogOutText = "Are you sure you want to log out?"
+    public var profileLogOutTitle = "Log out?"
+    /// "Are you sure you want to disable %@?"
+    public var profileMFAConfirmDisable: (String) -> String = { String(
+        format: "Are you sure you want to disable %@?",
+        $0
+    ) }
+    public var profileMFAEnable = "Enable"
+    public var profileMFAHeader = "Multi-factor authentication modules"
+    public var profileNo = "No"
+    public var profileNumberFormat = "Number format"
+    public var profileNumberFormatDescription = "Choose how numbers are formatted."
+    public var profileNumberFormatNone = "None"
+    public var profilePrimaryColor = "Primary color"
+    public var profileSecurity = "Security"
+    public var profileSessionsAndroidApp = "Android app"
+    /// "The refresh token for '%@' will never expire. …"
+    public var profileSessionsConfirmDisableExpirationText: (String) -> String = { String(
+        format: """
+        The refresh token for '%@' will never expire. Disabling token expiration can reduce security. \
+        Only disable token expiration on devices that are infrequently used (+90 days between use).
+        """,
+        $0
+    ) }
+    public var profileSessionsConfirmDisableExpirationTitle = "Disable token expiration?"
+    public var profileSessionsConfirmDeleteAll = """
+    Are you sure you want to delete all refresh tokens? These associated devices will not have access \
+    anymore. Your current session and long-lived access tokens will not be deleted.
+    """
+    public var profileSessionsConfirmDeleteAllTitle = "Delete all refresh tokens?"
+    /// "The refresh token for '%@' will be permanently deleted. …"
+    public var profileSessionsConfirmDeleteText: (String) -> String = { String(
+        format: """
+        The refresh token for '%@' will be permanently deleted. This associated device will not have \
+        access anymore.
+        """,
+        $0
+    ) }
+    public var profileSessionsConfirmDeleteTitle = "Delete refresh token?"
+    /// "Created %@"
+    public var profileSessionsCreated: (String) -> String = { String(format: "Created %@", $0) }
+    public var profileSessionsCurrent = "Your current session"
+    public var profileSessionsDeleteAll = "Delete all tokens"
+    public var profileSessionsDeleteFailed = "Failed to delete the refresh token."
+    public var profileSessionsDescription = """
+    Each refresh token represents a login session. Refresh tokens will be automatically deleted when you \
+    log out. Unused refresh tokens will be automatically deleted after 90 days. The following refresh \
+    tokens are currently active for your account.
+    """
+    public var profileSessionsDisableExpiration = "Disable token expiration"
+    public var profileSessionsDisableExpirationFailed = "Failed to disable refresh token expiration"
+    public var profileSessionsEnableExpiration = "Enable token expiration"
+    public var profileSessionsEnableExpirationFailed = "Failed to enable refresh token expiration"
+    /// "Expires %@"
+    public var profileSessionsExpires: (String) -> String = { String(format: "Expires %@", $0) }
+    public var profileSessionsHeader = "Refresh tokens"
+    public var profileSessionsIOSApp = "iOS app"
+    /// "Last used %@ from %@"
+    public var profileSessionsLastUsed: (String, String) -> String = { String(
+        format: "Last used %@ from %@",
+        $0,
+        $1
+    ) }
+    public var profileSessionsNeverExpires = "Never expires"
+    public var profileSessionsNotUsed = "Has never been used"
+    public var profileTheme = "Theme"
+    public var profileThemeAuto = "Auto"
+    public var profileThemeDark = "Dark"
+    public var profileThemeLearnMore = "Learn about themes"
+    public var profileThemeLight = "Light"
+    public var profileThemeMode = "Theme mode"
+    public var profileThemeNoThemes = "No themes available."
+    public var profileThemeReset = "Reset"
+    public var profileThemeSaveFailed = "Unable to save theme settings to your user profile."
+    public var profileThemeUseDefault = "Use default theme"
+    public var profileTimeFormat = "Time format"
+    public var profileTimeFormat12 = "12 hours (AM/PM)"
+    public var profileTimeFormat24 = "24 hours"
+    public var profileTimeFormatDescription = "Choose how times are formatted."
+    public var profileTimeZone = "Time zone"
+    public var profileTimeZoneDescription = "Choose the time zone to use for displaying times."
+    /// "Use your local time zone (%@)"
+    public var profileTimeZoneLocal: (String) -> String = { String(format: "Use your local time zone (%@)", $0) }
+    /// "Use server time zone (%@)"
+    public var profileTimeZoneServer: (String) -> String = { String(format: "Use server time zone (%@)", $0) }
+    public var profileUserPreferences = "User preferences"
+    public var profileUserPreferencesDetail = """
+    The following settings are tied to your account and will persist across all sessions and devices.
+    """
+    public var profileYes = "Yes"
     /// "This stops working in version %@. Please address before upgrading."
     public var repairsBreaksInVersion: (String) -> String = { String(
         format: "This stops working in version %@. Please address before upgrading.",

@@ -8,7 +8,7 @@ import Testing
 import UIKit
 
 /// Draws every page on the fixture host, once it has read what it shows, in light and dark, at
-/// an iPhone 17 Pro's size.
+/// an iPhone 17 Pro's size (the whole of a long settings page, at its width).
 ///
 /// References were recorded on an iPhone 17 simulator running iOS 27.0, the one CI pins in
 /// `fastlane/lanes/testing.rb`. Other devices and OS versions draw text and bars slightly differently, so
@@ -41,7 +41,8 @@ struct DashboardPanelsSnapshotTests {
                 of: page.view()
                     .environment(\.locale, Locale(identifier: "en_US"))
                     .offlineImages(),
-                style: style
+                style: style,
+                size: page.size
             )
             assertSnapshot(
                 of: image,
