@@ -476,6 +476,39 @@ struct DashboardServerClient {
         }
     }
 
+    // MARK: - Profile
+
+    /// Reads or changes what the profile shows: the server's reply, or what it said went wrong.
+    func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        let command: DashboardServerCommand = switch request {
+        case .currentUser: .currentUser
+        case .userData: .frontendUserData
+        case .saveUserData: .setFrontendUserData
+        case .themes: .themes
+        case .panels: .panels
+        case .dashboards: .lovelaceDashboards
+        case .refreshTokens: .refreshTokens
+        case .changePassword: .changePassword
+        case .deleteRefreshToken: .deleteRefreshToken
+        case .deleteAllRefreshTokens: .deleteAllRefreshTokens
+        case .setRefreshTokenExpiry: .setRefreshTokenExpiry
+        case .createLongLivedAccessToken: .createLongLivedAccessToken
+        case .disableMFAModule: .deposeMFA
+        }
+        do {
+            // A password or a token is in what is sent and what comes back: neither is logged.
+            let reply = try await ProfileAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: request.data.jsonText ?? "{}"
+            ).perform().value
+            return .success(HADashboardValue(jsonText: reply) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.

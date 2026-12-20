@@ -56,6 +56,9 @@ final class NativeTabBarViewModel: ObservableObject {
             self?.overlayState.currentPath = address
         }
         nativeHome.router.didMove(to: overlayState.currentPath)
+        nativeHome.onLogOut = { [weak self] in
+            self?.appCoordinator().done { $0.showSettings() }
+        }
         return nativeHome
     }()
 
@@ -542,7 +545,9 @@ final class NativeTabBarViewModel: ObservableObject {
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
         // App Labs: the search tab stays up over news of the page it was opened from.
-        if selection == .search, tab == lastFrontendTab { return }
+        if selection == .search, tab == lastFrontendTab {
+            return
+        }
         selection = tab
         lastFrontendTab = tab
     }

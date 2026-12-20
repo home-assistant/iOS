@@ -5806,6 +5806,266 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "native_home.other_devices.all_organized.title") }
       }
     }
+    public enum Profile {
+      /// Accent color
+      public static var accentColor: String { return L10n.tr("Localizable", "native_home.profile.accent_color") }
+      /// Are you sure you want to delete the long-lived access token for %@?
+      public static func accessTokensConfirmDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_confirm_delete_text", String(describing: p1))
+      }
+      /// Delete long-lived access token?
+      public static var accessTokensConfirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_confirm_delete_title") }
+      /// Create token
+      public static var accessTokensCreate: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_create") }
+      /// Failed to create the access token.
+      public static var accessTokensCreateFailed: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_create_failed") }
+      /// Created %@
+      public static func accessTokensCreated(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_created", String(describing: p1))
+      }
+      /// Token created: %@
+      public static func accessTokensCreatedTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_created_title", String(describing: p1))
+      }
+      /// Failed to delete the access token.
+      public static var accessTokensDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_delete_failed") }
+      /// Create long-lived access tokens to allow your scripts to interact with your Home Assistant instance. Each token will be valid for 10 years from creation. The following long-lived access tokens are currently active.
+      public static var accessTokensDescription: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_description") }
+      /// You have no long-lived access tokens yet.
+      public static var accessTokensEmpty: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_empty") }
+      /// Generate QR code
+      public static var accessTokensGenerateQrCode: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_generate_qr_code") }
+      /// Long-lived access tokens
+      public static var accessTokensHeader: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_header") }
+      /// Learn how to make authenticated requests.
+      public static var accessTokensLearnMore: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_learn_more") }
+      /// Name
+      public static var accessTokensName: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_name") }
+      /// A token with this name already exists.
+      public static var accessTokensNameExists: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_name_exists") }
+      /// Copy your access token. It will not be shown again.
+      public static var accessTokensPromptCopy: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_prompt_copy") }
+      /// Change password
+      public static var changePassword: String { return L10n.tr("Localizable", "native_home.profile.change_password") }
+      /// Confirm new password
+      public static var changePasswordConfirm: String { return L10n.tr("Localizable", "native_home.profile.change_password_confirm") }
+      /// Current password
+      public static var changePasswordCurrent: String { return L10n.tr("Localizable", "native_home.profile.change_password_current") }
+      /// Not all devices could be logged out
+      public static var changePasswordDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.change_password_delete_failed") }
+      /// Do you want to log out from all devices?
+      public static var changePasswordLogOutAll: String { return L10n.tr("Localizable", "native_home.profile.change_password_log_out_all") }
+      /// This will require you to log in again on all devices with your new password, including this one.
+      public static var changePasswordLogOutAllText: String { return L10n.tr("Localizable", "native_home.profile.change_password_log_out_all_text") }
+      /// Entered new password values do not match
+      public static var changePasswordMismatch: String { return L10n.tr("Localizable", "native_home.profile.change_password_mismatch") }
+      /// New password
+      public static var changePasswordNew: String { return L10n.tr("Localizable", "native_home.profile.change_password_new") }
+      /// New password must be different than current password
+      public static var changePasswordNewIsOld: String { return L10n.tr("Localizable", "native_home.profile.change_password_new_is_old") }
+      /// Submit
+      public static var changePasswordSubmit: String { return L10n.tr("Localizable", "native_home.profile.change_password_submit") }
+      /// Password changed successfully
+      public static var changePasswordSuccess: String { return L10n.tr("Localizable", "native_home.profile.change_password_success") }
+      /// Copied to clipboard
+      public static var copied: String { return L10n.tr("Localizable", "native_home.profile.copied") }
+      /// Copy
+      public static var copy: String { return L10n.tr("Localizable", "native_home.profile.copy") }
+      /// You are currently logged in as %@.
+      public static func currentUser(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.current_user", String(describing: p1))
+      }
+      /// Change the order and hide items from the sidebar
+      public static var customizeSidebar: String { return L10n.tr("Localizable", "native_home.profile.customize_sidebar") }
+      /// Dashboard
+      public static var dashboard: String { return L10n.tr("Localizable", "native_home.profile.dashboard") }
+      /// Climate
+      public static var dashboardClimate: String { return L10n.tr("Localizable", "native_home.profile.dashboard_climate") }
+      /// Pick a default dashboard to show.
+      public static var dashboardDescription: String { return L10n.tr("Localizable", "native_home.profile.dashboard_description") }
+      /// Energy
+      public static var dashboardEnergy: String { return L10n.tr("Localizable", "native_home.profile.dashboard_energy") }
+      /// Overview
+      public static var dashboardHome: String { return L10n.tr("Localizable", "native_home.profile.dashboard_home") }
+      /// Lights
+      public static var dashboardLight: String { return L10n.tr("Localizable", "native_home.profile.dashboard_light") }
+      /// Overview
+      public static var dashboardLovelace: String { return L10n.tr("Localizable", "native_home.profile.dashboard_lovelace") }
+      /// Maintenance
+      public static var dashboardMaintenance: String { return L10n.tr("Localizable", "native_home.profile.dashboard_maintenance") }
+      /// Security
+      public static var dashboardSecurity: String { return L10n.tr("Localizable", "native_home.profile.dashboard_security") }
+      /// Auto (use system settings)
+      public static var dashboardSystem: String { return L10n.tr("Localizable", "native_home.profile.dashboard_system") }
+      /// Date format
+      public static var dateFormat: String { return L10n.tr("Localizable", "native_home.profile.date_format") }
+      /// Choose how dates are formatted.
+      public static var dateFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.date_format_description") }
+      /// Day-Month-Year
+      public static var dateFormatDmy: String { return L10n.tr("Localizable", "native_home.profile.date_format_dmy") }
+      /// Month-Day-Year
+      public static var dateFormatMdy: String { return L10n.tr("Localizable", "native_home.profile.date_format_mdy") }
+      /// Year-Month-Day
+      public static var dateFormatYmd: String { return L10n.tr("Localizable", "native_home.profile.date_format_ymd") }
+      /// Delete
+      public static var delete: String { return L10n.tr("Localizable", "native_home.profile.delete") }
+      /// Delete all
+      public static var deleteAll: String { return L10n.tr("Localizable", "native_home.profile.delete_all") }
+      /// Disable
+      public static var disable: String { return L10n.tr("Localizable", "native_home.profile.disable") }
+      /// Edit
+      public static var edit: String { return L10n.tr("Localizable", "native_home.profile.edit") }
+      /// Display entity IDs in picker
+      public static var entityIdPicker: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker") }
+      /// Shows the full entity IDs when selecting entities from a menu list.
+      public static var entityIdPickerDescription: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker_description") }
+      /// First day of the week
+      public static var firstWeekday: String { return L10n.tr("Localizable", "native_home.profile.first_weekday") }
+      /// Choose the starting day for calendars.
+      public static var firstWeekdayDescription: String { return L10n.tr("Localizable", "native_home.profile.first_weekday_description") }
+      /// Auto (use language setting)
+      public static var formatLanguage: String { return L10n.tr("Localizable", "native_home.profile.format_language") }
+      /// Use system locale
+      public static var formatSystem: String { return L10n.tr("Localizable", "native_home.profile.format_system") }
+      /// General
+      public static var general: String { return L10n.tr("Localizable", "native_home.profile.general") }
+      /// Help translating
+      public static var helpTranslating: String { return L10n.tr("Localizable", "native_home.profile.help_translating") }
+      /// You are an owner.
+      public static var isOwner: String { return L10n.tr("Localizable", "native_home.profile.is_owner") }
+      /// Language
+      public static var language: String { return L10n.tr("Localizable", "native_home.profile.language") }
+      /// Localization
+      public static var localization: String { return L10n.tr("Localizable", "native_home.profile.localization") }
+      /// These settings are tied to your account and control how dates, times, and numbers are displayed.
+      public static var localizationDetail: String { return L10n.tr("Localizable", "native_home.profile.localization_detail") }
+      /// Log out
+      public static var logOut: String { return L10n.tr("Localizable", "native_home.profile.log_out") }
+      /// Are you sure you want to log out?
+      public static var logOutText: String { return L10n.tr("Localizable", "native_home.profile.log_out_text") }
+      /// Log out?
+      public static var logOutTitle: String { return L10n.tr("Localizable", "native_home.profile.log_out_title") }
+      /// Are you sure you want to disable %@?
+      public static func mfaConfirmDisable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.mfa_confirm_disable", String(describing: p1))
+      }
+      /// Enable
+      public static var mfaEnable: String { return L10n.tr("Localizable", "native_home.profile.mfa_enable") }
+      /// Multi-factor authentication modules
+      public static var mfaHeader: String { return L10n.tr("Localizable", "native_home.profile.mfa_header") }
+      /// No
+      public static var no: String { return L10n.tr("Localizable", "native_home.profile.no") }
+      /// Number format
+      public static var numberFormat: String { return L10n.tr("Localizable", "native_home.profile.number_format") }
+      /// Choose how numbers are formatted.
+      public static var numberFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.number_format_description") }
+      /// None
+      public static var numberFormatNone: String { return L10n.tr("Localizable", "native_home.profile.number_format_none") }
+      /// Primary color
+      public static var primaryColor: String { return L10n.tr("Localizable", "native_home.profile.primary_color") }
+      /// Security
+      public static var security: String { return L10n.tr("Localizable", "native_home.profile.security") }
+      /// Android app
+      public static var sessionsAndroidApp: String { return L10n.tr("Localizable", "native_home.profile.sessions_android_app") }
+      /// Are you sure you want to delete all refresh tokens? These associated devices will not have access anymore. Your current session and long-lived access tokens will not be deleted.
+      public static var sessionsConfirmDeleteAll: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_all") }
+      /// Delete all refresh tokens?
+      public static var sessionsConfirmDeleteAllTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_all_title") }
+      /// The refresh token for '%@' will be permanently deleted. This associated device will not have access anymore.
+      public static func sessionsConfirmDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_text", String(describing: p1))
+      }
+      /// Delete refresh token?
+      public static var sessionsConfirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_title") }
+      /// The refresh token for '%@' will never expire. Disabling token expiration can reduce security. Only disable token expiration on devices that are infrequently used (+90 days between use).
+      public static func sessionsConfirmDisableExpirationText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_confirm_disable_expiration_text", String(describing: p1))
+      }
+      /// Disable token expiration?
+      public static var sessionsConfirmDisableExpirationTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_disable_expiration_title") }
+      /// Created %@
+      public static func sessionsCreated(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_created", String(describing: p1))
+      }
+      /// Your current session
+      public static var sessionsCurrent: String { return L10n.tr("Localizable", "native_home.profile.sessions_current") }
+      /// Delete all tokens
+      public static var sessionsDeleteAll: String { return L10n.tr("Localizable", "native_home.profile.sessions_delete_all") }
+      /// Failed to delete the refresh token.
+      public static var sessionsDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_delete_failed") }
+      /// Each refresh token represents a login session. Refresh tokens will be automatically deleted when you log out. Unused refresh tokens will be automatically deleted after 90 days. The following refresh tokens are currently active for your account.
+      public static var sessionsDescription: String { return L10n.tr("Localizable", "native_home.profile.sessions_description") }
+      /// Disable token expiration
+      public static var sessionsDisableExpiration: String { return L10n.tr("Localizable", "native_home.profile.sessions_disable_expiration") }
+      /// Failed to disable refresh token expiration
+      public static var sessionsDisableExpirationFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_disable_expiration_failed") }
+      /// Enable token expiration
+      public static var sessionsEnableExpiration: String { return L10n.tr("Localizable", "native_home.profile.sessions_enable_expiration") }
+      /// Failed to enable refresh token expiration
+      public static var sessionsEnableExpirationFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_enable_expiration_failed") }
+      /// Expires %@
+      public static func sessionsExpires(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_expires", String(describing: p1))
+      }
+      /// Refresh tokens
+      public static var sessionsHeader: String { return L10n.tr("Localizable", "native_home.profile.sessions_header") }
+      /// iOS app
+      public static var sessionsIosApp: String { return L10n.tr("Localizable", "native_home.profile.sessions_ios_app") }
+      /// Last used %@ from %@
+      public static func sessionsLastUsed(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_last_used", String(describing: p1), String(describing: p2))
+      }
+      /// Never expires
+      public static var sessionsNeverExpires: String { return L10n.tr("Localizable", "native_home.profile.sessions_never_expires") }
+      /// Has never been used
+      public static var sessionsNotUsed: String { return L10n.tr("Localizable", "native_home.profile.sessions_not_used") }
+      /// Theme
+      public static var theme: String { return L10n.tr("Localizable", "native_home.profile.theme") }
+      /// Auto
+      public static var themeAuto: String { return L10n.tr("Localizable", "native_home.profile.theme_auto") }
+      /// Dark
+      public static var themeDark: String { return L10n.tr("Localizable", "native_home.profile.theme_dark") }
+      /// Learn about themes
+      public static var themeLearnMore: String { return L10n.tr("Localizable", "native_home.profile.theme_learn_more") }
+      /// Light
+      public static var themeLight: String { return L10n.tr("Localizable", "native_home.profile.theme_light") }
+      /// Theme mode
+      public static var themeMode: String { return L10n.tr("Localizable", "native_home.profile.theme_mode") }
+      /// No themes available.
+      public static var themeNoThemes: String { return L10n.tr("Localizable", "native_home.profile.theme_no_themes") }
+      /// Reset
+      public static var themeReset: String { return L10n.tr("Localizable", "native_home.profile.theme_reset") }
+      /// Unable to save theme settings to your user profile.
+      public static var themeSaveFailed: String { return L10n.tr("Localizable", "native_home.profile.theme_save_failed") }
+      /// Use default theme
+      public static var themeUseDefault: String { return L10n.tr("Localizable", "native_home.profile.theme_use_default") }
+      /// Time format
+      public static var timeFormat: String { return L10n.tr("Localizable", "native_home.profile.time_format") }
+      /// 12 hours (AM/PM)
+      public static var timeFormat12: String { return L10n.tr("Localizable", "native_home.profile.time_format_12") }
+      /// 24 hours
+      public static var timeFormat24: String { return L10n.tr("Localizable", "native_home.profile.time_format_24") }
+      /// Choose how times are formatted.
+      public static var timeFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.time_format_description") }
+      /// Time zone
+      public static var timeZone: String { return L10n.tr("Localizable", "native_home.profile.time_zone") }
+      /// Choose the time zone to use for displaying times.
+      public static var timeZoneDescription: String { return L10n.tr("Localizable", "native_home.profile.time_zone_description") }
+      /// Use your local time zone (%@)
+      public static func timeZoneLocal(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.time_zone_local", String(describing: p1))
+      }
+      /// Use server time zone (%@)
+      public static func timeZoneServer(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.time_zone_server", String(describing: p1))
+      }
+      /// User preferences
+      public static var userPreferences: String { return L10n.tr("Localizable", "native_home.profile.user_preferences") }
+      /// The following settings are tied to your account and will persist across all sessions and devices.
+      public static var userPreferencesDetail: String { return L10n.tr("Localizable", "native_home.profile.user_preferences_detail") }
+      /// Yes
+      public static var yes: String { return L10n.tr("Localizable", "native_home.profile.yes") }
+    }
     public enum RecoveryMode {
       /// Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.
       public static var description: String { return L10n.tr("Localizable", "native_home.recovery_mode.description") }

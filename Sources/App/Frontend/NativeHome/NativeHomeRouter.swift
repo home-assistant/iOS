@@ -184,7 +184,7 @@ final class NativeHomeRouter: ObservableObject {
                 return
             }
             switch dataSource.location(forAddress: page) {
-            case .home, .web, .energy, .map, .calendar, .mediaBrowser:
+            case .home, .web, .energy, .map, .calendar, .mediaBrowser, .profile:
                 moveClosingWhatIsPresented(to: page)
             case .history, .logbook, .todo:
                 // Its query is what the page shows.
@@ -280,7 +280,7 @@ final class NativeHomeRouter: ObservableObject {
             return
         }
         switch dataSource?.location(forAddress: address) {
-        case .web, .energy, .map, .calendar, .mediaBrowser:
+        case .web, .energy, .map, .calendar, .mediaBrowser, .profile:
             // A page of its own (a site in the sidebar or an add-on's interface among them): the
             // app moves to it.
             moveClosingWhatIsPresented(to: address)

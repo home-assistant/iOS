@@ -84,4 +84,22 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case browseMediaPlayer = "media_player/browse_media"
     case browseMediaSource = "media_source/browse_media"
     case resolveMediaSource = "media_source/resolve_media"
+    /// Saves what the frontend keeps for the user alone under a key: their language, formats,
+    /// theme and default dashboard.
+    case setFrontendUserData = "frontend/set_user_data"
+    /// The user's own dashboards, as the dashboards' settings list them.
+    case lovelaceDashboards = "lovelace/dashboards/list"
+    /// The user's sessions and long-lived access tokens.
+    case refreshTokens = "auth/refresh_tokens"
+    case deleteRefreshToken = "auth/delete_refresh_token"
+    /// Deletes the user's sessions or access tokens, all of a type or all of them.
+    case deleteAllRefreshTokens = "auth/delete_all_refresh_tokens"
+    /// Makes a session expire when unused, or never.
+    case setRefreshTokenExpiry = "auth/refresh_token_set_expiry"
+    /// Makes a long-lived access token, which the server answers with.
+    case createLongLivedAccessToken = "auth/long_lived_access_token"
+    /// Changes the password of a user who signs in with one Home Assistant keeps.
+    case changePassword = "config/auth_provider/homeassistant/change_password"
+    /// Stops a multi-factor authentication module asking the user.
+    case deposeMFA = "auth/depose_mfa"
 }

@@ -6,7 +6,7 @@ import Testing
 /// change what is sent.
 struct NativeHomeVocabularyTests {
     @Test func frontendUserDataAndTranslationsAreNamedAsTheServerNamesThem() {
-        #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language", "theme"])
+        #expect(FrontendUserDataKey.allCases.map(\.rawValue) == ["language", "theme", "core"])
         #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == [
             "entity",
             "entity_component",
@@ -51,7 +51,16 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 43)
+        #expect(DashboardServerCommand.allCases.count == 52)
+        #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
+        #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
+        #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
+        #expect(DashboardServerCommand.deleteRefreshToken.rawValue == "auth/delete_refresh_token")
+        #expect(DashboardServerCommand.deleteAllRefreshTokens.rawValue == "auth/delete_all_refresh_tokens")
+        #expect(DashboardServerCommand.setRefreshTokenExpiry.rawValue == "auth/refresh_token_set_expiry")
+        #expect(DashboardServerCommand.createLongLivedAccessToken.rawValue == "auth/long_lived_access_token")
+        #expect(DashboardServerCommand.changePassword.rawValue == "config/auth_provider/homeassistant/change_password")
+        #expect(DashboardServerCommand.deposeMFA.rawValue == "auth/depose_mfa")
         #expect(DashboardServerCommand.browseMediaPlayer.rawValue == "media_player/browse_media")
         #expect(DashboardServerCommand.browseMediaSource.rawValue == "media_source/browse_media")
         #expect(DashboardServerCommand.resolveMediaSource.rawValue == "media_source/resolve_media")

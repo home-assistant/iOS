@@ -68,6 +68,10 @@ final class NativeHomeViewModel: ObservableObject {
         didSet { addToHandler.webViewController = overlayPresenter }
     }
 
+    /// What the profile's "Log out" does: the app's servers, and logging out of one, are in its
+    /// own settings, which whoever hosts the pages opens.
+    var onLogOut: (() -> Void)?
+
     private let addToHandler = EntityAddToHandler()
     private let client: DashboardServerClient
     /// The server, for the pages the native home hosts.
@@ -892,6 +896,7 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         todoPanel: .todo,
         calendarPanel: .calendar,
         mediaBrowserPanel: .mediaBrowser,
+        ProfileTab.panel: .profile,
     ]
 
     /// The panel the energy dashboard is served under.

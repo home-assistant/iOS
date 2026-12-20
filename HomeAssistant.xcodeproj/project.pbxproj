@@ -844,6 +844,7 @@
 				AppIntents/Dashboard/IgnoreRepairsIssueAppIntent.swift,
 				AppIntents/Dashboard/MoveTodoItemAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
+				AppIntents/Dashboard/ProfileAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,

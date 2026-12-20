@@ -48,6 +48,21 @@ extension NativeHomeViewModel: DashboardPanelsHost {
         await serverClient.resolveMedia(contentId: contentId)
     }
 
+    /// Reads or changes what the profile shows. Once the user's language, formats or theme are
+    /// saved, everything the pages are drawn from is read again, as the server now holds it.
+    func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        let result = await serverClient.profile(request)
+        if case .success = result, request.changesHowPagesAreDrawn {
+            await reload()
+        }
+        return result
+    }
+
+    /// The app keeps its servers in its own settings: logging out of one is done there.
+    func logOut() {
+        onLogOut?()
+    }
+
     func serverURL(_ path: String) async -> URL? {
         if let url = URL(string: path), url.scheme != nil {
             return url

@@ -25,4 +25,6 @@ enum NativeDashboardLocation: Hashable {
     case calendar
     /// The media browser, which the app draws itself. The player is in the address.
     case mediaBrowser
+    /// The user's profile, which the app draws itself. The tab is in the address.
+    case profile
 }

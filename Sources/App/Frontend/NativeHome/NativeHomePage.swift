@@ -108,6 +108,14 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } menuItems: {
                     menuItem
                 }
+            case .profile:
+                DashboardProfilePage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                // Another tab's address opens on that tab.
+                .id(address)
             case .energy:
                 DashboardEnergyPage(host: viewModel, title: title) {
                     barItems
