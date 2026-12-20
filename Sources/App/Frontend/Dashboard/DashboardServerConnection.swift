@@ -16,16 +16,30 @@ struct DashboardServerConnection {
     let connection: HAConnection
 
     /// Subscribes to something that keeps sending messages.
+    ///
+    /// - Parameter failed: called when the server refuses the subscription, with its error.
     func subscribe(
         to subscription: DashboardServerSubscription,
         data: [String: Any] = [:],
+        failed: (@MainActor (HAError) -> Void)? = nil,
         handler: @escaping @MainActor (HADashboardValue) -> Void
     ) -> HACancellable {
-        connection.subscribe(to: HARequest(type: .webSocket(subscription.rawValue), data: data)) { _, data in
-            let value = HADashboardValue(data: data)
-            Task { @MainActor in
-                handler(value)
+        connection.subscribe(
+            to: HARequest(type: .webSocket(subscription.rawValue), data: data),
+            initiated: { result in
+                guard let failed, case let .failure(error) = result else {
+                    return
+                }
+                Task { @MainActor in
+                    failed(error)
+                }
+            },
+            handler: { _, data in
+                let value = HADashboardValue(data: data)
+                Task { @MainActor in
+                    handler(value)
+                }
             }
-        }
+        )
     }
 }

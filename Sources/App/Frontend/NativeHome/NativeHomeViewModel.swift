@@ -168,6 +168,7 @@ final class NativeHomeViewModel: ObservableObject {
         context.forecasts = { client.forecasts(of: $0, type: $1) }
         context.todoItems = { client.todoItems(of: $0) }
         context.calendarEvents = { client.calendarEvents(of: $0, from: $1, to: $2) }
+        context.renderTemplate = { client.renderTemplate($0) }
         context.changeCalendarEvent = { await client.changeCalendarEvent($0) }
         context.moveTodoItem = { await client.moveTodoItem(entityId: $0, uid: $1, previousUid: $2) }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }

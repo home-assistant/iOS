@@ -362,6 +362,32 @@ struct DashboardServerClient {
         }
     }
 
+    /// Has the server render a template for as long as the stream is read: what it renders to,
+    /// then again whenever what it reads changes. Finishes when the server cannot render it.
+    func renderTemplate(_ request: DashboardTemplateRequest) -> AsyncStream<DashboardTemplateResult> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .renderTemplate,
+                data: request.data.mapValues(\.anyValue),
+                failed: { error in
+                    Current.Log.error("Dashboard: rendering a template failed: \(error)")
+                    continuation.finish()
+                }
+            ) { message in
+                if let result = DashboardTemplateResult(value: message) {
+                    continuation.yield(result)
+                }
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
     /// Moves an item of a to-do list after another one. The error to say when it failed.
     func moveTodoItem(entityId: String, uid: String, previousUid: String?) async -> String? {
         do {
