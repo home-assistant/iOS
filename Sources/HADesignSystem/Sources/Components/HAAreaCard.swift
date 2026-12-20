@@ -19,7 +19,10 @@ public struct HAAreaCard: View {
     private let alerts: [HAAreaCardAlert]
     private let controls: [HAAreaCardControl]
     private let onTap: (() -> Void)?
+    private let features: AnyView?
 
+    /// - Parameter features: the controls the card's configuration puts under its summary, drawn
+    ///   by the caller: the frontend's `hui-card-features` in the card's `ha-tile-container`.
     public init(
         name: String,
         picture: Image? = nil,
@@ -27,7 +30,8 @@ public struct HAAreaCard: View {
         sensors: [String] = [],
         alerts: [HAAreaCardAlert] = [],
         controls: [HAAreaCardControl] = [],
-        onTap: (() -> Void)? = nil
+        onTap: (() -> Void)? = nil,
+        features: AnyView? = nil
     ) {
         self.name = name
         self.picture = picture
@@ -36,6 +40,7 @@ public struct HAAreaCard: View {
         self.alerts = alerts
         self.controls = controls
         self.onTap = onTap
+        self.features = features
     }
 
     public var body: some View {
@@ -54,6 +59,11 @@ public struct HAAreaCard: View {
                 .accessibilityLabel(Text(name))
                 .accessibilityAddTraits(onTap == nil ? [] : .isButton)
                 controlsRow
+                if let features {
+                    features
+                        .padding(.horizontal, DesignSystem.Spaces.two)
+                        .padding(.bottom, DesignSystem.Spaces.two)
+                }
             }
         }
     }
@@ -120,7 +130,7 @@ public struct HAAreaCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DesignSystem.Spaces.two)
         .padding(.top, DesignSystem.Spaces.two)
-        .padding(.bottom, controls.isEmpty ? DesignSystem.Spaces.two : DesignSystem.Spaces.one)
+        .padding(.bottom, controls.isEmpty && features == nil ? DesignSystem.Spaces.two : DesignSystem.Spaces.one)
     }
 
     @ViewBuilder

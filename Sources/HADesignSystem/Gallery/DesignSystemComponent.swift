@@ -56,6 +56,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case controlSlider
     case controlSwitch
     case controlButton
+    case controlGradientButton
+    case favoriteColorButton
     case controlButtonGroup
     case gauge
     case controlSelect
@@ -119,6 +121,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case qrCode
     case qrScanner
     case sparkline
+    case forecastGraph
     case analogClock
     case errorCard
     case sensorCard
@@ -257,6 +260,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .controlSlider: HAControlSlider.frontendComponentName
         case .controlSwitch: HAControlSwitch.frontendComponentName
         case .controlButton: HAControlButton.frontendComponentName
+        case .controlGradientButton: HAControlGradientButton.frontendComponentName
+        case .favoriteColorButton: HAFavoriteColorButton.frontendComponentName
         case .controlButtonGroup: HAControlButtonGroup<AnyView>.frontendComponentName
         case .gauge: HAGauge.frontendComponentName
         case .controlSelect: HAControlSelect.frontendComponentName
@@ -320,6 +325,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .qrCode: HAQRCode.frontendComponentName
         case .qrScanner: HAQRScanner.frontendComponentName
         case .sparkline: HASparkline.frontendComponentName
+        case .forecastGraph: HAForecastGraph.frontendComponentName
         case .analogClock: HAAnalogClock.frontendComponentName
         case .errorCard: HAErrorCard.frontendComponentName
         case .sensorCard: HASensorCard.frontendComponentName
@@ -456,6 +462,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .controlSlider: HAControlSlider.frontendComponentVersion
         case .controlSwitch: HAControlSwitch.frontendComponentVersion
         case .controlButton: HAControlButton.frontendComponentVersion
+        case .controlGradientButton: HAControlGradientButton.frontendComponentVersion
+        case .favoriteColorButton: HAFavoriteColorButton.frontendComponentVersion
         case .controlButtonGroup: HAControlButtonGroup<AnyView>.frontendComponentVersion
         case .gauge: HAGauge.frontendComponentVersion
         case .controlSelect: HAControlSelect.frontendComponentVersion
@@ -519,6 +527,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .qrCode: HAQRCode.frontendComponentVersion
         case .qrScanner: HAQRScanner.frontendComponentVersion
         case .sparkline: HASparkline.frontendComponentVersion
+        case .forecastGraph: HAForecastGraph.frontendComponentVersion
         case .analogClock: HAAnalogClock.frontendComponentVersion
         case .errorCard: HAErrorCard.frontendComponentVersion
         case .sensorCard: HASensorCard.frontendComponentVersion
@@ -656,6 +665,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .controlSlider: "Control Slider"
         case .controlSwitch: "Control Switch"
         case .controlButton: "Control Button"
+        case .controlGradientButton: "Control Gradient Button"
+        case .favoriteColorButton: "Favorite Color Button"
         case .controlButtonGroup: "Control Button Group"
         case .gauge: "Gauge"
         case .controlSelect: "Control Select"
@@ -719,6 +730,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .qrCode: "QR Code"
         case .qrScanner: "QR Scanner"
         case .sparkline: "Sparkline"
+        case .forecastGraph: "Forecast Graph"
         case .analogClock: "Analog Clock"
         case .errorCard: "Error Card"
         case .sensorCard: "Sensor Card"
@@ -825,7 +837,8 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .secondaryNegativeButton, .criticalButton, .linkButton, .textButton, .glassButton:
             .buttons
         case .closeButton, .sheetCloseButton, .controlSlider, .controlSwitch, .controlButton,
-             .controlButtonGroup, .gauge, .controlSelect, .controlNumberButtons,
+             .controlGradientButton, .favoriteColorButton, .controlButtonGroup, .gauge, .controlSelect,
+             .controlNumberButtons,
              .controlCircularSlider, .hsColorPicker, .haSwitch:
             .controls
         case .textField, .selectBox, .formField, .baseTimeInput, .timeInput, .durationInput,
@@ -857,7 +870,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .metric, .label, .bigNumber, .treeIndicator, .badge, .segmentedBar, .marqueeText,
              .tileIcon, .tileBadge, .tileInfo, .historyChart, .historyTimeline, .statisticsChart,
              .labelBadge, .headingBadge, .relativeTime, .sankeyChart, .sunburstChart, .absoluteTime,
-             .markdownText, .qrCode, .sparkline, .analogClock, .logbookCauseBadge, .codeText:
+             .markdownText, .qrCode, .sparkline, .forecastGraph, .analogClock, .logbookCauseBadge, .codeText:
             .dataDisplay
         }
     }
@@ -980,6 +993,16 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("Full") { HABar(value: 100) },
                 .init("Above maximum, clamped") { HABar(value: 150, tint: .haErrorColor) },
                 .init("Custom range") { HABar(value: 12, min: 10, max: 20, tint: .haSuccessColor) },
+                // The `bar-gauge` card feature: the bar at a feature's height, on a fifth of its colour.
+                .init("Thick, on its own colour") {
+                    HABar(
+                        value: 48,
+                        tint: .haWarningColor,
+                        track: Color.haWarningColor.opacity(0.2),
+                        thickness: 42,
+                        cornerRadius: 12
+                    )
+                },
             ]
         case .metric:
             [
@@ -1337,9 +1360,68 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                         activeColor: FrontendColors.stateSwitchActiveColor.color
                     ) {}
                 },
+                .init("Tinted") {
+                    HAControlButton(
+                        icon: .lightbulbIcon,
+                        label: "Turn off area lights",
+                        tint: FrontendColors.stateLightActiveColor.color
+                    ) {}
+                },
                 .init("Title") {
                     HAControlButton(title: "Open door") {}
                         .frame(width: 130, height: 40)
+                },
+            ]
+        case .controlGradientButton:
+            [
+                .init("Every hue") {
+                    HAControlGradientButton(
+                        gradient: Gradient(colors: stride(from: 0.0, through: 360, by: 60).map {
+                            Color(hue: $0 / 360, saturation: 1, brightness: 1)
+                        }),
+                        label: "Hue"
+                    ) {}
+                },
+                .init("A hue's saturation") {
+                    HAControlGradientButton(
+                        gradient: Gradient(colors: [.white, Color(hue: 30.0 / 360, saturation: 1, brightness: 1)]),
+                        label: "Saturation"
+                    ) {}
+                },
+                .init("Disabled") {
+                    HAControlGradientButton(
+                        gradient: Gradient(colors: [.white, Color(hue: 30.0 / 360, saturation: 1, brightness: 1)]),
+                        label: "Saturation",
+                        isDisabled: true
+                    ) {}
+                },
+            ]
+        case .favoriteColorButton:
+            [
+                .init("A row of pills") {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        HAFavoriteColorButton(color: .orange, isPale: false, label: "Set favorite color 1") {}
+                        HAFavoriteColorButton(color: .purple, isPale: false, label: "Set favorite color 2") {}
+                        HAFavoriteColorButton(color: .white, isPale: true, label: "Set favorite color 3") {}
+                    }
+                    .frame(height: 42)
+                },
+                .init("With a feature's corners") {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        HAFavoriteColorButton(color: .orange, isPale: false, label: "Set favorite color 1") {}
+                        HAFavoriteColorButton(color: .white, isPale: true, label: "Set favorite color 2") {}
+                    }
+                    .frame(height: 42)
+                    .environment(\.haControlCornerRadius, 12)
+                },
+                .init("Disabled") {
+                    HAFavoriteColorButton(
+                        color: .blue,
+                        isPale: false,
+                        label: "Set favorite color 1",
+                        isDisabled: true
+                    ) {}
+                        .frame(height: 42)
                 },
             ]
         case .controlButtonGroup:
@@ -2672,6 +2754,68 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 .init("Two readings") { HASparkline(values: [2, 9]) },
                 .init("Taller") { HASparkline(values: DesignSystemComponent.sampleTrend, height: 100) },
             ]
+        case .forecastGraph:
+            [
+                .init("A week of temperatures") {
+                    HAForecastGraph(
+                        chart: .bars(DesignSystemComponent.sampleForecastRanges, style: .range, slots: 7),
+                        labels: .even(["M", "T", "W", "T", "F", "S", "S"]),
+                        color: .haPrimary
+                    )
+                },
+                .init("Rain by day, with dry days as dots") {
+                    HAForecastGraph(
+                        chart: .bars(
+                            [0.4, 0, 0.9, 0.15, 0, 0, 1].enumerated()
+                                .map { HAForecastBar(slot: $0.offset, high: $0.element) },
+                            style: .amount,
+                            slots: 7
+                        ),
+                        labels: .even(["M", "T", "W", "T", "F", "S", "S"]),
+                        color: .blue
+                    )
+                },
+                .init("Rain by hour") {
+                    HAForecastGraph(
+                        chart: .bars(
+                            [0.1, 0.3, 0.6, 0.2, 0, 0, 0.05, 0.4].enumerated()
+                                .map { HAForecastBar(slot: $0.offset * 3, high: $0.element) },
+                            style: .hourlyAmount,
+                            slots: 24
+                        ),
+                        labels: .slots(count: 24, labels: [0: "11", 6: "17", 12: "23", 18: "05"]),
+                        color: .blue
+                    )
+                },
+                .init("Hourly temperatures as a line") {
+                    HAForecastGraph(
+                        chart: .line(
+                            points: [0.7, 0.55, 0.4, 0.3, 0.35, 0.5, 0.6].enumerated().map { index, y in
+                                CGPoint(x: Double(index) / 6, y: y)
+                            },
+                            baseline: 1,
+                            colors: [Color(hex: "#ecc123"), Color(hex: "#a8c977"), Color(hex: "#43c9c0")]
+                        ),
+                        labels: .justified(["10", "16", "22", "04"]),
+                        color: .haPrimary
+                    )
+                },
+                .init("One colour, no labels") {
+                    HAForecastGraph(
+                        chart: .bars(
+                            DesignSystemComponent.sampleForecastRanges.map {
+                                HAForecastBar(slot: $0.slot, low: $0.low, high: $0.high)
+                            },
+                            style: .range,
+                            slots: 7
+                        ),
+                        color: .haSuccessColor
+                    )
+                },
+                .init("Nothing to draw") {
+                    HAForecastGraph(chart: .message("No forecast data available"), color: .haPrimary)
+                },
+            ]
         case .analogClock:
             [
                 .init("Hour ticks") { HAAnalogClock(date: DesignSystemComponent.sampleClockTime) },
@@ -2905,6 +3049,24 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                     )
                 },
                 .init("Name and icon only") { HAAreaCard(name: "Hallway", icon: .stairsIcon) },
+                .init("With features") {
+                    HAAreaCard(
+                        name: "Bedroom",
+                        icon: .bedIcon,
+                        sensors: ["19.8 °C"],
+                        features: AnyView(
+                            HAControlButtonGroup(thickness: 42) {
+                                HAControlButton(
+                                    icon: .lightbulbIcon,
+                                    label: "Turn off area lights",
+                                    size: nil,
+                                    tint: FrontendColors.stateLightActiveColor.color
+                                ) {}
+                                HAControlButton(icon: .fanIcon, label: "Turn on area fans", size: nil) {}
+                            }
+                        )
+                    )
+                },
                 // A filled symbol, not an outline: scaled to fill, an outline shows only its empty
                 // middle and the variant reads as broken rather than as "this card has a picture".
                 .init("With a picture") {
@@ -3700,6 +3862,18 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     private static let sampleClockTime = Date(timeIntervalSince1970: 1_787_998_177)
 
     private static let sampleTrend: [Double] = [18, 18.5, 19.4, 21, 22.3, 21.6, 20.1, 21.4]
+
+    /// A week of highs and lows, each painted from a warm top to a cooler bottom.
+    private static let sampleForecastRanges: [HAForecastBar] = [
+        (0.35, 0.9), (0.2, 0.7), (0, 0.5), (0.1, 0.65), (0.4, 1), (0.3, 0.8), (0.25, 0.75),
+    ].enumerated().map { index, range in
+        HAForecastBar(
+            slot: index,
+            low: range.0,
+            high: range.1,
+            colors: [Color(hex: "#ecc123"), Color(hex: "#a8c977"), Color(hex: "#43c9c0")]
+        )
+    }
 
     /// The point on the Assist orb's animation timeline the gallery freezes it at, matching
     /// `AssistVoiceOrbViewSnapshot`.

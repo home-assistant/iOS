@@ -544,7 +544,9 @@ composition of controls that are already here. `hui-light-brightness-card-featur
 `HAControlSlider`, `hui-cover-open-close-card-feature` is an `HAControlButtonGroup` of
 `HAControlButton`s, the mode features are `HAControlSelect`, and the target temperature and humidity
 features are `HAControlNumberButtons`. What the features add is the mapping from entity state, which
-is app work.
+is app work. The two forecast features are the exception: they draw an SVG of their own, which is
+`HAForecastGraph` (bars of a range or an amount, or an hourly line, over the labels of
+`graph-labels.ts`).
 
 `ha-icon` / `ha-svg-icon` / `ha-domain-icon` / `ha-service-icon` stay split: the icon *lookup* is app
 work, since it needs the entity, and the drawing is already `MaterialDesignIconsImage`.

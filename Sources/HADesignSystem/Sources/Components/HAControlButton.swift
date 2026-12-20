@@ -23,6 +23,9 @@ public struct HAControlButton: View {
     ///     cover buttons and toggle fallbacks do.
     ///   - activeColor: Fills the button with this colour and turns the glyph white: the
     ///     frontend's `.active` button, for the state the entity is in now.
+    ///   - tint: Colours the glyph, and the quiet fill a fifth of it: the frontend's
+    ///     `--control-button-icon-color` and `--control-button-background-color` set together, as
+    ///     an area's control is while what it works is on.
     public init(
         icon: MaterialDesignIcons,
         label: String,
@@ -31,6 +34,7 @@ public struct HAControlButton: View {
         cornerRadius: CGFloat = DesignSystem.CornerRadius.one,
         iconSize: CGFloat = 20,
         activeColor: Color? = nil,
+        tint: Color? = nil,
         action: @escaping () -> Void
     ) {
         self.icon = icon
@@ -41,7 +45,7 @@ public struct HAControlButton: View {
         self.cornerRadius = cornerRadius
         self.iconSize = iconSize
         self.activeColor = activeColor
-        self.tint = nil
+        self.tint = tint
         self.action = action
     }
 
@@ -74,7 +78,11 @@ public struct HAControlButton: View {
         if isDisabled {
             return .haDisabledText
         }
-        return activeColor == nil ? Color(uiColor: .label) : .white
+        if activeColor != nil {
+            return .white
+        }
+        // A glyph takes the tint as well as the fill; words keep the text's colour.
+        return (icon == nil ? nil : tint) ?? Color(uiColor: .label)
     }
 
     @Environment(\.haControlCornerRadius) private var containerCornerRadius
@@ -111,6 +119,7 @@ public struct HAControlButton: View {
             HAControlButton(icon: .plusIcon, label: "Increase") {}
             HAControlButton(icon: .minusIcon, label: "Decrease", isDisabled: true) {}
             HAControlButton(icon: .flashIcon, label: "On", activeColor: .orange) {}
+            HAControlButton(icon: .lightbulbIcon, label: "Lights", tint: .orange) {}
         }
         HAControlButton(title: "Open door") {}
             .frame(height: 40)

@@ -12,22 +12,31 @@ public struct HABar: View {
     private let max: Double
     private let tint: Color
     private let track: Color
+    private let thickness: CGFloat
+    private let cornerRadius: CGFloat
 
     /// - Parameters:
     ///   - tint: The filled portion. Defaults to the brand colour, `ha-bar`'s `--primary-color`.
     ///   - track: The unfilled remainder, `ha-bar`'s `--secondary-background-color`.
+    ///   - thickness: How tall the bar is: `ha-bar`'s 12, or a card feature's height for the
+    ///     `bar-gauge` feature, which is the same bar.
+    ///   - cornerRadius: The bar's corners: `ha-bar`'s, or `--feature-border-radius`.
     public init(
         value: Double,
         min: Double = 0,
         max: Double = 100,
         tint: Color = .haPrimary,
-        track: Color = .haSecondaryBackground
+        track: Color = .haSecondaryBackground,
+        thickness: CGFloat = 12,
+        cornerRadius: CGFloat = DesignSystem.CornerRadius.half
     ) {
         self.value = value
         self.min = min
         self.max = max
         self.tint = tint
         self.track = track
+        self.thickness = thickness
+        self.cornerRadius = cornerRadius
     }
 
     /// How much of the track is filled, `0...1`. A zero-width range reads as empty rather than
@@ -47,8 +56,8 @@ public struct HABar: View {
                     .frame(width: proxy.size.width * fraction)
             }
         }
-        .frame(height: 12)
-        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.half))
+        .frame(height: thickness)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .accessibilityElement()
         .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
     }
