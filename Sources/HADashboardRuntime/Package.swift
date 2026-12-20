@@ -40,6 +40,7 @@ let package = Package(
             name: "HADashboardRuntimeTests",
             dependencies: [
                 "HADashboardRuntime",
+                "HAEntityDisplay",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ],
             path: "Tests",

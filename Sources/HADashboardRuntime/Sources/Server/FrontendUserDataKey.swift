@@ -6,4 +6,6 @@ public enum FrontendUserDataKey: String, CaseIterable, Sendable {
     case language
     /// The theme the user chose, light or dark, and their colours for the frontend's own.
     case theme
+    /// The dashboard the frontend opens on, and whether its pickers show entity ids.
+    case core
 }
