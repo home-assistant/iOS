@@ -6499,22 +6499,6 @@
 				version = 7.12.1;
 			};
 		};
-		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/bgoncal/HAAuthKit.git";
-			requirement = {
-				kind = exactVersion;
-				version = 0.3.2;
-			};
-		};
-		DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.6.0;
-			};
-		};
 		DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
@@ -6529,6 +6513,22 @@
 			requirement = {
 				kind = upToNextMinorVersion;
 				minimumVersion = 0.2.0;
+			};
+		};
+		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HAAuthKit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.2;
+			};
+		};
+		DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.6.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
