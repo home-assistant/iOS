@@ -81,6 +81,34 @@ public struct HADashboardGrid: Layout {
         let hasFixedRows: Bool
     }
 
+    /// Where each row starts, and how tall the rows are together. A row where nothing is drawn
+    /// (every child in it hidden) takes no room, nor the gap after it, as hidden cards and sections
+    /// take none in the frontend's grid.
+    private func offsets(
+        of rowHeights: [CGFloat],
+        placements: [Placement],
+        measured: [CGFloat]
+    ) -> (offsets: [CGFloat], height: CGFloat) {
+        var isDrawn = [Bool](repeating: false, count: rowHeights.count)
+        for (index, placement) in placements.enumerated() where placement.hasFixedRows || measured[index] > 0 {
+            for row in placement.row ..< placement.row + placement.rowSpan {
+                isDrawn[row] = true
+            }
+        }
+        var offsets = [CGFloat](repeating: 0, count: rowHeights.count)
+        var offset: CGFloat = 0
+        var drawnRows = 0
+        for row in rowHeights.indices {
+            offsets[row] = offset
+            guard isDrawn[row] else {
+                continue
+            }
+            offset += rowHeights[row] + rowSpacing
+            drawnRows += 1
+        }
+        return (offsets, drawnRows == 0 ? 0 : offset - rowSpacing)
+    }
+
     private func resolve(width: CGFloat, subviews: Subviews, cache: inout Cache) {
         guard cache.width != width || cache.subviewCount != subviews.count else {
             return
@@ -138,25 +166,7 @@ public struct HADashboardGrid: Layout {
             }
         }
 
-        // A row where nothing is drawn (every child in it hidden) takes no room, nor the gap after
-        // it, as hidden cards and sections take none in the frontend's grid.
-        var isDrawn = [Bool](repeating: false, count: rowCount)
-        for (index, placement) in placements.enumerated() where placement.hasFixedRows || measured[index] > 0 {
-            for row in placement.row ..< placement.row + placement.rowSpan {
-                isDrawn[row] = true
-            }
-        }
-        var rowOffsets = [CGFloat](repeating: 0, count: rowCount)
-        var offset: CGFloat = 0
-        var drawnRows = 0
-        for row in 0 ..< rowCount {
-            rowOffsets[row] = offset
-            guard isDrawn[row] else {
-                continue
-            }
-            offset += rowHeights[row] + rowSpacing
-            drawnRows += 1
-        }
+        let (rowOffsets, height) = offsets(of: rowHeights, placements: placements, measured: measured)
 
         cache.frames = placements.enumerated().map { index, placement in
             CGRect(
@@ -166,7 +176,7 @@ public struct HADashboardGrid: Layout {
                 height: measured[index]
             )
         }
-        cache.height = drawnRows == 0 ? 0 : offset - rowSpacing
+        cache.height = height
         cache.width = width
         cache.subviewCount = subviews.count
     }
