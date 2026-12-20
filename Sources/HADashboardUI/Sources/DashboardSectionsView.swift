@@ -125,8 +125,11 @@ struct DashboardSectionsView: View {
         }
     }
 
+    /// Whether the first section showing opens with a heading drawn on the page. One in a section
+    /// with a background is inside its panel, and the panel keeps the web's row gap above it.
     private func opensWithHeading(_ sections: [HADashboardSection]) -> Bool {
-        guard let card = sections.first?.cards.first, case .heading = card.content else {
+        guard let section = sections.first, section.background == nil,
+              let card = section.cards.first, case .heading = card.content else {
             return false
         }
         return true
