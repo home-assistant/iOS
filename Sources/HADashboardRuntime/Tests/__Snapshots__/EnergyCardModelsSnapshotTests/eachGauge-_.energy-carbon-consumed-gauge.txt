@@ -1,8 +1,0 @@
-▿ EnergyGauge
-  - isHidden: true
-  - kind: EnergyGaugeKind.carbonConsumed
-  - netEnergy: Optional<Double>.none
-  - severity: Optional<EnergyGaugeSeverity>.none
-  - text: Optional<EnergyGaugeText>.none
-  - tooltip: 0 elements
-  - value: Optional<Double>.none

@@ -1,5 +1,5 @@
 {
-  "originHash" : "7ff6cc5a699f669e515168550f53d0d9569c8b4ba205cacb1f84297c0f8f7372",
+  "originHash" : "8365443beddf48caeac801532bc14469138dd84e96dfc062fe0caf7301aedda7",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,8 +132,26 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "045141b639c3e0f88f7aae7457903461fb0dbdc6",
-        "version" : "0.4.0"
+        "revision" : "750954c0412a871806340747a52dfb22a3d4b084",
+        "version" : "0.5.0"
+      }
+    },
+    {
+      "identity" : "hadesignsystem",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HADesignSystem.git",
+      "state" : {
+        "revision" : "979a8ed382398b129170678fdee9071287a56d8c",
+        "version" : "0.1.3"
+      }
+    },
+    {
+      "identity" : "haiconic",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HAIconic.git",
+      "state" : {
+        "revision" : "c88b37075af4d9f193b0e339594fe56a19c32525",
+        "version" : "0.1.0"
       }
     },
     {
@@ -143,6 +161,15 @@
       "state" : {
         "revision" : "c24be0c9d68bc4903f616b895aae9296ae80cdb8",
         "version" : "0.4.21"
+      }
+    },
+    {
+      "identity" : "havocabulary",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HAVocabulary.git",
+      "state" : {
+        "revision" : "15426c94e92b19432f9355a4023e854c47729165",
+        "version" : "0.1.1"
       }
     },
     {

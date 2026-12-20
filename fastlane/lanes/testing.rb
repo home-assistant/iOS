@@ -125,59 +125,6 @@ lane :test do
   )
 end
 
-# The packages under Sources/ that have tests of their own. The app's test scheme does not run
-# them: each package is its own scheme, opened from the package's directory. Their snapshot
-# references are recorded on the same pinned simulator as the app's.
-LOCAL_PACKAGES_WITH_TESTS = %w[
-  HAIconic HAVocabulary HADesignSystem HAEntityDisplay HADashboardStrategies HADashboardRuntime
-  HADashboardUI HADashboardPanels
-].freeze
-
-# The scheme that runs a package's tests: the package's name, or `<name>-Package` for a package
-# with more than one product (HADesignSystem also ships its gallery).
-def package_test_scheme(package_directory, package)
-  products = File.read(File.join(package_directory, 'Package.swift')).scan('.library(').count
-  products > 1 ? "#{package}-Package" : package
-end
-
-desc "Run the local Swift packages' own tests"
-lane :test_packages do
-  # The same simulator as the app's tests, see `test`.
-  simulator = pinned_ios_simulator('iPhone 17', '27.0')
-  # One DerivedData for all of them: the later packages are built on the earlier ones, and what
-  # they share (HAKit, GRDB) is then compiled once.
-  derived_data = File.join(ENV.fetch('RUNNER_TEMP', Dir.tmpdir), 'package-tests-derived-data')
-  # Each package's coverage goes into one tracefile beside the app's, for the patch coverage gate:
-  # code a package's own tests run counts as tested, wherever the change lands.
-  output = File.expand_path('../test_output', __dir__)
-  repo_root = File.expand_path('../..', __dir__)
-  FileUtils.mkdir_p(output)
-  tracefiles = LOCAL_PACKAGES_WITH_TESTS.map do |package|
-    UI.header("Tests of #{package}")
-    result_bundle = File.join(output, "#{package}.xcresult")
-    FileUtils.rm_rf(result_bundle)
-    package_directory = File.join(repo_root, 'Sources', package)
-    Dir.chdir(package_directory) do
-      sh(
-        'xcodebuild', 'test', '-quiet',
-        '-scheme', package_test_scheme(package_directory, package),
-        '-destination', "platform=iOS Simulator,id=#{simulator}",
-        '-derivedDataPath', derived_data,
-        '-enableCodeCoverage', 'YES',
-        '-resultBundlePath', result_bundle,
-        '-skipPackagePluginValidation', '-skipMacroValidation',
-        *test_timeout_xcargs.split
-      )
-    end
-    tracefile = File.join(output, "#{package}.lcov")
-    Dir.chdir(repo_root) do
-      sh('python3', 'Tools/xccov_to_lcov.py', result_bundle, '--lcov', tracefile)
-    end
-    tracefile
-  end
-  File.write(File.join(output, 'packages-coverage.lcov'), tracefiles.map { |file| File.read(file) }.join)
-end
-
 desc 'Run the watchOS tests'
 lane :test_watch do
   # The complication snapshot tests render the shared views on watchOS, so they run under the WatchApp

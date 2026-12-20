@@ -74,25 +74,8 @@ custom_rules:
     # The renderer draws any parsed dashboard, for whichever feature asks. The feature depends on
     # it, never the other way round. (`L10n.NativeHome` is the strings' namespace, not the feature.)
     regex: '\bNative(Home|Dashboard)[A-Z]\w*'
-    included: "Sources/(App/Frontend/Dashboard|HADashboardUI|HADashboardRuntime)/"
+    included: "Sources/App/Frontend/Dashboard/"
     message: "Keep feature types out of the renderer: hand the renderer what it needs instead."
-    severity: error
-  dashboard_runtime_has_no_ui:
-    name: "The dashboard runtime draws nothing"
-    # What a dashboard runs on is shared by every renderer (phone, watch, car screen, widget), so
-    # it cannot know how any of them draws: no UI framework, no design system, no app.
-    regex: '^\s*(@_exported\s+)?import\s+(SwiftUI|UIKit|AppKit|WatchKit|CarPlay|WidgetKit|HADesignSystem|HADashboardUI|Shared)\b'
-    included: "Sources/HADashboardRuntime/Sources/"
-    message: "Keep the runtime free of UI: put what draws in a renderer and hand the runtime what it needs."
-    severity: error
-  dashboard_renderer_draws_with_components:
-    name: "The dashboard renderer draws with the design system's components"
-    # What a dashboard looks like is the design system's, where every component has a gallery
-    # entry and a snapshot. The renderer maps a dashboard onto those components: it sets no
-    # typeface and draws no shape of its own.
-    regex: '\.font\(|\b(RoundedRectangle|Capsule|Circle|Ellipse|UnevenRoundedRectangle)\('
-    included: "Sources/HADashboardUI/Sources/"
-    message: "Build it as a component of HADesignSystem with a gallery entry, and map onto it here."
     severity: error
   sf_safe_symbol:
     name: "Safe SFSymbol"

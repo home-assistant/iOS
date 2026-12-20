@@ -4297,8 +4297,8 @@
 				42B89EA62E05CC54000224A2 /* XCRemoteSwiftPackageReference "WebRTC" */,
 				42E00D0F2E1E7487006D140D /* XCLocalSwiftPackageReference "Sources/SharedPush" */,
 				42886DEE0000000000000010 /* XCLocalSwiftPackageReference "Sources/PromiseKitDynamic" */,
-				DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */,
-				DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */,
+				DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystem" */,
+				DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconic" */,
 				DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */,
 				DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */,
 				DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */,
@@ -4306,7 +4306,6 @@
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
 				DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */,
 				DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */,
-				DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */,
 				4237E6372E5333370023B673 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				42B18FD52F38CA2300A1537A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */,
@@ -4322,8 +4321,6 @@
 				42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */,
 				42ED095930033A7B0051FC9B /* XCRemoteSwiftPackageReference "swift-dependencies" */,
 				42D14C47301BAF720058088E /* XCLocalSwiftPackageReference "Sources/HAWatchComplications" */,
-				DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */,
-				DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */,
 			);
 			preferredProjectObjectVersion = 55;
 			productRefGroup = B657A8E71CA646EB00121384 /* Products */;
@@ -6341,10 +6338,6 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAWatchCommunicationMessages;
 		};
-		DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADesignSystem;
-		};
 		DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/WebhookCrypto;
@@ -6353,10 +6346,6 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAUtilities;
 		};
-		DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HAIconic;
-		};
 		DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAModels;
@@ -6364,18 +6353,6 @@
 		DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HANetworking;
-		};
-		DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADashboardStrategies;
-		};
-		DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADashboardUI;
-		};
-		DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADashboardPanels;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -6528,8 +6505,24 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
-				kind = exactVersion;
-				version = 0.4.0;
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.5.0;
+			};
+		};
+		DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystem" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HADesignSystem.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.3;
+			};
+		};
+		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconic" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HAIconic.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -6939,12 +6932,12 @@
 		};
 		DE51600000000000000000A2 /* HADesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystem" */;
 			productName = HADesignSystem;
 		};
 		DE51600000000000000000A4 /* HADesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystem" */;
 			productName = HADesignSystem;
 		};
 		DE51600000000000000000B2 /* WebhookCrypto */ = {
@@ -6964,12 +6957,12 @@
 		};
 		DE51600000000000000000D2 /* HAIconic */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */;
+			package = DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconic" */;
 			productName = HAIconic;
 		};
 		DE51600000000000000000D4 /* HAIconic */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */;
+			package = DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconic" */;
 			productName = HAIconic;
 		};
 		DE51600000000000000000E2 /* HAModels */ = {
@@ -7014,22 +7007,22 @@
 		};
 		DE51600000000000000002B2 /* HADashboardStrategies */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002B1 /* XCLocalSwiftPackageReference "Sources/HADashboardStrategies" */;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
 			productName = HADashboardStrategies;
 		};
 		DE51600000000000000002C2 /* HADashboardUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002C1 /* XCLocalSwiftPackageReference "Sources/HADashboardUI" */;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
 			productName = HADashboardUI;
 		};
 		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystem" */;
 			productName = HADesignSystemGallery;
 		};
 		DE51600000000000000003B2 /* HADashboardPanels */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000003B1 /* XCLocalSwiftPackageReference "Sources/HADashboardPanels" */;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
 			productName = HADashboardPanels;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
