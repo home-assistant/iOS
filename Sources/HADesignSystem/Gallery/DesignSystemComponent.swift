@@ -135,6 +135,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
     case entityToggle
     case logbookCauseBadge
     case featurePlaceholder
+    case lockOpenDoorButton
     case cardPlaceholder
     case pictureEntityCard
     case picturePlaceholder
@@ -335,6 +336,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .entityToggle: HAEntityToggle.frontendComponentName
         case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentName
         case .featurePlaceholder: nil
+        case .lockOpenDoorButton: HALockOpenDoorButton.frontendComponentName
         case .cardPlaceholder: nil
         case .pictureEntityCard: HAPictureEntityCard.frontendComponentName
         case .picturePlaceholder: nil
@@ -533,6 +535,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .entityToggle: HAEntityToggle.frontendComponentVersion
         case .logbookCauseBadge: HALogbookCauseBadge.frontendComponentVersion
         case .featurePlaceholder: nil
+        case .lockOpenDoorButton: HALockOpenDoorButton.frontendComponentVersion
         case .cardPlaceholder: nil
         case .pictureEntityCard: HAPictureEntityCard.frontendComponentVersion
         case .picturePlaceholder: nil
@@ -732,6 +735,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
         case .entityToggle: "Entity Toggle"
         case .logbookCauseBadge: "Logbook Cause Badge"
         case .featurePlaceholder: "Feature Placeholder"
+        case .lockOpenDoorButton: "Lock Open Door Button"
         case .cardPlaceholder: "Card Placeholder"
         case .pictureEntityCard: "Picture Entity Card"
         case .picturePlaceholder: "Picture Placeholder"
@@ -815,7 +819,7 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
              .moreInfoAutomation, .moreInfoCounter, .moreInfoPerson, .moreInfoSun, .moreInfoScript, .moreInfoLogbook,
              .moreInfoVacuumCleanAreas, .moreInfoSettingsButtons:
             .moreInfo
-        case .controlSelectMenu, .outlinedIconButton, .entityToggle:
+        case .controlSelectMenu, .outlinedIconButton, .entityToggle, .lockOpenDoorButton:
             .controls
         case .primaryButton, .secondaryButton, .outlinedButton, .neutralButton, .negativeButton,
              .secondaryNegativeButton, .criticalButton, .linkButton, .textButton, .glassButton:
@@ -2969,6 +2973,13 @@ public enum DesignSystemComponent: String, CaseIterable, Identifiable {
                 },
                 .init("An automation") { HALogbookCauseBadge(cause: .icon(.robotIcon), name: "Morning lights") },
                 .init("An integration") { HALogbookCauseBadge(cause: .icon(.lightbulbIcon), name: "Light") },
+            ]
+        case .lockOpenDoorButton:
+            [
+                .init("Ready") { HALockOpenDoorButton {} },
+                .init("Confirming") { HALockOpenDoorButton(isConfirming: true) {} },
+                .init("Done") { HALockOpenDoorButton(isDone: true) {} },
+                .init("Disabled") { HALockOpenDoorButton(isDisabled: true) {} },
             ]
         case .featurePlaceholder:
             [

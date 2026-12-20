@@ -17,39 +17,22 @@ struct DashboardLockOpenDoorFeatureView: View {
 
     var body: some View {
         if let state = entity.entity, LockOpenDoorFeature.supports(state) {
-            let strings = HADesignSystemEnvironment.current.strings
-            Group {
-                if step == .done {
-                    Label {
-                        Text(strings.openDoorDone)
-                    } icon: {
-                        MaterialDesignIconsImage(icon: .checkIcon, size: 20)
-                    }
-                    // `.open-done`: medium, in the success colour, centred where the button was.
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.haSuccessColor)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: DashboardCardFeaturesView.height)
-                } else {
-                    HAControlButtonGroup(thickness: DashboardCardFeaturesView.height) {
-                        HAControlButton(
-                            title: step == .confirm ? strings.openDoorConfirm : strings.openDoor,
-                            isDisabled: !LockOpenDoorFeature.canOpen(state),
-                            tint: step == .confirm ? .haWarningColor : nil
-                        ) {
-                            let next = step.afterTap
-                            if next.opens, LockOpenDoorFeature.needsCode(state) {
-                                step = .normal
-                                context.perform(.moreInfo(entityId: state.entityId))
-                                return
-                            }
-                            if next.opens {
-                                context.callService(domain: .lock, service: .open, entityId: state.entityId)
-                            }
-                            step = next.step
-                        }
-                    }
+            HALockOpenDoorButton(
+                isConfirming: step == .confirm,
+                isDone: step == .done,
+                isDisabled: !LockOpenDoorFeature.canOpen(state),
+                thickness: DashboardCardFeaturesView.height
+            ) {
+                let next = step.afterTap
+                if next.opens, LockOpenDoorFeature.needsCode(state) {
+                    step = .normal
+                    context.perform(.moreInfo(entityId: state.entityId))
+                    return
                 }
+                if next.opens {
+                    context.callService(domain: .lock, service: .open, entityId: state.entityId)
+                }
+                step = next.step
             }
             .task(id: step) {
                 guard let timeout = step.timeout else {
