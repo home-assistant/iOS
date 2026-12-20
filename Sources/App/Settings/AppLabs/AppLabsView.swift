@@ -4,6 +4,7 @@ import SwiftUI
 
 struct AppLabsView: View {
     @ObservedObject private var appLabs = Current.appLabs
+    @StateObject private var viewModel = AppLabsViewModel()
     private let features: [AppLabsFeature]
 
     /// Injectable so previews and tests can render the list for a device with no experimental
@@ -46,7 +47,7 @@ struct AppLabsView: View {
                         feature.isEnabled(in: appLabs.enabledFeatureIds)
                             || feature.isImplied(in: appLabs.enabledFeatureIds)
                     }, set: { newValue in
-                        feature.isEnabled = newValue
+                        viewModel.setEnabled(newValue, for: feature)
                     })) {
                         Text(feature.title)
                     }
@@ -69,6 +70,13 @@ struct AppLabsView: View {
             }
         }
         .listTopContentMargin()
+        // Swiping the warning away counts as cancelling: only its confirm button turns Native Home on.
+        .sheet(isPresented: $viewModel.isShowingNativeHomeWarning) {
+            NativeHomeWarningView(
+                onConfirm: { viewModel.confirmNativeHome() },
+                onCancel: { viewModel.cancelNativeHome() }
+            )
+        }
     }
 }
 

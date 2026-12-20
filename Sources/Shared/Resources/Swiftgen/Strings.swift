@@ -7834,6 +7834,36 @@ public enum L10n {
         public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
         /// Native Home
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }
+        public enum Warning {
+          /// Turn on Native Home
+          public static var confirm: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.confirm") }
+          /// Before you turn on Native Home
+          public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.title") }
+          public enum AdvancedUsers {
+            /// We don't recommend it yet if your dashboards are heavily customized.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.advanced_users.body") }
+            /// Not for advanced users
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.advanced_users.title") }
+          }
+          public enum CustomCards {
+            /// Custom cards, like the ones from HACS, aren't supported.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.body") }
+            /// No custom cards
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.title") }
+          }
+          public enum Experiment {
+            /// It's still being built and can change or break at any time.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.experiment.body") }
+            /// It's an experiment
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.experiment.title") }
+          }
+          public enum MissingFeatures {
+            /// Some Home Assistant features aren't available yet.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.missing_features.body") }
+            /// Not everything is here
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.missing_features.title") }
+          }
+        }
       }
       public enum SettingsRow {
         /// TestFlight-only experiments. They have no planned release and can be removed at any time.

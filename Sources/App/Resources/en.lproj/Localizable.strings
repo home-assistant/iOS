@@ -2537,6 +2537,16 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.app_labs.native_home.configure" = "Configure";
 "settings.app_labs.native_home.summary" = "Draws the Home dashboard and your own dashboards with native controls, with no web view at all. A card or a page with no native version yet shows a placeholder, and anything else that is not available natively yet says so in an alert. Replaces the Home Assistant sidebar with the native tab bar.";
 "settings.app_labs.native_home.title" = "Native Home";
+"settings.app_labs.native_home.warning.advanced_users.body" = "We don't recommend it yet if your dashboards are heavily customized.";
+"settings.app_labs.native_home.warning.advanced_users.title" = "Not for advanced users";
+"settings.app_labs.native_home.warning.confirm" = "Turn on Native Home";
+"settings.app_labs.native_home.warning.custom_cards.body" = "Custom cards, like the ones from HACS, aren't supported.";
+"settings.app_labs.native_home.warning.custom_cards.title" = "No custom cards";
+"settings.app_labs.native_home.warning.experiment.body" = "It's still being built and can change or break at any time.";
+"settings.app_labs.native_home.warning.experiment.title" = "It's an experiment";
+"settings.app_labs.native_home.warning.missing_features.body" = "Some Home Assistant features aren't available yet.";
+"settings.app_labs.native_home.warning.missing_features.title" = "Not everything is here";
+"settings.app_labs.native_home.warning.title" = "Before you turn on Native Home";
 "settings.app_labs.settings_row.subtitle" = "TestFlight-only experiments. They have no planned release and can be removed at any time.";
 "settings.app_labs.testflight_only.body" = "App Labs is only available on TestFlight builds.";
 "settings.app_labs.title" = "App Labs";
