@@ -38,6 +38,13 @@ struct DashboardAreaCardView: View {
         }
         let name = card.name ?? area?.name ?? context.strings.areaNotFound
         let onTap = { context.run(card.tapAction) }
+        // The features work the area, not an entity of it.
+        let features = DashboardCardFeaturesView(
+            features: card.features,
+            entity: context.states.observable(for: ""),
+            areaId: card.area,
+            excludedEntities: card.excludeEntities
+        )
 
         if card.displayType == .compact {
             HATileCard(
@@ -50,9 +57,17 @@ struct DashboardAreaCardView: View {
                 isActive: true,
                 onTap: onTap,
                 showsIconBackground: false
-            )
+            ) {
+                features
+            }
         } else {
-            HAAreaCard(name: name, icon: icon, sensors: readings, onTap: onTap)
+            HAAreaCard(
+                name: name,
+                icon: icon,
+                sensors: readings,
+                onTap: onTap,
+                features: card.features.isEmpty ? nil : AnyView(features)
+            )
         }
     }
 }

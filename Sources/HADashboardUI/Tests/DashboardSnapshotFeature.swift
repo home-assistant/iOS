@@ -31,7 +31,22 @@ enum DashboardSnapshotFeature: String, CaseIterable {
     case button
     case updateActions = "update-actions"
     case dateSet = "date-set"
-    case unsupported = "light-color-temp"
+    case lightColorTemp = "light-color-temp"
+    case lightColor = "light-color"
+    case lightColorFavorites = "light-color-favorites"
+    case mediaPlayerVolumeSlider = "media-player-volume-slider"
+    case mediaPlayerVolumeButtons = "media-player-volume-buttons"
+    case fanDirection = "fan-direction"
+    case fanOscillate = "fan-oscillate"
+    case targetHumidity = "target-humidity"
+    case humidifierToggle = "humidifier-toggle"
+    case timerActions = "timer-actions"
+    case timerPresets = "timer-presets"
+    case temperatureForecast = "temperature-forecast"
+    case precipitationForecast = "precipitation-forecast"
+    case areaControls = "area-controls"
+    case barGauge = "bar-gauge"
+    case unsupported = "custom-feature"
 
     var entityId: String {
         switch self {
@@ -58,6 +73,16 @@ enum DashboardSnapshotFeature: String, CaseIterable {
         case .button: "button.doorbell"
         case .updateActions: "update.core"
         case .dateSet: "date.trip"
+        case .lightColorTemp: "light.reading"
+        case .lightColor, .lightColorFavorites: "light.desk"
+        case .mediaPlayerVolumeSlider, .mediaPlayerVolumeButtons: "media_player.bedroom"
+        case .fanDirection, .fanOscillate: "fan.desk"
+        case .targetHumidity, .humidifierToggle: "humidifier.bedroom"
+        case .timerActions, .timerPresets: "timer.laundry"
+        case .temperatureForecast, .precipitationForecast: "weather.forecast"
+        // Drawn under an area card instead.
+        case .areaControls: ""
+        case .barGauge: "sensor.living_room_humidity"
         }
     }
 
@@ -70,8 +95,15 @@ enum DashboardSnapshotFeature: String, CaseIterable {
         case .counterActions: "\n    actions: [decrement, reset, increment]"
         // Quoted: YAML reads a bare `off` as false.
         case .climateHvacModes: "\n    hvac_modes: [\"off\", heat, cool, auto]"
+        case .lightColor: "\n    controls: hue_saturation"
+        case .mediaPlayerVolumeButtons: "\n    step: 10"
+        case .timerActions: "\n    actions: [start, pause, cancel, finish]"
+        case .precipitationForecast: "\n    precipitation_type: probability"
+        case .barGauge: "\n    severity:\n      green: 0\n      yellow: 40\n      red: 70"
         case .mediaPlayerPlayback, .numericInput, .lightBrightness, .coverOpenClose, .targetTemperature, .fanSpeed,
              .lockCommands, .toggle, .trendGraph, .climatePresetModes, .fanPresetModes, .selectOptions,
+             .lightColorTemp, .lightColorFavorites, .mediaPlayerVolumeSlider, .fanDirection, .fanOscillate,
+             .targetHumidity, .humidifierToggle, .timerPresets, .temperatureForecast, .areaControls,
              .unsupported: ""
         // Covers, valves and actions
         case .button: "\n    action_name: Ring"
@@ -81,8 +113,12 @@ enum DashboardSnapshotFeature: String, CaseIterable {
         }
     }
 
-    /// A tile of the entity with the feature under it.
+    /// A tile of the entity with the feature under it, or for a feature of an area, the living
+    /// room's card.
     var yaml: String {
-        "type: tile\nentity: \(entityId)\nfeatures:\n  - type: \(rawValue)\(options)"
+        if self == .areaControls {
+            return "type: area\narea: living_room\nfeatures:\n  - type: \(rawValue)"
+        }
+        return "type: tile\nentity: \(entityId)\nfeatures:\n  - type: \(rawValue)\(options)"
     }
 }

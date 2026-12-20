@@ -97,7 +97,7 @@ struct DashboardModeSelectFeatureView: View {
         if mode.domain == .climate, mode.valueIsState {
             return ClimateHvacMode.icon(forMode: value)
         }
-        return context.presenter.attributeIcon(mode.attribute, value: value, of: state)
+        return context.presenter.attributeIcon(mode.attribute, value: value, of: state) ?? mode.defaultIcon(for: value)
     }
 }
 

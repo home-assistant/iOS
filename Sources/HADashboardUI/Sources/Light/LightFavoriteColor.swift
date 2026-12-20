@@ -1,12 +1,20 @@
+import HAKit
 import SwiftUI
 
-/// A colour a light can be set to with one tap: the frontend's `LightColor`, in the two forms its
-/// default favourites take.
+/// A colour a light can be set to with one tap: the frontend's `LightColor`, in each of the forms
+/// a saved favourite can take.
 enum LightFavoriteColor: Hashable {
     /// A white, by its temperature in kelvin.
     case temperature(kelvin: Int)
     /// A colour, each channel from 0 to 255.
     case rgb(red: Int, green: Int, blue: Int)
+    /// A colour by its hue (0 to 360) and saturation (0 to 100).
+    case hs(hue: Double, saturation: Double)
+    /// A colour with a white channel, each from 0 to 255.
+    case rgbw(red: Int, green: Int, blue: Int, white: Int)
+    /// A colour with a cold and a warm white channel, each from 0 to 255, on a light whose whites
+    /// span `kelvinRange`.
+    case rgbww(red: Int, green: Int, blue: Int, coldWhite: Int, warmWhite: Int, kelvinRange: ClosedRange<Double>)
 
     /// How many whites a light's default favourites have: the frontend's `COLOR_TEMP_COUNT`.
     private static let temperatureCount = 4
@@ -46,19 +54,105 @@ enum LightFavoriteColor: Hashable {
         return colors
     }
 
+    /// The favourites a light offers (`hui-light-color-favorites-card-feature`): the ones saved in
+    /// its registry entry, else the defaults for what it can do. A light the registry does not
+    /// know, such as a group of lights standing in for one, has none.
+    ///
+    /// - Parameter entry: the light's registry entry, as `config/entity_registry/get` gives it.
+    static func favorites(entry: HADashboardValue?, light: HAEntity) -> [LightFavoriteColor] {
+        guard let entry, entry.objectValue != nil else {
+            return []
+        }
+        let kelvinRange = LightColorRules.kelvinRange(light)
+        if let saved = entry["options"]?["light"]?["favorite_colors"]?.arrayValue {
+            return saved.compactMap { LightFavoriteColor(value: $0, kelvinRange: kelvinRange) }
+        }
+        return defaults(
+            supportsColorTemperature: LightColorRules.supportsColorTemperature(light),
+            supportsColor: LightColorRules.supportsColor(light),
+            kelvinRange: kelvinRange
+        )
+    }
+
+    /// A saved favourite, in whichever of its forms it was saved.
+    init?(value: HADashboardValue, kelvinRange: ClosedRange<Double>) {
+        func channels(_ key: String, count: Int) -> [Int]? {
+            let numbers = value[key]?.arrayValue?.compactMap(\.doubleValue).map { Int($0.rounded()) }
+            return numbers?.count == count ? numbers : nil
+        }
+        if let kelvin = value["color_temp_kelvin"]?.doubleValue {
+            self = .temperature(kelvin: Int(kelvin.rounded()))
+        } else if let hs = value["hs_color"]?.arrayValue?.compactMap(\.doubleValue), hs.count == 2 {
+            self = .hs(hue: hs[0], saturation: hs[1])
+        } else if let rgb = channels("rgb_color", count: 3) {
+            self = .rgb(red: rgb[0], green: rgb[1], blue: rgb[2])
+        } else if let rgbw = channels("rgbw_color", count: 4) {
+            self = .rgbw(red: rgbw[0], green: rgbw[1], blue: rgbw[2], white: rgbw[3])
+        } else if let rgbww = channels("rgbww_color", count: 5) {
+            self = .rgbww(
+                red: rgbww[0], green: rgbww[1], blue: rgbww[2], coldWhite: rgbww[3], warmWhite: rgbww[4],
+                kelvinRange: kelvinRange
+            )
+        } else {
+            return nil
+        }
+    }
+
     private static func kelvins(in range: ClosedRange<Double>) -> [Int] {
         let step = (range.upperBound - range.lowerBound) / Double(temperatureCount - 1)
         return (0 ..< temperatureCount).map { Int((range.lowerBound + step * Double($0)).rounded()) }
     }
 
-    /// The colour's channels, each from 0 to 255.
+    /// The colour's channels, each from 0 to 255: what `ha-favorite-color-button` paints.
     var channels: (red: Int, green: Int, blue: Int) {
         switch self {
         case let .temperature(kelvin):
-            HAColorTemperature.rgb(kelvin: Double(kelvin))
+            return HAColorTemperature.rgb(kelvin: Double(kelvin))
         case let .rgb(red, green, blue):
-            (red, green, blue)
+            return (red, green, blue)
+        case let .hs(hue, saturation):
+            // `hs2rgb`: the colour at full value.
+            func channel(_ offset: Double) -> Int {
+                let position = (offset + hue / 60).truncatingRemainder(dividingBy: 6)
+                let value = 255 - 255 * saturation / 100 * max(min(position, 4 - position, 1), 0)
+                return Int(value.rounded())
+            }
+            return (channel(5), channel(3), channel(1))
+        case let .rgbw(red, green, blue, white):
+            // `rgbw2rgb`: the white added to each channel, scaled back to the brightest input.
+            return Self.scaled(
+                [red + white, green + white, blue + white].map(Double.init),
+                toMaximumOf: [red, green, blue, white]
+            )
+        case let .rgbww(red, green, blue, coldWhite, warmWhite, kelvinRange):
+            // `rgbww2rgb`: the whites mixed to their temperature on the light's range, then added.
+            func mired(_ kelvin: Double) -> Double {
+                kelvin == 0 ? 1_000_000 : (1_000_000 / kelvin).rounded(.down)
+            }
+            let maxMired = mired(kelvinRange.lowerBound)
+            let minMired = mired(kelvinRange.upperBound)
+            let whites = Double(coldWhite + warmWhite)
+            let ratio = whites == 0 ? 0.5 : Double(warmWhite) / whites
+            let whiteMired = minMired + ratio * (maxMired - minMired)
+            let white = HAColorTemperature.rgb(kelvin: whiteMired == 0 ? 0 : mired(whiteMired))
+            let level = Double(max(coldWhite, warmWhite)) / 255
+            return Self.scaled(
+                [
+                    Double(red) + Double(white.red) * level,
+                    Double(green) + Double(white.green) * level,
+                    Double(blue) + Double(white.blue) * level,
+                ],
+                toMaximumOf: [red, green, blue, coldWhite, warmWhite]
+            )
         }
+    }
+
+    /// The channels scaled so the brightest is as bright as the brightest input: `matchMaxScale`.
+    private static func scaled(_ output: [Double], toMaximumOf input: [Int]) -> (red: Int, green: Int, blue: Int) {
+        let maxOutput = output.max() ?? 0
+        let factor = maxOutput == 0 ? 0 : Double(input.max() ?? 0) / maxOutput
+        let channels = output.map { Int(($0 * factor).rounded()) }
+        return (channels[0], channels[1], channels[2])
     }
 
     var color: Color {
@@ -88,6 +182,12 @@ enum LightFavoriteColor: Hashable {
             ["color_temp_kelvin": .number(Double(kelvin))]
         case let .rgb(red, green, blue):
             ["rgb_color": .array([.number(Double(red)), .number(Double(green)), .number(Double(blue))])]
+        case let .hs(hue, saturation):
+            ["hs_color": .array([.number(hue), .number(saturation)])]
+        case let .rgbw(red, green, blue, white):
+            ["rgbw_color": .array([red, green, blue, white].map { .number(Double($0)) })]
+        case let .rgbww(red, green, blue, coldWhite, warmWhite, _):
+            ["rgbww_color": .array([red, green, blue, coldWhite, warmWhite].map { .number(Double($0)) })]
         }
     }
 
@@ -96,6 +196,10 @@ enum LightFavoriteColor: Hashable {
         switch self {
         case let .temperature(kelvin): "kelvin-\(kelvin)"
         case let .rgb(red, green, blue): "rgb-\(red)-\(green)-\(blue)"
+        case let .hs(hue, saturation): "hs-\(hue)-\(saturation)"
+        case let .rgbw(red, green, blue, white): "rgbw-\(red)-\(green)-\(blue)-\(white)"
+        case let .rgbww(red, green, blue, coldWhite, warmWhite, _):
+            "rgbww-\(red)-\(green)-\(blue)-\(coldWhite)-\(warmWhite)"
         }
     }
 }

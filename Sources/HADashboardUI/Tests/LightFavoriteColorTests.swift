@@ -43,12 +43,14 @@ struct LightFavoriteColorTests {
         )
 
         #expect(favorites == [2000, 3000, 4000, 5000].map { .temperature(kelvin: $0) })
-        #expect(LightFavoriteColor.defaults(
-            supportsColorTemperature: false,
-            supportsColor: false,
-            kelvinRange: 2000 ... 5000
+        #expect(
+            LightFavoriteColor.defaults(
+                supportsColorTemperature: false,
+                supportsColor: false,
+                kelvinRange: 2000 ... 5000
+            )
+            .isEmpty
         )
-        .isEmpty)
     }
 
     @Test func aFavouriteSetsTheLightByItsKind() {
@@ -65,5 +67,50 @@ struct LightFavoriteColorTests {
         #expect(LightFavoriteColor.temperature(kelvin: 6500).isPale)
         #expect(!LightFavoriteColor.rgb(red: 255, green: 110, blue: 84).isPale)
         #expect(!LightFavoriteColor.rgb(red: 0, green: 0, blue: 0).isPale)
+    }
+
+    @MainActor @Test func aLightOffersTheFavouritesSavedInItsSettingsInEachForm() throws {
+        let light = try #require(DashboardPreviewFixtures.entity("light.desk", "on", [
+            "supported_color_modes": ["color_temp", "hs"],
+            "min_color_temp_kelvin": 2200,
+            "max_color_temp_kelvin": 6500,
+        ]))
+        let entry = HADashboardValue(any: ["options": ["light": ["favorite_colors": [
+            ["color_temp_kelvin": 2700],
+            ["hs_color": [200, 80]],
+            ["rgb_color": [255, 64, 64]],
+            ["rgbw_color": [0, 0, 255, 100]],
+            ["rgbww_color": [0, 200, 0, 60, 60]],
+            ["xy_color": [0.3, 0.3]],
+        ]]]])
+        let favorites = LightFavoriteColor.favorites(entry: entry, light: light)
+        #expect(favorites == [
+            .temperature(kelvin: 2700),
+            .hs(hue: 200, saturation: 80),
+            .rgb(red: 255, green: 64, blue: 64),
+            .rgbw(red: 0, green: 0, blue: 255, white: 100),
+            .rgbww(red: 0, green: 200, blue: 0, coldWhite: 60, warmWhite: 60, kelvinRange: 2200 ... 6500),
+        ])
+        // What `ha-favorite-color-button` paints each in: `hs2rgb`, `rgbw2rgb` and `rgbww2rgb`.
+        #expect(favorites.map { [$0.channels.red, $0.channels.green, $0.channels.blue] }.dropFirst(1) == [
+            [51, 187, 255], [255, 64, 64], [72, 72, 255], [49, 200, 25],
+        ])
+        #expect(favorites[1].serviceData == ["hs_color": .array([.number(200), .number(80)])])
+        #expect(favorites[3].serviceData == ["rgbw_color": .array([0, 0, 255, 100].map { .number($0) })])
+        #expect(favorites[4].serviceData == ["rgbww_color": .array([0, 200, 0, 60, 60].map { .number($0) })])
+    }
+
+    @MainActor @Test func aLightWithoutSavedFavouritesOffersTheDefaultsAndOneTheRegistryDoesNotKnowNone() throws {
+        let light = try #require(DashboardPreviewFixtures.entity("light.desk", "on", [
+            "supported_color_modes": ["color_temp"],
+        ]))
+        #expect(
+            LightFavoriteColor.favorites(
+                entry: HADashboardValue(any: ["options": [:] as [String: Any]]),
+                light: light
+            )
+                == [2700, 3967, 5233, 6500].map { .temperature(kelvin: $0) }
+        )
+        #expect(LightFavoriteColor.favorites(entry: nil, light: light).isEmpty)
     }
 }
