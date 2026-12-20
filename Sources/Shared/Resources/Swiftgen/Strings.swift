@@ -4963,6 +4963,86 @@ public enum L10n {
       public static var coverFavoriteTiltPositions: String { return L10n.tr("Localizable", "native_home.feature.cover_favorite_tilt_positions") }
       /// Valve favorite positions
       public static var valveFavoritePositions: String { return L10n.tr("Localizable", "native_home.feature.valve_favorite_positions") }
+      public enum AreaControls {
+        public enum CoverAwning {
+          /// Close area awnings
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_awning.off") }
+          /// Open area awnings
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_awning.on") }
+        }
+        public enum CoverBlind {
+          /// Close area blinds
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_blind.off") }
+          /// Open area blinds
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_blind.on") }
+        }
+        public enum CoverCurtain {
+          /// Close area curtains
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_curtain.off") }
+          /// Open area curtains
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_curtain.on") }
+        }
+        public enum CoverDamper {
+          /// Close area dampers
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_damper.off") }
+          /// Open area dampers
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_damper.on") }
+        }
+        public enum CoverDoor {
+          /// Close area doors
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_door.off") }
+          /// Open area doors
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_door.on") }
+        }
+        public enum CoverGarage {
+          /// Close garage door
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_garage.off") }
+          /// Open garage door
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_garage.on") }
+        }
+        public enum CoverGate {
+          /// Close area gates
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_gate.off") }
+          /// Open area gates
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_gate.on") }
+        }
+        public enum CoverShade {
+          /// Close area shades
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_shade.off") }
+          /// Open area shades
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_shade.on") }
+        }
+        public enum CoverShutter {
+          /// Close area shutters
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_shutter.off") }
+          /// Open area shutters
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_shutter.on") }
+        }
+        public enum CoverWindow {
+          /// Close area windows
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_window.off") }
+          /// Open area windows
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.cover_window.on") }
+        }
+        public enum Fan {
+          /// Turn off area fans
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.fan.off") }
+          /// Turn on area fans
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.fan.on") }
+        }
+        public enum Light {
+          /// Turn off area lights
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.light.off") }
+          /// Turn on area lights
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.light.on") }
+        }
+        public enum Switch {
+          /// Turn off area switches
+          public static var off: String { return L10n.tr("Localizable", "native_home.feature.area_controls.switch.off") }
+          /// Turn on area switches
+          public static var on: String { return L10n.tr("Localizable", "native_home.feature.area_controls.switch.on") }
+        }
+      }
       public enum DateSet {
         /// Select date
         public static var pickerTitle: String { return L10n.tr("Localizable", "native_home.feature.date_set.picker_title") }
@@ -4970,6 +5050,40 @@ public enum L10n {
         public static var setDate: String { return L10n.tr("Localizable", "native_home.feature.date_set.set_date") }
         /// Today
         public static var today: String { return L10n.tr("Localizable", "native_home.feature.date_set.today") }
+      }
+      public enum Fan {
+        /// Oscillate
+        public static var oscillate: String { return L10n.tr("Localizable", "native_home.feature.fan.oscillate") }
+      }
+      public enum Forecast {
+        /// No forecast data available
+        public static var empty: String { return L10n.tr("Localizable", "native_home.feature.forecast.empty") }
+      }
+      public enum Light {
+        /// Color temperature
+        public static var colorTemperature: String { return L10n.tr("Localizable", "native_home.feature.light.color_temperature") }
+        /// Hue
+        public static var hue: String { return L10n.tr("Localizable", "native_home.feature.light.hue") }
+        /// Saturation
+        public static var saturation: String { return L10n.tr("Localizable", "native_home.feature.light.saturation") }
+      }
+      public enum Media {
+        /// Volume
+        public static var volume: String { return L10n.tr("Localizable", "native_home.feature.media.volume") }
+        /// Volume mute
+        public static var volumeMute: String { return L10n.tr("Localizable", "native_home.feature.media.volume_mute") }
+        /// Volume unmute
+        public static var volumeUnmute: String { return L10n.tr("Localizable", "native_home.feature.media.volume_unmute") }
+      }
+      public enum Timer {
+        /// Presets
+        public static var presets: String { return L10n.tr("Localizable", "native_home.feature.timer.presets") }
+        /// Restart
+        public static var restart: String { return L10n.tr("Localizable", "native_home.feature.timer.restart") }
+        /// Start timer for %@
+        public static func startPreset(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.feature.timer.start_preset", String(describing: p1))
+        }
       }
       public enum Update {
         /// Create

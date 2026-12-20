@@ -298,6 +298,46 @@ extension DashboardStrings {
         }
         strings.summaryText = { DashboardHomeSummaryText.text(for: $0) }
         strings.home = .app
+        strings.applyFeatureStrings()
         return strings
+    }
+
+    /// The words of the features under a tile.
+    private mutating func applyFeatureStrings() {
+        mediaVolume = L10n.NativeHome.Feature.Media.volume
+        mediaVolumeMuteOn = L10n.NativeHome.Feature.Media.volumeMute
+        mediaVolumeMuteOff = L10n.NativeHome.Feature.Media.volumeUnmute
+        lightHue = L10n.NativeHome.Feature.Light.hue
+        lightSaturation = L10n.NativeHome.Feature.Light.saturation
+        lightColorTemperature = L10n.NativeHome.Feature.Light.colorTemperature
+        fanOscillate = L10n.NativeHome.Feature.Fan.oscillate
+        yes = L10n.yesLabel
+        no = L10n.noLabel
+        timerStart = L10n.Component.Timer.start
+        timerRestart = L10n.NativeHome.Feature.Timer.restart
+        timerPause = L10n.Component.Timer.pause
+        timerCancel = L10n.Component.Timer.cancel
+        timerFinish = L10n.Component.Timer.finish
+        timerPresets = L10n.NativeHome.Feature.Timer.presets
+        timerStartPreset = { L10n.NativeHome.Feature.Timer.startPreset($0) }
+        forecastEmpty = L10n.NativeHome.Feature.Forecast.empty
+        areaControl = { control, isOn in
+            typealias Controls = L10n.NativeHome.Feature.AreaControls
+            return switch control {
+            case .light: isOn ? Controls.Light.on : Controls.Light.off
+            case .fan: isOn ? Controls.Fan.on : Controls.Fan.off
+            case .switch: isOn ? Controls.Switch.on : Controls.Switch.off
+            case .coverAwning: isOn ? Controls.CoverAwning.on : Controls.CoverAwning.off
+            case .coverBlind: isOn ? Controls.CoverBlind.on : Controls.CoverBlind.off
+            case .coverCurtain: isOn ? Controls.CoverCurtain.on : Controls.CoverCurtain.off
+            case .coverDamper: isOn ? Controls.CoverDamper.on : Controls.CoverDamper.off
+            case .coverDoor: isOn ? Controls.CoverDoor.on : Controls.CoverDoor.off
+            case .coverGarage: isOn ? Controls.CoverGarage.on : Controls.CoverGarage.off
+            case .coverGate: isOn ? Controls.CoverGate.on : Controls.CoverGate.off
+            case .coverShade: isOn ? Controls.CoverShade.on : Controls.CoverShade.off
+            case .coverShutter: isOn ? Controls.CoverShutter.on : Controls.CoverShutter.off
+            case .coverWindow: isOn ? Controls.CoverWindow.on : Controls.CoverWindow.off
+            }
+        }
     }
 }
