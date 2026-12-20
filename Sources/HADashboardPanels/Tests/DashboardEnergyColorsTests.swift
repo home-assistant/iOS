@@ -5,6 +5,9 @@ import Testing
 import UIKit
 
 /// The colours of the energy dashboard's sources, series and devices.
+/// On the main actor: a SwiftUI colour is turned into a UIKit one there, and from another thread the
+/// conversion waits for it, which the test runner can keep busy.
+@MainActor
 struct DashboardEnergyColorsTests {
     private static let light = UITraitCollection(userInterfaceStyle: .light)
 

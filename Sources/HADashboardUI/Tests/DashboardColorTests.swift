@@ -4,6 +4,9 @@ import Testing
 import UIKit
 
 /// The colours a dashboard's configuration names: the frontend's `computeCssColor`.
+/// On the main actor: a SwiftUI colour is turned into a UIKit one there, and from another thread the
+/// conversion waits for it, which the test runner can keep busy.
+@MainActor
 struct DashboardColorTests {
     /// Whether two colours are the same in light and in dark.
     private func isSame(_ lhs: Color?, _ rhs: Color) -> Bool {
