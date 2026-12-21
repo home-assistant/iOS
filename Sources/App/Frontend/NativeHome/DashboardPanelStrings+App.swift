@@ -5,6 +5,7 @@ extension DashboardPanelStrings {
     /// The pages' words in the user's language, from the app's translations.
     static var app: DashboardPanelStrings {
         var strings = DashboardPanelStrings()
+        strings.config = .app
         strings.calendarAddEvent = L10n.NativeHome.Calendar.addEvent
         strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
         strings.calendarCalendar = L10n.NativeHome.Calendar.calendar
