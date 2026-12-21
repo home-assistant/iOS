@@ -448,7 +448,8 @@ final class NativeHomeViewModel: ObservableObject {
 
     // MARK: - What is kept for the next launch
 
-    /// What a dashboard says above its content while what it draws is from last time.
+    /// What a dashboard is waiting for while what it draws is from last time: said by the spinner
+    /// that stands in the bar's menu, and the dashboard is drawn without colour until then.
     var statusMessage: String? {
         isShowingCachedData ? L10n.NativeHome.Cache.connecting : nil
     }
