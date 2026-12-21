@@ -35,7 +35,7 @@ struct NativeHomeChrome: ViewModifier {
             .modifier(NativeHomePresentations(
                 viewModel: viewModel,
                 transitionNamespace: transitionNamespace,
-                isOnTop: presents && viewModel.router.areaSheet == nil
+                isOnTop: presents && viewModel.router.areaSheet == nil && !viewModel.router.isShowingMapOverview
             ))
             // An area of the home, out of its tile on the overview.
             .sheet(item: Binding(

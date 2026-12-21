@@ -49,6 +49,9 @@ final class NativeTabBarViewModel: ObservableObject {
             self?.overlayState.currentPath = address
         }
         nativeHome.router.didMove(to: overlayState.currentPath)
+        nativeHome.onLogOut = { [weak self] in
+            self?.appCoordinator().done { $0.showSettings() }
+        }
         return nativeHome
     }()
 
