@@ -570,8 +570,10 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         var second = item(id: "light.kitchen", type: .entity)
         second.displayText = "Kitchen (second)"
         makeSut()
-        sut.updateList(for: [first, second], layout: .list, showAddEditButtons: false)
-        drainMainQueue()
+        for _ in 0 ..< 2 {
+            sut.updateList(for: [first, second], layout: .list, showAddEditButtons: false)
+            drainMainQueue()
+        }
 
         let rendered = listRows()
         XCTAssertEqual(rendered.map(\.text), ["Kitchen (first)", "Kitchen (second)"])
