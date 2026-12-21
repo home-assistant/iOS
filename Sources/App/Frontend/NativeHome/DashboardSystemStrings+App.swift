@@ -88,6 +88,14 @@ extension DashboardSystemStrings {
         strings.dashboardsAdminOnly = L10n.NativeHome.System.dashboardsAdminOnly
         strings.dashboardsBuiltIn = L10n.NativeHome.System.dashboardsBuiltIn
         strings.dashboardsInSidebar = L10n.NativeHome.System.dashboardsInSidebar
+        strings.dashboardsPanelTitles = [
+            "home": L10n.NativeHome.System.DashboardsPanel.home,
+            "light": L10n.NativeHome.System.DashboardsPanel.light,
+            "security": L10n.NativeHome.System.DashboardsPanel.security,
+            "climate": L10n.NativeHome.System.DashboardsPanel.climate,
+            "energy": L10n.NativeHome.System.DashboardsPanel.energy,
+            "maintenance": L10n.NativeHome.System.DashboardsPanel.maintenance,
+        ]
         strings.dashboardsTitle = L10n.NativeHome.System.dashboardsTitle
         strings.dashboardsUserCreated = L10n.NativeHome.System.dashboardsUserCreated
         strings.dashboardsYAML = L10n.NativeHome.System.dashboardsYaml
@@ -241,6 +249,14 @@ extension DashboardSystemStrings {
         strings.statesState = L10n.NativeHome.System.statesState
         strings.statisticsId = L10n.NativeHome.System.statisticsId
         strings.statisticsIssue = L10n.NativeHome.System.statisticsIssue
+        strings.statisticsIssues = [
+            "units_changed": L10n.NativeHome.System.StatisticsIssue.unitsChanged,
+            "mean_type_changed": L10n.NativeHome.System.StatisticsIssue.meanTypeChanged,
+            "state_class_removed": L10n.NativeHome.System.StatisticsIssue.stateClassRemoved,
+            "entity_not_recorded": L10n.NativeHome.System.StatisticsIssue.entityNotRecorded,
+            "entity_no_longer_recorded": L10n.NativeHome.System.StatisticsIssue.entityNoLongerRecorded,
+            "no_state": L10n.NativeHome.System.StatisticsIssue.noState,
+        ]
         strings.statisticsNoIssue = L10n.NativeHome.System.statisticsNoIssue
         strings.statisticsNone = L10n.NativeHome.System.statisticsNone
         strings.statisticsSource = L10n.NativeHome.System.statisticsSource

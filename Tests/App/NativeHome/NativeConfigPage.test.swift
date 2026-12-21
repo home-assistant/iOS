@@ -41,11 +41,14 @@ struct NativeConfigPageTests {
 
         #expect(router.path == [NativeConfigPage.toolsTemplate.route])
         #expect(router.unsupportedAction == nil)
+        withExtendedLifetime(dataSource) {}
     }
 
     @Test func theSettingsFirstPageOpensTheAppsSettings() {
         let router = NativeHomeRouter(context: DashboardContext())
-        router.dataSource = NativeHomeRouterDataSourceStub()
+        // The router holds its data source weakly.
+        let dataSource = NativeHomeRouterDataSourceStub()
+        router.dataSource = dataSource
         var opened = 0
         router.onOpenSettings = { opened += 1 }
 
@@ -54,5 +57,6 @@ struct NativeConfigPageTests {
         #expect(opened == 1)
         #expect(router.path.isEmpty)
         #expect(router.unsupportedAction == nil)
+        withExtendedLifetime(dataSource) {}
     }
 }

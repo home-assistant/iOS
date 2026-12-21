@@ -2134,6 +2134,12 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.system.dashboards_admin_only" = "Admin-only";
 "native_home.system.dashboards_built_in" = "Built-in";
 "native_home.system.dashboards_in_sidebar" = "In sidebar";
+"native_home.system.dashboards_panel.climate" = "Climate";
+"native_home.system.dashboards_panel.energy" = "Energy";
+"native_home.system.dashboards_panel.home" = "Overview";
+"native_home.system.dashboards_panel.light" = "Lights";
+"native_home.system.dashboards_panel.maintenance" = "Maintenance";
+"native_home.system.dashboards_panel.security" = "Security";
 "native_home.system.dashboards_title" = "Dashboards";
 "native_home.system.dashboards_user_created" = "User created";
 "native_home.system.dashboards_yaml" = "YAML";
@@ -2284,6 +2290,12 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.system.states_state" = "State";
 "native_home.system.statistics_id" = "Statistic ID";
 "native_home.system.statistics_issue" = "Issue";
+"native_home.system.statistics_issue.entity_no_longer_recorded" = "This entity is no longer being recorded.";
+"native_home.system.statistics_issue.entity_not_recorded" = "This entity is excluded from being recorded.";
+"native_home.system.statistics_issue.mean_type_changed" = "The mean type of this entity changed.";
+"native_home.system.statistics_issue.no_state" = "There is no state available for this entity.";
+"native_home.system.statistics_issue.state_class_removed" = "This entity no longer has a state class";
+"native_home.system.statistics_issue.units_changed" = "The unit of this entity changed.";
 "native_home.system.statistics_no_issue" = "No issue";
 "native_home.system.statistics_none" = "No statistics found.";
 "native_home.system.statistics_source" = "Source";

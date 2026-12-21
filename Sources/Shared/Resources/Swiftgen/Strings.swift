@@ -6969,6 +6969,20 @@ public enum L10n {
           return L10n.tr("Localizable", "native_home.system.backup_last_successful.other", String(describing: p1), p2)
         }
       }
+      public enum DashboardsPanel {
+        /// Climate
+        public static var climate: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.climate") }
+        /// Energy
+        public static var energy: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.energy") }
+        /// Overview
+        public static var home: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.home") }
+        /// Lights
+        public static var light: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.light") }
+        /// Maintenance
+        public static var maintenance: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.maintenance") }
+        /// Security
+        public static var security: String { return L10n.tr("Localizable", "native_home.system.dashboards_panel.security") }
+      }
       public enum LogsOccurrences {
         /// %li occurrence
         public static func one(_ p1: Int) -> String {
@@ -6978,6 +6992,20 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.system.logs_occurrences.other", p1)
         }
+      }
+      public enum StatisticsIssue {
+        /// This entity is no longer being recorded.
+        public static var entityNoLongerRecorded: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.entity_no_longer_recorded") }
+        /// This entity is excluded from being recorded.
+        public static var entityNotRecorded: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.entity_not_recorded") }
+        /// The mean type of this entity changed.
+        public static var meanTypeChanged: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.mean_type_changed") }
+        /// There is no state available for this entity.
+        public static var noState: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.no_state") }
+        /// This entity no longer has a state class
+        public static var stateClassRemoved: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.state_class_removed") }
+        /// The unit of this entity changed.
+        public static var unitsChanged: String { return L10n.tr("Localizable", "native_home.system.statistics_issue.units_changed") }
       }
       public enum SummaryRepairs {
         /// %li repair
