@@ -27,8 +27,18 @@ xcrun simctl bootstatus "$UDID" > /dev/null || {
   exit 0
 }
 
+# The simulator's own launchctl names its one domain differently from platform to platform: iOS
+# wants `user/foreground`, and watchOS only knows `system`.
+stop() {
+  local domain
+  for domain in user/foreground system; do
+    xcrun simctl spawn "$UDID" launchctl bootout "$domain/$1" > /dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
 for service in "${SERVICES[@]}"; do
-  if xcrun simctl spawn "$UDID" launchctl bootout "user/foreground/$service"; then
+  if stop "$service"; then
     echo "Stopped $service on $UDID"
   else
     echo "Could not stop $service on $UDID"
