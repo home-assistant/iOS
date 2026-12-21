@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "39027297788267e998b2576662e69a4f15c5c6c6",
-        "version" : "0.7.0"
+        "revision" : "3fd412127f854df007ef3ef76d9eb8f25a7caee4",
+        "version" : "0.7.1"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "a377919791cb3366c49e6009ff3edefb8b3d2e55",
-        "version" : "0.2.3"
+        "revision" : "78e153ce6e6e45c752c28c899408a132c64399dc",
+        "version" : "0.2.4"
       }
     },
     {
