@@ -1728,6 +1728,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.details.state" = "State";
 "native_home.more_info.details.yaml" = "Toggle YAML mode";
 "native_home.more_info.device_info" = "Device info";
+"native_home.more_info.download_snapshot" = "Download snapshot";
 "native_home.more_info.edit.automation" = "Edit automation";
 "native_home.more_info.edit.entity" = "Edit entity";
 "native_home.more_info.edit.person" = "Edit person";

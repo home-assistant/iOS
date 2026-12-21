@@ -5403,6 +5403,8 @@ public enum L10n {
       public static var details: String { return L10n.tr("Localizable", "native_home.more_info.details") }
       /// Device info
       public static var deviceInfo: String { return L10n.tr("Localizable", "native_home.more_info.device_info") }
+      /// Download snapshot
+      public static var downloadSnapshot: String { return L10n.tr("Localizable", "native_home.more_info.download_snapshot") }
       /// Effect
       public static var effect: String { return L10n.tr("Localizable", "native_home.more_info.effect") }
       /// Fan mode
