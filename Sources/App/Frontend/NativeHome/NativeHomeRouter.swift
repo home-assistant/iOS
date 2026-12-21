@@ -20,6 +20,9 @@ final class NativeHomeRouter: ObservableObject {
     @Published var assist: NativeHomeAssistRequest?
     /// An action waiting for a yes, to be asked about in an alert.
     @Published var confirmation: DashboardConfirmationRequest?
+    /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
+    /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
+    @Published var isShowingMapOverview = false
     /// What was asked for that has no native version yet, to be said in an alert.
     @Published var unsupportedAction: NativeHomeUnsupportedAction?
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
@@ -213,13 +216,18 @@ final class NativeHomeRouter: ObservableObject {
                 return
             }
             switch dataSource.location(forAddress: page) {
-            case .home:
+            case .home, .energy, .map, .calendar, .mediaBrowser, .profile:
                 moveClosingWhatIsPresented(to: page)
+            case .history, .logbook, .todo:
+                // Its query is what the page shows.
+                moveClosingWhatIsPresented(to: address)
             case let .dashboard(urlPath, viewPath):
                 if !dataSource.isDashboardLoaded(urlPath: urlPath) {
                     await dataSource.loadDashboard(urlPath: urlPath)
                 }
-                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil else {
+                // Read, it may turn out to be the map.
+                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil
+                    || dataSource.location(forAddress: page) == .map else {
                     if sayingWhatIsMissing {
                         present(unsupported: L10n.NativeHome.Unsupported.page(page))
                     }
@@ -248,6 +256,7 @@ final class NativeHomeRouter: ObservableObject {
         moreInfo = nil
         camera = nil
         areaSheet = nil
+        isShowingMapOverview = false
         assist = nil
         confirmation = nil
     }
@@ -295,6 +304,18 @@ final class NativeHomeRouter: ObservableObject {
     /// yet, which is said: nothing stands in for it.
     func openPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        switch dataSource?.location(forAddress: address) {
+        case .energy, .map, .calendar, .mediaBrowser, .profile:
+            // A page of its own: the app moves to it.
+            moveClosingWhatIsPresented(to: address)
+            return
+        case .history, .logbook, .todo:
+            // Its query is what the page shows.
+            moveClosingWhatIsPresented(to: path)
+            return
+        default:
+            break
+        }
         guard let dataSource,
               case let .dashboard(urlPath, viewPath) = dataSource.location(forAddress: address) else {
             present(unsupported: L10n.NativeHome.Unsupported.page(address))
@@ -307,6 +328,11 @@ final class NativeHomeRouter: ObservableObject {
             // A dashboard nothing has shown yet has to be read to know whether it can be drawn.
             if !dataSource.isDashboardLoaded(urlPath: urlPath) {
                 await dataSource.loadDashboard(urlPath: urlPath)
+            }
+            // Read, it may turn out to be the map, which is a page of its own.
+            if dataSource.location(forAddress: address) == .map {
+                moveClosingWhatIsPresented(to: address)
+                return
             }
             if let view = dataSource.userView(urlPath: urlPath, viewPath: viewPath) {
                 let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)

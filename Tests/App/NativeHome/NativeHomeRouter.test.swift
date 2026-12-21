@@ -134,6 +134,15 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.camera == nil)
     }
 
+    @Test func somewhereElseTakesTheMapsOverviewDown() {
+        let fixture = makeFixture()
+        fixture.router.isShowingMapOverview = true
+
+        fixture.router.dismissAll()
+
+        #expect(!fixture.router.isShowingMapOverview)
+    }
+
     // MARK: - What has no native version
 
     @Test func whatHasNoNativeVersionIsSaidByName() {

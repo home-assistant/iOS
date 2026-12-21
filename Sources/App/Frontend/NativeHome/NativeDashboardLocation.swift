@@ -8,4 +8,20 @@ enum NativeDashboardLocation: Hashable {
     /// A view of one of the user's own dashboards. `viewPath` is the view's path or its index, and
     /// `nil` for the dashboard's first view.
     case dashboard(urlPath: String, viewPath: String?)
+    /// The energy dashboard, which the app draws itself.
+    case energy
+    /// The map of where people and things are, which the app draws itself.
+    case map
+    /// The history page, which the app draws itself.
+    case history
+    /// The logbook page, which the app draws itself.
+    case logbook
+    /// The to-do lists, which the app draws itself.
+    case todo
+    /// The calendars, which the app draws itself.
+    case calendar
+    /// The media browser, which the app draws itself. The player is in the address.
+    case mediaBrowser
+    /// The user's profile, which the app draws itself. The tab is in the address.
+    case profile
 }
