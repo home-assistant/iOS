@@ -110,6 +110,15 @@ struct NativeTabBarContainerView: View {
                         .ignoresSafeArea(edges: frontendIgnoredSafeAreaEdges)
                         .transition(.move(edge: .trailing))
                     }
+                    if viewModel.moreShowsFrontend, nativeHome.isEnabled {
+                        // App Labs: a page opened from the list is the app's own, where the
+                        // frontend would be. Tapping More again goes back to the list.
+                        let page = viewModel.morePage
+                        NativeHomePage(viewModel: viewModel.nativeHome, address: page.address, title: page.title) {
+                            nativeHomeBarItems(avatar: avatar)
+                        }
+                        .transition(.move(edge: .trailing))
+                    }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)

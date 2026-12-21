@@ -339,7 +339,13 @@ final class HomeAssistantViewModel: ObservableObject {
             self?.windowCoordinator ?? Current.sceneManager.appCoordinator
         }
         tabBar.onQuickSearch = { [weak self] in
-            self?.webViewController?.webViewGestureHandler.handleGestureAction(.quickSearch)
+            guard let self else { return }
+            if isNativeHome {
+                // There is no native search yet, which is said.
+                tabBar.nativeHome.router.present(unavailable: L10n.TabBar.Item.search)
+            } else {
+                webViewController?.webViewGestureHandler.handleGestureAction(.quickSearch)
+            }
         }
         tabBar.onAssist = { [weak self] sourceFrame in
             guard let self else { return }
@@ -364,7 +370,13 @@ final class HomeAssistantViewModel: ObservableObject {
     /// What the list of pages asks for beyond moving between them.
     private func bindSidebar() {
         sidebar.onShowNotifications = { [weak self] in
-            guard let webViewController = self?.webViewController else { return }
+            guard let self else { return }
+            if isNativeHome {
+                // There are no native notifications yet, which is said.
+                tabBar.nativeHome.router.present(unavailable: L10n.Mac.Sidebar.notifications)
+                return
+            }
+            guard let webViewController else { return }
             NotificationDrawerToggle(
                 evaluateJavaScript: { webViewController.evaluateJavaScript($0, completion: $1) },
                 showDrawer: {

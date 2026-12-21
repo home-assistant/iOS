@@ -63,7 +63,7 @@ struct NativeHomePresentations: ViewModifier {
                 set: { viewModel.router.assist = $0 }
             )) { request in
                 AssistView.build(
-                    server: viewModel.server,
+                    server: request.server(shown: viewModel.server),
                     preferredPipelineId: request.pipelineId,
                     autoStartRecording: request.startsListening
                 ) {

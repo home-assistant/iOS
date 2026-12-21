@@ -88,6 +88,7 @@ struct ContainerView: View {
                 // The App Labs native home: the app's own pages are the frontend, with no web view.
                 bindCoordinator()
                 coordinator.setFrontend(nativeFrontend)
+                Current.sceneManager.nativeFrontendDidStart(nativeFrontend)
             }
         )
         .id(server.identifier.rawValue)

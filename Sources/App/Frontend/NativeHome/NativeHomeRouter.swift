@@ -46,6 +46,11 @@ final class NativeHomeRouter: ObservableObject {
     private let context: DashboardContext
     /// The view the frontend was on before there was a dashboard to show it in.
     private var pendingViewPath: String?
+    /// A page asked for before the server's pages were known, gone to once they are, and whether
+    /// to say it has no native version.
+    private var pendingAddress: (address: String, sayingWhatIsMissing: Bool)?
+    /// An entity whose details were asked for before the server's pages were known.
+    private var pendingDetails: String?
 
     /// What the paths of the home dashboard's area views start with.
     private static let areaViewPrefix = "areas-"
@@ -122,6 +127,17 @@ final class NativeHomeRouter: ObservableObject {
             pendingViewPath = nil
             show(viewPath: viewPath)
         }
+        guard dataSource.knowsThePages else {
+            return
+        }
+        if let pending = pendingAddress {
+            pendingAddress = nil
+            go(to: pending.address, sayingWhatIsMissing: pending.sayingWhatIsMissing)
+        }
+        if let entityId = pendingDetails {
+            pendingDetails = nil
+            showDetails(of: entityId)
+        }
     }
 
     private func isOverview(_ viewPath: String) -> Bool {
@@ -167,11 +183,31 @@ final class NativeHomeRouter: ObservableObject {
         go(to: address, sayingWhatIsMissing: false)
     }
 
+    /// Shows an entity's details over the page the app is on, once the server's pages are known.
+    func showDetails(of entityId: String) {
+        guard dataSource?.knowsThePages == true else {
+            pendingDetails = entityId
+            return
+        }
+        context.perform(.moreInfo(entityId: entityId))
+    }
+
+    /// The entity a link names to show the details of over its page.
+    static func entityId(inAddress address: String) -> String? {
+        URLComponents(string: address)?.queryItems?
+            .first { $0.name == AppConstants.QueryItems.openMoreInfoDialog.rawValue }?.value
+    }
+
     private func go(to address: String, sayingWhatIsMissing: Bool) {
+        // Before the server's pages are known, a page cannot be told from one with no native
+        // version: it is gone to once they are.
+        guard dataSource?.knowsThePages == true else {
+            pendingAddress = (address, sayingWhatIsMissing)
+            return
+        }
         let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
         // A link can name an entity whose details to open over the page.
-        let entityId = URLComponents(string: address)?.queryItems?
-            .first { $0.name == AppConstants.QueryItems.openMoreInfoDialog.rawValue }?.value
+        let entityId = Self.entityId(inAddress: address)
         Task { [weak self] in
             guard let self, let dataSource else {
                 return

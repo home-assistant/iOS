@@ -38,9 +38,10 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
         }
     }
 
-    /// Shows Assist over the app's own pages, as a link that opens the app on it asks.
-    func showAssist(pipelineId: String, startsListening: Bool) {
-        viewModel.showAssist(pipelineId: pipelineId, startsListening: startsListening)
+    /// Shows Assist over the app's own pages, as a link that opens the app on it asks, talking to
+    /// the server the link names.
+    func showAssist(server: Server, pipelineId: String, startsListening: Bool) {
+        viewModel.showAssist(pipelineId: pipelineId, startsListening: startsListening, server: server)
     }
 
     func open(inline url: URL, avoidUnnecessaryReload: Bool) {
@@ -61,6 +62,10 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
         guard !Self.isRoot(address) else {
             viewModel.router.dismissAll()
             showRoot()
+            // An entity's link is the server's address with the entity to show over its first page.
+            if let entityId = NativeHomeRouter.entityId(inAddress: address) {
+                viewModel.router.showDetails(of: entityId)
+            }
             return
         }
         viewModel.router.open(address: address)

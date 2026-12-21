@@ -221,6 +221,56 @@ struct NativeHomeRouterTests {
         #expect(requests == [.moreInfo(entityId: "light.ceiling")])
     }
 
+    /// Right after launch the server's pages are not known yet: a link waits for them instead of
+    /// being said to have no native version, and a remembered page is not lost.
+    @Test func aLinkBeforeThePagesAreKnownIsFollowedOnceTheyAre() async {
+        let fixture = makeFixture()
+        fixture.dataSource.knowsThePages = false
+        var requests: [DashboardActionRequest] = []
+        fixture.context.perform = { requests.append($0) }
+
+        fixture.router.restore(address: "/lovelace/rooms")
+        fixture.router.open(address: "/lovelace/garden?more-info-entity-id=light.ceiling")
+        fixture.router.showDetails(of: "switch.fan")
+        await settle()
+
+        #expect(fixture.moves().isEmpty)
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(requests.isEmpty)
+
+        fixture.dataSource.knowsThePages = true
+        fixture.router.dashboardDidChange()
+        await settle()
+
+        // The last page asked for wins.
+        #expect(fixture.moves() == ["/lovelace/garden"])
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(requests == [.moreInfo(entityId: "switch.fan"), .moreInfo(entityId: "light.ceiling")])
+    }
+
+    @Test func aPageWithNoNativeVersionIsSaidOnceThePagesAreKnown() async {
+        let fixture = makeFixture()
+        fixture.dataSource.knowsThePages = false
+
+        fixture.router.open(address: "/config/automation/edit/1700000000001")
+        await settle()
+        #expect(fixture.router.unsupportedAction == nil)
+
+        fixture.dataSource.knowsThePages = true
+        fixture.router.dashboardDidChange()
+        await settle()
+
+        #expect(
+            fixture.router.unsupportedAction?.message
+                == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
+        )
+    }
+
+    @Test func anEntitysLinkNamesItInItsQuery() {
+        #expect(NativeHomeRouter.entityId(inAddress: "/?more-info-entity-id=light.a") == "light.a")
+        #expect(NativeHomeRouter.entityId(inAddress: "/lovelace?edit=1") == nil)
+    }
+
     // MARK: - Where the app is
 
     @Test func leavingTheHomeDashboardClosesTheSheetOverIt() {

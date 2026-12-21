@@ -7,6 +7,7 @@ import Foundation
 final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
     var hasDashboard = true
     var overviewViewId: String? = "overview"
+    var knowsThePages = true
     /// The views of the home dashboard.
     var homeViews: Set<String> = ["overview", "areas-kitchen", "lights"]
     /// The user's dashboards, by their address, with their views. One with no views cannot be drawn.

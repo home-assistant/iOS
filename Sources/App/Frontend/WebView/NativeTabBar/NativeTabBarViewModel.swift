@@ -244,6 +244,14 @@ final class NativeTabBarViewModel: ObservableObject {
         return itemId
     }
 
+    /// The page the More tab shows once one was opened from its list, and what it is called.
+    var morePage: (address: String?, title: String) {
+        let address = overlayState.currentPath
+        let itemId = itemId(forPath: address)
+        let item = (mainItems + fixedItems + hiddenSidebarItems).first { $0.id == itemId }
+        return (address, item?.title ?? address ?? "")
+    }
+
     /// Takes the app back to the page it opens on: the first tab, with nothing pushed over it.
     func showRoot() {
         nativeHome.router.popToRoot()

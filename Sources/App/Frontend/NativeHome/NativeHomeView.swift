@@ -96,9 +96,10 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 viewModel.router.show(viewPath: viewPath)
             }
         }
-        // The stack moved: the page the app is on is the view on top of it.
+        // The stack moved: the page the app is on is the view on top of it. The stack is shared
+        // with the user's dashboards, so only the tab on screen says where the app is.
         .onChange(of: viewModel.router.currentViewPath) { current in
-            if current != viewPath {
+            if isOnScreen, current != viewPath {
                 viewModel.router.move(to: NativeHomePath.address(forViewPath: current))
             }
         }

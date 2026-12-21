@@ -129,6 +129,38 @@ final class SceneManagerRetiredFrontendTests: XCTestCase {
         wait(for: [handedNative], timeout: 10)
     }
 
+    /// Asked for before either kind of frontend exists, as a notification tapped at launch asks: the
+    /// request waits for whichever comes, the app's own pages included.
+    func testARequestMadeBeforeAnyFrontendIsHandedTheFirstThatComes() {
+        let native = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake()), showRoot: {})
+        let handed = expectation(description: "the app's own pages are handed out")
+        sut.withFrontend { frontend in
+            XCTAssertIdentical(frontend, native)
+            handed.fulfill()
+        }
+
+        sut.nativeFrontendDidStart(native)
+
+        wait(for: [handed], timeout: 10)
+
+        // A web view that comes later finds nobody waiting.
+        sut.setWebViewController(makeFrontend(inWindow: true))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+    }
+
+    func testARequestMadeBeforeAnyFrontendIsHandedTheWebViewWhenThatComesFirst() {
+        let web = makeFrontend(inWindow: true)
+        let handed = expectation(description: "the web view is handed out")
+        sut.withFrontend { frontend in
+            XCTAssertIdentical(frontend, web)
+            handed.fulfill()
+        }
+
+        sut.setWebViewController(web)
+
+        wait(for: [handed], timeout: 10)
+    }
+
     func testTheAppsOwnPagesKeepTrackOfWhatTheyPresented() {
         let native = NativeHomeFrontend(viewModel: NativeHomeViewModel(server: .fake()), showRoot: {})
         XCTAssertNil(native.overlayedController)

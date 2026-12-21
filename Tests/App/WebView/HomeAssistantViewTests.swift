@@ -297,6 +297,17 @@ final class HomeAssistantViewTests: XCTestCase {
         sut.tabBar.onAssist?(nil)
         XCTAssertNotNil(router.assist)
         XCTAssertNil(sut.webViewController)
+
+        sut.tabBar.onQuickSearch?()
+        XCTAssertEqual(router.unsupportedAction?.message, L10n.NativeHome.Unsupported.feature(L10n.TabBar.Item.search))
+        router.unsupportedAction = nil
+
+        sut.sidebar.onShowNotifications?()
+        XCTAssertEqual(
+            router.unsupportedAction?.message,
+            L10n.NativeHome.Unsupported.feature(L10n.Mac.Sidebar.notifications)
+        )
+        XCTAssertNil(sut.webViewController)
     }
 
     /// The no-active-URL block replaces the whole frontend, stand-by included, so nothing is layered over it.

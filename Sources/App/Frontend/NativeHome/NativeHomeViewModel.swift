@@ -70,10 +70,14 @@ final class NativeHomeViewModel: ObservableObject {
     private var dashboardValues: [String: HADashboardValue] = [:]
     /// What generates the dashboards from the server's answers.
     private let generator = DashboardGenerator(strings: .app)
-    private var loadingDashboards: Set<String> = []
+    /// The dashboards being read, which a second caller waits for rather than reading again.
+    private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
     private var awaitedDashboards: Set<String> = []
     private var hasStarted = false
+    /// Counts the times following the server was stopped. Work that was waiting on the server
+    /// when it was stops there: it finds the count changed.
+    private var generation = 0
     private var hasLoadedRegistries = false
     private var lastEntityCount = 0
     /// The server's component icons, which the dashboards' describer reads each time it is asked
@@ -210,20 +214,24 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         hasStarted = true
+        let generation = generation
         // What was drawn last time shows while the server is reached.
         await restore()
         // Right after launch the server may not have a connection yet: its URL is only known
         // once the network has been looked at.
         var pendingAPI = Current.api(for: server)
-        while pendingAPI == nil {
+        while pendingAPI == nil, generation == self.generation {
             try? await Task.sleep(for: Self.connectionPollInterval)
             guard !Task.isCancelled else {
-                hasStarted = false
+                if generation == self.generation {
+                    hasStarted = false
+                }
                 return
             }
             pendingAPI = Current.api(for: server)
         }
-        guard let api = pendingAPI else {
+        // Switched off while waiting: nothing is followed.
+        guard let api = pendingAPI, generation == self.generation else {
             return
         }
         let connection = DashboardServerConnection(connection: api.connection)
@@ -275,6 +283,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// Stops following the server, for when the feature is switched off. What was loaded stays,
     /// so switching it back on shows the home at once while it is read again.
     func stop() {
+        generation += 1
         subscriptions.cancelAll()
         reloadTask?.cancel()
         regenerateTask?.cancel()
@@ -295,15 +304,24 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         hasFailed = false
+        let generation = generation
 
         // Which commands are worth sending depends on who the user is and what the server runs.
         let known = await loader.serverResponses(over: responses)
+        // Switched off while the server answered: what it said is not applied.
+        guard generation == self.generation else {
+            return
+        }
         data.applyServer(known)
-        guard let fresh = await loader.registryResponses(
+        let fresh = await loader.registryResponses(
             over: known,
             components: data.components,
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
-        ) else {
+        )
+        guard generation == self.generation else {
+            return
+        }
+        guard let fresh else {
             // Without areas and entities there is no home to draw. What is on screen stays, and
             // the server is asked again shortly: right after launch it may not be reachable yet.
             hasFailed = dashboard == nil
@@ -332,7 +350,7 @@ final class NativeHomeViewModel: ObservableObject {
 
         if data.user?.isAdmin == true {
             await loadRepairs()
-            if let connection {
+            if let connection, generation == self.generation {
                 subscribeToDiscoveredDevices(connection: connection)
             }
         }
@@ -567,17 +585,30 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     /// Reads one of the user's dashboards, again if it was read before.
+    ///
+    /// A dashboard already being read is not read twice: the caller waits for that read instead.
     func loadDashboard(urlPath: String) async {
         guard let loader else {
             awaitedDashboards.insert(urlPath)
             return
         }
-        guard !loadingDashboards.contains(urlPath) else {
+        if let load = dashboardLoads[urlPath] {
+            await load.value
             return
         }
         awaitedDashboards.remove(urlPath)
-        loadingDashboards.insert(urlPath)
-        defer { loadingDashboards.remove(urlPath) }
+        let load = Task { [weak self] in
+            guard let self else {
+                return
+            }
+            await readDashboard(urlPath: urlPath, loader: loader)
+        }
+        dashboardLoads[urlPath] = load
+        await load.value
+        dashboardLoads[urlPath] = nil
+    }
+
+    private func readDashboard(urlPath: String, loader: DashboardLoader) async {
         let value = await loader.dashboardConfiguration(urlPath: urlPath)
         // No configuration is a dashboard the frontend generates on its own; a strategy is one it
         // generates from a recipe, which only some have a port here.
@@ -614,10 +645,16 @@ final class NativeHomeViewModel: ObservableObject {
     }
 
     /// Shows Assist, which is a screen of the app's own.
-    func showAssist(pipelineId: String = "", startsListening: Bool = false) {
+    ///
+    /// - Parameter server: the server to talk to, when it is not the one whose pages are shown.
+    func showAssist(pipelineId: String = "", startsListening: Bool = false, server: Server? = nil) {
         router.areaSheet = nil
         router.moreInfo = nil
-        router.assist = NativeHomeAssistRequest(pipelineId: pipelineId, startsListening: startsListening)
+        router.assist = NativeHomeAssistRequest(
+            pipelineId: pipelineId,
+            startsListening: startsListening,
+            serverIdentifier: server?.identifier
+        )
     }
 
     /// What the "Edit" entry is for a view of the home dashboard, when the user may edit it: the

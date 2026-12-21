@@ -159,6 +159,25 @@ final class SceneManager {
             webViewControllerSeal(controller)
             webViewControllerSeal = { _ in }
         }
+        handToWaiters(controller)
+    }
+
+    /// Called once the App Labs native home's pages stand where the web frontend would, which
+    /// is when whoever asked for a frontend before there was one is handed them.
+    func nativeFrontendDidStart(_ frontend: NativeHomeFrontend) {
+        handToWaiters(frontend)
+    }
+
+    /// Whoever asked for a frontend before there was any, waiting for the first to come of either
+    /// kind: which one it is is only known once it is there.
+    private var frontendWaiters: [(any WebFrontend) -> Void] = []
+
+    private func handToWaiters(_ frontend: any WebFrontend) {
+        let waiters = frontendWaiters
+        frontendWaiters = []
+        for body in waiters {
+            DispatchQueue.main.async { body(frontend) }
+        }
     }
 
     /// Hands `body` the frontend on screen, whichever kind it is, once there is one: the app's own
@@ -167,8 +186,10 @@ final class SceneManager {
     func withFrontend(_ body: @escaping (any WebFrontend) -> Void) {
         if let nativeFrontend = appCoordinatorPromise.value?.frontend as? NativeHomeFrontend {
             DispatchQueue.main.async { body(nativeFrontend) }
+        } else if let webViewController = webViewControllerPromise.value {
+            DispatchQueue.main.async { body(webViewController) }
         } else {
-            webViewControllerPromise.done { body($0) }
+            frontendWaiters.append(body)
         }
     }
 

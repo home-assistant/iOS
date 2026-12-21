@@ -13,11 +13,20 @@ struct WindowReader: UIViewRepresentable {
     }
 
     func updateUIView(_ view: ReaderView, context: Context) {
-        view.onWindow = onWindow
+        view.update(onWindow: onWindow)
     }
 
     final class ReaderView: UIView {
         var onWindow: ((UIWindow?) -> Void)?
+
+        /// Takes a new callback, and tells it the window the view is already in: whoever it reports
+        /// to may be new (a frontend made after the view moved to its window) and know of none.
+        func update(onWindow: @escaping (UIWindow?) -> Void) {
+            self.onWindow = onWindow
+            if let window {
+                onWindow(window)
+            }
+        }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()

@@ -8,6 +8,9 @@ protocol NativeHomeRouterDataSource: AnyObject {
     var hasDashboard: Bool { get }
     /// The view the home dashboard opens on.
     var overviewViewId: String? { get }
+    /// Whether the server's pages are known, from the server or from last time: until they are,
+    /// an address cannot be told apart from one the app does not draw.
+    var knowsThePages: Bool { get }
 
     /// Whether the home dashboard has a view at a path.
     func hasView(atPath viewPath: String) -> Bool

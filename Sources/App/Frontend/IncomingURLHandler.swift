@@ -199,7 +199,11 @@ class IncomingURLHandler {
                         // The App Labs native home has no web view to go through: Assist opens
                         // over its pages.
                         Task { @MainActor in
-                            nativeFrontend.showAssist(pipelineId: pipelineId, startsListening: startlistening)
+                            nativeFrontend.showAssist(
+                                server: server,
+                                pipelineId: pipelineId,
+                                startsListening: startlistening
+                            )
                         }
                     } else if let webViewController = frontend as? WebViewController {
                         webViewController.webViewExternalMessageHandler.showAssist(
