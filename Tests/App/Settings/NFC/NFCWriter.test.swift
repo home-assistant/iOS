@@ -127,7 +127,8 @@ struct NFCWriterTests {
         #expect(writer.promise.isPending)
     }
 
-    /// The writer's own session cannot write on the simulator, and the write ends with its error.
+    /// The simulator cannot write: depending on its iOS it gives the writer no session, or one that it
+    /// ends straight away. Either way the write ends unsupported.
     @Test func theSimulatorsSessionEndsTheWriteUnsupported() async throws {
         let writer = NFCWriter(requiredPayload: [uri], optionalPayload: [], alertMessage: "Hold near the tag")
 
