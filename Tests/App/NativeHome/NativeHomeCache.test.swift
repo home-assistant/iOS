@@ -101,4 +101,22 @@ struct NativeHomeCacheTests {
         let values = try NativeHomeCache.directory.resourceValues(forKeys: [.isExcludedFromBackupKey])
         #expect(values.isExcludedFromBackup == true)
     }
+
+    @Test func aCacheAnEarlierBuildKeptIsDroppedWhenTheAppGroupHasOne() throws {
+        let serverId = "test/\(UUID().uuidString)"
+        defer { NativeHomeCache.remove(serverId: serverId) }
+        NativeHomeCache(responses: [DashboardServerData.Key.areas: [["area_id": "kitchen"]]])
+            .save(serverId: serverId)
+        let legacy = try #require(NativeHomeCache.legacyDirectory)
+            .appendingPathComponent(NativeHomeCache.fileName(serverId: serverId))
+        let root: [String: Any] = ["responses": [DashboardServerData.Key.areas: []], "dashboards": [:], "states": []]
+        try JSONSerialization.data(withJSONObject: root).write(to: legacy)
+
+        // The app group's copy is the newer one: the earlier build's is dropped, not moved over it.
+        #expect(
+            NativeHomeCache.load(serverId: serverId)?.responses
+                == [DashboardServerData.Key.areas: [["area_id": "kitchen"]]]
+        )
+        #expect(!FileManager.default.fileExists(atPath: legacy.path))
+    }
 }
