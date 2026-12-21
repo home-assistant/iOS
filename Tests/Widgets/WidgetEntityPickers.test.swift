@@ -237,6 +237,71 @@ struct WidgetEntityPickersTests {
         #expect(stored.first { $0.id == "home-sensor.beacon_249" }?.displayString == "Beacon 249")
     }
 
+    /// The fuzzy search can rank an entity named exactly like the search below others that also match on
+    /// their device and area, so with more of those than the cap, the exact name fell out of the results.
+    @Test func anEntityNamedLikeTheSearchIsKeptUnderTheCap() async throws {
+        let servers = FakeServerManager()
+        _ = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            try AppDeviceRegistry.makeTest(
+                areaId: "kitchen",
+                deviceId: "kitchen_hub",
+                serverId: "home",
+                name: "Kitchen",
+                nextNamePart: "area"
+            ).insert(db)
+            var kitchenLights = Set<String>()
+            for index in 0 ..< 150 {
+                let entityId = "light.kitchen_light_\(index)"
+                kitchenLights.insert(entityId)
+                try EntityRegistryListForDisplay.Entity(
+                    serverId: "home",
+                    entityId: entityId,
+                    deviceId: "kitchen_hub",
+                    nextNamePart: "device"
+                ).insert(db)
+                try HAAppEntity(
+                    id: "home-\(entityId)",
+                    entityId: entityId,
+                    serverId: "home",
+                    domain: "light",
+                    name: "Kitchen light \(index)",
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            try HAAppEntity(
+                id: "home-sensor.counter",
+                entityId: "sensor.counter",
+                serverId: "home",
+                domain: "sensor",
+                name: "Kitchen",
+                icon: nil,
+                rawDeviceClass: nil
+            ).insert(db)
+            try AppArea(
+                id: "home-kitchen",
+                serverId: "home",
+                areaId: "kitchen",
+                name: "Kitchen",
+                aliases: [],
+                picture: nil,
+                icon: nil,
+                sortOrder: nil,
+                entities: kitchenLights
+            ).insert(db)
+        }
+        Current.database = { database }
+
+        let results = try await HAAppEntityAppIntentEntityQuery().entities(matching: "kitchen")
+            .sections.flatMap(\.items).map(\.value.entityId)
+        #expect(results.count == 100)
+        #expect(results.contains("sensor.counter"))
+        #expect(results.first == "sensor.counter")
+    }
+
     /// The camera control offers each server's cameras, with the video symbol where a camera has no
     /// icon of its own.
     @available(iOS 18, *)

@@ -157,8 +157,19 @@ struct HAAppEntityAppIntentEntityQuery: EntityQuery, EntityStringQuery {
     /// fuzzy search returns them ranked.
     private func getEntities(matching string: String? = nil) -> [(Server, [HAAppEntityAppIntentEntity])] {
         ControlEntityProvider(domains: []).getEntitiesExposedToSiri(matching: string).map { server, values in
-            (server, makeEntities(server: server, values: Array(values.prefix(Self.limit))))
+            (server, makeEntities(server: server, values: Self.capped(values, matching: string)))
         }
+    }
+
+    /// The fuzzy search can rank an entity named exactly like the search below others that also match on
+    /// their device and area, so exact names and entity IDs come first and the cap does not drop them.
+    private static func capped(_ values: [HAAppEntity], matching string: String?) -> [HAAppEntity] {
+        let query = string?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        guard !query.isEmpty else { return Array(values.prefix(limit)) }
+        let isExact = { (entity: HAAppEntity) in
+            entity.name.lowercased() == query || entity.entityId.lowercased() == query
+        }
+        return Array((values.filter(isExact) + values.filter { !isExact($0) }).prefix(limit))
     }
 
     private func makeEntities(server: Server, values: [HAAppEntity]) -> [HAAppEntityAppIntentEntity] {
