@@ -270,10 +270,6 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         magicItem.serverUniqueId
     }
 
-    private func rowCacheKey(for magicItem: MagicItem) -> String {
-        "\(magicItem.serverUniqueId)-\(magicItem.type.rawValue)"
-    }
-
     private func isExecuting(_ magicItem: MagicItem) -> Bool {
         executingItemIds.contains(executionKey(for: magicItem))
     }
@@ -418,8 +414,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         var rows: [CPListItem] = []
         rows.reserveCapacity(items.count)
 
-        for magicItem in items {
-            let key = rowCacheKey(for: magicItem)
+        for (itemKey, magicItem) in items.keyedItems {
+            let key = "\(itemKey)-\(magicItem.type.rawValue)"
             let item = cache[key] ?? CPListItem(text: nil, detailText: nil)
 
             switch magicItem.type {

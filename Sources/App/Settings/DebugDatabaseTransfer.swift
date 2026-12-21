@@ -473,7 +473,7 @@ private extension DebugDatabaseTransfer {
             copy.customWidgets = copy.customWidgets.compactMap { widget in
                 var widget = widget
                 widget.items = widget.items.sanitized(knownServerIds: knownServerIds)
-                let remainingItemIds = Set(widget.items.map(\.serverUniqueId))
+                let remainingItemIds = Set(widget.itemKeys)
                 widget.itemsStates = widget.itemsStates.filter { remainingItemIds.contains($0.key) }
                 return widget.items.isEmpty ? nil : widget
             }

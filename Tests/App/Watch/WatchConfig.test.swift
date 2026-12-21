@@ -138,6 +138,34 @@ struct WatchConfigurationViewModel_test {
         #expect(viewModel.watchConfig.items[1].displayText == "Edited")
     }
 
+    @Test func updateItemEditsOnlyTheChosenCopyOfAnEntity() {
+        let viewModel = WatchConfigurationViewModel()
+        let lock = MagicItem(id: "lock.front_door", serverId: "server1", type: .entity)
+        viewModel.addItem(lock)
+        viewModel.addItem(lock)
+
+        var edited = lock
+        edited.displayText = "Second"
+        viewModel.updateItem(edited, at: 1)
+
+        #expect(viewModel.watchConfig.items.map(\.displayText) == [nil, "Second"])
+    }
+
+    @Test func updateItemInFolderEditsOnlyTheChosenCopyOfAnEntity() {
+        let viewModel = WatchConfigurationViewModel()
+        viewModel.addFolder(named: "My Folder")
+        let folderId = viewModel.watchConfig.items[0].id
+        let lock = MagicItem(id: "lock.front_door", serverId: "server1", type: .entity)
+        viewModel.addItemToFolder(folderId: folderId, item: lock)
+        viewModel.addItemToFolder(folderId: folderId, item: lock)
+
+        var edited = lock
+        edited.displayText = "Second"
+        viewModel.updateItemInFolder(folderId: folderId, item: edited, at: 1)
+
+        #expect(viewModel.watchConfig.items[0].items?.map(\.displayText) == [nil, "Second"])
+    }
+
     @Test func addItemToFolderAddsItemInsideFolder() async throws {
         let viewModel = WatchConfigurationViewModel()
 

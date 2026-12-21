@@ -69,11 +69,11 @@ struct CarPlayFolderDetailViewTests {
         // Three items and the add menu.
         try #require(driver.rowCount(inSection: 0) == 4)
 
-        try await #require(driver.push(IndexPath(item: 2, section: 0)))
-        await driver.pop()
-        try await #require(driver.push(IndexPath(item: 0, section: 0)))
-        try await #require(driver.tapBarButton(titled: L10n.MagicItem.edit))
-        await #expect(driver.waitUntil { driver.depth == 1 })
+        for row in [2, 0] {
+            try await #require(driver.push(IndexPath(item: row, section: 0)))
+            try await #require(driver.tapBarButton(titled: L10n.MagicItem.edit))
+            await #expect(driver.waitUntil { driver.depth == 1 })
+        }
 
         await driver.moveRow(from: IndexPath(item: 0, section: 0), to: IndexPath(item: 1, section: 0))
         #expect(itemIds(viewModel, folderId) == ["light.b", "light.a", "prompt"])
