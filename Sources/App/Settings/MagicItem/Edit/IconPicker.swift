@@ -4,7 +4,8 @@ import SwiftUI
 
 struct IconPicker: View {
     /// How the trigger renders in its host view: the original standalone circle badge, or a plain
-    /// form row (title left, current icon + chevron right) for hosts that are a `Form`/`List`.
+    /// form row (title left, current icon right) that pushes the icons, for hosts that are a
+    /// `Form`/`List` in a navigation view.
     enum Style {
         case circle
         case row(title: String)
@@ -31,46 +32,57 @@ struct IconPicker: View {
     }
 
     var body: some View {
-        Button(action: {
-            showList = true
-        }, label: {
-            switch style {
-            case .circle:
+        switch style {
+        case .circle:
+            Button(action: {
+                showList = true
+            }, label: {
                 circleLabel
-            case let .row(title):
+            })
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showList) {
+                NavigationView {
+                    iconList
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                CloseButton {
+                                    showList = false
+                                }
+                            }
+                        }
+                }
+            }
+        case let .row(title):
+            // A row with a chevron pushes what it leads to; picking an icon comes back.
+            NavigationLink(isActive: $showList) {
+                iconList
+                    .navigationTitle(title)
+                    .navigationBarTitleDisplayMode(.inline)
+            } label: {
                 rowLabel(title: title)
             }
-        })
-        .buttonStyle(.plain)
-        .sheet(isPresented: $showList) {
-            NavigationView {
-                List {
-                    ForEach(icons.filter({ icon in
-                        if searchTerm.count < 2 {
-                            return true
-                        } else {
-                            return icon.name.lowercased().contains(searchTerm.lowercased())
-                        }
-                    }), id: \.self) { icon in
-                        Button(action: {
-                            selectedIcon = icon
-                            showList = false
-                        }, label: {
-                            IconPickerRow(icon: icon)
-                        })
-                        .tint(.accentColor)
-                    }
+        }
+    }
+
+    private var iconList: some View {
+        List {
+            ForEach(icons.filter({ icon in
+                if searchTerm.count < 2 {
+                    return true
+                } else {
+                    return icon.name.lowercased().contains(searchTerm.lowercased())
                 }
-                .searchable(text: $searchTerm)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        CloseButton {
-                            showList = false
-                        }
-                    }
-                }
+            }), id: \.self) { icon in
+                Button(action: {
+                    selectedIcon = icon
+                    showList = false
+                }, label: {
+                    IconPickerRow(icon: icon)
+                })
+                .tint(.accentColor)
             }
         }
+        .searchable(text: $searchTerm)
     }
 
     private var circleLabel: some View {
@@ -105,9 +117,6 @@ struct IconPicker: View {
                 ofSize: .init(width: 24, height: 24),
                 color: UIColor(selectedColor)
             ))
-            Image(systemSymbol: .chevronRight)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
         }
         .contentShape(Rectangle())
     }
@@ -143,11 +152,13 @@ struct IconPickerRow: View {
 }
 
 #Preview("Row style") {
-    List {
-        IconPicker(
-            selectedIcon: .constant(.abTestingIcon),
-            selectedColor: .constant(.red),
-            style: .row(title: "Icon")
-        )
+    NavigationView {
+        List {
+            IconPicker(
+                selectedIcon: .constant(.abTestingIcon),
+                selectedColor: .constant(.red),
+                style: .row(title: "Icon")
+            )
+        }
     }
 }

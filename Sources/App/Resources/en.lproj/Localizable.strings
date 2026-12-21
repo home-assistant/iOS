@@ -675,6 +675,9 @@
 "component.alarm_panel.delete" = "Delete";
 "component.alert.dismiss" = "Dismiss alert";
 "component.calendar.all_day" = "All day";
+"component.calendar_month.has_events" = "Has events";
+"component.calendar_month.next_month" = "Next month";
+"component.calendar_month.previous_month" = "Previous month";
 "component.chip.remove" = "Remove";
 "component.circular_slider.adjust_lower" = "Adjust lower target";
 "component.circular_slider.adjust_upper" = "Adjust upper target";
@@ -1864,6 +1867,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.add_to.no_actions" = "No actions available";
 "native_home.more_info.add_to.scripts" = "Scripts";
 "native_home.more_info.alarm.code" = "Code";
+"native_home.more_info.alarm.disarm" = "Disarm";
 "native_home.more_info.alarm.enter_code" = "Enter code";
 "native_home.more_info.alarm.mode.away" = "Away";
 "native_home.more_info.alarm.mode.custom" = "Custom";
@@ -1873,6 +1877,13 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.alarm.mode.vacation" = "Vacation";
 "native_home.more_info.automation.last_triggered" = "Last triggered";
 "native_home.more_info.automation.trigger" = "Run actions";
+"native_home.more_info.calendar.no_events" = "No events in the next 7 days";
+"native_home.more_info.calendar.tomorrow" = "Tomorrow";
+"native_home.more_info.calendar.upcoming_events" = "Upcoming events";
+"native_home.more_info.climate.humidity" = "Humidity";
+"native_home.more_info.climate.humidity_target" = "Humidity target";
+"native_home.more_info.climate.temperature" = "Temperature";
+"native_home.more_info.conversation.open_assist" = "Open Assist";
 "native_home.more_info.counter.decrement" = "Decrement";
 "native_home.more_info.counter.increment" = "Increment";
 "native_home.more_info.counter.reset" = "Reset";
@@ -1907,6 +1918,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.details.state" = "State";
 "native_home.more_info.details.yaml" = "Toggle YAML mode";
 "native_home.more_info.device_info" = "Device info";
+"native_home.more_info.download_snapshot" = "Download snapshot";
 "native_home.more_info.edit.automation" = "Edit automation";
 "native_home.more_info.edit.entity" = "Edit entity";
 "native_home.more_info.edit.person" = "Edit person";
@@ -1989,6 +2001,10 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.settings.voice_assistants" = "Voice assistants";
 "native_home.more_info.settings.voice_assistants_description" = "Configure aliases and expose settings for voice assistants";
 "native_home.more_info.show_more" = "Show more";
+"native_home.more_info.siren.duration" = "Duration";
+"native_home.more_info.siren.more_controls" = "More controls";
+"native_home.more_info.siren.tone" = "Tone";
+"native_home.more_info.siren.volume" = "Volume";
 "native_home.more_info.source" = "Source";
 "native_home.more_info.sun.azimuth" = "Azimuth";
 "native_home.more_info.sun.elevation" = "Elevation";
@@ -1997,6 +2013,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.toggle.toggle" = "Toggle %@";
 "native_home.more_info.toggle.turn_off" = "Turn %@ off";
 "native_home.more_info.toggle.turn_on" = "Turn %@ on";
+"native_home.more_info.update.auto_update.text" = "Automatic updates for this item have been enabled; skipping it is, therefore, unavailable. You can either install this update now or wait for Home Assistant to do it automatically.";
+"native_home.more_info.update.auto_update.title" = "Cannot skip version";
 "native_home.more_info.update.backup" = "Create backup before updating";
 "native_home.more_info.update.installed_version" = "Installed version";
 "native_home.more_info.update.latest_version" = "Latest version";
