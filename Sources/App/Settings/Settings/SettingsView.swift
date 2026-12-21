@@ -153,14 +153,21 @@ struct SettingsView: View {
                 }
         }
         // A screen asked for from elsewhere (the native home's search) is shown straight away.
-        .onReceive(appSettingsPresenter?.$requestedItem.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) {
-            item in
+        .onReceive(requestedItems) { item in
             guard let item else {
                 return
             }
             path = [item]
             appSettingsPresenter?.requestedItem = nil
         }
+    }
+
+    /// The screens asked for, each once the presenter holds it. A published value is announced
+    /// before it is stored: cleared from inside the announcement, the request came back when the
+    /// value landed, and the settings opened on that screen every time after.
+    private var requestedItems: AnyPublisher<SettingsItem?, Never> {
+        appSettingsPresenter?.$requestedItem.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+            ?? Empty().eraseToAnyPublisher()
     }
 
     private var iOSListContent: some View {
