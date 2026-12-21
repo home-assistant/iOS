@@ -294,11 +294,19 @@ public class HomeAssistantAPI {
         )
     }
 
-    private func newInterceptor() -> Interceptor {
+    /// An authenticated session that keeps a validated media URL fixed for all byte-range requests.
+    public func makePinnedMediaSession() -> Session {
+        Self.configureSessionManager(
+            urlConfig: manager.session.configuration,
+            delegate: ClientCertificateSessionDelegate(server: server),
+            interceptor: newInterceptor(rewriteServerURL: false),
+            trustManager: newServerTrustManager()
+        )
+    }
+
+    private func newInterceptor(rewriteServerURL: Bool = true) -> Interceptor {
         .init(
-            adapters: [
-                ServerRequestAdapter(server: server),
-            ], retriers: [
+            adapters: rewriteServerURL ? [ServerRequestAdapter(server: server)] : [], retriers: [
             ], interceptors: [
                 tokenManager.authenticationInterceptor,
                 RetryPolicy(),

@@ -62,6 +62,9 @@ final class NativeAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         var networkRequest: DataStreamRequest?
         var response: ResponseInfo?
         var received: Int64 = 0
+        var responseReceived: Int64 = 0
+        var totalLength: Int64?
+        var contentType: String?
 
         init(loadingRequest: AVAssetResourceLoadingRequest) throws {
             self.loadingRequest = loadingRequest
@@ -129,70 +132,84 @@ final class NativeAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
             let transfer = try Transfer(loadingRequest: loadingRequest)
             let key = ObjectIdentifier(loadingRequest)
             transfers[key] = transfer
-            var request = URLRequest(url: url)
-            request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
-            let lastByte = transfer.end.map { String($0 - 1) } ?? ""
-            request.setValue("bytes=\(transfer.offset)-\(lastByte)", forHTTPHeaderField: "Range")
-            Current.Log.info(
-                "Native audio request started: item=\(itemID), range=\(transfer.offset)-\(lastByte.isEmpty ? "end" : lastByte)"
-            )
-            let expectedURL = url
-            let originGuard = Interceptor(adapters: [Adapter { request, _, completion in
-                guard request.url == expectedURL else {
-                    completion(.failure(ResponseInfo.invalidResponse("The media connection changed.")))
-                    return
-                }
-                completion(.success(request))
-            }])
-            transfer.networkRequest = session.streamRequest(request, interceptor: originGuard)
-                .redirect(using: Redirector.doNotFollow)
-                .onHTTPResponse(on: .main, perform: { [weak self, weak transfer] response, completion in
-                    guard let self, let transfer, transfers[key] === transfer else {
-                        completion(.cancel)
-                        return
-                    }
-                    do {
-                        guard transfer.response == nil else {
-                            throw ResponseInfo.invalidResponse("Audio transfer was interrupted.")
-                        }
-                        Current.Log.info(
-                            "Native audio response: item=\(itemID), status=\(response.statusCode), " +
-                                "mime=\(response.mimeType ?? "unknown"), length=\(response.expectedContentLength), " +
-                                "content_range=\(response.value(forHTTPHeaderField: "Content-Range") ?? "none")"
-                        )
-                        let info = try ResponseInfo(response: response, requestedOffset: transfer.offset)
-                        guard let type = response.mimeType.flatMap({ UTType(mimeType: $0) }),
-                              type.conforms(to: .audio) else {
-                            throw ResponseInfo.invalidResponse("The server did not return progressive audio.")
-                        }
-                        transfer.response = info
-                        if let content = loadingRequest.contentInformationRequest {
-                            content.contentType = type.identifier
-                            content.contentLength = info.totalLength
-                            content.isByteRangeAccessSupported = info.supportsRanges
-                        }
-                        if loadingRequest.dataRequest == nil {
-                            finish(transfer)
-                            completion(.cancel)
-                        } else {
-                            completion(.allow)
-                        }
-                    } catch {
-                        finish(transfer, error: error)
-                        completion(.cancel)
-                    }
-                })
-                .responseStream { [weak self, weak transfer] stream in
-                    guard let self, let transfer, transfers[key] === transfer else { return }
-                    switch stream.event {
-                    case let .stream(.success(data)): receive(data, for: transfer)
-                    case let .complete(completion): complete(transfer, error: completion.error)
-                    }
-                }
+            start(transfer)
         } catch {
             loadingRequest.finishLoading(with: error)
         }
         return true
+    }
+
+    private func start(_ transfer: Transfer) {
+        let key = ObjectIdentifier(transfer.loadingRequest)
+        let offset = transfer.offset + transfer.received
+        transfer.response = nil
+        transfer.responseReceived = 0
+        var request = URLRequest(url: url)
+        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        let lastByte = transfer.end.map { String($0 - 1) } ?? ""
+        request.setValue("bytes=\(offset)-\(lastByte)", forHTTPHeaderField: "Range")
+        Current.Log.info(
+            "Native audio request started: item=\(itemID), range=\(offset)-\(lastByte.isEmpty ? "end" : lastByte)"
+        )
+        let expectedURL = url
+        let originGuard = Interceptor(adapters: [Adapter { request, _, completion in
+            guard request.url == expectedURL else {
+                completion(.failure(ResponseInfo.invalidResponse("The media connection changed.")))
+                return
+            }
+            completion(.success(request))
+        }])
+        transfer.networkRequest = session.streamRequest(request, interceptor: originGuard)
+            .redirect(using: Redirector.doNotFollow)
+            .onHTTPResponse(on: .main, perform: { [weak self, weak transfer] response, completion in
+                guard let self, let transfer, transfers[key] === transfer else {
+                    completion(.cancel)
+                    return
+                }
+                do {
+                    guard transfer.response == nil else {
+                        throw ResponseInfo.invalidResponse("Audio transfer was interrupted.")
+                    }
+                    Current.Log.info(
+                        "Native audio response: item=\(itemID), status=\(response.statusCode), " +
+                            "mime=\(response.mimeType ?? "unknown"), length=\(response.expectedContentLength), " +
+                            "content_range=\(response.value(forHTTPHeaderField: "Content-Range") ?? "none")"
+                    )
+                    let info = try ResponseInfo(response: response, requestedOffset: offset)
+                    guard let type = response.mimeType.flatMap({ UTType(mimeType: $0) }),
+                          type.conforms(to: .audio) else {
+                        throw ResponseInfo.invalidResponse("The server did not return progressive audio.")
+                    }
+                    guard transfer.totalLength == nil || transfer.totalLength == info.totalLength,
+                          transfer.contentType == nil || transfer.contentType == type.identifier else {
+                        throw ResponseInfo.invalidResponse("Audio changed between byte-range responses.")
+                    }
+                    transfer.totalLength = info.totalLength
+                    transfer.contentType = type.identifier
+                    transfer.response = info
+                    if let content = transfer.loadingRequest.contentInformationRequest {
+                        content.contentType = type.identifier
+                        content.contentLength = info.totalLength
+                        content.isByteRangeAccessSupported = info.supportsRanges
+                    }
+                    if transfer.loadingRequest.dataRequest == nil {
+                        finish(transfer)
+                        completion(.cancel)
+                    } else {
+                        completion(.allow)
+                    }
+                } catch {
+                    finish(transfer, error: error)
+                    completion(.cancel)
+                }
+            })
+            .responseStream { [weak self, weak transfer] stream in
+                guard let self, let transfer, transfers[key] === transfer else { return }
+                switch stream.event {
+                case let .stream(.success(data)): receive(data, for: transfer)
+                case let .complete(completion): complete(transfer, error: completion.error)
+                }
+            }
     }
 
     func resourceLoader(
@@ -208,6 +225,11 @@ final class NativeAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
             finish(transfer, error: ResponseInfo.invalidResponse("Audio arrived before response information."))
             return
         }
+        guard Int64(data.count) <= info.length - transfer.responseReceived else {
+            finish(transfer, error: ResponseInfo.invalidResponse("Audio exceeded its declared byte range."))
+            return
+        }
+        transfer.responseReceived += Int64(data.count)
         let end = min(transfer.end ?? info.totalLength, info.totalLength)
         let remaining = end - transfer.offset - transfer.received
         let chunk = data.prefix(Int(min(Int64(data.count), max(0, remaining))))
@@ -225,12 +247,21 @@ final class NativeAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
             finish(transfer, error: ResponseInfo.invalidResponse("No audio response received."))
             return
         }
-        let expectedEnd = min(transfer.end ?? info.totalLength, info.totalLength)
-        guard transfer.offset + transfer.received == expectedEnd else {
+        guard transfer.responseReceived == info.length else {
             finish(transfer, error: ResponseInfo.invalidResponse("Audio response was truncated."))
             return
         }
-        finish(transfer)
+        let expectedEnd = min(transfer.end ?? info.totalLength, info.totalLength)
+        if transfer.offset + transfer.received < expectedEnd, info.supportsRanges {
+            start(transfer)
+        } else if transfer.offset + transfer.received == expectedEnd {
+            finish(transfer)
+        } else {
+            finish(
+                transfer,
+                error: ResponseInfo.invalidResponse("Audio response did not complete the requested range.")
+            )
+        }
     }
 
     private func finish(_ transfer: Transfer, error: Error? = nil) {

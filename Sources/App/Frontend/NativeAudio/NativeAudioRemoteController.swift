@@ -17,6 +17,7 @@ final class NativeAudioRemoteController {
     private var transport: (any NativeAudioRemoteTransport)?
     private var channelID: String?
     private var generation = UUID()
+    private var authorizationTask: Task<Void, Error>?
     private var subscriptions: [AnyCancellable] = []
     private var lastPublished: Date = .distantPast
     private var lastSignature: Data?
@@ -45,6 +46,12 @@ final class NativeAudioRemoteController {
             throw NativeAudioPlayer.Failure(code: "stale_session")
         }
         if self.owner == owner, self.sessionID == sessionID, self.transport != nil {
+            let ticket = generation
+            if let authorizationTask { try await authorizationTask.value }
+            guard generation == ticket,
+                  player.snapshot(for: owner)["session_id"] as? String == sessionID else {
+                throw NativeAudioPlayer.Failure(code: "superseded")
+            }
             return
         }
         revoke()
@@ -52,30 +59,48 @@ final class NativeAudioRemoteController {
         self.sessionID = sessionID
         self.transport = transport
         let ticket = generation
+        let task = Task { @MainActor in
+            try await self.connect(transport, owner: owner, sessionID: sessionID, ticket: ticket)
+        }
+        authorizationTask = task
         do {
-            try await transport.connect(sessionID: sessionID) { [weak self] value in
-                guard self?.generation == ticket else { return }
-                self?.receive(value)
-            }
+            try await task.value
             guard generation == ticket,
                   player.snapshot(for: owner)["session_id"] as? String == sessionID else {
                 throw NativeAudioPlayer.Failure(code: "superseded")
             }
-            guard let task = publishTask, await task.value else {
-                throw NativeAudioPlayer.Failure(code: "remote_state_failed")
-            }
-            guard generation == ticket,
-                  player.snapshot(for: owner)["session_id"] as? String == sessionID else {
-                throw NativeAudioPlayer.Failure(code: "superseded")
-            }
+            authorizationTask = nil
         } catch {
             if generation == ticket { revoke() }
             throw error
         }
     }
 
+    private func connect(
+        _ transport: any NativeAudioRemoteTransport, owner: String, sessionID: String, ticket: UUID
+    ) async throws {
+        guard generation == ticket else { throw NativeAudioPlayer.Failure(code: "superseded") }
+        try await transport.connect(sessionID: sessionID) { [weak self] value in
+            guard self?.generation == ticket else { return }
+            self?.receive(value)
+        }
+        guard generation == ticket,
+              player.snapshot(for: owner)["session_id"] as? String == sessionID else {
+            throw NativeAudioPlayer.Failure(code: "superseded")
+        }
+        guard let task = publishTask, await task.value else {
+            throw NativeAudioPlayer.Failure(code: "remote_state_failed")
+        }
+        guard generation == ticket,
+              player.snapshot(for: owner)["session_id"] as? String == sessionID else {
+            throw NativeAudioPlayer.Failure(code: "superseded")
+        }
+    }
+
     func revoke() {
         generation = UUID()
+        authorizationTask?.cancel()
+        authorizationTask = nil
         transport?.close()
         transport = nil
         owner = nil

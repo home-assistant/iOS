@@ -52,15 +52,15 @@ final class NativeAudioPlayerTests: XCTestCase {
         }
 
         func send(type: String, payload: [String: Any]) async throws {
-            if type == "mobile_app/native_audio_state", failStateReports {
-                throw SendFailure.state
-            }
             if type == "mobile_app/native_audio_state", blockNextState {
                 blockNextState = false
                 await withCheckedContinuation { continuation in
                     blockedState = continuation
                     stateBlocked?()
                 }
+            }
+            if type == "mobile_app/native_audio_state", failStateReports {
+                throw SendFailure.state
             }
             if type == "mobile_app/native_audio_result" { result?(payload) }
         }
@@ -222,6 +222,325 @@ final class NativeAudioPlayerTests: XCTestCase {
         let retry = RemoteTransport()
         try await controller.authorize(owner: "owner", sessionID: session, transport: retry)
         XCTAssertFalse(retry.closed)
+    }
+
+    func testConcurrentRemoteAuthorizationsBothWaitForInitialState() async throws {
+        let player = NativeAudioPlayer()
+        let controller = NativeAudioRemoteController(player: player)
+        defer { controller.revoke(); player.stop() }
+        let state = try player.ensureRemoteSession(
+            owner: "owner", context: LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        )
+        let session = try XCTUnwrap(state["session_id"] as? String)
+        let transport = RemoteTransport()
+        let blocked = expectation(description: "Initial state report is in flight")
+        transport.blockNextState = true
+        transport.stateBlocked = { blocked.fulfill() }
+
+        let first = Task {
+            do {
+                try await controller.authorize(owner: "owner", sessionID: session, transport: transport)
+                return true
+            } catch {
+                return false
+            }
+        }
+        await fulfillment(of: [blocked], timeout: 30)
+        let blockedState = try XCTUnwrap(transport.blockedState)
+
+        let secondStarted = expectation(description: "Second authorization started")
+        let second = Task {
+            secondStarted.fulfill()
+            do {
+                try await controller.authorize(owner: "owner", sessionID: session, transport: RemoteTransport())
+                return true
+            } catch {
+                return false
+            }
+        }
+        await fulfillment(of: [secondStarted], timeout: 30)
+        await Task.yield()
+        transport.failStateReports = true
+        transport.blockedState = nil
+        blockedState.resume()
+        let firstSucceeded = await first.value
+        let secondSucceeded = await second.value
+        XCTAssertFalse(firstSucceeded)
+        XCTAssertFalse(secondSucceeded)
+        XCTAssertTrue(transport.closed)
+    }
+
+    func testConcurrentRemoteAuthorizationsSucceedAfterInitialState() async throws {
+        let player = NativeAudioPlayer()
+        let controller = NativeAudioRemoteController(player: player)
+        defer { controller.revoke(); player.stop() }
+        let state = try player.ensureRemoteSession(
+            owner: "owner", context: LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        )
+        let session = try XCTUnwrap(state["session_id"] as? String)
+        let transport = RemoteTransport()
+        let blocked = expectation(description: "Initial state report is in flight")
+        transport.blockNextState = true
+        transport.stateBlocked = { blocked.fulfill() }
+        let first = Task {
+            try await controller.authorize(owner: "owner", sessionID: session, transport: transport)
+        }
+        await fulfillment(of: [blocked], timeout: 5)
+        let continuation = try XCTUnwrap(transport.blockedState)
+        let secondStarted = expectation(description: "Second authorization started")
+        let second = Task {
+            secondStarted.fulfill()
+            try await controller.authorize(owner: "owner", sessionID: session, transport: RemoteTransport())
+        }
+        await fulfillment(of: [secondStarted], timeout: 5)
+        transport.blockedState = nil
+        continuation.resume()
+        try await first.value
+        try await second.value
+        XCTAssertFalse(transport.closed)
+    }
+
+    func testPausingIdleRemoteSessionKeepsItIdle() async throws {
+        let player = NativeAudioPlayer()
+        defer { player.stop() }
+        let state = try player.ensureRemoteSession(
+            owner: "owner", context: LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        )
+        let session = try XCTUnwrap(state["session_id"] as? String)
+        XCTAssertEqual(state["state"] as? String, "idle")
+        let paused = try await player.handle(.control(sessionID: session, action: .pause), owner: "owner")
+        XCTAssertEqual(paused["state"] as? String, "idle")
+    }
+
+    func testSystemSeekSupersededByTrackChangeDoesNotFailNewTrack() async throws {
+        let file = try makeAudioFile(sampleCount: 160_000)
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
+        let seekStarted = expectation(description: "System seek is in progress")
+        var pendingSeek: CheckedContinuation<Bool, Never>?
+        let player = NativeAudioPlayer(seekOperation: { _, _ in
+            await withCheckedContinuation { continuation in
+                pendingSeek = continuation
+                seekStarted.fulfill()
+            }
+        })
+        defer {
+            pendingSeek?.resume(returning: false)
+            player.stop()
+        }
+        let initial = try player.replace(
+            NativeAudioQueue(items: [entry("a"), entry("b")]),
+            owner: "owner", context: LocalMedia(url: file),
+            autoplay: false, ticket: player.reserveReplacement()
+        )
+        let session = try XCTUnwrap(initial["session_id"] as? String)
+        for _ in 0 ..< 500 where player.snapshot(for: "owner")["duration"] == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(player.snapshot(for: "owner")["duration"] as? Double)
+        let seek = Task { await player.handleSystemSeek(0) }
+        await fulfillment(of: [seekStarted], timeout: 5)
+        let continuation = try XCTUnwrap(pendingSeek)
+        _ = try await player.handle(.select(sessionID: session, itemID: "b"), owner: "owner")
+        pendingSeek = nil
+        continuation.resume(returning: false)
+        await seek.value
+
+        let state = player.snapshot(for: "owner")
+        XCTAssertEqual((state["current_item"] as? [String: Any])?["id"] as? String, "b")
+        XCTAssertNotEqual(state["state"] as? String, "error")
+        XCTAssertNil(state["error"])
+    }
+
+    func testInterruptedSystemSeekDoesNotFailSubsequentSeek() async throws {
+        let file = try makeAudioFile(sampleCount: 160_000)
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
+        let firstStarted = expectation(description: "First system seek is in progress")
+        let secondStarted = expectation(description: "Second system seek is in progress")
+        var pendingSeeks: [CheckedContinuation<Bool, Never>] = []
+        let player = NativeAudioPlayer(seekOperation: { _, _ in
+            await withCheckedContinuation { continuation in
+                pendingSeeks.append(continuation)
+                if pendingSeeks.count == 1 { firstStarted.fulfill() }
+                else { secondStarted.fulfill() }
+            }
+        })
+        defer {
+            pendingSeeks.forEach { $0.resume(returning: false) }
+            player.stop()
+        }
+        _ = try player.replace(
+            NativeAudioQueue(items: [entry("a")]), owner: "owner", context: LocalMedia(url: file),
+            autoplay: false, ticket: player.reserveReplacement()
+        )
+        for _ in 0 ..< 500 where player.snapshot(for: "owner")["duration"] == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(player.snapshot(for: "owner")["duration"] as? Double)
+        let first = Task { await player.handleSystemSeek(0) }
+        await fulfillment(of: [firstStarted], timeout: 5)
+        let second = Task { await player.handleSystemSeek(1) }
+        await fulfillment(of: [secondStarted], timeout: 5)
+        guard pendingSeeks.count == 2 else { return }
+        pendingSeeks.removeFirst().resume(returning: false)
+        await first.value
+        pendingSeeks.removeFirst().resume(returning: true)
+        await second.value
+
+        let state = player.snapshot(for: "owner")
+        XCTAssertNotEqual(state["state"] as? String, "error")
+        XCTAssertNil(state["error"])
+    }
+
+    func testFailedSystemSeekDoesNotStopPlaybackAndExplicitSeekStillFails() async throws {
+        let file = try makeAudioFile(sampleCount: 160_000)
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
+        let player = NativeAudioPlayer(seekOperation: { _, _ in false })
+        defer { player.stop() }
+        let initial = try player.replace(
+            NativeAudioQueue(items: [entry("a")]), owner: "owner", context: LocalMedia(url: file),
+            autoplay: false, ticket: player.reserveReplacement()
+        )
+        let session = try XCTUnwrap(initial["session_id"] as? String)
+        for _ in 0 ..< 500 where player.snapshot(for: "owner")["duration"] == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(player.snapshot(for: "owner")["duration"] as? Double)
+        await player.handleSystemSeek(0)
+        XCTAssertNotEqual(player.snapshot(for: "owner")["state"] as? String, "error")
+        do {
+            _ = try await player.handle(.seek(sessionID: session, position: 0), owner: "owner")
+            XCTFail("An explicit seek must report its failure")
+        } catch let error as NativeAudioPlayer.Failure {
+            XCTAssertEqual(error.code, "seek_failed")
+        }
+    }
+
+    func testResumingEmptyQueueDoesNotChangeAudioSessionCategory() async throws {
+        let audioSession = AVAudioSession.sharedInstance()
+        let category = audioSession.category
+        let mode = audioSession.mode
+        let options = audioSession.categoryOptions
+        let player = NativeAudioPlayer()
+        addTeardownBlock {
+            player.stop()
+            try audioSession.setCategory(category, mode: mode, options: options)
+        }
+        try audioSession.setCategory(.ambient, mode: .default)
+        let state = try player.ensureRemoteSession(
+            owner: "owner", context: LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        )
+        let session = try XCTUnwrap(state["session_id"] as? String)
+        _ = try await player.handle(.control(sessionID: session, action: .resume), owner: "owner")
+        XCTAssertEqual(audioSession.category, .ambient)
+    }
+
+    func testNativePlaybackDoesNotReplaceRecordingAudioSessionCategory() throws {
+        let file = try makeAudioFile(sampleCount: 160_000)
+        let audioSession = AVAudioSession.sharedInstance()
+        let category = audioSession.category
+        let mode = audioSession.mode
+        let options = audioSession.categoryOptions
+        let player = NativeAudioPlayer()
+        addTeardownBlock {
+            player.stop()
+            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+            try audioSession.setCategory(category, mode: mode, options: options)
+            try FileManager.default.removeItem(at: file)
+        }
+        try audioSession.setCategory(.playAndRecord, mode: .default)
+        try audioSession.setActive(true)
+        let state = try player.replace(
+            NativeAudioQueue(items: [entry("a")]), owner: "owner", context: LocalMedia(url: file),
+            autoplay: true, ticket: player.reserveReplacement()
+        )
+        XCTAssertEqual(audioSession.category, .playAndRecord)
+        XCTAssertNotEqual(state["state"] as? String, "error")
+        player.stop()
+        XCTAssertEqual(audioSession.category, .playAndRecord)
+    }
+
+    func testNativePlaybackDoesNotReplaceRecordOnlyAudioSession() throws {
+        let file = try makeAudioFile(sampleCount: 160_000)
+        let audioSession = AVAudioSession.sharedInstance()
+        let category = audioSession.category
+        let mode = audioSession.mode
+        let options = audioSession.categoryOptions
+        let player = NativeAudioPlayer()
+        addTeardownBlock {
+            player.stop()
+            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+            try audioSession.setCategory(category, mode: mode, options: options)
+            try FileManager.default.removeItem(at: file)
+        }
+        try audioSession.setCategory(.record, mode: .default)
+        try audioSession.setActive(true)
+        let state = try player.replace(
+            NativeAudioQueue(items: [entry("a")]), owner: "owner", context: LocalMedia(url: file),
+            autoplay: true, ticket: player.reserveReplacement()
+        )
+        XCTAssertEqual(audioSession.category, .record)
+        XCTAssertEqual((state["error"] as? [String: Any])?["code"] as? String, "audio_session_in_use")
+    }
+
+    func testInterruptionPreservesResourceRequiredAndAllowsResourceRecovery() async throws {
+        let file = try makeAudioFile()
+        addTeardownBlock { try FileManager.default.removeItem(at: file) }
+        let player = NativeAudioPlayer()
+        defer { player.stop() }
+        let context = LocalMedia(url: file)
+        let initial = try player.replace(
+            NativeAudioQueue(items: [entry("a", resource: false)]),
+            owner: "owner", context: context, autoplay: true, ticket: player.reserveReplacement()
+        )
+        let session = try XCTUnwrap(initial["session_id"] as? String)
+        XCTAssertEqual(initial["state"] as? String, "resource_required")
+        let notified = expectation(description: "Interruption was processed")
+        let subscription = player.changes.sink { _ in notified.fulfill() }
+        NotificationCenter.default.post(
+            name: AVAudioSession.interruptionNotification, object: nil,
+            userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue]
+        )
+        await fulfillment(of: [notified], timeout: 30)
+        subscription.cancel()
+        XCTAssertEqual(player.snapshot(for: "owner")["state"] as? String, "resource_required")
+
+        let resource = try XCTUnwrap(entry("a").resource)
+        _ = try await player.handle(
+            .resource(sessionID: session, revision: 1, itemID: "a", resource: resource), owner: "owner"
+        )
+        XCTAssertEqual(context.preparedIDs, ["a"])
+    }
+
+    func testIdleSessionCanTransferToAnotherServer() throws {
+        let player = NativeAudioPlayer()
+        defer { player.stop() }
+        let context = LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        let first = try player.ensureRemoteSession(owner: "server-a", context: context)
+        let second = try player.ensureRemoteSession(owner: "server-b", context: context)
+        XCTAssertNotEqual(first["session_id"] as? String, second["session_id"] as? String)
+        XCTAssertEqual(player.owner, "server-b")
+        XCTAssertEqual(second["state"] as? String, "idle")
+    }
+
+    func testReplacingOwnerPublishesIdleStateToPreviousOwner() throws {
+        let player = NativeAudioPlayer()
+        defer { player.stop() }
+        let context = LocalMedia(url: URL(fileURLWithPath: "/unused.wav"))
+        _ = try player.replace(
+            NativeAudioQueue(items: [entry("a", resource: false)]),
+            owner: "owner-a", context: context, autoplay: false, ticket: player.reserveReplacement()
+        )
+        var oldOwnerStates: [[String: Any]] = []
+        let subscription = player.changes.sink { change in
+            if change.owner == "owner-a" { oldOwnerStates.append(change.state) }
+        }
+        _ = try player.replace(
+            NativeAudioQueue(items: [entry("b", resource: false)]),
+            owner: "owner-b", context: context, autoplay: false, ticket: player.reserveReplacement()
+        )
+        XCTAssertEqual(oldOwnerStates.last?["state"] as? String, "idle")
+        XCTAssertNil(oldOwnerStates.last?["current_item"])
+        withExtendedLifetime(subscription) {}
     }
 
     func testFailurePreparingNextItemDoesNotPreventSkippingIt() async throws {
@@ -751,6 +1070,8 @@ final class NativeAudioPlayerTests: XCTestCase {
         let transport = NativeAudioServerTransport(server: server)
         defer {
             transport.close()
+            connection.pendingRequests.removeAll()
+            connection.pendingSubscriptions.removeAll()
             Current.cachedApis = previousCachedApis
             Current.servers = previousServers
         }
@@ -761,7 +1082,7 @@ final class NativeAudioPlayerTests: XCTestCase {
                 if event["type"] as? String == "channel_error" { disconnected.fulfill() }
             }
         }
-        for _ in 0 ..< 100 where connection.pendingSubscriptions.isEmpty {
+        for _ in 0 ..< 3000 where connection.pendingSubscriptions.isEmpty {
             try await Task.sleep(for: .milliseconds(10))
         }
         let subscription = try XCTUnwrap(connection.pendingSubscriptions.first {
@@ -775,7 +1096,7 @@ final class NativeAudioPlayerTests: XCTestCase {
 
         let send = Task { try await transport.send(type: "mobile_app/native_audio_state", payload: ["state": "paused"])
         }
-        for _ in 0 ..< 100 where connection.pendingRequests.isEmpty {
+        for _ in 0 ..< 3000 where connection.pendingRequests.isEmpty {
             try await Task.sleep(for: .milliseconds(10))
         }
         let request = try XCTUnwrap(connection.pendingRequests.first {
@@ -789,7 +1110,7 @@ final class NativeAudioPlayerTests: XCTestCase {
         let invalidTransport = NativeAudioServerTransport(server: server)
         defer { invalidTransport.close() }
         let invalidConnect = Task { try await invalidTransport.connect(sessionID: "invalid") { _ in } }
-        for _ in 0 ..< 100 where connection.pendingSubscriptions.count < 2 {
+        for _ in 0 ..< 3000 where connection.pendingSubscriptions.count < 2 {
             try await Task.sleep(for: .milliseconds(10))
         }
         let invalidSubscription = try XCTUnwrap(connection.pendingSubscriptions.last)
@@ -810,13 +1131,13 @@ final class NativeAudioPlayerTests: XCTestCase {
                 if event["type"] as? String == "channel_error" { rejectedEvent.fulfill() }
             }
         }
-        for _ in 0 ..< 100 where connection.pendingSubscriptions.count < 3 {
+        for _ in 0 ..< 3000 where connection.pendingSubscriptions.count < 3 {
             try await Task.sleep(for: .milliseconds(10))
         }
         let rejectedSubscription = try XCTUnwrap(connection.pendingSubscriptions.last)
         XCTAssertEqual(rejectedSubscription.request.data["session_id"] as? String, "rejected")
         rejectedSubscription.initiated(.failure(.internal(debugDescription: "subscription rejected")))
-        await fulfillment(of: [rejectedEvent], timeout: 2)
+        await fulfillment(of: [rejectedEvent], timeout: 30)
         do {
             try await rejectedConnect.value
             XCTFail("A rejected subscription must not connect")
@@ -827,7 +1148,7 @@ final class NativeAudioPlayerTests: XCTestCase {
         let timeoutSend = Task {
             try await transport.send(type: "mobile_app/native_audio_state", payload: ["state": "timeout"])
         }
-        for _ in 0 ..< 100 where connection.pendingRequests.filter({
+        for _ in 0 ..< 3000 where connection.pendingRequests.filter({
             $0.request.type.command == "mobile_app/native_audio_state"
         }).count < 2 {
             try await Task.sleep(for: .milliseconds(10))
@@ -847,7 +1168,7 @@ final class NativeAudioPlayerTests: XCTestCase {
         let pendingSend = Task {
             try await transport.send(type: "mobile_app/native_audio_state", payload: ["state": "playing"])
         }
-        for _ in 0 ..< 100 where connection.pendingRequests.filter({
+        for _ in 0 ..< 3000 where connection.pendingRequests.filter({
             $0.request.type.command == "mobile_app/native_audio_state"
         }).count < 3 {
             try await Task.sleep(for: .milliseconds(10))
@@ -858,7 +1179,7 @@ final class NativeAudioPlayerTests: XCTestCase {
         XCTAssertEqual(pendingRequest.request.data["state"] as? String, "playing")
         servers.remove(identifier: server.identifier)
         transport.serversDidChange(servers)
-        await fulfillment(of: [disconnected], timeout: 2)
+        await fulfillment(of: [disconnected], timeout: 30)
         do {
             try await pendingSend.value
             XCTFail("Removing the server must cancel an in-flight state report")

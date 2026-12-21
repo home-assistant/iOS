@@ -4528,10 +4528,16 @@ public enum L10n {
     public static func permissionMessage(_ p1: Any) -> String {
       return L10n.tr("Localizable", "native_audio.permission_message", String(describing: p1))
     }
+    /// Allow this page to control native audio, then try again.
+    public static var permissionRequiredError: String { return L10n.tr("Localizable", "native_audio.permission_required_error") }
     /// Allow audio playback?
     public static var permissionTitle: String { return L10n.tr("Localizable", "native_audio.permission_title") }
     /// Native audio playback could not be completed. Check the media resource and try again.
     public static var playbackError: String { return L10n.tr("Localizable", "native_audio.playback_error") }
+    /// Enable Prefer Native Player and Allow Home Assistant Playback Control in the Companion app settings.
+    public static var remoteControlDisabledError: String { return L10n.tr("Localizable", "native_audio.remote_control_disabled_error") }
+    /// Open the Companion app to allow this page to control native audio.
+    public static var userInteractionRequiredError: String { return L10n.tr("Localizable", "native_audio.user_interaction_required_error") }
   }
 
   public enum NavBar {

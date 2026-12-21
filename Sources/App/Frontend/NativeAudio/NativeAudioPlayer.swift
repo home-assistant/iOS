@@ -29,21 +29,24 @@ final class NativeAudioPlayer {
     private var failure: Failure?
     private var sequence = 0
     private var replacementTicket = UUID()
+    private var seekTicket = UUID()
     private let bufferingTimeout: Duration
+    private let seekOperation: (AVQueuePlayer, CMTime) async -> Bool
     private var bufferingDeadline: Task<Void, Never>?
     let changes = PassthroughSubject<(state: [String: Any], owner: String), Never>()
     private lazy var systemControls = NativeAudioSystemControls(
         control: { [weak self] action in self?.remote { try self?.control(action) } },
         seek: { [weak self] position in
-            Task { @MainActor in
-                do { try await self?.seek(position) }
-                catch { self?.report(error) }
-            }
+            Task { @MainActor in await self?.handleSystemSeek(position) }
         }
     )
 
-    init(bufferingTimeout: Duration = .seconds(30)) {
+    init(
+        bufferingTimeout: Duration = .seconds(30),
+        seekOperation: @escaping (AVQueuePlayer, CMTime) async -> Bool = { await $0.seek(to: $1) }
+    ) {
         self.bufferingTimeout = bufferingTimeout
+        self.seekOperation = seekOperation
         observations.append(player.observe(\.currentItem, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in self?.currentItemChanged() }
         })
@@ -118,8 +121,13 @@ final class NativeAudioPlayer {
         autoplay: Bool, ticket: UUID
     ) throws -> [String: Any] {
         guard ticket == replacementTicket else { throw Failure(code: "superseded") }
+        let previousOwner = self.owner
         clearItems()
         self.owner = owner
+        if let previousOwner, previousOwner != owner {
+            sequence += 1
+            changes.send((state: snapshot(for: previousOwner), owner: previousOwner))
+        }
         self.context = context
         self.queue = queue
         sessionID = UUID().uuidString
@@ -137,7 +145,7 @@ final class NativeAudioPlayer {
             self.context = context
             return snapshot(for: owner)
         }
-        guard self.owner == nil || sessionID == nil else {
+        guard self.owner == nil || sessionID == nil || (state == "idle" && queue?.items.isEmpty == true) else {
             throw Failure(code: "player_in_use")
         }
         return try replace(
@@ -273,8 +281,9 @@ final class NativeAudioPlayer {
             desiredPlaying = false
             interrupted = false
             player.pause()
-            if state != "resource_required", state != "error" { state = "paused" }
+            if player.currentItem != nil, state != "resource_required", state != "error" { state = "paused" }
         case .resume:
+            guard queue?.currentItem != nil else { break }
             desiredPlaying = true
             if state == "ended" || state == "error" || state == "resource_required" {
                 rebuildCurrent()
@@ -296,13 +305,24 @@ final class NativeAudioPlayer {
         publish()
     }
 
+    func handleSystemSeek(_ seconds: Double) async {
+        do { try await seek(seconds) }
+        catch let error as Failure where ["superseded", "seek_failed", "not_seekable"].contains(error.code) {
+            Current.Log.warning("Native audio system seek failed: \(error.code)")
+        } catch { report(error) }
+    }
+
     private func seek(_ seconds: Double) async throws {
         guard let duration, seconds <= duration, let item = player.currentItem else {
             throw Failure(code: "not_seekable")
         }
         let id = sessionID
-        let completed = await player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
-        guard sessionID == id, player.currentItem === item else { throw Failure(code: "superseded") }
+        let ticket = UUID()
+        seekTicket = ticket
+        let completed = await seekOperation(player, CMTime(seconds: seconds, preferredTimescale: 600))
+        guard sessionID == id, player.currentItem === item, seekTicket == ticket else {
+            throw Failure(code: "superseded")
+        }
         guard completed else { throw Failure(code: "seek_failed") }
         publish()
     }
@@ -475,13 +495,27 @@ final class NativeAudioPlayer {
     }
 
     private func activate() throws {
-        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-        try AVAudioSession.sharedInstance().setActive(true)
-        activatedAudio = true
+        let audioSession = AVAudioSession.sharedInstance()
+        if audioSession.category == .record {
+            throw Failure(code: "audio_session_in_use", itemID: queue?.currentID)
+        }
+        if audioSession.category == .playAndRecord || audioSession.category == .multiRoute {
+            // A recording-capable session may be owned by Assist or a camera.
+            activatedAudio = false
+            try audioSession.setActive(true)
+        } else {
+            try audioSession.setCategory(.playback, mode: .default)
+            try audioSession.setActive(true)
+            activatedAudio = true
+        }
     }
 
     private func deactivate() {
         guard activatedAudio else { return }
+        guard AVAudioSession.sharedInstance().category == .playback else {
+            activatedAudio = false
+            return
+        }
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             activatedAudio = false
@@ -495,7 +529,7 @@ final class NativeAudioPlayer {
         if type == AVAudioSession.InterruptionType.began.rawValue {
             interrupted = desiredPlaying
             player.pause()
-            state = "paused"
+            if player.currentItem != nil, state != "resource_required", state != "error" { state = "paused" }
             publish()
         } else if type == AVAudioSession.InterruptionType.ended.rawValue {
             let options = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0

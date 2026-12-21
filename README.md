@@ -68,6 +68,8 @@ This capability is not advertised on Mac Catalyst.
 Playback, track advancement and system media controls run natively while the webpage is
 suspended. The queue lives in the app process, not in durable storage. Disposing a webpage
 client does not stop playback; use the explicit `stop` command.
+Native playback preserves a recording-capable audio session's category. If the session is
+record-only, playback reports `audio_session_in_use` instead of switching its category.
 
 ### Webpage and iframe API
 
@@ -112,6 +114,8 @@ When enabled together with “Prefer Native Player,” the app connects to a Cor
 with the proposed `mobile_app` native audio channel, including while the player is idle.
 An unsupported server fails explicitly; local playback continues.
 Turning the setting off revokes server control without stopping local playback.
+After a WebSocket reconnect, the current page retries the channel only while both settings
+remain enabled and its native session is still the owner.
 Server control is available only while the Companion app remains connected; a suspended,
 terminated or offline app cannot be woken by this connection.
 

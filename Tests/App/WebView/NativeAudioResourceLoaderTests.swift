@@ -154,6 +154,122 @@ final class NativeAudioResourceLoaderTests: XCTestCase {
     }
 
     @MainActor
+    func testShortValidRangesAreFetchedUntilTheLoadingRequestIsComplete() async throws {
+        let fixture = Self.waveFile()
+        let session = makeSession { stub, client in
+            let range = stub.request.value(forHTTPHeaderField: "Range")!
+                .dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+            let start = Int(range[0])!
+            let requestedEnd = min(Int(range[1]) ?? fixture.count - 1, fixture.count - 1)
+            let end = min(start + 2047, requestedEnd)
+            let response = HTTPURLResponse(
+                url: stub.request.url!, statusCode: 206, httpVersion: nil,
+                headerFields: [
+                    "Content-Type": "audio/wav", "Content-Length": "\(end - start + 1)",
+                    "Content-Range": "bytes \(start)-\(end)/\(fixture.count)",
+                ]
+            )!
+            client.urlProtocol(stub, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client.urlProtocol(stub, didLoad: fixture.subdata(in: start ..< (end + 1)))
+            client.urlProtocolDidFinishLoading(stub)
+        }
+        let loader = try NativeAudioResourceLoader(
+            url: URL(string: "https://media.example/partial.wav")!, session: session
+        )
+        defer { loader.stop(); loader.asset.cancelLoading() }
+        let duration = try await loader.asset.load(.duration)
+        XCTAssertEqual(duration.seconds, 1, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testServerMediaUsesItsConfiguredEndpointWithoutActiveURLRewrite() async throws {
+        let previousServers = Current.servers
+        let previousCachedApis = Current.cachedApis
+        let servers = FakeServerManager()
+        let server = servers.addFake()
+        server.update { $0.connection.set(address: URL(string: "http://internal.example:8123"), for: .internal) }
+        Current.servers = servers
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [AudioProtocol.self]
+        let api = HomeAssistantAPI(server: server, urlConfig: configuration)
+        Current.setCachedApi(api, for: server.identifier)
+        defer {
+            Current.cachedApis = previousCachedApis
+            Current.servers = previousServers
+        }
+        let fixture = Self.waveFile()
+        AudioProtocol.handle = { stub, client in
+            XCTAssertEqual(stub.request.url?.host, "internal.example")
+            XCTAssertEqual(stub.request.url?.query, "signature=test")
+            XCTAssertEqual(stub.request.value(forHTTPHeaderField: "Authorization"), "Bearer FakeAccessToken")
+            let range = stub.request.value(forHTTPHeaderField: "Range")!
+                .dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+            let start = Int(range[0])!
+            let end = min(Int(range[1]) ?? fixture.count - 1, fixture.count - 1)
+            let response = HTTPURLResponse(
+                url: stub.request.url!, statusCode: 206, httpVersion: nil,
+                headerFields: [
+                    "Content-Type": "audio/wav", "Content-Length": "\(end - start + 1)",
+                    "Content-Range": "bytes \(start)-\(end)/\(fixture.count)",
+                ]
+            )!
+            client.urlProtocol(stub, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client.urlProtocol(stub, didLoad: fixture.subdata(in: start ..< (end + 1)))
+            client.urlProtocolDidFinishLoading(stub)
+        }
+        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.local:8123")!))
+        let context = NativeAudioMediaContext(server: server, origin: origin, cookies: [], credential: nil)
+        let prepared = try context.prepare(item(url: "http://internal.example:8123/api/media/song.wav?signature=test"))
+        defer { prepared.cancel(); prepared.item.asset.cancelLoading() }
+        let duration = try await prepared.item.asset.load(.duration)
+        XCTAssertEqual(duration.seconds, 1, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testTruncatedContinuationOfShortRangeFails() async throws {
+        let fixture = Self.waveFile()
+        let continued = expectation(description: "Loader requested the next byte range")
+        continued.assertForOverFulfill = false
+        let session = makeSession { stub, client in
+            let range = stub.request.value(forHTTPHeaderField: "Range")!
+                .dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+            let start = Int(range[0])!
+            let requestedEnd = min(Int(range[1]) ?? fixture.count - 1, fixture.count - 1)
+            let end = min(start + 2047, requestedEnd)
+            let response = HTTPURLResponse(
+                url: stub.request.url!, statusCode: 206, httpVersion: nil,
+                headerFields: [
+                    "Content-Type": "audio/wav", "Content-Length": "\(end - start + 1)",
+                    "Content-Range": "bytes \(start)-\(end)/\(fixture.count)",
+                ]
+            )!
+            client.urlProtocol(stub, didReceive: response, cacheStoragePolicy: .notAllowed)
+            if start >= 2048 {
+                continued.fulfill()
+                client.urlProtocol(stub, didLoad: fixture.subdata(in: start ..< (start + 1)))
+            } else {
+                client.urlProtocol(stub, didLoad: fixture.subdata(in: start ..< (end + 1)))
+            }
+            client.urlProtocolDidFinishLoading(stub)
+        }
+        let loader = try NativeAudioResourceLoader(
+            url: URL(string: "https://media.example/truncated-continuation.wav")!, session: session
+        )
+        defer { loader.stop(); loader.asset.cancelLoading() }
+        let failed = expectation(description: "Truncated continuation is rejected")
+        let task = Task {
+            do {
+                _ = try await loader.asset.load(.duration)
+                XCTFail("Truncated audio must not be accepted")
+            } catch {
+                failed.fulfill()
+            }
+        }
+        defer { task.cancel() }
+        await fulfillment(of: [continued, failed], timeout: 30)
+    }
+
+    @MainActor
     func testHTTP401FinishesTheAssetAndDoesNotRetryAuthentication() async throws {
         let attempted = expectation(description: "Exactly one rejected request")
         let session = makeSession { stub, client in

@@ -1,4 +1,5 @@
 import Combine
+import HAKit
 import Shared
 import UIKit
 @preconcurrency import WebKit
@@ -19,9 +20,12 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
     private var allowedOrigins: Set<NativeAudioOrigin> = []
     private var subscriptions: [String: Subscription] = [:]
     private var generation = UUID()
+    private var remoteGeneration = UUID()
     private var consent: (id: UUID, continuation: CheckedContinuation<Bool, Never>)?
     private weak var consentAlert: UIAlertController?
     private var stateSubscription: AnyCancellable?
+    private var connectionSubscription: AnyCancellable?
+    private var remoteSession: (owner: String, id: String)?
 
     init(server: Server, webSession: NativeAudioWebSession, presenter: UIViewController, player: NativeAudioPlayer) {
         self.server = server
@@ -36,6 +40,8 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
 
     func resetPage() {
         generation = UUID()
+        connectionSubscription = nil
+        remoteSession = nil
         allowedOrigins.removeAll()
         subscriptions.removeAll()
         consent?.continuation.resume(returning: false)
@@ -43,8 +49,15 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
         consentAlert?.dismiss(animated: false)
     }
 
+    func revokeRemoteControl() {
+        remoteGeneration = UUID()
+        remoteSession = nil
+        NativeAudioRemoteController.shared.revoke()
+    }
+
     func ensureRemoteControl(for webView: WKWebView) {
-        guard Current.settingsStore.preferNativeAudioPlayer,
+        guard !Current.isCatalyst,
+              Current.settingsStore.preferNativeAudioPlayer,
               Current.settingsStore.allowHomeAssistantPlaybackControl,
               let url = webView.url,
               let origin = NativeAudioOrigin(url: url),
@@ -56,11 +69,30 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
             return
         }
         let pageGeneration = generation
+        let remoteTicket = remoteGeneration
         let owner = "\(server.identifier.rawValue)|\(origin.value)"
+        if let connection = Current.api(for: server)?.connection {
+            connectionSubscription = NotificationCenter.default
+                .publisher(for: HAConnectionState.didTransitionToStateNotification, object: connection)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self, weak webView, weak connection] _ in
+                    guard let self, let webView, let connection, pageGeneration == generation,
+                          let remoteSession, remoteSession.owner == owner,
+                          player.owner == owner,
+                          player.snapshot(for: owner)["session_id"] as? String == remoteSession.id,
+                          validTopPage(webView) else { return }
+                    if case .ready = connection.state {
+                        ensureRemoteControl(for: webView)
+                    } else {
+                        NativeAudioRemoteController.shared.revoke()
+                    }
+                }
+        }
         Task { @MainActor [weak self, weak webView] in
             guard let self, let webView else { return }
             let context = await webSession.context(server: server, origin: origin, webView: webView)
-            guard pageGeneration == generation,
+            guard pageGeneration == generation, remoteTicket == remoteGeneration,
+                  !Current.isCatalyst,
                   Current.settingsStore.preferNativeAudioPlayer,
                   Current.settingsStore.allowHomeAssistantPlaybackControl,
                   validTopPage(webView) else {
@@ -71,6 +103,7 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
                 guard let sessionID = state["session_id"] as? String else {
                     throw NativeAudioPlayer.Failure(code: "stale_session")
                 }
+                remoteSession = (owner, sessionID)
                 try await NativeAudioRemoteController.shared.authorize(
                     owner: owner, sessionID: sessionID,
                     transport: NativeAudioServerTransport(server: server)
@@ -101,9 +134,22 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
                 Current.Log.warning("Native audio request rejected: \(code)")
                 replyHandler([
                     "success": false,
-                    "error": ["code": code, "message": L10n.NativeAudio.playbackError],
+                    "error": ["code": code, "message": Self.errorMessage(for: code)],
                 ], nil)
             }
+        }
+    }
+
+    private static func errorMessage(for code: String) -> String {
+        switch code {
+        case "permission_denied", "permission_required":
+            L10n.NativeAudio.permissionRequiredError
+        case "user_interaction_required":
+            L10n.NativeAudio.userInteractionRequiredError
+        case "remote_control_disabled":
+            L10n.NativeAudio.remoteControlDisabledError
+        default:
+            L10n.NativeAudio.playbackError
         }
     }
 
@@ -172,10 +218,12 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
         frame: WKFrameInfo, documentID: String
     ) async throws -> [String: Any] {
         let pageGeneration = generation
+        let remoteTicket = remoteGeneration
         guard player.owner == owner else { throw NativeAudioPlayer.Failure(code: "not_owner") }
         switch request {
         case .authorizeRemote:
-            guard Current.settingsStore.preferNativeAudioPlayer,
+            guard !Current.isCatalyst,
+                  Current.settingsStore.preferNativeAudioPlayer,
                   Current.settingsStore.allowHomeAssistantPlaybackControl else {
                 throw NativeAudioPlayer.Failure(code: "remote_control_disabled")
             }
@@ -183,13 +231,21 @@ final class NativeAudioMessageHandler: NSObject, WKScriptMessageHandlerWithReply
                 throw NativeAudioPlayer.Failure(code: "stale_session")
             }
             try await checkDocument(webView, frame: frame, documentID: documentID)
-            guard pageGeneration == generation else { throw NativeAudioPlayer.Failure(code: "superseded") }
+            guard pageGeneration == generation, remoteTicket == remoteGeneration else {
+                throw NativeAudioPlayer.Failure(code: "superseded")
+            }
+            guard !Current.isCatalyst,
+                  Current.settingsStore.preferNativeAudioPlayer,
+                  Current.settingsStore.allowHomeAssistantPlaybackControl else {
+                throw NativeAudioPlayer.Failure(code: "remote_control_disabled")
+            }
+            remoteSession = (owner, sessionID)
             try await NativeAudioRemoteController.shared.authorize(
                 owner: owner, sessionID: sessionID, transport: NativeAudioServerTransport(server: server)
             )
             return player.snapshot(for: owner)
         case .revokeRemote:
-            NativeAudioRemoteController.shared.revoke()
+            revokeRemoteControl()
             return player.snapshot(for: owner)
         default:
             throw NativeAudioRequest.Failure.unsupportedCommand

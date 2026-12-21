@@ -73,7 +73,7 @@ final class NativeAudioMediaContext: NativeAudioMediaPreparing {
             guard let api = Current.api(for: server) else {
                 throw NativeAudioPlayer.Failure(code: "server_unavailable", itemID: entry.id)
             }
-            session = api.manager
+            session = api.makePinnedMediaSession()
             route = "server_resource_loader"
         } else if targetMatchesOrigin {
             let applicable = NativeAudioCookiePolicy.cookies(cookies, for: resource.url, source: origin)
