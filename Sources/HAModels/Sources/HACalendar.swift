@@ -85,16 +85,9 @@ public struct HACalendar: Codable, Identifiable, FetchableRecord, PersistableRec
     ]
 
     /// The `#rrggbb` color for an entity registry `options.calendar.color` value: a theme color name
-    /// or a `#rgb` / `#rrggbb` hex code. `nil` for anything else.
+    /// or any CSS color. `nil` for anything else.
     public static func color(registryValue: String?) -> String? {
         guard let registryValue else { return nil }
-        if let themeColor = themeColors[registryValue] {
-            return themeColor
-        }
-        guard registryValue.hasPrefix("#") else { return nil }
-        let digits = registryValue.dropFirst()
-        guard [3, 6].contains(digits.count), digits.allSatisfy(\.isHexDigit) else { return nil }
-        let expanded = digits.count == 3 ? digits.map { "\($0)\($0)" }.joined() : String(digits)
-        return "#" + expanded.lowercased()
+        return themeColors[registryValue] ?? CSSColor.hex(registryValue)
     }
 }

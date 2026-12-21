@@ -16,6 +16,8 @@ struct HACalendarRegistryColorsTests {
             "calendar.short": entry(color: "#0F0"),
             "calendar.hex": entry(color: "#AbCdEf"),
             "calendar.primary": entry(color: "primary"),
+            "calendar.css_name": entry(color: "rebeccapurple"),
+            "calendar.rgb": entry(color: "rgb(30, 136, 229)"),
         ]))
 
         #expect(colors.colors == [
@@ -23,6 +25,8 @@ struct HACalendarRegistryColorsTests {
             "calendar.short": "#00ff00",
             "calendar.hex": "#abcdef",
             "calendar.primary": "#009ac7",
+            "calendar.css_name": "#663399",
+            "calendar.rgb": "#1e88e5",
         ])
     }
 
@@ -30,7 +34,7 @@ struct HACalendarRegistryColorsTests {
         let colors = try HACalendarRegistryColors(data: .dictionary([
             "calendar.unset": entry(color: nil),
             "calendar.null": entry(color: NSNull()),
-            "calendar.css_name": entry(color: "rebeccapurple"),
+            "calendar.transparent": entry(color: "transparent"),
             "calendar.bad_hex": entry(color: "#12345"),
             "calendar.not_hex": entry(color: "#ggg"),
             "calendar.no_options": ["entity_id": "calendar.no_options", "options": [String: Any]()],

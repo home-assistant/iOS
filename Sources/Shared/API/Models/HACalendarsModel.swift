@@ -66,28 +66,22 @@ final class HACalendarsModel: HACalendarsModelProtocol {
         guard !entityIds.isEmpty else { return [:] }
         guard let api = Current.api(for: server) else {
             Current.Log.error("No API available to read calendar colors for \(server.info.name)")
-            return storedColors(serverId: server.identifier.rawValue)
+            return storedCustomColors(serverId: server.identifier.rawValue)
         }
 
-        let fetched: [String: String]? = await withCheckedContinuation { continuation in
-            api.connection.send(HATypedRequest<HACalendarRegistryColors>.calendarRegistryColors(
-                entityIds: entityIds
-            )) { result in
-                switch result {
-                case let .success(response):
-                    continuation.resume(returning: response.colors)
-                case let .failure(error):
-                    Current.Log.error("Failed to fetch calendar colors: \(error)")
-                    continuation.resume(returning: nil)
-                }
-            }
+        do {
+            return try await api.calendarRegistryColors(entityIds: entityIds).colors
+        } catch {
+            Current.Log.error("Failed to fetch calendar colors: \(error)")
+            return storedCustomColors(serverId: server.identifier.rawValue)
         }
-        return fetched ?? storedColors(serverId: server.identifier.rawValue)
     }
 
-    private func storedColors(serverId: String) -> [String: String] {
+    private func storedCustomColors(serverId: String) -> [String: String] {
         Dictionary(
-            HACalendar.all(serverId: serverId).map { ($0.entityId, $0.backgroundColor) },
+            HACalendar.all(serverId: serverId)
+                .filter { $0.backgroundColor != HACalendar.defaultColor(at: $0.sortOrder) }
+                .map { ($0.entityId, $0.backgroundColor) },
             uniquingKeysWith: { first, _ in first }
         )
     }

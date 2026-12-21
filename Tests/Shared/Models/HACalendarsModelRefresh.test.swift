@@ -26,11 +26,22 @@ struct HACalendarsModelRefreshTests {
         }
     }
 
+    private final class Flag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = false
+
+        var isSet: Bool {
+            get { lock.lock(); defer { lock.unlock() }; return value }
+            set { lock.lock(); value = newValue; lock.unlock() }
+        }
+    }
+
     private final class Fixture {
         let servers = FakeServerManager()
         let server: Server
         let answer = Answer()
         let registryAnswer = Answer()
+        let registryNeverAnswers = Flag()
         let connection: RespondingHAConnection
         let database: DatabaseQueue
         private let previousServers = Current.servers
@@ -48,11 +59,11 @@ struct HACalendarsModelRefreshTests {
                 }
             )
             Current.servers = servers
-            let answer = answer, registryAnswer = registryAnswer
+            let answer = answer, registryAnswer = registryAnswer, registryNeverAnswers = registryNeverAnswers
             self.connection = RespondingHAConnection { request in
-                let response = request.type.command == "config/entity_registry/get_entries"
-                    ? registryAnswer.current
-                    : answer.current
+                let isRegistry = request.type.command == "config/entity_registry/get_entries"
+                if isRegistry, registryNeverAnswers.isSet { return nil }
+                let response = isRegistry ? registryAnswer.current : answer.current
                 return response.map { .success($0) } ?? .failure(.internal(debugDescription: "offline"))
             }
             let api = HomeAssistantAPI(server: server)
@@ -154,6 +165,60 @@ struct HACalendarsModelRefreshTests {
             HACalendar.defaultColor(at: 1),
             "#1e88e5",
         ])
+    }
+
+    @Test func aFailedColorRequestRecomputesPaletteColorsForTheNewOrder() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+        let model = HACalendarsModel()
+
+        fixture.registryAnswer.current = .dictionary([
+            "calendar.b": ["options": [String: Any]()],
+            "calendar.c": ["options": ["calendar": ["color": "#1e88e5"]]],
+        ])
+        _ = await refresh(model, fixture, answer: .array([
+            .dictionary(entity("calendar.b")),
+            .dictionary(entity("calendar.c")),
+        ]))
+
+        fixture.registryAnswer.current = nil
+        let refreshed = await refresh(model, fixture, answer: .array([
+            .dictionary(entity("calendar.a")),
+            .dictionary(entity("calendar.b")),
+            .dictionary(entity("calendar.c")),
+        ]))
+
+        #expect(refreshed)
+        // swiftformat:disable:next hoistTry
+        #expect(try fixture.calendars().map(\.backgroundColor) == [
+            HACalendar.defaultColor(at: 0),
+            HACalendar.defaultColor(at: 1),
+            "#1e88e5",
+        ])
+    }
+
+    @Test func anUnansweredColorRequestTimesOutAndKeepsTheStoredColors() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+        let previousTimeout = HomeAssistantAPI.commandTimeout
+        HomeAssistantAPI.commandTimeout = 0.05
+        defer { HomeAssistantAPI.commandTimeout = previousTimeout }
+        let model = HACalendarsModel()
+        let states: HAData = .array([.dictionary(entity("calendar.family"))])
+
+        fixture.registryAnswer.current = .dictionary([
+            "calendar.family": ["options": ["calendar": ["color": "red"]]],
+        ])
+        _ = await refresh(model, fixture, answer: states)
+
+        fixture.registryNeverAnswers.isSet = true
+        let cancellationsBefore = fixture.connection.cancellations
+        let refreshed = await refresh(model, fixture, answer: states)
+
+        #expect(refreshed)
+        #expect(fixture.connection.cancellations == cancellationsBefore + 1)
+        // swiftformat:disable:next hoistTry
+        #expect(try fixture.calendars().map(\.backgroundColor) == ["#f44336"])
     }
 
     @Test func noCalendarsSendsNoColorRequest() async throws {
