@@ -32,6 +32,7 @@ enum NativeConfigPage: String, CaseIterable {
     case toolsEvents
     case toolsStatistics
     case toolsYAML
+    case toolsAssist
 
     /// The page's address on the server.
     var address: String {
@@ -58,6 +59,7 @@ enum NativeConfigPage: String, CaseIterable {
         case .toolsEvents: ToolsTab.event.path
         case .toolsStatistics: ToolsTab.statistics.path
         case .toolsYAML: ToolsTab.yaml.path
+        case .toolsAssist: ToolsTab.assist.path
         }
     }
 
@@ -74,6 +76,7 @@ enum NativeConfigPage: String, CaseIterable {
         case .toolsEvents: ["/developer-tools/event"]
         case .toolsStatistics: ["/developer-tools/statistics"]
         case .toolsYAML: ["/developer-tools/yaml"]
+        case .toolsAssist: ["/developer-tools/assist"]
         default: []
         }
     }

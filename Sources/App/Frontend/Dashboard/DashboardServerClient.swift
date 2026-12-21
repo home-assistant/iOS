@@ -580,6 +580,7 @@ struct DashboardServerClient {
         case .statisticIds: .statisticIds
         case .validateStatistics: .validateStatistics
         case .fireEvent: .fireEvent
+        case .parseSentences: .debugConversation
         }
     }
 

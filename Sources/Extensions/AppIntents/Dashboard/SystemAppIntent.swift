@@ -53,6 +53,7 @@ struct SystemAppIntent: AppIntent, DashboardServerAppIntent {
         .statisticIds,
         .validateStatistics,
         .fireEvent,
+        .debugConversation,
     ]
 
     /// The parts of the Supervisor's API the pages read (the panels kit's `SupervisorEndpoint`),

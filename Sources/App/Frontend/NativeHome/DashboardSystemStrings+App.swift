@@ -43,6 +43,12 @@ extension DashboardSystemStrings {
         strings.analyticsTitle = L10n.NativeHome.System.analyticsTitle
         strings.analyticsUsage = L10n.NativeHome.System.analyticsUsage
         strings.analyticsUsageDescription = L10n.NativeHome.System.analyticsUsageDescription
+        strings.assistDescription = L10n.NativeHome.System.assistDescription
+        strings.assistIntent = L10n.NativeHome.System.assistIntent
+        strings.assistNoMatch = L10n.NativeHome.System.assistNoMatch
+        strings.assistParse = L10n.NativeHome.System.assistParse
+        strings.assistSentences = L10n.NativeHome.System.assistSentences
+        strings.assistTitle = L10n.NativeHome.System.assistTitle
         strings.backupApps = L10n.NativeHome.System.backupApps
         strings.backupAutomatic = L10n.NativeHome.System.backupAutomatic
         strings.backupAutomaticDescription = L10n.NativeHome.System.backupAutomaticDescription

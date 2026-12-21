@@ -53,6 +53,8 @@ struct NativeConfigPageView: View {
             DashboardStatisticsToolPage(host: viewModel)
         case .toolsYAML:
             DashboardYAMLToolPage(host: viewModel)
+        case .toolsAssist:
+            DashboardAssistToolPage(host: viewModel)
         }
     }
 }

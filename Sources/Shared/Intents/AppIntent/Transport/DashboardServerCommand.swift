@@ -134,4 +134,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case validateStatistics = "recorder/validate_statistics"
     /// Makes an event happen, with its data.
     case fireEvent = "fire_event"
+    /// How Assist's own agent understands sentences, without acting on them.
+    case debugConversation = "conversation/agent/homeassistant/debug"
 }

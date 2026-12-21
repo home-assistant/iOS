@@ -2092,6 +2092,12 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.system.analytics_title" = "Analytics";
 "native_home.system.analytics_usage" = "Usage";
 "native_home.system.analytics_usage_description" = "Details of what you use with Home Assistant";
+"native_home.system.assist_description" = "Enter sentences and see how they will be parsed by Home Assistant. Each line will be processed as an individual sentence. Intents will not be executed on your instance.";
+"native_home.system.assist_intent" = "Intent";
+"native_home.system.assist_no_match" = "No intent matched";
+"native_home.system.assist_parse" = "Parse sentences";
+"native_home.system.assist_sentences" = "Sentences";
+"native_home.system.assist_title" = "Sentences parser";
 "native_home.system.backup_apps" = "Apps";
 "native_home.system.backup_automatic" = "Automatic backup";
 "native_home.system.backup_automatic_description" = "Create a backup with the data and locations you have configured.";

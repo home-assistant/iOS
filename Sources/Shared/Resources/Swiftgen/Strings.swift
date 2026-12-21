@@ -6465,6 +6465,18 @@ public enum L10n {
       public static var analyticsUsage: String { return L10n.tr("Localizable", "native_home.system.analytics_usage") }
       /// Details of what you use with Home Assistant
       public static var analyticsUsageDescription: String { return L10n.tr("Localizable", "native_home.system.analytics_usage_description") }
+      /// Enter sentences and see how they will be parsed by Home Assistant. Each line will be processed as an individual sentence. Intents will not be executed on your instance.
+      public static var assistDescription: String { return L10n.tr("Localizable", "native_home.system.assist_description") }
+      /// Intent
+      public static var assistIntent: String { return L10n.tr("Localizable", "native_home.system.assist_intent") }
+      /// No intent matched
+      public static var assistNoMatch: String { return L10n.tr("Localizable", "native_home.system.assist_no_match") }
+      /// Parse sentences
+      public static var assistParse: String { return L10n.tr("Localizable", "native_home.system.assist_parse") }
+      /// Sentences
+      public static var assistSentences: String { return L10n.tr("Localizable", "native_home.system.assist_sentences") }
+      /// Sentences parser
+      public static var assistTitle: String { return L10n.tr("Localizable", "native_home.system.assist_title") }
       /// Apps
       public static var backupApps: String { return L10n.tr("Localizable", "native_home.system.backup_apps") }
       /// Automatic backup

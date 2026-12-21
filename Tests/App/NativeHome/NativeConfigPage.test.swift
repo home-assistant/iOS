@@ -24,7 +24,8 @@ struct NativeConfigPageTests {
         #expect(NativeConfigPage(address: "/developer-tools/service") == .toolsActions)
         #expect(NativeConfigPage(address: "/config/tools/template") == .toolsTemplate)
         #expect(NativeConfigPage(address: "/developer-tools/yaml") == .toolsYAML)
-        #expect(NativeConfigPage(address: "/config/tools/assist") == nil)
+        #expect(NativeConfigPage(address: "/config/tools/assist") == .toolsAssist)
+        #expect(NativeConfigPage(address: "/config/tools/action-history") == nil)
         #expect(NativeConfigPage(address: "/config/devices/device/abc") == nil)
     }
 

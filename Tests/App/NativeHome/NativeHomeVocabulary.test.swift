@@ -61,13 +61,14 @@ struct NativeHomeVocabularyTests {
         (.statisticIds, "recorder/list_statistic_ids"),
         (.validateStatistics, "recorder/validate_statistics"),
         (.fireEvent, "fire_event"),
+        (.debugConversation, "conversation/agent/homeassistant/debug"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 68)
+        #expect(DashboardServerCommand.allCases.count == 69)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
