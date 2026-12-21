@@ -102,6 +102,40 @@ struct NativeConfigPageTests {
         withExtendedLifetime(dataSource) {}
     }
 
+    /// A page pushed while an entity's details, the notifications or the search are up would
+    /// land under them, unseen: they are taken down first.
+    @Test func aPagePushedWhileASheetCoversThePageTakesTheSheetDown() {
+        let router = NativeHomeRouter(context: DashboardContext())
+        let dataSource = NativeHomeRouterDataSourceStub()
+        router.dataSource = dataSource
+        router.didMove(to: "/home")
+        router.moreInfo = DashboardMoreInfoTarget(entityId: "light.ceiling", sourceID: nil)
+        router.isShowingNotifications = true
+        router.isShowingSearch = true
+
+        router.openPage("/config/devices/device/abc")
+
+        #expect(router.moreInfo == nil)
+        #expect(!router.isShowingNotifications)
+        #expect(!router.isShowingSearch)
+        #expect(router.path == [NativeConfigPage.device("abc").route])
+        withExtendedLifetime(dataSource) {}
+    }
+
+    @Test func aCameraAskedForFromAnEntitysDetailsTakesTheirPlace() async {
+        let router = NativeHomeRouter(context: DashboardContext())
+        router.moreInfo = DashboardMoreInfoTarget(entityId: "light.ceiling", sourceID: nil)
+
+        router.presentCamera(entityId: "camera.front_door")
+        for _ in 0 ..< 5 where router.camera == nil {
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+
+        #expect(router.camera?.entityId == "camera.front_door")
+        #expect(router.moreInfo == nil)
+    }
+
     @Test func theSettingsFirstPageOpensTheAppsSettings() {
         let router = NativeHomeRouter(context: DashboardContext())
         // The router holds its data source weakly.

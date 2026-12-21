@@ -311,6 +311,15 @@ final class NativeHomeRouter: ObservableObject {
         confirmation = nil
     }
 
+    /// Takes down what a page presents over itself (an entity's details, the notifications, the
+    /// search) before a screen is pushed onto the page: pushed under a sheet, it would not be seen
+    /// until the sheet was closed.
+    private func closeWhatCoversThePage() {
+        moreInfo = nil
+        isShowingNotifications = false
+        isShowingSearch = false
+    }
+
     // MARK: - Where a tap leads
 
     /// Follows a `navigate` action: to a view of the home dashboard, a view of one of the user's
@@ -325,6 +334,7 @@ final class NativeHomeRouter: ObservableObject {
             openPage(navigationPath.hasPrefix("/") ? navigationPath : "/\(NativeHomePath.panel)/\(navigationPath)")
             return
         }
+        closeWhatCoversThePage()
         if let areaSheet {
             // From inside a sheet: the overview is what the sheet is over, and anything else is
             // pushed inside it.
@@ -397,6 +407,7 @@ final class NativeHomeRouter: ObservableObject {
             }
             if let view = dataSource.userView(urlPath: urlPath, viewPath: viewPath) {
                 let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)
+                closeWhatCoversThePage()
                 if areaSheet != nil {
                     if sheetPath.last != route {
                         sheetPath.append(route)
@@ -414,6 +425,7 @@ final class NativeHomeRouter: ObservableObject {
     /// its own (energy, the map, a built-in page the app draws) has nothing that shows the pushed
     /// screens, so the screen opens in a sheet over it instead.
     private func push(route: String) {
+        closeWhatCoversThePage()
         if areaSheet != nil {
             if sheetPath.last != route {
                 sheetPath.append(route)
@@ -446,6 +458,9 @@ final class NativeHomeRouter: ObservableObject {
     /// Shows a camera in the app's player, growing out of what was tapped.
     func presentCamera(entityId: String) {
         afterTheTap { router in
+            // Asked for from an entity's details (a camera among a device's entities), the
+            // player takes their place: a page cannot present it under the sheet it already shows.
+            router.moreInfo = nil
             router.camera = DashboardMoreInfoTarget(entityId: entityId, sourceID: router.context.lastTapSource)
         }
     }
