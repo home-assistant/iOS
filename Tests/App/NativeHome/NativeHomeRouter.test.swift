@@ -63,6 +63,32 @@ struct NativeHomeRouterTests {
         #expect(fixture.moves().isEmpty)
     }
 
+    @Test func aPageAboutOneOfTheRegistriesIsPushedWithWhatItIsAbout() {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/config/devices/device/abc123")
+        fixture.router.openPage("/config/integrations/integration/hue")
+
+        #expect(fixture.router.path == [
+            NativeConfigPage.device("abc123").route,
+            NativeConfigPage.integration("hue").route,
+        ])
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(fixture.moves().isEmpty)
+    }
+
+    @Test func aPageOfTheSettingsIsNeitherAViewOfTheHomeNorTakenAwayWhenTheHomeChanges() {
+        let fixture = makeFixture()
+        fixture.router.navigate(to: "lights")
+        fixture.router.openPage("/config/areas")
+
+        #expect(fixture.router.currentViewPath == "lights")
+
+        fixture.router.dashboardDidChange()
+
+        #expect(fixture.router.path == ["lights", NativeConfigPage.areas.route])
+    }
+
     @Test func aPageOfTheSettingsIsNotForSomeoneWhoIsNotAnAdministrator() {
         let fixture = makeFixture()
         fixture.dataSource.isAdmin = false

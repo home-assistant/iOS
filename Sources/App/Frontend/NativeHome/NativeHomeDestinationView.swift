@@ -2,7 +2,8 @@ import Shared
 import SwiftUI
 
 /// A screen pushed onto a native dashboard's stack by a tap: a view of the home dashboard, a view
-/// of one of the user's own, or a page of the settings.
+/// of one of the user's own, or a page of the settings (updates, repairs, and the pages about the
+/// home's areas, devices, entities, integrations, automations and the rest of its registries).
 struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
 
@@ -41,8 +42,38 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                     DashboardUpdatesPage(host: viewModel)
                 case .repairs:
                     DashboardRepairsPage(host: viewModel)
-                case .discoveredDevices:
-                    DashboardDiscoveredDevicesPage(host: viewModel)
+                case .areas:
+                    DashboardAreasPage(host: viewModel)
+                case let .area(areaId):
+                    DashboardAreaPage(host: viewModel, areaId: areaId)
+                case .devices:
+                    DashboardDevicesPage(host: viewModel)
+                case let .device(deviceId):
+                    DashboardDevicePage(host: viewModel, deviceId: deviceId)
+                case .entities:
+                    DashboardEntitiesPage(host: viewModel)
+                case .integrations:
+                    DashboardIntegrationsPage(host: viewModel)
+                case let .integration(domain):
+                    DashboardIntegrationPage(host: viewModel, domain: domain)
+                case .automations:
+                    DashboardAutomationsPage(host: viewModel, kind: .automation)
+                case .scenes:
+                    DashboardAutomationsPage(host: viewModel, kind: .scene)
+                case .scripts:
+                    DashboardAutomationsPage(host: viewModel, kind: .script)
+                case .helpers:
+                    DashboardHelpersPage(host: viewModel)
+                case .labels:
+                    DashboardLabelsPage(host: viewModel)
+                case .tags:
+                    DashboardTagsPage(host: viewModel)
+                case .people:
+                    DashboardPeoplePage(host: viewModel)
+                case .zones:
+                    DashboardZonesPage(host: viewModel)
+                case .users:
+                    DashboardUsersPage(host: viewModel)
                 }
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
