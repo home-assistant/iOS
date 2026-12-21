@@ -12,7 +12,8 @@ struct NativeTabBarContainerView: View {
     @ObservedObject var viewModel: NativeTabBarViewModel
     @Environment(\.serverSelectionNamespace) private var transitionNamespace
     @State private var hasVerticalBar = false
-    @ObservedObject private var nativeHome = NativeHomeState.shared
+    /// Whether the native home is on: the app's, or one a test hands in.
+    @ObservedObject var nativeHome = NativeHomeState.shared
     let webViewController: WebViewController?
     let frontendOpacity: Double
     let frontendIgnoredSafeAreaEdges: Edge.Set
