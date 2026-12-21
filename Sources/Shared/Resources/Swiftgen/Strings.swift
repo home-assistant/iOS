@@ -4694,19 +4694,19 @@ public enum L10n {
         public static var empty: String { return L10n.tr("Localizable", "native_home.cards.statistics.empty") }
         /// Loading statistics…
         public static var loading: String { return L10n.tr("Localizable", "native_home.cards.statistics.loading") }
-        public enum `Type` {
+        public enum StatType {
           /// change
-          public static var change: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.change") }
+          public static var change: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.change") }
           /// max
-          public static var max: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.max") }
+          public static var max: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.max") }
           /// mean
-          public static var mean: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.mean") }
+          public static var mean: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.mean") }
           /// min
-          public static var min: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.min") }
+          public static var min: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.min") }
           /// state
-          public static var state: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.state") }
+          public static var state: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.state") }
           /// sum
-          public static var sum: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.sum") }
+          public static var sum: String { return L10n.tr("Localizable", "native_home.cards.statistics.stat_type.sum") }
         }
       }
       public enum TimerList {

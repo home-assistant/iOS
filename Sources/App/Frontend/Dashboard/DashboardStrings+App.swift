@@ -43,12 +43,12 @@ extension DashboardStrings {
         strings.statisticsEmpty = L10n.NativeHome.Cards.Statistics.empty
         strings.statisticType = { type in
             switch type {
-            case .change: L10n.NativeHome.Cards.Statistics.`Type`.change
-            case .state: L10n.NativeHome.Cards.Statistics.`Type`.state
-            case .sum: L10n.NativeHome.Cards.Statistics.`Type`.sum
-            case .min: L10n.NativeHome.Cards.Statistics.`Type`.min
-            case .max: L10n.NativeHome.Cards.Statistics.`Type`.max
-            case .mean: L10n.NativeHome.Cards.Statistics.`Type`.mean
+            case .change: L10n.NativeHome.Cards.Statistics.StatType.change
+            case .state: L10n.NativeHome.Cards.Statistics.StatType.state
+            case .sum: L10n.NativeHome.Cards.Statistics.StatType.sum
+            case .min: L10n.NativeHome.Cards.Statistics.StatType.min
+            case .max: L10n.NativeHome.Cards.Statistics.StatType.max
+            case .mean: L10n.NativeHome.Cards.Statistics.StatType.mean
             case .unknown: type.rawValue
             }
         }

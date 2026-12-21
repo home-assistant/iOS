@@ -257,20 +257,20 @@ struct NativeHomeRouterTests {
     @Test func aLinkToAPageWithNoNativeVersionIsSaidAndTheAppStaysWhereItIs() async {
         let fixture = makeFixture()
 
-        fixture.router.open(address: "/config/devices/device/abc")
+        fixture.router.open(address: "/config/automation/edit/1700000000001")
         await settle()
 
         #expect(fixture.moves().isEmpty)
         #expect(
             fixture.router.unsupportedAction?.message
-                == L10n.NativeHome.Unsupported.page("/config/devices/device/abc")
+                == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
         )
     }
 
     @Test func aRememberedPageIsShownAgainWhenTheAppDrawsItAndIsNotSaidWhenItDoesNot() async {
         let fixture = makeFixture()
 
-        fixture.router.restore(address: "/config/devices/device/abc")
+        fixture.router.restore(address: "/config/automation/edit/1700000000001")
         fixture.router.restore(address: "/generated")
         await settle()
 

@@ -595,8 +595,10 @@ struct DashboardServerClient {
     /// What some statistics are called and measured in, by statistic.
     func statisticsMetadata(_ statisticIds: [String]) async -> [String: DashboardStatisticMetadata] {
         guard !statisticIds.isEmpty,
-              let reply = await recorder(.statisticsMetadata, ["statistic_ids": .array(statisticIds.map { .string($0) })])
-        else {
+              let reply = await recorder(
+                  .statisticsMetadata,
+                  ["statistic_ids": .array(statisticIds.map { .string($0) })]
+              ) else {
             return [:]
         }
         return Dictionary(
