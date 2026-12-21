@@ -111,17 +111,35 @@ struct CustomWidgetIntentsTests {
         let (_, connection, _) = try install { request in
             guard request.type.command == "states/light.a" else { return .success(.empty) }
             reads += 1
-            // The first read decides the toggle; the next one still sees the old state.
-            return .success(HAData(value: ["entity_id": "light.a", "state": reads <= 2 ? "on" : "off"]))
+            // The first read decides the toggle; by the next one the light has turned off.
+            return .success(HAData(value: ["entity_id": "light.a", "state": reads == 1 ? "on" : "off"]))
         }
         let intent = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
         intent.widgetShowingStates = true
 
         _ = try await intent.perform()
 
-        #expect(connection.sentCommands == [
-            "states/light.a", "services/light/turn_off", "states/light.a", "states/light.a",
-        ])
+        #expect(connection.sentCommands == ["states/light.a", "services/light/turn_off", "states/light.a"])
+    }
+
+    /// A state that hasn't moved yet is read again until it has.
+    @Test func waitingReadsTheStateUntilItHasMoved() async throws {
+        var reads = 0
+        let connection = WidgetStubConnection { _ in
+            reads += 1
+            return .success(HAData(value: ["entity_id": "light.a", "state": reads < 3 ? "off" : "on"]))
+        }
+
+        // The timeout only bounds a failure: the wait ends on the third read.
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 60,
+            pollInterval: 0.01,
+            until: { $0 == "on" }
+        )
+
+        #expect(connection.sentCommands == ["states/light.a", "states/light.a", "states/light.a"])
     }
 
     /// A failed call has no state to wait for, and a widget without states needs none.
@@ -152,13 +170,12 @@ struct CustomWidgetIntentsTests {
         await CustomWidgetToggleAppIntent.waitForState(
             of: "light.a",
             connection: connection,
-            timeout: 0.3,
+            timeout: 0.2,
             pollInterval: 0.05,
             until: { $0 == "on" }
         )
 
-        #expect(Date().timeIntervalSince(started) >= 0.3)
-        #expect(connection.sentCommands.count > 1)
+        #expect(Date().timeIntervalSince(started) >= 0.2)
         #expect(Set(connection.sentCommands) == ["states/light.a"])
     }
 
@@ -224,7 +241,8 @@ struct CustomWidgetIntentsTests {
         intent.actionId = "light.turn_on"
         intent.payload = #"{"entity_id": "light.a"}"#
         _ = try await intent.perform()
-        #expect(connection.sentCommands == ["call_service"])
+        #expect(connection.sentCommands == ["services/light/turn_on"])
+        #expect(connection.sent.first?.data["entity_id"] as? String == "light.a")
         #expect(notifications.ids.isEmpty)
 
         let invalid = CustomWidgetPerformActionAppIntent()

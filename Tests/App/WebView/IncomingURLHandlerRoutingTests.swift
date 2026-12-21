@@ -856,8 +856,7 @@ struct IncomingURLHandlerRoutingTests {
             let expectation29 = await waitUntil { !harness.connection.pendingRequests.isEmpty }
             #expect(expectation29)
             let request = try #require(harness.connection.pendingRequests.first)
-            #expect(request.request.data["domain"] as? String == "light")
-            #expect(request.request.data["service"] as? String == "turn_on")
+            #expect(request.request.type == .rest(.post, "services/light/turn_on"))
             request.completion(.success(.empty))
             let expectation30 = await settle(promise) == .fulfilled
             #expect(expectation30)
@@ -1115,8 +1114,7 @@ struct IncomingURLHandlerRoutingTests {
             let sent = await waitUntil { !harness.connection.pendingRequests.isEmpty }
             #expect(sent)
             let request = try #require(harness.connection.pendingRequests.first)
-            #expect(request.request.data["domain"] as? String == "light")
-            #expect(request.request.data["service"] as? String == "turn_on")
+            #expect(request.request.type == .rest(.post, "services/light/turn_on"))
             request.completion(.success(.empty))
             let outcome = await settle(promise)
             #expect(outcome == .fulfilled)
