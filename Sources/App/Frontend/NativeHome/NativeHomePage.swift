@@ -104,6 +104,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } menuItems: {
                     menuItem
                 }
+                // Another player's address opens on that player.
+                .id(address)
             case .profile:
                 DashboardProfilePage(host: viewModel, address: address, title: title) {
                     barItems
@@ -127,6 +129,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 }
             }
         }
+        // The built-in pages read their words where they start, above what each puts around itself.
+        .environment(\.dashboardPanelStrings, .app)
         .task(id: userDashboardPath) {
             if let userDashboardPath {
                 await viewModel.loadDashboard(urlPath: userDashboardPath)

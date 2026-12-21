@@ -5247,10 +5247,6 @@ public enum L10n {
       public static var noResultsTitle: String { return L10n.tr("Localizable", "native_home.history.no_results_title") }
       /// No targets selected
       public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.no_targets") }
-      /// Show %li results
-      public static func showResults(_ p1: Int) -> String {
-        return L10n.tr("Localizable", "native_home.history.show_results", p1)
-      }
       /// Sources
       public static var sources: String { return L10n.tr("Localizable", "native_home.history.sources") }
       /// Sources: %li
@@ -5289,6 +5285,16 @@ public enum L10n {
         /// Yesterday
         public static var yesterday: String { return L10n.tr("Localizable", "native_home.history.range.yesterday") }
       }
+      public enum ShowResults {
+        /// Show %li result
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.history.show_results.one", p1)
+        }
+        /// Show %li results
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.history.show_results.other", p1)
+        }
+      }
       public enum Target {
         /// Add target
         public static var add: String { return L10n.tr("Localizable", "native_home.history.target.add") }
@@ -5298,16 +5304,22 @@ public enum L10n {
         public static var devices: String { return L10n.tr("Localizable", "native_home.history.target.devices") }
         /// Entities
         public static var entities: String { return L10n.tr("Localizable", "native_home.history.target.entities") }
-        /// %li entities
-        public static func entitiesCount(_ p1: Int) -> String {
-          return L10n.tr("Localizable", "native_home.history.target.entities_count", p1)
-        }
         /// Labels
         public static var labels: String { return L10n.tr("Localizable", "native_home.history.target.labels") }
         /// No targets
         public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.target.no_targets") }
         /// Remove
         public static var remove: String { return L10n.tr("Localizable", "native_home.history.target.remove") }
+        public enum EntitiesCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.history.target.entities_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.history.target.entities_count.other", p1)
+          }
+        }
       }
     }
     public enum Lights {
@@ -6087,12 +6099,6 @@ public enum L10n {
       public static var localization: String { return L10n.tr("Localizable", "native_home.profile.localization") }
       /// These settings are tied to your account and control how dates, times, and numbers are displayed.
       public static var localizationDetail: String { return L10n.tr("Localizable", "native_home.profile.localization_detail") }
-      /// Log out
-      public static var logOut: String { return L10n.tr("Localizable", "native_home.profile.log_out") }
-      /// Are you sure you want to log out?
-      public static var logOutText: String { return L10n.tr("Localizable", "native_home.profile.log_out_text") }
-      /// Log out?
-      public static var logOutTitle: String { return L10n.tr("Localizable", "native_home.profile.log_out_title") }
       /// Are you sure you want to disable %@?
       public static func mfaConfirmDisable(_ p1: Any) -> String {
         return L10n.tr("Localizable", "native_home.profile.mfa_confirm_disable", String(describing: p1))
@@ -6113,6 +6119,12 @@ public enum L10n {
       public static var primaryColor: String { return L10n.tr("Localizable", "native_home.profile.primary_color") }
       /// Security
       public static var security: String { return L10n.tr("Localizable", "native_home.profile.security") }
+      /// Server settings
+      public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }
+      /// Logging out of this server, or removing it, is done in the app's settings.
+      public static var serverSettingsText: String { return L10n.tr("Localizable", "native_home.profile.server_settings_text") }
+      /// Open the app's settings?
+      public static var serverSettingsTitle: String { return L10n.tr("Localizable", "native_home.profile.server_settings_title") }
       /// Android app
       public static var sessionsAndroidApp: String { return L10n.tr("Localizable", "native_home.profile.sessions_android_app") }
       /// Are you sure you want to delete all refresh tokens? These associated devices will not have access anymore. Your current session and long-lived access tokens will not be deleted.

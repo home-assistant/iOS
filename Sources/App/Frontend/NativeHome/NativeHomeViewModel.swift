@@ -279,7 +279,8 @@ final class NativeHomeViewModel: ObservableObject {
         case .registries:
             scheduleReload()
         case .dashboards:
-            for urlPath in userDashboards.keys {
+            // The map among them: it may have become a dashboard written card by card.
+            for urlPath in Set(userDashboards.keys).union(mapDashboards) {
                 Task { [weak self] in
                     await self?.loadDashboard(urlPath: urlPath)
                 }
@@ -353,7 +354,8 @@ final class NativeHomeViewModel: ObservableObject {
         scheduleSave()
         // The user's dashboards drawn from last time, and the ones asked for before the server
         // could be, are read now that it can.
-        for urlPath in awaitedDashboards.union(isFirstAnswer ? Set(userDashboards.keys) : []) {
+        let drawnLastTime = Set(userDashboards.keys).union(mapDashboards)
+        for urlPath in awaitedDashboards.union(isFirstAnswer ? drawnLastTime : []) {
             Task { [weak self] in
                 await self?.loadDashboard(urlPath: urlPath)
             }
@@ -524,6 +526,7 @@ final class NativeHomeViewModel: ObservableObject {
         userDashboards = saved.dashboards.compactMapValues { value in
             userDashboard(from: value)
         }
+        mapDashboards = Set(saved.dashboards.filter { Self.isMap($0.value) }.keys)
         context.states.update(HACachedStates(entitiesDictionary: Dictionary(
             saved.entities.map { ($0.entityId, $0) },
             uniquingKeysWith: { first, _ in first }
@@ -659,7 +662,12 @@ final class NativeHomeViewModel: ObservableObject {
 
     private func readDashboard(urlPath: String, loader: DashboardLoader) async {
         let value = await loader.dashboardConfiguration(urlPath: urlPath)
-        let isMap = value?["strategy"]?["type"]?.stringValue == Self.mapStrategy
+        // No answer while the server is still being reached says nothing about the dashboard: what
+        // it was last time stays.
+        guard value != nil || !isShowingCachedData else {
+            return
+        }
+        let isMap = Self.isMap(value)
         if isMap != mapDashboards.contains(urlPath) {
             if isMap {
                 mapDashboards.insert(urlPath)
@@ -667,16 +675,22 @@ final class NativeHomeViewModel: ObservableObject {
                 mapDashboards.remove(urlPath)
             }
         }
+        if isMap, let value {
+            // The map is drawn as a page of its own, and kept for the next launch like the others.
+            userDashboards[urlPath] = nil
+            answeredDashboards.insert(urlPath)
+            if dashboardValues[urlPath] != value {
+                dashboardValues[urlPath] = value
+                scheduleSave()
+            }
+            return
+        }
         // No configuration is a dashboard the frontend generates on its own; a strategy is one it
         // generates from a recipe, which only some have a port here.
         guard let value, let dashboard = userDashboard(from: value) else {
-            // No answer while the server is still being reached says nothing about the dashboard:
-            // the one saved from last time stays.
-            if value != nil || !isShowingCachedData {
-                userDashboards[urlPath] = nil
-                dashboardValues[urlPath] = nil
-                answeredDashboards.insert(urlPath)
-            }
+            userDashboards[urlPath] = nil
+            dashboardValues[urlPath] = nil
+            answeredDashboards.insert(urlPath)
             return
         }
         answeredDashboards.insert(urlPath)
@@ -861,8 +875,8 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
             return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
         }
         // A built-in page the app draws, when the server has it.
-        if let location = Self.panelLocations[urlPath], context.hass.panels.contains(urlPath) {
-            return location
+        if let panel = NativeHomePanel(rawValue: urlPath), context.hass.panels.contains(urlPath) {
+            return panel.location
         }
         if let panel = HistoryPanel(rawValue: urlPath), context.hass.panels.contains(urlPath) {
             switch panel {
@@ -873,28 +887,10 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         return nil
     }
 
-    /// The built-in pages the app draws, by the panel they are served under.
-    static let panelLocations: [String: NativeDashboardLocation] = [
-        energyPanel: .energy,
-        mapPanel: .map,
-        todoPanel: .todo,
-        calendarPanel: .calendar,
-        mediaBrowserPanel: .mediaBrowser,
-        ProfileTab.panel: .profile,
-    ]
-
-    /// The panel the energy dashboard is served under.
-    static let energyPanel = "energy"
-    /// The panel the map was served under before it became a dashboard.
-    static let mapPanel = "map"
-    /// The panel the to-do lists are served under.
-    static let todoPanel = "todo"
-    /// The panel the calendars are served under.
-    static let calendarPanel = "calendar"
-    /// The panel the media browser is served under.
-    static let mediaBrowserPanel = "media-browser"
-    /// The strategy the map dashboard is generated by.
-    static let mapStrategy = "map"
+    /// Whether a dashboard's configuration is the map's, generated by the frontend's map strategy.
+    nonisolated static func isMap(_ configuration: HADashboardValue?) -> Bool {
+        NativeHomeDashboardStrategy(configuration: configuration) == .map
+    }
 
     /// What the energy dashboard is set up to read.
     var energyPreferences: EnergyDashboardPreferences {
