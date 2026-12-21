@@ -162,6 +162,7 @@ extension DashboardSystemStrings {
         strings.generalMetricExample = L10n.NativeHome.System.generalMetricExample
         strings.generalName = L10n.NativeHome.System.generalName
         strings.generalRegion = L10n.NativeHome.System.generalRegion
+        strings.generalSave = L10n.NativeHome.System.generalSave
         strings.generalTimeZone = L10n.NativeHome.System.generalTimeZone
         strings.generalTitle = L10n.NativeHome.System.generalTitle
         strings.generalUSCustomaryExample = L10n.NativeHome.System.generalUsCustomaryExample

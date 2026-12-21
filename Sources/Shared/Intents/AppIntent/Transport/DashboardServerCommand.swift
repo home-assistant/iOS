@@ -136,4 +136,6 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case fireEvent = "fire_event"
     /// How Assist's own agent understands sentences, without acting on them.
     case debugConversation = "conversation/agent/homeassistant/debug"
+    /// Changes how the server is set up: its name, location, units.
+    case updateCoreConfiguration = "config/core/update"
 }

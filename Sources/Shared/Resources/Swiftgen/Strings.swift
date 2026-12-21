@@ -6691,6 +6691,8 @@ public enum L10n {
       public static var generalName: String { return L10n.tr("Localizable", "native_home.system.general_name") }
       /// Region
       public static var generalRegion: String { return L10n.tr("Localizable", "native_home.system.general_region") }
+      /// Save
+      public static var generalSave: String { return L10n.tr("Localizable", "native_home.system.general_save") }
       /// Time zone
       public static var generalTimeZone: String { return L10n.tr("Localizable", "native_home.system.general_time_zone") }
       /// Home information

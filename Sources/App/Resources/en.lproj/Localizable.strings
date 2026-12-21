@@ -2206,6 +2206,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.system.general_metric_example" = "Celsius, kilograms";
 "native_home.system.general_name" = "Name";
 "native_home.system.general_region" = "Region";
+"native_home.system.general_save" = "Save";
 "native_home.system.general_time_zone" = "Time zone";
 "native_home.system.general_title" = "Home information";
 "native_home.system.general_unit_system" = "Unit system";

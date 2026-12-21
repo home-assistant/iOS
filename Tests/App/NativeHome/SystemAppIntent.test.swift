@@ -5,7 +5,7 @@ import Testing
 /// The system pages' App Intent sends only their commands, and reads the Supervisor only where
 /// the pages read it.
 struct SystemAppIntentTests {
-    @Test(arguments: SystemAppIntent.commands.filter { $0 != .supervisorAPI })
+    @Test(arguments: SystemAppIntent.commands.filter { ![.supervisorAPI, .updateCoreConfiguration].contains($0) })
     func aSystemCommandIsAllowed(command: DashboardServerCommand) {
         #expect(SystemAppIntent.allows(command, fields: [:]))
     }
@@ -24,6 +24,15 @@ struct SystemAppIntentTests {
         #expect(!SystemAppIntent.allows(.supervisorAPI, fields: ["endpoint": "/host/reboot", "method": "post"]))
         #expect(!SystemAppIntent.allows(.supervisorAPI, fields: ["endpoint": "/host/info", "method": "post"]))
         #expect(!SystemAppIntent.allows(.supervisorAPI, fields: [:]))
+    }
+
+    @Test func onlyTheHomesNameIsChanged() {
+        #expect(SystemAppIntent.allows(.updateCoreConfiguration, fields: ["location_name": "Cabin"]))
+        #expect(!SystemAppIntent.allows(.updateCoreConfiguration, fields: ["latitude": 1]))
+        #expect(!SystemAppIntent.allows(
+            .updateCoreConfiguration,
+            fields: ["location_name": "Cabin", "currency": "USD"]
+        ))
     }
 
     @Test func theSupervisorsPartsAreTheKits() {

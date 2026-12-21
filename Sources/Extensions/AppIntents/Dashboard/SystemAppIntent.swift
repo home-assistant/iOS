@@ -54,6 +54,7 @@ struct SystemAppIntent: AppIntent, DashboardServerAppIntent {
         .validateStatistics,
         .fireEvent,
         .debugConversation,
+        .updateCoreConfiguration,
     ]
 
     /// The parts of the Supervisor's API the pages read (the panels kit's `SupervisorEndpoint`),
@@ -66,6 +67,10 @@ struct SystemAppIntent: AppIntent, DashboardServerAppIntent {
     static func allows(_ command: DashboardServerCommand, fields: [String: Any]) -> Bool {
         guard commands.contains(command) else {
             return false
+        }
+        if command == .updateCoreConfiguration {
+            // Only the home's name is changed from the pages.
+            return Set(fields.keys) == ["location_name"]
         }
         if command == .supervisorAPI {
             return (fields["endpoint"] as? String).map(supervisorEndpoints.contains) == true

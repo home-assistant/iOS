@@ -581,6 +581,7 @@ struct DashboardServerClient {
         case .validateStatistics: .validateStatistics
         case .fireEvent: .fireEvent
         case .parseSentences: .debugConversation
+        case .setLocationName: .updateCoreConfiguration
         }
     }
 
