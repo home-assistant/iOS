@@ -9,6 +9,7 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
     case zoneDisabled
     case ignoredSSID(String)
     case beaconExitIgnored
+    case passiveBeaconIgnored
     case recentlyUpdated
     case zoneAlreadyExited
 
@@ -30,6 +31,8 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
             return "ignored due to ssid \(ssid)"
         case .beaconExitIgnored:
             return "beacon exit ignored"
+        case .passiveBeaconIgnored:
+            return "beacon of a passive zone ignored"
         case .recentlyUpdated:
             return "recent location update already occurred"
         case .zoneAlreadyExited:
