@@ -208,6 +208,13 @@ class ZoneManagerProcessorImpl: ZoneManagerProcessor {
                 return ignore(.beaconExitIgnored)
             }
 
+            if region is CLBeaconRegion, zone.isPassive {
+                // A beacon has no position of its own, so the update would report the zone's center
+                // as the device location, which can put the tracker in an overlapping zone like home.
+                // Passive zones are only for automations: the zone event fired by ZoneManager is enough.
+                return ignore(.passiveBeaconIgnored)
+            }
+
             return .value(())
         }
     }

@@ -635,6 +635,31 @@ class ZoneManagerProcessorTests: XCTestCase {
         XCTAssertFalse(AppZone.zone(identifier: circularRegion.identifier)?.inRegion ?? true)
     }
 
+    func testPassiveBeaconEnterIgnored() throws {
+        try setUpZones(beacon: { _, zone in
+            zone.inRegion = false
+            zone.isPassive = true
+        })
+        let promise = processor
+            .perform(event: ZoneManagerEvent(
+                eventType: .region(beaconRegion, .inside),
+                associatedZone: beaconRegionZone
+            ))
+
+        // if an update were submitted, let it finish so the test fails instead of hanging
+        submitLocationSeal.fulfill(())
+
+        XCTAssertEqual(try hangForIgnoreReason(promise), .passiveBeaconIgnored)
+
+        // the zone center must not be sent as the device location
+        for api in apis {
+            XCTAssertNil(api.submitLocationInvocation)
+        }
+
+        // it should still update the zone
+        XCTAssertTrue(AppZone.zone(identifier: beaconRegion.identifier)?.inRegion ?? false)
+    }
+
     func testOneShot() throws {
         try setUpZones(circular: { _, zone in
             zone.inRegion = true
