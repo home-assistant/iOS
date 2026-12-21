@@ -892,6 +892,10 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         dashboard != nil
     }
 
+    var isAdmin: Bool {
+        context.hass.user?.isAdmin == true
+    }
+
     var overviewViewId: String? {
         dashboard?.views.first?.id
     }

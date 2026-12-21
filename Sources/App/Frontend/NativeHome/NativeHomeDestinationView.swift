@@ -1,8 +1,9 @@
 import Shared
 import SwiftUI
 
-/// A screen pushed onto a native dashboard's stack by a tap: a view of the home dashboard, or a view
-/// of one of the user's own.
+/// A screen pushed onto a native dashboard's stack by a tap: a view of the home dashboard, a view
+/// of one of the user's own, or a page of the settings (updates, repairs, and the pages about the
+/// home's areas, devices, entities, integrations, automations and the rest of its registries).
 struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
 
@@ -34,7 +35,10 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         // A destination is built outside the stack's own modifiers, so it is given the context
         // itself.
         Group {
-            if let location = NativeHomePath.dashboardLocation(forRoute: route) {
+            if let page = NativeConfigPage(route: route) {
+                // One of the settings' pages, drawn the way the app's settings are.
+                NativeConfigPageView(viewModel: viewModel, page: page)
+            } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
                     viewModel: viewModel,
                     urlPath: location.urlPath,
