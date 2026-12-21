@@ -29,7 +29,21 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isShowingMapOverview = false
     /// Whether the app's settings are over the pages, with Home Assistant's own among them: what a
     /// page of those settings asks to present is presented over them instead.
-    @Published var isCoveredBySettings = false
+    @Published var isCoveredBySettings = false {
+        didSet {
+            // An entity a link to the settings named, once they are up to show it over.
+            if isCoveredBySettings, let entityId = pendingSettingsDetails {
+                pendingSettingsDetails = nil
+                DispatchQueue.main.async { [weak self] in
+                    self?.context.perform(.moreInfo(entityId: entityId))
+                }
+            }
+        }
+    }
+
+    /// An entity whose details a link to the settings' first page asked for, shown once the
+    /// settings are up.
+    private var pendingSettingsDetails: String?
     /// The bell the notifications were asked for from, as a transition source: they grow out of
     /// it and close back into it. `nil` when they were asked for some other way.
     var notificationsSourceID: String?
@@ -255,14 +269,18 @@ final class NativeHomeRouter: ObservableObject {
                 // The settings' first page is the app's settings.
                 if Self.settingsAddresses.contains(page), dataSource.isAdmin, sayingWhatIsMissing {
                     dismissAll()
+                    pendingSettingsDetails = entityId
                     onOpenSettings?()
                     return
                 }
                 // One of the settings' pages the app draws (a link to the logs, the developer
-                // tools): pushed over the page the app is on.
+                // tools): pushed over the page the app is on, with the entity the link names over it.
                 if let configPage = NativeConfigPage(address: page), dataSource.isAdmin {
                     dismissAll()
                     push(route: configPage.route)
+                    if let entityId {
+                        context.perform(.moreInfo(entityId: entityId))
+                    }
                     return
                 }
                 if sayingWhatIsMissing {
@@ -392,14 +410,27 @@ final class NativeHomeRouter: ObservableObject {
         }
     }
 
-    /// Pushes a screen over the one on top: inside the sheet when one is up.
+    /// Pushes a screen over the one on top: inside the sheet when one is up. A page whose stack is
+    /// its own (energy, the map, a built-in page the app draws) has nothing that shows the pushed
+    /// screens, so the screen opens in a sheet over it instead.
     private func push(route: String) {
         if areaSheet != nil {
             if sheetPath.last != route {
                 sheetPath.append(route)
             }
+        } else if !pageShowsPushedScreens {
+            areaSheet = NativeHomeSheet(route: route, sourceID: nil)
         } else if path.last != route {
             path.append(route)
+        }
+    }
+
+    /// Whether the page the app is on shows the screens pushed on ``path``: the home dashboard and
+    /// the user's dashboards do.
+    private var pageShowsPushedScreens: Bool {
+        switch dataSource?.location(forAddress: address) {
+        case .home, .dashboard: true
+        default: false
         }
     }
 
