@@ -34,13 +34,16 @@ struct NativeTabBarContainerView: View {
         .onDisappear { viewModel.stop() }
     }
 
-    /// The native home has a bar of its own on every page, so it carries the tab's picture on any
-    /// phone.
+    /// The native home has a bar of its own on every page, so it carries the tab's items: the picture
+    /// on any phone, and the bell with it where a vertical bar holds them.
     @ToolbarContentBuilder
     private func nativeHomeBarItems(avatar: UIImage) -> some ToolbarContent {
-        if let profile = viewModel.profileItem {
-            NativeTabBarProfileToolbarItem(viewModel: viewModel, profile: profile, avatar: avatar)
-        }
+        NativeTabBarBarItems(
+            viewModel: viewModel,
+            avatar: avatar,
+            isShown: true,
+            isInNativeHome: true
+        )
     }
 
     private func tabView(avatar: UIImage) -> some View {
@@ -121,6 +124,8 @@ struct NativeTabBarContainerView: View {
                     }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
+                // App Labs: a page opened from the list is the app's own, over the whole screen.
+                .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)
             } label: {
                 Label(L10n.TabBar.More.title, systemSymbol: .ellipsis)
@@ -150,7 +155,10 @@ struct NativeTabBarContainerView: View {
         // App Labs: what the app's own pages present, over whichever tab is on screen.
         .modify { view in
             if nativeHome.isEnabled {
-                view.modifier(NativeHomeChrome(viewModel: viewModel.nativeHome))
+                view.modifier(NativeHomeChrome(
+                    viewModel: viewModel.nativeHome,
+                    level: .tabs(isCovered: viewModel.isShowingMorePage)
+                ))
             } else {
                 view
             }
