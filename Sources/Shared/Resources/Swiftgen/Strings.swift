@@ -5351,7 +5351,7 @@ public enum L10n {
       public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
     }
     public enum Debug {
-      /// Native Home configuration
+      /// Native UI configuration
       public static var configuration: String { return L10n.tr("Localizable", "native_home.debug.configuration") }
       /// Debug
       public static var title: String { return L10n.tr("Localizable", "native_home.debug.title") }
@@ -9306,12 +9306,12 @@ public enum L10n {
         public static var configure: String { return L10n.tr("Localizable", "settings.app_labs.native_home.configure") }
         /// Draws the Home dashboard and your own dashboards with native controls, with no web view at all. A card or a page with no native version yet shows a placeholder, and anything else that is not available natively yet says so in an alert. Replaces the Home Assistant sidebar with the native tab bar.
         public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
-        /// Native Home
+        /// Native UI
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }
         public enum Warning {
-          /// Turn on Native Home
+          /// Turn on Native UI
           public static var confirm: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.confirm") }
-          /// Before you turn on Native Home
+          /// Before you turn on Native UI
           public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.title") }
           public enum AdvancedUsers {
             /// We don't recommend it yet if your dashboards are heavily customized.
