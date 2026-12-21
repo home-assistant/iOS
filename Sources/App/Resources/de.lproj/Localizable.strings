@@ -1410,7 +1410,6 @@ Tags funktionieren auf jedem Gerät mit Hardwareunterstützung zum Lesen von NFC
 "notifications_configurator.identifier" = "ID";
 "notifications_configurator.new_action.title" = "Neue Aktion";
 "notifications_configurator.settings.footer" = "Die ID darf nur Buchstaben und Unterstriche enthalten und muss in Großbuchstaben geschrieben sein. Sie muss global eindeutig für die App sein.";
-"notifications_configurator.settings.footer.id_set" = "Die ID kann nach der Erstellung nicht mehr geändert werden. Du musst die Aktion zum Ändern der ID löschen und neu erstellen.";
 "notifications_configurator.settings.header" = "Einstellungen";
 "ohf_branding.caption" = "EIN PROJEKT DER";
 "ok_label" = "OK";
@@ -1735,7 +1734,6 @@ Home Assistant ist Open Source, setzt sich für Datenschutz ein und läuft lokal
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Entfernen";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Zertifikat entfernen?";
 "settings.connection_section.cloud_link_overrides_external" = "Bei Verbindung über %@ wird die externe URL nicht verwendet. Du musst keine URL einrichten, außer du möchtest diese Funktion deaktivieren.";
-"settings.connection_section.cloud_overrides_external" = "Bei Verbindung über die Cloud wird die externe URL nicht verwendet. Du musst keine URL einrichten, außer du möchtest die Cloud deaktivieren.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Erreichbar";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Erreichbar (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Ergebnis";
@@ -2427,7 +2425,6 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings_details.notifications.categories.header" = "Kategorien";
 "settings_details.notifications.categories_synced.empty" = "Keine synchronisierten Kategorien";
 "settings_details.notifications.categories_synced.footer" = "In .yaml definierte Kategorien können auf dem Gerät nicht bearbeitet werden.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Kategorien können auch in der .yaml-Konfiguration definiert werden.";
 "settings_details.notifications.categories_synced.header" = "Synchronisierte Kategorien";
 "settings_details.notifications.documentation" = "Dokumentation";
 "settings_details.notifications.force_close_warning.footer" = "Zeigt eine Benachrichtigung an, wenn die App geschlossen wird, da durch das Schließen die Standort- und Sensoraktualisierungen unterbrochen werden, bis du die App erneut öffnest. Hierfür müssen die Berechtigung für Benachrichtigungen und Standortzugriff auf „Immer“ eingestellt sein.";
@@ -2638,7 +2635,6 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "tab_bar.more.app_settings" = "App-Einstellungen";
 "tab_bar.more.customize" = "Anpassen";
 "tab_bar.more.edit_profile" = "Profil bearbeiten";
-"tab_bar.more.home_assistant_settings" = "Home Assistant-Einstellungen";
 "tab_bar.more.other_servers" = "Andere Server";
 "tab_bar.more.title" = "Weitere";
 "tags.allowed.delete_all" = "Alle löschen";

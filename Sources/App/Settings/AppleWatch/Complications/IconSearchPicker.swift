@@ -55,9 +55,7 @@ private struct IconSearchSheet: View {
         .sorted(by: { $0.name < $1.name })
 
     private var filteredIcons: [MaterialDesignIcons] {
-        let query = searchTerm.lowercased()
-        guard query.count >= 2 else { return Self.allIcons }
-        return Self.allIcons.filter { $0.name.lowercased().contains(query) }
+        Self.allIcons.filtered(bySearchTerm: searchTerm)
     }
 
     var body: some View {
