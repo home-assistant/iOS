@@ -41,17 +41,22 @@ public enum EntityToggler {
         }
 
         Current.Log.verbose("Toggling \(entityId): \(domain.serviceDomain).\(service.rawValue)")
-        let request = HATypedRequest<HAResponseVoid>.callServiceOverREST(
-            domain: domain.serviceDomain,
-            service: service.rawValue,
-            entityId: entityId
-        )
+        let request = HATypedRequest<HAResponseVoid>(request: .init(
+            type: "call_service",
+            data: [
+                "domain": domain.serviceDomain,
+                "service": service.rawValue,
+                "service_data": [
+                    "entity_id": entityId,
+                ],
+            ]
+        ))
         try await send(request, over: connection)
         return state
     }
 
     /// `GET /api/states/{entity_id}`, reduced to the state string a toggle decides on.
-    public static func currentState(of entityId: String, connection: HAConnection) async throws -> String {
+    private static func currentState(of entityId: String, connection: HAConnection) async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
             connection.send(.init(type: .rest(.get, "states/\(entityId)"))) { result in
                 switch result {

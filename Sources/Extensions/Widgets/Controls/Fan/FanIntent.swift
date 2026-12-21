@@ -28,10 +28,12 @@ struct FanIntent: SetValueIntent {
         }
 
         do {
-            try await connection.send(.callServiceOverREST(
-                domain: Domain.fan.rawValue,
-                service: service,
-                entityId: fan.entityId
+            try await connection.send(.callService(
+                domain: .init(stringLiteral: Domain.fan.rawValue),
+                service: .init(stringLiteral: service),
+                data: [
+                    "entity_id": fan.entityId,
+                ]
             )).promise.async()
         } catch {
             throw ShortcutAppIntentError(error.localizedDescription)

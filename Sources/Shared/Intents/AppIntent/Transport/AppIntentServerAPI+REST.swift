@@ -2,8 +2,7 @@ import Foundation
 import GRDB
 import HAKit
 
-/// REST implementations of `AppIntentServerAPI`: every operation on watchOS, where no WebSocket is
-/// available, and actions on every platform.
+/// REST implementations of `AppIntentServerAPI`, used on watchOS where no WebSocket is available.
 ///
 /// Compiled on every platform so the payload building and response parsing stay covered by the iOS
 /// unit-test target; only `AppIntentServerAPI` decides which transport actually runs.
@@ -25,29 +24,6 @@ extension AppIntentServerAPI {
             timeout: requestTimeout
         )
         return try callServiceResponse(from: json)
-    }
-
-    /// `POST /api/services/<domain>/<service>` sent through a HAKit connection, which sends REST
-    /// requests straight away while a websocket command first waits for the socket to connect and
-    /// authenticate. That wait is about a second in an extension iOS has just woken up for an
-    /// intent, and for a widget it leaves every other tap ignored until the intent is done.
-    ///
-    /// A call the server doesn't answer within `timeout` fails and is cancelled.
-    static func callActionViaREST(
-        on connection: HAConnection,
-        domain: String,
-        service: String,
-        data: [String: Any],
-        returnResponse: Bool,
-        timeout: TimeInterval
-    ) async throws -> CallServiceResponse {
-        let request = HARequest(
-            type: .rest(.post, "services/\(domain)/\(service)"),
-            data: data,
-            // Valueless flag, matching `POST /api/services/<domain>/<service>?return_response`.
-            queryItems: returnResponse ? [URLQueryItem(name: "return_response", value: nil)] : []
-        )
-        return try await callServiceResponse(from: connection.send(request, timeout: timeout))
     }
 
     static func renderTemplateViaREST(server: Server, template: String) async throws -> String {
@@ -145,13 +121,6 @@ extension AppIntentServerAPI {
     ///
     /// With `?return_response` Home Assistant answers `{"changed_states": […], "service_response": …}`;
     /// without it, a bare array of changed states, which carries no response.
-    static func callServiceResponse(from data: HAData) throws -> CallServiceResponse {
-        guard case let .dictionary(dictionary) = data, let serviceResponse = dictionary["service_response"] else {
-            return try CallServiceResponse(data: .empty)
-        }
-        return try CallServiceResponse(data: .dictionary(["response": serviceResponse]))
-    }
-
     public static func callServiceResponse(from json: Any) throws -> CallServiceResponse {
         var payload: [String: Any] = [:]
         if let dictionary = json as? [String: Any], let serviceResponse = dictionary["service_response"] {

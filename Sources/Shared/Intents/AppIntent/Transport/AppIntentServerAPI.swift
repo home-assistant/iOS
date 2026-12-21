@@ -8,10 +8,6 @@ import HAKit
 /// #957 / Apple DTS thread 127232, and `MagicItem.execute`, which splits the same way), so there the
 /// identical operations go over the REST API on `URLSession`.
 ///
-/// Actions are the exception on iOS too: they are REST requests on the HAKit connection, which go
-/// out without waiting for the socket to connect, so an intent run from a freshly woken extension
-/// doesn't spend its first second authenticating.
-///
 /// Intents call these entry points and stay platform-agnostic — the transport choice lives here and
 /// only here, so a new intent gets watch support for free.
 public enum AppIntentServerAPI {
@@ -35,7 +31,7 @@ public enum AppIntentServerAPI {
             returnResponse: returnResponse
         )
         #else
-        return try await callActionViaConnection(
+        return try await callActionViaWebSocket(
             server: server,
             domain: domain,
             service: service,

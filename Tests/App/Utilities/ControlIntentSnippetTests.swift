@@ -79,10 +79,7 @@ struct ControlIntentSnippetTests {
     }
 
     private func service(in requests: [HARequest]) -> String? {
-        requests.compactMap { request -> String? in
-            guard case let .rest(.post, path) = request.type, path.hasPrefix("services/") else { return nil }
-            return path.components(separatedBy: "/").last
-        }.first
+        requests.compactMap { $0.data["service"] as? String }.first
     }
 
     @Test func turningOnCallsTurnOnAndDescribesTheResult() async throws {

@@ -3,6 +3,7 @@
 import Foundation
 import GRDB
 import HAKit
+import HAKit_Mocks
 @testable import Shared
 import SharedTesting
 import Testing
@@ -41,7 +42,7 @@ struct CustomWidgetIntentsTests {
 
         _ = try await toggle(serverId: "custom-server", domain: "light", entityId: "light.a").perform()
 
-        #expect(connection.sentCommands == ["states/light.a", "services/light/turn_off"])
+        #expect(connection.sentCommands == ["states/light.a", "call_service"])
         #expect(notifications.ids.isEmpty)
         let afterToggle = try storedStates(of: "w")
         #expect(afterToggle.isEmpty)
@@ -62,9 +63,12 @@ struct CustomWidgetIntentsTests {
         _ = try await intent.perform()
         _ = try await intent.perform()
 
-        let command = target ? "services/light/turn_on" : "services/light/turn_off"
-        #expect(connection.sentCommands == [command, command])
-        #expect(connection.sent.allSatisfy { $0.data["entity_id"] as? String == "light.a" })
+        #expect(connection.sentCommands == ["call_service", "call_service"])
+        #expect(connection.sent.allSatisfy {
+            $0.data["service"] as? String == (target ? "turn_on" : "turn_off")
+                && $0.data["domain"] as? String == "light"
+                && ($0.data["service_data"] as? [String: String])?["entity_id"] == "light.a"
+        })
         #expect(notifications.ids.isEmpty)
     }
 
@@ -78,7 +82,7 @@ struct CustomWidgetIntentsTests {
         let lock = toggle(serverId: "custom-server", domain: "lock", entityId: "lock.a")
         lock.targetValue = true
         _ = try await lock.perform()
-        #expect(connection.sentCommands == ["services/light/turn_on"])
+        #expect(connection.sentCommands == ["call_service"])
         #expect(notifications.ids == [.intentToggleFailed, .intentToggleFailed])
     }
 
@@ -99,10 +103,7 @@ struct CustomWidgetIntentsTests {
 
         _ = try await intent.perform()
 
-        #expect(connection.sentCommands == [
-            target ? "services/light/turn_on" : "services/light/turn_off",
-            "states/light.a",
-        ])
+        #expect(connection.sentCommands == ["call_service", "states/light.a"])
     }
 
     /// Without a target, the toggle waits for the state to leave the one it was decided on.
@@ -119,7 +120,7 @@ struct CustomWidgetIntentsTests {
 
         _ = try await intent.perform()
 
-        #expect(connection.sentCommands == ["states/light.a", "services/light/turn_off", "states/light.a"])
+        #expect(connection.sentCommands == ["states/light.a", "call_service", "states/light.a"])
     }
 
     /// A state that hasn't moved yet is read again until it has.
@@ -149,21 +150,19 @@ struct CustomWidgetIntentsTests {
         failed.targetValue = true
         failed.widgetShowingStates = true
         _ = try await failed.perform()
-        #expect(failing.sentCommands == ["services/light/turn_on"])
+        #expect(failing.sentCommands == ["call_service"])
 
         let (_, connection, _) = try install { _ in .success(.empty) }
         let hidden = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
         hidden.targetValue = true
         _ = try await hidden.perform()
-        #expect(connection.sentCommands == ["services/light/turn_on"])
+        #expect(connection.sentCommands == ["call_service"])
     }
 
-    /// A state that never moves, or can't be read, is given up on once the time is up.
-    @Test(arguments: [true, false])
-    func waitingGivesUpWhenTheStateNeverArrives(stateIsReadable: Bool) async throws {
+    /// A state that never moves is read until the time is up.
+    @Test func waitingGivesUpOnAStateThatNeverMoves() async throws {
         let connection = WidgetStubConnection { _ in
-            stateIsReadable ? .success(HAData(value: ["entity_id": "light.a", "state": "off"])) :
-                .failure(widgetStubUnexpected)
+            .success(HAData(value: ["entity_id": "light.a", "state": "off"]))
         }
 
         let started = Date()
@@ -177,6 +176,39 @@ struct CustomWidgetIntentsTests {
 
         #expect(Date().timeIntervalSince(started) >= 0.2)
         #expect(Set(connection.sentCommands) == ["states/light.a"])
+    }
+
+    /// A state that can't be read is asked for once: the rest of the time is waited out, as it
+    /// always was, instead of sending the server a request it keeps refusing.
+    @Test func waitingAsksOnlyOnceForAStateThatCannotBeRead() async throws {
+        let connection = WidgetStubConnection { _ in .failure(widgetStubUnexpected) }
+
+        let started = Date()
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.2,
+            pollInterval: 0.01,
+            until: { $0 == "on" }
+        )
+
+        #expect(Date().timeIntervalSince(started) >= 0.2)
+        #expect(connection.sentCommands == ["states/light.a"])
+    }
+
+    /// A server that never answers is given up on when the time is up, and the request is cancelled.
+    @Test func waitingCancelsAReadTheServerNeverAnswers() async throws {
+        let connection = HAMockConnection()
+
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.1,
+            until: { $0 == "on" }
+        )
+
+        #expect(connection.pendingRequests.map(\.request.type) == [.rest(.get, "states/light.a")])
+        #expect(connection.cancelledRequests.map(\.type) == [.rest(.get, "states/light.a")])
     }
 
     /// A server with no usable URL can't be reached, and the tap says so instead of doing nothing.
@@ -202,9 +234,12 @@ struct CustomWidgetIntentsTests {
 
     @Test func activateRunsTheMainActionAndReportsFailures() async throws {
         let (_, connection, notifications) = try install { _ in .success(.empty) }
+        let cachedBefore = WidgetEntitiesStateCache(cacheCreatedDate: Date(), states: [:])
         _ = try await activate(serverId: "custom-server", domain: "scene", entityId: "scene.a").perform()
-        #expect(connection.sentCommands == ["services/scene/turn_on"])
+        #expect(connection.sentCommands == ["call_service"])
         #expect(notifications.ids.isEmpty)
+        // What it ran may have changed the states the widget cached.
+        #expect(cachedBefore.isInvalidated(in: AppConstants.widgetsCacheURL))
 
         let failing = WidgetStubConnection { _ in .failure(widgetStubUnexpected) }
         try Current.api(for: #require(Current.servers.all.first))?.connection = failing
@@ -240,10 +275,11 @@ struct CustomWidgetIntentsTests {
         intent.serverId = "custom-server"
         intent.actionId = "light.turn_on"
         intent.payload = #"{"entity_id": "light.a"}"#
+        let cachedBefore = WidgetEntitiesStateCache(cacheCreatedDate: Date(), states: [:])
         _ = try await intent.perform()
-        #expect(connection.sentCommands == ["services/light/turn_on"])
-        #expect(connection.sent.first?.data["entity_id"] as? String == "light.a")
+        #expect(connection.sentCommands == ["call_service"])
         #expect(notifications.ids.isEmpty)
+        #expect(cachedBefore.isInvalidated(in: AppConstants.widgetsCacheURL))
 
         let invalid = CustomWidgetPerformActionAppIntent()
         invalid.serverId = "custom-server"

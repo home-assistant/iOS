@@ -63,11 +63,11 @@ struct CustomWidgetToggleAppIntent: AppIntent {
                     throw EntityToggler.ToggleError.domainNotToggleable(domain)
                 }
                 // A repeated tap on the same timeline must not undo the first request.
-                _ = try await connection.send(HATypedRequest<HAResponseVoid>.callServiceOverREST(
-                    domain: domain.rawValue,
-                    service: targetValue ? Service.turnOn.rawValue : Service.turnOff.rawValue,
-                    entityId: entityId
-                ).request, timeout: 10)
+                try await connection.send(.callService(
+                    domain: .init(stringLiteral: domain.rawValue),
+                    service: .init(stringLiteral: targetValue ? Service.turnOn.rawValue : Service.turnOff.rawValue),
+                    data: ["entity_id": entityId]
+                )).promise.asyncValue(timeout: 10)
                 let target = targetValue ? "on" : "off"
                 hasSettled = { $0 == target }
             } else if let previousState = try await EntityToggler.toggle(
@@ -95,6 +95,7 @@ struct CustomWidgetToggleAppIntent: AppIntent {
         if widgetShowingStates, let hasSettled {
             await Self.waitForState(of: entityId, connection: connection, until: hasSettled)
         }
+        WidgetEntitiesStateCache.invalidateAll()
         return .result()
     }
 
@@ -104,6 +105,7 @@ struct CustomWidgetToggleAppIntent: AppIntent {
     /// iOS ignores every tap on a widget while one of its intents runs, so this used to be a flat
     /// second that left the other tiles dead after each tap. The state is read straight away
     /// instead — usually it has already moved — and polled only while it hasn't, up to that second.
+    /// A state that can't be read is not asked for again: the rest of the second is waited out.
     static func waitForState(
         of entityId: String,
         connection: HAConnection,
@@ -115,12 +117,12 @@ struct CustomWidgetToggleAppIntent: AppIntent {
         while true {
             let remaining = deadline.timeIntervalSinceNow
             guard remaining > 0 else { break }
-            let state = try? await connection.send(.init(type: .rest(.get, "states/\(entityId)")), timeout: remaining)
-                .decode("state", fallback: String?.none)
-            if let state, hasSettled(state) {
+            let answer = try? await connection.send(.init(type: .rest(.get, "states/\(entityId)")), timeout: remaining)
+            if let state = answer?.decode("state", fallback: String?.none), hasSettled(state) {
                 return
             }
-            let pause = min(pollInterval, deadline.timeIntervalSinceNow)
+            let untilDeadline = deadline.timeIntervalSinceNow
+            let pause = answer == nil ? untilDeadline : min(pollInterval, untilDeadline)
             guard pause > 0 else { break }
             try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
         }

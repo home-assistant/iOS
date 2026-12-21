@@ -31,10 +31,12 @@ struct SwitchIntent: SetValueIntent {
         let domain = Domain(entityId: entity.entityId) ?? .switch
 
         do {
-            try await connection.send(.callServiceOverREST(
-                domain: domain.rawValue,
-                service: service,
-                entityId: entity.entityId
+            try await connection.send(.callService(
+                domain: .init(stringLiteral: domain.rawValue),
+                service: .init(stringLiteral: service),
+                data: [
+                    "entity_id": entity.entityId,
+                ]
             )).promise.async()
         } catch {
             throw ShortcutAppIntentError(error.localizedDescription)

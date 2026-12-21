@@ -9,25 +9,26 @@ public extension HAConnection {
     func send(_ request: HARequest, timeout: TimeInterval) async throws -> HAData {
         try await withCheckedThrowingContinuation { continuation in
             let settled = HAProtected<Bool>(value: false)
-            // The answer and the deadline race; only the first one resumes.
-            func settle(_ result: Result<HAData, Error>) -> Bool {
-                let isFirst = settled.mutate { settled -> Bool in
+            // The answer and the deadline race; only the first one to claim the result resumes.
+            func claim() -> Bool {
+                settled.mutate { settled -> Bool in
                     defer { settled = true }
                     return !settled
                 }
-                if isFirst {
-                    continuation.resume(with: result)
-                }
-                return isFirst
             }
 
             let sent = send(request) { result in
-                _ = settle(result.mapError { $0 as Error })
+                if claim() {
+                    continuation.resume(with: result.mapError { $0 as Error })
+                }
             }
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-                if settle(.failure(ShortcutAppIntentError(L10n.AppIntents.Error.timedOut(Int(timeout))))) {
+                // Cancelled before the caller hears about it, so the request is never still
+                // pending once the timeout has been reported.
+                if claim() {
                     sent.cancel()
+                    continuation.resume(throwing: ShortcutAppIntentError(L10n.AppIntents.Error.timedOut(Int(timeout))))
                 }
             }
         }

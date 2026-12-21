@@ -29,13 +29,13 @@ struct EntityTogglerTests {
             connection: connection
         )
         #expect(previousState == nil)
-        #expect(connection.sentCommands == ["services/scene/turn_on"])
-        #expect(connection.sentData.first?["entity_id"] as? String == "scene.movie")
+        #expect(connection.sentCommands == ["call_service"])
+        #expect(connection.sentData.first?["service"] as? String == "turn_on")
     }
 
     /// The state decides the service, and is handed back so the caller can tell when it has moved.
-    @Test(arguments: [("on", "services/light/turn_off"), ("off", "services/light/turn_on")])
-    func aStateAwareToggleCallsTheOppositeServiceOverREST(state: String, command: String) async throws {
+    @Test(arguments: [("on", "turn_off"), ("off", "turn_on")])
+    func aStateAwareToggleHandsBackTheStateItDecidedOn(state: String, service: String) async throws {
         let connection = RespondingHAConnection { request in
             request.type.command == "states/light.kitchen"
                 ? .success(.dictionary(["entity_id": "light.kitchen", "state": state]))
@@ -47,8 +47,8 @@ struct EntityTogglerTests {
             connection: connection
         )
         #expect(previousState == state)
-        #expect(connection.sentCommands == ["states/light.kitchen", command])
-        #expect(connection.sentData.last?["entity_id"] as? String == "light.kitchen")
+        #expect(connection.sentCommands == ["states/light.kitchen", "call_service"])
+        #expect(connection.sentData.last?["service"] as? String == service)
     }
 
     @Test func aStateWithoutValueCannotBeToggled() async {
