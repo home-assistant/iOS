@@ -99,8 +99,38 @@ struct ServiceTests {
 
         // Test case count
         #expect(
-            Service.allCases.count == 29,
-            "Service enum should have 29 cases, but has \(Service.allCases.count). Cases: \(Service.allCases.map(\.rawValue).joined(separator: ", "))"
+            Service.allCases.count == 77,
+            "Service enum should have 77 cases, but has \(Service.allCases.count). Cases: \(Service.allCases.map(\.rawValue).joined(separator: ", "))"
         )
+    }
+
+    /// The actions the native dashboards' controls perform, each by the name the server knows.
+    @Test(arguments: [
+        (Service.alarmArmHome, "alarm_arm_home"), (.alarmArmAway, "alarm_arm_away"),
+        (.alarmArmNight, "alarm_arm_night"), (.alarmArmVacation, "alarm_arm_vacation"),
+        (.alarmArmCustomBypass, "alarm_arm_custom_bypass"), (.alarmDisarm, "alarm_disarm"),
+        (.setValue, "set_value"), (.setCoverTiltPosition, "set_cover_tilt_position"), (.setMode, "set_mode"),
+        (.mediaSeek, "media_seek"), (.mediaPlayPause, "media_play_pause"), (.mediaStop, "media_stop"),
+        (.mediaPlay, "media_play"), (.mediaPause, "media_pause"),
+        (.setDirection, "set_direction"), (.oscillate, "oscillate"),
+        (.setOperationMode, "set_operation_mode"), (.setAwayMode, "set_away_mode"),
+        (.openCoverTilt, "open_cover_tilt"), (.closeCoverTilt, "close_cover_tilt"),
+        (.stopCoverTilt, "stop_cover_tilt"), (.openValve, "open_valve"), (.closeValve, "close_valve"),
+        (.stopValve, "stop_valve"), (.setValvePosition, "set_valve_position"), (.startMowing, "start_mowing"),
+        (.dock, "dock"), (.startPause, "start_pause"), (.selectOption, "select_option"),
+        (.setDatetime, "set_datetime"), (.selectSoundMode, "select_sound_mode"),
+        (.mediaPreviousTrack, "media_previous_track"), (.mediaNextTrack, "media_next_track"),
+        (.shuffleSet, "shuffle_set"), (.repeatSet, "repeat_set"), (.volumeSet, "volume_set"),
+        (.volumeMute, "volume_mute"), (.volumeDown, "volume_down"), (.volumeUp, "volume_up"), (.skip, "skip"),
+        (.clearSkipped, "clear_skipped"), (.install, "install"), (.cleanSpot, "clean_spot"),
+        (.selectSource, "select_source"),
+        (.increment, "increment"),
+        (.decrement, "decrement"),
+        (.reset, "reset"),
+        (.cancel, "cancel"),
+        (.finish, "finish"),
+    ])
+    func dashboardActionsAreNamedAsTheServerNamesThem(service: Service, name: String) {
+        #expect(service.rawValue == name)
     }
 }
