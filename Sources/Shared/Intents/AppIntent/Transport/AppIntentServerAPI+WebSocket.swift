@@ -32,12 +32,17 @@ extension AppIntentServerAPI {
         returnResponse: Bool,
         timeout: TimeInterval
     ) async throws -> CallServiceResponse {
-        let request = connection.send(.callService(
-            domain: domain,
-            service: service,
-            serviceData: data,
-            returnResponse: returnResponse
-        ))
+        // HAKit numbers its messages as they are sent, and the server drops a command whose number
+        // is not higher than the one before it: an action is sent from the main actor, as the
+        // dashboards' requests are, so the two never race.
+        let request = await MainActor.run {
+            connection.send(.callService(
+                domain: domain,
+                service: service,
+                serviceData: data,
+                returnResponse: returnResponse
+            ))
+        }
         do {
             return try await request.promise.asyncValue(timeout: timeout)
         } catch {

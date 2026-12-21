@@ -97,6 +97,16 @@ struct NativeHomeVocabularyTests {
         #expect(DashboardServerCommand.moveTodoItem.rawValue == "todo/item/move")
     }
 
+    @Test func theCommandsThatChangeTheServerAreKnown() {
+        #expect(Set(DashboardServerCommand.allCases.filter(\.changesServer)) == [
+            .updateEntityRegistryEntry, .removeEntityRegistryEntry, .ignoreRepairsIssue, .ignoreConfigFlow,
+            .moveTodoItem, .createCalendarEvent, .updateCalendarEvent, .deleteCalendarEvent, .setFrontendUserData,
+            .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
+            .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
+            .updateCoreConfiguration,
+        ])
+    }
+
     @Test func theSettingsPagesOnlyReadWhatTheirListsShow() {
         #expect(ConfigPanelAppIntent.commands == [
             .areaRegistry, .floorRegistry, .deviceRegistry, .fullEntityRegistry, .configEntries, .labelRegistry,

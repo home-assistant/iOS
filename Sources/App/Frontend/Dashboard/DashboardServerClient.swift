@@ -136,12 +136,20 @@ struct DashboardServerClient {
         }
         let reply = try? await GetStatisticsMetadataAppIntent(serverId: serverId, statisticIds: statisticIds)
             .perform().value
+        return Self.statisticsMetadata(fromReply: reply)
+    }
+
+    /// Reads `recorder/get_statistics_metadata`'s reply: each statistic's name and unit, by statistic.
+    nonisolated static func statisticsMetadata(fromReply reply: String?) -> [String: (name: String?, unit: String?)] {
         var metadata: [String: (name: String?, unit: String?)] = [:]
         for item in HADashboardValue(jsonText: reply)?.arrayValue ?? [] {
             guard let id = item["statistic_id"]?.stringValue else {
                 continue
             }
-            metadata[id] = (item["name"]?.stringValue, item["statistics_unit_of_measurement"]?.stringValue)
+            // The unit the statistic is kept in, or else the one it is shown in.
+            let unit = item["statistics_unit_of_measurement"]?.stringValue
+                ?? item["display_unit_of_measurement"]?.stringValue
+            metadata[id] = (item["name"]?.stringValue, unit)
         }
         return metadata
     }
@@ -316,7 +324,11 @@ struct DashboardServerClient {
             }
             let token = DashboardServerConnection(connection: api.connection).subscribe(
                 to: .weatherForecast,
-                data: ["entity_id": entityId, "forecast_type": type]
+                data: ["entity_id": entityId, "forecast_type": type],
+                failed: { error in
+                    Current.Log.error("Dashboard: following a forecast failed: \(error)")
+                    continuation.finish()
+                }
             ) { message in
                 continuation.yield(message["forecast"]?.arrayValue ?? [])
             }
@@ -335,7 +347,11 @@ struct DashboardServerClient {
             }
             let token = DashboardServerConnection(connection: api.connection).subscribe(
                 to: .todoItems,
-                data: ["entity_id": entityId]
+                data: ["entity_id": entityId],
+                failed: { error in
+                    Current.Log.error("Dashboard: following a to-do list failed: \(error)")
+                    continuation.finish()
+                }
             ) { message in
                 continuation.yield(message["items"]?.arrayValue ?? [])
             }
@@ -382,7 +398,11 @@ struct DashboardServerClient {
             var timers: [HADashboardValue] = []
             let token = DashboardServerConnection(connection: api.connection).subscribe(
                 to: .timerListItems,
-                data: ["entity_id": entityId]
+                data: ["entity_id": entityId],
+                failed: { error in
+                    Current.Log.error("Dashboard: following a timer list failed: \(error)")
+                    continuation.finish()
+                }
             ) { message in
                 timers = TimerListMessage.applying(message, to: timers)
                 continuation.yield(timers)
@@ -423,7 +443,11 @@ struct DashboardServerClient {
                     "entity_id": entityId,
                     "start": formatter.string(from: start),
                     "end": formatter.string(from: end),
-                ]
+                ],
+                failed: { error in
+                    Current.Log.error("Dashboard: following a calendar failed: \(error)")
+                    continuation.finish()
+                }
             ) { message in
                 continuation.yield(message["events"]?.arrayValue ?? [])
             }

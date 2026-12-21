@@ -9,7 +9,7 @@ struct ProfileAppIntent: AppIntent, DashboardServerAppIntent {
     static var title: LocalizedStringResource = "Profile"
     static var isDiscoverable: Bool = false
 
-    /// No translation needed below, this is not a discoverable intent
+    // No translation needed below, this is not a discoverable intent
     /// The identifier of the server to ask.
     @Parameter(title: "Server")
     var serverId: String

@@ -157,4 +157,32 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case debugConversation = "conversation/agent/homeassistant/debug"
     /// Changes how the server is set up: its name, location, units.
     case updateCoreConfiguration = "config/core/update"
+
+    /// Whether the command changes something on the server, rather than only reading it.
+    ///
+    /// HAKit sends a request again when the connection comes back before its answer did. That is
+    /// harmless for a read, but a change may already have been made: an event fired twice, a
+    /// script run twice. A change is sent once, and fails with the connection instead.
+    public var changesServer: Bool {
+        switch self {
+        case .updateEntityRegistryEntry, .removeEntityRegistryEntry, .ignoreRepairsIssue, .ignoreConfigFlow,
+             .moveTodoItem, .createCalendarEvent, .updateCalendarEvent, .deleteCalendarEvent, .setFrontendUserData,
+             .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
+             .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
+             .updateCoreConfiguration:
+            return true
+        case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
+             .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
+             .commonControls, .frontendSystemData, .repairs, .history, .sensorConvertibleUnits,
+             .numberConvertibleUnits, .automaticEntityIds, .scriptConfiguration, .ingressInfo, .ingressSession,
+             .ingressValidateSession, .supervisorAPI, .statisticsMetadata, .statistics, .statisticDuringPeriod,
+             .logbook, .states, .frontendUserData, .translations, .related, .entityRegistryEntry,
+             .browseMediaPlayer, .browseMediaSource, .resolveMediaSource, .lovelaceDashboards, .refreshTokens,
+             .fullEntityRegistry, .configEntries, .labelRegistry, .categoryRegistry, .tags, .persons, .zones, .users,
+             .automationConfiguration, .systemLog, .network, .networkURLs, .hardwareInfo, .databaseUsage,
+             .backupInfo, .analytics, .assistPipelines, .exposedEntities, .services, .statisticIds,
+             .validateStatistics, .debugConversation:
+            return false
+        }
+    }
 }

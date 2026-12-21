@@ -34,18 +34,27 @@ struct ToggleDashboardEntityAppIntent: AppIntent, DashboardServerAppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let entityDomain = entityId.split(separator: ".").first.map(String.init) ?? ""
-        let action = Domain(rawValue: entityDomain).flatMap { domain in
-            domain.mainAction(state: state).map { (domain: domain.serviceDomain, service: $0.rawValue) }
-        }
-        // A domain with no main action of its own is asked to toggle, whatever that means for it.
+        let action = Self.action(entityId: entityId, state: state)
         try await AppIntentServerAPI.performAction(
             on: server(),
-            domain: action?.domain ?? Self.fallback.domain,
-            service: action?.service ?? Self.fallback.service,
+            domain: action.domain,
+            service: action.service,
             target: ["entity_id": entityId],
             data: [:]
         )
         return .result()
+    }
+
+    /// The action a tap on an entity in `state` performs: its domain's main action, or else the
+    /// side of its on/off pair the state calls for (a lock, which has no toggle, unlocks when
+    /// locked and locks otherwise). A domain with neither is asked to toggle, whatever that means
+    /// for it.
+    static func action(entityId: String, state: String) -> (domain: String, service: String) {
+        let entityDomain = entityId.split(separator: ".").first.map(String.init) ?? ""
+        guard let domain = Domain(rawValue: entityDomain) else {
+            return fallback
+        }
+        let service = domain.mainAction(state: state) ?? (state.isEmpty ? nil : domain.toggleService(state: state))
+        return service.map { (domain: domain.serviceDomain, service: $0.rawValue) } ?? fallback
     }
 }

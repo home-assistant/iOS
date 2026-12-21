@@ -15,17 +15,20 @@ import Shared
 struct DashboardServerConnection {
     let connection: HAConnection
 
-    /// Subscribes to something that keeps sending messages.
+    /// Subscribes to something that keeps sending messages, again after every reconnection for as
+    /// long as it is not cancelled.
     ///
     /// - Parameter failed: called when the server refuses the subscription, with its error.
+    /// - Returns: what cancels it, which unsubscribes from the main actor whatever thread asks.
     func subscribe(
         to subscription: DashboardServerSubscription,
         data: [String: Any] = [:],
         failed: (@MainActor (HAError) -> Void)? = nil,
         handler: @escaping @MainActor (HADashboardValue) -> Void
     ) -> HACancellable {
-        connection.subscribe(
-            to: HARequest(type: .webSocket(subscription.rawValue), data: data),
+        // Without a retry limit: a dashboard left open keeps following after the network comes back.
+        let token = connection.subscribe(
+            to: HARequest(type: .webSocket(subscription.rawValue), data: data, retryDuration: nil),
             initiated: { result in
                 guard let failed, case let .failure(error) = result else {
                     return
@@ -41,5 +44,6 @@ struct DashboardServerConnection {
                 }
             }
         )
+        return MainActorCancellable(token: token)
     }
 }

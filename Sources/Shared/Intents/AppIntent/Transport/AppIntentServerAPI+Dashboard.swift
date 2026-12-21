@@ -1,5 +1,6 @@
 import Foundation
 import HAKit
+import HANetworking
 #if !os(watchOS)
 import Alamofire
 import HAKit_PromiseKit
@@ -47,6 +48,12 @@ public extension AppIntentServerAPI {
     }
 
     #if !os(watchOS)
+    /// The request a command is sent as. A change is not sent again after a reconnection, which
+    /// could make it twice (see ``DashboardServerCommand/changesServer``).
+    static func request(for command: DashboardServerCommand, data: [String: Any]) -> HARequest {
+        HARequest(type: .webSocket(command.rawValue), data: data, shouldRetry: !command.changesServer)
+    }
+
     static func send(
         _ command: DashboardServerCommand,
         on server: Server,
@@ -58,7 +65,7 @@ public extension AppIntentServerAPI {
         // HAKit numbers its messages as they are sent, and the server drops a command whose
         // number is not higher than the one before it: sends are kept to one thread.
         let request = await MainActor.run {
-            connection.send(HARequest(type: .webSocket(command.rawValue), data: data))
+            connection.send(Self.request(for: command, data: data))
         }
         do {
             return try await request.promise.asyncValue(timeout: dashboardRequestTimeout)
@@ -120,7 +127,7 @@ public extension AppIntentServerAPI {
         }
         // A picture on another site, as a card's `image` can name, is fetched as the frontend's
         // <img> does: without the server's credentials, which are the server's alone.
-        if let host = url.host, let serverHost = await server.activeURL()?.host, host != serverHost {
+        if await !isServerOrigin(url, serverURL: server.activeURL()) {
             let (data, response) = try await URLSession.shared.data(from: url)
             guard (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) ?? false else {
                 throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
@@ -133,6 +140,15 @@ public extension AppIntentServerAPI {
             }
         }
         #endif
+    }
+
+    /// Whether an address is on the server itself: the same scheme, host and port. Only those are
+    /// fetched signed in, through the session that rewrites addresses to the server's.
+    static func isServerOrigin(_ url: URL, serverURL: URL?) -> Bool {
+        guard let serverURL else {
+            return false
+        }
+        return url.baseIsEqual(to: serverURL)
     }
 
     #if !os(watchOS)
