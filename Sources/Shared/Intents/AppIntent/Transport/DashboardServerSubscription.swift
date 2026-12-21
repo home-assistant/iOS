@@ -19,4 +19,6 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case calendarEvents = "calendar/event/subscribe"
     /// A template rendered: what it renders to, then again whenever what it reads changes.
     case renderTemplate = "render_template"
+    /// The events of a type the server fires, or of every type, as the developer tools listen.
+    case events = "subscribe_events"
 }

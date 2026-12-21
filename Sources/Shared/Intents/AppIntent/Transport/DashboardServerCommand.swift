@@ -102,4 +102,36 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case changePassword = "config/auth_provider/homeassistant/change_password"
     /// Stops a multi-factor authentication module asking the user.
     case deposeMFA = "auth/depose_mfa"
+    /// What the integrations logged at warning or above, grouped.
+    case systemLog = "system_log/list"
+    /// The server's network adapters and which of them it listens on.
+    case network
+    /// The addresses the server is reached at.
+    case networkURLs = "network/url"
+    /// The board the server runs on, as the hardware integrations tell it.
+    case hardwareInfo = "hardware/info"
+    /// Which entities take the most room in the recorder's database.
+    case databaseUsage = "recorder/database_usage"
+    /// The backups, and how the automatic ones went.
+    case backupInfo = "backup/info"
+    /// Makes a backup the way the automatic ones are made.
+    case generateBackup = "backup/generate_with_automatic_settings"
+    /// What the server shares with Home Assistant's analytics.
+    case analytics
+    /// Shares, or stops sharing, parts of the analytics.
+    case setAnalyticsPreferences = "analytics/preferences"
+    /// The Assist pipelines, and which one is preferred.
+    case assistPipelines = "assist_pipeline/pipeline/list"
+    /// Which entities each voice assistant is given.
+    case exposedEntities = "homeassistant/expose_entity/list"
+    /// Every action the integrations offer, by domain.
+    case services = "get_services"
+    /// Runs a sequence of actions, which the developer tools perform an action with.
+    case executeScript = "execute_script"
+    /// What the recorder keeps long-term statistics of.
+    case statisticIds = "recorder/list_statistic_ids"
+    /// What is wrong with the statistics the recorder keeps.
+    case validateStatistics = "recorder/validate_statistics"
+    /// Makes an event happen, with its data.
+    case fireEvent = "fire_event"
 }

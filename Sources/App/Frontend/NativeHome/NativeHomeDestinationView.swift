@@ -36,14 +36,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         Group {
             if let page = NativeConfigPage(route: route) {
                 // One of the settings' pages, drawn the way the app's settings are.
-                switch page {
-                case .updates:
-                    DashboardUpdatesPage(host: viewModel)
-                case .repairs:
-                    DashboardRepairsPage(host: viewModel)
-                case .discoveredDevices:
-                    DashboardDiscoveredDevicesPage(host: viewModel)
-                }
+                NativeConfigPageView(viewModel: viewModel, page: page)
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
                     viewModel: viewModel,

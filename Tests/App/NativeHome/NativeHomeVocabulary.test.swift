@@ -45,13 +45,29 @@ struct NativeHomeVocabularyTests {
         (.entityRegistryEntry, "config/entity_registry/get"),
         (.updateEntityRegistryEntry, "config/entity_registry/update"),
         (.removeEntityRegistryEntry, "config/entity_registry/remove"),
+        (.systemLog, "system_log/list"),
+        (.network, "network"),
+        (.networkURLs, "network/url"),
+        (.hardwareInfo, "hardware/info"),
+        (.databaseUsage, "recorder/database_usage"),
+        (.backupInfo, "backup/info"),
+        (.generateBackup, "backup/generate_with_automatic_settings"),
+        (.analytics, "analytics"),
+        (.setAnalyticsPreferences, "analytics/preferences"),
+        (.assistPipelines, "assist_pipeline/pipeline/list"),
+        (.exposedEntities, "homeassistant/expose_entity/list"),
+        (.services, "get_services"),
+        (.executeScript, "execute_script"),
+        (.statisticIds, "recorder/list_statistic_ids"),
+        (.validateStatistics, "recorder/validate_statistics"),
+        (.fireEvent, "fire_event"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 52)
+        #expect(DashboardServerCommand.allCases.count == 68)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -77,7 +93,7 @@ struct NativeHomeVocabularyTests {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
             "persistent_notification/subscribe", "todo/item/subscribe", "calendar/event/subscribe",
-            "render_template",
+            "render_template", "subscribe_events",
         ])
     }
 }
