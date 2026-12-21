@@ -4752,6 +4752,12 @@ public enum L10n {
       /// Stop
       public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
     }
+    public enum Debug {
+      /// Native UI configuration
+      public static var configuration: String { return L10n.tr("Localizable", "native_home.debug.configuration") }
+      /// Debug
+      public static var title: String { return L10n.tr("Localizable", "native_home.debug.title") }
+    }
     public enum DiscoveredDevices {
       /// No devices to add
       public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered_devices.none") }
