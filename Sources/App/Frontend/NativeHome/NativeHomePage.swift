@@ -2,7 +2,8 @@ import Shared
 import SwiftUI
 
 /// One page of the server's, drawn by the app: the built-in home dashboard, one of the user's own
-/// dashboards, or, for a page that has no native version yet, a note that says so.
+/// dashboards, or, for a page that has no native version yet, a note that says so. A page that is
+/// somebody else's web page (a site in the sidebar, an add-on's interface) is shown as one.
 ///
 /// This is all there is on screen while the native home is on. No web frontend is underneath, so
 /// a page of the server's the app does not draw is not shown some other way: it is named, and
@@ -122,6 +123,10 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                     barItems
                 } menuItems: {
                     menuItem
+                }
+            case let .web(panel):
+                NativeHomeWebPage(viewModel: viewModel, panel: panel, title: title) {
+                    barItems
                 }
             case nil:
                 if viewModel.knowsThePages {

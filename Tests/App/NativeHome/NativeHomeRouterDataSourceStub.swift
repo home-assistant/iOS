@@ -19,6 +19,8 @@ final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
     ]
     /// The dashboards that turn out to be the map once they are read.
     var maps: Set<String> = ["places"]
+    /// The pages that are a web page and stay one, by their address.
+    var webPanels: [String: DashboardWebPanel] = ["grafana": .webpage(url: "https://grafana.example")]
     private(set) var loaded: Set<String> = []
 
     func hasView(atPath viewPath: String) -> Bool {
@@ -36,13 +38,13 @@ final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
         if let page = builtInPages[urlPath] {
             return page
         }
-        guard dashboards[urlPath] != nil else {
-            return nil
+        if dashboards[urlPath] != nil {
+            if maps.contains(urlPath), loaded.contains(urlPath) {
+                return .map
+            }
+            return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
         }
-        if maps.contains(urlPath), loaded.contains(urlPath) {
-            return .map
-        }
-        return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
+        return (webPanels[urlPath] ?? DashboardWebPanel(address: address ?? "")).map(NativeDashboardLocation.web)
     }
 
     func userView(urlPath: String, viewPath: String?) -> HADashboardView? {
