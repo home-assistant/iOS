@@ -213,6 +213,13 @@ public extension HATypedRequest {
         ))
     }
 
+    static func calendarRegistryColors(entityIds: [String]) -> HATypedRequest<HACalendarRegistryColors> {
+        HATypedRequest<HACalendarRegistryColors>(request: .init(
+            type: .webSocket("config/entity_registry/get_entries"),
+            data: ["entity_ids": entityIds]
+        ))
+    }
+
     /// The areas a vacuum has segments mapped to, read from its entity registry entry — the
     /// display listing omits the per-domain `options` this lives in. WebSocket only.
     static func vacuumAreaMapping(entityId: String) -> HATypedRequest<VacuumAreaMapping> {
