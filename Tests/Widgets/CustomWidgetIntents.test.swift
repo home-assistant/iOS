@@ -191,6 +191,25 @@ struct CustomWidgetIntentsTests {
         #expect(tapPending == [item.serverUniqueId: .pendingTapConfirmation])
     }
 
+    @Test func aTapOnARepeatedEntityMarksOnlyThatItem() async throws {
+        let item = MagicItem(id: "lock.front_door", serverId: "custom-server", type: .entity)
+        _ = try install(widgets: [CustomWidget(id: "w", name: "W", items: [item, item])])
+        let secondKey = "\(item.serverUniqueId)#2"
+
+        let intent = UpdateWidgetItemConfirmationStateAppIntent()
+        intent.widgetId = "w"
+        intent.serverUniqueId = secondKey
+        intent.confirmsTapAction = nil
+        _ = try await intent.perform()
+        let pending = try storedStates(of: "w")
+        #expect(pending == [secondKey: .pendingConfirmation])
+
+        intent.serverUniqueId = "\(item.serverUniqueId)#3"
+        _ = try await intent.perform()
+        let missing = try storedStates(of: "w")
+        #expect(missing.isEmpty)
+    }
+
     @Test func resettingWithoutWidgetsOrDatabaseDoesNothing() async throws {
         _ = try install()
         _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()
