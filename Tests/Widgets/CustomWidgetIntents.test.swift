@@ -41,7 +41,7 @@ struct CustomWidgetIntentsTests {
 
         _ = try await toggle(serverId: "custom-server", domain: "light", entityId: "light.a").perform()
 
-        #expect(connection.sentCommands.contains("call_service"))
+        #expect(connection.sentCommands == ["states/light.a", "services/light/turn_off"])
         #expect(notifications.ids.isEmpty)
         let afterToggle = try storedStates(of: "w")
         #expect(afterToggle.isEmpty)
@@ -62,12 +62,9 @@ struct CustomWidgetIntentsTests {
         _ = try await intent.perform()
         _ = try await intent.perform()
 
-        #expect(connection.sentCommands == ["call_service", "call_service"])
-        #expect(connection.sent.allSatisfy {
-            $0.data["service"] as? String == (target ? "turn_on" : "turn_off")
-                && $0.data["domain"] as? String == "light"
-                && ($0.data["service_data"] as? [String: String])?["entity_id"] == "light.a"
-        })
+        let command = target ? "services/light/turn_on" : "services/light/turn_off"
+        #expect(connection.sentCommands == [command, command])
+        #expect(connection.sent.allSatisfy { $0.data["entity_id"] as? String == "light.a" })
         #expect(notifications.ids.isEmpty)
     }
 
@@ -81,8 +78,91 @@ struct CustomWidgetIntentsTests {
         let lock = toggle(serverId: "custom-server", domain: "lock", entityId: "lock.a")
         lock.targetValue = true
         _ = try await lock.perform()
-        #expect(connection.sentCommands == ["call_service"])
+        #expect(connection.sentCommands == ["services/light/turn_on"])
         #expect(notifications.ids == [.intentToggleFailed, .intentToggleFailed])
+    }
+
+    // MARK: - Waiting for the new state
+
+    /// iOS ignores taps on a widget while one of its intents runs, so a toggle on a widget showing
+    /// states only holds on until the state has moved: here it already has, and one read settles it.
+    @Test(arguments: [true, false])
+    func aToggleWaitsOnlyUntilTheStateHasMoved(target: Bool) async throws {
+        let (_, connection, _) = try install { request in
+            request.type.command == "states/light.a"
+                ? .success(HAData(value: ["entity_id": "light.a", "state": target ? "on" : "off"]))
+                : .success(.empty)
+        }
+        let intent = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        intent.targetValue = target
+        intent.widgetShowingStates = true
+
+        let started = Date()
+        _ = try await intent.perform()
+
+        #expect(Date().timeIntervalSince(started) < 0.5)
+        #expect(connection.sentCommands == [
+            target ? "services/light/turn_on" : "services/light/turn_off",
+            "states/light.a",
+        ])
+    }
+
+    /// Without a target, the toggle waits for the state to leave the one it was decided on.
+    @Test func aToggleWithoutTargetWaitsForTheStateToChange() async throws {
+        var reads = 0
+        let (_, connection, _) = try install { request in
+            guard request.type.command == "states/light.a" else { return .success(.empty) }
+            reads += 1
+            // The first read decides the toggle; the next one still sees the old state.
+            return .success(HAData(value: ["entity_id": "light.a", "state": reads <= 2 ? "on" : "off"]))
+        }
+        let intent = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        intent.widgetShowingStates = true
+
+        _ = try await intent.perform()
+
+        #expect(connection.sentCommands == [
+            "states/light.a", "services/light/turn_off", "states/light.a", "states/light.a",
+        ])
+    }
+
+    /// A failed call has no state to wait for, and a widget without states needs none.
+    @Test func noStateIsAwaitedWhenItCannotOrNeedNotBeShown() async throws {
+        let (_, failing, _) = try install { _ in .failure(widgetStubUnexpected) }
+        let failed = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        failed.targetValue = true
+        failed.widgetShowingStates = true
+        _ = try await failed.perform()
+        #expect(failing.sentCommands == ["services/light/turn_on"])
+
+        let (_, connection, _) = try install { _ in .success(.empty) }
+        let hidden = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        hidden.targetValue = true
+        _ = try await hidden.perform()
+        #expect(connection.sentCommands == ["services/light/turn_on"])
+    }
+
+    /// A state that never moves, or can't be read, is given up on once the time is up.
+    @Test(arguments: [true, false])
+    func waitingGivesUpWhenTheStateNeverArrives(stateIsReadable: Bool) async throws {
+        let connection = WidgetStubConnection { _ in
+            stateIsReadable ? .success(HAData(value: ["entity_id": "light.a", "state": "off"])) :
+                .failure(widgetStubUnexpected)
+        }
+
+        let started = Date()
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.3,
+            pollInterval: 0.05,
+            until: { $0 == "on" }
+        )
+
+        let elapsed = Date().timeIntervalSince(started)
+        #expect(elapsed >= 0.3 && elapsed < 1)
+        #expect(connection.sentCommands.count > 1)
+        #expect(Set(connection.sentCommands) == ["states/light.a"])
     }
 
     /// A server with no usable URL can't be reached, and the tap says so instead of doing nothing.
@@ -109,7 +189,7 @@ struct CustomWidgetIntentsTests {
     @Test func activateRunsTheMainActionAndReportsFailures() async throws {
         let (_, connection, notifications) = try install { _ in .success(.empty) }
         _ = try await activate(serverId: "custom-server", domain: "scene", entityId: "scene.a").perform()
-        #expect(connection.sentCommands == ["call_service"])
+        #expect(connection.sentCommands == ["services/scene/turn_on"])
         #expect(notifications.ids.isEmpty)
 
         let failing = WidgetStubConnection { _ in .failure(widgetStubUnexpected) }

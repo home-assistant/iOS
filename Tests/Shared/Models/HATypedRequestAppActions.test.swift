@@ -30,6 +30,20 @@ struct HATypedRequestAppActionsTests {
         #expect(HATypedRequest<HAResponseVoid>.mainAction(domain: .light, entityId: "light.a") == nil)
     }
 
+    /// Widget tiles and app icon shortcuts run main actions over REST, which doesn't wait for the
+    /// websocket to connect.
+    @Test func aMainActionIsSentOverREST() throws {
+        let request = try #require(HATypedRequest<HAResponseVoid>.mainAction(domain: .scene, entityId: "scene.a"))
+            .request
+        #expect(request.type == .rest(.post, "services/scene/turn_on"))
+        #expect(request.data["entity_id"] as? String == "scene.a")
+
+        let button = try #require(
+            HATypedRequest<HAResponseVoid>.mainAction(domain: .inputButton, entityId: "input_button.a")
+        ).request
+        #expect(button.type == .rest(.post, "services/input_button/press"))
+    }
+
     @Test func updatingATodoItemSendsOnlyWhatChanged() {
         let plain = HATypedRequest<HAResponseVoid>.updateTodoItem(
             listId: "todo.list",

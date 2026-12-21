@@ -23,9 +23,32 @@ struct EntityTogglerTests {
     /// A scene has the same service either way, so it is turned on without reading its state.
     @Test func aSingleServiceDomainSkipsTheStateLookup() async throws {
         let connection = RespondingHAConnection { _ in .success(.empty) }
-        try await EntityToggler.toggle(domain: .scene, entityId: "scene.movie", connection: connection)
-        #expect(connection.sentCommands == ["call_service"])
-        #expect(connection.sentData.first?["service"] as? String == "turn_on")
+        let previousState = try await EntityToggler.toggle(
+            domain: .scene,
+            entityId: "scene.movie",
+            connection: connection
+        )
+        #expect(previousState == nil)
+        #expect(connection.sentCommands == ["services/scene/turn_on"])
+        #expect(connection.sentData.first?["entity_id"] as? String == "scene.movie")
+    }
+
+    /// The state decides the service, and is handed back so the caller can tell when it has moved.
+    @Test(arguments: [("on", "services/light/turn_off"), ("off", "services/light/turn_on")])
+    func aStateAwareToggleCallsTheOppositeServiceOverREST(state: String, command: String) async throws {
+        let connection = RespondingHAConnection { request in
+            request.type.command == "states/light.kitchen"
+                ? .success(.dictionary(["entity_id": "light.kitchen", "state": state]))
+                : .success(.empty)
+        }
+        let previousState = try await EntityToggler.toggle(
+            domain: .light,
+            entityId: "light.kitchen",
+            connection: connection
+        )
+        #expect(previousState == state)
+        #expect(connection.sentCommands == ["states/light.kitchen", command])
+        #expect(connection.sentData.last?["entity_id"] as? String == "light.kitchen")
     }
 
     @Test func aStateWithoutValueCannotBeToggled() async {

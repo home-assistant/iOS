@@ -83,9 +83,29 @@ public extension HATypedRequest {
     /// trigger an automation — the way a magic item's main-action behavior does from a widget tile
     /// or an app icon shortcut. `nil` for a domain whose main action is its toggle, or that has
     /// none; see `Domain.explicitMainAction`.
+    ///
+    /// Sent over REST, like `callServiceOverREST(domain:service:entityId:)`, because both callers
+    /// usually start without a connected websocket.
     static func mainAction(domain: Domain, entityId: String) -> HATypedRequest<HAResponseVoid>? {
-        guard domain.explicitMainAction != nil else { return nil }
-        return executeMainAction(domain: domain, entityId: entityId)
+        guard domain.explicitMainAction != nil, let service = domain.mainAction(state: "") else { return nil }
+        return callServiceOverREST(domain: domain.serviceDomain, service: service.rawValue, entityId: entityId)
+    }
+
+    /// `POST /api/services/<domain>/<service>` for one entity, which, like the websocket's
+    /// `call_service`, answers once the action has run.
+    ///
+    /// A REST request goes out as soon as it is made, while a websocket command first waits for the
+    /// socket to connect and authenticate: about a second for a widget extension woken up by a tap,
+    /// and iOS ignores every other tap on that widget until the tap's intent is done.
+    static func callServiceOverREST(
+        domain: String,
+        service: String,
+        entityId: String
+    ) -> HATypedRequest<HAResponseVoid> {
+        HATypedRequest<HAResponseVoid>(request: .init(
+            type: .rest(.post, "services/\(domain)/\(service)"),
+            data: ["entity_id": entityId]
+        ))
     }
 
     static func runScript(
