@@ -1,5 +1,5 @@
 {
-  "originHash" : "3fea871c7ff5e8972d80afb8c59fda25281c31aa5c1599f7c76ecad4ebbbd38e",
+  "originHash" : "b20cc832657ebe267886621785781bdf8ed7fc48387e2a059233cd026cf89f0a",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -125,6 +125,15 @@
       "state" : {
         "revision" : "3135cb7c4f5a0bef4718da57a4016e759f2ba7d5",
         "version" : "0.3.2"
+      }
+    },
+    {
+      "identity" : "hadashboardkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HADashboardKit.git",
+      "state" : {
+        "revision" : "65b2470710fe1ba2af97b1cdb75db6f800dbf051",
+        "version" : "0.7.3"
       }
     },
     {
@@ -341,6 +350,15 @@
       "state" : {
         "revision" : "4def3c1c772ca90ad5e7bfc8ac437c3b0b4276cf",
         "version" : "7.1.5"
+      }
+    },
+    {
+      "identity" : "yams",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpsim/Yams.git",
+      "state" : {
+        "revision" : "ec58c1dfc0eed69642d2a68458449e72edcdcabf",
+        "version" : "6.4.1"
       }
     },
     {

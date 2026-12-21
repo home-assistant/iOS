@@ -114,6 +114,14 @@
         }
       },
       {
+        "package": "hadashboardkit",
+        "repositoryURL": "https://github.com/bgoncal/HADashboardKit.git",
+        "state": {
+          "revision": "65b2470710fe1ba2af97b1cdb75db6f800dbf051",
+          "version": "0.7.3"
+        }
+      },
+      {
         "package": "hadesignsystemkit",
         "repositoryURL": "https://github.com/bgoncal/HADesignSystemKit.git",
         "state": {
@@ -303,6 +311,14 @@
         "state": {
           "revision": "4def3c1c772ca90ad5e7bfc8ac437c3b0b4276cf",
           "version": "7.1.5"
+        }
+      },
+      {
+        "package": "yams",
+        "repositoryURL": "https://github.com/jpsim/Yams.git",
+        "state": {
+          "revision": "ec58c1dfc0eed69642d2a68458449e72edcdcabf",
+          "version": "6.4.1"
         }
       },
       {
