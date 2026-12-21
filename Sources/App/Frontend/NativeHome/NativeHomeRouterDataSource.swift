@@ -20,4 +20,6 @@ protocol NativeHomeRouterDataSource: AnyObject {
     func userView(urlPath: String, viewPath: String?) -> HADashboardView?
     func isDashboardLoaded(urlPath: String) -> Bool
     func loadDashboard(urlPath: String) async
+    /// Whether the user may see Home Assistant's settings, which the system's pages are part of.
+    var isAdmin: Bool { get }
 }
