@@ -46,5 +46,23 @@ struct NativeHomeSearchTests {
         let anyone = NativeHomeSearchSettings.items(hass: HomeAssistantSnapshot())
         #expect(!anyone.contains { $0.title == ConfigDashboardPage.devices.title })
         #expect(anyone.contains { $0.title == SettingsItem.servers.title })
+        // Help opens the documentation in a browser, which a result cannot lead to.
+        #expect(!anyone.contains { $0.title == SettingsItem.help.title })
+    }
+
+    @MainActor
+    @Test func theIndexIsMadeAgainWhenWhatItFindsChanges() {
+        let viewModel = NativeHomeViewModel(server: ServerFixture.standard)
+        var sidebar: [DashboardSearchItem] = []
+        viewModel.sidebarSearchItems = { sidebar }
+        let before = NativeHomeSearchView.indexKey(viewModel: viewModel)
+        #expect(NativeHomeSearchView.indexKey(viewModel: viewModel) == before)
+
+        sidebar = [DashboardSearchItem(kind: .page, target: .page("/energy"), title: "Energy")]
+
+        #expect(NativeHomeSearchView.indexKey(viewModel: viewModel) != before)
+        let index = NativeHomeSearchView.index(viewModel: viewModel)
+        #expect(index.contains { $0.title == "Energy" })
+        #expect(index.contains { $0.title == SettingsItem.servers.title })
     }
 }

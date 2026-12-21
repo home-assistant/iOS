@@ -326,8 +326,10 @@ final class NativeTabBarViewModel: ObservableObject {
                 moreShowsFrontend = false
             }
         case .search, .assist:
-            if tab == .search, isNativeHome {
+            if tab == .search, isNativeHome, searchRoleItem?.kind == .search {
                 // App Labs: the app's own search is a tab of its own, with its field in the bar.
+                // Moved among the first tabs it is a plain button, with nothing to show as a tab:
+                // it opens the search over the page instead, below.
                 selection = .search
                 return
             }

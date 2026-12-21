@@ -99,12 +99,34 @@ struct NativeHomeSearchView: View {
                 Text(L10n.NativeHome.Unsupported.feature(name))
             }
         }
-        // Again each time it is on screen: a tab stays alive between visits.
-        .onAppear {
-            items = viewModel.sidebarSearchItems()
-                + NativeHomeSearchSettings.items(hass: hass)
-                + DashboardSearch.items(entities: viewModel.context.states.all, presenter: viewModel.context.presenter)
+        // Again each time it is on screen, as a tab stays alive between visits, and whenever what it
+        // finds changes: opened before the server answered, it fills in once it has.
+        .task(id: Self.indexKey(viewModel: viewModel)) {
+            items = Self.index(viewModel: viewModel)
         }
+    }
+
+    /// Everything the search can find.
+    static func index(viewModel: NativeHomeViewModel) -> [DashboardSearchItem] {
+        viewModel.sidebarSearchItems()
+            + NativeHomeSearchSettings.items(hass: viewModel.context.hass)
+            + DashboardSearch.items(entities: viewModel.context.states.all, presenter: viewModel.context.presenter)
+    }
+
+    /// What the index is made from, in short: it is made again when this changes. The native home
+    /// draws the dashboards again whenever any of it does, which is when this is read again.
+    static func indexKey(viewModel: NativeHomeViewModel) -> [String] {
+        let hass = viewModel.context.hass
+        return [
+            hass.user?.id ?? "",
+            String(hass.user?.isAdmin == true),
+            hass.components.sorted().joined(separator: ","),
+            String(hass.states.count),
+            String(hass.areas.count),
+            String(hass.devices.count),
+            String(viewModel.context.states.all.count),
+            viewModel.sidebarSearchItems().map(\.title).joined(separator: ","),
+        ]
     }
 
     private func row(_ item: DashboardSearchItem) -> some View {
@@ -134,11 +156,14 @@ struct NativeHomeSearchView: View {
         let router = viewModel.router
         switch item.target {
         case let .entity(entityId):
+            // As any other way to an entity: a camera opens in the player, and what has no native
+            // details is said.
+            let context = viewModel.context
             if leaveTab != nil {
                 // Over the search, which stays where it was under the details.
-                router.presentMoreInfo(entityId: entityId)
+                context.perform(.moreInfo(entityId: entityId))
             } else {
-                close { router.presentMoreInfo(entityId: entityId) }
+                close { context.perform(.moreInfo(entityId: entityId)) }
             }
         case let .area(areaId):
             close { router.navigate(to: "areas-\(areaId)") }
