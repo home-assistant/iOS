@@ -30,7 +30,14 @@ struct NativeHomeMenuItem: ToolbarContent {
             sourcedBell
         }
         // There the menu stays in the bar across the top, opposite the title: it is about the
-        // page, not one of the app's destinations.
+        // page, not one of the app's destinations. The Mac has no such bar, and its SDK no such
+        // modifier.
+        #if targetEnvironment(macCatalyst)
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        menu
+        #else
         if #available(iOS 27.1, *) {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 .axisBehavior(.horizontalOnly)
@@ -42,6 +49,7 @@ struct NativeHomeMenuItem: ToolbarContent {
             }
             menu
         }
+        #endif
     }
 
     /// The bell as what the notifications grow out of, where a bar's item can be that.

@@ -12,12 +12,16 @@ struct NativeDashboardViewMenuItem: ToolbarContent {
 
     var body: some ToolbarContent {
         // It names the page, so it stays in the bar across the top on a phone that gathers its
-        // buttons at the side.
+        // buttons at the side. The Mac has no such bar, and its SDK no such modifier.
+        #if targetEnvironment(macCatalyst)
+        item
+        #else
         if #available(iOS 27.1, *) {
             item.axisBehavior(.horizontalOnly)
         } else {
             item
         }
+        #endif
     }
 
     private var item: some ToolbarContent {
