@@ -5509,6 +5509,8 @@ public enum L10n {
       public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
       /// More
       public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
+      /// Search Home Assistant
+      public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
     }
     public enum MoreInfo {
       /// Activity
@@ -5954,6 +5956,16 @@ public enum L10n {
         public static var target: String { return L10n.tr("Localizable", "native_home.more_info.water_heater.target") }
       }
     }
+    public enum Notifications {
+      /// Dismiss
+      public static var dismiss: String { return L10n.tr("Localizable", "native_home.notifications.dismiss") }
+      /// Dismiss all
+      public static var dismissAll: String { return L10n.tr("Localizable", "native_home.notifications.dismiss_all") }
+      /// No notifications
+      public static var empty: String { return L10n.tr("Localizable", "native_home.notifications.empty") }
+      /// Notifications
+      public static var title: String { return L10n.tr("Localizable", "native_home.notifications.title") }
+    }
     public enum OtherDevices {
       /// Assign area
       public static var assignArea: String { return L10n.tr("Localizable", "native_home.other_devices.assign_area") }
@@ -6286,6 +6298,36 @@ public enum L10n {
         }
       }
     }
+    public enum Search {
+      /// Search entities, devices, areas and pages
+      public static var prompt: String { return L10n.tr("Localizable", "native_home.search.prompt") }
+      /// Search
+      public static var title: String { return L10n.tr("Localizable", "native_home.search.title") }
+      public enum Scope {
+        /// All
+        public static var all: String { return L10n.tr("Localizable", "native_home.search.scope.all") }
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.search.scope.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.search.scope.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.search.scope.entities") }
+        /// Pages
+        public static var pages: String { return L10n.tr("Localizable", "native_home.search.scope.pages") }
+      }
+      public enum Section {
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.search.section.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.search.section.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.search.section.entities") }
+        /// Pages
+        public static var pages: String { return L10n.tr("Localizable", "native_home.search.section.pages") }
+        /// Settings
+        public static var settings: String { return L10n.tr("Localizable", "native_home.search.section.settings") }
+      }
+    }
     public enum Security {
       /// Active alerts
       public static var activeAlerts: String { return L10n.tr("Localizable", "native_home.security.active_alerts") }
@@ -6297,6 +6339,92 @@ public enum L10n {
       public static var humidity: String { return L10n.tr("Localizable", "native_home.sensor.humidity") }
       /// Temperature
       public static var temperature: String { return L10n.tr("Localizable", "native_home.sensor.temperature") }
+    }
+    public enum Settings {
+      public enum Companion {
+        /// Companion app
+        public static var title: String { return L10n.tr("Localizable", "native_home.settings.companion.title") }
+      }
+      public enum Page {
+        public enum About {
+          /// Version information, credit, and more
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.about.description") }
+          /// About
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.about.title") }
+        }
+        public enum Apps {
+          /// Run extra applications next to Home Assistant
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.apps.description") }
+          /// Apps
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.apps.title") }
+        }
+        public enum Areas {
+          /// Manage locations in and around your house
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.areas.description") }
+          /// Areas, labels & zones
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.areas.title") }
+        }
+        public enum Automations {
+          /// Automations, scenes, scripts, and blueprints
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.automations.description") }
+          /// Automations & scenes
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.automations.title") }
+        }
+        public enum Cloud {
+          /// Access your system away from home. Control your home with Google Home and Alexa.
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.cloud.description") }
+          /// Home Assistant Link
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.cloud.title") }
+        }
+        public enum Connectivity {
+          /// Communication protocols and radios for your devices
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.connectivity.description") }
+          /// Connectivity
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.connectivity.title") }
+        }
+        public enum Dashboards {
+          /// Organize how you interact with your home
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.dashboards.description") }
+          /// Dashboards
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.dashboards.title") }
+        }
+        public enum Devices {
+          /// Integrations, devices, entities, and helpers
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.devices.description") }
+          /// Devices & services
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.devices.title") }
+        }
+        public enum Marketplace {
+          /// Install community integrations, dashboard content, themes, and templates
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.marketplace.description") }
+          /// Marketplace
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.marketplace.title") }
+        }
+        public enum People {
+          /// Manage who can access your home
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.people.description") }
+          /// People
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.people.title") }
+        }
+        public enum System {
+          /// Create backups, check logs, or reboot your system
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.system.description") }
+          /// System
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.system.title") }
+        }
+        public enum Tools {
+          /// Inspect and debug your system
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.tools.description") }
+          /// Tools
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.tools.title") }
+        }
+        public enum VoiceAssistants {
+          /// Manage your voice assistants
+          public static var description: String { return L10n.tr("Localizable", "native_home.settings.page.voice_assistants.description") }
+          /// Voice assistants
+          public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.voice_assistants.title") }
+        }
+      }
     }
     public enum Starting {
       /// Home Assistant is starting, please wait…

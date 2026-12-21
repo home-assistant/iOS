@@ -170,12 +170,14 @@ struct NativeHomeRouterTests {
     @Test func aLinkToAPageTheAppDrawsMovesTheAppThere() async {
         let fixture = makeFixture()
         fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.isShowingNotifications = true
 
         fixture.router.open(address: "/lovelace/garden?edit=1")
         await settle()
 
         #expect(fixture.moves() == ["/lovelace/garden"])
         #expect(fixture.router.areaSheet == nil)
+        #expect(!fixture.router.isShowingNotifications)
         #expect(fixture.router.unsupportedAction == nil)
     }
 
