@@ -1,3 +1,4 @@
+import SFSafeSymbols
 import SwiftUI
 
 /// Stands a spinner in a bar item's place while what a dashboard draws was saved from the last
@@ -31,7 +32,7 @@ struct NativeHomeConnectingIndicator: ViewModifier {
         Color.clear
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Image(systemName: "ellipsis")
+                    Image(systemSymbol: .ellipsis)
                         .modifier(NativeHomeConnectingIndicator(message: "Connecting…"))
                 }
             }
