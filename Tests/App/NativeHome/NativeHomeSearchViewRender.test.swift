@@ -149,6 +149,6 @@ struct NativeHomeSearchViewRenderTests {
             components: ["cloud", "zone"],
             user: DashboardUser(id: "u", isAdmin: true)
         ))
-            .first { $0.title == page.title }
+        .first { $0.title == page.title }
     }
 }

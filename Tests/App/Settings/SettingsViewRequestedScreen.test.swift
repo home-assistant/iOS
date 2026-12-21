@@ -28,5 +28,9 @@ struct SettingsViewRequestedScreenTests {
 
         let pushed = await driver.waitUntil { driver.depth > root }
         #expect(pushed)
+        // Shown, the request is gone: left behind, it opened the settings on that screen every
+        // time after.
+        let cleared = await driver.waitUntil { presenter.requestedItem == nil }
+        #expect(cleared)
     }
 }
