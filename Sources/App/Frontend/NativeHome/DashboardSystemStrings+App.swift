@@ -318,6 +318,51 @@ extension DashboardSystemStrings {
         strings.voiceTextToSpeech = L10n.NativeHome.System.voiceTextToSpeech
         strings.voiceTitle = L10n.NativeHome.System.voiceTitle
         strings.voiceWakeWord = L10n.NativeHome.System.voiceWakeWord
+        strings.yamlCheckConfig = L10n.NativeHome.System.yamlCheckConfig
+        strings.yamlCheckHeading = L10n.NativeHome.System.yamlCheckHeading
+        strings.yamlCheckIntroduction = L10n.NativeHome.System.yamlCheckIntroduction
+        strings.yamlErrors = L10n.NativeHome.System.yamlErrors
+        strings.yamlInvalid = L10n.NativeHome.System.yamlInvalid
+        strings.yamlReloadAll = L10n.NativeHome.System.yamlReloadAll
+        strings.yamlReloadCore = L10n.NativeHome.System.yamlReloadCore
+        strings.yamlReloadHeading = L10n.NativeHome.System.yamlReloadHeading
+        strings.yamlReloadIntroduction = L10n.NativeHome.System.yamlReloadIntroduction
+        strings.yamlReloadNames = [
+            "group": L10n.NativeHome.System.YamlReload.group,
+            "automation": L10n.NativeHome.System.YamlReload.automation,
+            "script": L10n.NativeHome.System.YamlReload.script,
+            "scene": L10n.NativeHome.System.YamlReload.scene,
+            "person": L10n.NativeHome.System.YamlReload.person,
+            "zone": L10n.NativeHome.System.YamlReload.zone,
+            "input_boolean": L10n.NativeHome.System.YamlReload.inputBoolean,
+            "input_button": L10n.NativeHome.System.YamlReload.inputButton,
+            "input_text": L10n.NativeHome.System.YamlReload.inputText,
+            "input_number": L10n.NativeHome.System.YamlReload.inputNumber,
+            "input_datetime": L10n.NativeHome.System.YamlReload.inputDatetime,
+            "input_select": L10n.NativeHome.System.YamlReload.inputSelect,
+            "template": L10n.NativeHome.System.YamlReload.template,
+            "universal": L10n.NativeHome.System.YamlReload.universal,
+            "rest": L10n.NativeHome.System.YamlReload.rest,
+            "command_line": L10n.NativeHome.System.YamlReload.commandLine,
+            "filter": L10n.NativeHome.System.YamlReload.filter,
+            "statistics": L10n.NativeHome.System.YamlReload.statistics,
+            "generic": L10n.NativeHome.System.YamlReload.generic,
+            "generic_thermostat": L10n.NativeHome.System.YamlReload.genericThermostat,
+            "homekit": L10n.NativeHome.System.YamlReload.homekit,
+            "min_max": L10n.NativeHome.System.YamlReload.minMax,
+            "history_stats": L10n.NativeHome.System.YamlReload.historyStats,
+            "trend": L10n.NativeHome.System.YamlReload.trend,
+            "ping": L10n.NativeHome.System.YamlReload.ping,
+            "filesize": L10n.NativeHome.System.YamlReload.filesize,
+            "telegram": L10n.NativeHome.System.YamlReload.telegram,
+            "smtp": L10n.NativeHome.System.YamlReload.smtp,
+            "mqtt": L10n.NativeHome.System.YamlReload.mqtt,
+            "rpi_gpio": L10n.NativeHome.System.YamlReload.rpiGpio,
+            "timer": L10n.NativeHome.System.YamlReload.timer,
+            "themes": L10n.NativeHome.System.YamlReload.themes,
+        ]
+        strings.yamlValid = L10n.NativeHome.System.yamlValid
+        strings.yamlWarnings = L10n.NativeHome.System.yamlWarnings
         return strings
     }
 }

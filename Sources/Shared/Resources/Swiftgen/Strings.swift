@@ -6959,6 +6959,28 @@ public enum L10n {
       public static var voiceTitle: String { return L10n.tr("Localizable", "native_home.system.voice_title") }
       /// Wake word engine
       public static var voiceWakeWord: String { return L10n.tr("Localizable", "native_home.system.voice_wake_word") }
+      /// Check configuration
+      public static var yamlCheckConfig: String { return L10n.tr("Localizable", "native_home.system.yaml_check_config") }
+      /// Check and restart
+      public static var yamlCheckHeading: String { return L10n.tr("Localizable", "native_home.system.yaml_check_heading") }
+      /// A basic validation of the configuration is automatically done before restarting. The basic validation ensures the YAML configuration doesn't have errors which will prevent Home Assistant or any integration from starting. It's also possible to only do the basic validation check without restarting.
+      public static var yamlCheckIntroduction: String { return L10n.tr("Localizable", "native_home.system.yaml_check_introduction") }
+      /// Configuration errors
+      public static var yamlErrors: String { return L10n.tr("Localizable", "native_home.system.yaml_errors") }
+      /// Configuration invalid!
+      public static var yamlInvalid: String { return L10n.tr("Localizable", "native_home.system.yaml_invalid") }
+      /// All YAML configuration
+      public static var yamlReloadAll: String { return L10n.tr("Localizable", "native_home.system.yaml_reload_all") }
+      /// Location & customizations
+      public static var yamlReloadCore: String { return L10n.tr("Localizable", "native_home.system.yaml_reload_core") }
+      /// YAML configuration reloading
+      public static var yamlReloadHeading: String { return L10n.tr("Localizable", "native_home.system.yaml_reload_heading") }
+      /// Some parts of Home Assistant can reload without requiring a restart. Selecting one of the options below will unload their current YAML configuration and load the new one.
+      public static var yamlReloadIntroduction: String { return L10n.tr("Localizable", "native_home.system.yaml_reload_introduction") }
+      /// Configuration will not prevent Home Assistant from starting!
+      public static var yamlValid: String { return L10n.tr("Localizable", "native_home.system.yaml_valid") }
+      /// Configuration warnings
+      public static var yamlWarnings: String { return L10n.tr("Localizable", "native_home.system.yaml_warnings") }
       public enum BackupLastSuccessful {
         /// Last successful automatic backup %1$@ and stored in %2$li location.
         public static func one(_ p1: Any, _ p2: Int) -> String {
@@ -7036,6 +7058,72 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.system.voice_exposed_entities.other", p1)
         }
+      }
+      public enum YamlReload {
+        /// Automations
+        public static var automation: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.automation") }
+        /// Command line entities
+        public static var commandLine: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.command_line") }
+        /// File size entities
+        public static var filesize: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.filesize") }
+        /// Filter entities
+        public static var filter: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.filter") }
+        /// Generic IP camera entities
+        public static var generic: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.generic") }
+        /// Generic thermostat entities
+        public static var genericThermostat: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.generic_thermostat") }
+        /// Groups, group entities, and notify services
+        public static var group: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.group") }
+        /// History stats entities
+        public static var historyStats: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.history_stats") }
+        /// HomeKit
+        public static var homekit: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.homekit") }
+        /// Input booleans
+        public static var inputBoolean: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_boolean") }
+        /// Input buttons
+        public static var inputButton: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_button") }
+        /// Input datetimes
+        public static var inputDatetime: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_datetime") }
+        /// Input numbers
+        public static var inputNumber: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_number") }
+        /// Input selects
+        public static var inputSelect: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_select") }
+        /// Input texts
+        public static var inputText: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.input_text") }
+        /// Min/max entities
+        public static var minMax: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.min_max") }
+        /// Manually configured MQTT entities
+        public static var mqtt: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.mqtt") }
+        /// People
+        public static var person: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.person") }
+        /// Ping binary sensor entities
+        public static var ping: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.ping") }
+        /// REST entities and notify services
+        public static var rest: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.rest") }
+        /// Raspberry Pi GPIO entities
+        public static var rpiGpio: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.rpi_gpio") }
+        /// Scenes
+        public static var scene: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.scene") }
+        /// Scripts
+        public static var script: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.script") }
+        /// SMTP notify services
+        public static var smtp: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.smtp") }
+        /// Statistics entities
+        public static var statistics: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.statistics") }
+        /// Telegram notify services
+        public static var telegram: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.telegram") }
+        /// Template entities
+        public static var template: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.template") }
+        /// Themes
+        public static var themes: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.themes") }
+        /// Timers
+        public static var timer: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.timer") }
+        /// Trend entities
+        public static var trend: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.trend") }
+        /// Universal media player entities
+        public static var universal: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.universal") }
+        /// Zones
+        public static var zone: String { return L10n.tr("Localizable", "native_home.system.yaml_reload.zone") }
       }
     }
     public enum Tile {

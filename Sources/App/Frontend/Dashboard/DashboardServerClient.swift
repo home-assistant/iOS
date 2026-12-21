@@ -541,7 +541,7 @@ struct DashboardServerClient {
     /// system pages' hidden App Intent. The log file is read over REST, as the frontend reads it.
     func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
         guard let command = Self.command(for: request) else {
-            return await errorLog()
+            return request == .checkConfiguration ? await checkConfiguration() : await errorLog()
         }
         do {
             let reply = try await SystemAppIntent(
@@ -561,7 +561,7 @@ struct DashboardServerClient {
         switch request {
         case .coreConfiguration: .serverConfiguration
         case .systemLog: .systemLog
-        case .errorLog: nil
+        case .errorLog, .checkConfiguration: nil
         case .network: .network
         case .networkURLs: .networkURLs
         case .hardware: .hardwareInfo
@@ -580,6 +580,21 @@ struct DashboardServerClient {
         case .statisticIds: .statisticIds
         case .validateStatistics: .validateStatistics
         case .fireEvent: .fireEvent
+        }
+    }
+
+    /// Checks the YAML configuration (`POST /api/config/core/check_config`), as the frontend does.
+    private func checkConfiguration() async -> Result<HADashboardValue, DashboardPanelError> {
+        do {
+            let data = try await HomeAssistantRESTClient.send(
+                server: server,
+                method: .post,
+                path: ["config", "core", "check_config"]
+            )
+            return .success((try? HADashboardValue(json: data)) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: checking the configuration failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
         }
     }
 
