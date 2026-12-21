@@ -486,7 +486,7 @@ struct NativeHomeViewModelTests {
                     == .dashboard(urlPath: "rooms", viewPath: "second")
             )
             #expect(viewModel.location(forAddress: "/rooms") == .dashboard(urlPath: "rooms", viewPath: nil))
-            #expect(viewModel.location(forAddress: "/energy") == nil)
+            #expect(viewModel.location(forAddress: "/hacs") == nil)
             #expect(viewModel.location(forAddress: "/") == nil)
             viewModel.stop()
         }
@@ -559,8 +559,26 @@ struct NativeHomeViewModelTests {
             perform(.confirm(confirmation))
             #expect(viewModel.router.confirmation == confirmation)
 
-            perform(.openURL("/energy"))
-            #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/energy"))
+            perform(.openURL("/hacs"))
+            #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
+
+            perform(.homePanel(["home_panel": ["type": "custom"]]))
+            #expect(
+                viewModel.router.unsupportedAction?.message
+                    == L10n.NativeHome.Unsupported.action("fire-dom-event")
+            )
+
+            perform(.navigate(path: "/rooms/second", origin: .card))
+            let pushed = await waitUntil { viewModel.router.path.last == "/rooms/second" }
+            #expect(pushed)
+            viewModel.stop()
+        }
+    }
+
+    @Test func theHomesOwnCardsAskForTheSettingsPagesTheyLeadTo() async throws {
+        try await withViewModel { _, viewModel in
+            await viewModel.start()
+            let perform = viewModel.context.perform
 
             perform(.homePanel(["home_panel": ["type": "add_integration"]]))
             #expect(
@@ -573,16 +591,6 @@ struct NativeHomeViewModelTests {
                 viewModel.router.unsupportedAction?.message
                     == L10n.NativeHome.Unsupported.page("/config/devices/device/device-1")
             )
-
-            perform(.homePanel(["home_panel": ["type": "custom"]]))
-            #expect(
-                viewModel.router.unsupportedAction?.message
-                    == L10n.NativeHome.Unsupported.action("fire-dom-event")
-            )
-
-            perform(.navigate(path: "/rooms/second", origin: .card))
-            let pushed = await waitUntil { viewModel.router.path.last == "/rooms/second" }
-            #expect(pushed)
             viewModel.stop()
         }
     }

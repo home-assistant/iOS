@@ -297,7 +297,7 @@ struct NativeHomePageRenderTests {
     }
 
     @Test func aPageWithNoNativeVersionIsSaidOnceThePagesAreKnown() async throws {
-        try await withPage(address: "/energy", installsAPI: false) { stub, viewModel, driver, _ in
+        try await withPage(address: "/hacs", installsAPI: false) { stub, viewModel, driver, _ in
             #expect(!viewModel.knowsThePages)
             #expect(driver.views(of: UIActivityIndicatorView.self).isEmpty == false)
 

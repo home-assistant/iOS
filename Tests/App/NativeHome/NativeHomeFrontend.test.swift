@@ -18,15 +18,15 @@ struct NativeHomeFrontendTests {
             await viewModel.start()
 
             try frontend.open(
-                inline: #require(URL(string: "http://homeassistant.local:8123/energy?tab=1")),
+                inline: #require(URL(string: "http://homeassistant.local:8123/hacs?tab=1")),
                 avoidUnnecessaryReload: false
             )
             let said = await waitUntil { viewModel.router.unsupportedAction != nil }
             #expect(said)
-            #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/energy"))
+            #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
             viewModel.router.unsupportedAction = nil
 
-            try frontend.openPanel(#require(URL(string: "http://homeassistant.local:8123/config")))
+            try frontend.openPanel(#require(URL(string: "http://homeassistant.local:8123/hacs/repository/1")))
             let saidAgain = await waitUntil { viewModel.router.unsupportedAction != nil }
             #expect(saidAgain)
         }
@@ -72,7 +72,7 @@ struct NativeHomeFrontendTests {
             viewModel.router.onMove = { moves.append($0) }
 
             frontend.restore(address: "")
-            frontend.restore(address: "/energy")
+            frontend.restore(address: "/hacs")
             frontend.restore(address: "/home/areas-kitchen")
             let moved = await waitUntil { moves == ["/home/areas-kitchen"] }
             #expect(moved)
