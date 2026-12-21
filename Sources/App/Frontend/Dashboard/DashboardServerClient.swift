@@ -248,6 +248,23 @@ struct DashboardServerClient {
         return HADashboardValue(jsonText: reply)?[entityId]?.stringValue
     }
 
+    /// Where an add-on's interface is served on the server and a session that lets a web view
+    /// load it, keeping alive the session from last time when there is one.
+    func addonIngress(slug: String, session: String?) async -> (path: String, session: String)? {
+        do {
+            let reply = try await GetAddonIngressAppIntent(serverId: serverId, slug: slug, session: session)
+                .perform().value
+            let value = HADashboardValue(jsonText: reply)
+            guard let path = value?["url"]?.stringValue, let session = value?["session"]?.stringValue else {
+                return nil
+            }
+            return (path, session)
+        } catch {
+            Current.Log.error("Dashboard: opening the add-on \(slug) failed: \(error)")
+            return nil
+        }
+    }
+
     /// A script as it was written: its description and the fields it asks for.
     func scriptConfiguration(of entityId: String) async -> HADashboardValue? {
         let reply = try? await GetScriptConfigurationAppIntent(serverId: serverId, entityId: entityId)
