@@ -6,6 +6,7 @@ import SwiftUI
 /// the cancel button ends the auth flow, and name conflicts surface inline via the request's `errorMessage`.
 struct DeviceNameView: View {
     @ObservedObject var request: OnboardingDeviceNameRequest
+    var useSimulatorName = Current.isDebug
     @State private var deviceName: String = ""
 
     var body: some View {
@@ -50,13 +51,11 @@ struct DeviceNameView: View {
             }
         }
         .onAppear {
-            #if DEBUG
-            if !Current.isRunningTests {
+            if useSimulatorName {
                 deviceName = "Simulator \(UUID().uuidString.prefix(4))"
-                return
+            } else {
+                deviceName = Current.device.deviceName()
             }
-            #endif
-            deviceName = Current.device.deviceName()
         }
         .onDisappear {
             request.cancel()

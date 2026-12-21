@@ -25,11 +25,22 @@ struct DeviceNameViewTests {
         defer { Current.device.deviceName = previous }
 
         let request = OnboardingDeviceNameRequest(onSave: { _, _ in }, onCancel: {})
-        let driver = await show(request)
+        let view = DeviceNameView(request: request, useSimulatorName: false)
+        let driver = await SwiftUIScreenDriver.show(view, size: CGSize(width: 390, height: 844))
         defer { driver.close() }
 
         let field = try #require(driver.views(of: UITextField.self).first)
         #expect(field.text == "Office Mac")
+    }
+
+    @Test func suggestsASimulatorNameInDebugBuilds() async throws {
+        let request = OnboardingDeviceNameRequest(onSave: { _, _ in }, onCancel: {})
+        let driver = await show(request)
+        defer { driver.close() }
+
+        let name = try #require(driver.views(of: UITextField.self).first?.text)
+        #expect(name.hasPrefix("Simulator "))
+        #expect(name.count == "Simulator ".count + 4)
     }
 
     @Test func savesTheNameAndExplainsARejection() async throws {
