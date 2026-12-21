@@ -294,19 +294,15 @@ final class HomeAssistantViewTests: XCTestCase {
         sut.sidebar.onNavigate?("/energy")
         XCTAssertEqual(overlayState.currentPath, "/energy")
 
+        sut.tabBar.onQuickSearch?()
+        XCTAssertTrue(router.isShowingSearch)
+        XCTAssertNil(router.unsupportedAction)
+
         sut.tabBar.onAssist?(nil)
         XCTAssertNotNil(router.assist)
-        XCTAssertNil(sut.webViewController)
-
-        sut.tabBar.onQuickSearch?()
-        XCTAssertEqual(router.unsupportedAction?.message, L10n.NativeHome.Unsupported.feature(L10n.TabBar.Item.search))
-        router.unsupportedAction = nil
 
         sut.sidebar.onShowNotifications?()
-        XCTAssertEqual(
-            router.unsupportedAction?.message,
-            L10n.NativeHome.Unsupported.feature(L10n.Mac.Sidebar.notifications)
-        )
+        XCTAssertTrue(router.isShowingNotifications)
         XCTAssertNil(sut.webViewController)
     }
 

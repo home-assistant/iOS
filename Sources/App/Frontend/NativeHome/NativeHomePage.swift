@@ -16,6 +16,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
     /// What the page is called where the app lists it, for the note that says it is not drawn.
     private let title: String
     private let barItems: BarItems
+    /// What this page's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -29,12 +31,13 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
         self.barItems = barItems()
     }
 
-    /// The menu at the end of a built-in page's bar.
+    /// The menu at the end of a built-in page's bar: notifications, settings and the rest.
     private var menuItem: NativeHomeMenuItem {
         NativeHomeMenuItem(
             viewModel: viewModel,
             editTitle: nil,
-            onEdit: {}
+            onEdit: {},
+            notificationsSourceID: notificationsSourceID
         )
     }
 

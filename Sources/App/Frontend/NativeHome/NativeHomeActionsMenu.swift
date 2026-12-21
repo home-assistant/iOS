@@ -2,9 +2,10 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// What the frontend keeps in a dashboard's overflow menu and in its sidebar: Assist and the editor
-/// of the page on screen. Assist is a screen of the app's; the editor has no native version yet,
-/// and says so.
+/// What the frontend keeps in a dashboard's overflow menu and in its sidebar: its search, Assist
+/// and the editor of the page on screen. Assist is a screen of the app's; search and the editor
+/// have no native version yet, and say so. The server's notifications have a bell of their own in
+/// the bar, before this menu.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
@@ -13,6 +14,11 @@ struct NativeHomeActionsMenu: View {
 
     var body: some View {
         Menu {
+            Button {
+                viewModel.showSearch()
+            } label: {
+                Label(L10n.NativeHome.Menu.search, systemSymbol: .magnifyingglass)
+            }
             if viewModel.hasAssist {
                 Button {
                     viewModel.showAssist()

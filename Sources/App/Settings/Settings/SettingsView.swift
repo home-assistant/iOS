@@ -1,3 +1,4 @@
+import Combine
 import Shared
 import SwiftUI
 
@@ -14,6 +15,9 @@ struct SettingsView: View {
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    /// The screens pushed over the first one.
+    @State private var path: [SettingsItem] = []
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
@@ -134,11 +138,20 @@ struct SettingsView: View {
     // MARK: - iOS List View
 
     private var iOSView: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             iOSListContent
                 .navigationDestination(for: SettingsItem.self) { item in
                     item.destinationView
                 }
+        }
+        // A screen asked for from elsewhere (the native home's search) is shown straight away.
+        .onReceive(appSettingsPresenter?.$requestedItem.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) {
+            item in
+            guard let item else {
+                return
+            }
+            path = [item]
+            appSettingsPresenter?.requestedItem = nil
         }
     }
 

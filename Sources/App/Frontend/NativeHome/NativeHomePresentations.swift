@@ -1,8 +1,9 @@
 import Shared
 import SwiftUI
 
-/// What a tap on a native dashboard presents over it: an entity's details, Assist, the question an
-/// action asks before it runs, and the alert for what has no native version yet.
+/// What a tap on a native dashboard presents over it: an entity's details, the server's
+/// notifications, Assist, the question an action asks before it runs, and the alert for what has
+/// no native version yet.
 ///
 /// A sheet presents from the screen on top. The pages, a page shown over them and the sheet over
 /// either all carry this modifier, and each only answers while it is the one on top.
@@ -69,6 +70,30 @@ struct NativeHomePresentations: ViewModifier {
                 ) {
                     viewModel.router.assist = nil
                 }
+            }
+            // The search, which the tab bar's search button and the menu open.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isShowingSearch },
+                set: { viewModel.router.isShowingSearch = $0 }
+            )) {
+                NativeHomeSearchView(viewModel: viewModel)
+                    .nativeHomeEnvironment(viewModel)
+            }
+            // The server's notifications, where the frontend has a panel beside its sidebar.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isShowingNotifications },
+                set: { viewModel.router.isShowingNotifications = $0 }
+            )) {
+                NativeHomeNotificationsView(viewModel: viewModel)
+                    .modify { view in
+                        // Out of the bell in the bar, and back into it, where a bar's item can
+                        // be what a screen grows out of.
+                        if #available(iOS 26.0, *), let sourceID = viewModel.router.notificationsSourceID {
+                            view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
+                        } else {
+                            view
+                        }
+                    }
             }
             // The alerts, unless an entity's details or a camera are up: an alert is said from
             // whatever is on top, and the details carry their own.
