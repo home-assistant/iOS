@@ -1410,7 +1410,6 @@ Aktuálně je mTLS podporováno jen v systému iOS 17+. Může způsobovat probl
 "notifications_configurator.identifier" = "Identifikátor";
 "notifications_configurator.new_action.title" = "Nová akce";
 "notifications_configurator.settings.footer" = "Identifikátor musí obsahovat jen velká písmena a podtržítka. Musí být jedinečné pro aplikaci.";
-"notifications_configurator.settings.footer.id_set" = "Identifikátor nelze po vytvoření změnit. Chcete-li změnit identifikátor, musíte akci smazat a znovu vytvořit.";
 "notifications_configurator.settings.header" = "Nastavení";
 "ohf_branding.caption" = "PROJEKT OD";
 "ok_label" = "OK";
@@ -1735,7 +1734,6 @@ Home Assistant je open source, chrání soukromí a běží lokálně u vás dom
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Odebrat";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Odebrat certifikát?";
 "settings.connection_section.cloud_link_overrides_external" = "Při připojení přes %@ nebude použita externí adresa URL. Není nutné ji nastavovat, pokud ji nechcete zakázat.";
-"settings.connection_section.cloud_overrides_external" = "Při připojování přes Cloud se externí URL nepoužívá. Není nutné ji nastavovat, pokud nechcete používat Cloud.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Dosažitelné";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Dosažitelné (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Výsledek";
@@ -2427,7 +2425,6 @@ Server odpovídá jen tehdy, když je aplikace otevřená, a přestane reagovat,
 "settings_details.notifications.categories.header" = "Kategorie";
 "settings_details.notifications.categories_synced.empty" = "Žádné synchronizované kategorie";
 "settings_details.notifications.categories_synced.footer" = "Kategorie definované v .yaml není možné upravit v zařízení.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Kategorie mohou být také definovány v konfiguraci .yaml.";
 "settings_details.notifications.categories_synced.header" = "Synchronizované kategorie";
 "settings_details.notifications.documentation" = "Dokumentace";
 "settings_details.notifications.force_close_warning.footer" = "Zobrazí oznámení při zavření aplikace, protože zavření zastaví aktualizace polohy a senzorů, dokud ji znovu neotevřete. Vyžaduje povolení k oznámením a přístup k poloze nastavený na \"Vždy\".";
@@ -2638,7 +2635,6 @@ Server odpovídá jen tehdy, když je aplikace otevřená, a přestane reagovat,
 "tab_bar.more.app_settings" = "Nastavení aplikace";
 "tab_bar.more.customize" = "Přizpůsobit";
 "tab_bar.more.edit_profile" = "Upravit profil";
-"tab_bar.more.home_assistant_settings" = "Nastavení Home Assistanta";
 "tab_bar.more.other_servers" = "Ostatní servery";
 "tab_bar.more.title" = "Více";
 "tags.allowed.delete_all" = "Smazat vše";

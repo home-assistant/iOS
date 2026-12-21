@@ -59,6 +59,12 @@ class NFCWriter: NSObject, NFCNDEFReaderSessionDelegate {
             queue: nil,
             invalidateAfterFirstRead: false
         )
+        // Where there is no NFC to write with, CoreNFC hands back no session at all, whatever the
+        // initializer's type says, rather than one that fails.
+        guard readerSession != nil else {
+            seal.reject(CoreNFC.NFCReaderError(.readerErrorUnsupportedFeature))
+            return
+        }
         readerSession.alertMessage = alertMessage
         readerSession.begin()
     }
