@@ -156,6 +156,49 @@ struct HACalendarsModelRefreshTests {
         ])
     }
 
+    @Test func noCalendarsSendsNoColorRequest() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+
+        let refreshed = await refresh(HACalendarsModel(), fixture, answer: .array([
+            .dictionary(entity("sensor.other")),
+        ]))
+
+        #expect(refreshed)
+        #expect(!fixture.connection.sentCommands.contains("config/entity_registry/get_entries"))
+        // swiftformat:disable:next hoistTry
+        #expect(try fixture.calendars().isEmpty)
+    }
+
+    @Test func aServerWithoutAnAPIKeepsTheStoredColors() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .internal)
+        }
+        let serverId = server.identifier.rawValue
+        try await fixture.database.write { db in
+            try HACalendar(
+                id: ServerEntity.uniqueId(serverId: serverId, entityId: "calendar.a"),
+                serverId: serverId,
+                entityId: "calendar.a",
+                name: "A",
+                backgroundColor: "#123456",
+                supportedFeatures: 0,
+                sortOrder: 0
+            ).insert(db)
+        }
+
+        try await HACalendarsModel().updateModel(
+            [HAEntity(data: .dictionary(entity("calendar.a"))), HAEntity(data: .dictionary(entity("calendar.b")))],
+            server: server
+        )
+
+        // swiftformat:disable:next hoistTry
+        #expect(try fixture.calendars().map(\.backgroundColor) == ["#123456", HACalendar.defaultColor(at: 1)])
+    }
+
     @Test func eventsComeFromTheServerAndFallBackToTheCache() async throws {
         let fixture = try Fixture()
         defer { fixture.restore() }
