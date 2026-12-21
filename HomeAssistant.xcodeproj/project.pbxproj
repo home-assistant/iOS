@@ -6504,7 +6504,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.0;
+				minimumVersion = 0.2.1;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -6528,7 +6528,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.6.0;
+				minimumVersion = 0.6.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

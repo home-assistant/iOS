@@ -7846,7 +7846,7 @@ public enum L10n {
             public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.advanced_users.title") }
           }
           public enum CustomCards {
-            /// Custom cards, like the ones from HACS, aren't supported.
+            /// Custom cards, like the ones from the Marketplace, aren't supported.
             public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.body") }
             /// No custom cards
             public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.title") }

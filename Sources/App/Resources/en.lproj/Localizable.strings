@@ -2540,7 +2540,7 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.app_labs.native_home.warning.advanced_users.body" = "We don't recommend it yet if your dashboards are heavily customized.";
 "settings.app_labs.native_home.warning.advanced_users.title" = "Not for advanced users";
 "settings.app_labs.native_home.warning.confirm" = "Turn on Native Home";
-"settings.app_labs.native_home.warning.custom_cards.body" = "Custom cards, like the ones from HACS, aren't supported.";
+"settings.app_labs.native_home.warning.custom_cards.body" = "Custom cards, like the ones from the Marketplace, aren't supported.";
 "settings.app_labs.native_home.warning.custom_cards.title" = "No custom cards";
 "settings.app_labs.native_home.warning.experiment.body" = "It's still being built and can change or break at any time.";
 "settings.app_labs.native_home.warning.experiment.title" = "It's an experiment";
