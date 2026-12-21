@@ -27,16 +27,17 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
                     .dashboardBarStyle()
                     .modifier(TopBar(views: views, selection: selection, onSelect: onSelect))
             case .bottomSegmented:
-                // Floating over the content, not a bar under it.
+                // A bar of the screen over the content's foot, which follows the tab bar down into
+                // the room it leaves when it shrinks on scroll.
                 content
                     .dashboardBarStyle()
-                    .safeAreaInset(edge: .bottom, spacing: .zero) {
+                    .modifier(BottomBar {
                         NativeDashboardViewPill(views: views, selection: selection, onSelect: onSelect)
-                    }
+                    })
             case .bottomMenu:
                 content
                     .dashboardBarStyle()
-                    .safeAreaInset(edge: .bottom, spacing: .zero) {
+                    .modifier(BottomBar {
                         NativeDashboardViewMenu(
                             title: title,
                             views: views,
@@ -48,7 +49,7 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
                         .frame(minHeight: 48)
                         .modifier(NativeHomeGlassPill())
                         .padding(.bottom, DesignSystem.Spaces.one)
-                    }
+                    })
             }
         }
     }
@@ -95,6 +96,21 @@ struct NativeDashboardViewPickerModifier: ViewModifier {
                             placement: .principal
                         )
                     }
+            }
+        }
+    }
+
+    /// Controls at the foot of the screen as a bar of it (`safeAreaBar`): the content scrolls under
+    /// them with the system's soft edge, and they sit on the safe area's edge, which moves down as
+    /// the tab bar shrinks on scroll.
+    private struct BottomBar<Bar: View>: ViewModifier {
+        @ViewBuilder let bar: () -> Bar
+
+        func body(content: Content) -> some View {
+            if #available(iOS 26.0, *) {
+                content.safeAreaBar(edge: .bottom, spacing: .zero, content: bar)
+            } else {
+                content.safeAreaInset(edge: .bottom, spacing: .zero, content: bar)
             }
         }
     }
