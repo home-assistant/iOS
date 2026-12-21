@@ -1410,7 +1410,6 @@ Tags werken op elk apparaat waarop Home Assistant is geïnstalleerd en dat de ha
 "notifications_configurator.identifier" = "Identifier";
 "notifications_configurator.new_action.title" = "Nieuwe actie";
 "notifications_configurator.settings.footer" = "De id mag alleen letters en underscores bevatten en in hoofdletters zijn. Het moet globaal uniek zijn voor de app.";
-"notifications_configurator.settings.footer.id_set" = "Identifier kan na het maken niet worden gewijzigd. Je moet de actie verwijderen en opnieuw maken om de ID te wijzigen.";
 "notifications_configurator.settings.header" = "Instellingen";
 "ohf_branding.caption" = "EEN PROJECT VAN DE";
 "ok_label" = "OK";
@@ -1735,7 +1734,6 @@ Home Assistant is open source, komt op voor privacy en draait lokaal bij jou in 
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Verwijder";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Certificaat verwijderen?";
 "settings.connection_section.cloud_link_overrides_external" = "Als je verbinding maakt via %@, wordt de externe URL niet gebruikt. Je hoeft die dan niet in te stellen, tenzij je dat wilt uitschakelen.";
-"settings.connection_section.cloud_overrides_external" = "Als je verbinding maakt via Cloud, wordt de externe URL niet gebruikt. Je hoeft die dan niet in te stellen, tenzij je Cloud wilt uitschakelen.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Bereikbaar";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Bereikbaar (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Resultaat";
@@ -2427,7 +2425,6 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "settings_details.notifications.categories.header" = "Categorieën";
 "settings_details.notifications.categories_synced.empty" = "Geen gesynchroniseerde categorieën";
 "settings_details.notifications.categories_synced.footer" = "Categorieën gedefinieerd in .yaml kunnen niet worden gewijzigd op het apparaat.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Categorieën kunnen ook worden gedefinieerd in de .yaml-configuratie.";
 "settings_details.notifications.categories_synced.header" = "Gesynchroniseerde categorieën";
 "settings_details.notifications.documentation" = "Documentatie";
 "settings_details.notifications.force_close_warning.footer" = "Toont een notificatie wanneer de app wordt gesloten, omdat sluiten de locatie- en sensorupdates stopt totdat je de app opnieuw opent. Hiervoor moeten meldingen zijn toegestaan en moet locatietoegang op 'Altijd' staan.";
@@ -2638,7 +2635,6 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "tab_bar.more.app_settings" = "App-instellingen";
 "tab_bar.more.customize" = "Pas aan";
 "tab_bar.more.edit_profile" = "Wijzig profiel";
-"tab_bar.more.home_assistant_settings" = "Home Assistant-instellingen";
 "tab_bar.more.other_servers" = "Andere servers";
 "tab_bar.more.title" = "Meer";
 "tags.allowed.delete_all" = "Verwijder alles";

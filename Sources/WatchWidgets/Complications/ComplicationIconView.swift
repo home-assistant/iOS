@@ -7,6 +7,14 @@ import WidgetKit
 struct ComplicationIconView: View {
     let complication: WatchWidgetComplicationSnapshot?
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var builtInLogoImage: Image? {
+        renderingMode == .fullColor
+            ? WatchWidgetComplicationSnapshot.logoImage
+            : WatchWidgetComplicationSnapshot.templateLogoImage
+    }
+
     var body: some View {
         if let iconImage = complication?.iconImage {
             iconImage
@@ -22,6 +30,11 @@ struct ComplicationIconView: View {
                 .scaledToFit()
                 .foregroundStyle(Color.haPrimary)
                 .padding(WatchWidgetConstants.Layout.assistIconPadding)
+        } else if let logoImage = builtInLogoImage {
+            logoImage
+                .resizable()
+                .scaledToFit()
+                .widgetAccentable()
         } else {
             Image(complication?.fallbackImageName ?? WatchWidgetConstants.logoAssetName)
                 .renderingMode(.original)

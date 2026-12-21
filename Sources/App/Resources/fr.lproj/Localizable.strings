@@ -1410,7 +1410,6 @@ Les balises fonctionneront sur tout appareil sur lequel Home Assistant est insta
 "notifications_configurator.identifier" = "Identifiant";
 "notifications_configurator.new_action.title" = "Nouvelle action";
 "notifications_configurator.settings.footer" = "L'identifiant doit contenir uniquement des lettres capitales et des tirets du bas. Il doit être unique à l'application.";
-"notifications_configurator.settings.footer.id_set" = "L'identifiant ne peut pas être changé après la création. Vous devez supprimer et recréer l'action pour changer l'identifiant.";
 "notifications_configurator.settings.header" = "Réglages";
 "ohf_branding.caption" = "A PROJECT FROM THE";
 "ok_label" = "OK";
@@ -1735,7 +1734,6 @@ Home Assistant est open source, défend la confidentialité et fonctionne locale
 "settings.connection_section.client_certificate.remove_confirmation.remove" = "Supprimer";
 "settings.connection_section.client_certificate.remove_confirmation.title" = "Supprimer le certificat ?";
 "settings.connection_section.cloud_link_overrides_external" = "When connecting via %@, the External URL will not be used. You do not need to configure one unless you want to disable it.";
-"settings.connection_section.cloud_overrides_external" = "Lors de la connexion via Cloud, l'URL externe ne sera pas utilisée. Vous n'avez pas besoin d'en configurer une, sauf si vous souhaitez désactiver Cloud.";
 "settings.connection_section.cloudhook.check_reachability.reachable" = "Accessible";
 "settings.connection_section.cloudhook.check_reachability.reachable_status_code" = "Accessible (HTTP %li)";
 "settings.connection_section.cloudhook.check_reachability.result" = "Résultat";
@@ -2427,7 +2425,6 @@ Le serveur répond uniquement lorsque l'application est ouverte et s'arrête lor
 "settings_details.notifications.categories.header" = "Catégories";
 "settings_details.notifications.categories_synced.empty" = "Aucune catégorie synchronisée";
 "settings_details.notifications.categories_synced.footer" = "Les catégories définies dans .yaml ne sont pas modifiables sur l'appareil.";
-"settings_details.notifications.categories_synced.footer_no_categories" = "Les catégories peuvent également être définies dans la configuration .yaml.";
 "settings_details.notifications.categories_synced.header" = "Catégories synchronisées";
 "settings_details.notifications.documentation" = "Documentation";
 "settings_details.notifications.force_close_warning.footer" = "Shows a notification when the app is closed, since closing stops location and sensor updates until you reopen it. Requires notifications permission and location access set to 'Always'.";
@@ -2638,7 +2635,6 @@ Le serveur répond uniquement lorsque l'application est ouverte et s'arrête lor
 "tab_bar.more.app_settings" = "App Settings";
 "tab_bar.more.customize" = "Customize";
 "tab_bar.more.edit_profile" = "Edit profile";
-"tab_bar.more.home_assistant_settings" = "Home Assistant Settings";
 "tab_bar.more.other_servers" = "Other servers";
 "tab_bar.more.title" = "More";
 "tags.allowed.delete_all" = "Tout supprimer";
