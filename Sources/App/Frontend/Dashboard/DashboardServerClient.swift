@@ -388,6 +388,28 @@ struct DashboardServerClient {
         }
     }
 
+    /// Follows a timer list's timers for as long as the stream is read: every timer after each
+    /// message, the first one all of them and each after it one timer that changed.
+    func timerListTimers(of entityId: String) -> AsyncStream<[HADashboardValue]> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            var timers: [HADashboardValue] = []
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .timerListItems,
+                data: ["entity_id": entityId]
+            ) { message in
+                timers = TimerListMessage.applying(message, to: timers)
+                continuation.yield(timers)
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
     /// Moves an item of a to-do list after another one. The error to say when it failed.
     func moveTodoItem(entityId: String, uid: String, previousUid: String?) async -> String? {
         do {
@@ -533,6 +555,54 @@ struct DashboardServerClient {
             Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
             return .failure(DashboardPanelError(message: error.localizedDescription))
         }
+    }
+
+    // MARK: - Recorder
+
+    /// Sends one of the recorder's reads, and hands back its reply. `nil` when the server could
+    /// not be asked.
+    private func recorder(_ command: DashboardServerCommand, _ message: [String: HADashboardValue]) async
+        -> HADashboardValue? {
+        do {
+            let reply = try await RecorderStatisticsAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: HADashboardValue.object(message).jsonText ?? "{}"
+            ).perform().value
+            return HADashboardValue(jsonText: reply)
+        } catch {
+            Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
+            return nil
+        }
+    }
+
+    /// The statistics a `statistics-graph` card draws, by statistic, oldest first.
+    func statisticsDuringPeriod(_ request: DashboardStatisticsRequest) async -> [String: [DashboardStatisticsPoint]]? {
+        guard let reply = await recorder(.statistics, request.message) else {
+            return nil
+        }
+        return (reply.objectValue ?? [:]).mapValues { ($0.arrayValue ?? []).compactMap(DashboardStatisticsPoint.init) }
+    }
+
+    /// The figures a `statistic` card shows, by their names.
+    func statisticDuringPeriod(_ request: DashboardStatisticRequest) async -> [String: Double]? {
+        guard let reply = await recorder(.statisticDuringPeriod, request.message) else {
+            return nil
+        }
+        return (reply.objectValue ?? [:]).compactMapValues(\.doubleValue)
+    }
+
+    /// What some statistics are called and measured in, by statistic.
+    func statisticsMetadata(_ statisticIds: [String]) async -> [String: DashboardStatisticMetadata] {
+        guard !statisticIds.isEmpty,
+              let reply = await recorder(.statisticsMetadata, ["statistic_ids": .array(statisticIds.map { .string($0) })])
+        else {
+            return [:]
+        }
+        return Dictionary(
+            (reply.arrayValue ?? []).compactMap(DashboardStatisticMetadata.init).map { ($0.statisticId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     // MARK: - Registries

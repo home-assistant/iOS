@@ -165,8 +165,12 @@ final class NativeHomeViewModel: ObservableObject {
             return history?[entityId]?.first?.state
         }
         context.loadStatistics = { await client.statistics(of: $0, hours: $1) }
+        context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
+        context.loadStatisticDuringPeriod = { await client.statisticDuringPeriod($0) }
+        context.loadStatisticsMetadata = { await client.statisticsMetadata($0) }
         context.forecasts = { client.forecasts(of: $0, type: $1) }
         context.todoItems = { client.todoItems(of: $0) }
+        context.timerListTimers = { client.timerListTimers(of: $0) }
         context.calendarEvents = { client.calendarEvents(of: $0, from: $1, to: $2) }
         context.renderTemplate = { client.renderTemplate($0) }
         context.changeCalendarEvent = { await client.changeCalendarEvent($0) }

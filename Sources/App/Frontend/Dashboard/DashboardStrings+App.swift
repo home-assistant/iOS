@@ -19,6 +19,90 @@ extension DashboardStrings {
         strings.moreInfoRelated = L10n.NativeHome.MoreInfo.related
         strings.moreInfoDetails = L10n.NativeHome.MoreInfo.details
         strings.moreInfoServiceInfo = L10n.NativeHome.MoreInfo.serviceInfo
+        strings.moreInfoDownloadSnapshot = L10n.NativeHome.MoreInfo.downloadSnapshot
+        strings.sirenMoreControls = L10n.NativeHome.MoreInfo.Siren.moreControls
+        strings.sirenTone = L10n.NativeHome.MoreInfo.Siren.tone
+        strings.sirenVolume = L10n.NativeHome.MoreInfo.Siren.volume
+        strings.sirenDuration = L10n.NativeHome.MoreInfo.Siren.duration
+        strings.turnOn = L10n.Component.StateToggle.turnOn
+        strings.turnOff = L10n.Component.StateToggle.turnOff
+        strings.calendarUpcomingEvents = L10n.NativeHome.MoreInfo.Calendar.upcomingEvents
+        strings.calendarNoUpcomingEvents = L10n.NativeHome.MoreInfo.Calendar.noEvents
+        strings.calendarToday = L10n.NativeHome.Calendar.today
+        strings.calendarTomorrow = L10n.NativeHome.MoreInfo.Calendar.tomorrow
+        strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
+        strings.conversationOpenAssist = L10n.NativeHome.MoreInfo.Conversation.openAssist
+        strings.climateTemperature = L10n.NativeHome.MoreInfo.Climate.temperature
+        strings.climateHumidity = L10n.NativeHome.MoreInfo.Climate.humidity
+        strings.climateHumidityTarget = L10n.NativeHome.MoreInfo.Climate.humidityTarget
+        strings.updateAutoUpdateTitle = L10n.NativeHome.MoreInfo.Update.AutoUpdate.title
+        strings.updateAutoUpdateText = L10n.NativeHome.MoreInfo.Update.AutoUpdate.text
+        strings.alarmDisarm = L10n.NativeHome.MoreInfo.Alarm.disarm
+        strings.historyLoading = L10n.NativeHome.Cards.History.loading
+        strings.statisticsLoading = L10n.NativeHome.Cards.Statistics.loading
+        strings.statisticsEmpty = L10n.NativeHome.Cards.Statistics.empty
+        strings.statisticType = { type in
+            switch type {
+            case .change: L10n.NativeHome.Cards.Statistics.`Type`.change
+            case .state: L10n.NativeHome.Cards.Statistics.`Type`.state
+            case .sum: L10n.NativeHome.Cards.Statistics.`Type`.sum
+            case .min: L10n.NativeHome.Cards.Statistics.`Type`.min
+            case .max: L10n.NativeHome.Cards.Statistics.`Type`.max
+            case .mean: L10n.NativeHome.Cards.Statistics.`Type`.mean
+            case .unknown: type.rawValue
+            }
+        }
+        strings.distributionAddEntities = L10n.NativeHome.Cards.Distribution.addEntities
+        strings.distributionNoData = L10n.NativeHome.Cards.Distribution.noData
+        strings.distributionDomainMismatch = { L10n.NativeHome.Cards.Distribution.domainMismatch($0) }
+        strings.distributionDeviceClassMismatch = { L10n.NativeHome.Cards.Distribution.deviceClassMismatch($0) }
+        strings.legendMore = L10n.NativeHome.Cards.Legend.more
+        strings.legendLess = L10n.NativeHome.Cards.Legend.less
+        strings.mapResetFocus = L10n.NativeHome.Map.resetFocus
+        strings.configurationError = L10n.NativeHome.Cards.Error.config
+        strings.configurationWarning = L10n.NativeHome.Cards.Error.configWarning
+        strings.todoList = with(TodoListCardStrings()) {
+            $0.uncheckedItems = L10n.NativeHome.Cards.TodoList.active
+            $0.noUncheckedItems = L10n.NativeHome.Cards.TodoList.noActive
+            $0.checkedItems = L10n.NativeHome.Cards.TodoList.completed
+            $0.noStatusItems = L10n.NativeHome.Cards.TodoList.noStatus
+            $0.clearItems = L10n.NativeHome.Cards.TodoList.clearItems
+            $0.addItem = L10n.NativeHome.Cards.TodoList.addItem
+            $0.today = L10n.NativeHome.Cards.TodoList.today
+            $0.reorderItems = L10n.NativeHome.Cards.TodoList.reorder
+            $0.exitReorderItems = L10n.NativeHome.Cards.TodoList.exitReorder
+            $0.deleteItem = L10n.NativeHome.Cards.TodoList.deleteItem
+            $0.deleteConfirmTitle = L10n.NativeHome.Cards.TodoList.deleteConfirmTitle
+            $0.deleteConfirmText = { L10n.NativeHome.Cards.TodoList.deleteConfirmText($0) }
+            $0.delete = L10n.NativeHome.Cards.TodoList.delete
+        }
+        strings.calendarCard = with(CalendarCardStrings()) {
+            $0.today = L10n.NativeHome.Cards.Calendar.today
+            $0.allDay = L10n.NativeHome.Cards.Calendar.allDay
+            $0.noEvents = L10n.NativeHome.Cards.Calendar.noEvents
+            $0.addEvent = L10n.NativeHome.Cards.Calendar.addEvent
+            $0.previous = L10n.NativeHome.Cards.Calendar.previous
+            $0.next = L10n.NativeHome.Cards.Calendar.next
+            $0.month = L10n.NativeHome.Cards.Calendar.month
+            $0.day = L10n.NativeHome.Cards.Calendar.day
+            $0.list = L10n.NativeHome.Cards.Calendar.list
+        }
+        strings.timerList = with(TimerListCardStrings()) {
+            $0.addTimer = L10n.NativeHome.Cards.TimerList.addTimer
+            $0.noTimers = L10n.NativeHome.Cards.TimerList.noTimers
+            $0.pausedName = { L10n.NativeHome.Cards.TimerList.pausedName($0) }
+            $0.finishedName = { L10n.NativeHome.Cards.TimerList.finishedName($0) }
+            $0.addMinute = L10n.NativeHome.Cards.TimerList.addMinute
+            $0.addMinuteShort = L10n.NativeHome.Cards.TimerList.addMinuteShort
+            $0.pause = L10n.NativeHome.Cards.TimerList.pause
+            $0.resume = L10n.NativeHome.Cards.TimerList.resume
+            $0.cancel = L10n.NativeHome.Cards.TimerList.cancel
+            $0.remove = L10n.NativeHome.Cards.TimerList.remove
+            $0.unavailable = L10n.NativeHome.Cards.TimerList.unavailable
+            $0.start = L10n.NativeHome.Cards.TimerList.start
+            $0.name = L10n.NativeHome.Cards.TimerList.name
+            $0.duration = L10n.NativeHome.Cards.TimerList.duration
+        }
         strings.moreInfoEditEntity = { domain in
             switch Domain(rawValue: domain) {
             case .automation: L10n.NativeHome.MoreInfo.Edit.automation

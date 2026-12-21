@@ -213,6 +213,9 @@ public class AppEnvironment {
             $0.enterCodeManually = L10n.Component.QrScanner.manualInput
             $0.submit = L10n.Component.QrScanner.submit
             $0.allDay = L10n.Component.Calendar.allDay
+            $0.previousMonth = L10n.Component.CalendarMonth.previousMonth
+            $0.nextMonth = L10n.Component.CalendarMonth.nextMonth
+            $0.calendarDayHasEvents = L10n.Component.CalendarMonth.hasEvents
             $0.showMore = L10n.Component.Distribution.showMore
             $0.showLess = L10n.Component.Distribution.showLess
             $0.previousTrack = L10n.Component.MediaControl.previous

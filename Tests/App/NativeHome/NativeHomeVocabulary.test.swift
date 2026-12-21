@@ -54,13 +54,14 @@ struct NativeHomeVocabularyTests {
         (.zones, "zone/list"),
         (.users, "config/auth/list"),
         (.automationConfiguration, "automation/config"),
+        (.statisticDuringPeriod, "recorder/statistic_during_period"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 61)
+        #expect(DashboardServerCommand.allCases.count == 62)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -86,6 +87,10 @@ struct NativeHomeVocabularyTests {
         ])
     }
 
+    @Test func theStatisticsCardsOnlyReadTheRecorder() {
+        #expect(RecorderStatisticsAppIntent.commands == [.statistics, .statisticDuringPeriod, .statisticsMetadata])
+    }
+
     @Test func serverComponentsAreNamedAsTheServerListsThem() {
         #expect(ServerComponent.allCases.map(\.rawValue) == ["energy", "usage_prediction", "conversation"])
     }
@@ -94,7 +99,7 @@ struct NativeHomeVocabularyTests {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
             "persistent_notification/subscribe", "todo/item/subscribe", "calendar/event/subscribe",
-            "render_template",
+            "render_template", "timer_list/item/subscribe",
         ])
     }
 }

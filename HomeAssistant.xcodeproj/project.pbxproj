@@ -846,6 +846,7 @@
 				AppIntents/Dashboard/MoveTodoItemAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
 				AppIntents/Dashboard/ProfileAppIntent.swift,
+				AppIntents/Dashboard/RecorderStatisticsAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,

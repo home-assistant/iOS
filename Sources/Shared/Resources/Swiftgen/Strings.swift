@@ -4638,6 +4638,142 @@ public enum L10n {
       /// Update event
       public static var updateEvent: String { return L10n.tr("Localizable", "native_home.calendar.update_event") }
     }
+    public enum Cards {
+      public enum Calendar {
+        /// Add event
+        public static var addEvent: String { return L10n.tr("Localizable", "native_home.cards.calendar.add_event") }
+        /// all-day
+        public static var allDay: String { return L10n.tr("Localizable", "native_home.cards.calendar.all_day") }
+        /// Day
+        public static var day: String { return L10n.tr("Localizable", "native_home.cards.calendar.day") }
+        /// List (7 days)
+        public static var list: String { return L10n.tr("Localizable", "native_home.cards.calendar.list") }
+        /// Month
+        public static var month: String { return L10n.tr("Localizable", "native_home.cards.calendar.month") }
+        /// Next
+        public static var next: String { return L10n.tr("Localizable", "native_home.cards.calendar.next") }
+        /// No events to display
+        public static var noEvents: String { return L10n.tr("Localizable", "native_home.cards.calendar.no_events") }
+        /// Previous
+        public static var previous: String { return L10n.tr("Localizable", "native_home.cards.calendar.previous") }
+        /// Today
+        public static var today: String { return L10n.tr("Localizable", "native_home.cards.calendar.today") }
+      }
+      public enum Distribution {
+        /// Add entities to display in the distribution chart
+        public static var addEntities: String { return L10n.tr("Localizable", "native_home.cards.distribution.add_entities") }
+        /// All entities must have the same device class. Found: %@
+        public static func deviceClassMismatch(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.cards.distribution.device_class_mismatch", String(describing: p1))
+        }
+        /// All entities must be from the same domain. Found: %@
+        public static func domainMismatch(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.cards.distribution.domain_mismatch", String(describing: p1))
+        }
+        /// No data to display. All entities are hidden or have zero values.
+        public static var noData: String { return L10n.tr("Localizable", "native_home.cards.distribution.no_data") }
+      }
+      public enum Error {
+        /// Configuration error
+        public static var config: String { return L10n.tr("Localizable", "native_home.cards.error.config") }
+        /// Configuration warning
+        public static var configWarning: String { return L10n.tr("Localizable", "native_home.cards.error.config_warning") }
+      }
+      public enum History {
+        /// Loading state history…
+        public static var loading: String { return L10n.tr("Localizable", "native_home.cards.history.loading") }
+      }
+      public enum Legend {
+        /// Less
+        public static var less: String { return L10n.tr("Localizable", "native_home.cards.legend.less") }
+        /// More
+        public static var more: String { return L10n.tr("Localizable", "native_home.cards.legend.more") }
+      }
+      public enum Statistics {
+        /// No statistics found.
+        public static var empty: String { return L10n.tr("Localizable", "native_home.cards.statistics.empty") }
+        /// Loading statistics…
+        public static var loading: String { return L10n.tr("Localizable", "native_home.cards.statistics.loading") }
+        public enum `Type` {
+          /// change
+          public static var change: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.change") }
+          /// max
+          public static var max: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.max") }
+          /// mean
+          public static var mean: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.mean") }
+          /// min
+          public static var min: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.min") }
+          /// state
+          public static var state: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.state") }
+          /// sum
+          public static var sum: String { return L10n.tr("Localizable", "native_home.cards.statistics.type.sum") }
+        }
+      }
+      public enum TimerList {
+        /// Add 1 minute
+        public static var addMinute: String { return L10n.tr("Localizable", "native_home.cards.timer_list.add_minute") }
+        /// +1:00
+        public static var addMinuteShort: String { return L10n.tr("Localizable", "native_home.cards.timer_list.add_minute_short") }
+        /// Add timer
+        public static var addTimer: String { return L10n.tr("Localizable", "native_home.cards.timer_list.add_timer") }
+        /// Cancel
+        public static var cancel: String { return L10n.tr("Localizable", "native_home.cards.timer_list.cancel") }
+        /// Duration
+        public static var duration: String { return L10n.tr("Localizable", "native_home.cards.timer_list.duration") }
+        /// %@ (finished)
+        public static func finishedName(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.cards.timer_list.finished_name", String(describing: p1))
+        }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.cards.timer_list.name") }
+        /// No active timers
+        public static var noTimers: String { return L10n.tr("Localizable", "native_home.cards.timer_list.no_timers") }
+        /// Pause
+        public static var pause: String { return L10n.tr("Localizable", "native_home.cards.timer_list.pause") }
+        /// %@ (paused)
+        public static func pausedName(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.cards.timer_list.paused_name", String(describing: p1))
+        }
+        /// Remove
+        public static var remove: String { return L10n.tr("Localizable", "native_home.cards.timer_list.remove") }
+        /// Resume
+        public static var resume: String { return L10n.tr("Localizable", "native_home.cards.timer_list.resume") }
+        /// Start
+        public static var start: String { return L10n.tr("Localizable", "native_home.cards.timer_list.start") }
+        /// Unavailable
+        public static var unavailable: String { return L10n.tr("Localizable", "native_home.cards.timer_list.unavailable") }
+      }
+      public enum TodoList {
+        /// Active
+        public static var active: String { return L10n.tr("Localizable", "native_home.cards.todo_list.active") }
+        /// Add item
+        public static var addItem: String { return L10n.tr("Localizable", "native_home.cards.todo_list.add_item") }
+        /// Remove completed items
+        public static var clearItems: String { return L10n.tr("Localizable", "native_home.cards.todo_list.clear_items") }
+        /// Completed
+        public static var completed: String { return L10n.tr("Localizable", "native_home.cards.todo_list.completed") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.cards.todo_list.delete") }
+        /// %li item(s) will be permanently removed from the to-do list.
+        public static func deleteConfirmText(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.cards.todo_list.delete_confirm_text", p1)
+        }
+        /// Remove completed items?
+        public static var deleteConfirmTitle: String { return L10n.tr("Localizable", "native_home.cards.todo_list.delete_confirm_title") }
+        /// Delete item
+        public static var deleteItem: String { return L10n.tr("Localizable", "native_home.cards.todo_list.delete_item") }
+        /// Exit reorder mode
+        public static var exitReorder: String { return L10n.tr("Localizable", "native_home.cards.todo_list.exit_reorder") }
+        /// You have no to-do items!
+        public static var noActive: String { return L10n.tr("Localizable", "native_home.cards.todo_list.no_active") }
+        /// No status
+        public static var noStatus: String { return L10n.tr("Localizable", "native_home.cards.todo_list.no_status") }
+        /// Reorder items
+        public static var reorder: String { return L10n.tr("Localizable", "native_home.cards.todo_list.reorder") }
+        /// Today
+        public static var today: String { return L10n.tr("Localizable", "native_home.cards.todo_list.today") }
+      }
+    }
     public enum CommonControls {
       /// This place will soon fill up with the entities you use most often, based on your activity.
       public static var noData: String { return L10n.tr("Localizable", "native_home.common_controls.no_data") }
