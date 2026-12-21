@@ -24,24 +24,17 @@ struct NativeTabBarMorePageCover: ViewModifier {
                 }
             )) {
                 let page = viewModel.morePage
-                NativeHomePage(viewModel: viewModel.nativeHome, address: page.address, title: page.title) {
-                    ToolbarItem(placement: .cancellationAction) {
-                        CloseButton(alternativeAction: { viewModel.closeMorePage() })
-                            .tint(.primary)
+                NativeTabBarMorePage(viewModel: viewModel)
+                    .modify { view in
+                        if let transitionNamespace, let itemId = viewModel.itemId(forPath: page.address) {
+                            view.navigationTransition(.zoom(
+                                sourceID: NativeTabBarViewModel.morePageTransitionID(itemId: itemId),
+                                in: transitionNamespace
+                            ))
+                        } else {
+                            view
+                        }
                     }
-                }
-                .modifier(NativeHomeChrome(viewModel: viewModel.nativeHome, level: .cover))
-                .tint(viewModel.accentColor)
-                .modify { view in
-                    if let transitionNamespace, let itemId = viewModel.itemId(forPath: page.address) {
-                        view.navigationTransition(.zoom(
-                            sourceID: NativeTabBarViewModel.morePageTransitionID(itemId: itemId),
-                            in: transitionNamespace
-                        ))
-                    } else {
-                        view
-                    }
-                }
             }
     }
 }

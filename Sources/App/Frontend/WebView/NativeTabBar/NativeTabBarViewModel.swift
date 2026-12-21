@@ -513,6 +513,9 @@ final class NativeTabBarViewModel: ObservableObject {
             return
         }
         guard showsFrontend || isNativeHome else { return }
+        // On the More tab's list, the tabs changing (a page promoted into the bar) is no reason to
+        // leave it: only the app moving is.
+        if isNativeHome, !didMove, selection == .more, !moreShowsFrontend { return }
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
         selection = tab
