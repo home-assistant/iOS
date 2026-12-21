@@ -155,8 +155,8 @@ struct WatchConfigurationView: View {
 
     private var itemsSection: some View {
         Section {
-            ForEach(viewModel.watchConfig.items, id: \.serverUniqueId) { item in
-                makeListItem(item: item)
+            ForEach(Array(viewModel.watchConfig.items.keyedItems.enumerated()), id: \.element.key) { index, entry in
+                makeListItem(item: entry.item, index: index)
             }
             .onMove { indices, newOffset in
                 viewModel.moveItem(from: indices, to: newOffset)
@@ -243,7 +243,7 @@ struct WatchConfigurationView: View {
     }
 
     @ViewBuilder
-    private func makeListItem(item: MagicItem) -> some View {
+    private func makeListItem(item: MagicItem, index: Int) -> some View {
         if item.type == .folder {
             NavigationLink {
                 FolderDetailView(
@@ -261,7 +261,7 @@ struct WatchConfigurationView: View {
         } else if item.type == .assistPrompt {
             NavigationLink {
                 AssistPromptMagicItemView(mode: .edit, item: item) { updatedMagicItem in
-                    viewModel.updateItem(updatedMagicItem)
+                    viewModel.updateItem(updatedMagicItem, at: index)
                 }
             } label: {
                 itemRow(item: item)
@@ -269,7 +269,7 @@ struct WatchConfigurationView: View {
         } else {
             NavigationLink {
                 MagicItemCustomizationView(mode: .edit, context: .watch, item: item) { updatedMagicItem in
-                    viewModel.updateItem(updatedMagicItem)
+                    viewModel.updateItem(updatedMagicItem, at: index)
                 }
             } label: {
                 itemRow(item: item)

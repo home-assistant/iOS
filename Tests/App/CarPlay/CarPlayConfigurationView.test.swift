@@ -154,15 +154,15 @@ struct CarPlayConfigurationViewTests {
                 await #expect(driver.waitUntil { viewModel.config.quickAccessItems.count == 3 })
                 try #require(driver.rowCount(inSection: Sections.items) == 5)
 
-                // The folder and the prompt open their own screens.
-                for row in [2, 3] {
+                // The folder opens its own screen.
+                try await #require(driver.push(IndexPath(item: 2, section: Sections.items)))
+                await driver.pop()
+                // The prompt and the entity open their editors, whose Edit saves the item back.
+                for row in [3, 1] {
                     try await #require(driver.push(IndexPath(item: row, section: Sections.items)))
-                    await driver.pop()
+                    try await #require(driver.tapBarButton(titled: L10n.MagicItem.edit))
+                    await #expect(driver.waitUntil { driver.depth == 2 })
                 }
-                // The entity opens its customization, whose Edit saves the item back.
-                try await #require(driver.push(IndexPath(item: 1, section: Sections.items)))
-                try await #require(driver.tapBarButton(titled: L10n.MagicItem.edit))
-                await #expect(driver.waitUntil { driver.depth == 2 })
 
                 await driver.moveRow(
                     from: IndexPath(item: 1, section: Sections.items),

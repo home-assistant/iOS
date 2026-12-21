@@ -35,6 +35,10 @@ public extension HomeAssistantAPI {
         return try JSONDecoder().decode([HACalendarEvent].self, from: data)
     }
 
+    func calendarRegistryColors(entityIds: [String]) async throws -> HACalendarRegistryColors {
+        try await send(.calendarRegistryColors(entityIds: entityIds))
+    }
+
     /// Creates an event on `entityId`, taking the same fields the frontend's event editor offers.
     ///
     /// `end` is the *inclusive* end the user picked, matching how the editor presents it; Home
