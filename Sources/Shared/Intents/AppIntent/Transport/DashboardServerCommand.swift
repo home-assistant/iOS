@@ -102,4 +102,21 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case changePassword = "config/auth_provider/homeassistant/change_password"
     /// Stops a multi-factor authentication module asking the user.
     case deposeMFA = "auth/depose_mfa"
+    /// The entity registry in full, the disabled entities among them, as the entities page lists it.
+    case fullEntityRegistry = "config/entity_registry/list"
+    /// The integrations' entries, of some types only when asked.
+    case configEntries = "config_entries/get"
+    case labelRegistry = "config/label_registry/list"
+    /// The categories of one page's items: automations, scenes, scripts or helpers.
+    case categoryRegistry = "config/category_registry/list"
+    /// The NFC tags and QR codes Home Assistant knows.
+    case tags = "tag/list"
+    /// The people set up in the interface and those in YAML.
+    case persons = "person/list"
+    /// The zones set up in the interface.
+    case zones = "zone/list"
+    /// The users who can sign in, for administrators.
+    case users = "config/auth/list"
+    /// An automation as it was written: its description and mode.
+    case automationConfiguration = "automation/config"
 }

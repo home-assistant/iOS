@@ -58,6 +58,10 @@ extension NativeHomeViewModel: DashboardPanelsHost {
         return result
     }
 
+    func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        await serverClient.config(request)
+    }
+
     /// The app keeps its servers in its own settings: logging out of one is done there.
     func logOut() {
         onLogOut?()

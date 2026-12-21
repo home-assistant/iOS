@@ -78,8 +78,10 @@ final class NativeHomeRouter: ObservableObject {
 
     /// The view the native home is showing, as a path of the home dashboard.
     var currentViewPath: String {
-        // Screens of the user's own dashboards pushed on the same stack are not views of the home.
-        path.last { !NativeHomePath.isDashboardRoute($0) } ?? NativeHomePath.overview
+        // Screens of the user's own dashboards and settings pages pushed on the same stack are not
+        // views of the home.
+        path.last { !NativeHomePath.isDashboardRoute($0) && NativeConfigPage(route: $0) == nil }
+            ?? NativeHomePath.overview
     }
 
     /// Takes every pushed screen off the stack.
@@ -120,8 +122,10 @@ final class NativeHomeRouter: ObservableObject {
         guard let dataSource else {
             return
         }
-        // An area that was removed takes its view with it.
-        let remaining = path.filter { NativeHomePath.isDashboardRoute($0) || dataSource.hasView(atPath: $0) }
+        // An area that was removed takes its view with it. A settings page is not a view: it stays.
+        let remaining = path.filter {
+            NativeHomePath.isDashboardRoute($0) || NativeConfigPage(route: $0) != nil || dataSource.hasView(atPath: $0)
+        }
         if remaining != path {
             path = remaining
         }

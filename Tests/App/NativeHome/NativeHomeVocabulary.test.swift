@@ -45,13 +45,22 @@ struct NativeHomeVocabularyTests {
         (.entityRegistryEntry, "config/entity_registry/get"),
         (.updateEntityRegistryEntry, "config/entity_registry/update"),
         (.removeEntityRegistryEntry, "config/entity_registry/remove"),
+        (.fullEntityRegistry, "config/entity_registry/list"),
+        (.configEntries, "config_entries/get"),
+        (.labelRegistry, "config/label_registry/list"),
+        (.categoryRegistry, "config/category_registry/list"),
+        (.tags, "tag/list"),
+        (.persons, "person/list"),
+        (.zones, "zone/list"),
+        (.users, "config/auth/list"),
+        (.automationConfiguration, "automation/config"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 52)
+        #expect(DashboardServerCommand.allCases.count == 61)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -67,6 +76,14 @@ struct NativeHomeVocabularyTests {
         #expect(DashboardServerCommand.ignoreRepairsIssue.rawValue == "repairs/ignore_issue")
         #expect(DashboardServerCommand.ignoreConfigFlow.rawValue == "config_entries/ignore_flow")
         #expect(DashboardServerCommand.moveTodoItem.rawValue == "todo/item/move")
+    }
+
+    @Test func theSettingsPagesOnlyReadWhatTheirListsShow() {
+        #expect(ConfigPanelAppIntent.commands == [
+            .areaRegistry, .floorRegistry, .deviceRegistry, .fullEntityRegistry, .configEntries, .labelRegistry,
+            .categoryRegistry, .tags, .persons, .zones, .users, .related, .automationConfiguration,
+            .scriptConfiguration,
+        ])
     }
 
     @Test func serverComponentsAreNamedAsTheServerListsThem() {

@@ -535,6 +535,40 @@ struct DashboardServerClient {
         }
     }
 
+    // MARK: - Registries
+
+    /// Reads what the settings' pages about the home's registries show: the server's reply, or
+    /// what it said went wrong.
+    func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        let command: DashboardServerCommand = switch request {
+        case .areas: .areaRegistry
+        case .floors: .floorRegistry
+        case .devices: .deviceRegistry
+        case .entities: .fullEntityRegistry
+        case .configEntries: .configEntries
+        case .labels: .labelRegistry
+        case .categories: .categoryRegistry
+        case .tags: .tags
+        case .persons: .persons
+        case .zones: .zones
+        case .users: .users
+        case .related: .related
+        case .automationConfiguration: .automationConfiguration
+        case .scriptConfiguration: .scriptConfiguration
+        }
+        do {
+            let reply = try await ConfigPanelAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: request.data.jsonText ?? "{}"
+            ).perform().value
+            return .success(HADashboardValue(jsonText: reply) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.
