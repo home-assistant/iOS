@@ -79,16 +79,16 @@ struct NFCReaderTests {
     }
 
     /// A session reporting a detection without a tag changes nothing.
-    @Test func aDetectionWithoutATagChangesNothing() throws {
+    @Test func aDetectionWithoutATagChangesNothing() {
         let reader = NFCReader { _ in }
-        let realSession = try #require(NFCTagReaderSession(pollingOption: .iso14443, delegate: reader, queue: nil))
-        reader.tagReaderSessionDidBecomeActive(realSession)
-        reader.tagReaderSession(realSession, didDetect: [])
+        reader.read([], in: session)
 
         #expect(reader.promise.isPending)
+        #expect(session.invalidationMessages.isEmpty)
     }
 
-    /// The reader's own session cannot read on the simulator, and the read ends with its error.
+    /// The simulator cannot read: depending on its iOS it gives the reader no session, or one that it
+    /// ends straight away. Either way the read ends unsupported.
     @Test func theSimulatorsSessionEndsTheReadUnsupported() async throws {
         let reader = NFCReader()
 
