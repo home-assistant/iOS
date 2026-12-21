@@ -14,6 +14,9 @@ struct SettingsView: View {
     @State private var testFlightMessage: TestFlightMessage?
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
+    /// What the native home's server said of itself and its user when it last changed: which of Home
+    /// Assistant's pages there are.
+    @State private var homeAssistantSnapshot: HomeAssistantSnapshot?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
     @ObservedObject private var nativeHome = NativeHomeState.shared
@@ -151,6 +154,11 @@ struct SettingsView: View {
     // MARK: - iOS List View
 
     private var iOSView: some View {
+        iOSStack
+            .onReceive(homeAssistantUpdates) { homeAssistantSnapshot = $0 }
+    }
+
+    private var iOSStack: some View {
         NavigationStack(path: $path) {
             Group {
                 // App Labs native home: Home Assistant's own settings first, the app's behind a row.
@@ -385,17 +393,25 @@ struct SettingsView: View {
         !trimmedSearchQuery.isEmpty
     }
 
-    private var hasSearchResults: Bool {
+    /// - Parameter includesHomeAssistantPages: whether Home Assistant's pages are among the results
+    ///   shown: only what is shown counts.
+    private func hasSearchResults(includesHomeAssistantPages: Bool) -> Bool {
         if SettingsItem.servers.matches(searchQuery: trimmedSearchQuery) {
             return true
         }
         if !serverSearchResults.isEmpty {
             return true
         }
-        if homeAssistantPageGroups.joined().contains(where: { $0.matches(searchQuery: trimmedSearchQuery) }) {
+        if includesHomeAssistantPages,
+           Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery) {
             return true
         }
         return SettingsSection.allCases.contains { !$0.items(matching: trimmedSearchQuery).isEmpty }
+    }
+
+    /// Whether a search finds one of Home Assistant's pages.
+    static func homeAssistantPagesMatch(_ groups: [[ConfigDashboardPage]], searchQuery: String) -> Bool {
+        groups.joined().contains { $0.matches(searchQuery: searchQuery) }
     }
 
     private var serverConnectionContentMatches: [SettingsSearchEntry] {
@@ -419,7 +435,7 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func searchResultsContent(includesHomeAssistantPages: Bool) -> some View {
-        if hasSearchResults {
+        if hasSearchResults(includesHomeAssistantPages: includesHomeAssistantPages) {
             // Servers live in their own list normally (including the Catalyst sidebar, where the
             // item is not "visible"), so surface them as plain rows when searching: the servers
             // screen itself plus every server whose name or connection settings match the query.
@@ -461,10 +477,25 @@ struct SettingsView: View {
     /// The pages of Home Assistant's settings, by group, while the App Labs native home is on and
     /// the server on screen is known: what the frontend's settings list, for an administrator.
     private var homeAssistantPageGroups: [[ConfigDashboardPage]] {
-        guard let hass = nativeHomeViewModel?.context.hass else {
+        // What the server said last, as followed below: Settings opened before it answered fills in.
+        Self.homeAssistantPageGroups(hass: homeAssistantSnapshot ?? nativeHomeViewModel?.context.hass)
+    }
+
+    /// The pages of Home Assistant's settings for what a server said of itself and its user: none
+    /// until it has said.
+    static func homeAssistantPageGroups(hass: HomeAssistantSnapshot?) -> [[ConfigDashboardPage]] {
+        guard let hass else {
             return []
         }
         return ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+    }
+
+    /// What the native home on screen says of its server and user, as it changes.
+    private var homeAssistantUpdates: AnyPublisher<HomeAssistantSnapshot?, Never> {
+        guard let viewModel = nativeHomeViewModel else {
+            return Just(nil).eraseToAnyPublisher()
+        }
+        return viewModel.context.$hass.map(Optional.some).eraseToAnyPublisher()
     }
 
     /// Home Assistant's pages, a section per group under one header, or the ones whose name
