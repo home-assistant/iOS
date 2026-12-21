@@ -51,6 +51,35 @@ struct CarPlayConfigurationViewModelTests {
         #expect(folder.items?.first?.serverId == "server2")
     }
 
+    @Test func updateItemEditsOnlyTheChosenCopyOfAnEntity() {
+        let viewModel = CarPlayConfigurationViewModel()
+        let lock = MagicItem(id: "lock.front_door", serverId: "server1", type: .entity)
+        viewModel.addItem(lock)
+        viewModel.addItem(lock)
+
+        var edited = lock
+        edited.displayText = "Second"
+        viewModel.updateItem(edited, at: 1)
+
+        #expect(viewModel.config.quickAccessItems.map(\.displayText) == [nil, "Second"])
+    }
+
+    @Test func updateItemInFolderEditsOnlyTheChosenCopyOfAnEntity() throws {
+        let viewModel = CarPlayConfigurationViewModel()
+        viewModel.addFolder(named: "My Folder")
+        let folderId = try #require(viewModel.config.quickAccessItems.first(where: { $0.type == .folder })?.id)
+        let lock = MagicItem(id: "lock.front_door", serverId: "server1", type: .entity)
+        viewModel.addItemToFolder(folderId: folderId, item: lock)
+        viewModel.addItemToFolder(folderId: folderId, item: lock)
+
+        var edited = lock
+        edited.displayText = "Second"
+        viewModel.updateItemInFolder(folderId: folderId, item: edited, at: 1)
+
+        let folder = try #require(viewModel.config.quickAccessItems.first(where: { $0.id == folderId }))
+        #expect(folder.items?.map(\.displayText) == [nil, "Second"])
+    }
+
     // MARK: - Loading, saving and deleting
 
     private final class StubMagicItemProvider: MagicItemProviderProtocol {

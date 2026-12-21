@@ -168,6 +168,38 @@ struct WidgetTileRenderingTests {
         _ = WidgetEntities().body
     }
 
+    @available(iOS 17, *)
+    @Test @MainActor func customWidgetTilesForTheSameEntityStayApart() {
+        let lock = MagicItem(id: "lock.front_door", serverId: "s", type: .entity)
+        var unlock = lock
+        unlock.displayText = "Unlock"
+        unlock.action = .turnOff
+        var locking = lock
+        locking.displayText = "Lock"
+        locking.action = .turnOn
+        var widget = CustomWidget(id: "w", name: "W", items: [lock, unlock, locking])
+        let custom = WidgetCustom()
+
+        let models = custom.modelsForWidget(
+            widget,
+            infoProvider: MockMagicItemProvider(),
+            states: [:],
+            showStates: false
+        )
+        #expect(models.map(\.id) == ["s-lock.front_door", "s-lock.front_door#2", "s-lock.front_door#3"])
+        #expect(models.map(\.title) == ["Cba", "Unlock", "Lock"])
+        #expect(models[1].iconInteractionType != models[2].iconInteractionType)
+
+        widget.itemsStates = ["s-lock.front_door#3": .pendingConfirmation]
+        let confirming = custom.modelsForWidget(
+            widget,
+            infoProvider: MockMagicItemProvider(),
+            states: [:],
+            showStates: false
+        )
+        #expect(confirming.map(\.showConfirmation) == [false, false, true])
+    }
+
     @available(iOS 18, *)
     @Test func controlWidgetsDescribeThemselves() {
         _ = ControlOpenCamera().body

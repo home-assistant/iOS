@@ -564,6 +564,22 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         drainMainQueue()
     }
 
+    func testItemsForTheSameEntityGetTheirOwnRows() {
+        var first = item(id: "light.kitchen", type: .entity)
+        first.displayText = "Kitchen (first)"
+        var second = item(id: "light.kitchen", type: .entity)
+        second.displayText = "Kitchen (second)"
+        makeSut()
+        for _ in 0 ..< 2 {
+            sut.updateList(for: [first, second], layout: .list, showAddEditButtons: false)
+            drainMainQueue()
+        }
+
+        let rendered = listRows()
+        XCTAssertEqual(rendered.map(\.text), ["Kitchen (first)", "Kitchen (second)"])
+        XCTAssertNotIdentical(rendered.first, rendered.last)
+    }
+
     func testFolderRowsOpenTheirContentsAndStayCurrent() throws {
         connectAPI()
         let nested = MagicItem(id: "nested", serverId: serverId, type: .folder)

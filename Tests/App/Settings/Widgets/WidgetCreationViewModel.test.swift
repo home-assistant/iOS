@@ -21,17 +21,42 @@ struct WidgetCreationViewModelTests {
 
         var renamed = porch
         renamed.displayText = "Porch"
-        viewModel.updateItem(renamed)
+        viewModel.updateItem(renamed, at: 1)
         #expect(viewModel.widget.items[1].displayText == "Porch")
-        viewModel.updateItem(MagicItem(id: "unknown", serverId: "1", type: .entity))
-        #expect(viewModel.widget.items.count == 3)
+        viewModel.updateItem(MagicItem(id: "unknown", serverId: "1", type: .entity), at: 1)
+        viewModel.updateItem(renamed, at: 3)
+        #expect(viewModel.widget.items.map(\.id) == ["light.kitchen", "light.porch", "switch.pump"])
 
         viewModel.moveItem(from: IndexSet(integer: 0), to: 3)
         #expect(viewModel.widget.items.map(\.id) == ["light.porch", "switch.pump", "light.kitchen"])
         viewModel.deleteItem(at: IndexSet(integer: 0))
-        viewModel.deleteItem(pump)
-        viewModel.deleteItem(MagicItem(id: "unknown", serverId: "1", type: .entity))
+        viewModel.deleteItem(at: IndexSet(integer: 0))
         #expect(viewModel.widget.items.map(\.id) == ["light.kitchen"])
+    }
+
+    @Test func itemsForTheSameEntityAreEditedAndRemovedIndependently() {
+        let lock = MagicItem(id: "lock.front_door", serverId: "1", type: .entity)
+        let viewModel = WidgetCreationViewModel(widget: CustomWidget(id: "w", name: "Widget", items: []))
+        viewModel.addItem(lock)
+        viewModel.addItem(lock)
+        viewModel.addItem(lock)
+        #expect(viewModel.widget.itemKeys == ["1-lock.front_door", "1-lock.front_door#2", "1-lock.front_door#3"])
+
+        var unlock = lock
+        unlock.displayText = "Unlock"
+        unlock.action = .turnOff
+        viewModel.updateItem(unlock, at: 1)
+        var locking = lock
+        locking.displayText = "Lock"
+        locking.action = .turnOn
+        viewModel.updateItem(locking, at: 2)
+
+        #expect(viewModel.widget.items.map(\.displayText) == [nil, "Unlock", "Lock"])
+        #expect(viewModel.widget.items.map { $0.action?.id } == ["default", "turnOff", "turnOn"])
+
+        viewModel.deleteItem(at: IndexSet(integer: 1))
+        #expect(viewModel.widget.items.map(\.displayText) == [nil, "Lock"])
+        #expect(viewModel.widget.itemKeys == ["1-lock.front_door", "1-lock.front_door#2"])
     }
 
     @Test func saveNeedsANameAndItemsThenStoresTheWidget() throws {
@@ -45,7 +70,12 @@ struct WidgetCreationViewModelTests {
         Current.database = { database }
         Current.magicItemProvider = { SilentMagicItemProvider() }
 
-        let viewModel = WidgetCreationViewModel(widget: CustomWidget(id: "w", name: "  ", items: [kitchen]))
+        let viewModel = WidgetCreationViewModel(widget: CustomWidget(
+            id: "w",
+            name: "  ",
+            items: [kitchen],
+            itemsStates: [kitchen.serverUniqueId: .pendingConfirmation]
+        ))
         viewModel.load()
         viewModel.save()
         #expect(viewModel.showError)
@@ -57,6 +87,7 @@ struct WidgetCreationViewModelTests {
         #expect(viewModel.shouldDismiss)
         let stored = try database.read { db in try CustomWidget.fetchAll(db) }
         #expect(stored.map(\.name) == ["Kitchen"])
+        #expect(stored.first?.itemsStates.isEmpty == true)
 
         Current.database = { try! DatabaseQueue() }
         viewModel.shouldDismiss = false

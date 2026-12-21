@@ -122,10 +122,20 @@ struct HAAppEntityAppIntentEntity: AppEntity, EntityContextRepresentable {
 
 @available(macOS 13.0, watchOS 9.4, *)
 struct HAAppEntityAppIntentEntityQuery: EntityQuery, EntityStringQuery {
+    /// The most entities one server's list returns. The pickers run in the widget extension, which has
+    /// little memory and time to spare, so with thousands of cached entities they showed "Unable to Load".
+    private static let limit = 100
+
     /// Only ever single entities: an area is something to switch, which `ControllableEntityAppEntity`
     /// offers and reads back, not something to index, put in a widget or open the details of.
+    ///
+    /// Reads just the requested entities, on every server including those hidden from Siri, so a
+    /// configured widget or control gets its entity back without loading the whole cache.
     func entities(for identifiers: [String]) async throws -> [HAAppEntityAppIntentEntity] {
-        getEntities(includingServersHiddenFromSiri: true).flatMap(\.1).filter { identifiers.contains($0.id) }
+        let entitiesByServer = Dictionary(grouping: HAAppEntity.entities(uniqueIds: identifiers), by: \.serverId)
+        return Current.servers.all.flatMap { server in
+            makeEntities(server: server, values: entitiesByServer[server.identifier.rawValue] ?? [])
+        }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<HAAppEntityAppIntentEntity> {
@@ -143,39 +153,46 @@ struct HAAppEntityAppIntentEntityQuery: EntityQuery, EntityStringQuery {
         })
     }
 
-    private func getEntities(
-        matching string: String? = nil,
-        includingServersHiddenFromSiri: Bool = false
-    ) -> [(Server, [HAAppEntityAppIntentEntity])] {
-        var allEntities: [(Server, [HAAppEntityAppIntentEntity])] = []
-        let provider = ControlEntityProvider(domains: [])
-        let entities = includingServersHiddenFromSiri
-            ? provider.getEntities(matching: string)
-            : provider.getEntitiesExposedToSiri(matching: string)
-
-        for (server, values) in entities {
-            let deviceContexts = values.deviceContexts(for: server.identifier.rawValue)
-            let areasMap = values.areasMap(for: server.identifier.rawValue)
-            let floorMap = values.floorNamesMap(for: server.identifier.rawValue)
-
-            allEntities.append((server, values.map({ entity in
-                HAAppEntityAppIntentEntity(
-                    id: entity.id,
-                    entityId: entity.entityId,
-                    serverId: entity.serverId,
-                    serverName: server.info.name,
-                    areaName: areasMap[entity.entityId]?.name ?? "",
-                    deviceName: deviceContexts[entity.entityId]?.deviceName ?? "",
-                    parentDeviceName: deviceContexts[entity.entityId]?.parentDeviceName,
-                    contextReach: deviceContexts[entity.entityId]?.reach ?? .device,
-                    floorName: floorMap[entity.entityId],
-                    displayString: entity.name,
-                    iconName: entity.icon ?? SFSymbol.applescriptFill.rawValue
-                )
-            })))
+    /// Each server's entities, at most `limit` of them. A search keeps its best matches, since the
+    /// fuzzy search returns them ranked.
+    private func getEntities(matching string: String? = nil) -> [(Server, [HAAppEntityAppIntentEntity])] {
+        ControlEntityProvider(domains: []).getEntitiesExposedToSiri(matching: string).map { server, values in
+            (server, makeEntities(server: server, values: Self.capped(values, matching: string)))
         }
+    }
 
-        return allEntities
+    /// The fuzzy search can rank an entity named exactly like the search below others that also match on
+    /// their device and area, so exact names and entity IDs come first and the cap does not drop them.
+    private static func capped(_ values: [HAAppEntity], matching string: String?) -> [HAAppEntity] {
+        let query = string?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        guard !query.isEmpty else { return Array(values.prefix(limit)) }
+        let isExact = { (entity: HAAppEntity) in
+            entity.name.lowercased() == query || entity.entityId.lowercased() == query
+        }
+        return Array((values.filter(isExact) + values.filter { !isExact($0) }).prefix(limit))
+    }
+
+    private func makeEntities(server: Server, values: [HAAppEntity]) -> [HAAppEntityAppIntentEntity] {
+        guard !values.isEmpty else { return [] }
+        let deviceContexts = values.deviceContexts(for: server.identifier.rawValue)
+        let areasMap = values.areasMap(for: server.identifier.rawValue)
+        let floorMap = values.floorNamesMap(for: server.identifier.rawValue)
+
+        return values.map { entity in
+            HAAppEntityAppIntentEntity(
+                id: entity.id,
+                entityId: entity.entityId,
+                serverId: entity.serverId,
+                serverName: server.info.name,
+                areaName: areasMap[entity.entityId]?.name ?? "",
+                deviceName: deviceContexts[entity.entityId]?.deviceName ?? "",
+                parentDeviceName: deviceContexts[entity.entityId]?.parentDeviceName,
+                contextReach: deviceContexts[entity.entityId]?.reach ?? .device,
+                floorName: floorMap[entity.entityId],
+                displayString: entity.name,
+                iconName: entity.icon ?? SFSymbol.applescriptFill.rawValue
+            )
+        }
     }
 }
 
