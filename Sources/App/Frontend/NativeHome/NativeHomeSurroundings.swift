@@ -16,9 +16,14 @@ struct NativeHomeSurroundings: ViewModifier {
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.
             .dashboardPanelsEditors()
-            // A row of a settings page leads to the page at its address, when the app draws it.
+            // A row that leads to a settings page (in the settings, or in an entity's details)
+            // shows the page at its address, when the app draws it. The settings are an
+            // administrator's.
             .environment(\.dashboardConfigDestination, DashboardConfigDestination { path in
-                NativeConfigPage(address: path).map { page in
+                guard viewModel.context.hass.user?.isAdmin == true else {
+                    return nil
+                }
+                return NativeConfigPage(address: path).map { page in
                     AnyView(NativeConfigPageView(viewModel: viewModel, page: page).nativeHomeEnvironment(viewModel))
                 }
             })
