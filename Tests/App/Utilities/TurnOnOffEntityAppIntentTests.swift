@@ -60,7 +60,7 @@ struct TurnOnOffEntityAppIntentTests {
             let service = try await task.value
             #expect(service == .turnOff)
             #expect(requests.first?.type.command == "states/light.kitchen")
-            #expect(requests.last?.data["service"] as? String == "turn_off")
+            #expect(requests.last?.type == .rest(.post, "services/light/turn_off"))
         }
     }
 
@@ -128,7 +128,13 @@ struct TurnOnOffEntityAppIntentTests {
             waited += 1
         }
         _ = try? await task.value
-        return first?.data["service"] as? String
+        return first.flatMap(Self.calledService)
+    }
+
+    /// The service a `POST /api/services/<domain>/<service>` request calls.
+    private static func calledService(_ request: HARequest) -> String? {
+        guard case let .rest(.post, path) = request.type, path.hasPrefix("services/") else { return nil }
+        return path.components(separatedBy: "/").last
     }
 
     /// The watch takes the spoken sentence alone, with no card to build, so the runner's own entry

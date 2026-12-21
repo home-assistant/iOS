@@ -101,7 +101,11 @@ struct WidgetControlIntentsTests {
             _ = try await light.perform()
         }
 
-        let calls = connection.sent.map { "\($0.data["domain"] ?? "").\($0.data["service"] ?? "")" }
+        // Every control calls its service over REST: `services/<domain>/<service>`.
+        let calls = connection.sentCommands.map {
+            $0.replacingOccurrences(of: "services/", with: "").replacingOccurrences(of: "/", with: ".")
+        }
+        #expect(connection.sent.allSatisfy { $0.data["entity_id"] != nil })
         #expect(calls.count == 12)
         #expect(calls.contains("input_boolean.turn_on"))
         #expect(calls.contains("cover.open_cover"))

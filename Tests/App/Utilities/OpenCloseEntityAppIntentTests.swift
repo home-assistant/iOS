@@ -71,9 +71,8 @@ struct OpenCloseEntityAppIntentTests {
             intent.entity = Self.cover(serverId: server.identifier.rawValue)
 
             let request = try await performAndCaptureRequest(intent, connection: connection)
-            #expect(request?.data["domain"] as? String == "cover")
-            #expect(request?.data["service"] as? String == "open_cover")
-            #expect((request?.data["service_data"] as? [String: Any])?["entity_id"] as? String == "cover.curtain")
+            #expect(request?.type == .rest(.post, "services/cover/open_cover"))
+            #expect(request?.data["entity_id"] as? String == "cover.curtain")
         }
     }
 
@@ -84,7 +83,7 @@ struct OpenCloseEntityAppIntentTests {
             intent.entity = Self.cover(serverId: server.identifier.rawValue)
 
             let request = try await performAndCaptureRequest(intent, connection: connection)
-            #expect(request?.data["service"] as? String == "close_cover")
+            #expect(request?.type == .rest(.post, "services/cover/close_cover"))
         }
     }
 

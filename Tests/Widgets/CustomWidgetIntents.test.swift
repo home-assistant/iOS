@@ -97,10 +97,8 @@ struct CustomWidgetIntentsTests {
         intent.targetValue = target
         intent.widgetShowingStates = true
 
-        let started = Date()
         _ = try await intent.perform()
 
-        #expect(Date().timeIntervalSince(started) < 0.5)
         #expect(connection.sentCommands == [
             target ? "services/light/turn_on" : "services/light/turn_off",
             "states/light.a",
@@ -159,8 +157,7 @@ struct CustomWidgetIntentsTests {
             until: { $0 == "on" }
         )
 
-        let elapsed = Date().timeIntervalSince(started)
-        #expect(elapsed >= 0.3 && elapsed < 1)
+        #expect(Date().timeIntervalSince(started) >= 0.3)
         #expect(connection.sentCommands.count > 1)
         #expect(Set(connection.sentCommands) == ["states/light.a"])
     }

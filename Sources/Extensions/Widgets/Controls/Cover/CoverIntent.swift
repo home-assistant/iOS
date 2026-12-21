@@ -28,12 +28,10 @@ struct CoverIntent: SetValueIntent {
         }
 
         do {
-            try await connection.send(.callService(
-                domain: .init(stringLiteral: Domain.cover.rawValue),
-                service: .init(stringLiteral: service),
-                data: [
-                    "entity_id": entity.entityId,
-                ]
+            try await connection.send(.callServiceOverREST(
+                domain: Domain.cover.rawValue,
+                service: service,
+                entityId: entity.entityId
             )).promise.async()
         } catch {
             throw ShortcutAppIntentError(error.localizedDescription)

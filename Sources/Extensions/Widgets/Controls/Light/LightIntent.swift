@@ -28,12 +28,10 @@ struct LightIntent: SetValueIntent {
         }
 
         do {
-            try await connection.send(.callService(
-                domain: .init(stringLiteral: Domain.light.rawValue),
-                service: .init(stringLiteral: service),
-                data: [
-                    "entity_id": light.entityId,
-                ]
+            try await connection.send(.callServiceOverREST(
+                domain: Domain.light.rawValue,
+                service: service,
+                entityId: light.entityId
             )).promise.async()
         } catch {
             throw ShortcutAppIntentError(error.localizedDescription)

@@ -20,12 +20,10 @@ struct ButtonIntent: AppIntent {
         let domain = Domain(entityId: entity.entityId) ?? .button
 
         do {
-            try await connection.send(.callService(
-                domain: .init(stringLiteral: domain.rawValue),
-                service: .init(stringLiteral: "press"),
-                data: [
-                    "entity_id": entity.entityId,
-                ]
+            try await connection.send(.callServiceOverREST(
+                domain: domain.rawValue,
+                service: "press",
+                entityId: entity.entityId
             )).promise.async()
         } catch {
             throw ShortcutAppIntentError(error.localizedDescription)

@@ -63,11 +63,11 @@ struct CustomWidgetToggleAppIntent: AppIntent {
                     throw EntityToggler.ToggleError.domainNotToggleable(domain)
                 }
                 // A repeated tap on the same timeline must not undo the first request.
-                try await connection.send(.callServiceOverREST(
+                _ = try await connection.send(HATypedRequest<HAResponseVoid>.callServiceOverREST(
                     domain: domain.rawValue,
                     service: targetValue ? Service.turnOn.rawValue : Service.turnOff.rawValue,
                     entityId: entityId
-                )).promise.asyncValue(timeout: 10)
+                ).request, timeout: 10)
                 let target = targetValue ? "on" : "off"
                 hasSettled = { $0 == target }
             } else if let previousState = try await EntityToggler.toggle(
@@ -115,8 +115,7 @@ struct CustomWidgetToggleAppIntent: AppIntent {
         while true {
             let remaining = deadline.timeIntervalSinceNow
             guard remaining > 0 else { break }
-            let state = try? await connection.send(.init(type: .rest(.get, "states/\(entityId)")))
-                .promise.asyncValue(timeout: remaining)
+            let state = try? await connection.send(.init(type: .rest(.get, "states/\(entityId)")), timeout: remaining)
                 .decode("state", fallback: String?.none)
             if let state, hasSettled(state) {
                 return

@@ -7,14 +7,17 @@ import PromiseKit
 /// WebSocket implementations of `AppIntentServerAPI` — see that type for why watchOS takes the REST
 /// path instead.
 extension AppIntentServerAPI {
-    static func callActionViaWebSocket(
+    /// Actions go out as REST requests on the server's HAKit connection, so they share its URL,
+    /// token and client certificate without waiting for its socket — see
+    /// `callActionViaREST(on:domain:service:data:returnResponse:timeout:)`.
+    static func callActionViaConnection(
         server: Server,
         domain: String,
         service: String,
         data: [String: Any],
         returnResponse: Bool
     ) async throws -> CallServiceResponse {
-        try await callActionViaWebSocket(
+        try await callActionViaREST(
             on: haConnection(for: server),
             domain: domain,
             service: service,
@@ -22,28 +25,6 @@ extension AppIntentServerAPI {
             returnResponse: returnResponse,
             timeout: requestTimeout
         )
-    }
-
-    static func callActionViaWebSocket(
-        on connection: HAConnection,
-        domain: String,
-        service: String,
-        data: [String: Any],
-        returnResponse: Bool,
-        timeout: TimeInterval
-    ) async throws -> CallServiceResponse {
-        let request = connection.send(.callService(
-            domain: domain,
-            service: service,
-            serviceData: data,
-            returnResponse: returnResponse
-        ))
-        do {
-            return try await request.promise.asyncValue(timeout: timeout)
-        } catch {
-            request.cancel()
-            throw error
-        }
     }
 
     static func renderTemplateViaWebSocket(server: Server, template: String) async throws -> String {

@@ -89,9 +89,8 @@ struct PerformActionAppIntentTests {
             intent.payload = #"{"entity_id": "fan.probreeze"}"#
 
             let request = try await performAndCaptureRequest(intent, connection: connections[0])
-            #expect(request.data["domain"] as? String == "fan")
-            #expect(request.data["service"] as? String == "turn_on")
-            #expect((request.data["service_data"] as? [String: Any])?["entity_id"] as? String == "fan.probreeze")
+            #expect(request.type == .rest(.post, "services/fan/turn_on"))
+            #expect(request.data["entity_id"] as? String == "fan.probreeze")
         }
     }
 
