@@ -586,11 +586,13 @@ struct NativeHomeViewModelTests {
                     == L10n.NativeHome.Unsupported.page("/config/integrations/dashboard/add")
             )
 
+            // The device's page is one the app draws: it opens over the page the app is on.
+            viewModel.router.unsupportedAction = nil
             perform(.homePanel(["home_panel": ["type": "assign_area", "device_id": "device-1"]]))
-            #expect(
-                viewModel.router.unsupportedAction?.message
-                    == L10n.NativeHome.Unsupported.page("/config/devices/device/device-1")
-            )
+            let page = try #require(NativeConfigPage(address: "/config/devices/device/device-1"))
+            #expect((viewModel.router.areaSheet?.route ?? viewModel.router.path.last) == page.route)
+            #expect(viewModel.router.unsupportedAction == nil)
+            viewModel.router.dismissAll()
             viewModel.stop()
         }
     }
