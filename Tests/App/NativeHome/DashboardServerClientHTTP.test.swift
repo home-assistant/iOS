@@ -88,6 +88,63 @@ struct DashboardServerClientHTTPTests {
         }
     }
 
+    // MARK: - Data entry flows
+
+    @Test func aFlowIsStartedByPostingItsHandlerWithTheFrontendsAddress() async throws {
+        let stub = install()
+        var method: String?
+        var body: [String: Any]?
+        var frontendBase: String?
+        try await withStub("/api/config/config_entries/flow", { request in
+            method = request.httpMethod
+            frontendBase = request.value(forHTTPHeaderField: "HA-Frontend-Base")
+            body = (request.httpBody ?? request.ohhttpStubs_httpBody)
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            return HTTPStubsResponse(
+                jsonObject: ["type": "form", "flow_id": "f1", "handler": "hue", "step_id": "init"],
+                statusCode: 200,
+                headers: nil
+            )
+        }) {
+            let step = try await stub.client.dataEntryFlow(
+                .create(type: .configFlow, body: ["handler": "hue"]),
+                language: "en"
+            ).get()
+            #expect(step["flow_id"] == "f1")
+        }
+        #expect(method == "POST")
+        #expect(body?["handler"] as? String == "hue")
+        #expect(frontendBase == "http://\(Self.host):8123")
+    }
+
+    @Test func aFlowIsStoppedByDeletingIt() async throws {
+        let stub = install()
+        var method: String?
+        try await withStub("/api/repairs/issues/fix/r1", { request in
+            method = request.httpMethod
+            return HTTPStubsResponse(data: Data(), statusCode: 200, headers: nil)
+        }) {
+            try await #expect(
+                stub.client.dataEntryFlow(.delete(type: .repairFlow, flowId: "r1"), language: "en")
+                    .get() == .null
+            )
+        }
+        #expect(method == "DELETE")
+    }
+
+    @Test func aRefusedFlowSaysWhatTheServerSaid() async {
+        let stub = install()
+        await withStub("/api/config/config_entries/flow", { _ in
+            HTTPStubsResponse(jsonObject: ["message": "Invalid handler specified"], statusCode: 400, headers: nil)
+        }) {
+            let result = await stub.client.dataEntryFlow(
+                .create(type: .configFlow, body: ["handler": "x"]),
+                language: "en"
+            )
+            #expect(result == .failure(DashboardPanelError(message: "Invalid handler specified")))
+        }
+    }
+
     // MARK: - Pictures
 
     @Test func aCamerasFrameIsFetchedFromItsProxy() async throws {

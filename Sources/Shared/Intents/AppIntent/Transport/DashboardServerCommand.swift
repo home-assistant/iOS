@@ -157,6 +157,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case debugConversation = "conversation/agent/homeassistant/debug"
     /// Changes how the server is set up: its name, location, units.
     case updateCoreConfiguration = "config/core/update"
+    /// What every integration is called and how it is set up, for the list of those to add.
+    case integrationDescriptions = "integration/descriptions"
 
     /// Whether the command changes something on the server, rather than only reading it.
     ///
@@ -181,7 +183,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .fullEntityRegistry, .configEntries, .labelRegistry, .categoryRegistry, .tags, .persons, .zones, .users,
              .automationConfiguration, .systemLog, .network, .networkURLs, .hardwareInfo, .databaseUsage,
              .backupInfo, .analytics, .assistPipelines, .exposedEntities, .services, .statisticIds,
-             .validateStatistics, .debugConversation:
+             .validateStatistics, .debugConversation, .integrationDescriptions:
             return false
         }
     }

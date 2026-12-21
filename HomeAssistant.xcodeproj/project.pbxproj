@@ -808,6 +808,7 @@
 				AppIntents/Dashboard/BrowseMediaAppIntent.swift,
 				AppIntents/Dashboard/ChangeCalendarEventAppIntent.swift,
 				AppIntents/Dashboard/ConfigPanelAppIntent.swift,
+				AppIntents/Dashboard/DataEntryFlowAppIntent.swift,
 				AppIntents/Dashboard/DashboardServerAppIntent.swift,
 				AppIntents/Dashboard/GetAddonIngressAppIntent.swift,
 				AppIntents/Dashboard/GetAreaRegistryAppIntent.swift,

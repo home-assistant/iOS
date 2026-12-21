@@ -6,6 +6,7 @@ extension DashboardPanelStrings {
     static var app: DashboardPanelStrings {
         var strings = DashboardPanelStrings()
         strings.config = .app
+        strings.flow = .app
         strings.calendarAddEvent = L10n.NativeHome.Calendar.addEvent
         strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
         strings.calendarCalendar = L10n.NativeHome.Calendar.calendar
@@ -38,7 +39,6 @@ extension DashboardPanelStrings {
         strings.cancelLabel = L10n.cancelLabel
         strings.closeLabel = L10n.closeLabel
         strings.discoveredAdd = L10n.NativeHome.Discovered.add
-        strings.discoveredAddDevice = L10n.NativeHome.Discovered.addDevice
         strings.discoveredIgnore = L10n.NativeHome.Discovered.ignore
         strings.discoveredNone = L10n.NativeHome.Discovered.none
         strings.discoveredOpenConfigurationUrl = L10n.NativeHome.Discovered.openConfigurationUrl

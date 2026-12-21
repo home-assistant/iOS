@@ -2508,6 +2508,24 @@ public enum L10n {
       /// Previous period
       public static var previous: String { return L10n.tr("Localizable", "component.energy_period.previous") }
     }
+    public enum Form {
+      /// Add
+      public static var add: String { return L10n.tr("Localizable", "component.form.add") }
+      /// Done
+      public static var done: String { return L10n.tr("Localizable", "component.form.done") }
+      /// Hide password
+      public static var hidePassword: String { return L10n.tr("Localizable", "component.form.hide_password") }
+      /// No matching items found
+      public static var noMatchingItems: String { return L10n.tr("Localizable", "component.form.no_matching_items") }
+      /// Search
+      public static var search: String { return L10n.tr("Localizable", "component.form.search") }
+      /// Show password
+      public static var showPassword: String { return L10n.tr("Localizable", "component.form.show_password") }
+      /// Use “%@”
+      public static func useCustomValue(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "component.form.use_custom_value", String(describing: p1))
+      }
+    }
     public enum Light {
       /// Brightness
       public static var brightness: String { return L10n.tr("Localizable", "component.light.brightness") }
@@ -5357,8 +5375,6 @@ public enum L10n {
     public enum Discovered {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
-      /// Adding a device
-      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
       /// Ignore
       public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
       /// No devices were discovered
@@ -5771,6 +5787,84 @@ public enum L10n {
         /// Stop valve
         public static var stopLabel: String { return L10n.tr("Localizable", "native_home.feature.valve.stop_label") }
       }
+    }
+    public enum Flow {
+      /// Aborted
+      public static var aborted: String { return L10n.tr("Localizable", "native_home.flow.aborted") }
+      /// Add integration
+      public static var addIntegration: String { return L10n.tr("Localizable", "native_home.flow.add_integration") }
+      /// Configure
+      public static var configure: String { return L10n.tr("Localizable", "native_home.flow.configure") }
+      /// Create helper
+      public static var createHelper: String { return L10n.tr("Localizable", "native_home.flow.create_helper") }
+      /// Created configuration for %@.
+      public static func createdConfig(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.created_config", String(describing: p1))
+      }
+      /// Custom integration
+      public static var custom: String { return L10n.tr("Localizable", "native_home.flow.custom") }
+      /// Error
+      public static var error: String { return L10n.tr("Localizable", "native_home.flow.error") }
+      /// This step requires you to visit an external website to be completed.
+      public static var externalDescription: String { return L10n.tr("Localizable", "native_home.flow.external_description") }
+      /// Something went wrong. Try again.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.flow.failed") }
+      /// Finish
+      public static var finish: String { return L10n.tr("Localizable", "native_home.flow.finish") }
+      /// In progress
+      public static var inProgress: String { return L10n.tr("Localizable", "native_home.flow.in_progress") }
+      /// Next
+      public static var next: String { return L10n.tr("Localizable", "native_home.flow.next") }
+      /// No integrations found
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.flow.no_results") }
+      /// Open website
+      public static var openWebsite: String { return L10n.tr("Localizable", "native_home.flow.open_website") }
+      /// Options successfully saved.
+      public static var optionsSaved: String { return L10n.tr("Localizable", "native_home.flow.options_saved") }
+      /// Options
+      public static var optionsTitle: String { return L10n.tr("Localizable", "native_home.flow.options_title") }
+      /// This step's preview has no native version yet.
+      public static var previewUnavailable: String { return L10n.tr("Localizable", "native_home.flow.preview_unavailable") }
+      /// Repair issue
+      public static var repairTitle: String { return L10n.tr("Localizable", "native_home.flow.repair_title") }
+      /// The issue is repaired!
+      public static var repaired: String { return L10n.tr("Localizable", "native_home.flow.repaired") }
+      /// Not all required fields are filled in.
+      public static var requiredFieldsMissing: String { return L10n.tr("Localizable", "native_home.flow.required_fields_missing") }
+      /// Search for a brand name
+      public static var searchIntegrations: String { return L10n.tr("Localizable", "native_home.flow.search_integrations") }
+      /// Submit
+      public static var submit: String { return L10n.tr("Localizable", "native_home.flow.submit") }
+      /// Success
+      public static var success: String { return L10n.tr("Localizable", "native_home.flow.success") }
+      /// %1$@ is supported by %2$@. Set up %2$@ to add it.
+      public static func supportedBy(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.supported_by", String(describing: p1), String(describing: p2))
+      }
+      /// %@ cannot be set up from the UI. It is set up in your configuration.yaml file.
+      public static func yamlOnly(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.yaml_only", String(describing: p1))
+      }
+    }
+    public enum Form {
+      /// “%@” has no native version yet.
+      public static func fieldUnavailable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.form.field_unavailable", String(describing: p1))
+      }
+      /// This is not valid JSON.
+      public static var invalidJson: String { return L10n.tr("Localizable", "native_home.form.invalid_json") }
+      /// Area
+      public static var targetArea: String { return L10n.tr("Localizable", "native_home.form.target_area") }
+      /// Device
+      public static var targetDevice: String { return L10n.tr("Localizable", "native_home.form.target_device") }
+      /// Entity
+      public static var targetEntity: String { return L10n.tr("Localizable", "native_home.form.target_entity") }
+      /// Floor
+      public static var targetFloor: String { return L10n.tr("Localizable", "native_home.form.target_floor") }
+      /// Label
+      public static var targetLabel: String { return L10n.tr("Localizable", "native_home.form.target_label") }
+      /// Unknown item
+      public static var unknownItem: String { return L10n.tr("Localizable", "native_home.form.unknown_item") }
     }
     public enum History {
       /// Change sources
@@ -6316,8 +6410,6 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
-        /// This script asks for values before it runs. Filling them in has no native version yet.
-        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run

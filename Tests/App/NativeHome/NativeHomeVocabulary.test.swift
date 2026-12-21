@@ -73,13 +73,14 @@ struct NativeHomeVocabularyTests {
         (.fireEvent, "fire_event"),
         (.debugConversation, "conversation/agent/homeassistant/debug"),
         (.updateCoreConfiguration, "config/core/update"),
+        (.integrationDescriptions, "integration/descriptions"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 80)
+        #expect(DashboardServerCommand.allCases.count == 81)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -111,7 +112,7 @@ struct NativeHomeVocabularyTests {
         #expect(ConfigPanelAppIntent.commands == [
             .areaRegistry, .floorRegistry, .deviceRegistry, .fullEntityRegistry, .configEntries, .labelRegistry,
             .categoryRegistry, .tags, .persons, .zones, .users, .related, .automationConfiguration,
-            .scriptConfiguration,
+            .scriptConfiguration, .integrationDescriptions,
         ])
     }
 

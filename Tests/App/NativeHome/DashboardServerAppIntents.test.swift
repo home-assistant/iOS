@@ -82,10 +82,10 @@ struct DashboardServerAppIntentsTests {
     @Test func translationsAreReadForTheIntegrationsAskedFor() async throws {
         let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["resources": [:]])) })
         let id = stub.server.identifier.rawValue
-        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "state").perform()
+        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "title").perform()
         let all = try #require(stub.sentData(.translations))
         #expect(all["language"] as? String == "nl")
-        #expect(all["category"] as? String == "state")
+        #expect(all["category"] as? String == "title")
         #expect(all["integration"] == nil)
         _ = try await GetFrontendTranslationsAppIntent(
             serverId: id,
@@ -94,9 +94,24 @@ struct DashboardServerAppIntentsTests {
             integrations: ["hue"]
         ).perform()
         #expect(stub.sentData(.translations)?["integration"] as? [String] == ["hue"])
-        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "x", integrations: [])
-            .perform()
+        _ = try await GetFrontendTranslationsAppIntent(
+            serverId: id,
+            language: "nl",
+            category: "selector",
+            integrations: []
+        ).perform()
         #expect(stub.sentData(.translations)?["integration"] == nil)
+    }
+
+    @Test func translationsOfAnotherCategoryAreNotRead() async {
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["resources": [:]])) })
+        let intent = GetFrontendTranslationsAppIntent(
+            serverId: stub.server.identifier.rawValue,
+            language: "nl",
+            category: "exceptions"
+        )
+        await #expect(throws: ShortcutAppIntentError.self) { try await intent.perform() }
+        #expect(stub.sentData(.translations) == nil)
     }
 
     @Test func aDashboardsConfigurationIsReadByItsPath() async throws {

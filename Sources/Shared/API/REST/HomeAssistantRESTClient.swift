@@ -15,6 +15,7 @@ public enum HomeAssistantRESTClient {
     public enum Method: String {
         case get = "GET"
         case post = "POST"
+        case delete = "DELETE"
     }
 
     /// Bounded so a dead route fails visibly instead of leaving an App Intent hanging until the
@@ -37,6 +38,7 @@ public enum HomeAssistantRESTClient {
         path: [String],
         query: [URLQueryItem] = [],
         body: [String: Any]? = nil,
+        headers: [String: String] = [:],
         timeout: TimeInterval = defaultTimeout
     ) async throws -> Data {
         // Synchronous URL evaluation on purpose — see `MagicItem.executeViaREST`. Callers refresh
@@ -54,6 +56,9 @@ public enum HomeAssistantRESTClient {
         request.timeoutInterval = timeout
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(HomeAssistantAPI.userAgent, forHTTPHeaderField: "User-Agent")
+        for (field, value) in headers {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])

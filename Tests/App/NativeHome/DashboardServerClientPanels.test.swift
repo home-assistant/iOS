@@ -285,4 +285,40 @@ struct DashboardServerClientPanelsTests {
         let stub = DashboardTestServer.install()
         await #expect((try? stub.client.system(.network).get()) == nil)
     }
+
+    // MARK: - Data entry flows
+
+    @Test func theIntegrationsToAddAreReadOverTheWebSocket() async throws {
+        let stub = DashboardTestServer.install(replies: [
+            "integration/descriptions": ["core": ["integration": ["hue": ["name": "Philips Hue"]]]],
+        ])
+        let reply = try await stub.client.dataEntryFlow(.integrationDescriptions, language: "en").get()
+        #expect(reply["core"]?["integration"]?["hue"]?["name"] == "Philips Hue")
+        #expect(stub.sentCommands.contains("integration/descriptions"))
+    }
+
+    @Test func aFlowsWordsAreReadInTheUsersLanguage() async throws {
+        let stub = DashboardTestServer.install(replies: [
+            "frontend/get_translations": ["resources": ["component.hue.config.step.init.title": "Pick a bridge"]],
+        ])
+        let reply = try await stub.client.dataEntryFlow(
+            .translations(category: "config", integrations: ["hue"]),
+            language: "pt-BR"
+        ).get()
+        #expect(reply["resources"]?["component.hue.config.step.init.title"] == "Pick a bridge")
+        let sent = try #require(stub.sentData(.translations))
+        #expect(sent["language"] as? String == "pt-BR")
+        #expect(sent["category"] as? String == "config")
+        #expect(sent["integration"] as? [String] == ["hue"])
+    }
+
+    @Test func wordsOfAnotherCategoryAreNotRead() async {
+        let stub = DashboardTestServer.install(replies: ["frontend/get_translations": ["resources": [:]]])
+        let result = await stub.client.dataEntryFlow(
+            .translations(category: "exceptions", integrations: []),
+            language: "en"
+        )
+        #expect((try? result.get()) == nil)
+        #expect(!stub.sentCommands.contains("frontend/get_translations"))
+    }
 }
