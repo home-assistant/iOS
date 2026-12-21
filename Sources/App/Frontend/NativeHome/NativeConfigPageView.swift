@@ -8,83 +8,89 @@ struct NativeConfigPageView: View {
     let page: NativeConfigPage
 
     var body: some View {
+        // Each page behind its own erased view: one switch over every page as one view type is a
+        // value so large that building it overflows the stack of a device's main thread.
+        pageView
+    }
+
+    private var pageView: AnyView {
         switch page {
         case .updates:
-            DashboardUpdatesPage(host: viewModel)
+            AnyView(DashboardUpdatesPage(host: viewModel))
         case .repairs:
-            DashboardRepairsPage(host: viewModel)
+            AnyView(DashboardRepairsPage(host: viewModel))
         case .areas:
-            DashboardAreasPage(host: viewModel)
+            AnyView(DashboardAreasPage(host: viewModel))
         case let .area(areaId):
-            DashboardAreaPage(host: viewModel, areaId: areaId)
+            AnyView(DashboardAreaPage(host: viewModel, areaId: areaId))
         case .devices:
-            DashboardDevicesPage(host: viewModel)
+            AnyView(DashboardDevicesPage(host: viewModel))
         case let .device(deviceId):
-            DashboardDevicePage(host: viewModel, deviceId: deviceId)
+            AnyView(DashboardDevicePage(host: viewModel, deviceId: deviceId))
         case .entities:
-            DashboardEntitiesPage(host: viewModel)
+            AnyView(DashboardEntitiesPage(host: viewModel))
         case .integrations:
-            DashboardIntegrationsPage(host: viewModel)
+            AnyView(DashboardIntegrationsPage(host: viewModel))
         case let .integration(domain):
-            DashboardIntegrationPage(host: viewModel, domain: domain)
+            AnyView(DashboardIntegrationPage(host: viewModel, domain: domain))
         case .automations:
-            DashboardAutomationsPage(host: viewModel, kind: .automation)
+            AnyView(DashboardAutomationsPage(host: viewModel, kind: .automation))
         case .scenes:
-            DashboardAutomationsPage(host: viewModel, kind: .scene)
+            AnyView(DashboardAutomationsPage(host: viewModel, kind: .scene))
         case .scripts:
-            DashboardAutomationsPage(host: viewModel, kind: .script)
+            AnyView(DashboardAutomationsPage(host: viewModel, kind: .script))
         case .helpers:
-            DashboardHelpersPage(host: viewModel)
+            AnyView(DashboardHelpersPage(host: viewModel))
         case .labels:
-            DashboardLabelsPage(host: viewModel)
+            AnyView(DashboardLabelsPage(host: viewModel))
         case .tags:
-            DashboardTagsPage(host: viewModel)
+            AnyView(DashboardTagsPage(host: viewModel))
         case .people:
-            DashboardPeoplePage(host: viewModel)
+            AnyView(DashboardPeoplePage(host: viewModel))
         case .zones:
-            DashboardZonesPage(host: viewModel)
+            AnyView(DashboardZonesPage(host: viewModel))
         case .users:
-            DashboardUsersPage(host: viewModel)
+            AnyView(DashboardUsersPage(host: viewModel))
         case .system:
-            DashboardSystemPage(host: viewModel)
+            AnyView(DashboardSystemPage(host: viewModel))
         case .general:
-            DashboardGeneralPage(host: viewModel)
+            AnyView(DashboardGeneralPage(host: viewModel))
         case .logs:
-            DashboardLogsPage(host: viewModel)
+            AnyView(DashboardLogsPage(host: viewModel))
         case .network:
-            DashboardNetworkPage(host: viewModel)
+            AnyView(DashboardNetworkPage(host: viewModel))
         case .storage:
-            DashboardStoragePage(host: viewModel)
+            AnyView(DashboardStoragePage(host: viewModel))
         case .hardware:
-            DashboardHardwarePage(host: viewModel)
+            AnyView(DashboardHardwarePage(host: viewModel))
         case .backups:
-            DashboardBackupsPage(host: viewModel)
+            AnyView(DashboardBackupsPage(host: viewModel))
         case .analytics:
-            DashboardAnalyticsPage(host: viewModel)
+            AnyView(DashboardAnalyticsPage(host: viewModel))
         case .about:
-            DashboardAboutPage(host: viewModel, appVersion: "\(AppConstants.version) (\(AppConstants.build))")
+            AnyView(DashboardAboutPage(host: viewModel, appVersion: "\(AppConstants.version) (\(AppConstants.build))"))
         case .voiceAssistants:
-            DashboardVoiceAssistantsPage(host: viewModel)
+            AnyView(DashboardVoiceAssistantsPage(host: viewModel))
         case .dashboards:
-            DashboardDashboardsPage(host: viewModel)
+            AnyView(DashboardDashboardsPage(host: viewModel))
         case .energy:
-            DashboardEnergyConfigurationPage(host: viewModel)
+            AnyView(DashboardEnergyConfigurationPage(host: viewModel))
         case .tools:
-            DashboardToolsPage(host: viewModel)
+            AnyView(DashboardToolsPage(host: viewModel))
         case .toolsStates:
-            DashboardStatesToolPage(host: viewModel)
+            AnyView(DashboardStatesToolPage(host: viewModel))
         case .toolsActions:
-            DashboardActionsToolPage(host: viewModel)
+            AnyView(DashboardActionsToolPage(host: viewModel))
         case .toolsTemplate:
-            DashboardTemplateToolPage(host: viewModel)
+            AnyView(DashboardTemplateToolPage(host: viewModel))
         case .toolsEvents:
-            DashboardEventsToolPage(host: viewModel)
+            AnyView(DashboardEventsToolPage(host: viewModel))
         case .toolsStatistics:
-            DashboardStatisticsToolPage(host: viewModel)
+            AnyView(DashboardStatisticsToolPage(host: viewModel))
         case .toolsYAML:
-            DashboardYAMLToolPage(host: viewModel)
+            AnyView(DashboardYAMLToolPage(host: viewModel))
         case .toolsAssist:
-            DashboardAssistToolPage(host: viewModel)
+            AnyView(DashboardAssistToolPage(host: viewModel))
         }
     }
 }
