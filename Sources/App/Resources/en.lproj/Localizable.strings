@@ -1822,6 +1822,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.toggle.toggle" = "Toggle %@";
 "native_home.more_info.toggle.turn_off" = "Turn %@ off";
 "native_home.more_info.toggle.turn_on" = "Turn %@ on";
+"native_home.more_info.update.auto_update.text" = "Automatic updates for this item have been enabled; skipping it is, therefore, unavailable. You can either install this update now or wait for Home Assistant to do it automatically.";
+"native_home.more_info.update.auto_update.title" = "Cannot skip version";
 "native_home.more_info.update.backup" = "Create backup before updating";
 "native_home.more_info.update.installed_version" = "Installed version";
 "native_home.more_info.update.latest_version" = "Latest version";

@@ -5784,6 +5784,12 @@ public enum L10n {
         public static var installedVersion: String { return L10n.tr("Localizable", "native_home.more_info.update.installed_version") }
         /// Latest version
         public static var latestVersion: String { return L10n.tr("Localizable", "native_home.more_info.update.latest_version") }
+        public enum AutoUpdate {
+          /// Automatic updates for this item have been enabled; skipping it is, therefore, unavailable. You can either install this update now or wait for Home Assistant to do it automatically.
+          public static var text: String { return L10n.tr("Localizable", "native_home.more_info.update.auto_update.text") }
+          /// Cannot skip version
+          public static var title: String { return L10n.tr("Localizable", "native_home.more_info.update.auto_update.title") }
+        }
       }
       public enum Vacuum {
         /// Clean areas
