@@ -98,7 +98,8 @@ public extension AppIntentServerAPI {
     ///
     /// - Parameters:
     ///   - cameraEntityId: the camera to take a frame from. It wins over `path`.
-    ///   - path: an address on the server, such as `/api/image/serve/abc/512x512`.
+    ///   - path: an address on the server, such as `/api/image/serve/abc/512x512`, or the full
+    ///     address of a picture on another site.
     static func picture(on server: Server, cameraEntityId: String?, path: String?) async throws -> Data {
         #if os(watchOS)
         throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
@@ -116,6 +117,15 @@ public extension AppIntentServerAPI {
         }
         guard let url else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
+        }
+        // A picture on another site, as a card's `image` can name, is fetched as the frontend's
+        // <img> does: without the server's credentials, which are the server's alone.
+        if let host = url.host, let serverHost = await server.activeURL()?.host, host != serverHost {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) ?? false else {
+                throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
+            }
+            return data
         }
         return try await withCheckedThrowingContinuation { continuation in
             api.manager.request(url).validate().responseData { response in
