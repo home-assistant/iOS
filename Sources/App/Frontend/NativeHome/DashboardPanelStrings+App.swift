@@ -152,7 +152,10 @@ extension DashboardPanelStrings {
         strings.historyRangeTimeTo = L10n.NativeHome.History.Range.timeTo
         strings.historyRangeToday = L10n.NativeHome.History.Range.today
         strings.historyRangeYesterday = L10n.NativeHome.History.Range.yesterday
-        strings.historyShowResults = { L10n.NativeHome.History.showResults($0) }
+        strings.historyShowResults = { count in
+            count == 1 ? L10n.NativeHome.History.ShowResults.one(count) : L10n.NativeHome.History.ShowResults
+                .other(count)
+        }
         strings.historySources = L10n.NativeHome.History.sources
         strings.historySourcesCount = { L10n.NativeHome.History.sourcesCount($0) }
         strings.historyStartSearch = L10n.NativeHome.History.startSearch
@@ -161,7 +164,11 @@ extension DashboardPanelStrings {
         strings.historyTargetAreas = L10n.NativeHome.History.Target.areas
         strings.historyTargetDevices = L10n.NativeHome.History.Target.devices
         strings.historyTargetEntities = L10n.NativeHome.History.Target.entities
-        strings.historyTargetEntitiesCount = { L10n.NativeHome.History.Target.entitiesCount($0) }
+        strings.historyTargetEntitiesCount = { count in
+            count == 1
+                ? L10n.NativeHome.History.Target.EntitiesCount.one(count)
+                : L10n.NativeHome.History.Target.EntitiesCount.other(count)
+        }
         strings.historyTargetLabels = L10n.NativeHome.History.Target.labels
         strings.historyTargetNoTargets = L10n.NativeHome.History.Target.noTargets
         strings.historyTargetRemove = L10n.NativeHome.History.Target.remove
@@ -304,9 +311,11 @@ extension DashboardPanelStrings {
         strings.profileLanguage = L10n.NativeHome.Profile.language
         strings.profileLocalization = L10n.NativeHome.Profile.localization
         strings.profileLocalizationDetail = L10n.NativeHome.Profile.localizationDetail
-        strings.profileLogOut = L10n.NativeHome.Profile.logOut
-        strings.profileLogOutText = L10n.NativeHome.Profile.logOutText
-        strings.profileLogOutTitle = L10n.NativeHome.Profile.logOutTitle
+        // The app's servers, and logging out of one, are in its own settings: the profile's "Log out"
+        // says that is where it leads.
+        strings.profileLogOut = L10n.NativeHome.Profile.serverSettings
+        strings.profileLogOutText = L10n.NativeHome.Profile.serverSettingsText
+        strings.profileLogOutTitle = L10n.NativeHome.Profile.serverSettingsTitle
         strings.profileMFAConfirmDisable = { L10n.NativeHome.Profile.mfaConfirmDisable($0) }
         strings.profileMFAEnable = L10n.NativeHome.Profile.mfaEnable
         strings.profileMFAHeader = L10n.NativeHome.Profile.mfaHeader

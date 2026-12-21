@@ -82,6 +82,24 @@ extension NativeHomeViewModel: DashboardPanelsHost {
         guard let base = await server.activeURL() else {
             return nil
         }
-        return URL(string: path, relativeTo: base)?.absoluteURL
+        return Self.serverURL(path, base: base)
+    }
+
+    /// A path of the server's under its address. A server-absolute path (`/media/local/a.mp3`)
+    /// stays under the address's own path, as a server installed under one (`/ha`) serves it, and
+    /// keeps its query.
+    nonisolated static func serverURL(_ path: String, base: URL) -> URL? {
+        guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false),
+              let relative = URLComponents(string: path) else {
+            return nil
+        }
+        let basePath = components.percentEncodedPath.hasSuffix("/")
+            ? String(components.percentEncodedPath.dropLast())
+            : components.percentEncodedPath
+        let relativePath = relative.percentEncodedPath
+        components.percentEncodedPath = basePath + (relativePath.hasPrefix("/") ? "" : "/") + relativePath
+        components.percentEncodedQuery = relative.percentEncodedQuery
+        components.percentEncodedFragment = relative.percentEncodedFragment
+        return components.url
     }
 }

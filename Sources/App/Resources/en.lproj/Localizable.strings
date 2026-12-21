@@ -1615,7 +1615,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.history.range.time_to" = "Time to";
 "native_home.history.range.today" = "Today";
 "native_home.history.range.yesterday" = "Yesterday";
-"native_home.history.show_results" = "Show %li results";
+"native_home.history.show_results.one" = "Show %li result";
+"native_home.history.show_results.other" = "Show %li results";
 "native_home.history.sources" = "Sources";
 "native_home.history.sources_count" = "Sources: %li";
 "native_home.history.start_search" = "Select areas, devices, entities or labels to see their history";
@@ -1624,7 +1625,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.history.target.areas" = "Areas";
 "native_home.history.target.devices" = "Devices";
 "native_home.history.target.entities" = "Entities";
-"native_home.history.target.entities_count" = "%li entities";
+"native_home.history.target.entities_count.one" = "%li entity";
+"native_home.history.target.entities_count.other" = "%li entities";
 "native_home.history.target.labels" = "Labels";
 "native_home.history.target.no_targets" = "No targets";
 "native_home.history.target.remove" = "Remove";
@@ -1956,9 +1958,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.profile.language" = "Language";
 "native_home.profile.localization" = "Localization";
 "native_home.profile.localization_detail" = "These settings are tied to your account and control how dates, times, and numbers are displayed.";
-"native_home.profile.log_out" = "Log out";
-"native_home.profile.log_out_text" = "Are you sure you want to log out?";
-"native_home.profile.log_out_title" = "Log out?";
+"native_home.profile.server_settings" = "Server settings";
+"native_home.profile.server_settings_text" = "Logging out of this server, or removing it, is done in the app's settings.";
+"native_home.profile.server_settings_title" = "Open the app's settings?";
 "native_home.profile.mfa_confirm_disable" = "Are you sure you want to disable %@?";
 "native_home.profile.mfa_enable" = "Enable";
 "native_home.profile.mfa_header" = "Multi-factor authentication modules";
