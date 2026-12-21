@@ -114,12 +114,17 @@ end
 
 desc 'Run the iOS unit tests'
 lane :test do
-  # The snapshot references were recorded on this iOS, and a newer runtime renders text and controls
-  # differently enough to fail them, so the OS is pinned rather than `latest`: when the runner image
-  # gained iOS 27.2, `latest` moved there and the tests failed on whichever runner had it. CI boots
-  # the same device ahead of time (.github/workflows/ci.yml), so bump both together, and only with
-  # the references re-recorded on the new runtime.
-  simulator = pinned_ios_simulator('iPhone 17', '27.0')
+  # The snapshot references were recorded on this iOS, and another runtime renders text and controls
+  # differently enough to fail them, so the OS is pinned rather than `latest`: a runner image that
+  # gains a newer runtime would otherwise fail the tests on whichever runner has it. CI boots the
+  # same device ahead of time (.github/workflows/ci.yml), so bump both together, and only with the
+  # references re-recorded on the new runtime: run the tests there with
+  # `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=failed` and commit the references that changed.
+  #
+  # The pin moved from 27.0 to 27.2 when the 20261216 runner image made 27.0 unusable: a simulator on
+  # it kept all three of the runner's cores busy for as long as it was booted, and the job either
+  # lost the runner or ran into its time limit.
+  simulator = pinned_ios_simulator('iPhone 17', '27.2')
   run_tests(
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-Unit',
