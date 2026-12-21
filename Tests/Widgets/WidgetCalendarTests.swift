@@ -1,7 +1,7 @@
 @testable import HomeAssistant
 
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import Shared
 import Testing
 

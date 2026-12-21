@@ -1,4 +1,5 @@
 import Foundation
+import HAIconicKit
 
 public extension [MaterialDesignIcons] {
     func filtered(bySearchTerm searchTerm: String) -> [MaterialDesignIcons] {

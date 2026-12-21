@@ -2454,6 +2454,14 @@ public enum L10n {
       /// All day
       public static var allDay: String { return L10n.tr("Localizable", "component.calendar.all_day") }
     }
+    public enum CalendarMonth {
+      /// Has events
+      public static var hasEvents: String { return L10n.tr("Localizable", "component.calendar_month.has_events") }
+      /// Next month
+      public static var nextMonth: String { return L10n.tr("Localizable", "component.calendar_month.next_month") }
+      /// Previous month
+      public static var previousMonth: String { return L10n.tr("Localizable", "component.calendar_month.previous_month") }
+    }
     public enum Chip {
       /// Remove
       public static var remove: String { return L10n.tr("Localizable", "component.chip.remove") }

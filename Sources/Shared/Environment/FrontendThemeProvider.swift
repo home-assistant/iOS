@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import SwiftUI
 #if canImport(UIKit)
 import UIKit

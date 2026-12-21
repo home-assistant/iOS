@@ -675,6 +675,9 @@
 "component.alarm_panel.delete" = "Delete";
 "component.alert.dismiss" = "Dismiss alert";
 "component.calendar.all_day" = "All day";
+"component.calendar_month.has_events" = "Has events";
+"component.calendar_month.next_month" = "Next month";
+"component.calendar_month.previous_month" = "Previous month";
 "component.chip.remove" = "Remove";
 "component.circular_slider.adjust_lower" = "Adjust lower target";
 "component.circular_slider.adjust_upper" = "Adjust upper target";

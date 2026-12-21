@@ -5,7 +5,7 @@ import PackageDescription
 // implementation of "how we reach Home Assistant".
 //
 // PHASE 1 (now): a normal (static) library, linked ONLY into the two `Shared` framework targets — the
-// same safe pattern as HAModels/HAIconic/HADesignSystem. Its code is absorbed into `Shared.framework`,
+// same safe pattern as HAModels/HAIconicKit/HADesignSystemKit. Its code is absorbed into `Shared.framework`,
 // so every `import Shared` consumer resolves the symbols with no per-target linking. No duplication,
 // because it lives in exactly one image (Shared) per process.
 //
