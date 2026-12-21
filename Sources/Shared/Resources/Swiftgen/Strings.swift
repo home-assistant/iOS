@@ -2454,6 +2454,14 @@ public enum L10n {
       /// All day
       public static var allDay: String { return L10n.tr("Localizable", "component.calendar.all_day") }
     }
+    public enum CalendarMonth {
+      /// Has events
+      public static var hasEvents: String { return L10n.tr("Localizable", "component.calendar_month.has_events") }
+      /// Next month
+      public static var nextMonth: String { return L10n.tr("Localizable", "component.calendar_month.next_month") }
+      /// Previous month
+      public static var previousMonth: String { return L10n.tr("Localizable", "component.calendar_month.previous_month") }
+    }
     public enum Chip {
       /// Remove
       public static var remove: String { return L10n.tr("Localizable", "component.chip.remove") }
@@ -5442,6 +5450,8 @@ public enum L10n {
       public enum Alarm {
         /// Code
         public static var code: String { return L10n.tr("Localizable", "native_home.more_info.alarm.code") }
+        /// Disarm
+        public static var disarm: String { return L10n.tr("Localizable", "native_home.more_info.alarm.disarm") }
         /// Enter code
         public static var enterCode: String { return L10n.tr("Localizable", "native_home.more_info.alarm.enter_code") }
         public enum Mode {
@@ -5464,6 +5474,26 @@ public enum L10n {
         public static var lastTriggered: String { return L10n.tr("Localizable", "native_home.more_info.automation.last_triggered") }
         /// Run actions
         public static var trigger: String { return L10n.tr("Localizable", "native_home.more_info.automation.trigger") }
+      }
+      public enum Calendar {
+        /// No events in the next 7 days
+        public static var noEvents: String { return L10n.tr("Localizable", "native_home.more_info.calendar.no_events") }
+        /// Tomorrow
+        public static var tomorrow: String { return L10n.tr("Localizable", "native_home.more_info.calendar.tomorrow") }
+        /// Upcoming events
+        public static var upcomingEvents: String { return L10n.tr("Localizable", "native_home.more_info.calendar.upcoming_events") }
+      }
+      public enum Climate {
+        /// Humidity
+        public static var humidity: String { return L10n.tr("Localizable", "native_home.more_info.climate.humidity") }
+        /// Humidity target
+        public static var humidityTarget: String { return L10n.tr("Localizable", "native_home.more_info.climate.humidity_target") }
+        /// Temperature
+        public static var temperature: String { return L10n.tr("Localizable", "native_home.more_info.climate.temperature") }
+      }
+      public enum Conversation {
+        /// Open Assist
+        public static var openAssist: String { return L10n.tr("Localizable", "native_home.more_info.conversation.open_assist") }
       }
       public enum Counter {
         /// Decrement
@@ -5712,6 +5742,16 @@ public enum L10n {
         public static var voiceAssistants: String { return L10n.tr("Localizable", "native_home.more_info.settings.voice_assistants") }
         /// Configure aliases and expose settings for voice assistants
         public static var voiceAssistantsDescription: String { return L10n.tr("Localizable", "native_home.more_info.settings.voice_assistants_description") }
+      }
+      public enum Siren {
+        /// Duration
+        public static var duration: String { return L10n.tr("Localizable", "native_home.more_info.siren.duration") }
+        /// More controls
+        public static var moreControls: String { return L10n.tr("Localizable", "native_home.more_info.siren.more_controls") }
+        /// Tone
+        public static var tone: String { return L10n.tr("Localizable", "native_home.more_info.siren.tone") }
+        /// Volume
+        public static var volume: String { return L10n.tr("Localizable", "native_home.more_info.siren.volume") }
       }
       public enum Sun {
         /// Azimuth
