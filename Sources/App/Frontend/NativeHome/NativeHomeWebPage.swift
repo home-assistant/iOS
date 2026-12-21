@@ -25,7 +25,9 @@ struct NativeHomeWebPage<BarItems: ToolbarContent>: View {
     }
 
     var body: some View {
-        NavigationStack {
+        // The router's stack, as a dashboard's: an area or a settings page a search opens over the
+        // page is pushed on it.
+        NavigationStack(path: viewModel.router.binding(\.path)) {
             viewModel.webFrame(for: panel.source)
                 // The page is its own to lay out, down to the edge of the screen.
                 .ignoresSafeArea(edges: .bottom)
@@ -44,6 +46,19 @@ struct NativeHomeWebPage<BarItems: ToolbarContent>: View {
                         notificationsSourceID: notificationsSourceID
                     )
                 }
+                .navigationDestination(for: String.self) { route in
+                    NativeHomeDestinationView(viewModel: viewModel, route: route, isHomeRoot: false) {
+                        barItems
+                    }
+                }
+        }
+        .nativeHomeEnvironment(viewModel)
+        // What was pushed belongs to the page it was pushed over: another page starts clean.
+        .onAppear {
+            viewModel.router.popToRoot()
+        }
+        .onChange(of: panel) { _ in
+            viewModel.router.popToRoot()
         }
     }
 }

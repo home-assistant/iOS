@@ -438,11 +438,11 @@ final class NativeHomeRouter: ObservableObject {
         }
     }
 
-    /// Whether the page the app is on shows the screens pushed on ``path``: the home dashboard and
-    /// the user's dashboards do.
+    /// Whether the page the app is on shows the screens pushed on ``path``: the home dashboard, the
+    /// user's dashboards and the web pages do.
     private var pageShowsPushedScreens: Bool {
         switch dataSource?.location(forAddress: address) {
-        case .home, .dashboard: true
+        case .home, .dashboard, .web: true
         default: false
         }
     }

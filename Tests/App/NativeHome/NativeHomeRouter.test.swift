@@ -166,6 +166,18 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.sheetPath == [NativeConfigPage.areas.route])
     }
 
+    /// A web page shows the router's stack, as a dashboard does: a settings page opened over it is
+    /// pushed there.
+    @Test func aSettingsPageOverAWebPageIsPushed() async {
+        let fixture = makeFixture(address: "/grafana")
+
+        fixture.router.openPage("/config/updates")
+        await settle()
+
+        #expect(fixture.router.path == [NativeConfigPage.updates.route])
+        #expect(fixture.router.areaSheet == nil)
+    }
+
     @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
         let fixture = makeFixture()
 
