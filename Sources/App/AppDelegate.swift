@@ -117,9 +117,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         let launchingForLocation = launchOptions?[.location] != nil
 
-        AnimatedSVGWebViewCache.shared
-            .preloadOnFirstActivation(HomeAssistantStandByView.loadingLogoResourceName)
-
         let event = ClientEvent(
             text: "Application Starting" + (launchingForLocation ? " due to location change" : ""),
             type: .unknown

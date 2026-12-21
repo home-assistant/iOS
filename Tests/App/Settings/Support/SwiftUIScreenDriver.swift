@@ -266,6 +266,29 @@ final class SwiftUIScreenDriver {
         await settle()
     }
 
+    /// Presses the keyboard's return key in the first text field on the screen on top.
+    func pressReturn() async {
+        if let field = views(of: UITextField.self, in: topView).first {
+            field.becomeFirstResponder()
+            await settle(1)
+            _ = field.delegate?.textFieldShouldReturn?(field)
+            field.sendActions(for: .editingDidEndOnExit)
+        }
+        await settle()
+    }
+
+    /// Puts the cursor in the first text field on the screen on top, as a tap on it would.
+    func beginEditing() async {
+        views(of: UITextField.self, in: topView).first?.becomeFirstResponder()
+        await settle()
+    }
+
+    /// Ends editing on the screen on top, as dragging the keyboard away would.
+    func endEditing() async {
+        topView.endEditing(true)
+        await settle()
+    }
+
     /// Activates the element labelled `title` (the `occurrence`-th one, counting from 0, when several
     /// are), as VoiceOver does, searching `root` (the whole window by default; pass a presented sheet's
     /// view to skip the screen underneath it). Returns whether there was one.
@@ -320,6 +343,21 @@ final class SwiftUIScreenDriver {
             return true
         }
         await print("SwiftUIScreenDriver: no accessibility action \(name) in \(accessibilityActionNames())")
+        return false
+    }
+
+    /// Performs VoiceOver's escape gesture (a two-finger scrub) on the first element whose label contains
+    /// `text` and handles it. Returns whether one did.
+    @discardableResult
+    func performAccessibilityEscape(onElementLabelledContaining text: String) async -> Bool {
+        Self.enableAccessibility()
+        await settle()
+        for element in accessibilityElements(in: window) where element.accessibilityLabel?.contains(text) == true {
+            if element.accessibilityPerformEscape() {
+                await settle()
+                return true
+            }
+        }
         return false
     }
 

@@ -13,6 +13,7 @@ final class KioskPushCommandTests: XCTestCase {
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_volume"), .setVolume)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_screensaver_mode"), .setScreensaverMode)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_set_screensaver_brightness"), .setScreensaverBrightness)
+        XCTAssertEqual(KioskPushCommand(message: "kiosk_set_keep_screen_on"), .setKeepScreenOn)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_reload"), .reload)
         XCTAssertEqual(KioskPushCommand(message: "kiosk_default"), .defaultDashboard)
     }
@@ -44,6 +45,7 @@ final class KioskPushCommandTests: XCTestCase {
         XCTAssertEqual(KioskPushCommand.setVolume.rawValue, "kiosk_set_volume")
         XCTAssertEqual(KioskPushCommand.setScreensaverMode.rawValue, "kiosk_set_screensaver_mode")
         XCTAssertEqual(KioskPushCommand.setScreensaverBrightness.rawValue, "kiosk_set_screensaver_brightness")
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.rawValue, "kiosk_set_keep_screen_on")
         XCTAssertEqual(KioskPushCommand.reload.rawValue, "kiosk_reload")
         XCTAssertEqual(KioskPushCommand.defaultDashboard.rawValue, "kiosk_default")
     }
@@ -194,5 +196,47 @@ final class KioskPushCommandTests: XCTestCase {
     func testModeReturnsNilForNonModeCommands() {
         XCTAssertNil(KioskPushCommand.showScreensaver.screensaverMode(from: ["mode": "clock"]))
         XCTAssertNil(KioskPushCommand.setBrightness.screensaverMode(from: ["mode": "clock"]))
+    }
+
+    // MARK: - Payload enabled parsing
+
+    func testOnlyKeepScreenOnCommandHasEnabledKey() {
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.enabledKey, "enabled")
+        XCTAssertNil(KioskPushCommand.showScreensaver.enabledKey)
+        XCTAssertNil(KioskPushCommand.setBrightness.enabledKey)
+        XCTAssertNil(KioskPushCommand.setScreensaverMode.enabledKey)
+    }
+
+    func testEnabledParsesBooleans() {
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": true]), true)
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": false]), false)
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": NSNumber(value: true)]), true)
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": kCFBooleanFalse as Any]), false)
+    }
+
+    func testEnabledParsesStrings() {
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": " True \n"]), true)
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": "FALSE"]), false)
+    }
+
+    func testEnabledReadsNestedHomeassistantPayload() {
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["homeassistant": ["enabled": true]]), true)
+        let nested: [AnyHashable: Any] = ["homeassistant": [AnyHashable("enabled"): "false"] as [AnyHashable: Any]]
+        XCTAssertEqual(KioskPushCommand.setKeepScreenOn.isEnabled(from: nested), false)
+    }
+
+    func testEnabledReturnsNilWhenMissingOrInvalid() {
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: nil))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: [:]))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": "on"]))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": "1"]))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": 1]))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": 0]))
+        XCTAssertNil(KioskPushCommand.setKeepScreenOn.isEnabled(from: ["enabled": ["nested"]]))
+    }
+
+    func testEnabledReturnsNilForOtherCommands() {
+        XCTAssertNil(KioskPushCommand.showScreensaver.isEnabled(from: ["enabled": true]))
+        XCTAssertNil(KioskPushCommand.setBrightness.isEnabled(from: ["enabled": true]))
     }
 }

@@ -24,11 +24,29 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
         super.tearDown()
     }
 
-    private func content(title: String = "Dishwasher", body: String = "Cycle complete.") -> UNNotificationContent {
+    private func content(
+        title: String = "Dishwasher",
+        subtitle: String = "",
+        body: String = "Cycle complete."
+    ) -> UNNotificationContent {
         let c = UNMutableNotificationContent()
         c.title = title
+        c.subtitle = subtitle
         c.body = body
         return c
+    }
+
+    private var doorSender: NotificationSenderInfo {
+        NotificationSenderInfo(
+            source: .mdi(
+                name: "mdi:door",
+                background: .red,
+                foreground: .white,
+                colorString: "#FF0000",
+                iconColorString: "#FFFFFF"
+            ),
+            senderName: "Front Door"
+        )
     }
 
     func testBuildIntent_mdi_setsSenderNameAndImage() async {
@@ -115,6 +133,42 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
             result === original,
             "a notification without a title must still be decorated with the sender intent"
         )
+    }
+
+    func testBuildIntent_withoutSubtitle_isDirectConversation() async {
+        let intent = await decorator.buildIntent(sender: doorSender, title: "Front Door", body: "Opened", api: api)
+
+        XCTAssertNil(intent.speakableGroupName)
+        XCTAssertNil(intent.recipients)
+        XCTAssertNil(intent.image(forParameterNamed: \.speakableGroupName))
+    }
+
+    func testBuildIntent_withSubtitle_usesSubtitleAsGroupName() async {
+        let direct = await decorator.buildIntent(sender: doorSender, title: "Front Door", body: "Opened", api: api)
+        let intent = await decorator.buildIntent(
+            sender: doorSender,
+            title: "Front Door",
+            subtitle: "Hallway",
+            body: "Opened",
+            api: api
+        )
+
+        XCTAssertEqual(intent.speakableGroupName?.spokenPhrase, "Hallway")
+        XCTAssertEqual(intent.recipients?.count, 2)
+        XCTAssertEqual(intent.recipients?.filter(\.isMe).count, 1)
+        XCTAssertEqual(intent.sender?.displayName, "Front Door")
+        XCTAssertNotNil(intent.image(forParameterNamed: \.speakableGroupName))
+        XCTAssertNotEqual(intent.conversationIdentifier, direct.conversationIdentifier)
+    }
+
+    func testDecorate_withSubtitle_keepsSubtitle() async {
+        let original = content(subtitle: "Kitchen")
+
+        let result = await decorator.decorate(content: original, sender: doorSender, api: api)
+
+        XCTAssertFalse(result === original, "a notification with a subtitle must still be decorated")
+        XCTAssertEqual(result.subtitle, "Kitchen")
+        XCTAssertEqual(result.body, "Cycle complete.")
     }
 
     func testBuildIntent_iconURL_cacheHit_skipsDownload() async throws {

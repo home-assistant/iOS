@@ -43,6 +43,36 @@ struct OnboardingPermissionsNavigationViewTests {
     }
 
     @MainActor
+    @Test func navigationBarStaysForStepsWithActionsInAVerticalBar() async throws {
+        ServerFixture.reset()
+        let server = ServerFixture.standard
+        let viewModel = OnboardingPermissionsNavigationViewModel(
+            onboardingServer: server,
+            steps: [.disclaimer, .privacy]
+        )
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: NavigationStack {
+            OnboardingPermissionsNavigationView(
+                onboardingServer: server,
+                showsNavigationBarForBackOnly: true,
+                viewModel: viewModel
+            )
+            .environment(\.onboardingAssumesVerticalBar, true)
+        })
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        try await settle(window)
+        let navigationController = try #require(Self.navigationController(in: window.rootViewController))
+        #expect(navigationController.isNavigationBarHidden)
+
+        viewModel.nextStep()
+        try await settle(window)
+        #expect(!navigationController.isNavigationBarHidden)
+    }
+
+    @MainActor
     private static func navigationController(in controller: UIViewController?) -> UINavigationController? {
         guard let controller else { return nil }
         if let navigationController = controller as? UINavigationController {

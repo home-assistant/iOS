@@ -101,6 +101,20 @@ public struct ServerAlert: Codable, Equatable {
         self.android = android
     }
 
+    /// An alert to see how alerts look, from Settings → Debugging. Unique each time, so showing it never
+    /// counts against a real alert.
+    public static func simulated(message: String) -> ServerAlert {
+        ServerAlert(
+            id: "simulated-\(UUID().uuidString)",
+            date: Current.date(),
+            url: URL(string: "https://alerts.home-assistant.io/")!,
+            message: message,
+            adminOnly: false,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+    }
+
     public static func == (lhs: ServerAlert, rhs: ServerAlert) -> Bool {
         lhs.id == rhs.id
             && abs(lhs.date.timeIntervalSince(rhs.date)) < 1
@@ -260,8 +274,10 @@ public class ServerAlerter {
         guard prefs.stringArray(forKey: notifiedKey)?.contains(alert.id) != true else { return }
 
         let content = UNMutableNotificationContent()
-        content.body = alert.message
-        content.sound = .default
+        content.body = Self.notificationBody(for: alert, servers: Current.servers.all)
+        // The in-app toast is the active signal: the notification waits quietly on the Lock Screen and in
+        // Notification Center, without a sound or lighting up the screen.
+        content.interruptionLevel = .passive
         content.userInfo = [Self.notificationURLKey: alert.url.absoluteString]
         let request = UNNotificationRequest(identifier: "server-alert-\(alert.id)", content: content, trigger: nil)
         addRequest(request) { error in
@@ -271,6 +287,18 @@ public class ServerAlerter {
             }
             prefs.set((prefs.stringArray(forKey: notifiedKey) ?? []) + [alert.id], forKey: notifiedKey)
         }
+    }
+
+    /// The alert's message, led by the names of the servers it covers when the app has more than one, so
+    /// the notification says which server needs updating: "(Home) Update Home Assistant Core…".
+    static func notificationBody(for alert: ServerAlert, servers: [Server]) -> String {
+        guard servers.count > 1 else { return alert.message }
+        let affected = servers.filter { alert.core.shouldTrigger(for: $0.info.version) }.map(\.info.name)
+        guard !affected.isEmpty else { return alert.message }
+        return L10n.Alerts.ServerAlert.bodyWithServers(
+            ListFormatter.localizedString(byJoining: affected),
+            alert.message
+        )
     }
 
     /// The URL a tap on an alert's notification opens, or nil for any other notification.

@@ -186,6 +186,17 @@ struct NotificationManagerDelegateTests {
         }
     }
 
+    /// The toast shows a security alert while the app is open, so its notification skips the banner.
+    @Test func aSecurityAlertGoesStraightToNotificationCenter() async throws {
+        try await withWorld { world in
+            let options = try await presentation(
+                world,
+                for: content(userInfo: [ServerAlerter.notificationURLKey: "https://example.com/alert"])
+            )
+            #expect(options == [.list])
+        }
+    }
+
     @Test func unknownCommandsFallBackToABanner() async throws {
         try await withWorld { world in
             let options = try await presentation(
@@ -400,6 +411,25 @@ struct NotificationManagerDelegateTests {
             #expect(runKioskCommand(world, "kiosk_set_screensaver_brightness"))
             let stillDimmed = try storedKiosk(world)
             #expect(stillDimmed?.screensaver.dimLevel == dimLevel)
+        }
+    }
+
+    @Test func keepScreenOnCommandUpdatesTheKioskSettings() async throws {
+        try await withWorld { world in
+            #expect(runKioskCommand(world, "kiosk_set_keep_screen_on", userInfo: ["enabled": true]))
+            let kept = try storedKiosk(world)
+            #expect(kept?.keepScreenOn == true)
+            #expect(runKioskCommand(world, "kiosk_set_keep_screen_on"))
+            let unchanged = try storedKiosk(world)
+            #expect(unchanged?.keepScreenOn == true)
+
+            #expect(runKioskCommand(
+                world,
+                "kiosk_set_keep_screen_on",
+                userInfo: ["homeassistant": ["enabled": false]]
+            ))
+            let released = try storedKiosk(world)
+            #expect(released?.keepScreenOn == false)
         }
     }
 

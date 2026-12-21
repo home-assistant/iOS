@@ -149,7 +149,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     private func setScreenBrightness(_ level: Float) {
         let clamped = CGFloat(min(max(level, 0), 1))
         DispatchQueue.main.async {
-            Current.setScreenBrightness(clamped)
+            Current.kiosk.setScreenBrightness(clamped)
             Current.Log.info("Kiosk set screen brightness to \(clamped)")
         }
     }
@@ -467,6 +467,13 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     ) {
         Messaging.messaging().appDidReceiveMessage(notification.request.content.userInfo)
 
+        // A security alert posted while the app is open already shows as a toast: its banner would only
+        // cover it, so it goes straight to Notification Center.
+        if ServerAlerter.notificationURL(from: notification.request.content) != nil {
+            completionHandler([.list])
+            return
+        }
+
         // Handle commands (including Live Activities) for foreground notifications.
         // didReceiveRemoteNotification handles background pushes via Firebase/APNs,
         // but willPresent fires when the app is in the foreground. Without this,
@@ -591,6 +598,12 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 Current.kiosk.setScreensaverDimLevel(Double(level))
             } else {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid level in payload")
+            }
+        case .setKeepScreenOn:
+            if let enabled = command.isEnabled(from: userInfo) {
+                Current.kiosk.setKeepScreenOn(enabled)
+            } else {
+                Current.Log.error("Ignoring \(command.rawValue): missing or invalid enabled in payload")
             }
         case .reload:
             Current.sceneManager.webViewControllerPromise.done { $0.refresh() }

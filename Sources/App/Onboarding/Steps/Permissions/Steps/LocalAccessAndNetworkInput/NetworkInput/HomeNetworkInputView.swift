@@ -33,6 +33,7 @@ struct HomeNetworkInputView: View {
                 showLearnMore = true
             }
         )
+        .onboardingActionsInVerticalBar()
         .alert(L10n.Onboarding.NetworkInput.NoNetwork.Alert.title, isPresented: $showingEmptyNetworkAlert) {
             Button(L10n.okLabel) {}
         } message: {
@@ -77,6 +78,8 @@ struct HomeNetworkInputView: View {
             )
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .submitLabel(.next)
+            .onSubmit(handlePrimaryAction)
         }
     }
 
@@ -95,6 +98,8 @@ struct HomeNetworkInputView: View {
                 )
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .submitLabel(.next)
+                .onSubmit(handlePrimaryAction)
             }
         }
     }

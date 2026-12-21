@@ -8,6 +8,7 @@ import Shared
 @AppEntity(schema: .reminders.list)
 struct ReminderListSchemaEntity: IndexedEntity {
     static let defaultQuery = ReminderListSchemaEntityQuery()
+    static let isAssistantOnly = true
 
     var id: String
     var name: String

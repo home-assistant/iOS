@@ -44,6 +44,20 @@ public final class KioskModeManager: ObservableObject {
         screensaverCommandSubject.send(command)
     }
 
+    /// Emits each screen brightness set on purpose, before it is applied, so the screensaver can keep it
+    /// instead of dimming over it.
+    public var screenBrightnessCommandPublisher: AnyPublisher<CGFloat, Never> {
+        screenBrightnessCommandSubject.eraseToAnyPublisher()
+    }
+
+    #if os(iOS)
+    /// Sets the screen brightness on purpose, such as for `kiosk_set_brightness`. Call on the main queue.
+    public func setScreenBrightness(_ level: CGFloat) {
+        screenBrightnessCommandSubject.send(level)
+        Current.setScreenBrightness(level)
+    }
+    #endif
+
     public func setScreensaverMode(_ mode: KioskScreensaverMode) {
         do {
             try Current.database().write { db in
@@ -68,6 +82,20 @@ public final class KioskModeManager: ObservableObject {
         }
     }
 
+    /// Turning this off does not switch the display off: the system gets its idle timer back and
+    /// sleeps the display after the device's Auto-Lock interval.
+    public func setKeepScreenOn(_ keepScreenOn: Bool) {
+        do {
+            try Current.database().write { db in
+                var settings = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                settings.keepScreenOn = keepScreenOn
+                try settings.insert(db, onConflict: .replace)
+            }
+        } catch {
+            Current.Log.error("Failed to set kiosk keep screen on: \(error)")
+        }
+    }
+
     public func setCameraOverlayVisible(_ visible: Bool) {
         isCameraOverlayVisible = visible
     }
@@ -78,6 +106,7 @@ public final class KioskModeManager: ObservableObject {
     }
 
     private let screensaverCommandSubject = PassthroughSubject<KioskScreensaverCommand, Never>()
+    private let screenBrightnessCommandSubject = PassthroughSubject<CGFloat, Never>()
     private var observation: AnyDatabaseCancellable?
     /// The kiosk `enabled` flag the sensor sync last saw, used to detect actual transitions.
     private var lastSyncedKioskEnabled: Bool

@@ -132,18 +132,38 @@ private final class ToastWindow: UIWindow {
 }
 
 @available(iOS 18, *)
-private struct ToastWindowContent: View {
+struct ToastWindowContent: View {
     @ObservedObject private var presenter = ToastPresenter.shared
+    /// How far a swipe has pulled a persistent toast up so far.
+    @GestureState private var dragOffset: CGFloat = 0
 
     var body: some View {
+        let isPersistent = presenter.toast?.style == .persistent
         ToastView(
             toast: presenter.toast,
             isExpanded: presenter.toast != nil,
-            onFrameChange: { presenter.toastFrame = $0 }
+            onFrameChange: { presenter.toastFrame = $0 },
+            onDismiss: isPersistent ? { presenter.hideCurrent() } : nil,
+            // A Mac has no swipe to put the toast away with.
+            showsCloseButton: isPersistent && Current.isCatalyst
         )
+        .offset(y: min(0, dragOffset))
         .onTapGesture {
             presenter.performAction()
         }
+        .gesture(
+            DragGesture(minimumDistance: 10)
+                .updating($dragOffset) { value, offset, _ in
+                    offset = isPersistent ? value.translation.height : 0
+                }
+                .onEnded { value in
+                    guard isPersistent, ToastView.isDismissSwipe(
+                        translation: value.translation.height,
+                        predictedEndTranslation: value.predictedEndTranslation.height
+                    ) else { return }
+                    presenter.hideCurrent()
+                }
+        )
     }
 }
 
@@ -152,43 +172,73 @@ private struct ToastWindowContent: View {
 @available(iOS 18, *)
 public struct ToastView: View {
     @Environment(\.layoutDirection) private var layoutDirection
+    /// Areas the system reserves over the toast, such as the camera.
+    @State private var reservedRegions: ReservedRegions
+    private let readsReservedRegions: Bool
 
     public let toast: Toast?
     public let isExpanded: Bool
     private let onFrameChange: ((CGRect) -> Void)?
+    private let onDismiss: (() -> Void)?
+    private let showsCloseButton: Bool
 
     public init(toast: Toast?, isExpanded: Bool) {
         self.init(toast: toast, isExpanded: isExpanded, onFrameChange: nil)
     }
 
     /// `onFrameChange` hears where the toast is drawn, in global coordinates, so its window can tell
-    /// touches on the toast from touches meant for the app.
-    init(toast: Toast?, isExpanded: Bool, onFrameChange: ((CGRect) -> Void)?) {
+    /// touches on the toast from touches meant for the app. `onDismiss` puts a persistent toast away,
+    /// from VoiceOver and from the close button `showsCloseButton` adds on its top leading corner.
+    init(
+        toast: Toast?,
+        isExpanded: Bool,
+        onFrameChange: ((CGRect) -> Void)?,
+        onDismiss: (() -> Void)? = nil,
+        showsCloseButton: Bool = false
+    ) {
         self.toast = toast
         self.isExpanded = isExpanded
         self.onFrameChange = onFrameChange
+        self.onDismiss = onDismiss
+        self.showsCloseButton = showsCloseButton
+        self._reservedRegions = State(initialValue: ReservedRegions())
+        self.readsReservedRegions = true
+    }
+
+    /// Lays the toast out around `reservedRegions` instead of the areas the screen reserves, to show how it
+    /// looks on another device, such as iPhone Duo.
+    init(toast: Toast?, isExpanded: Bool, reservedRegions: ReservedRegions) {
+        self.toast = toast
+        self.isExpanded = isExpanded
+        self.onFrameChange = nil
+        self.onDismiss = nil
+        self.showsCloseButton = false
+        self._reservedRegions = State(initialValue: reservedRegions)
+        self.readsReservedRegions = false
+    }
+
+    /// Whether a swipe that ended with these vertical translations puts a persistent toast away: pulled
+    /// up a little, or flicked up, the way an expanded Dynamic Island is.
+    static func isDismissSwipe(translation: CGFloat, predictedEndTranslation: CGFloat) -> Bool {
+        translation < -30 || predictedEndTranslation < -80
     }
 
     public var body: some View {
         GeometryReader {
-            let safeArea = $0.safeAreaInsets
-            let size = $0.size
-            let leadingSafeAreaShift = (safeArea.leading - safeArea.trailing) / 2
-
-            /// Dynamic Island
-            let haveDynamicIsland: Bool = safeArea.top >= 59
-            let dynamicIslandWidth: CGFloat = 120
-            let dynamicIslandHeight: CGFloat = 36
-            let topOffset: CGFloat = 11 + max(safeArea.top - 59, 0)
-
-            /// Expanded Properties
-            let maxToastWidth: CGFloat = 400
-            let expandedWidth = min(size.width - 20, maxToastWidth)
-            /// Room for the second line of the message and the action's link.
-            let actionLinkHeight: CGFloat = toast?.hasActionLink == true ? 40 : 0
-            let expandedHeight: CGFloat = (haveDynamicIsland ? 90 : 70) + actionLinkHeight
-            let scaleX: CGFloat = isExpanded ? 1 : (dynamicIslandWidth / expandedWidth)
-            let scaleY: CGFloat = isExpanded ? 1 : (dynamicIslandHeight / expandedHeight)
+            let isRightToLeft = layoutDirection == .rightToLeft
+            let layout = ToastLayout(
+                safeAreaSize: $0.size,
+                safeAreaInsets: UIEdgeInsets(
+                    top: $0.safeAreaInsets.top,
+                    left: isRightToLeft ? $0.safeAreaInsets.trailing : $0.safeAreaInsets.leading,
+                    bottom: $0.safeAreaInsets.bottom,
+                    right: isRightToLeft ? $0.safeAreaInsets.leading : $0.safeAreaInsets.trailing
+                ),
+                reservedRegions: reservedRegions,
+                hasActionLink: toast?.hasActionLink == true
+            )
+            let frame = isExpanded ? layout.expanded : layout.collapsed
+            let hasDynamicIsland = layout.island != .none
 
             ZStack {
                 Group {
@@ -202,35 +252,53 @@ public struct ToastView: View {
                 }
                 .modifier(Rim(isVisible: isExpanded))
                 .overlay {
-                    ToastContent(haveDynamicIsland)
+                    ToastContent(layout)
                         /// Keeping the exact expanded size and using the scale to shrink and fit
                         /// Avoids any text wraps and other such things!
-                        .frame(width: expandedWidth, height: expandedHeight)
-                        .scaleEffect(x: scaleX, y: scaleY)
+                        .frame(width: layout.expanded.width, height: layout.expanded.height)
+                        .scaleEffect(
+                            x: frame.width / layout.expanded.width,
+                            y: frame.height / layout.expanded.height
+                        )
                 }
-                .frame(
-                    width: isExpanded ? expandedWidth : dynamicIslandWidth,
-                    height: isExpanded ? expandedHeight : dynamicIslandHeight
-                )
+                .overlay(alignment: .topLeading) {
+                    if showsCloseButton, isExpanded, toast != nil, let onDismiss {
+                        Button(action: onDismiss) {
+                            Image(systemSymbol: .xmark)
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 24, height: 24)
+                                .background(Circle().fill(Color(white: 0.25)))
+                                .overlay(Circle().stroke(.white.opacity(0.22), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L10n.closeLabel)
+                        // Straddles the corner, the way a notification's close button does on macOS.
+                        .offset(x: -6, y: -6)
+                    }
+                }
+                .frame(width: frame.width, height: frame.height)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { frame in
                     onFrameChange?(frame)
                 })
-                .offset(
-                    x: layoutDirection == .rightToLeft ? -leadingSafeAreaShift : leadingSafeAreaShift,
-                    y: haveDynamicIsland ? topOffset : (isExpanded ? safeArea.top + 10 : -80)
-                )
+                .offset(layout.offset(of: frame, layoutDirection: layoutDirection))
                 /// For Non Dynamic Island Based Phones!
-                .opacity(haveDynamicIsland ? 1 : (isExpanded ? 1 : 0))
+                .opacity(hasDynamicIsland ? 1 : (isExpanded ? 1 : 0))
                 /// For Dynamic Island Based Phones!
                 /// Showing capsule when the effect is active and hiding it when it's not
                 .animation(.linear(duration: 0.02).delay(isExpanded ? 0 : 0.28)) { content in
                     content
-                        .opacity(haveDynamicIsland ? isExpanded ? 1 : 0 : 1)
+                        .opacity(hasDynamicIsland ? isExpanded ? 1 : 0 : 1)
                 }
                 .geometryGroup()
                 .contentShape(.rect)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background {
+                if readsReservedRegions {
+                    ReservedRegionsReader(regions: $reservedRegions)
+                }
+            }
             .ignoresSafeArea()
             .animation(.bouncy(duration: 0.3, extraBounce: 0), value: isExpanded)
         }
@@ -238,8 +306,14 @@ public struct ToastView: View {
 
     /// Toast View Content
     @ViewBuilder
-    func ToastContent(_ haveDynamicIsland: Bool) -> some View {
+    func ToastContent(_ layout: ToastLayout) -> some View {
         if let toast {
+            let isIslandAbove = layout.island == .topCenter
+            /// Under a Dynamic Island at the top center, a toast with a link moves only its text down below
+            /// the island, keeping the icon level with the title. Any other toast moves its icon and text
+            /// down together, the icon centered on the text.
+            let movesOnlyTextBelowIsland = isIslandAbove && toast.hasActionLink
+            let movesContentBelowIsland = isIslandAbove && !toast.hasActionLink
             HStack(spacing: 10) {
                 Image(systemSymbol: toast.symbol)
                     .font(toast.symbolFont)
@@ -248,7 +322,7 @@ public struct ToastView: View {
                     .frame(width: 50)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    if haveDynamicIsland {
+                    if movesOnlyTextBelowIsland {
                         Spacer(minLength: 0)
                     }
 
@@ -271,13 +345,24 @@ public struct ToastView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, haveDynamicIsland ? 12 : 0)
+                .padding(.bottom, movesOnlyTextBelowIsland ? 12 : 0)
                 .lineLimit(1)
             }
-            .padding(.horizontal, 20)
-            // One element, so VoiceOver reads the toast as a whole and a toast with an action as a button.
+            .frame(maxHeight: .infinity, alignment: movesContentBelowIsland ? .bottom : .center)
+            .padding(.bottom, movesContentBelowIsland ? 12 : 0)
+            .padding(layout.contentInsets(layoutDirection: layoutDirection))
+            // One element, so VoiceOver reads the toast as a whole, a toast with an action as a button, and
+            // offers a way to put a persistent toast away.
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(toast.action != nil ? .isButton : [])
+            .accessibilityActions {
+                if let onDismiss {
+                    Button(L10n.closeLabel, action: onDismiss)
+                }
+            }
+            .accessibilityAction(.escape) {
+                onDismiss?()
+            }
             .accessibilityIdentifier(toast.id)
             .compositingGroup()
             .blur(radius: isExpanded ? 0 : 5)
