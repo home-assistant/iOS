@@ -621,11 +621,24 @@ struct NativeTabBarViewModelTests {
         try await Task.sleep(for: .milliseconds(50))
         #expect(sut.isShowingMorePage)
 
-        // Back on the list, the tabs changing does not bring the page back.
+        // Back on the list, the tabs changing does not bring the page back: hiding Assist rebuilds
+        // them at once with the map still in More,
         sut.didSelect(.more)
         #expect(!sut.moreShowsFrontend)
-        try sut.hide(item("energy", in: sut))
+        try sut.hide(item(assist, in: sut))
+        #expect(sut.selection == .more)
         #expect(!sut.moreShowsFrontend)
+        #expect(sut.moreItems.map(\.id) == ["map"])
+        // and hiding Energy, once the list behind the tabs follows, promotes the map into the bar
+        // without opening it.
+        try sut.hide(item("energy", in: sut))
+        for _ in 0 ..< 50 where !sut.regularTabItems.contains(where: { $0.id == "map" }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(sut.regularTabItems.map(\.id).contains("map"))
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(!sut.isShowingMorePage)
     }
 
     @Test("A summary the home dashboard opens belongs to the home dashboard's tab")
