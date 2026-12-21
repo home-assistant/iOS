@@ -55,4 +55,19 @@ struct NativeHomeNotificationStreamTests {
         #expect(NativeHomeNotificationAction.allCases.map(\.rawValue) == ["dismiss", "dismiss_all"])
         #expect(NativeHomeNotificationAction.domain == "persistent_notification")
     }
+
+    /// A reconnection starts the subscription again with what there is: a notification dismissed
+    /// while the app was not connected is gone.
+    @Test func whatThereIsReplacesWhatWasKept() {
+        var stream = NativeHomeNotificationStream()
+        _ = stream.apply(message("current", [
+            "a": notification("a", at: "2026-12-17T08:00:00+00:00"),
+            "b": notification("b", at: "2026-12-17T09:00:00+00:00"),
+        ]))
+
+        let all = stream.apply(message("current", ["b": notification("b", at: "2026-12-17T09:00:00+00:00")]))
+
+        #expect(all.map(\.id) == ["b"])
+        #expect(stream.sorted.map(\.id) == ["b"])
+    }
 }

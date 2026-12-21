@@ -58,6 +58,14 @@ struct SettingsView: View {
             macOSDetail
         }
         .navigationViewStyle(.columns)
+        // A screen asked for from another window (the native home's search) is selected.
+        .onReceive(SettingsSceneRequest.shared.$item) { item in
+            guard let item else {
+                return
+            }
+            macSidebarSelection = .item(item)
+            SettingsSceneRequest.shared.item = nil
+        }
     }
 
     @ViewBuilder

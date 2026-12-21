@@ -21,16 +21,20 @@ enum NativeHomeSearchSettings {
                     icon: page.icon
                 )
             }
-        let appItems = ([SettingsItem.servers] + SettingsSection.allCases.flatMap(\.items)).map { item in
-            DashboardSearchItem(
-                kind: .setting,
-                target: .setting(appPrefix + item.rawValue),
-                title: item.title,
-                secondary: L10n.NativeHome.Settings.Companion.title,
-                keywords: item.searchKeywords,
-                icon: item.materialIcon
-            )
-        }
+        // Help opens the documentation in a browser rather than a screen of its own, which a
+        // search result cannot lead to.
+        let appItems = ([SettingsItem.servers] + SettingsSection.allCases.flatMap(\.items))
+            .filter { $0 != .help }
+            .map { item in
+                DashboardSearchItem(
+                    kind: .setting,
+                    target: .setting(appPrefix + item.rawValue),
+                    title: item.title,
+                    secondary: L10n.NativeHome.Settings.Companion.title,
+                    keywords: item.searchKeywords,
+                    icon: item.materialIcon
+                )
+            }
         return pages + appItems
     }
 

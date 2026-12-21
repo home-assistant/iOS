@@ -62,10 +62,20 @@ final class AppSettingsPresenter: ObservableObject {
     /// clear: what a search of the native home picked.
     @Published var requestedItem: SettingsItem?
 
-    /// Opens the sheet on one screen of the settings.
+    /// Opens the sheet on one screen of the settings. On Catalyst, where Settings is a window of its
+    /// own, that window is opened on it.
     func presentSettings(item: SettingsItem) {
-        requestedItem = item
+        if opensSettingsScene {
+            SettingsSceneRequest.shared.item = item
+        } else {
+            requestedItem = item
+        }
         presentSettings()
+    }
+
+    /// Whether Settings opens in a window of its own rather than in this presenter's sheet.
+    private var opensSettingsScene: Bool {
+        Current.isCatalyst && Current.sceneManager.supportsMultipleScenes
     }
 
     /// Opens the sheet on Settings itself.
@@ -104,7 +114,7 @@ final class AppSettingsPresenter: ObservableObject {
     /// On Catalyst with multiple scenes Settings is a window of its own, so it is activated instead of being
     /// presented here. Reports whether it took over the request.
     private func openSettingsSceneIfCatalyst() -> Bool {
-        guard Current.isCatalyst, Current.sceneManager.supportsMultipleScenes else { return false }
+        guard opensSettingsScene else { return false }
         isSheetPresented = false
         Current.sceneManager.activateAnyScene(for: .settings)
         return true
