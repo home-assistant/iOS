@@ -235,6 +235,7 @@ extension DashboardPanelStrings {
         strings.updatesTitle = L10n.NativeHome.Updates.title
         strings.updatesUpdate = L10n.NativeHome.Updates.update
         strings.updatesUpdateAll = L10n.NativeHome.Updates.updateAll
+        strings.system = .app
         strings.mediaBrowserChoosePlayer = L10n.NativeHome.MediaBrowser.choosePlayer
         strings.mediaBrowserError = L10n.NativeHome.MediaBrowser.error
         strings.mediaBrowserNoItems = L10n.NativeHome.MediaBrowser.noItems

@@ -639,6 +639,106 @@ struct DashboardServerClient {
         }
     }
 
+    // MARK: - System and developer tools
+
+    /// Reads what a system page shows, or asks the server to do what it offers, through the
+    /// system pages' hidden App Intent. The log file is read over REST, as the frontend reads it.
+    func system(_ request: SystemServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        guard let command = Self.command(for: request) else {
+            return request == .checkConfiguration ? await checkConfiguration() : await errorLog()
+        }
+        do {
+            let reply = try await SystemAppIntent(
+                serverId: serverId,
+                command: command,
+                dataJSON: request.data.jsonText ?? "{}"
+            ).perform().value
+            return .success(HADashboardValue(jsonText: reply) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
+    /// The command a system page's request is sent as; `nil` for the log file, which is no command.
+    static func command(for request: SystemServerRequest) -> DashboardServerCommand? {
+        switch request {
+        case .coreConfiguration: .serverConfiguration
+        case .systemLog: .systemLog
+        case .errorLog, .checkConfiguration: nil
+        case .network: .network
+        case .networkURLs: .networkURLs
+        case .hardware: .hardwareInfo
+        case .supervisor: .supervisorAPI
+        case .databaseUsage: .databaseUsage
+        case .backups: .backupInfo
+        case .createBackup: .generateBackup
+        case .analytics: .analytics
+        case .setAnalytics: .setAnalyticsPreferences
+        case .assistPipelines: .assistPipelines
+        case .exposedEntities: .exposedEntities
+        case .dashboards: .lovelaceDashboards
+        case .panels: .panels
+        case .actions: .services
+        case .performAction: .executeScript
+        case .statisticIds: .statisticIds
+        case .validateStatistics: .validateStatistics
+        case .fireEvent: .fireEvent
+        case .parseSentences: .debugConversation
+        case .setLocationName: .updateCoreConfiguration
+        }
+    }
+
+    /// Checks the YAML configuration (`POST /api/config/core/check_config`), as the frontend does.
+    private func checkConfiguration() async -> Result<HADashboardValue, DashboardPanelError> {
+        do {
+            let data = try await HomeAssistantRESTClient.send(
+                server: server,
+                method: .post,
+                path: ["config", "core", "check_config"]
+            )
+            return .success((try? HADashboardValue(json: data)) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: checking the configuration failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
+    /// The server's log file (`GET /api/error_log`), as its text.
+    private func errorLog() async -> Result<HADashboardValue, DashboardPanelError> {
+        do {
+            let data = try await HomeAssistantRESTClient.send(server: server, path: ["error_log"])
+            return .success(.string(String(decoding: data, as: UTF8.self)))
+        } catch {
+            Current.Log.error("Dashboard: reading the log file failed: \(error)")
+            return .failure(DashboardPanelError(message: error.localizedDescription))
+        }
+    }
+
+    /// Follows the events of a type the server fires, or of every type when it is empty, for as
+    /// long as the stream is read.
+    func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .events,
+                data: eventType.isEmpty ? [:] : ["event_type": eventType],
+                failed: { error in
+                    Current.Log.error("Dashboard: listening to events failed: \(error)")
+                    continuation.finish()
+                }
+            ) { message in
+                continuation.yield(message)
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
     // MARK: - Pictures
 
     /// A picture from the server, as the bytes of its file.

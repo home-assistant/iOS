@@ -21,4 +21,6 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case renderTemplate = "render_template"
     /// A timer list's timers: all of them, then each one that is added, changes or goes.
     case timerListItems = "timer_list/item/subscribe"
+    /// The events of a type the server fires, or of every type, as the developer tools listen.
+    case events = "subscribe_events"
 }

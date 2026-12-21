@@ -148,7 +148,12 @@ struct NativeHomeSearchView: View {
             unavailable = NativeHomeUnavailableFeature.devicePage.name
         case let .setting(id):
             if let page = NativeHomeSearchSettings.homeAssistantPage(id) {
-                unavailable = page.title
+                if NativeConfigPage(address: page.path) != nil {
+                    // A page the app draws is pushed over the page the search was opened from.
+                    close { router.openPage(page.path) }
+                } else {
+                    unavailable = page.title
+                }
             } else if let settingsItem = NativeHomeSearchSettings.appItem(id) {
                 close { appSettingsPresenter?.presentSettings(item: settingsItem) }
             }

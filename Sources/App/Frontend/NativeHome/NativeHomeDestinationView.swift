@@ -37,44 +37,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         Group {
             if let page = NativeConfigPage(route: route) {
                 // One of the settings' pages, drawn the way the app's settings are.
-                switch page {
-                case .updates:
-                    DashboardUpdatesPage(host: viewModel)
-                case .repairs:
-                    DashboardRepairsPage(host: viewModel)
-                case .areas:
-                    DashboardAreasPage(host: viewModel)
-                case let .area(areaId):
-                    DashboardAreaPage(host: viewModel, areaId: areaId)
-                case .devices:
-                    DashboardDevicesPage(host: viewModel)
-                case let .device(deviceId):
-                    DashboardDevicePage(host: viewModel, deviceId: deviceId)
-                case .entities:
-                    DashboardEntitiesPage(host: viewModel)
-                case .integrations:
-                    DashboardIntegrationsPage(host: viewModel)
-                case let .integration(domain):
-                    DashboardIntegrationPage(host: viewModel, domain: domain)
-                case .automations:
-                    DashboardAutomationsPage(host: viewModel, kind: .automation)
-                case .scenes:
-                    DashboardAutomationsPage(host: viewModel, kind: .scene)
-                case .scripts:
-                    DashboardAutomationsPage(host: viewModel, kind: .script)
-                case .helpers:
-                    DashboardHelpersPage(host: viewModel)
-                case .labels:
-                    DashboardLabelsPage(host: viewModel)
-                case .tags:
-                    DashboardTagsPage(host: viewModel)
-                case .people:
-                    DashboardPeoplePage(host: viewModel)
-                case .zones:
-                    DashboardZonesPage(host: viewModel)
-                case .users:
-                    DashboardUsersPage(host: viewModel)
-                }
+                NativeConfigPageView(viewModel: viewModel, page: page)
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
                     viewModel: viewModel,

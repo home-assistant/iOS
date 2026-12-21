@@ -848,6 +848,7 @@
 				AppIntents/Dashboard/ProfileAppIntent.swift,
 				AppIntents/Dashboard/RecorderStatisticsAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
+				AppIntents/Dashboard/SystemAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,
 				AppIntents/EntityState/EntityStateSnippetView.swift,

@@ -1,8 +1,9 @@
 import Foundation
+import Shared
 
 /// A page of Home Assistant's settings the app draws itself, pushed over the screen it was opened
-/// from: what the home's summaries of the system lead to, and the pages about the home's
-/// registries.
+/// from: what the home's summaries of the system lead to, the pages about the home's registries,
+/// the system's pages and the developer tools.
 enum NativeConfigPage: Hashable {
     case updates
     case repairs
@@ -27,9 +28,36 @@ enum NativeConfigPage: Hashable {
     case people
     case zones
     case users
+    /// The system's pages.
+    case system
+    case general
+    case logs
+    case network
+    case storage
+    case hardware
+    case backups
+    case analytics
+    case about
+    /// The voice assistants: the Assist pipelines, and what each assistant is given.
+    case voiceAssistants
+    /// The dashboards, built-in and the users' own.
+    case dashboards
+    /// What the energy dashboard reads.
+    case energy
+    /// The developer tools, and each of their tabs the app draws.
+    case tools
+    case toolsStates
+    case toolsActions
+    case toolsTemplate
+    case toolsEvents
+    case toolsStatistics
+    case toolsYAML
+    case toolsAssist
 
-    /// The pages without an id, each with the addresses the frontend opens it at, its own first.
-    private static let fixedPages: [(page: NativeConfigPage, addresses: [String])] = [
+    /// The pages without an id, each with the addresses the frontend opens it at, its own first:
+    /// the tabs a page opens on, and the developer tools' addresses from before they moved into
+    /// the settings, lead to the same page.
+    static let fixedPages: [(page: NativeConfigPage, addresses: [String])] = [
         (.updates, ["/config/updates"]),
         (.repairs, ["/config/repairs"]),
         (.areas, ["/config/areas/dashboard", "/config/areas"]),
@@ -45,6 +73,29 @@ enum NativeConfigPage: Hashable {
         (.people, ["/config/person"]),
         (.zones, ["/config/zone"]),
         (.users, ["/config/users"]),
+        (.system, ["/config/system"]),
+        (.general, ["/config/general"]),
+        (.logs, ["/config/logs"]),
+        (.network, ["/config/network"]),
+        (.storage, ["/config/storage"]),
+        (.hardware, ["/config/hardware"]),
+        (.backups, ["/config/backup", "/config/backup/overview", "/config/backup/backups"]),
+        (.analytics, ["/config/analytics"]),
+        (.about, ["/config/info"]),
+        (
+            .voiceAssistants,
+            ["/config/voice-assistants", "/config/voice-assistants/assistants", "/config/voice-assistants/expose"]
+        ),
+        (.dashboards, ["/config/lovelace/dashboards"]),
+        (.energy, ["/config/energy"]),
+        (.tools, ["/config/tools", "/developer-tools"]),
+        (.toolsStates, [ToolsTab.state.path, "/developer-tools/state"]),
+        (.toolsActions, [ToolsTab.action.path, "/developer-tools/action", "/developer-tools/service"]),
+        (.toolsTemplate, [ToolsTab.template.path, "/developer-tools/template"]),
+        (.toolsEvents, [ToolsTab.event.path, "/developer-tools/event"]),
+        (.toolsStatistics, [ToolsTab.statistics.path, "/developer-tools/statistics"]),
+        (.toolsYAML, [ToolsTab.yaml.path, "/developer-tools/yaml"]),
+        (.toolsAssist, [ToolsTab.assist.path, "/developer-tools/assist"]),
     ]
 
     /// What the addresses of the pages with an id start with, the id following.
@@ -72,9 +123,10 @@ enum NativeConfigPage: Hashable {
 
     private static let routePrefix = "config:"
 
-    /// The page an address is, whatever its query says.
+    /// The page an address is, whatever its query says, with or without a slash at its end.
     init?(address: String) {
-        let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
+        let path = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
+        let page = path.count > 1 && path.hasSuffix("/") && !Self.endsAnIdPrefix(path) ? String(path.dropLast()) : path
         if let match = Self.fixedPages.first(where: { $0.addresses.contains(page) }) {
             self = match.page
         } else if let areaId = Self.id(in: page, after: Prefix.area) {
@@ -94,6 +146,11 @@ enum NativeConfigPage: Hashable {
             return nil
         }
         self.init(address: String(route.dropFirst(Self.routePrefix.count)))
+    }
+
+    /// Whether an address is a page-with-an-id's prefix with no id after it, which is no page.
+    private static func endsAnIdPrefix(_ address: String) -> Bool {
+        [Prefix.area, Prefix.device, Prefix.integration].contains(address)
     }
 
     /// The id an address names after a prefix: one component, not empty.

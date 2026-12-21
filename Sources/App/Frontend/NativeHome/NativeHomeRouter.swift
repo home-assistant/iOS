@@ -27,6 +27,9 @@ final class NativeHomeRouter: ObservableObject {
     /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
     /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
     @Published var isShowingMapOverview = false
+    /// Whether the app's settings are over the pages, with Home Assistant's own among them: what a
+    /// page of those settings asks to present is presented over them instead.
+    @Published var isCoveredBySettings = false
     /// The bell the notifications were asked for from, as a transition source: they grow out of
     /// it and close back into it. `nil` when they were asked for some other way.
     var notificationsSourceID: String?
@@ -50,6 +53,12 @@ final class NativeHomeRouter: ObservableObject {
     var address: String?
     /// Changes the page the app is on, which is the host's to keep.
     var onMove: ((String) -> Void)?
+    /// Opens the app's settings, where Home Assistant's settings are listed: what the settings'
+    /// first page (`/config`, `/config/dashboard`) is in the app.
+    var onOpenSettings: (() -> Void)?
+
+    /// The addresses of the settings' first page.
+    private static let settingsAddresses: Set<String> = ["/config", "/config/", "/config/dashboard"]
 
     weak var dataSource: NativeHomeRouterDataSource?
 
@@ -207,6 +216,19 @@ final class NativeHomeRouter: ObservableObject {
                 }
                 moveClosingWhatIsPresented(to: page)
             case nil:
+                // The settings' first page is the app's settings.
+                if Self.settingsAddresses.contains(page), dataSource.isAdmin, sayingWhatIsMissing {
+                    dismissAll()
+                    onOpenSettings?()
+                    return
+                }
+                // One of the settings' pages the app draws (a link to the logs, the developer
+                // tools): pushed over the page the app is on.
+                if let configPage = NativeConfigPage(address: page), dataSource.isAdmin {
+                    dismissAll()
+                    push(route: configPage.route)
+                    return
+                }
                 if sayingWhatIsMissing {
                     present(unsupported: L10n.NativeHome.Unsupported.page(page))
                 }
@@ -278,6 +300,12 @@ final class NativeHomeRouter: ObservableObject {
     /// yet, which is said: nothing stands in for it.
     func openPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        // The settings' first page is the app's settings.
+        if Self.settingsAddresses.contains(address), dataSource?.isAdmin == true, let onOpenSettings {
+            dismissAll()
+            onOpenSettings()
+            return
+        }
         // One of the settings' pages the app draws: pushed over the screen it was opened from.
         if let page = NativeConfigPage(address: address), dataSource?.isAdmin == true {
             push(route: page.route)
