@@ -3,6 +3,7 @@
 import SharedTesting
 import SwiftUI
 import Testing
+import UIKit
 
 /// The icon pickers' triggers, in both styles, and the row each icon is listed with. The circle opens
 /// the searchable list in a sheet; the row, in a form, pushes it.
@@ -25,6 +26,44 @@ struct IconPickerTests {
             await driver.tapRow(IndexPath(item: row, section: 0))
             await driver.dismissPresented()
         }
+    }
+
+    /// Outside a list the circle is a button of its own: it opens the icons in a sheet.
+    @Test func theCircleOpensTheIconsInASheet() async throws {
+        let driver = await SwiftUIScreenDriver.show(
+            IconPicker(selectedIcon: .constant(.lightbulbIcon), selectedColor: .constant(.orange)),
+            inNavigationStack: false
+        )
+        defer {
+            driver.host.dismiss(animated: false)
+            driver.close()
+        }
+        _ = await driver.accessibilityLabels()
+        let circle = try #require(Self.firstButton(in: driver.window))
+
+        circle.accessibilityActivate()
+
+        let opened = await driver.waitUntil { driver.presented != nil }
+        #expect(opened)
+        await driver.dismissPresented()
+        await #expect(driver.waitUntil { driver.presented == nil })
+    }
+
+    /// The first element VoiceOver would offer as a button.
+    private static func firstButton(in root: NSObject) -> NSObject? {
+        var stack: [NSObject] = [root]
+        while let node = stack.popLast() {
+            if node.isAccessibilityElement, node.accessibilityTraits.contains(.button) {
+                return node
+            }
+            if let elements = node.accessibilityElements as? [NSObject] {
+                stack.append(contentsOf: elements.reversed())
+            }
+            if let view = node as? UIView {
+                stack.append(contentsOf: view.subviews.reversed())
+            }
+        }
+        return nil
     }
 
     @Test func iconRowsShowTheIconOnceOnScreen() async {

@@ -19,7 +19,7 @@ struct SettingsView: View {
     @State private var homeAssistantSnapshot: HomeAssistantSnapshot?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
-    @ObservedObject private var nativeHome = NativeHomeState.shared
+    @ObservedObject private var nativeHome: NativeHomeState
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
@@ -30,13 +30,16 @@ struct SettingsView: View {
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
 
-    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent.
+    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent, and
+    /// `nativeHome` so they decide whether the native home is on.
     init(
         macSidebarSelection: MacSettingsSidebarSelection? = .item(.general),
-        recentAlerts: RecentServerAlertsObserver? = nil
+        recentAlerts: RecentServerAlertsObserver? = nil,
+        nativeHome: NativeHomeState? = nil
     ) {
         self._macSidebarSelection = State(initialValue: macSidebarSelection)
         self._recentAlerts = StateObject(wrappedValue: recentAlerts ?? RecentServerAlertsObserver())
+        self._nativeHome = ObservedObject(wrappedValue: nativeHome ?? .shared)
     }
 
     var body: some View {
