@@ -47,5 +47,7 @@ print(max(candidates)[1])
   exit 0
 }
 
+# Once it is up, the services that only burn the runner's CPU are stopped (see QuietSimulator.sh).
 echo "Booting $MODEL ${OS:+$OS }($udid) in the background"
-nohup xcrun simctl boot "$udid" >"${RUNNER_TEMP:-${TMPDIR:-/tmp}}/boot-$udid.log" 2>&1 &
+nohup sh -c 'xcrun simctl boot "$1"; "$2" "$1"' boot "$udid" "$(dirname "$0")/QuietSimulator.sh" \
+  >"${RUNNER_TEMP:-${TMPDIR:-/tmp}}/boot-$udid.log" 2>&1 &
