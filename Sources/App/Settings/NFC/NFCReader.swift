@@ -42,6 +42,11 @@ class NFCReader: NSObject, NFCTagReaderSessionDelegate {
             delegate: self,
             queue: nil
         )
+        // Where there is no NFC to read with, CoreNFC hands back no session at all rather than one that fails.
+        guard readerSession != nil else {
+            seal.reject(CoreNFC.NFCReaderError(.readerErrorUnsupportedFeature))
+            return
+        }
         readerSession.alertMessage = L10n.Nfc.Read.startMessage(Current.device.inspecificModel())
         readerSession.begin()
     }

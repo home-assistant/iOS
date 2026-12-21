@@ -79,8 +79,8 @@ struct NFCTagManagersTests {
         #expect(!iOSTagManager().isNFCAvailable)
     }
 
-    /// Reading and writing through the real manager start a real NFC session, which the simulator
-    /// ends straight away as unsupported; the manager passes that error on.
+    /// Reading and writing through the real manager ask for a real NFC session, which the simulator
+    /// refuses or ends straight away as unsupported; the manager passes that error on.
     @Test func theRealManagerPassesTheSessionsErrorOn() async throws {
         let manager = iOSTagManager()
 
