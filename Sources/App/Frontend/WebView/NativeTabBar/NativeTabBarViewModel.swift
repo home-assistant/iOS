@@ -44,6 +44,13 @@ final class NativeTabBarViewModel: ObservableObject {
     private(set) lazy var nativeHome: NativeHomeViewModel = {
         let nativeHome = NativeHomeViewModel(server: sidebar.server)
         nativeHome.usesVerticalBar = usesVerticalBar
+        // Its search finds the pages of the sidebar, hidden ones too.
+        nativeHome.sidebarSearchItems = { [weak self] in
+            guard let self else {
+                return []
+            }
+            return (mainItems + hiddenSidebarItems).compactMap(\.searchItem)
+        }
         // The page the app is on is this model's to keep, since the tabs follow it.
         nativeHome.router.onMove = { [weak self] address in
             self?.overlayState.currentPath = address
@@ -319,6 +326,13 @@ final class NativeTabBarViewModel: ObservableObject {
                 moreShowsFrontend = false
             }
         case .search, .assist:
+            if tab == .search, isNativeHome, searchRoleItem?.kind == .search {
+                // App Labs: the app's own search is a tab of its own, with its field in the bar.
+                // Moved among the first tabs it is a plain button, with nothing to show as a tab:
+                // it opens the search over the page instead, below.
+                selection = .search
+                return
+            }
             if tab == .search {
                 revealFrontend()
             }
@@ -331,6 +345,17 @@ final class NativeTabBarViewModel: ObservableObject {
                 guard let self, selection == tab else { return }
                 selection = previousTab
             }
+        }
+    }
+
+    /// App Labs: leaves the search tab for the tab it was opened from, for what a result opens to
+    /// show there.
+    func leaveSearch() {
+        guard selection == .search else { return }
+        if let lastFrontendTab, tabItems.contains(where: { $0.tab == lastFrontendTab }) || lastFrontendTab == .more {
+            selection = lastFrontendTab
+        } else {
+            selection = tabItems.first?.sidebarItem.map { .panel(id: $0.id) } ?? .more
         }
     }
 
@@ -359,7 +384,10 @@ final class NativeTabBarViewModel: ObservableObject {
         }
         switch item.kind {
         case .notifications:
-            revealFrontend()
+            // The frontend opens its drawer over a page; the native home has a screen of its own.
+            if !isNativeHome {
+                revealFrontend()
+            }
             sidebar.select(itemId: item.id)
         case .panel, .profile:
             selection = .more
@@ -537,6 +565,10 @@ final class NativeTabBarViewModel: ObservableObject {
         if isNativeHome, !didMove, selection == .more, !moreShowsFrontend { return }
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
+        // App Labs: the search tab stays up over news of the page it was opened from.
+        if selection == .search, tab == lastFrontendTab {
+            return
+        }
         selection = tab
         lastFrontendTab = tab
     }

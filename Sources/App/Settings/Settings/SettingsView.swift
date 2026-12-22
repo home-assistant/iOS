@@ -1,3 +1,4 @@
+import Combine
 import Shared
 import SwiftUI
 
@@ -14,6 +15,9 @@ struct SettingsView: View {
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    /// The screens pushed over the first one.
+    @State private var path: [SettingsItem] = []
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
@@ -54,6 +58,14 @@ struct SettingsView: View {
             macOSDetail
         }
         .navigationViewStyle(.columns)
+        // A screen asked for from another window (the native home's search) is selected.
+        .onReceive(SettingsSceneRequest.shared.$item) { item in
+            guard let item else {
+                return
+            }
+            macSidebarSelection = .item(item)
+            SettingsSceneRequest.shared.item = nil
+        }
     }
 
     @ViewBuilder
@@ -134,12 +146,28 @@ struct SettingsView: View {
     // MARK: - iOS List View
 
     private var iOSView: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             iOSListContent
                 .navigationDestination(for: SettingsItem.self) { item in
                     item.destinationView
                 }
         }
+        // A screen asked for from elsewhere (the native home's search) is shown straight away.
+        .onReceive(requestedItems) { item in
+            guard let item else {
+                return
+            }
+            path = [item]
+            appSettingsPresenter?.requestedItem = nil
+        }
+    }
+
+    /// The screens asked for, each once the presenter holds it. A published value is announced
+    /// before it is stored: cleared from inside the announcement, the request came back when the
+    /// value landed, and the settings opened on that screen every time after.
+    private var requestedItems: AnyPublisher<SettingsItem?, Never> {
+        appSettingsPresenter?.$requestedItem.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+            ?? Empty().eraseToAnyPublisher()
     }
 
     private var iOSListContent: some View {

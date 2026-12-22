@@ -12,6 +12,8 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
     private let viewPath: String?
     private let isRoot: Bool
     private let barItems: BarItems
+    /// What this screen's bell is called as a transition source.
+    @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
 
     init(
         viewModel: NativeHomeViewModel,
@@ -64,7 +66,8 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                         viewModel: viewModel,
                         editTitle: viewModel.canEditDashboard(urlPath: urlPath)
                             ? L10n.NativeHome.Menu.editDashboard : nil,
-                        onEdit: { viewModel.edit() }
+                        onEdit: { viewModel.edit() },
+                        notificationsSourceID: notificationsSourceID
                     )
                 }
         } else {

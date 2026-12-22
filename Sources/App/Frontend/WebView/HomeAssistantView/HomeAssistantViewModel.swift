@@ -341,8 +341,7 @@ final class HomeAssistantViewModel: ObservableObject {
         tabBar.onQuickSearch = { [weak self] in
             guard let self else { return }
             if isNativeHome {
-                // There is no native search yet, which is said.
-                tabBar.nativeHome.router.present(unavailable: L10n.TabBar.Item.search)
+                tabBar.nativeHome.showSearch()
             } else {
                 webViewController?.webViewGestureHandler.handleGestureAction(.quickSearch)
             }
@@ -372,8 +371,7 @@ final class HomeAssistantViewModel: ObservableObject {
         sidebar.onShowNotifications = { [weak self] in
             guard let self else { return }
             if isNativeHome {
-                // There are no native notifications yet, which is said.
-                tabBar.nativeHome.router.present(unavailable: L10n.Mac.Sidebar.notifications)
+                tabBar.nativeHome.showNotifications()
                 return
             }
             guard let webViewController else { return }

@@ -26,6 +26,9 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var dashboard: HADashboard?
     /// True when the server could not be reached for what the dashboard is generated from.
     @Published private(set) var hasFailed = false
+    /// The server's notifications to its users, the newest first.
+    @Published private(set) var notifications: [NativeHomeNotification] = []
+    private var notificationStream = NativeHomeNotificationStream()
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
     /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
@@ -36,6 +39,8 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var themePalette: HAThemePalette?
     /// The mode the theme draws in whatever the device's, `nil` to follow it.
     @Published private(set) var themeColorScheme: ColorScheme?
+    /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
+    var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -269,6 +274,13 @@ final class NativeHomeViewModel: ObservableObject {
                 }
             subscriptions.add(token)
         }
+
+        // The server's notifications: what there is, then each one as it comes and goes.
+        notificationStream = NativeHomeNotificationStream()
+        subscriptions.add(connection.subscribe(to: .persistentNotifications) { [weak self] message in
+            guard let self else { return }
+            notifications = notificationStream.apply(message)
+        })
 
         await reload()
     }
@@ -710,6 +722,39 @@ final class NativeHomeViewModel: ObservableObject {
 
     // MARK: - What the dashboards' menu offers
 
+    /// Search has no native version yet, which is said.
+    func showSearch() {
+        router.areaSheet = nil
+        router.isShowingSearch = true
+    }
+
+    /// Shows the server's notifications, over the dashboard.
+    ///
+    /// - Parameter sourceID: the bell that was tapped, as a transition source, for the
+    ///   notifications to grow out of. `nil` when they were asked for some other way.
+    func showNotifications(from sourceID: String? = nil) {
+        router.areaSheet = nil
+        router.notificationsSourceID = sourceID
+        router.isShowingNotifications = true
+    }
+
+    /// Dismisses one of the server's notifications. It leaves the list when the server says so.
+    func dismiss(_ notification: NativeHomeNotification) {
+        client.perform(HADashboardServiceCall(
+            domain: NativeHomeNotificationAction.domain,
+            service: NativeHomeNotificationAction.dismiss.rawValue,
+            data: ["notification_id": .string(notification.id)]
+        ))
+    }
+
+    /// Dismisses every notification of the server.
+    func dismissAllNotifications() {
+        client.perform(HADashboardServiceCall(
+            domain: NativeHomeNotificationAction.domain,
+            service: NativeHomeNotificationAction.dismissAll.rawValue
+        ))
+    }
+
     /// Whether the server has Assist to open.
     var hasAssist: Bool {
         context.hass.components.contains(ServerComponent.conversation.rawValue)
@@ -721,6 +766,7 @@ final class NativeHomeViewModel: ObservableObject {
     func showAssist(pipelineId: String = "", startsListening: Bool = false, server: Server? = nil) {
         router.areaSheet = nil
         router.moreInfo = nil
+        router.isShowingNotifications = false
         router.assist = NativeHomeAssistRequest(
             pipelineId: pipelineId,
             startsListening: startsListening,

@@ -20,9 +20,16 @@ final class NativeHomeRouter: ObservableObject {
     @Published var assist: NativeHomeAssistRequest?
     /// An action waiting for a yes, to be asked about in an alert.
     @Published var confirmation: DashboardConfirmationRequest?
+    /// Whether the server's notifications are shown, in a sheet over the dashboard.
+    @Published var isShowingNotifications = false
+    /// Whether the search is over the pages.
+    @Published var isShowingSearch = false
     /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
     /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
     @Published var isShowingMapOverview = false
+    /// The bell the notifications were asked for from, as a transition source: they grow out of
+    /// it and close back into it. `nil` when they were asked for some other way.
+    var notificationsSourceID: String?
     /// What was asked for that has no native version yet, to be said in an alert.
     @Published var unsupportedAction: NativeHomeUnsupportedAction?
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
@@ -256,6 +263,8 @@ final class NativeHomeRouter: ObservableObject {
         moreInfo = nil
         camera = nil
         areaSheet = nil
+        isShowingNotifications = false
+        isShowingSearch = false
         isShowingMapOverview = false
         assist = nil
         confirmation = nil
