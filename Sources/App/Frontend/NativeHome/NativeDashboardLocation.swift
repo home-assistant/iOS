@@ -8,6 +8,9 @@ enum NativeDashboardLocation: Hashable {
     /// A view of one of the user's own dashboards. `viewPath` is the view's path or its index, and
     /// `nil` for the dashboard's first view.
     case dashboard(urlPath: String, viewPath: String?)
+    /// A page that is a web page and stays one: a site the user put in the sidebar, or the
+    /// interface of an add-on. It is shown in a web view.
+    case web(DashboardWebPanel)
     /// The energy dashboard, which the app draws itself.
     case energy
     /// The map of where people and things are, which the app draws itself.

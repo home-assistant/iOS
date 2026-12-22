@@ -166,6 +166,18 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.sheetPath == [NativeConfigPage.areas.route])
     }
 
+    /// A web page shows the router's stack, as a dashboard does: a settings page opened over it is
+    /// pushed there.
+    @Test func aSettingsPageOverAWebPageIsPushed() async {
+        let fixture = makeFixture(address: "/grafana")
+
+        fixture.router.openPage("/config/updates")
+        await settle()
+
+        #expect(fixture.router.path == [NativeConfigPage.updates.route])
+        #expect(fixture.router.areaSheet == nil)
+    }
+
     @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
         let fixture = makeFixture()
 
@@ -293,6 +305,23 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.areaSheet == nil)
         #expect(!fixture.router.isShowingNotifications)
         #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func aPageThatIsAWebPageIsMovedToRatherThanSaidToBeMissing() async {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+
+        // A site in the sidebar, from a link and from a tap on a card.
+        fixture.router.open(address: "/grafana")
+        await settle()
+        fixture.router.navigate(to: "/grafana")
+        // An add-on's interface, named outright.
+        fixture.router.navigate(to: "/hassio/ingress/core_ssh")
+
+        #expect(fixture.moves() == ["/grafana", "/grafana", "/hassio/ingress/core_ssh"])
+        #expect(fixture.router.areaSheet == nil)
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(fixture.router.path.isEmpty)
     }
 
     @Test func aLinkToTheHomeDashboardMovesTheAppThere() async {

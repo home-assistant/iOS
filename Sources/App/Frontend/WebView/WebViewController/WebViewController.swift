@@ -54,6 +54,14 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     var initialURL: URL?
     var initialURLPath: String?
+    /// The one page this web view was opened to show, over the app's own web view (a sheet from a
+    /// native dashboard). It loads that page whatever the user's restore and kiosk settings say,
+    /// and does not record where it goes: the page the app reopens on, and the one handed off to
+    /// other devices, stay the main web view's.
+    var presentedPath: String?
+    /// Told each address a web view opened for one page moves to, so that whoever presented it can
+    /// take it down when it wanders off to somewhere that is not its to show.
+    var onPresentedPathChange: ((String) -> Void)?
     var statusBarButtonsStack: UIStackView?
     var lastNavigationWasServerError = false
     var didHandleServerErrorResponse = false
