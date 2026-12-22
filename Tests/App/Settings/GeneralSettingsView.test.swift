@@ -26,6 +26,8 @@ struct GeneralSettingsViewTests {
     @Test func switchesWriteTheirSettings() async throws {
         let store = Current.settingsStore
         let keys = GeneralSettingsUserDefaultKey.self
+        let previousDashboard = store.prefs.object(forKey: "localDashboardEnabled")
+        defer { store.prefs.set(previousDashboard, forKey: "localDashboardEnabled") }
         let saved = (
             restoreLastURL: store.restoreLastURL,
             pinchToZoom: store.pinchToZoom,
