@@ -123,7 +123,7 @@ public class AppEnvironment {
         }
 
         HAGlobal.log = { level, log in
-            let string = "WebSocket: \(log.replacingOccurrences(of: "\n", with: " "))"
+            let string = "WebSocket: \(LogRedaction.redactCredentials(log).replacingOccurrences(of: "\n", with: " "))"
 
             switch level {
             case .info: Current.Log.info(string)
@@ -190,7 +190,7 @@ public class AppEnvironment {
             Current.onboardingObservation.needed(.unauthenticated(server.identifier.rawValue, statusCode))
         }
 
-        // Point the HADesignSystem package's injected environment at the app's localized strings and
+        // Point the HADesignSystemKit package's injected environment at the app's localized strings and
         // constants. Like HANetworking, the package can't import Shared (cycle), so it reads these
         // through `HADesignSystemEnvironment`.
         HADesignSystemEnvironment.current.strings = with(.init()) {
@@ -213,6 +213,9 @@ public class AppEnvironment {
             $0.enterCodeManually = L10n.Component.QrScanner.manualInput
             $0.submit = L10n.Component.QrScanner.submit
             $0.allDay = L10n.Component.Calendar.allDay
+            $0.previousMonth = L10n.Component.CalendarMonth.previousMonth
+            $0.nextMonth = L10n.Component.CalendarMonth.nextMonth
+            $0.calendarDayHasEvents = L10n.Component.CalendarMonth.hasEvents
             $0.showMore = L10n.Component.Distribution.showMore
             $0.showLess = L10n.Component.Distribution.showLess
             $0.previousTrack = L10n.Component.MediaControl.previous
@@ -266,6 +269,20 @@ public class AppEnvironment {
             $0.vacuumByArea = L10n.Component.Vacuum.byArea
         }
         HADesignSystemEnvironment.current.reportIssueURL = AppConstants.WebURLs.issues
+        #if os(iOS)
+        // The design system's controls are felt through the app's own generator, which a test
+        // can replace.
+        HADesignSystemEnvironment.current.playHaptic = { haptic in
+            switch haptic {
+            case .tap, .toggle: Current.impactFeedback.impactOccurred(style: .light)
+            case .step: Current.impactFeedback.selectionChanged()
+            case .limit: Current.impactFeedback.impactOccurred(style: .rigid)
+            case .success: Current.impactFeedback.notificationOccurred(.success)
+            case .failure: Current.impactFeedback.notificationOccurred(.error)
+            case .warning: Current.impactFeedback.notificationOccurred(.warning)
+            }
+        }
+        #endif
 
         (crashReporter as? CrashReporterImpl)?.setup()
         (servers as? ServerManagerImpl)?.setup()

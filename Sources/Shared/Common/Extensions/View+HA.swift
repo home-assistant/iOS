@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import SwiftUI
 
 public extension View {

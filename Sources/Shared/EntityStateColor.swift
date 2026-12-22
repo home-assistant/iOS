@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import SwiftUI
 
 /// Port of `common/entity/state_color.ts` (and `common/entity/color/battery_color.ts`) in

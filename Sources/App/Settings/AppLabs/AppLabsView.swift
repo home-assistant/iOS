@@ -4,6 +4,7 @@ import SwiftUI
 
 struct AppLabsView: View {
     @ObservedObject private var appLabs = Current.appLabs
+    @StateObject private var viewModel = AppLabsViewModel()
     private let features: [AppLabsFeature]
 
     /// Injectable so previews and tests can render the list for a device with no experimental
@@ -44,10 +45,20 @@ struct AppLabsView: View {
                 Section {
                     Toggle(isOn: .init(get: {
                         feature.isEnabled(in: appLabs.enabledFeatureIds)
+                            || feature.isImplied(in: appLabs.enabledFeatureIds)
                     }, set: { newValue in
-                        feature.isEnabled = newValue
+                        viewModel.setEnabled(newValue, for: feature)
                     })) {
                         Text(feature.title)
+                    }
+                    // A feature another one brings along is on whatever its own switch says, so
+                    // the switch shows that and cannot be turned.
+                    .disabled(feature.isImplied(in: appLabs.enabledFeatureIds))
+                    // The alternatives the experiment is trying, for whoever has it on.
+                    if feature == .nativeHome, feature.isEnabled(in: appLabs.enabledFeatureIds) {
+                        NavigationLink(L10n.Settings.AppLabs.NativeHome.configure) {
+                            NativeHomeConfigurationView()
+                        }
                     }
                 } header: {
                     if feature == features.first {
@@ -59,12 +70,20 @@ struct AppLabsView: View {
             }
         }
         .listTopContentMargin()
+        // Swiping the warning away counts as cancelling: only its confirm button turns Native Home on.
+        .sheet(isPresented: $viewModel.isShowingNativeHomeWarning) {
+            NativeHomeWarningView(
+                onConfirm: { viewModel.confirmNativeHome() },
+                onCancel: { viewModel.cancelNativeHome() }
+            )
+        }
     }
 }
 
 extension AppLabsView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
-        AppLabsFeature.allCases.map { SettingsSearchEntry($0.title) }
+        // Only what this device offers: a feature it does not have is not something to find.
+        AppLabsFeature.availableFeatures.map { SettingsSearchEntry($0.title) }
     }
 }
 

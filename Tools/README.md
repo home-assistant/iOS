@@ -176,13 +176,3 @@ lane boots the device itself anyway.
 Tools/BootSimulator.sh iOS "iPhone 17"
 Tools/BootSimulator.sh watchOS "Apple Watch Series 12 (46mm)"
 ```
-
-### BuildMaterialDesignIconsFont.sh
-
-Builds the Material Design Icons font file from the icon definitions.
-
-## Stencil Templates
-
-### icons.stencil
-
-SwiftGen template for generating Swift code from Material Design Icons JSON data.

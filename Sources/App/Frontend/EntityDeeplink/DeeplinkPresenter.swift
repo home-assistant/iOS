@@ -6,7 +6,7 @@ enum DeeplinkPresenter {
     static let sheetHeightFraction: CGFloat = 0.7
     private static let detentIdentifier = UISheetPresentationController.Detent.Identifier("deeplink")
 
-    static func present(target: DeeplinkTarget, from webViewController: WebViewControllerProtocol) {
+    static func present(target: DeeplinkTarget, from webViewController: AppOverlayPresenter) {
         Current.Log.info("Presenting deeplink sheet")
 
         let hostingController = DeeplinkView(
@@ -21,7 +21,7 @@ enum DeeplinkPresenter {
         webViewController.presentOverlayController(controller: hostingController, animated: true)
     }
 
-    static func closeAction(for webViewController: WebViewControllerProtocol) -> () -> Void {
+    static func closeAction(for webViewController: AppOverlayPresenter) -> () -> Void {
         { [weak webViewController] in
             webViewController?.dismissOverlayController(animated: true, completion: nil)
         }

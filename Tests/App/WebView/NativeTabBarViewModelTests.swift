@@ -46,6 +46,7 @@ struct NativeTabBarViewModelTests {
         panelOrder: [String]? = nil,
         hiddenPanels: [String]? = nil,
         isAdmin: Bool = true,
+        isNativeHome: Bool = false,
         additionalServers: [Server] = []
     ) -> Fixture {
         let suiteName = "NativeTabBarViewModelTests.\(name)"
@@ -71,6 +72,7 @@ struct NativeTabBarViewModelTests {
             sidebar: MacSidebarViewModel(server: server, overlayState: overlayState, snapshotStore: snapshotStore),
             overlayState: overlayState,
             tabBarState: tabBarState,
+            nativeHomeState: NativeHomeState(isEnabled: isNativeHome),
             extrasStore: extrasStore,
             servers: { [server] + additionalServers }
         )
@@ -444,6 +446,44 @@ struct NativeTabBarViewModelTests {
         #expect(sut.showsFrontend)
     }
 
+    @Test("With the native home on, the Search tab is a tab of its own, left for the tab it came from")
+    func nativeHomeSearchIsATab() async throws {
+        let sut = makeFixture("nativeSearch", isNativeHome: true).sut
+        var quickSearchCount = 0
+        sut.onQuickSearch = { quickSearchCount += 1 }
+        // Where the app starts is said once it has started.
+        try await Task.sleep(for: .milliseconds(50))
+
+        sut.didSelect(.panel(id: "alpha"))
+        sut.didSelect(.search)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(quickSearchCount == 0)
+        #expect(sut.selection == .search)
+
+        sut.leaveSearch()
+        #expect(sut.selection == .panel(id: "alpha"))
+        // Anywhere but on the search, leaving it does nothing.
+        sut.leaveSearch()
+        #expect(sut.selection == .panel(id: "alpha"))
+    }
+
+    @Test("With the native home on, Search moved among the first tabs opens the search instead of a blank tab")
+    func nativeHomeSearchAsAPlainTabOpensTheSearch() async throws {
+        let sut = makeFixture("nativeSearchPlain", isNativeHome: true).sut
+        var quickSearchCount = 0
+        sut.onQuickSearch = { quickSearchCount += 1 }
+        try await Task.sleep(for: .milliseconds(50))
+        sut.moveItems(fromOffsets: IndexSet(integer: 3), toOffset: 0)
+        #expect(sut.searchRoleItem == nil)
+        sut.didSelect(.panel(id: "alpha"))
+
+        sut.didSelect(.search)
+        try await Task.sleep(for: .milliseconds(50))
+
+        #expect(quickSearchCount == 1)
+        #expect(sut.selection == .panel(id: "alpha"))
+    }
+
     @Test("Notifications reveal the frontend and open the drawer; header pages open from More")
     func headerItemsOpen() throws {
         let sut = makeFixture("headerOpen").sut
@@ -548,6 +588,155 @@ struct NativeTabBarViewModelTests {
         sut.showCustomize(zoomingFromButton: true)
         #expect(sut.showsCustomize)
         #expect(sut.customizeZoomsFromButton)
+    }
+
+    // MARK: - The App Labs native home: the tabs are the app's own pages
+
+    @Test("With the native home on, the app starts on the selected tab's page")
+    func nativeHomeStartsOnTheSelectedTab() {
+        let fixture = makeFixture("nativeStart", isNativeHome: true)
+
+        #expect(fixture.sut.isNativeHome)
+        #expect(fixture.sut.selection == .panel(id: "home"))
+        #expect(fixture.overlayState.currentPath == "/home")
+        #expect(fixture.sut.nativeHome.router.address == "/home")
+    }
+
+    @Test("Without it, where the app is stays the frontend's to say")
+    func webFrontendSaysWhereItIs() {
+        let fixture = makeFixture("webStart")
+
+        #expect(!fixture.sut.isNativeHome)
+        #expect(fixture.overlayState.currentPath == nil)
+    }
+
+    @Test("A tab shows where the app is when that is inside it, and its own page otherwise")
+    func nativeHomeTabAddresses() throws {
+        let fixture = makeFixture("nativeAddresses", isNativeHome: true)
+        let sut = fixture.sut
+        let home = try item("home", in: sut)
+        let alpha = try item("alpha", in: sut)
+
+        #expect(sut.address(for: home) == "/home")
+        #expect(sut.address(for: alpha) == "/alpha")
+
+        fixture.overlayState.currentPath = "/alpha/garden"
+        #expect(sut.address(for: alpha) == "/alpha/garden")
+        #expect(sut.address(for: home) == "/home")
+    }
+
+    @Test("A page the native home moves to follows into its tab, or into More when it has none")
+    func nativeHomeMovesBetweenTabs() async throws {
+        let fixture = makeFixture("nativeMoves", isNativeHome: true)
+        let sut = fixture.sut
+
+        sut.nativeHome.router.move(to: "/alpha/garden")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.selection == .panel(id: "alpha"))
+        #expect(sut.nativeHome.router.address == "/alpha/garden")
+
+        // The map has no tab: it is in More.
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.selection == .more)
+        #expect(sut.moreShowsFrontend)
+        #expect(sut.morePage.address == "/map")
+        #expect(sut.morePage.title == "Map")
+        // It is shown over the whole screen, out of its row of the list.
+        #expect(sut.isShowingMorePage)
+        #expect(NativeTabBarViewModel.morePageTransitionID(itemId: "map") == "nativeTabBarMorePage.map")
+
+        // Closed, the list is back, and the page can be opened again.
+        sut.closeMorePage()
+        #expect(sut.selection == .more)
+        #expect(!sut.isShowingMorePage)
+        try sut.open(item("map", in: sut))
+        #expect(sut.isShowingMorePage)
+        // In a tab, nothing is shown over the screen.
+        sut.didSelect(.panel(id: "alpha"))
+        #expect(!sut.isShowingMorePage)
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.isShowingMorePage)
+
+        // Back on the list, the tabs changing does not bring the page back: hiding Assist rebuilds
+        // them at once with the map still in More,
+        sut.didSelect(.more)
+        #expect(!sut.moreShowsFrontend)
+        try sut.hide(item(assist, in: sut))
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(sut.moreItems.map(\.id) == ["map"])
+        // and hiding Energy, once the list behind the tabs follows, promotes the map into the bar
+        // without opening it.
+        try sut.hide(item("energy", in: sut))
+        for _ in 0 ..< 50 where !sut.regularTabItems.contains(where: { $0.id == "map" }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(sut.regularTabItems.map(\.id).contains("map"))
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(!sut.isShowingMorePage)
+    }
+
+    @Test("The profile's server settings open over everything, the More page's cover included")
+    func serverSettingsOpenOverEverything() async throws {
+        let sut = makeFixture("serverSettings", isNativeHome: true).sut
+        let coordinator = MockAppCoordinator()
+        sut.appCoordinator = { .value(coordinator) }
+        try sut.open(item("map", in: sut))
+        #expect(sut.isShowingMorePage)
+
+        sut.nativeHome.logOut()
+        for _ in 0 ..< 50 where !coordinator.showSettingsCalled {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(!sut.isShowingMorePage)
+        #expect(coordinator.dismissPresentedContentCallCount == 1)
+        #expect(coordinator.showSettingsCalled)
+    }
+
+    @Test("A summary the home dashboard opens belongs to the home dashboard's tab")
+    func nativeHomeSummariesStayWithTheHomeDashboard() {
+        let native = makeFixture("nativeSummaries", isNativeHome: true).sut
+        // Lights has an address of its own and no entry in the list: it is a view of the home.
+        #expect(native.itemId(forPath: "/light") == "home")
+        #expect(native.itemId(forPath: "/home/areas-kitchen") == "home")
+        // A page with an entry of its own, or that is no view of the home, is its own.
+        #expect(native.itemId(forPath: "/alpha/garden") == "alpha")
+        #expect(native.itemId(forPath: "/energy") == "energy")
+        #expect(native.itemId(forPath: nil) == nil)
+
+        // With the frontend on screen, an address is the frontend's to place.
+        let web = makeFixture("webSummaries", isNativeHome: false).sut
+        #expect(web.itemId(forPath: "/light") == "light")
+    }
+
+    @Test("With the native home on, the gear opens the app's settings even for an administrator")
+    func nativeHomeSettingsAreTheApps() {
+        let fixture = makeFixture("nativeSettings", isNativeHome: true)
+        let presenter = AppSettingsPresenter()
+        #expect(fixture.sut.settingsItem != nil)
+
+        fixture.sut.openSettings(using: presenter)
+
+        #expect(presenter.isSheetPresented)
+        #expect(fixture.sut.selection == .panel(id: "home"))
+        #expect(!fixture.sut.moreShowsFrontend)
+    }
+
+    @Test("Going back to the root selects the first tab with nothing pushed over it")
+    func nativeHomeShowRoot() {
+        let fixture = makeFixture("nativeRoot", isNativeHome: true)
+        let sut = fixture.sut
+        sut.didSelect(.panel(id: "alpha"))
+        sut.nativeHome.router.path = ["lights"]
+
+        sut.showRoot()
+
+        #expect(sut.selection == .panel(id: "home"))
+        #expect(sut.nativeHome.router.path.isEmpty)
     }
 
     @Test("Without an injected list the servers are the app's registered servers")
