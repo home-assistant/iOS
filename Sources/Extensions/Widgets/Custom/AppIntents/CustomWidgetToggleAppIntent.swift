@@ -68,8 +68,8 @@ struct CustomWidgetToggleAppIntent: AppIntent {
                     service: .init(stringLiteral: targetValue ? Service.turnOn.rawValue : Service.turnOff.rawValue),
                     data: ["entity_id": entityId]
                 )).promise.asyncValue(timeout: 10)
-                let target = targetValue ? "on" : "off"
-                hasSettled = { $0 == target }
+                let target: Domain.State = targetValue ? .on : .off
+                hasSettled = { $0 == target.rawValue }
             } else if let previousState = try await EntityToggler.toggle(
                 domain: domain,
                 entityId: entityId,
