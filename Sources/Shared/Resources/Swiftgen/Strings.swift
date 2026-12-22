@@ -4099,7 +4099,7 @@ public enum L10n {
   public enum LocalDashboard {
     /// Close preview
     public static var close: String { return L10n.tr("Localizable", "local_dashboard.close") }
-    /// The preview may include camera images and is available for up to 24 hours. The start page and dashboard are cached over HTTPS or over HTTP on a recognized home network. HTTP is unencrypted. Turn off to clear the local cache.
+    /// The preview may include camera images and is available for up to 24 hours. Over HTTPS the app also saves the start page and dashboard configuration. Over unencrypted HTTP only the preview is saved, and only on your recognized home network. Turn off to clear the local cache.
     public static var details: String { return L10n.tr("Localizable", "local_dashboard.details") }
     /// Saved preview · Not live
     public static var preview: String { return L10n.tr("Localizable", "local_dashboard.preview") }
