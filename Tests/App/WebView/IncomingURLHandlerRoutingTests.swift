@@ -275,7 +275,8 @@ struct IncomingURLHandlerRoutingTests {
             try await Current.database().write { db in
                 try CustomWidget(id: "w", name: "W", items: [], itemsStates: ["x": .pendingConfirmation]).insert(db)
             }
-            #expect(try harness.handler.handle(url: #require(URL(string: link))))
+            let incomingURL = try #require(URL(string: link))
+            #expect(harness.handler.handle(url: incomingURL))
             let isCleared = await waitUntil {
                 (try? CustomWidget.widgets())?.first?.itemsStates.isEmpty == true
             }
