@@ -114,11 +114,43 @@
         }
       },
       {
+        "package": "hadashboardkit",
+        "repositoryURL": "https://github.com/bgoncal/HADashboardKit.git",
+        "state": {
+          "revision": "855a82dd0c4c6266e7d917dc78c63bb5f1a47f32",
+          "version": "0.7.6"
+        }
+      },
+      {
+        "package": "hadesignsystemkit",
+        "repositoryURL": "https://github.com/bgoncal/HADesignSystemKit.git",
+        "state": {
+          "revision": "ba04774ef7e2f8d92c614d670586cb0a3708a724",
+          "version": "0.2.7"
+        }
+      },
+      {
+        "package": "haiconickit",
+        "repositoryURL": "https://github.com/bgoncal/HAIconicKit.git",
+        "state": {
+          "revision": "64ac31fd210ccba778b40dfdc83ef8fafba13693",
+          "version": "0.2.0"
+        }
+      },
+      {
         "package": "hakit",
         "repositoryURL": "https://github.com/home-assistant/HAKit.git",
         "state": {
           "revision": "c24be0c9d68bc4903f616b895aae9296ae80cdb8",
           "version": "0.4.21"
+        }
+      },
+      {
+        "package": "havocabularykit",
+        "repositoryURL": "https://github.com/bgoncal/HAVocabularyKit.git",
+        "state": {
+          "revision": "e07803ecfb5b57d6f99d590fcd009970ee52613d",
+          "version": "0.2.0"
         }
       },
       {
@@ -279,6 +311,14 @@
         "state": {
           "revision": "4def3c1c772ca90ad5e7bfc8ac437c3b0b4276cf",
           "version": "7.1.5"
+        }
+      },
+      {
+        "package": "yams",
+        "repositoryURL": "https://github.com/jpsim/Yams.git",
+        "state": {
+          "revision": "ec58c1dfc0eed69642d2a68458449e72edcdcabf",
+          "version": "6.4.1"
         }
       },
       {

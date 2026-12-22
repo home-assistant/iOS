@@ -1,0 +1,26 @@
+import Shared
+import SwiftUI
+
+/// App Labs: the page opened from the More tab's list, as the cover over the whole screen shows
+/// it, with the button that closes it back into the list.
+@available(iOS 26, *)
+struct NativeTabBarMorePage: View {
+    @ObservedObject var viewModel: NativeTabBarViewModel
+
+    var body: some View {
+        let page = viewModel.morePage
+        NativeHomePage(viewModel: viewModel.nativeHome, address: page.address, title: page.title) {
+            ToolbarItem(placement: .cancellationAction) {
+                CloseButton(alternativeAction: { viewModel.closeMorePage() })
+                    .tint(.primary)
+            }
+        }
+        .modifier(NativeHomeChrome(viewModel: viewModel.nativeHome, level: .cover))
+        .tint(viewModel.accentColor)
+    }
+}
+
+@available(iOS 26, *)
+#Preview {
+    NativeTabBarMorePage(viewModel: .preview())
+}

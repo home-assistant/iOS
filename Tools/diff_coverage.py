@@ -43,17 +43,23 @@ class FileResult(NamedTuple):
         return len(self.covered) + len(self.uncovered)
 
 
-def parse_lcov(tracefile: Path) -> Dict[str, Dict[int, int]]:
-    """Read an LCOV tracefile as {repository-relative path: {line: execution count}}."""
+def parse_lcov(*tracefiles: Path) -> Dict[str, Dict[int, int]]:
+    """
+    Read LCOV tracefiles as {repository-relative path: {line: execution count}}.
+
+    The app's tests and each local package's own tests write a tracefile of their own, and a file
+    can appear in several: a line counts as run when any of them ran it.
+    """
     files: Dict[str, Dict[int, int]] = {}
     lines: Dict[int, int] = {}
 
-    for record in tracefile.read_text(encoding='utf-8').splitlines():
-        if record.startswith('SF:'):
-            lines = files.setdefault(record[3:].strip(), {})
-        elif record.startswith('DA:'):
-            number, _, count = record[3:].partition(',')
-            lines[int(number)] = int(count or 0)
+    for tracefile in tracefiles:
+        for record in tracefile.read_text(encoding='utf-8').splitlines():
+            if record.startswith('SF:'):
+                lines = files.setdefault(record[3:].strip(), {})
+            elif record.startswith('DA:'):
+                number, _, count = record[3:].partition(',')
+                lines[int(number)] = max(lines.get(int(number), 0), int(count or 0))
 
     return files
 
@@ -228,7 +234,9 @@ def write_github_output(destination: Path, values: Dict[str, str]) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('lcov', type=Path, help="LCOV tracefile written by Tools/xccov_to_lcov.py")
+    parser.add_argument(
+        'lcov', type=Path, nargs='+', help="LCOV tracefiles written by Tools/xccov_to_lcov.py, merged line by line"
+    )
     parser.add_argument('--base', default='origin/main', help="branch or commit the pull request targets")
     parser.add_argument('--threshold', type=float, default=90.0, help="required coverage of changed lines")
     parser.add_argument('--summary', type=Path, help="Markdown summary to append to")
@@ -237,12 +245,13 @@ def main():
     parser.add_argument('--repo-root', type=Path, default=Path.cwd(), help="repository the diff is taken in")
     arguments = parser.parse_args()
 
-    if not arguments.lcov.is_file():
-        print(f"No coverage tracefile at {arguments.lcov}", file=sys.stderr)
+    tracefiles = [tracefile for tracefile in arguments.lcov if tracefile.is_file()]
+    if not tracefiles:
+        print(f"No coverage tracefile at {', '.join(map(str, arguments.lcov))}", file=sys.stderr)
         sys.exit(1)
 
     results = measure(
-        parse_lcov(arguments.lcov),
+        parse_lcov(*tracefiles),
         parse_diff(read_diff(arguments.base, arguments.repo_root)),
         arguments.ignore,
     )

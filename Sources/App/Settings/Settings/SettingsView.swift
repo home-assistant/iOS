@@ -1,3 +1,4 @@
+import Combine
 import Shared
 import SwiftUI
 
@@ -14,18 +15,32 @@ struct SettingsView: View {
     @State private var testFlightMessage: TestFlightMessage?
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
+    /// What the native home's server said of itself and its user when it last changed: which of Home
+    /// Assistant's pages there are.
+    @State private var homeAssistantSnapshot: HomeAssistantSnapshot?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    @ObservedObject private var nativeHome: NativeHomeState
+    /// The page of Home Assistant's that was asked for and has no native version yet.
+    @State private var unavailableHomeAssistantPage: String?
+    /// The screens pushed over the first one.
+    @State private var path: [SettingsItem] = []
+    /// What Home Assistant's pages present grows out of, inside the settings.
+    @Namespace private var settingsNamespace
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
 
-    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent.
+    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent, and
+    /// `nativeHome` so they decide whether the native home is on.
     init(
         macSidebarSelection: MacSettingsSidebarSelection? = .item(.general),
-        recentAlerts: RecentServerAlertsObserver? = nil
+        recentAlerts: RecentServerAlertsObserver? = nil,
+        nativeHome: NativeHomeState? = nil
     ) {
         self._macSidebarSelection = State(initialValue: macSidebarSelection)
         self._recentAlerts = StateObject(wrappedValue: recentAlerts ?? RecentServerAlertsObserver())
+        self._nativeHome = ObservedObject(wrappedValue: nativeHome ?? .shared)
     }
 
     var body: some View {
@@ -54,6 +69,14 @@ struct SettingsView: View {
             macOSDetail
         }
         .navigationViewStyle(.columns)
+        // A screen asked for from another window (the native home's search) is selected.
+        .onReceive(SettingsSceneRequest.shared.$item) { item in
+            guard let item else {
+                return
+            }
+            macSidebarSelection = .item(item)
+            SettingsSceneRequest.shared.item = nil
+        }
     }
 
     @ViewBuilder
@@ -79,7 +102,7 @@ struct SettingsView: View {
     private var macOSSidebarContent: some View {
         List(selection: $macSidebarSelection) {
             if isSearching {
-                searchResultsContent
+                searchResultsContent(includesHomeAssistantPages: false)
             } else {
                 // A recent alert puts Alerts above everything else.
                 settingsSections(
@@ -134,18 +157,102 @@ struct SettingsView: View {
     // MARK: - iOS List View
 
     private var iOSView: some View {
-        NavigationStack {
-            iOSListContent
-                .navigationDestination(for: SettingsItem.self) { item in
-                    item.destinationView
+        iOSStack
+            .onReceive(homeAssistantUpdates) { homeAssistantSnapshot = $0 }
+    }
+
+    private var iOSStack: some View {
+        NavigationStack(path: $path) {
+            Group {
+                // App Labs native home: Home Assistant's own settings first, the app's behind a row.
+                if homeAssistantPageGroups.isEmpty {
+                    iOSListContent(isRoot: true)
+                } else {
+                    homeAssistantSettingsContent
                 }
+            }
+            .navigationDestination(for: SettingsItem.self) { item in
+                item.destinationView
+            }
+        }
+        // What Home Assistant's pages present (an entity's details, the alert for what has no native
+        // version) is presented over the settings, while the native home under them stands down.
+        .modify { view in
+            if let viewModel = nativeHomeViewModel {
+                view
+                    .modifier(viewModel.presentations(transitionNamespace: settingsNamespace))
+                    .onAppear { viewModel.router.isCoveredBySettings = true }
+                    .onDisappear { viewModel.router.isCoveredBySettings = false }
+            } else {
+                view
+            }
+        }
+        // A screen asked for from elsewhere (the native home's search) is shown straight away.
+        .onReceive(requestedItems) { item in
+            guard let item else {
+                return
+            }
+            path = [item]
+            appSettingsPresenter?.requestedItem = nil
         }
     }
 
-    private var iOSListContent: some View {
+    /// The screens asked for, each once the presenter holds it. A published value is announced
+    /// before it is stored: cleared from inside the announcement, the request came back when the
+    /// value landed, and the settings opened on that screen every time after.
+    private var requestedItems: AnyPublisher<SettingsItem?, Never> {
+        appSettingsPresenter?.$requestedItem.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+            ?? Empty().eraseToAnyPublisher()
+    }
+
+    /// Home Assistant's settings as the native home lists them: its pages by group, with the app's
+    /// own settings behind one row where the frontend lists the app it runs in. A search here finds
+    /// both.
+    private var homeAssistantSettingsContent: some View {
         List {
             if isSearching {
-                searchResultsContent
+                searchResultsContent(includesHomeAssistantPages: true)
+            } else {
+                // `ha-config-dashboard`: the repairs waiting and the updates to install, above the pages.
+                if let viewModel = nativeHomeViewModel {
+                    DashboardConfigSummarySections(host: viewModel)
+                        .nativeHomeEnvironment(viewModel)
+                }
+                homeAssistantPageSections(matching: nil) { index in
+                    // `dashboard_external_settings`: after the first group, as the frontend has it.
+                    if index == 0 {
+                        Section {
+                            NavigationLink {
+                                iOSListContent(isRoot: false)
+                            } label: {
+                                Label {
+                                    VStack(alignment: .leading) {
+                                        Text(L10n.NativeHome.Settings.Companion.title)
+                                        Text(L10n.NativeHome.Settings.Companion.description)
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                } icon: {
+                                    MaterialDesignIconsImage(icon: .cellphoneCogIcon, size: SettingsItem.iconSize)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .modifier(SettingsListChrome(
+            title: L10n.Settings.NavigationBar.title,
+            isRoot: true,
+            searchText: $searchText,
+            unavailablePage: $unavailableHomeAssistantPage
+        ))
+    }
+
+    private func iOSListContent(isRoot: Bool) -> some View {
+        List {
+            if isSearching {
+                searchResultsContent(includesHomeAssistantPages: false)
             } else {
                 // A recent alert puts Alerts above everything else.
                 settingsSections(
@@ -227,21 +334,13 @@ struct SettingsView: View {
             }
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)
-        .searchable(
-            text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text(L10n.Settings.Search.prompt)
-        )
-        .navigationTitle(L10n.Settings.NavigationBar.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .modifier(SettingsListChrome(
+            title: isRoot ? L10n.Settings.NavigationBar.title : L10n.NativeHome.Settings.Companion.title,
+            isRoot: isRoot,
+            searchText: $searchText,
+            unavailablePage: $unavailableHomeAssistantPage
+        ))
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                if !Current.sceneManager.supportsMultipleScenes || !Current.isCatalyst {
-                    CloseButton {
-                        dismiss()
-                    }
-                }
-            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 if serversObserver.servers.count > 1 {
                     EditButton()
@@ -310,14 +409,25 @@ struct SettingsView: View {
         !trimmedSearchQuery.isEmpty
     }
 
-    private var hasSearchResults: Bool {
+    /// - Parameter includesHomeAssistantPages: whether Home Assistant's pages are among the results
+    ///   shown: only what is shown counts.
+    private func hasSearchResults(includesHomeAssistantPages: Bool) -> Bool {
         if SettingsItem.servers.matches(searchQuery: trimmedSearchQuery) {
             return true
         }
         if !serverSearchResults.isEmpty {
             return true
         }
+        if includesHomeAssistantPages,
+           Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery) {
+            return true
+        }
         return SettingsSection.allCases.contains { !$0.items(matching: trimmedSearchQuery).isEmpty }
+    }
+
+    /// Whether a search finds one of Home Assistant's pages.
+    static func homeAssistantPagesMatch(_ groups: [[ConfigDashboardPage]], searchQuery: String) -> Bool {
+        groups.joined().contains { $0.matches(searchQuery: searchQuery) }
     }
 
     private var serverConnectionContentMatches: [SettingsSearchEntry] {
@@ -340,8 +450,8 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
-    private var searchResultsContent: some View {
-        if hasSearchResults {
+    private func searchResultsContent(includesHomeAssistantPages: Bool) -> some View {
+        if hasSearchResults(includesHomeAssistantPages: includesHomeAssistantPages) {
             // Servers live in their own list normally (including the Catalyst sidebar, where the
             // item is not "visible"), so surface them as plain rows when searching: the servers
             // screen itself plus every server whose name or connection settings match the query.
@@ -360,9 +470,117 @@ struct SettingsView: View {
                     }
                 }
             }
+            if includesHomeAssistantPages {
+                homeAssistantPageSections(matching: trimmedSearchQuery)
+            }
             settingsSections(SettingsSection.allCases, matching: trimmedSearchQuery)
         } else {
             noSearchResultsSection
+        }
+    }
+
+    // MARK: - Home Assistant's settings (App Labs native home)
+
+    /// The native home of the server on screen, while the App Labs native home is on: what Home
+    /// Assistant's pages are read through.
+    private var nativeHomeViewModel: NativeHomeViewModel? {
+        guard nativeHome.isEnabled, !Current.isCatalyst else {
+            return nil
+        }
+        return (appSettingsPresenter?.appCoordinator?.frontend as? NativeHomeFrontend)?.viewModel
+    }
+
+    /// The pages of Home Assistant's settings, by group, while the App Labs native home is on and
+    /// the server on screen is known: what the frontend's settings list, for an administrator.
+    private var homeAssistantPageGroups: [[ConfigDashboardPage]] {
+        // What the server said last, as followed below: Settings opened before it answered fills in.
+        Self.homeAssistantPageGroups(hass: homeAssistantSnapshot ?? nativeHomeViewModel?.context.hass)
+    }
+
+    /// The pages of Home Assistant's settings for what a server said of itself and its user: none
+    /// until it has said.
+    static func homeAssistantPageGroups(hass: HomeAssistantSnapshot?) -> [[ConfigDashboardPage]] {
+        guard let hass else {
+            return []
+        }
+        return ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+    }
+
+    /// What the native home on screen says of its server and user, as it changes.
+    private var homeAssistantUpdates: AnyPublisher<HomeAssistantSnapshot?, Never> {
+        guard let viewModel = nativeHomeViewModel else {
+            return Just(nil).eraseToAnyPublisher()
+        }
+        return viewModel.context.$hass.map(Optional.some).eraseToAnyPublisher()
+    }
+
+    /// Home Assistant's pages, a section per group under one header, or the ones whose name
+    /// matches a search.
+    @ViewBuilder
+    private func homeAssistantPageSections(
+        matching searchQuery: String?,
+        @ViewBuilder after: @escaping (Int) -> some View = { _ in EmptyView() }
+    ) -> some View {
+        let groups = homeAssistantPageGroups.map { pages in
+            searchQuery.map { query in pages.filter { $0.matches(searchQuery: query) } } ?? pages
+        }
+        .filter { !$0.isEmpty }
+        ForEach(Array(groups.enumerated()), id: \.offset) { index, pages in
+            Section {
+                ForEach(pages, id: \.self) { page in
+                    homeAssistantPageRow(page, searchQuery: searchQuery)
+                }
+            } header: {
+                // In a search the pages sit among the app's own, and say whose they are.
+                if index == 0, searchQuery != nil {
+                    Text(L10n.NativeHome.Settings.HomeAssistant.header)
+                }
+            }
+            after(index)
+        }
+    }
+
+    /// A page of Home Assistant's settings: pushed when the app draws it, otherwise said to have no
+    /// native version yet.
+    @ViewBuilder
+    private func homeAssistantPageRow(_ page: ConfigDashboardPage, searchQuery: String?) -> some View {
+        if let viewModel = nativeHomeViewModel, let nativePage = NativeConfigPage(address: page.path) {
+            NavigationLink {
+                NativeConfigPageView(viewModel: viewModel, page: nativePage)
+                    .nativeHomeEnvironment(viewModel)
+            } label: {
+                homeAssistantPageLabel(page, searchQuery: searchQuery)
+            }
+        } else {
+            Button {
+                unavailableHomeAssistantPage = page.title
+            } label: {
+                HStack {
+                    homeAssistantPageLabel(page, searchQuery: searchQuery)
+                    Spacer(minLength: DesignSystem.Spaces.one)
+                    // Every page leads somewhere, as a link of the list does.
+                    Image(systemSymbol: .chevronRight)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    private func homeAssistantPageLabel(_ page: ConfigDashboardPage, searchQuery: String?) -> some View {
+        Label {
+            VStack(alignment: .leading) {
+                Text(page.title)
+                    .foregroundStyle(Color.primary)
+                // Found by what the page is about, it says so.
+                if let searchQuery, !page.title.localizedStandardContains(searchQuery) {
+                    Text(page.summary)
+                        .font(.footnote)
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                }
+            }
+        } icon: {
+            MaterialDesignIconsImage(icon: page.icon, size: SettingsItem.iconSize)
         }
     }
 

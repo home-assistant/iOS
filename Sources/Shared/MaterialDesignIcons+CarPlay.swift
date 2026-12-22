@@ -1,6 +1,6 @@
 import CarPlay
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import UIKit
 
 public enum CarPlayIconContext {

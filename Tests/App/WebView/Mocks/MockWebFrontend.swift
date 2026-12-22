@@ -14,6 +14,8 @@ final class MockWebFrontend: WebFrontend {
     private(set) var dismissOverlayControllerCallCount = 0
     private(set) var presentedOverlayControllers: [UIViewController] = []
 
+    var overlayedController: UIViewController? { presentedOverlayControllers.last }
+
     var onOpen: ((URL) -> Void)?
 
     init(server: Server, presentationWindow: UIWindow? = nil) {
