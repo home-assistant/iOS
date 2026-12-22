@@ -3,7 +3,6 @@ import PromiseKit
 import Shared
 import SwiftUI
 import UIKit
-@preconcurrency import WebKit
 
 @MainActor
 final class HomeAssistantViewModel: ObservableObject {
@@ -71,7 +70,6 @@ final class HomeAssistantViewModel: ObservableObject {
     // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
     // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
     private var loaderCycleID = UUID()
-    private var dashboardPaintTask: Task<Void, Never>?
     private var loaderMinimumDurationTask: Task<Void, Never>?
     private var loaderWatchdogTask: Task<Void, Never>?
 
@@ -132,8 +130,6 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     deinit {
-        dashboardPaintTask?.cancel()
-        dashboardPaintTask = nil
         loaderMinimumDurationTask?.cancel()
         loaderWatchdogTask?.cancel()
         // A server switch or a closing window drops this model with its controller still in it. Hosted
@@ -159,13 +155,7 @@ final class HomeAssistantViewModel: ObservableObject {
         return !isNativeHome
     }
 
-    var showsDashboardPreview: Bool {
-        isStandByViewVisible && overlayState.dashboardPreview != nil &&
-            (overlayState.emptyState == nil || overlayState.emptyState?.style == .disconnected)
-    }
-
     var webViewContentOpacity: Double {
-        if showsDashboardPreview { return 1 }
         if overlayState.emptyState != nil || isWebViewCoveredByStandBy || isPullToRefreshActive {
             return 0
         }
@@ -213,8 +203,6 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     func disappear(reduceMotion: Bool) {
-        dashboardPaintTask?.cancel()
-        dashboardPaintTask = nil
         loaderMinimumDurationTask?.cancel()
         loaderWatchdogTask?.cancel()
         fade(to: 0, reduceMotion: reduceMotion)
@@ -423,6 +411,17 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     private func bindOverlayState() {
+        // The loader may be unmounted or switching between the saved and live views when a
+        // logout arrives. Invalidate the summary and any pending read for the whole session.
+        NotificationCenter.default.publisher(for: OfflineDashboard.Store.cleared)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] notification in
+                guard let self else { return }
+                if let id = notification.object as? String, id != server.identifier.rawValue { return }
+                overlayState.resetDashboard()
+            }
+            .store(in: &cancellables)
+
         overlayState.$isLoading
             .sink { [weak self] isLoading in
                 if isLoading {
@@ -471,8 +470,6 @@ final class HomeAssistantViewModel: ObservableObject {
         // A load cycle starts optimistic: show the standby loader, hold empty-state content back, and wait for
         // the frontend connection state to confirm whether we can fade the loader away or should show an error.
         let cycleID = UUID()
-        dashboardPaintTask?.cancel()
-        dashboardPaintTask = nil
         loaderMinimumDurationTask?.cancel()
         loaderWatchdogTask?.cancel()
         isFullScreenLoaderMounted = true
@@ -487,7 +484,7 @@ final class HomeAssistantViewModel: ObservableObject {
         // holds, alive past its owner for as long as the sleep runs, and keep `deinit` from cancelling
         // anything. Nothing touches `self` before the unwrap for the same reason, an implicit use there
         // captures it strongly regardless.
-        let minimumDuration: Duration = Current.settingsStore.localDashboardEnabled ? .zero : loaderMinimumDuration
+        let minimumDuration = loaderMinimumDuration
         loaderMinimumDurationTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: minimumDuration)
             guard let self, !Task.isCancelled, loaderCycleID == cycleID else { return }
@@ -498,28 +495,15 @@ final class HomeAssistantViewModel: ObservableObject {
         }
     }
 
-    private func finishDashboardPreview(_ cycle: UUID) {
-        guard cycle == loaderCycleID, dashboardPaintTask != nil else { return }
-        dashboardPaintTask?.cancel()
-        dashboardPaintTask = nil
-        guard isFullScreenLoaderVisible, overlayState.emptyState == nil,
-              didReachLoaderReadyState(overlayState.connectionState) else { return }
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            isWebViewCoveredByStandBy = false
-            isFullScreenLoaderVisible = false
-            isFullScreenLoaderMounted = false
-            contentOpacity = 1
-            overlayState.dashboardPreview = nil
-        }
-        Current.Log.info("Local dashboard: live view visible")
-    }
-
     private func updateFullScreenLoaderVisibility(
         connectionState: FrontEndConnectionState? = nil,
         hasEmptyState: Bool? = nil
     ) {
+        // The summary already shows useful content. Hand off as soon as the live panel is ready.
+        if overlayState.offlineDashboard != nil, connectionState == .loaded {
+            loaderMinimumDurationTask?.cancel()
+            loaderMinimumDurationElapsed = true
+        }
         guard isFullScreenLoaderMounted, loaderMinimumDurationElapsed else { return }
 
         if hasEmptyState ?? (overlayState.emptyState != nil) {
@@ -533,41 +517,6 @@ final class HomeAssistantViewModel: ObservableObject {
         guard isFullScreenLoaderVisible,
               didReachLoaderReadyState(connectionState ?? overlayState.connectionState) else { return }
 
-        if overlayState.dashboardPreview != nil, let webView = webViewController?.webView {
-            // frontend/loaded can arrive while the launch screen is still painted.
-            // Keep the labelled preview until the panel has had a frame to render.
-            guard dashboardPaintTask == nil else { return }
-            let cycle = loaderCycleID
-            let probe = """
-            const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-            const deadline = performance.now() + 1200;
-            do {
-              let node = document.querySelector("home-assistant");
-              for (const tag of ["home-assistant-main", "ha-drawer", "partial-panel-resolver",
-                                 "ha-panel-lovelace, ha-panel-home", "hui-root"]) {
-                const next = node?.shadowRoot?.querySelector(tag) || node?.querySelector(tag);
-                if (next) node = next;
-              }
-              if (["hui-root", "ha-panel-home"].includes(node?.localName) && node.getBoundingClientRect().width) {
-                await frame();
-                await frame();
-                return true;
-              }
-              await new Promise(resolve => setTimeout(resolve, 40));
-            } while (performance.now() < deadline);
-            return false;
-            """
-            dashboardPaintTask = Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(1500))
-                guard !Task.isCancelled else { return }
-                self?.finishDashboardPreview(cycle)
-            }
-            webView.callAsyncJavaScript(probe, arguments: [:], in: nil, in: .page) { [weak self] _ in
-                self?.finishDashboardPreview(cycle)
-            }
-            return
-        }
-
         let finishingCycleID = loaderCycleID
         isWebViewCoveredByStandBy = false
         withAnimation(DesignSystem.Animation.default) {
@@ -578,7 +527,7 @@ final class HomeAssistantViewModel: ObservableObject {
             try? await Task.sleep(for: Constants.loaderFadeOutDuration)
             guard let self, loaderCycleID == finishingCycleID, !isFullScreenLoaderVisible else { return }
             isFullScreenLoaderMounted = false
-            overlayState.dashboardPreview = nil
+            overlayState.resetDashboard()
             ensureWebViewVisible()
         }
     }
@@ -636,8 +585,6 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     private func dismissStandByView() {
-        dashboardPaintTask?.cancel()
-        dashboardPaintTask = nil
         loaderMinimumDurationTask?.cancel()
         loaderWatchdogTask?.cancel()
         loaderMinimumDurationElapsed = true
@@ -646,7 +593,7 @@ final class HomeAssistantViewModel: ObservableObject {
             isFullScreenLoaderVisible = false
         }
         isFullScreenLoaderMounted = false
-        overlayState.dashboardPreview = nil
+        overlayState.resetDashboard()
         ensureWebViewVisible()
     }
 

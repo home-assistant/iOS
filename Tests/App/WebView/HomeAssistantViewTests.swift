@@ -1,10 +1,8 @@
 import Combine
 @testable import HomeAssistant
 @testable import Shared
-import SnapshotTesting
 import SwiftUI
 import UIKit
-import WebKit
 import XCTest
 
 @MainActor
@@ -23,131 +21,6 @@ final class HomeAssistantViewTests: XCTestCase {
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
         super.tearDown()
-    }
-
-    func testDashboardStandBySnapshots() throws {
-        let size = CGSize(width: 320, height: 568)
-        let bounds = CGRect(origin: .zero, size: size)
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 2
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            for saved in [true, false] {
-                let state = WebFrontendOverlayState()
-                let model = HomeAssistantViewModel(server: Server.fake(), overlayState: state)
-                let controller = WebViewController(server: model.server)
-                controller.overlayState = state
-                let parent = UIViewController()
-                let window = UIWindow(windowScene: scene)
-                window.frame = bounds
-                window.overrideUserInterfaceStyle = style
-                window.rootViewController = parent
-                window.isHidden = false
-                defer {
-                    controller.discardLocalDashboard()
-                    window.isHidden = true
-                    window.rootViewController = nil
-                }
-                parent.view.backgroundColor = .systemBackground
-                if saved {
-                    let web = WKWebView(frame: bounds.insetBy(dx: 8, dy: 28))
-                    controller.webView = web
-                    parent.view.addSubview(web)
-                    let image = UIGraphicsImageRenderer(bounds: web.bounds, format: format).image { context in
-                        // System teal differs between OS releases. Keep the alignment marker fixed.
-                        UIColor(displayP3Red: 88 / 255, green: 192 / 255, blue: 205 / 255, alpha: 1).setFill()
-                        context.fill(web.bounds)
-                        (style == .light ? UIColor.white : UIColor.black).setFill()
-                        context.fill(web.bounds.insetBy(dx: 6, dy: 6))
-                    }
-                    controller.showDashboardPreview(
-                        image,
-                        date: Date(timeIntervalSince1970: 1_704_110_400),
-                        state: state
-                    )
-                }
-                let content = ZStack {
-                    if saved {
-                        DashboardStandByOverlay(viewModel: model)
-                    } else {
-                        DashboardStandByOverlay.placeholder
-                    }
-                }
-                .environment(\.locale, Locale(identifier: "en_US"))
-                .environment(\.timeZone, .gmt)
-                .environment(\.dynamicTypeSize, .large)
-                let host = UIHostingController(rootView: content)
-                parent.addChild(host)
-                // Keep the content area constant across devices with different status bars.
-                host.safeAreaRegions = []
-                host.view.frame = bounds.insetBy(dx: 0, dy: 30)
-                host.view.backgroundColor = .clear
-                parent.view.addSubview(host.view)
-                host.didMove(toParent: parent)
-                window.layoutIfNeeded()
-                let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
-                    window.drawHierarchy(in: bounds, afterScreenUpdates: true)
-                }
-                // Keep the 3x and 2x renderings of the material and thin border separate.
-                let savedName = window.screen.scale > 2 ? "saved-phone" : "saved"
-                let name = saved ? savedName : "placeholder"
-                if saved {
-                    XCTAssertEqual(controller.dashboardImageView?.frame, controller.webView.frame)
-                }
-                // Compare the composited border in sRGB. Core Image's perceptual comparison
-                // can report differences here even when the displayed colors are identical.
-                let strategy: Snapshotting<UIImage, UIImage> = saved ?
-                    .image(precision: 0.995) : .image(precision: 0.98, perceptualPrecision: 0.96)
-                assertSnapshot(
-                    of: image, as: strategy,
-                    named: "\(name)-\(style == .light ? "light" : "dark")"
-                )
-            }
-        }
-    }
-
-    func testDashboardOverlayCoversLoadingAndPreviewButLeavesConnectionErrorsAccessible() {
-        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
-        Current.settingsStore.localDashboardEnabled = true
-        defer { Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled") }
-        let state = WebFrontendOverlayState()
-        let sut = HomeAssistantViewModel(server: Server.fake(), overlayState: state)
-        let size = CGSize(width: 390, height: 844)
-        func overlaySize() -> CGSize {
-            let host = UIHostingController(rootView: DashboardStandByOverlay(viewModel: sut))
-            return host.sizeThatFits(in: size)
-        }
-
-        XCTAssertEqual(overlaySize(), .zero)
-        state.emptyState = emptyStateContent()
-        XCTAssertEqual(overlaySize(), .zero)
-        state.dashboardPreview = (UIImage(), Date())
-        XCTAssertTrue(sut.showsDashboardPreview)
-        XCTAssertEqual(overlaySize(), size)
-        state.showsNoActiveURL = true
-        XCTAssertFalse(sut.showsDashboardPreview)
-        XCTAssertEqual(overlaySize(), .zero)
-    }
-
-    func testLoadedDashboardUncoversTheLivePageAndClearsThePreview() async {
-        let state = WebFrontendOverlayState()
-        let sut = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus), overlayState: state)
-        let controller = webViewController(overlayState: state, hasRenderedFrontend: true)
-        controller.webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        sut.webViewController = controller
-        sut.loaderMinimumDurationElapsed = true
-        state.dashboardPreview = (UIImage(), Date())
-        state.connectionState = .connected
-        XCTAssertTrue(sut.showsDashboardPreview)
-        XCTAssertEqual(sut.webViewContentOpacity, 1)
-        state.connectionState = .loaded
-        XCTAssertTrue(sut.isWebViewCoveredByStandBy)
-        await waitUntil({ !sut.isFullScreenLoaderMounted }, timeout: 5)
-        XCTAssertNil(state.dashboardPreview)
-        XCTAssertFalse(sut.isWebViewCoveredByStandBy)
-        XCTAssertFalse(sut.isFullScreenLoaderVisible)
-        XCTAssertEqual(sut.contentOpacity, 1)
-        sut.disappear(reduceMotion: true)
     }
 
     func testMakeWebViewControllerUsesProvidedServerAndHasNoInitialURLWithoutRestoration() {
@@ -469,6 +342,68 @@ final class HomeAssistantViewTests: XCTestCase {
         overlayState.connectionState = .connected
 
         XCTAssertTrue(sut.isFullScreenLoaderVisible)
+    }
+
+    func testMountedHomeClearsOnlyItsOwnOfflineSummary() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let server = Server.fake()
+        let overlay = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: server, overlayState: overlay)
+        let home = FrontendStandByLayer(viewModel: model)
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: home)
+        window.rootViewController = host
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        host.view.layoutIfNeeded()
+        overlay.offlineDashboard = .example
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        OfflineDashboard.Store.clear(serverID: "another-server")
+        await drainDashboardNotifications()
+        XCTAssertNotNil(overlay.offlineDashboard)
+        OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
+        await drainDashboardNotifications()
+        XCTAssertNil(overlay.offlineDashboard)
+        host.view.layoutIfNeeded()
+    }
+
+    func testResetCancelsPendingOfflineReadEvenWithoutMountedLoader() async {
+        let overlay = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: Server.fake(), overlayState: overlay)
+        let task = Task<Void, Never> { try? await Task.sleep(nanoseconds: 30_000_000_000) }
+        defer {
+            task.cancel()
+            withExtendedLifetime(model) {}
+        }
+        overlay.offlineRead = task
+        overlay.offlineDashboard = .example
+        OfflineDashboard.Store.clear()
+        await drainDashboardNotifications()
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(overlay.offlineDashboard)
+        XCTAssertNil(overlay.offlineRead)
+    }
+
+    // Wait for the delivery queued by Combine, independent of simulator load and frame rate.
+    private func drainDashboardNotifications() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    func testOfflineSummarySkipsMinimumWaitOnlyAfterThePanelIsReady() {
+        let state = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus), overlayState: state)
+        state.offlineDashboard = .example
+        state.connectionState = .connected
+        XCTAssertTrue(model.isFullScreenLoaderVisible)
+        XCTAssertFalse(model.loaderMinimumDurationElapsed)
+        state.connectionState = .loaded
+        XCTAssertFalse(model.isFullScreenLoaderVisible)
     }
 
     func testLoadedHidesStandbyLoaderWhenFrontendLoadedEventIsSupported() {

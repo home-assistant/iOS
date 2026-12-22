@@ -47,16 +47,16 @@ struct GeneralSettingsView: View {
                 fullScreen
                 refreshAfterInactive
                 rememberLastPage
-            }
-
-            if !Current.isCatalyst {
-                Section {
-                    Toggle(L10n.LocalDashboard.title, isOn: Binding(
-                        get: { Current.settingsStore.localDashboardEnabled },
-                        set: { Current.settingsStore.localDashboardEnabled = $0; redrawView() }
-                    ))
-                } footer: {
-                    Text(L10n.LocalDashboard.details)
+                if !Current.isCatalyst {
+                    Toggle(isOn: .init(get: {
+                        Current.settingsStore.offlineDashboardEnabled
+                    }, set: { enabled in
+                        Current.settingsStore.offlineDashboardEnabled = enabled
+                        redrawView()
+                    })) {
+                        Text(L10n.OfflineDashboard.title)
+                        Text(L10n.OfflineDashboard.details).font(.footnote)
+                    }
                 }
             }
 
@@ -324,6 +324,7 @@ extension GeneralSettingsView: SettingsScreenSearchable {
         ]
         if !Current.isCatalyst {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.Restoration.title))
+            entries.append(SettingsSearchEntry(L10n.OfflineDashboard.title))
         }
         return entries
     }

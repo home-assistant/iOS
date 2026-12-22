@@ -73,21 +73,17 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
     }
 
-    weak var dashboardImageView: UIImageView?
-    var dashboardPreviewObserver: AnyCancellable?
-    var dashboardPrefetch: (cache: LocalDashboardCache, task: Task<(UIImage, Date)?, Never>)?
-    var dashboardDecode: Task<Void, Never>?
-    var dashboardCache: LocalDashboardCache?
-    var dashboardCapture: Task<Void, Never>?
-    var dashboardNavigation: WKNavigation?
-    var dashboardStartURL: URL?
-    var dashboardCaptureURL: URL?
-    var dashboardFallback: Task<Void, Never>?
+    var dashboardViewport: CGSize = .zero
+    var dashboardCaptureTask: Task<Void, Never>?
+
     var connectionState: FrontEndConnectionState = .unknown {
         didSet {
+            if oldValue.isReadyForDisplay != connectionState.isReadyForDisplay {
+                scheduleDashboardCapture()
+            }
             if connectionState == .authInvalid {
-                LocalDashboardCache.remove(serverID: server.identifier.rawValue)
-                discardLocalDashboard()
+                overlayState?.resetDashboard()
+                OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
             }
         }
     }
@@ -104,7 +100,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// certificate import instead. Cleared once the frontend loads or the empty state goes away.
     var clientCertificateIssue: ClientCertificateIssue? {
         didSet {
-            if clientCertificateIssue != nil { rememberCertificateSettingsForIssue() }
+            if clientCertificateIssue != nil {
+                overlayState?.resetDashboard()
+                rememberCertificateSettingsForIssue()
+            }
         }
     }
 
@@ -114,7 +113,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// loads or the empty state goes away.
     var untrustedServerTrust: SecTrust? {
         didSet {
-            if untrustedServerTrust != nil { rememberCertificateSettingsForIssue() }
+            if untrustedServerTrust != nil {
+                overlayState?.resetDashboard()
+                rememberCertificateSettingsForIssue()
+            }
         }
     }
 
@@ -363,6 +365,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if let siriExposureObserver {
             NotificationCenter.default.removeObserver(siriExposureObserver)
         }
+        dashboardCaptureTask?.cancel()
         onscreenContentTask?.cancel()
         self.tokens.forEach { $0.cancel() }
         autoReloadTimer?.invalidate()
@@ -386,7 +389,6 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        prefetchDashboardPreview()
         becomeFirstResponder()
 
         observeConnectionNotifications()
@@ -460,6 +462,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             name: SettingsStore.webViewRelatedSettingDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(scheduleDashboardCapture),
+            name: SettingsStore.offlineDashboardSettingDidChange,
+            object: nil
+        )
         updateWebViewSettings(reason: .initial)
         styleUI()
         getLatestConfig()
@@ -475,6 +483,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateDashboardViewport()
         updateWindowControlsInset()
     }
 
@@ -499,6 +508,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        scheduleDashboardCapture()
         rememberFrontendSceneSession()
         updateDatabaseAndPanels()
         updateWindowSceneTitle()

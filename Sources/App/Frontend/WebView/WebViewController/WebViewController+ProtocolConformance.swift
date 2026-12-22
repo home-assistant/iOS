@@ -101,13 +101,15 @@ extension WebViewController: WebViewControllerProtocol {
         // Possible values: connected, loaded, disconnected, auth-invalid
         switch resolvedState {
         case .connected, .loaded:
-            dashboardDidConnect()
             resetBlankFrontendRecoveryIfRendered(for: resolvedState)
             hideEmptyState()
             updateFrontendKioskMode()
         case .authInvalid:
             showEmptyState()
         case .disconnected, .unknown:
+            if resolvedState == .disconnected, overlayState?.offlineDashboard == nil, let url = webView?.url {
+                restoreOfflineDashboard(for: url)
+            }
             // Start a timer. If not interrupted by a 'connected' state, show the empty state.
             scheduleEmptyStateAfterGracePeriod()
         }
@@ -166,8 +168,8 @@ extension WebViewController: WebViewControllerProtocol {
             return
         }
         Current.Log.verbose("Requesting webView navigation to \(String(describing: request.url?.absoluteString))")
-        cancelDashboardFallback()
         webView.load(request)
+        restoreOfflineDashboard(for: request.url)
     }
 
     @objc func refresh() {

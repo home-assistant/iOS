@@ -7,6 +7,7 @@ import PromiseKit
 public extension Server {
     @MainActor
     func deleteFromApp(minimumDuration: TimeInterval = 0) async {
+        OfflineDashboard.Store.clear(serverID: identifier.rawValue)
         let waitAtLeast = after(seconds: minimumDuration)
 
         let revocations = [Current.api(for: self)?.endSession()].compactMap { $0 }
@@ -18,7 +19,6 @@ public extension Server {
         await waitAtLeast.async()
 
         Current.api(for: self)?.connection.disconnect()
-        LocalDashboardCache.remove(serverID: identifier.rawValue)
         Current.servers.remove(identifier: identifier)
         Current.sensors.forgetSensorSelection(forServerWithIdentifier: identifier)
         SiriServerExposure.delete(serverId: identifier.rawValue)

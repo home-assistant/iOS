@@ -10,6 +10,7 @@ enum WebViewExternalBusMessage: String, CaseIterable {
     case configScreenShow = "config_screen/show"
     case haptic
     case connectionStatus = "connection-status"
+    case offlineDashboard = "frontend/offline_dashboard"
     case frontendLoaded = "frontend/loaded"
     case tagRead = "tag/read"
     case tagWrite = "tag/write"
@@ -41,6 +42,7 @@ enum WebViewExternalBusMessage: String, CaseIterable {
 
     @MainActor static var configResult: [String: Any] {
         [
+            "offlineDashboard": !Current.isCatalyst && Current.settingsStore.offlineDashboardEnabled,
             "hasSettingsScreen": !Current.isCatalyst,
             "hasSidebar": AppLabsFeature.isNativeTabBarActive,
             "canWriteTag": Current.tags.isNFCAvailable,

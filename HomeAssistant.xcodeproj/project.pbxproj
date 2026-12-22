@@ -74,7 +74,7 @@
 		17200629C6080FA329C8F802 /* Domain.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5459C05BEB77340680D8C6 /* Domain.test.swift */; };
 		1C9E83AFBC3E48D5AD9C7741 /* ClientCertificate.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480E9A5D40714BBAA81B15F7 /* ClientCertificate.test.swift */; };
 		223B508E6D6C41C599FC6838 /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = 294DFA6C65284F6E95CC08F1 /* SFSafeSymbols */; };
-		D099F0110022002200220022 /* LocalDashboardCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099F0110022002200220021 /* LocalDashboardCache.swift */; };
+		D099F0110022002200220022 /* OfflineDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099F0110022002200220021 /* OfflineDashboard.swift */; };
 		4206DE5A2E25055E00142E85 /* WebsiteDataStoreHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4206DE582E25045400142E85 /* WebsiteDataStoreHandler.swift */; };
 		420E64BD2D676B2400A31E86 /* InlineSnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 420E64BC2D676B2400A31E86 /* InlineSnapshotTesting */; };
 		420E64BF2D676B2400A31E86 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 420E64BE2D676B2400A31E86 /* SnapshotTesting */; };
@@ -641,7 +641,7 @@
 		11D826F024E39F2D005B8A86 /* CoreNFC.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreNFC.framework; path = System/Library/Frameworks/CoreNFC.framework; sourceTree = SDKROOT; };
 		11DE9D8325B6103C0081C0ED /* Home Assistant Launcher.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Home Assistant Launcher.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		11EE9B4B24C5181A00404AF8 /* ModelManager.test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelManager.test.swift; sourceTree = "<group>"; };
-		D099F0110022002200220021 /* LocalDashboardCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDashboardCache.swift; sourceTree = "<group>"; };
+		D099F0110022002200220021 /* OfflineDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineDashboard.swift; sourceTree = "<group>"; };
 		4206DE582E25045400142E85 /* WebsiteDataStoreHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteDataStoreHandler.swift; sourceTree = "<group>"; };
 		421125C62F51DE9200971BAD /* StatePrecision.test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatePrecision.test.swift; sourceTree = "<group>"; };
 		42145A652F7F4CC000891E04 /* EntityColorAttributesParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntityColorAttributesParser.swift; sourceTree = "<group>"; };
@@ -3299,7 +3299,7 @@
 				FD3BC66629BA003B00B19FBE /* HAEntity+CarPlay.swift */,
 				428EDB672DAFD9B900A271A1 /* HAEntity+DeviceClass.swift */,
 				42F1DA732B4FF9F8002729BC /* MaterialDesignIcons+CarPlay.swift */,
-				D099F0110022002200220021 /* LocalDashboardCache.swift */,
+				D099F0110022002200220021 /* OfflineDashboard.swift */,
 				4206DE582E25045400142E85 /* WebsiteDataStoreHandler.swift */,
 				42EDBE5A3002FC020051FC9B /* ExternalMessageModels */,
 				42EDBE463002FC020051FC9B /* Toast */,
@@ -4835,7 +4835,7 @@
 				42145A642DAFD4CC00891E04 /* MaterialDesignIcons+CarPlay.swift in Sources */,
 				4245DC042EBA7919005E0E04 /* AreasService.swift in Sources */,
 				4278CB892D01F81B00CFAAC9 /* AppGesture.swift in Sources */,
-				D099F0110022002200220022 /* LocalDashboardCache.swift in Sources */,
+				D099F0110022002200220022 /* OfflineDashboard.swift in Sources */,
 				4206DE5A2E25055E00142E85 /* WebsiteDataStoreHandler.swift in Sources */,
 				427E92BE2D65E43A0001566B /* WidgetInteractionType.swift in Sources */,
 				425FBA1E2C9C75A300CB5DBB /* DataWidgetsUpdater.swift in Sources */,

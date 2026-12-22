@@ -307,15 +307,14 @@ public class SettingsStore {
     }
 
     #if os(iOS)
-    public var localDashboardEnabled: Bool {
-        get { prefs.bool(forKey: "localDashboardEnabled") }
+    public static let offlineDashboardSettingDidChange = Notification.Name("OfflineDashboardSettingDidChange")
+
+    public var offlineDashboardEnabled: Bool {
+        get { prefs.bool(forKey: "offlineDashboardPreviewEnabled") }
         set {
-            prefs.set(newValue, forKey: "localDashboardEnabled")
-            if newValue {
-                NotificationCenter.default.post(name: LocalDashboardCache.enabled, object: nil)
-            } else {
-                LocalDashboardCache.clear()
-            }
+            prefs.set(newValue, forKey: "offlineDashboardPreviewEnabled")
+            if !newValue { OfflineDashboard.Store.clear() }
+            NotificationCenter.default.post(name: Self.offlineDashboardSettingDidChange, object: nil)
         }
     }
     #endif

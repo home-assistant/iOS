@@ -145,7 +145,7 @@ struct HomeAssistantStandByView: View {
     /// bottom-anchored content (empty-state buttons, clean-cache button) needs the space.
     @ViewBuilder
     private var ohfBrandingFooter: some View {
-        if ohfBranding.showsBranding, !Current.settingsStore.localDashboardEnabled {
+        if ohfBranding.showsBranding {
             OHFBrandingFooter()
                 .padding(.bottom, OHFBrandingFooter.bottomPadding)
                 .opacity(showsOHFBrandingFooter ? 1 : 0)
@@ -172,12 +172,7 @@ struct HomeAssistantStandByView: View {
             showsEmptyState: showsEmptyState
         )
         return VStack(spacing: DesignSystem.Spaces.three) {
-            if !showsEmptyState, Current.settingsStore.localDashboardEnabled {
-                ProgressView()
-                    .frame(width: logoSize.width, height: logoSize.height)
-            } else {
-                iconView
-            }
+            iconView
             if let emptyState {
                 WebViewEmptyStateMessage(
                     style: emptyState.style,
@@ -220,11 +215,6 @@ struct HomeAssistantStandByView: View {
         .background {
             if let onGestureAction {
                 WebFrontendGesturesOverlay(onGestureAction: onGestureAction)
-            }
-        }
-        .background {
-            if !showsEmptyState, Current.settingsStore.localDashboardEnabled {
-                DashboardStandByOverlay.placeholder
             }
         }
         .background(Color(uiColor: .systemBackground))

@@ -1,5 +1,4 @@
 import Foundation
-import Shared
 import SwiftUI
 
 /// Drives `LaunchSplashOverlayView`, the SwiftUI copy of the launch screen shown above the main window
@@ -33,7 +32,7 @@ final class LaunchSplashOverlayState: ObservableObject {
         #if targetEnvironment(macCatalyst)
         self.phase = .finished
         #else
-        self.phase = Current.settingsStore.localDashboardEnabled ? .finished : .waiting
+        self.phase = .waiting
         #endif
     }
 

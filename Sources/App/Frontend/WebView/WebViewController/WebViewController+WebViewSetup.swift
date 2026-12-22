@@ -56,11 +56,11 @@ extension WebViewController {
         urlObserver = webView.observe(\.url) { [weak self] webView, _ in
             guard let self else { return }
 
+            scheduleDashboardCapture()
             guard let webViewURL = webView.url,
                   let cleanURL = Self.urlWithoutExternalAuth(webViewURL), let scheme = cleanURL.scheme else {
                 return
             }
-            trackDashboardRoute(webViewURL)
             // A web view opened for one page is not where the app is.
             guard presentedPath == nil else {
                 onPresentedPathChange?(cleanURL.path.isEmpty ? "/" : cleanURL.path)

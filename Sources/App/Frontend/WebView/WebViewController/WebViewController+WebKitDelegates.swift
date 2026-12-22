@@ -8,7 +8,6 @@ import WebKit
 
 extension WebViewController {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        if navigation !== dashboardNavigation { cancelDashboardFallback() }
         // Deliberately does not mark disconnected: a navigation starting isn't a lost connection. Only the
         // frontend (via the external bus) or a hard reload (`reload()`/`refresh()`) sets disconnected.
         overlayState?.isLoading = true

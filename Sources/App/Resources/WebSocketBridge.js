@@ -100,29 +100,7 @@ const currentThemeSettings = () => {
     };
 };
 
-let themeTimer;
-let fullThemeTimer;
-let themeRevision = 0;
-const publishFullTheme = () => {
-    try {
-        const settings = currentThemeSettings();
-        window.webkit.messageHandlers.updateThemeVariables.postMessage({
-            themeName: settings.themeName,
-            darkMode: settings.darkMode,
-            variables: resolveThemeVariables(collectThemeVariableNames()),
-        });
-    } catch (error) {
-        // The five colours above are what the status bar needs and they are already sent; the full
-        // set is an enhancement, so a failure here must not take them down with it.
-        window.webkit.messageHandlers.logError.postMessage({
-            "message": JSON.stringify('failed to collect theme variables: ' + error),
-        });
-    }
-};
-
 const notifyThemeColors = () => {
-    themeRevision++;
-    clearTimeout(themeTimer);
     function doWait() {
         var colors = {};
 
@@ -146,23 +124,23 @@ const notifyThemeColors = () => {
 
         window.webkit.messageHandlers.updateThemeColors.postMessage(colors);
 
-        // Only the five colors above affect the first frame. Collect the full theme
-        // once the frontend has had time to paint, coalescing rapid theme changes.
-        clearTimeout(fullThemeTimer);
-        const revision = themeRevision;
-        fullThemeTimer = setTimeout(() => {
-            const collect = () => {
-                if (revision === themeRevision) publishFullTheme();
-            };
-            if (typeof window.requestIdleCallback === "function") {
-                window.requestIdleCallback(collect, { timeout: 800 });
-            } else {
-                collect();
-            }
-        }, Math.max(150, 1800 - performance.now()));
+        try {
+            const settings = currentThemeSettings();
+            window.webkit.messageHandlers.updateThemeVariables.postMessage({
+                themeName: settings.themeName,
+                darkMode: settings.darkMode,
+                variables: resolveThemeVariables(collectThemeVariableNames()),
+            });
+        } catch (error) {
+            // The five colours above are what the status bar needs and they are already sent; the full
+            // set is an enhancement, so a failure here must not take them down with it.
+            window.webkit.messageHandlers.logError.postMessage({
+                "message": JSON.stringify('failed to collect theme variables: ' + error),
+            });
+        }
     }
     // wait a short amount for the computed styles to change
-    themeTimer = setTimeout(doWait, 100);
+    setTimeout(doWait, 100);
 }
 
 const waitForHassConnection = () => {
@@ -216,8 +194,7 @@ const setOverrideZoomEnabled = (shouldZoom) => {
 
 waitForHassConnection().then(({ conn }) => {
     conn.subscribeEvents(notifyThemeColors, 'themes_updated');
-    // The frontend already obtains theme data. This bridge only reads its rendered CSS.
-    notifyThemeColors();
+    conn.sendMessagePromise({type: 'frontend/get_themes'}).then(notifyThemeColors);
 
     // this should be moved to an event bus
     window.addEventListener('settheme', notifyThemeColors);
