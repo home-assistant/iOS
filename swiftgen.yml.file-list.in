@@ -1,10 +1,6 @@
 # ib
 $(SRCROOT)/Sources/App/ClientEvents/ClientEvents.storyboard
 
-# json
-$(SRCROOT)/Tools/MaterialDesignIcons.json
-Tools/icons.stencil
-
 # plist
 $(SRCROOT)/Sources/Shared/Resources/Info.plist
 

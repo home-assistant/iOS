@@ -272,6 +272,10 @@ extension WebViewController {
     /// Determines which URL to load for the active server: the kiosk dashboard (when applicable), the
     /// restored last URL, the preserved current path on a base-URL change, or the server default.
     private func resolvedLoadURL(for webviewURL: URL) async -> URL {
+        if let presentedPath, webView.url == nil,
+           let presented = Self.restoredURL(base: webviewURL, relativePath: presentedPath) {
+            return presented
+        }
         if let kioskURL = await kioskDashboardURL(for: webviewURL) {
             // In kiosk mode the configured dashboard takes precedence over restore/last-path behavior.
             Current.Log.info("loading kiosk dashboard path: \(kioskURL.path)")

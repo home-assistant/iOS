@@ -1,6 +1,6 @@
 import Foundation
 import GRDB
-import HADesignSystem
+import HADesignSystemKit
 import HAKit
 import SFSafeSymbols
 import SwiftUI

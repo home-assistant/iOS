@@ -273,7 +273,7 @@ final class WatchHomeViewModel: ObservableObject {
 
     func info(for magicItem: MagicItem) -> MagicItem.Info {
         if let configured = magicItemsInfo.first(where: { $0.id == magicItem.serverUniqueId }) {
-            return configured
+            return configured.replacingCustomization(magicItem.customization)
         }
         // Not a configured home item — the area screens push entities the user never added, and
         // their info lives in the mirrored entity database instead. Resolving it here keeps every

@@ -1,0 +1,517 @@
+import Foundation
+import HAKit
+@testable import HomeAssistant
+@testable import Shared
+import SharedTesting
+import SwiftUI
+import Testing
+import UIKit
+
+/// Lays the native home's pages out in a window, as the tab bar hosts them, against a stub server:
+/// the home dashboard, the user's own dashboards with each way of picking their views, the pages
+/// with no native version, and what a tap presents over them.
+///
+/// `.sharedState`: installs a server in `Current`, swaps `Current.entityComponentIcons`, writes the
+/// native home's configuration to the standard defaults, and draws in a window of its own.
+@Suite(.sharedState)
+@MainActor
+struct NativeHomePageRenderTests {
+    // MARK: - The home dashboard
+
+    @Test func theHomeIsDrawnAndItsMenuOffersAssistAndEditing() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            await driver.settle()
+
+            let titles = await menuItemTitles(in: driver)
+            #expect(titles.contains(L10n.NativeHome.Menu.assist))
+            #expect(titles.contains(L10n.NativeHome.Menu.editOverview))
+
+            let editPicked = await selectMenuItem(L10n.NativeHome.Menu.editOverview, in: driver)
+            #expect(editPicked)
+            let said = await driver.waitUntil { driver.alert != nil }
+            #expect(said)
+            #expect(driver.alert?.title == L10n.NativeHome.Unsupported.title)
+            await driver.tapAlertButton(L10n.okLabel)
+            let gone = await driver.waitUntil { viewModel.router.unsupportedAction == nil }
+            #expect(gone)
+
+            let assistPicked = await selectMenuItem(L10n.NativeHome.Menu.assist, in: driver)
+            #expect(assistPicked)
+            let assist = await driver.waitUntil { driver.presented != nil }
+            #expect(assist)
+            viewModel.router.assist = nil
+            let closed = await driver.waitUntil { driver.presented == nil }
+            #expect(closed)
+        }
+    }
+
+    @Test func pullingTheHomeDownReadsItAgain() async throws {
+        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            await driver.settle()
+            let reads = stub.connection.sentCommands.filter { $0 == "config/area_registry/list" }.count
+
+            let pulled = await refresh(driver)
+            #expect(pulled)
+            let readAgain = await driver.waitUntil {
+                stub.connection.sentCommands.filter { $0 == "config/area_registry/list" }.count > reads
+            }
+            #expect(readAgain)
+        }
+    }
+
+    @Test func aViewOfTheHomeIsPushedAndFollowsTheAddress() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, address in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            address.value = "/home/areas-kitchen"
+            let pushed = await driver.waitUntil { viewModel.router.path == ["areas-kitchen"] && driver.depth == 2 }
+            #expect(pushed)
+            // The pushed view has the page's menu, with its own edit entry.
+            var titles: [String] = []
+            for _ in 0 ..< 100 where !titles.contains(L10n.NativeHome.Menu.editArea) {
+                titles = await menuItemTitles(in: driver)
+            }
+            #expect(titles.contains(L10n.NativeHome.Menu.editArea))
+
+            // A screen of one of the user's dashboards pushed over the home.
+            viewModel.router.path.append("/rooms/second")
+            let dashboard = await driver
+                .waitUntil { driver.depth == 3 && viewModel.isDashboardLoaded(urlPath: "rooms") }
+            #expect(dashboard)
+
+            // Back on the overview, the page the app is on is the home again.
+            viewModel.router.path = []
+            let back = await driver.waitUntil { address.value == "/home" }
+            #expect(back)
+        }
+    }
+
+    @Test func aHomeThatCouldNotBeReadIsTriedAgain() async throws {
+        try await withPage(address: "/home", failing: ["config/area_registry/list"]) { stub, viewModel, driver, _ in
+            let failed = await driver.waitUntil { viewModel.hasFailed }
+            try #require(failed)
+            stub.failing = []
+
+            let retried = await driver.tapButton(titled: L10n.NativeHome.Error.retry)
+            #expect(retried)
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            #expect(drawn)
+        }
+    }
+
+    // MARK: - What a tap presents
+
+    @Test func anAreaOpensInASheetOverTheHome() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            viewModel.router.navigate(to: "areas-kitchen")
+            let sheet = await driver.waitUntil { driver.presented != nil }
+            #expect(sheet)
+            #expect(viewModel.router.areaSheet?.route == "areas-kitchen")
+
+            // A view of a user's dashboard is pushed inside the sheet.
+            viewModel.router.sheetPath.append("/rooms/main")
+            let pushed = await driver.waitUntil { driver.depth == 2 }
+            #expect(pushed)
+
+            viewModel.router.areaSheet = nil
+            let closed = await driver.waitUntil { driver.presented == nil }
+            #expect(closed)
+        }
+    }
+
+    @Test func anEntitysDetailsAndACameraArePresented() async throws {
+        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            stub.sendStates()
+            let states = await driver.waitUntil { viewModel.context.states.all.count == 3 }
+            try #require(states)
+
+            viewModel.router.presentMoreInfo(entityId: "light.kitchen")
+            let details = await driver.waitUntil { driver.presented != nil }
+            #expect(details)
+            // What the details ask for and cannot have is said over them.
+            viewModel.router.present(unsupported: "Nothing here")
+            let said = await driver.waitUntil { driver.alert != nil }
+            #expect(said)
+            await driver.tapAlertButton()
+            viewModel.router.moreInfo = nil
+            let closed = await driver.waitUntil { driver.presented == nil }
+            #expect(closed)
+
+            viewModel.router.presentCamera(entityId: "camera.door")
+            let camera = await driver.waitUntil { driver.presented != nil }
+            #expect(camera)
+            viewModel.router.camera = nil
+            let cameraClosed = await driver.waitUntil { driver.presented == nil }
+            #expect(cameraClosed)
+        }
+    }
+
+    @Test func anActionThatAsksIsConfirmedBeforeItRuns() async throws {
+        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            stub.sendStates()
+            _ = await driver.waitUntil { viewModel.context.states.all.count == 3 }
+            let sent = stub.connection.sent.count
+
+            viewModel.router.confirmation = DashboardConfirmationRequest(
+                action: .performAction(HADashboardServiceCall(
+                    domain: "light",
+                    service: "turn_off",
+                    target: ["entity_id": "light.kitchen"]
+                )),
+                entityId: "light.kitchen",
+                confirmation: HADashboardActionConfirmation(
+                    text: "Turn it off?",
+                    title: "Kitchen",
+                    confirmText: "Yes",
+                    dismissText: "No",
+                    exemptedUserIds: []
+                )
+            )
+            let asked = await driver.waitUntil { driver.alert != nil }
+            try #require(asked)
+            #expect(driver.alert?.title == "Kitchen")
+            await driver.tapAlertButton("Yes")
+            let ran = await driver.waitUntil { stub.connection.sent.count > sent }
+            #expect(ran)
+            #expect(viewModel.router.confirmation == nil)
+        }
+    }
+
+    @Test func theConfigurationSheetChangesHowViewsArePicked() async throws {
+        try await withPickerStyle(.titleMenu) {
+            try await withPage(address: "/home") { _, viewModel, driver, _ in
+                let drawn = await driver.waitUntil { viewModel.rootView != nil }
+                try #require(drawn)
+
+                NativeHomeConfiguration.shared.isPresented = true
+                let presented = await driver.waitUntil { driver.presented != nil }
+                try #require(presented)
+                let stylePicked = await driver.tapButton(titled: NativeHomeViewPickerStyle.bottomMenu.title)
+                #expect(stylePicked)
+                let changed = await driver.waitUntil {
+                    NativeHomeConfiguration.shared.viewPickerStyle == .bottomMenu
+                }
+                #expect(changed)
+                NativeHomeConfiguration.shared.isPresented = false
+                let closed = await driver.waitUntil { driver.presented == nil }
+                #expect(closed)
+            }
+        }
+    }
+
+    // MARK: - The user's own dashboards
+
+    @Test(arguments: NativeHomeViewPickerStyle.allCases)
+    func aUsersDashboardIsDrawnWithItsViewsToPickFrom(style: NativeHomeViewPickerStyle) async throws {
+        try await withPickerStyle(style) {
+            try await withPage(address: "/rooms", preloading: ["rooms"]) { _, viewModel, driver, address in
+                let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
+                try #require(drawn)
+                await driver.settle()
+
+                switch style {
+                case .titleMenu, .bottomMenu:
+                    let titles = await menuItemTitles(in: driver)
+                    #expect(titles.contains("Second"))
+                    #expect(!titles.contains("Hidden"))
+                    let viewPicked = await selectMenuItem("Second", besides: "Main", in: driver)
+                    #expect(viewPicked)
+                case .topSegmented:
+                    let segments = driver.views(of: UISegmentedControl.self)
+                    #expect(segments.first?.numberOfSegments == 2)
+                    await driver.selectSegment(1)
+                case .bottomSegmented:
+                    let viewTapped = await driver.tapButton(titled: "Second")
+                    #expect(viewTapped)
+                }
+                let moved = await driver.waitUntil { address.value == "/rooms/second" }
+                #expect(moved)
+            }
+        }
+    }
+
+    @Test func aDashboardOpenedOnASubviewLeadsBackToTheViewItNames() async throws {
+        try await withPage(address: "/rooms/hidden", preloading: ["rooms"]) { _, viewModel, driver, address in
+            let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
+            try #require(drawn)
+            await driver.settle()
+
+            let wentBack = await driver.tapButton(titled: L10n.NativeHome.back)
+            #expect(wentBack)
+            let moved = await driver.waitUntil { address.value == "/rooms/main" }
+            #expect(moved)
+        }
+    }
+
+    @Test func pullingADashboardDownReadsItAgain() async throws {
+        try await withPage(address: "/rooms", preloading: ["rooms"]) { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
+            try #require(drawn)
+            await driver.settle()
+            let reads = stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count
+
+            let pulled = await refresh(driver)
+            #expect(pulled)
+            let readAgain = await driver.waitUntil {
+                stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count > reads
+            }
+            #expect(readAgain)
+        }
+    }
+
+    @Test func aScreenOfADashboardNotReadYetIsReadWhenPushed() async throws {
+        try await withPage(address: "/rooms", preloading: ["rooms"]) { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
+            try #require(drawn)
+
+            viewModel.router.path.append("/strategic/0")
+            let read = await driver.waitUntil { viewModel.answeredDashboards.contains("strategic") }
+            #expect(read)
+            viewModel.router.path = ["areas-kitchen"]
+            let pushed = await driver.waitUntil { driver.depth == 2 }
+            #expect(pushed)
+        }
+    }
+
+    // MARK: - Pages with no native version
+
+    @Test func aDashboardGeneratedByAStrategyIsSaidToHaveNoNativeVersion() async throws {
+        try await withPage(address: "/strategic") { _, viewModel, driver, _ in
+            let answered = await driver.waitUntil { viewModel.answeredDashboards.contains("strategic") }
+            try #require(answered)
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains { $0.contains(L10n.NativeHome.Unavailable.Page.strategyDashboard) })
+        }
+    }
+
+    @Test func aPageWithNoNativeVersionIsSaidOnceThePagesAreKnown() async throws {
+        try await withPage(address: "/hacs", installsAPI: false) { stub, viewModel, driver, _ in
+            #expect(!viewModel.knowsThePages)
+            #expect(driver.views(of: UIActivityIndicatorView.self).isEmpty == false)
+
+            stub.installAPI()
+            let known = await driver.waitUntil(timeout: 15) { viewModel.knowsThePages }
+            try #require(known)
+            let said = await driver.waitUntil {
+                driver.views(of: UIActivityIndicatorView.self).isEmpty
+            }
+            #expect(said)
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains { $0.contains(L10n.NativeHome.Unavailable.Page.message) })
+        }
+    }
+
+    @Test func aLinkTheAppOpensClearsWhatIsOverThePages() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            viewModel.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+            let sheet = await driver.waitUntil { driver.presented != nil }
+            try #require(sheet)
+
+            AppPresentationDismisser.shared.dismissAll()
+            let cleared = await driver.waitUntil { viewModel.router.areaSheet == nil && driver.presented == nil }
+            #expect(cleared)
+        }
+    }
+
+    /// A page shown over the tabs presents what its taps ask for, and the tabs under it do not.
+    @Test func aCoverPresentsForItselfAndTheTabsUnderItDoNot() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            let cover = await SwiftUIScreenDriver.show(
+                NavigationStack { Text(verbatim: "Cover") }
+                    .modifier(NativeHomeChrome(viewModel: viewModel, level: .cover)),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer {
+                cover.host.dismiss(animated: false)
+                cover.close()
+            }
+            let covered = await SwiftUIScreenDriver.show(
+                Text(verbatim: "Tabs").modifier(NativeHomeChrome(viewModel: viewModel, level: .tabs(isCovered: true))),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer { covered.close() }
+
+            viewModel.router.present(unsupported: "Over the cover")
+            let onCover = await cover.waitUntil { cover.alert != nil }
+            #expect(onCover)
+            #expect(covered.alert == nil)
+            viewModel.router.unsupportedAction = nil
+        }
+    }
+
+    // MARK: - The theme
+
+    @Test func theServersThemeIsAppliedAtTheRootOnlyWhileTheNativeHomeIsOn() async throws {
+        try await withPage(address: "/home") { _, viewModel, _, _ in
+            let themed = await SwiftUIScreenDriver.show(
+                Text(verbatim: "Themed").nativeHomeTheme(viewModel),
+                inNavigationStack: false
+            )
+            defer { themed.close() }
+            let plain = await SwiftUIScreenDriver.show(
+                Text(verbatim: "Plain").nativeHomeTheme(nil),
+                inNavigationStack: false
+            )
+            defer { plain.close() }
+            let themedLabels = await themed.accessibilityLabels()
+            let plainLabels = await plain.accessibilityLabels()
+            #expect(themedLabels.contains("Themed"))
+            #expect(plainLabels.contains("Plain"))
+        }
+    }
+
+    // MARK: - Helpers
+
+    /// The page the tab bar shows, which it moves when the router asks.
+    private final class Address: ObservableObject {
+        @Published var value: String?
+
+        init(_ value: String?) {
+            self.value = value
+        }
+    }
+
+    /// A page as the tab bar hosts it: under the chrome and theme of the native home.
+    private struct Harness: View {
+        @ObservedObject var address: Address
+        let viewModel: NativeHomeViewModel
+
+        var body: some View {
+            NativeHomePage(viewModel: viewModel, address: address.value, title: "Page") {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Text(verbatim: "Bar")
+                }
+            }
+            .modifier(NativeHomeChrome(viewModel: viewModel))
+        }
+    }
+
+    private func withPage(
+        address initial: String?,
+        installsAPI: Bool = true,
+        failing: Set<String> = [],
+        preloading dashboards: [String] = [],
+        _ body: (NativeHomeServerStub, NativeHomeViewModel, SwiftUIScreenDriver, Address) async throws -> Void
+    ) async throws {
+        let previousIcons = Current.entityComponentIcons
+        Current.entityComponentIcons = { NativeHomeIconsStub() }
+        defer { Current.entityComponentIcons = previousIcons }
+        let stub = NativeHomeServerStub(installsAPI: installsAPI)
+        stub.failing = failing
+        let viewModel = NativeHomeViewModel(server: stub.server)
+        let address = Address(initial)
+        viewModel.router.onMove = { [weak viewModel] moved in
+            address.value = moved
+            viewModel?.router.didMove(to: moved)
+        }
+        viewModel.router.didMove(to: initial)
+        // A stack that replaces another in a window of a test's own (the spinner a page shows
+        // while its dashboard is read) comes up without its bar: the dashboards are read first.
+        if !dashboards.isEmpty {
+            await viewModel.start()
+            for urlPath in dashboards {
+                await viewModel.loadDashboard(urlPath: urlPath)
+            }
+        }
+        let driver = await SwiftUIScreenDriver.show(
+            Harness(address: address, viewModel: viewModel),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer {
+            viewModel.router.dismissAll()
+            driver.host.dismiss(animated: false)
+            driver.close()
+            viewModel.stop()
+            NativeHomeCache.remove(serverId: stub.server.identifier.rawValue)
+        }
+        try await body(stub, viewModel, driver, address)
+    }
+
+    private func withPickerStyle(_ style: NativeHomeViewPickerStyle, _ body: () async throws -> Void) async throws {
+        let configuration = NativeHomeConfiguration.shared
+        let previous = configuration.viewPickerStyle
+        configuration.viewPickerStyle = style
+        defer { configuration.viewPickerStyle = previous }
+        try await body()
+    }
+
+    /// The SwiftUI menus anywhere in the window, the bar's included, their items loaded the way
+    /// opening them loads them.
+    private func menuButtons(in driver: SwiftUIScreenDriver) async -> [UIButton] {
+        let buttons = driver.views(of: UIButton.self).filter { $0.menu != nil }
+        for button in buttons {
+            button.sendActions(for: .menuActionTriggered)
+        }
+        await driver.settle(1)
+        return buttons
+    }
+
+    private func menuActions(in menu: UIMenu?) -> [UIAction] {
+        (menu?.children ?? []).flatMap { element -> [UIAction] in
+            if let action = element as? UIAction {
+                return [action]
+            }
+            if let submenu = element as? UIMenu {
+                return menuActions(in: submenu)
+            }
+            return []
+        }
+    }
+
+    private func menuItemTitles(in driver: SwiftUIScreenDriver) async -> [String] {
+        await menuButtons(in: driver).flatMap { menuActions(in: $0.menu) }.map(\.title)
+    }
+
+    /// Picks the item titled `title` from the menus in the window; with `sibling`, only from a menu
+    /// that also offers an item titled `sibling`.
+    private func selectMenuItem(_ title: String, besides sibling: String? = nil, in driver: SwiftUIScreenDriver) async
+        -> Bool {
+        for button in await menuButtons(in: driver) {
+            let actions = menuActions(in: button.menu)
+            if let sibling, !actions.contains(where: { $0.title == sibling }) {
+                continue
+            }
+            if let action = actions.first(where: { $0.title == title }) {
+                action.perform(NSSelectorFromString("performWithSender:target:"), with: button, with: nil)
+                await driver.settle()
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Pulls the scroll view on top down, firing its `.refreshable` action.
+    private func refresh(_ driver: SwiftUIScreenDriver) async -> Bool {
+        var control: UIRefreshControl?
+        _ = await driver.waitUntil {
+            control = driver.views(of: UIScrollView.self, in: driver.topView).compactMap(\.refreshControl).first
+            return control != nil
+        }
+        guard let control else {
+            return false
+        }
+        control.beginRefreshing()
+        control.sendActions(for: .valueChanged)
+        await driver.settle()
+        return true
+    }
+}

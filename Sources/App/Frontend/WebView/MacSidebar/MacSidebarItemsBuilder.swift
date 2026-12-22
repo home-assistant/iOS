@@ -141,7 +141,9 @@ enum MacSidebarItemsBuilder {
     /// The sidebar row for a frontend path such as `/lovelace/0` or `/config/dashboard`.
     static func itemId(forPath path: String?) -> String? {
         guard let path else { return nil }
-        let first = path.split(separator: "/", omittingEmptySubsequences: true).first
+        // What follows the page's address says what is on it, not which page it is.
+        let page = path.split(whereSeparator: { $0 == "?" || $0 == "#" }).first ?? Substring(path)
+        let first = page.split(separator: "/", omittingEmptySubsequences: true).first
         return first.map(String.init)
     }
 

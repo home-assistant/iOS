@@ -1,6 +1,6 @@
 import Foundation
 import GRDB
-import HADesignSystem
+import HADesignSystemKit
 import HAKit
 import HAKit_PromiseKit
 import PromiseKit
@@ -1277,4 +1277,30 @@ public extension MagicItem {
         }
     }
     #endif
+}
+
+public extension [MagicItem] {
+    /// One key per item, in order, unique within the list even when several items point at the same
+    /// entity.
+    var itemKeys: [String] {
+        var occurrences: [String: Int] = [:]
+        return map { item in
+            let occurrence = occurrences[item.serverUniqueId, default: 0] + 1
+            occurrences[item.serverUniqueId] = occurrence
+            return occurrence == 1 ? item.serverUniqueId : "\(item.serverUniqueId)#\(occurrence)"
+        }
+    }
+
+    /// Each item paired with its entry in `itemKeys`.
+    var keyedItems: [(key: String, item: MagicItem)] {
+        zip(itemKeys, self).map { (key: $0, item: $1) }
+    }
+
+    /// `preferredIndex` when that position holds `item`, otherwise the first position that does.
+    func storedIndex(of item: MagicItem, preferring preferredIndex: Int? = nil) -> Int? {
+        if let preferredIndex, indices.contains(preferredIndex), self[preferredIndex].isSameStoredItem(as: item) {
+            return preferredIndex
+        }
+        return firstIndex(where: { $0.isSameStoredItem(as: item) })
+    }
 }

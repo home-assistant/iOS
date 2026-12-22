@@ -38,7 +38,7 @@ final class CameraOverlayPresenter {
         entityId: String,
         server: Server,
         cameraName: String? = nil,
-        on webViewController: WebViewControllerProtocol
+        on webViewController: AppOverlayPresenter
     ) {
         precondition(Thread.isMainThread)
         let camera = Camera(entityId: entityId, serverIdentifier: server.identifier)
@@ -92,13 +92,13 @@ final class CameraOverlayPresenter {
 
     /// Shows a camera from a deep link, on the server it names, or on the one the web view is showing
     /// when it names none the app knows.
-    func show(entityId: String, serverId: String?, on webViewController: WebViewControllerProtocol) {
+    func show(entityId: String, serverId: String?, on webViewController: AppOverlayPresenter) {
         let server = Current.servers.all.first(where: { $0.identifier.rawValue == serverId })
             ?? webViewController.server
         show(entityId: entityId, server: server, on: webViewController)
     }
 
-    func hide(on webViewController: WebViewControllerProtocol) {
+    func hide(on webViewController: AppOverlayPresenter) {
         precondition(Thread.isMainThread)
         guard let overlayController else {
             Current.Log.info("No camera is on display, ignoring hide request")

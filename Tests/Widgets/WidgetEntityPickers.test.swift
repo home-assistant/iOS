@@ -3,7 +3,7 @@
 import AppIntents
 import Foundation
 import GRDB
-import HADesignSystem
+import HADesignSystemKit
 import SFSafeSymbols
 @testable import Shared
 import SharedTesting
@@ -184,6 +184,122 @@ struct WidgetEntityPickersTests {
         let item = try #require(collection.sections.first?.items.first?.value)
         #expect(item.iconName == "lightbulb")
         _ = item.displayRepresentation
+    }
+
+    /// With thousands of cached entities the entity picker showed "Unable to Load", because every list
+    /// it returned held the whole cache. Each server's list is capped, a search keeps its best match,
+    /// and a stored entity is still found wherever it sits in the cache.
+    @Test func theEntityPickerIsCappedPerServerAndStillResolvesStoredEntities() async throws {
+        let servers = FakeServerManager()
+        _ = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        _ = servers.add(identifier: .init(rawValue: "cabin"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            for index in 0 ..< 250 {
+                try HAAppEntity(
+                    id: "home-sensor.beacon_\(index)",
+                    entityId: "sensor.beacon_\(index)",
+                    serverId: "home",
+                    domain: "sensor",
+                    name: "Beacon \(index)",
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            let lights = [("home", "light.kitchen", "Kitchen"), ("cabin", "light.porch", "Porch")]
+            for (serverId, entityId, name) in lights {
+                try HAAppEntity(
+                    id: "\(serverId)-\(entityId)",
+                    entityId: entityId,
+                    serverId: serverId,
+                    domain: "light",
+                    name: name,
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+        }
+        Current.database = { database }
+        let query = HAAppEntityAppIntentEntityQuery()
+
+        let suggested = try await query.suggestedEntities().sections.flatMap(\.items).map(\.value)
+        #expect(suggested.filter { $0.serverId == "home" }.count == 100)
+        #expect(suggested.filter { $0.serverId == "cabin" }.map(\.entityId) == ["light.porch"])
+
+        let beacons = try await query.entities(matching: "beacon").sections.flatMap(\.items)
+        #expect(beacons.count == 100)
+        let kitchen = try await query.entities(matching: "kitchen").sections.flatMap(\.items).map(\.value.entityId)
+        #expect(kitchen.first == "light.kitchen")
+
+        let stored = try await query.entities(for: ["home-sensor.beacon_249", "cabin-light.porch", "home-sensor.gone"])
+        #expect(Set(stored.map(\.id)) == ["home-sensor.beacon_249", "cabin-light.porch"])
+        #expect(stored.first { $0.id == "home-sensor.beacon_249" }?.displayString == "Beacon 249")
+    }
+
+    /// The fuzzy search can rank an entity named exactly like the search below others that also match on
+    /// their device and area, so with more of those than the cap, the exact name fell out of the results.
+    @Test func anEntityNamedLikeTheSearchIsKeptUnderTheCap() async throws {
+        let servers = FakeServerManager()
+        _ = servers.add(identifier: .init(rawValue: "home"), serverInfo: .fake())
+        Current.servers = servers
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            try AppDeviceRegistry.makeTest(
+                areaId: "kitchen",
+                deviceId: "kitchen_hub",
+                serverId: "home",
+                name: "Kitchen",
+                nextNamePart: "area"
+            ).insert(db)
+            var kitchenLights = Set<String>()
+            for index in 0 ..< 150 {
+                let entityId = "light.kitchen_light_\(index)"
+                kitchenLights.insert(entityId)
+                try EntityRegistryListForDisplay.Entity(
+                    serverId: "home",
+                    entityId: entityId,
+                    deviceId: "kitchen_hub",
+                    nextNamePart: "device"
+                ).insert(db)
+                try HAAppEntity(
+                    id: "home-\(entityId)",
+                    entityId: entityId,
+                    serverId: "home",
+                    domain: "light",
+                    name: "Kitchen light \(index)",
+                    icon: nil,
+                    rawDeviceClass: nil
+                ).insert(db)
+            }
+            try HAAppEntity(
+                id: "home-sensor.counter",
+                entityId: "sensor.counter",
+                serverId: "home",
+                domain: "sensor",
+                name: "Kitchen",
+                icon: nil,
+                rawDeviceClass: nil
+            ).insert(db)
+            try AppArea(
+                id: "home-kitchen",
+                serverId: "home",
+                areaId: "kitchen",
+                name: "Kitchen",
+                aliases: [],
+                picture: nil,
+                icon: nil,
+                sortOrder: nil,
+                entities: kitchenLights
+            ).insert(db)
+        }
+        Current.database = { database }
+
+        let results = try await HAAppEntityAppIntentEntityQuery().entities(matching: "kitchen")
+            .sections.flatMap(\.items).map(\.value.entityId)
+        #expect(results.count == 100)
+        #expect(results.contains("sensor.counter"))
+        #expect(results.first == "sensor.counter")
     }
 
     /// The camera control offers each server's cameras, with the video symbol where a camera has no

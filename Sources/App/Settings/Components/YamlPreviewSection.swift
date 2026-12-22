@@ -13,7 +13,6 @@ struct YamlPreviewSection: View {
     let yaml: String
 
     @State private var shareWrapper: ShareWrapper?
-    @State private var showYamlSheet = false
 
     init(
         header: String,
@@ -27,20 +26,15 @@ struct YamlPreviewSection: View {
 
     var body: some View {
         Section(header: Text(header)) {
-            Button {
-                showYamlSheet = true
+            // A row with a chevron pushes what it leads to.
+            NavigationLink {
+                YamlCodePreviewView(yaml: yaml)
             } label: {
-                HStack(alignment: .top) {
-                    Text(yaml)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundColor(.secondary)
-                        .lineLimit(6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Image(systemSymbol: .chevronRight)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                Text(yaml)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundColor(.secondary)
+                    .lineLimit(6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Button {
@@ -55,46 +49,41 @@ struct YamlPreviewSection: View {
             }
         }
         .shareSheet(item: $shareWrapper)
-        .sheet(isPresented: $showYamlSheet) {
-            YamlCodePreviewView(yaml: yaml)
+    }
+}
+
+/// Readable YAML, pushed from the row that previews it (`YamlPreviewSection`, an NFC tag's
+/// example trigger), with a button that copies it.
+struct YamlCodePreviewView: View {
+    let yaml: String
+
+    var body: some View {
+        ScrollView {
+            Text(yaml)
+                .font(.system(.body, design: .monospaced))
+                .textSelection(.enabled)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color(UIColor.secondarySystemBackground))
+        .navigationTitle("YAML")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    UIPasteboard.general.string = yaml
+                } label: {
+                    Label(L10n.Nfc.Detail.copy, systemSymbol: .docOnDoc)
+                }
+            }
         }
     }
 }
 
-/// Full-screen readable YAML preview, presented as a sheet from
-/// `YamlPreviewSection`. Provides a copy-to-pasteboard button and close action.
-struct YamlCodePreviewView: View {
-    let yaml: String
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                Text(yaml)
-                    .font(.system(.body, design: .monospaced))
-                    .textSelection(.enabled)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Color(UIColor.secondarySystemBackground))
-            .navigationTitle("YAML")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.closeLabel) {
-                        dismiss()
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        UIPasteboard.general.string = yaml
-                    } label: {
-                        Label(L10n.Nfc.Detail.copy, systemSymbol: .docOnDoc)
-                    }
-                }
-            }
+#Preview {
+    NavigationStack {
+        List {
+            YamlPreviewSection(header: "YAML", yaml: "- platform: tag\n  tag_id: abc")
         }
-        .navigationViewStyle(.stack)
     }
 }

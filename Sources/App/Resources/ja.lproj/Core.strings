@@ -321,8 +321,8 @@
 "component::siren::entity_component::_::state::on" = "オン";
 "component::siren::title" = "サイレン";
 "component::starlink::entity::binary_sensor::power_save_idle::name" = "スリープ";
-"component::sun::entity_component::_::state::above_horizon" = "地平線より上";
-"component::sun::entity_component::_::state::below_horizon" = "地平線より下";
+"component::sun::entity_component::_::state::above_horizon" = "地平線の上";
+"component::sun::entity_component::_::state::below_horizon" = "地平線の下";
 "component::sun::title" = "太陽";
 "component::switch::entity_component::_::state::off" = "オフ";
 "component::switch::entity_component::_::state::on" = "オン";

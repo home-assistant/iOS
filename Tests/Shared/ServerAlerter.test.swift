@@ -2,6 +2,7 @@ import HAKit
 import HAKit_Mocks
 import OHHTTPStubs
 import OHHTTPStubsSwift
+import os
 import PromiseKit
 @testable import Shared
 import UserNotifications
@@ -596,6 +597,247 @@ class ServerAlerterTests: XCTestCase {
         }
 
         XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+    }
+
+    /// A busy launch can outlast the network refresh, which then keeps knowing nothing about the network.
+    /// The check tries again rather than deciding the user is not an admin on a server it never asked.
+    func testAdminOnlyAlertsShowWhenTheNetworkIsOnlyKnownOnALaterRefresh() throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        let previousInterval = ServerAlerter.networkRetryInterval
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+            ServerAlerter.networkRetryInterval = previousInterval
+        }
+        ServerAlerter.networkRetryInterval = 0.01
+        let home = NetworkState(ssid: "Home")
+        servers[0].info.version = Version(major: 100, minor: 0, patch: 0)
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: .init(major: 75), max: .init(major: 125))
+        )
+        Current.connectivity.lastKnownNetworkState = { home }
+        try setUp(response: .success([alert]))
+
+        // The first refreshes time out and leave the network unknown; a later one learns it.
+        Current.connectivity.lastKnownNetworkState = { NetworkState() }
+        var refreshes = 0
+        Current.connectivity.refreshNetworkInformation = {
+            refreshes += 1
+            if refreshes >= 3 {
+                Current.connectivity.lastKnownNetworkState = { home }
+            }
+        }
+
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+    }
+
+    /// With no server reachable the check stops trying once a server would have had to answer.
+    func testAdminOnlyAlertsAreLeftOutWhenNoServerBecomesReachable() throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        let previousInterval = ServerAlerter.networkRetryInterval
+        let previousTimeout = ServerAlerter.networkRetryTimeout
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+            ServerAlerter.networkRetryInterval = previousInterval
+            ServerAlerter.networkRetryTimeout = previousTimeout
+        }
+        ServerAlerter.networkRetryInterval = 0.01
+        ServerAlerter.networkRetryTimeout = 0.1
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        Current.connectivity.lastKnownNetworkState = { NetworkState() }
+        var refreshes = 0
+        Current.connectivity.refreshNetworkInformation = { refreshes += 1 }
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: .init(major: 1), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        let url = URL(string: "https://alerts.home-assistant.io/mobile.json")!
+        Current.settingsStore.privacy.alerts = true
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let feed = try encoder.encode([alert])
+        stubDescriptors.append(stub(condition: { $0.url == url }, response: { _ in
+            HTTPStubsResponse(data: feed, statusCode: 200, headers: [:])
+        }))
+
+        XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
+        XCTAssertGreaterThan(refreshes, 1)
+    }
+
+    /// Asking the servers whether the user is an administrator can take up to `userTimeout`, so an alert
+    /// that is not admin-only shows without asking.
+    func testAlertsThatAreNotAdminOnlyDoNotAskTheServers() throws {
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        defer { Current.connectivity.refreshNetworkInformation = previousRefresh }
+        var refreshes = 0
+        Current.connectivity.refreshNetworkInformation = { refreshes += 1 }
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: false,
+            ios: .init(min: .init(major: 1), max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        try setUp(response: .success([alert]))
+
+        XCTAssertEqual(try hang(alerter.check(dueToUserInteraction: false)), alert)
+        XCTAssertEqual(refreshes, 0)
+    }
+
+    /// The servers can take a while to say whether the user is an administrator, and what the alert covers
+    /// can be updated meanwhile: it is only shown if it still applies once they have answered.
+    func testAnAdminOnlyAlertIsLeftOutWhenItNoLongerAppliesAfterAsking() throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+        }
+        let home = NetworkState(ssid: "Home")
+        Current.clientVersion = { Version(major: 100, minor: 0, patch: 0) }
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: .init(major: 75), max: .init(major: 125)),
+            core: .init(min: nil, max: nil)
+        )
+        Current.connectivity.lastKnownNetworkState = { home }
+        try setUp(response: .success([alert]))
+        // Other parts of the app refresh the network too, so the update only lands once the feed was read.
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let feed = try encoder.encode([alert])
+        let served = OSAllocatedUnfairLock(initialState: false)
+        let url = URL(string: "https://alerts.home-assistant.io/mobile.json")!
+        stubDescriptors.append(stub(condition: { $0.url == url }, response: { _ in
+            served.withLock { $0 = true }
+            return HTTPStubsResponse(data: feed, statusCode: 200, headers: [:])
+        }))
+        // The app is updated past the alert's range while the servers are being asked.
+        Current.connectivity.refreshNetworkInformation = {
+            if served.withLock({ $0 }) {
+                Current.clientVersion = { Version(major: 200, minor: 0, patch: 0) }
+            }
+        }
+
+        XCTAssertThrowsError(try hang(alerter.check(dueToUserInteraction: false)))
+    }
+
+    /// Leaving the Alerts screen cancels the lookup, which stops learning the network rather than
+    /// refreshing it without pause until the time runs out.
+    func testCancellingTheLookupStopsRefreshingTheNetwork() async throws {
+        let previousLastKnown = Current.connectivity.lastKnownNetworkState
+        let previousRefresh = Current.connectivity.refreshNetworkInformation
+        let previousInterval = ServerAlerter.networkRetryInterval
+        let previousTimeout = ServerAlerter.networkRetryTimeout
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousLastKnown
+            Current.connectivity.refreshNetworkInformation = previousRefresh
+            ServerAlerter.networkRetryInterval = previousInterval
+            ServerAlerter.networkRetryTimeout = previousTimeout
+        }
+        ServerAlerter.networkRetryInterval = 0.05
+        ServerAlerter.networkRetryTimeout = 5
+        servers[0].info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: URL(string: "http://homeassistant.local:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook-id",
+            webhookSecret: nil,
+            internalSSIDs: ["Home"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .mostSecure
+        )
+        Current.connectivity.lastKnownNetworkState = { NetworkState() }
+        let refreshes = OSAllocatedUnfairLock(initialState: 0)
+        Current.connectivity.refreshNetworkInformation = { refreshes.withLock { $0 += 1 } }
+        let alert = ServerAlert(
+            id: UUID().uuidString,
+            date: Date(timeIntervalSinceNow: -100),
+            url: randomURL(),
+            message: "msg",
+            adminOnly: true,
+            ios: .init(min: nil, max: nil),
+            core: .init(min: nil, max: nil)
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let feed = try encoder.encode([alert])
+        let url = URL(string: "https://alerts.home-assistant.io/mobile.json")!
+        stubDescriptors.append(stub(condition: { $0.url == url }, response: { _ in
+            HTTPStubsResponse(data: feed, statusCode: 200, headers: [:])
+        }))
+
+        let alerter = try XCTUnwrap(alerter)
+        let lookup = Task { try await alerter.allAlerts() }
+        try await Task.sleep(for: .seconds(0.2))
+        lookup.cancel()
+        _ = try? await lookup.value
+        let afterCancelling = refreshes.withLock { $0 }
+        try await Task.sleep(for: .seconds(0.2))
+
+        XCTAssertEqual(refreshes.withLock { $0 }, afterCancelling)
+        XCTAssertLessThan(afterCancelling, 10)
     }
 
     /// The end-to-end tests hand the app their own feed, which only their configuration honours.

@@ -57,7 +57,7 @@ struct WidgetCustom: Widget {
     ) -> [WidgetBasicViewModel] {
         guard let widget else { return [] }
 
-        return widget.items.map { magicItem in
+        return zip(widget.items, widget.itemKeys).map { magicItem, itemKey in
             let info = infoProvider.getInfo(for: magicItem)
             let state: WidgetEntityState? = states[magicItem]
 
@@ -108,7 +108,7 @@ struct WidgetCustom: Widget {
 
             let useCustomColors = backgroundColor != nil || textColor != nil
 
-            let itemState = widget.itemsStates[magicItem.serverUniqueId]
+            let itemState = widget.itemsStates[itemKey]
             let showConfirmation = itemState?.isPendingConfirmation == true
 
             // The icon is the entity's control and the rest of the tile opens it, the way the
@@ -133,7 +133,7 @@ struct WidgetCustom: Widget {
                 """
             )
             return WidgetBasicViewModel(
-                id: magicItem.serverUniqueId,
+                id: itemKey,
                 title: title,
                 subtitle: state?.value,
                 area: infoProvider.getAreaName(for: magicItem),

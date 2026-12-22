@@ -42,7 +42,7 @@ enum WebViewExternalBusMessage: String, CaseIterable {
     @MainActor static var configResult: [String: Any] {
         [
             "hasSettingsScreen": !Current.isCatalyst,
-            "hasSidebar": AppLabsFeature.iosNativeTabBar.isEnabled,
+            "hasSidebar": AppLabsFeature.isNativeTabBarActive,
             "canWriteTag": Current.tags.isNFCAvailable,
             "canCommissionMatter": Current.matter.isAvailable,
             "canShareMatterDeviceToAppleHome": Current.matter.canShareDevice,

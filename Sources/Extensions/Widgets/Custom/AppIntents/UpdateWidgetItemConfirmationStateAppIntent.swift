@@ -34,9 +34,9 @@ struct UpdateWidgetItemConfirmationStateAppIntent: AppIntent {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.custom.rawValue)
 
         if var widget = try CustomWidget.widgets()?.first(where: { $0.id == widgetId }),
-           let magicItem = widget.items.first(where: { $0.serverUniqueId == serverUniqueId }) {
+           widget.itemKeys.contains(serverUniqueId) {
             widget.itemsStates = [
-                magicItem.serverUniqueId: confirmsTapAction == true ? .pendingTapConfirmation : .pendingConfirmation,
+                serverUniqueId: confirmsTapAction == true ? .pendingTapConfirmation : .pendingConfirmation,
             ]
             do {
                 try await Current.database().write { [widget] db in

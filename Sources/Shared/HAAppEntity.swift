@@ -119,6 +119,19 @@ public extension HAAppEntity {
         return nil
     }
 
+    /// The entities the given `ServerEntity.uniqueId`s name, read by primary key in one query, so
+    /// resolving a few stored identifiers does not load every cached entity.
+    static func entities(uniqueIds: [String]) -> [HAAppEntity] {
+        do {
+            return try Current.database().read { db in
+                try HAAppEntity.fetchAll(db, ids: uniqueIds)
+            }
+        } catch {
+            Current.Log.error("Error fetching entities \(uniqueIds): \(error)")
+        }
+        return []
+    }
+
     static func entity(id: String, serverId: String) -> HAAppEntity? {
         do {
             return try Current.database().read { db in

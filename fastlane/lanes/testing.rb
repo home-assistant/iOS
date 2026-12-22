@@ -2,6 +2,7 @@
 
 require 'json'
 require 'shellwords'
+require 'tempfile'
 
 # Every available simulator of a platform, as `[runtime, device]` pairs.
 def available_simulators(platform)
@@ -20,6 +21,23 @@ def newest_simulator(model, platform)
            .max_by { |runtime, _| runtime.scan(/\d+/).map(&:to_i) }
   UI.user_error!("No available #{platform} simulator named '#{model}'") if newest.nil?
   newest.last['udid']
+end
+
+# A freshly erased simulator answers no request for notification settings until SpringBoard has
+# loaded its notification sources, part of the work it defers after booting: minutes on the runner,
+# and longer while a test keeps the simulator busy. The app asks once, shortly after the frontend
+# loads, and only then shows its permission request, so a flow that starts first never sees it.
+# `simctl push` waits for the same answer before it delivers, so a notification sent to Settings
+# returns once the simulator is ready.
+def wait_for_notification_server(udid)
+  payload = Tempfile.new(['e2e-ready', '.apns'])
+  payload.write('{"aps":{"alert":"Simulator ready for the E2E flow"}}')
+  payload.close
+  started = Time.now
+  sh("xcrun simctl push #{udid} com.apple.Preferences #{Shellwords.escape(payload.path)}")
+  UI.message("Notification server answered after #{(Time.now - started).round}s")
+ensure
+  payload&.unlink
 end
 
 # Mounts a platform's simulator runtime again when CoreSimulator has lost it, see the script.
@@ -241,17 +259,22 @@ lane :e2e do |options|
 
   # Unlike the unit test lanes, this one builds: a UI test bundle is run against a separate app,
   # and the bare `test` action cannot resolve `UITargetAppPath` for an app that was never built.
-  run_tests(
+  tests = {
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-UI',
     # The scheme also holds `HomeAssistantUITests`, the fastlane screenshot flow, which expects
     # notification fixtures this lane does not set up.
     only_testing: ["Tests-UI/#{test}"],
-    result_bundle: true,
     skip_package_dependencies_resolution: true,
     skip_detect_devices: true,
     xcargs: 'COMPILER_INDEX_STORE_ENABLE=NO',
-    destination: "platform=iOS Simulator,id=#{udid}",
-    output_directory: 'fastlane/test_output/e2e'
-  )
+    destination: "platform=iOS Simulator,id=#{udid}"
+  }
+  # Built with the simulator shut down, then booted and left idle until it serves notification
+  # settings, so the flow starts on a simulator that can show the app's permission request.
+  run_tests(**tests, build_for_testing: true)
+  sh("xcrun simctl boot #{udid}")
+  sh("xcrun simctl bootstatus #{udid} -b")
+  wait_for_notification_server(udid)
+  run_tests(**tests, test_without_building: true, result_bundle: true, output_directory: 'fastlane/test_output/e2e')
 end

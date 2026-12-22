@@ -55,4 +55,15 @@ final class AppSettingsPresenterTests: XCTestCase {
         XCTAssertEqual(coordinator.activatedServers.map(\.identifier), [server.identifier])
         XCTAssertFalse(presenter.isSheetPresented)
     }
+
+    /// In the sheet, the screen asked for is the presenter's own to show.
+    func testAScreenAskedForOpensInTheSheet() {
+        SettingsSceneRequest.shared.item = nil
+
+        presenter.presentSettings(item: .general)
+
+        XCTAssertEqual(presenter.requestedItem, .general)
+        XCTAssertNil(SettingsSceneRequest.shared.item)
+        XCTAssertTrue(presenter.isSheetPresented)
+    }
 }

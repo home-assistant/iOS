@@ -4,8 +4,8 @@ import SharedTesting
 import SwiftUI
 import Testing
 
-/// The YAML preview opens its full-screen sheet and share sheet from its rows, and the notification
-/// identifier helpers keep identifiers to letters, digits and underscores.
+/// The YAML preview is pushed from its row and the share sheet opened from the other, and the
+/// notification identifier helpers keep identifiers to letters, digits and underscores.
 @Suite(.isolatedEnvironment)
 @MainActor
 struct YamlPreviewSectionTests {
@@ -15,30 +15,25 @@ struct YamlPreviewSectionTests {
         title: Open gate
     """
 
-    /// Tapping a row only asks for its sheet: SwiftUI presents sheets through UIKit, which an off-screen
-    /// window doesn't reliably do, so the test doesn't wait for them and renders the preview sheet's
-    /// content on its own instead.
-    @Test func rowsAskForTheirSheetsAndThePreviewRenders() async {
+    /// The preview row pushes the preview; the share row only asks for its sheet: SwiftUI presents
+    /// sheets through UIKit, which an off-screen window doesn't reliably do, so the test doesn't wait
+    /// for it.
+    @Test func rowsOpenWhatTheyLeadToAndThePreviewRenders() async {
         let harness = await SettingsScreenHarness.show(List {
             YamlPreviewSection(header: "YAML", yaml: Self.yaml)
             YamlPreviewSection(header: "Custom", shareTitle: "Share this", yaml: "key: value")
-        }, inNavigationStack: false)
+        })
         #expect(harness.rows.count == 4)
 
         await harness.tapRow(IndexPath(item: 1, section: 1))
         await harness.dismissPresented()
-        await harness.tapRow(IndexPath(item: 0, section: 0))
+        let pushed = await harness.push(IndexPath(item: 0, section: 0))
+        #expect(pushed)
         await harness.close()
 
-        let preview = await SettingsScreenHarness.show(YamlCodePreviewView(yaml: Self.yaml), inNavigationStack: false)
-        // Close and copy. Only close is tapped (outside a presentation it does nothing): copy writes the
-        // pasteboard, which other tests read.
-        #expect(preview.barButtons.count == 2)
-        if let item = preview.navigationController?.topViewController?.navigationItem,
-           let close = (item.leftBarButtonItems ?? []).first ?? item.leadingItemGroups.flatMap(\.barButtonItems).first,
-           let index = preview.barButtons.firstIndex(where: { $0 === close }) {
-            await preview.tapBarButton(index)
-        }
+        // Pushed, the preview goes back with the stack's own button: copy is its only one.
+        let preview = await SettingsScreenHarness.show(YamlCodePreviewView(yaml: Self.yaml))
+        #expect(preview.barButtons.count == 1)
         await preview.close()
     }
 
@@ -49,7 +44,7 @@ struct YamlPreviewSectionTests {
         let previous = pasteboard.string
         defer { pasteboard.string = previous ?? "" }
 
-        let preview = await SwiftUIScreenDriver.show(YamlCodePreviewView(yaml: Self.yaml), inNavigationStack: false)
+        let preview = await SwiftUIScreenDriver.show(YamlCodePreviewView(yaml: Self.yaml))
         defer { preview.close() }
         let pressed = await preview.tapBarButton(titled: L10n.Nfc.Detail.copy)
         #expect(pressed)
