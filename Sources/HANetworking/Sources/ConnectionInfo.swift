@@ -393,7 +393,7 @@ public struct ConnectionInfo: Codable, Equatable {
 
     /// Returns true if the given network state's SSID (or hardware address) is marked for internal
     /// URL use.
-    func isOnInternalNetwork(using networkState: NetworkState) -> Bool {
+    public func isOnInternalNetwork(using networkState: NetworkState) -> Bool {
         if let ssid = networkState.ssid, internalSSIDs?.contains(ssid) == true {
             return true
         }
