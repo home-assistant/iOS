@@ -60,6 +60,13 @@ final class WebsiteDataStoreHandlerTests: XCTestCase {
         await fulfillment(of: [skipped], timeout: 10)
 
         Current.clientVersion = { Version(major: 2026, minor: 9, patch: 4) }
+        let prior = try? LocalDashboardCache(
+            serverID: UUID().uuidString, login: "test", version: "1",
+            url: XCTUnwrap(URL(string: "https://example.invalid/?external_auth=1"))
+        )
+        defer { prior?.remove() }
+        try? prior?.savePreview(Data([1]))
+        XCTAssertNotNil(prior?.preview())
         let cleanedAfterUpdate = expectation(description: "frontend asset cache cleaned after the update")
         sut.cleanFrontendAssetCacheIfNeeded { didClean in
             XCTAssertTrue(didClean)
@@ -67,6 +74,9 @@ final class WebsiteDataStoreHandlerTests: XCTestCase {
         }
 
         await fulfillment(of: [cleanedAfterUpdate], timeout: 10)
+        XCTAssertNil(prior?.preview())
+        try? prior?.savePreview(Data([2]))
+        XCTAssertNil(prior?.preview())
         XCTAssertEqual(Current.settingsStore.prefs.string(forKey: Keys.lastCleanVersion), "2026.9.4")
     }
 }

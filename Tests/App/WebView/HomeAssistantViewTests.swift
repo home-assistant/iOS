@@ -1,7 +1,9 @@
 import Combine
 @testable import HomeAssistant
 @testable import Shared
+import SwiftUI
 import UIKit
+import WebKit
 import XCTest
 
 @MainActor
@@ -20,6 +22,50 @@ final class HomeAssistantViewTests: XCTestCase {
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
         super.tearDown()
+    }
+
+    func testDashboardOverlayCoversLoadingAndPreviewButLeavesConnectionErrorsAccessible() {
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        Current.settingsStore.localDashboardEnabled = true
+        defer { Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled") }
+        let state = WebFrontendOverlayState()
+        let sut = HomeAssistantViewModel(server: Server.fake(), overlayState: state)
+        let size = CGSize(width: 390, height: 844)
+        func overlaySize() -> CGSize {
+            let host = UIHostingController(rootView: DashboardStandByOverlay(viewModel: sut))
+            return host.sizeThatFits(in: size)
+        }
+
+        XCTAssertEqual(overlaySize(), size)
+        state.emptyState = emptyStateContent()
+        XCTAssertEqual(overlaySize(), .zero)
+        state.dashboardPreview = (UIImage(), Date())
+        XCTAssertTrue(sut.showsDashboardPreview)
+        XCTAssertEqual(overlaySize(), size)
+        state.showsNoActiveURL = true
+        XCTAssertFalse(sut.showsDashboardPreview)
+        XCTAssertEqual(overlaySize(), .zero)
+    }
+
+    func testLoadedDashboardUncoversTheLivePageAndClearsThePreview() async {
+        let state = WebFrontendOverlayState()
+        let sut = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus), overlayState: state)
+        let controller = webViewController(overlayState: state, hasRenderedFrontend: true)
+        controller.webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        sut.webViewController = controller
+        sut.loaderMinimumDurationElapsed = true
+        state.dashboardPreview = (UIImage(), Date())
+        state.connectionState = .connected
+        XCTAssertTrue(sut.showsDashboardPreview)
+        XCTAssertEqual(sut.webViewContentOpacity, 1)
+        state.connectionState = .loaded
+        XCTAssertTrue(sut.isWebViewCoveredByStandBy)
+        await waitUntil({ !sut.isFullScreenLoaderMounted }, timeout: 5)
+        XCTAssertNil(state.dashboardPreview)
+        XCTAssertFalse(sut.isWebViewCoveredByStandBy)
+        XCTAssertFalse(sut.isFullScreenLoaderVisible)
+        XCTAssertEqual(sut.contentOpacity, 1)
+        sut.disappear(reduceMotion: true)
     }
 
     func testMakeWebViewControllerUsesProvidedServerAndHasNoInitialURLWithoutRestoration() {

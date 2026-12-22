@@ -25,6 +25,117 @@ final class WebViewControllerTests: XCTestCase {
         super.tearDown()
     }
 
+    func testStoredDashboardLoadsInWebKitAndPreviewTracksWebViewBounds() async throws {
+        let sut = makeSUT()
+        let overlay = WebFrontendOverlayState()
+        sut.overlayState = overlay
+        sut.isAppInBackground = { false }
+        let web = WKWebView(frame: CGRect(x: 12, y: 30, width: 290, height: 550))
+        sut.webView = web
+        sut.view.addSubview(web)
+        let url = try XCTUnwrap(URL(string: "https://dashboard.invalid/?external_auth=1"))
+        let cache = try XCTUnwrap(sut.dashboardStore(for: url))
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        Current.settingsStore.localDashboardEnabled = true
+        defer {
+            sut.discardLocalDashboard()
+            cache.remove()
+            Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled")
+        }
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "text/html"]
+        ))
+        let html = "<head><title>Stored</title></head><home-assistant></home-assistant><!-- /frontend_latest/ -->"
+        try cache.savePage(Data(html.utf8), response: response)
+        let image = UIGraphicsImageRenderer(size: web.bounds.size).image { context in
+            UIColor.blue.setFill()
+            context.fill(web.bounds)
+        }
+        try cache.savePreview(XCTUnwrap(image.jpegData(compressionQuality: 0.8)))
+        await sut.startDashboard(URLRequest(url: url))
+        await waitUntil({ web.title == "Stored" && overlay.dashboardPreview != nil }, timeout: 10)
+        XCTAssertEqual(web.url, url)
+        sut.view.layoutIfNeeded()
+        XCTAssertEqual(sut.dashboardImageView?.frame, web.frame)
+        web.frame = CGRect(x: 0, y: 18, width: 320, height: 400)
+        sut.view.setNeedsLayout()
+        sut.view.layoutIfNeeded()
+        XCTAssertEqual(sut.dashboardImageView?.frame, web.frame)
+        overlay.dashboardPreview = nil
+        XCTAssertNil(sut.dashboardImageView?.superview)
+        sut.connectionState = .authInvalid
+        XCTAssertNil(sut.dashboardCache)
+        XCTAssertNil(cache.page())
+        XCTAssertNil(cache.preview())
+    }
+
+    func testDashboardFetchDeclinesRedirects() throws {
+        let original = try XCTUnwrap(URL(string: "https://example.invalid"))
+        let other = try XCTUnwrap(URL(string: "https://other.invalid"))
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: original, statusCode: 302, httpVersion: nil, headerFields: ["Location": other.absoluteString]
+        ))
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        var called = false
+        DashboardPageDelegate().urlSession(
+            session, task: session.dataTask(with: original),
+            willPerformHTTPRedirection: response, newRequest: URLRequest(url: other)
+        ) { request in
+            called = true
+            XCTAssertNil(request)
+        }
+        XCTAssertTrue(called)
+    }
+
+    func testLogoutRemovesStoredDashboardEvenWithoutAnActiveCache() throws {
+        let sut = makeSUT()
+        let url = try XCTUnwrap(URL(string: "https://dashboard.invalid/?external_auth=1"))
+        let old = try XCTUnwrap(sut.dashboardStore(for: url))
+        defer { old.remove() }
+        try old.savePreview(Data([1]))
+        XCTAssertNotNil(old.preview())
+        XCTAssertNil(sut.dashboardCache)
+        sut.connectionState = .authInvalid
+        XCTAssertNil(try XCTUnwrap(sut.dashboardStore(for: url)).preview())
+    }
+
+    func testInvalidLoginRemovesStoredAndVisibleDashboard() throws {
+        let sut = makeSUT()
+        let overlay = WebFrontendOverlayState()
+        sut.overlayState = overlay
+        let cache = try XCTUnwrap(LocalDashboardCache(
+            serverID: sut.server.identifier.rawValue, login: "test", version: "1",
+            url: XCTUnwrap(URL(string: "https://example.invalid/?external_auth=1"))
+        ))
+        defer { cache.remove() }
+        sut.dashboardCache = cache
+        try cache.savePreview(Data([1]))
+        overlay.dashboardPreview = (UIImage(), Date())
+        sut.connectionState = .authInvalid
+        XCTAssertNil(sut.dashboardCache)
+        XCTAssertNil(overlay.dashboardPreview)
+        XCTAssertNil(cache.preview())
+    }
+
+    func testBackgroundDismissesDashboardPreview() {
+        let sut = makeSUT()
+        let overlay = WebFrontendOverlayState()
+        sut.overlayState = overlay
+        overlay.dashboardPreview = (UIImage(), Date())
+        sut.handleSceneDidEnterBackground()
+        XCTAssertNil(overlay.dashboardPreview)
+    }
+
+    func testRetirementDismissesDashboardPreview() {
+        let sut = makeSUT()
+        let overlay = WebFrontendOverlayState()
+        sut.overlayState = overlay
+        overlay.dashboardPreview = (UIImage(), Date())
+        sut.retireFrontend()
+        XCTAssertNil(overlay.dashboardPreview)
+    }
+
     func testMakeWebViewConfigurationRequiresUserActionForAudioPlayback() {
         let config = WebViewController.makeWebViewConfiguration()
 
@@ -114,6 +225,19 @@ final class WebViewControllerTests: XCTestCase {
         )
         await Task.yield()
         XCTAssertTrue(sut.didLogOut)
+
+        // A successful reauthentication resets the state to unknown, then refresh()
+        // asynchronously marks it disconnected for the hard reload. Hold that lookup
+        // until we have observed the reset, even on a fast network.
+        let previous = Current.connectivity.refreshNetworkInformation
+        let (lookup, release) = AsyncStream<Void>.makeStream()
+        Current.connectivity.refreshNetworkInformation = {
+            for await _ in lookup {}
+        }
+        defer {
+            Current.connectivity.refreshNetworkInformation = previous
+            release.finish()
+        }
 
         NotificationCenter.default.post(name: ServerReauthenticator.didReauthenticateNotification, object: server)
         await waitUntil({ !sut.didLogOut })
@@ -2235,6 +2359,119 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
             info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
             _ = info.connection.evaluateActiveURL()
         }
+    }
+
+    func testLocalDashboardCapturesOnlyAnUnobstructedPanelAndReusesIt() async throws {
+        let html = """
+        <!doctype html><head><title>Panel</title></head>
+        <home-assistant><ha-panel-lovelace></ha-panel-lovelace></home-assistant>
+        <!-- /frontend_latest/ -->
+        <script>
+        const app = document.querySelector("home-assistant");
+        const dialog = document.body.appendChild(document.createElement("dialog"));
+        dialog.showModal();
+        Object.defineProperty(app, "hass", {
+          get() {
+            if (dialog.open) document.title = "Probed behind dialog";
+            return {connection: {connected: true}};
+          }
+        });
+        const panel = document.querySelector("ha-panel-lovelace");
+        panel.urlPath = "lovelace";
+        panel.lovelace = {rawConfig: {views: [{title: "Kitchen"}]}};
+        panel.attachShadow({mode: "open"}).innerHTML = '<hui-root style="display:block">Kitchen</hui-root>';
+        </script>
+        """
+        let peer = try CannedHTTPResponseServer(response: CannedHTTPResponseServer.httpResponse(
+            status: "200 OK\r\nContent-Type: text/html", body: html
+        ))
+        defer { peer.stop() }
+        let listeningPort = await peer.waitForPort()
+        let port = try XCTUnwrap(listeningPort)
+        let base = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)"))
+        let previousNetwork = Current.connectivity.lastKnownNetworkState
+        Current.connectivity.lastKnownNetworkState = { NetworkState(ssid: "unit_tests") }
+        defer {
+            Current.connectivity.lastKnownNetworkState = previousNetwork
+        }
+        let server = Server.fake { info in
+            info.connection.internalSSIDs = ["unit_tests"]
+            info.connection.set(address: base, for: .internal)
+            info.connection.set(address: base, for: .external)
+            _ = info.connection.evaluateActiveURL()
+        }
+        let sut = makeSUT(server: server)
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        Current.settingsStore.localDashboardEnabled = true
+        defer {
+            sut.discardLocalDashboard()
+            LocalDashboardCache.remove(serverID: server.identifier.rawValue)
+            Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled")
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let host = UIViewController()
+        window.rootViewController = host
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        let web = try XCTUnwrap(sut.webView)
+        host.view.addSubview(web)
+        sut.prefetchDashboardPreview()
+        let cache = try XCTUnwrap(sut.dashboardPrefetch?.cache)
+        XCTAssertFalse(cache.hasPage)
+        await sut.startDashboard(URLRequest(url: cache.url))
+        await waitUntil { web.title == "Panel" && !web.isLoading }
+        XCTAssertNil(cache.preview())
+        sut.connectionState = .loaded
+        sut.dashboardDidConnect()
+        // Wait for the first capture attempt, not just for the much earlier HTML download.
+        await waitUntil { web.title == "Probed behind dialog" }
+        XCTAssertTrue(cache.hasPage)
+        XCTAssertNil(cache.preview())
+        _ = try await web.evaluateJavaScript("document.querySelector('dialog').close(); true")
+        await waitUntil { cache.preview() != nil }
+        let bytes = try XCTUnwrap(cache.preview()?.0)
+        XCTAssertNotNil(UIImage(data: bytes))
+        let page = try XCTUnwrap(cache.page()?.0)
+        XCTAssertTrue(String(decoding: page, as: UTF8.self).contains("llConfProm"))
+        sut.discardLocalDashboard()
+        sut.prefetchDashboardPreview()
+        let decoded = await sut.dashboardPrefetch?.task.value
+        XCTAssertNotNil(decoded)
+        XCTAssertEqual(sut.dashboardPrefetch?.cache, cache)
+    }
+
+    func testStalledCachedDocumentFallsBackToTheActiveURL() async throws {
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "https://dashboard.invalid"), for: .external)
+            _ = info.connection.evaluateActiveURL()
+        }
+        let sut = makeSUT(server: server)
+        let web = LoadRecordingWebView()
+        sut.webView = web
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        Current.settingsStore.localDashboardEnabled = true
+        defer {
+            sut.discardLocalDashboard()
+            LocalDashboardCache.remove(serverID: sut.server.identifier.rawValue)
+            Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled")
+        }
+        sut.prefetchDashboardPreview()
+        let cache = try XCTUnwrap(sut.dashboardPrefetch?.cache)
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: cache.url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "text/html"]
+        ))
+        let html = "<home-assistant></home-assistant><!-- /frontend_latest/ -->"
+        try cache.savePage(Data(html.utf8), response: response)
+        web.currentURL = cache.url
+        await sut.startDashboard(URLRequest(url: cache.url))
+        XCTAssertTrue(web.loadedRequests.isEmpty)
+        await sut.dashboardFallback?.value
+        XCTAssertFalse(cache.hasPage)
+        XCTAssertEqual(web.loadedRequests.map(\.url), [cache.url])
     }
 
     func testTheLastPageIsRestoredOnTheActiveAddress() async throws {
