@@ -60,8 +60,17 @@ extension WatchHomeViewModel {
     /// Replace an item (or folder) in place, wherever it lives (root or inside a folder), preserving a
     /// folder's children. Used for name/icon edits — the caller passes a fully-built item so all other
     /// customization (colors, confirmation) and the action are preserved.
-    func updateItem(_ item: MagicItem, info: MagicItem.Info?) {
-        if let index = watchConfig.items.firstIndex(where: { $0.id == item.id && $0.serverId == item.serverId }) {
+    func updateItem(_ item: MagicItem, at index: Int? = nil, inFolder folderId: String? = nil, info: MagicItem.Info?) {
+        if let folderId {
+            guard let folderIndex = folderIndex(withId: folderId),
+                  var items = watchConfig.items[folderIndex].items,
+                  let index = items.storedIndex(of: item, preferring: index) else { return }
+            items[index] = item
+            watchConfig.items[folderIndex].items = items
+            seedInfo(info, for: item)
+            return
+        }
+        if let index = watchConfig.items.storedIndex(of: item, preferring: index) {
             var updated = item
             if item.type == .folder {
                 updated.items = watchConfig.items[index].items
@@ -153,8 +162,16 @@ extension WatchHomeViewModel {
     }
 
     /// Remove an item (or folder) wherever it lives — the root or inside a folder.
-    func removeItem(_ item: MagicItem) {
-        if let index = watchConfig.items.firstIndex(where: { $0.id == item.id && $0.serverId == item.serverId }) {
+    func removeItem(_ item: MagicItem, at index: Int? = nil, inFolder folderId: String? = nil) {
+        if let folderId {
+            guard let folderIndex = folderIndex(withId: folderId),
+                  var items = watchConfig.items[folderIndex].items,
+                  let index = items.storedIndex(of: item, preferring: index) else { return }
+            items.remove(at: index)
+            watchConfig.items[folderIndex].items = items
+            return
+        }
+        if let index = watchConfig.items.storedIndex(of: item, preferring: index) {
             watchConfig.items.remove(at: index)
             return
         }
@@ -167,6 +184,10 @@ extension WatchHomeViewModel {
             watchConfig.items[folderIndex] = updatedFolder
             return
         }
+    }
+
+    private func folderIndex(withId folderId: String) -> Int? {
+        watchConfig.items.firstIndex(where: { $0.type == .folder && $0.id == folderId })
     }
 
     // MARK: Persistence

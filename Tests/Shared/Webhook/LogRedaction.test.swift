@@ -181,4 +181,23 @@ struct LogRedactionTests {
         #expect(message == "Relayed POST https://hooks.nabu.casa/<redacted> for the watch: 200")
         #expect(LogRedactionFormatter().debugDescription == "LogRedactionFormatter")
     }
+
+    /// Debug builds redact nothing else, but a password never reaches a log.
+    @Test func passwordsAreAlwaysRedacted() {
+        let line = #"Sending: {"current_password":"old \"pw\" 1","id":12,"new_password":"n\/w","type":"#
+            + #""config\/auth_provider\/homeassistant\/change_password"}"#
+
+        #expect(
+            LogRedaction.redactCredentials(line) ==
+                #"Sending: {"current_password":"<redacted>","id":12,"new_password":"<redacted>","type":"#
+                + #""config\/auth_provider\/homeassistant\/change_password"}"#
+        )
+        #expect(LogRedaction.redactCredentials(#"{"password": "secret"}"#) == #"{"password": "<redacted>"}"#)
+    }
+
+    @Test func linesWithoutPasswordsAreLeftAlone() {
+        let line = #"Sending: {"id":3,"type":"get_states"}"#
+
+        #expect(LogRedaction.redactCredentials(line) == line)
+    }
 }

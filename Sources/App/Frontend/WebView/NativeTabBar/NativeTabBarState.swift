@@ -2,7 +2,8 @@ import Combine
 import Foundation
 import Shared
 
-/// Shared state of the App Labs native iOS tab bar.
+/// Shared state of the App Labs native iOS tab bar: in use when it is switched on itself, or when the
+/// native home is, which always comes with it.
 final class NativeTabBarState: ObservableObject {
     static let shared = NativeTabBarState()
 
@@ -12,10 +13,10 @@ final class NativeTabBarState: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     init() {
-        self.isEnabled = AppLabsFeature.iosNativeTabBar.isEnabled
+        self.isEnabled = AppLabsFeature.isNativeTabBarActive
 
         Current.appLabs.enabledFeatureIdsPublisher
-            .map { AppLabsFeature.iosNativeTabBar.isEnabled(in: $0) }
+            .map { AppLabsFeature.isNativeTabBarActive(in: $0) }
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] isEnabled in

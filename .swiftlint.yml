@@ -69,6 +69,14 @@ custom_rules:
       - "Tests"
       # Test support compiled into the test bundles only; it swaps `Current` the way tests do.
       - "Sources/SharedTesting"
+  dashboard_renderer_boundary:
+    name: "The dashboard renderer does not know the Native Home feature"
+    # The renderer draws any parsed dashboard, for whichever feature asks. The feature depends on
+    # it, never the other way round. (`L10n.NativeHome` is the strings' namespace, not the feature.)
+    regex: '\bNative(Home|Dashboard)[A-Z]\w*'
+    included: "Sources/App/Frontend/Dashboard/"
+    message: "Keep feature types out of the renderer: hand the renderer what it needs instead."
+    severity: error
   sf_safe_symbol:
     name: "Safe SFSymbol"
     message: "Use `SFSafeSymbols` via `systemSymbol` parameters for type safety."

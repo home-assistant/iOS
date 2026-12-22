@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import SwiftUI
 
 /// Reads the frontend theme the web view captured, so native screens can be drawn in the colors the

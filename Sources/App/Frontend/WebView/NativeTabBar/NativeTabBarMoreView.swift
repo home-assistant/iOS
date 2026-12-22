@@ -38,6 +38,17 @@ struct NativeTabBarMoreView: View {
                         } action: { frame in
                             rowFrames[item.id] = frame
                         }
+                        // App Labs: the page a row opens grows out of the row.
+                        .modify { view in
+                            if let transitionNamespace {
+                                view.matchedTransitionSource(
+                                    id: NativeTabBarViewModel.morePageTransitionID(itemId: item.id),
+                                    in: transitionNamespace
+                                )
+                            } else {
+                                view
+                            }
+                        }
                     }
                 } header: {
                     Text(L10n.TabBar.Customize.DashboardsSection.header)

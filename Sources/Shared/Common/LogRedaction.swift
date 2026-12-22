@@ -23,6 +23,14 @@ public enum LogRedaction {
         "widgetAuthenticity",
     ]
 
+    /// Fields that carry a password, which are taken out of every log, debug builds' too: the
+    /// WebSocket logs each message it sends, and changing a password sends the old and the new one.
+    static let credentialKeys: Set<String> = [
+        "current_password",
+        "new_password",
+        "password",
+    ]
+
     private struct Rule {
         let expression: NSRegularExpression
         let template: String
@@ -106,6 +114,30 @@ public enum LogRedaction {
             ),
         ].compactMap { $0 }
     }()
+
+    private static let credentialRule: Rule? = {
+        let keyPattern = credentialKeys.sorted().map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+        // A JSON string value, escaped quotes and all.
+        return Rule(
+            pattern: #"(\"(?:"# + keyPattern + #")\"\s*:\s*\")(?:[^"\\]|\\.)*"#,
+            template: "$1\(placeholder)",
+            anchors: credentialKeys.sorted()
+        )
+    }()
+
+    /// Takes passwords out of a line, whether or not logs are redacted otherwise.
+    public static func redactCredentials(_ text: String) -> String {
+        guard let credentialRule, credentialKeys.contains(where: text.contains) else {
+            return text
+        }
+        let result = NSMutableString(string: text)
+        credentialRule.expression.replaceMatches(
+            in: result,
+            range: NSRange(location: 0, length: result.length),
+            withTemplate: credentialRule.template
+        )
+        return result as String
+    }
 
     private static let matcherLock = NSLock()
     private static var matcher = Matcher(rules: builtInRules)

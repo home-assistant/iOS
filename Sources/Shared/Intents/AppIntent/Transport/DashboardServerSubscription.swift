@@ -1,0 +1,26 @@
+import Foundation
+
+/// What the native dashboards follow on a server for as long as they are shown, each by its
+/// WebSocket name. Unlike a ``DashboardServerCommand``, a subscription keeps answering: it is a
+/// stream rather than a request, so it is not something an App Intent can carry.
+public enum DashboardServerSubscription: String, CaseIterable, Sendable {
+    /// What the frontend saved for the user under a key, again whenever it changes.
+    case frontendSystemData = "frontend/subscribe_system_data"
+    /// The config flows in progress, which is where a discovered device waits to be set up.
+    case configFlows = "config_entries/flow/subscribe"
+    /// A weather entity's forecast, which the server only gives to a subscription.
+    case weatherForecast = "weather/subscribe_forecast"
+    /// The server's notifications to its users: what is there, then every one added, changed
+    /// or dismissed.
+    case persistentNotifications = "persistent_notification/subscribe"
+    /// A to-do list's items: all of them, then again whenever one changes.
+    case todoItems = "todo/item/subscribe"
+    /// A calendar's events over a stretch: all of them, then again whenever they change.
+    case calendarEvents = "calendar/event/subscribe"
+    /// A template rendered: what it renders to, then again whenever what it reads changes.
+    case renderTemplate = "render_template"
+    /// A timer list's timers: all of them, then each one that is added, changes or goes.
+    case timerListItems = "timer_list/item/subscribe"
+    /// The events of a type the server fires, or of every type, as the developer tools listen.
+    case events = "subscribe_events"
+}

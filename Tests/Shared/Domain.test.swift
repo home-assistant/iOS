@@ -65,6 +65,7 @@ struct DomainTests {
             .weather: "weather",
             .counter: "counter",
             .timer: "timer",
+            .timerList: "timer_list",
             .aiTask: "ai_task",
             .configurator: "configurator",
             .imageProcessing: "image_processing",

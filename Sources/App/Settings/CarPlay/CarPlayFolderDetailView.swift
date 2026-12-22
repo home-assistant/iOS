@@ -19,8 +19,8 @@ struct CarPlayFolderDetailView: View {
     var body: some View {
         List {
             Section {
-                ForEach(folderItems, id: \.serverUniqueId) { item in
-                    row(for: item)
+                ForEach(Array(folderItems.keyedItems.enumerated()), id: \.element.key) { index, entry in
+                    row(for: entry.item, at: index)
                 }
                 .onMove { indices, newOffset in
                     viewModel.moveItemWithinFolder(folderId: folderId, from: indices, to: newOffset)
@@ -89,11 +89,11 @@ struct CarPlayFolderDetailView: View {
     }
 
     @ViewBuilder
-    private func row(for item: MagicItem) -> some View {
+    private func row(for item: MagicItem, at index: Int) -> some View {
         if item.type == .assistPrompt {
             NavigationLink {
                 AssistPromptMagicItemView(mode: .edit, item: item) { updatedMagicItem in
-                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem)
+                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem, at: index)
                 }
             } label: {
                 rowLabel(for: item)
@@ -101,7 +101,7 @@ struct CarPlayFolderDetailView: View {
         } else {
             NavigationLink {
                 MagicItemCustomizationView(mode: .edit, context: .carPlay, item: item) { updatedMagicItem in
-                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem)
+                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem, at: index)
                 }
             } label: {
                 rowLabel(for: item)

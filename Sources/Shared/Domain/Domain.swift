@@ -2,97 +2,8 @@ import Foundation
 import HAKit
 import UIKit
 
-public enum Domain: String, CaseIterable {
-    case automation
-    case button
-    case climate
-    case cover
-    case fan
-    case inputBoolean = "input_boolean"
-    case inputButton = "input_button"
-    case light
-    case lock
-    case scene
-    case script
-    case `switch`
-    case sensor
-    case binarySensor = "binary_sensor"
-    case zone
-    case person
-    case camera
-    case todo
-    case airQuality = "air_quality"
-    case alarmControlPanel = "alarm_control_panel"
-    case alert
-    case assistSatellite = "assist_satellite"
-    case calendar
-    case conversation
-    case date
-    case dateTime = "datetime"
-    case deviceTracker = "device_tracker"
-    case event
-    case geoLocation = "geo_location"
-    case group
-    case humidifier
-    case image
-    case inputDatetime = "input_datetime"
-    case inputNumber = "input_number"
-    case inputSelect = "input_select"
-    case inputText = "input_text"
-    case lawnMower = "lawn_mower"
-    case mediaPlayer = "media_player"
-    case notify
-    case number
-    case remote
-    case schedule
-    case select
-    case siren
-    case stt
-    case sun
-    case text
-    case time
-    case tts
-    case update
-    case vacuum
-    case valve
-    case wakeWord = "wake_word"
-    case waterHeater = "water_heater"
-    case weather
-    case counter
-    case timer
-    case aiTask = "ai_task"
-    case configurator
-    case imageProcessing = "image_processing"
-    case infrared
-    case plant
-    case radioFrequency = "radio_frequency"
-    case tag
-
-    public init?(entityId: String) {
-        let domainString = entityId.components(separatedBy: ".").first ?? ""
-        self.init(rawValue: domainString)
-    }
-
-    public enum State: String, Codable {
-        case locked
-        case unlocked
-        case jammed
-        case locking
-        case unlocking
-
-        case on
-        case off
-
-        case opening
-        case closing
-        case closed
-        case open
-
-        case unknown
-        case unavailable
-    }
-
-    public var states: [State] {
+public extension Domain {
+    var states: [State] {
         var states: [State] = []
         switch self {
         case .cover:
@@ -116,7 +27,7 @@ public enum Domain: String, CaseIterable {
     /// - Parameter serverId: when provided, numeric states are formatted with the entity's display
     ///   precision from the local registry (same as widgets); non-numeric states and entities
     ///   without a registry row pass through unchanged.
-    public func contextualStateDescription(for entity: HAEntity, serverId: String? = nil) -> String {
+    func contextualStateDescription(for entity: HAEntity, serverId: String? = nil) -> String {
         // Climate reports its HVAC mode as state and its temperatures as attributes; combine them
         // the way the frontend does ("Heat · 21.5°").
         if self == .climate {
@@ -168,7 +79,7 @@ public enum Domain: String, CaseIterable {
         }
     }
 
-    public func stateForDeviceClass(_ deviceClass: DeviceClass, state: Domain.State) -> String {
+    func stateForDeviceClass(_ deviceClass: DeviceClass, state: Domain.State) -> String {
         let baseState = localizedState(for: state.rawValue).leadingCapitalized
         // Provide context-aware descriptions for binary sensors with device classes
         if self == .binarySensor {
@@ -253,7 +164,7 @@ public enum Domain: String, CaseIterable {
         return baseState
     }
 
-    public func icon(deviceClass: String? = nil, state: State? = nil) -> MaterialDesignIcons {
+    func icon(deviceClass: String? = nil, state: State? = nil) -> MaterialDesignIcons {
         let deviceClass = DeviceClass(rawValue: deviceClass ?? "")
         var image: MaterialDesignIcons = .bookmarkIcon
         switch self {
@@ -369,7 +280,7 @@ public enum Domain: String, CaseIterable {
             image = .weatherPartlyCloudyIcon
         case .counter:
             image = .counterIcon
-        case .timer:
+        case .timer, .timerList:
             image = .timerOutlineIcon
         case .aiTask:
             image = .starFourPointsIcon
@@ -441,7 +352,7 @@ public enum Domain: String, CaseIterable {
     }
 
     /// Localized name of the domain, mapped to the correlated core string when available.
-    public var name: String {
+    var name: String {
         switch self {
         case .automation:
             return CoreStrings.componentAutomationTitle
@@ -541,7 +452,7 @@ public enum Domain: String, CaseIterable {
             return CoreStrings.componentWaterHeaterTitle
         case .weather:
             return CoreStrings.componentWeatherTitle
-        case .timer:
+        case .timer, .timerList:
             return CoreStrings.componentTimerTitle
         case .aiTask:
             return CoreStrings.componentAiTaskTitle
@@ -558,45 +469,45 @@ public enum Domain: String, CaseIterable {
         }
     }
 
-    public var localizedDescription: String {
+    var localizedDescription: String {
         name
     }
 
-    public var isCarPlaySupported: Bool {
+    var isCarPlaySupported: Bool {
         Domain.carPlaySupported.contains(self)
     }
 
-    public var isWatchSupported: Bool {
+    var isWatchSupported: Bool {
         Domain.watchSupported.contains(self)
     }
 
     /// Whether the watch shows this domain as a read-only item: tapping it runs nothing and opens
     /// the entity's details screen instead.
-    public var isWatchDisplayOnly: Bool {
+    var isWatchDisplayOnly: Bool {
         Domain.watchDisplayOnly.contains(self)
     }
 
     /// Whether tapping an entity of this domain performs an action: its main action, or the
     /// state-aware lock handling (lock has no single main action).
-    public var isActionable: Bool {
+    var isActionable: Bool {
         mainAction != nil || self == .lock
     }
 
     /// Whether tapping this domain's entities opens a dedicated control screen (e.g. climate)
     /// rather than executing a single action.
-    public var hasControlScreen: Bool {
+    var hasControlScreen: Bool {
         Domain.controlScreenDomains.contains(self)
     }
 
     /// Whether tapping this domain's entities always presents the domain's own confirmation
     /// (e.g. lock), so the per-item "require confirmation" setting has no effect.
-    public var hasBuiltInConfirmation: Bool {
+    var hasBuiltInConfirmation: Bool {
         Domain.builtInConfirmationDomains.contains(self)
     }
 
     /// Whether the entity icon changes with state/device class (e.g. cover open vs closed),
     /// so list UIs (CarPlay, watch) should render the live entity icon over a saved one.
-    public var hasStateDependentIcon: Bool {
+    var hasStateDependentIcon: Bool {
         [.cover, .inputBoolean, .light, .lock, .switch].contains(self)
     }
 
@@ -604,11 +515,11 @@ public enum Domain: String, CaseIterable {
     /// last-triggered time, and an automation reports whether it is *enabled*, never the state of
     /// the light or fan it actually drives. Rows for these domains show where the item lives
     /// (server, area) instead of a state the user can't read anything into.
-    public var hasIrrelevantState: Bool {
+    var hasIrrelevantState: Bool {
         [.automation, .scene, .script].contains(self)
     }
 
-    public func localizedState(for state: String) -> String {
+    func localizedState(for state: String) -> String {
         switch self {
         case .button, .inputButton, .scene:
             if let relativeDate = EntityTimestampFormatter.relativeDescription(for: state) {
@@ -620,6 +531,8 @@ public enum Domain: String, CaseIterable {
         return Self.localizedState(for: state, domain: rawValue)
     }
 
+    /// The name of a state in a domain given by its raw name, for the domains this enum has no
+    /// case for.
     static func localizedState(for state: String, domain: String) -> String {
         CoreStrings.getEntityComponentStateLocalizedTitle(domain: domain, state: state)
             ?? CoreStrings.getDomainStateLocalizedTitle(state: state)
@@ -806,7 +719,7 @@ public extension Domain {
              .dateTime, .deviceTracker, .event, .geoLocation, .image, .inputDatetime, .inputNumber,
              .inputSelect, .inputText, .lawnMower, .mediaPlayer, .notify, .number, .remote, .schedule,
              .select, .siren, .stt, .sun, .text, .time, .tts, .update, .vacuum, .wakeWord, .waterHeater,
-             .weather, .counter, .timer, .aiTask, .configurator, .imageProcessing, .infrared, .plant,
+             .weather, .counter, .timer, .timerList, .aiTask, .configurator, .imageProcessing, .infrared, .plant,
              .radioFrequency, .tag:
             return nil // Read-only or complex domains
         }
