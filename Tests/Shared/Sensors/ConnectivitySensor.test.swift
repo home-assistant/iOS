@@ -128,7 +128,10 @@ class ConnectivitySensorTests: XCTestCase {
         Current.connectivity.telephonyCarriers = { cellular }
         Current.connectivity.telephonyRadioAccessTechnology = { radioTech }
         Current.connectivity.networkAttributes = { networkAttributes }
-        Current.connectivity.wifiIPAddresses = { currentAddresses }
+        Current.connectivity.wifiIPAddresses = {
+            XCTAssertTrue(addressReportingEnabled, "Wi-Fi addresses must not be read while reporting is disabled")
+            return currentAddresses
+        }
         Current.connectivity.isWiFiAddressReportingEnabled = { addressReportingEnabled }
 
         let promise = ConnectivitySensor(request: .init(
@@ -175,6 +178,9 @@ class ConnectivitySensorTests: XCTestCase {
 
     func testSignalerObservesTheIPAddressSensorAlone() async throws {
         SensorEnablementStore.resetForTesting()
+        // Without this the first enablement write runs the legacy migration, which switches on SSID, BSSID and
+        // Connection Type as well and lets the test pass without the IP address branch.
+        Current.sensors.resetSensorsForFirstRun()
         Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [WebhookSensorId.connectivityIPAddress.rawValue])
         await registerSensors()
 

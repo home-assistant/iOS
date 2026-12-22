@@ -41,6 +41,24 @@ class NetworkInterfaceAddressesTests: XCTestCase {
         XCTAssertTrue(NetworkInterfaceAddresses.read(ofInterface: "lo0").isConnected)
     }
 
+    func testAnInterfaceThatIsUpWithoutALinkIsNotActive() {
+        // Wi-Fi that is switched on but not joined to a network is up, and not running.
+        XCTAssertFalse(NetworkInterfaceAddresses.isLinkActive(flags: UInt32(IFF_UP)))
+        XCTAssertFalse(NetworkInterfaceAddresses.isLinkActive(flags: UInt32(IFF_UP | IFF_BROADCAST | IFF_MULTICAST)))
+    }
+
+    func testAnInterfaceThatIsUpAndRunningIsActive() {
+        XCTAssertTrue(NetworkInterfaceAddresses.isLinkActive(flags: UInt32(IFF_UP | IFF_RUNNING)))
+        XCTAssertTrue(NetworkInterfaceAddresses.isLinkActive(
+            flags: UInt32(IFF_UP | IFF_RUNNING | IFF_BROADCAST | IFF_MULTICAST)
+        ))
+    }
+
+    func testAnInterfaceThatIsDownIsNotActive() {
+        XCTAssertFalse(NetworkInterfaceAddresses.isLinkActive(flags: 0))
+        XCTAssertFalse(NetworkInterfaceAddresses.isLinkActive(flags: UInt32(IFF_RUNNING)))
+    }
+
     func testAnInterfaceThatDoesNotExistIsNotConnected() {
         XCTAssertFalse(NetworkInterfaceAddresses.read(ofInterface: "no-such-interface").isConnected)
     }

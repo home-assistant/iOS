@@ -8,9 +8,10 @@ public struct NetworkInterfaceAddresses: Equatable {
     /// The IPv6 addresses of the interface. Link-local ones (`fe80::/10`) are left out, they only work on the
     /// local link and are of no use in Home Assistant.
     public var ipv6: [String]
-    /// Whether the interface exists and is up, which it can be without any address worth reporting: one that
-    /// only has a link-local IPv6 address, or one still waiting for its lease, has none left after the
-    /// filtering above and is still connected.
+    /// Whether the interface exists and has an active link, which it can have without any address worth
+    /// reporting: one that only has a link-local IPv6 address, or one still waiting for its lease, has none
+    /// left after the filtering above and is still connected. An interface that is merely switched on, such
+    /// as Wi-Fi that is enabled but not joined to a network, is not.
     public var isConnected: Bool
 
     public init(ipv4: String? = nil, ipv6: [String] = [], isConnected: Bool = false) {
@@ -19,7 +20,8 @@ public struct NetworkInterfaceAddresses: Equatable {
         self.isConnected = isConnected || ipv4 != nil || !ipv6.isEmpty
     }
 
-    /// Reads the addresses of the named interface, such as `en0`. An interface that is down has none.
+    /// Reads the addresses of the named interface, such as `en0`. An interface that is down, or up without a
+    /// link, has none.
     static func read(ofInterface name: String) -> NetworkInterfaceAddresses {
         var result = NetworkInterfaceAddresses()
         var interfaces: UnsafeMutablePointer<ifaddrs>?
@@ -29,7 +31,7 @@ public struct NetworkInterfaceAddresses: Equatable {
         for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let interface = entry.pointee
             guard String(cString: interface.ifa_name) == name,
-                  interface.ifa_flags & UInt32(IFF_UP) != 0,
+                  isLinkActive(flags: interface.ifa_flags),
                   let address = interface.ifa_addr else {
                 continue
             }
@@ -53,6 +55,14 @@ public struct NetworkInterfaceAddresses: Equatable {
         }
 
         return result
+    }
+
+    /// Whether interface flags describe a live link. `IFF_UP` alone only says the interface is administratively
+    /// enabled, which Wi-Fi is whenever it is switched on, joined to a network or not; `IFF_RUNNING` is the flag
+    /// that follows the link itself.
+    static func isLinkActive(flags: UInt32) -> Bool {
+        let required = UInt32(IFF_UP) | UInt32(IFF_RUNNING)
+        return flags & required == required
     }
 
     /// Text form of an IPv4 address, such as `192.168.178.27`.
