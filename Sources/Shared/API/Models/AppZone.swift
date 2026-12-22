@@ -344,6 +344,29 @@ public extension AppZone {
             Current.Log.error("Failed to update in-region state for zone \(identifier): \(error.localizedDescription)")
         }
     }
+
+    #if os(iOS)
+    /// Updates a Beacon's in-region state only while the persisted zone still has
+    /// the definition that produced the callback. The read and write share one GRDB
+    /// transaction so a replaced Beacon cannot inherit a stale callback's state.
+    func setInRegion(_ inRegion: Bool, ifBeaconMatches constraint: CLBeaconIdentityConstraint) -> Bool {
+        do {
+            return try Current.database().write { db in
+                guard let current = try AppZone.fetchOne(db, key: identifier),
+                      current.trackingEnabled,
+                      current.beaconRegion?.beaconIdentityConstraint == constraint else { return false }
+
+                try AppZone
+                    .filter(Column(DatabaseTables.AppZone.identifier.rawValue) == identifier)
+                    .updateAll(db, Column(DatabaseTables.AppZone.inRegion.rawValue).set(to: inRegion))
+                return true
+            }
+        } catch {
+            Current.Log.error("Failed to update Beacon state for zone \(identifier): \(error.localizedDescription)")
+            return false
+        }
+    }
+    #endif
 }
 
 // MARK: - UpdatableModel

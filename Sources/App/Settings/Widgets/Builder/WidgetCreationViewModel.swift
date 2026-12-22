@@ -26,6 +26,7 @@ final class WidgetCreationViewModel: ObservableObject {
             showError = true
             return
         }
+        widget.itemsStates = [:]
         do {
             try Current.database().write { db in
                 try widget.insert(db, onConflict: .replace)
@@ -48,22 +49,13 @@ final class WidgetCreationViewModel: ObservableObject {
         widget.items.append(item)
     }
 
-    func updateItem(_ item: MagicItem) {
-        if let indexToUpdate = widget.items
-            .firstIndex(where: { $0.id == item.id && $0.serverId == item.serverId }) {
-            widget.items.remove(at: indexToUpdate)
-            widget.items.insert(item, at: indexToUpdate)
-        }
+    func updateItem(_ item: MagicItem, at index: Int) {
+        guard widget.items.indices.contains(index), widget.items[index].isSameStoredItem(as: item) else { return }
+        widget.items[index] = item
     }
 
     func deleteItem(at offsets: IndexSet) {
         widget.items.remove(atOffsets: offsets)
-    }
-
-    func deleteItem(_ item: MagicItem) {
-        if let index = widget.items.firstIndex(where: { $0.serverUniqueId == item.serverUniqueId }) {
-            widget.items.remove(at: index)
-        }
     }
 
     func moveItem(from source: IndexSet, to destination: Int) {

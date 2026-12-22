@@ -11,6 +11,8 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
     case beaconExitIgnored
     case beaconEntryNotVerified
     case beaconEntryBackgroundLeaseExpired
+    case beaconDefinitionChanged
+    case passiveBeaconIgnored
     case recentlyUpdated
     case zoneAlreadyExited
 
@@ -36,6 +38,10 @@ enum ZoneManagerIgnoreReason: LocalizedError, Equatable {
             return "beacon entry was not verified by ranging"
         case .beaconEntryBackgroundLeaseExpired:
             return "beacon entry verification ended when the background execution lease expired"
+        case .beaconDefinitionChanged:
+            return "beacon definition changed before the region state could be updated"
+        case .passiveBeaconIgnored:
+            return "beacon of a passive zone ignored"
         case .recentlyUpdated:
             return "recent location update already occurred"
         case .zoneAlreadyExited:

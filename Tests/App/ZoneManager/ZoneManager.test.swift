@@ -351,7 +351,14 @@ class ZoneManagerTests: XCTestCase {
         locationManager.overrideMonitoredRegions = [beaconRegion, circularRegion]
         regionFilter.regionsBlock = { AnyCollection([beaconRegion, circularRegion]) }
 
-        let manager = newZoneManager()
+        let manager = ZoneManager(
+            locationManager: locationManager,
+            collector: collector,
+            processor: processor,
+            regionFilter: regionFilter,
+            isApplicationActive: { true },
+            syncExecutor: { $0() }
+        )
         manager.applicationDidBecomeActive()
 
         XCTAssertEqual(collector.scannedRegions, locationManager.monitoredRegions)
@@ -462,12 +469,8 @@ class ZoneManagerTests: XCTestCase {
 
     func testProductionOneShotDoesNotSuppressRepeatedBeaconEntryEvent() throws {
         let previousTestFlight = Current.isTestFlight
-        let previousSingleShotQuery = Current.isPerformingSingleShotLocationQuery
         Current.isTestFlight = false
-        defer {
-            Current.isTestFlight = previousTestFlight
-            Current.isPerformingSingleShotLocationQuery = previousSingleShotQuery
-        }
+        defer { Current.isTestFlight = previousTestFlight }
         let zone = AppZone(
             entityId: "production_one_shot_retry",
             serverIdentifier: apis[0].server.identifier.rawValue,
@@ -476,34 +479,160 @@ class ZoneManagerTests: XCTestCase {
         _ = try addedZones([zone])
         let currentZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
         let region = try XCTUnwrap(currentZone.beaconRegion)
-        let realCollector = ZoneManagerCollectorImpl(backgroundExecution: RepairScanExecution())
-        let realProcessor = ZoneManagerProcessorImpl()
-        let manager = ZoneManager(
-            locationManager: locationManager,
-            collector: realCollector,
-            processor: realProcessor,
-            regionFilter: regionFilter,
-            isApplicationActive: { true },
-            syncExecutor: { $0() }
-        )
+        processor.promiseToReturn = .value(())
+        let manager = newZoneManager()
         XCTAssertNotNil(manager.collector.delegate)
 
         let event = ZoneManagerEvent(eventType: .region(region, .inside), associatedZone: currentZone)
         let firstEntryLog = expectLog(for: event)
-        manager.collector(realCollector, didCollect: event)
+        manager.collector(collector, didCollect: event)
         wait(for: [firstEntryLog], timeout: 10)
         XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered"])
 
-        let ignoredEntryLog = expectLog(for: event)
-        manager.processor(realProcessor, didLog: .didIgnore(event, ZoneManagerIgnoreReason.duringOneShot))
-        wait(for: [ignoredEntryLog], timeout: 10)
-        XCTAssertTrue(loggedEvents.last?.text.contains("ignoring during one shot") == true)
+        manager.processor(processor, didLog: .didIgnore(event, ZoneManagerIgnoreReason.duringOneShot))
+        XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered"])
 
         let repeatedEntryLog = expectLog(for: event)
-        manager.collector(realCollector, didCollect: event)
+        manager.collector(collector, didCollect: event)
         wait(for: [repeatedEntryLog], timeout: 10)
 
         XCTAssertEqual(apis[0].createdEventTypes, ["ios.zone_entered", "ios.zone_entered"])
+    }
+
+    func testBeaconRetryWaitsUntilPendingCreateEventCompletes() throws {
+        let previousTestFlight = Current.isTestFlight
+        Current.isTestFlight = true
+        defer { Current.isTestFlight = previousTestFlight }
+        let zone = AppZone(
+            entityId: "delayed_create_event_retry",
+            serverIdentifier: apis[0].server.identifier.rawValue,
+            beaconUUID: UUID().uuidString
+        )
+        _ = try addedZones([zone])
+        let storedZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
+        let region = try XCTUnwrap(storedZone.beaconRegion)
+        processor.promiseToReturn = .value(())
+        let api = apis[0]
+        let (pendingCreate, createSeal) = Promise<Void>.pending()
+        api.createEventPromise = pendingCreate
+        let manager = newZoneManager()
+        let event = ZoneManagerEvent(eventType: .region(region, .inside), associatedZone: storedZone)
+
+        let firstLog = expectLog(for: event)
+        manager.collector(collector, didCollect: event)
+        wait(for: [firstLog], timeout: 10)
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered"])
+
+        try manager.processor(
+            processor,
+            didLog: .didIgnore(XCTUnwrap(processor.performEvent), ZoneManagerIgnoreReason.duringOneShot)
+        )
+        XCTAssertEqual(collector.ignoredBeaconRearmCalls, 1)
+        let retryLog = expectLog(for: event)
+        manager.collector(collector, didCollect: event)
+        wait(for: [retryLog], timeout: 10)
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered"], "Retry must wait for the in-flight request")
+
+        api.createEventPromise = nil
+        createSeal.fulfill(())
+        let retriedRequest = expectation(for: NSPredicate { _, _ in
+            api.createdEventTypes.count == 2
+        }, evaluatedWith: nil)
+        wait(for: [retriedRequest], timeout: 10)
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered", "ios.zone_entered"])
+    }
+
+    func testBeaconRetryContinuesWhenPendingCreateEventFails() throws {
+        let previousTestFlight = Current.isTestFlight
+        Current.isTestFlight = true
+        defer { Current.isTestFlight = previousTestFlight }
+        let zone = AppZone(
+            entityId: "failed_create_event_retry",
+            serverIdentifier: apis[0].server.identifier.rawValue,
+            beaconUUID: UUID().uuidString
+        )
+        _ = try addedZones([zone])
+        let storedZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
+        let region = try XCTUnwrap(storedZone.beaconRegion)
+        processor.promiseToReturn = .value(())
+        let api = apis[0]
+        let (pendingCreate, createSeal) = Promise<Void>.pending()
+        api.createEventPromise = pendingCreate
+        let manager = newZoneManager()
+        let event = ZoneManagerEvent(eventType: .region(region, .inside), associatedZone: storedZone)
+
+        let firstLog = expectLog(for: event)
+        manager.collector(collector, didCollect: event)
+        wait(for: [firstLog], timeout: 10)
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered"])
+
+        try manager.processor(
+            processor,
+            didLog: .didIgnore(XCTUnwrap(processor.performEvent), ZoneManagerIgnoreReason.duringOneShot)
+        )
+        XCTAssertEqual(collector.ignoredBeaconRearmCalls, 1)
+
+        let retryLog = expectLog(for: event)
+        manager.collector(collector, didCollect: event)
+        wait(for: [retryLog], timeout: 10)
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered"], "Retry must wait for the in-flight request")
+
+        api.createEventPromise = nil
+        createSeal.reject(NSError(domain: "ZoneManagerTests", code: 1))
+        let retriedRequest = expectation(for: NSPredicate { _, _ in
+            api.createdEventTypes.count == 2
+        }, evaluatedWith: nil)
+        wait(for: [retriedRequest], timeout: 10)
+
+        XCTAssertEqual(api.createdEventTypes, ["ios.zone_entered", "ios.zone_entered"])
+    }
+
+    func testLateIgnoredBeaconEntryFromPreviousGenerationDoesNotRearm() throws {
+        let previousTestFlight = Current.isTestFlight
+        Current.isTestFlight = true
+        defer { Current.isTestFlight = previousTestFlight }
+        let zone = AppZone(
+            entityId: "stale_generation_entry",
+            serverIdentifier: apis[0].server.identifier.rawValue,
+            beaconUUID: UUID().uuidString
+        )
+        _ = try addedZones([zone])
+        let storedZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
+        let region = try XCTUnwrap(storedZone.beaconRegion)
+        processor.promiseToReturn = .value(())
+        let manager = newZoneManager()
+        let oldEvent = ZoneManagerEvent(eventType: .region(region, .inside), associatedZone: storedZone)
+
+        let firstLog = expectLog(for: oldEvent)
+        manager.collector(collector, didCollect: oldEvent)
+        wait(for: [firstLog], timeout: 10)
+        let capturedOldGeneration = try XCTUnwrap(processor.performEvent)
+        XCTAssertNotNil(capturedOldGeneration.beaconEntryGeneration)
+
+        let exit = ZoneManagerEvent(eventType: .region(region, .outside), associatedZone: storedZone)
+        let exitLog = expectLog(for: exit)
+        manager.collector(collector, didCollect: exit)
+        wait(for: [exitLog], timeout: 10)
+
+        var replacementZone = try XCTUnwrap(AppZone.zone(identifier: zone.identifier))
+        replacementZone.beaconUUID = UUID().uuidString
+        try database.write { try replacementZone.save($0) }
+        let replacementRegion = try XCTUnwrap(replacementZone.beaconRegion)
+        let replacementEvent = ZoneManagerEvent(
+            eventType: .region(replacementRegion, .inside),
+            associatedZone: replacementZone
+        )
+        let newLog = expectLog(for: replacementEvent)
+        manager.collector(collector, didCollect: replacementEvent)
+        wait(for: [newLog], timeout: 10)
+        let newGeneration = try XCTUnwrap(processor.performEvent?.beaconEntryGeneration)
+        XCTAssertNotEqual(capturedOldGeneration.beaconEntryGeneration, newGeneration)
+
+        manager.processor(
+            processor,
+            didLog: .didIgnore(capturedOldGeneration, ZoneManagerIgnoreReason.duringOneShot)
+        )
+        XCTAssertEqual(collector.ignoredBeaconRearmCalls, 0)
     }
 
     private func addedZones(_ toAdd: [AppZone]) throws -> [AppZone] {
@@ -1001,13 +1130,16 @@ private class FakeCollector: NSObject, ZoneManagerCollector {
     var backgroundMonitoredRegions = Set<CLRegion>()
     var stopBackgroundMonitoringCount = 0
     var handoffCalls = [String]()
+    private(set) var ignoredBeaconRearmCalls = 0
 
     func ignoreNextState(for region: CLRegion) {
         ignoreNextStateCallsWereOnMainThread.append(Thread.isMainThread)
         ignoringNextStates.insert(region)
     }
 
-    func rearmBeaconEntryAfterOneShot(_ event: ZoneManagerEvent) {}
+    func rearmBeaconEntryAfterIgnoredEvent(_ event: ZoneManagerEvent, reason: ZoneManagerIgnoreReason) {
+        ignoredBeaconRearmCalls += 1
+    }
 
     func startForegroundBeaconScanning(in regions: Set<CLRegion>, manager: CLLocationManager) {
         handoffCalls.append("startForeground")
@@ -1115,12 +1247,13 @@ private class FakeHassAPI: HomeAssistantAPI {
 
     var createdEventPromise: Promise<CreatedEventInfo>!
     var createdEventSeal: Resolver<CreatedEventInfo>?
+    var createEventPromise: Promise<Void>?
     private(set) var createdEventTypes = [String]()
 
     override func CreateEvent(eventType: String, eventData: [String: Any]) -> Promise<Void> {
         createdEventTypes.append(eventType)
         createdEventSeal?.fulfill((eventType: eventType, eventData: eventData))
-        return .value(())
+        return createEventPromise ?? .value(())
     }
 
     override func SubmitLocation(

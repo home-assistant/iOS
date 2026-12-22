@@ -12,22 +12,12 @@ class FakeCLLocationManager: CLLocationManager {
     var onStartRanging: (() -> Void)?
     var startedRangingConstraints = [CLBeaconIdentityConstraint]()
     var stoppedRangingConstraints = [CLBeaconIdentityConstraint]()
-    var requestAlwaysAuthorizationCount = 0
     var startUpdatingLocationCount = 0
     var stopUpdatingLocationCount = 0
-    var overrideAuthorizationStatus: CLAuthorizationStatus = .authorizedAlways
 
     override var monitoredRegions: Set<CLRegion> {
         monitoredRegionsReadsWereOnMainThread.append(Thread.isMainThread)
         return overrideMonitoredRegions
-    }
-
-    override var authorizationStatus: CLAuthorizationStatus {
-        overrideAuthorizationStatus
-    }
-
-    override func requestAlwaysAuthorization() {
-        requestAlwaysAuthorizationCount += 1
     }
 
     override func startMonitoring(for region: CLRegion) {

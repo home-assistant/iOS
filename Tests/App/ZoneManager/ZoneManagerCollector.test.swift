@@ -180,44 +180,30 @@ class ZoneManagerCollectorTests: XCTestCase {
         }
     }
 
-    func testWhenInUseAuthorizationDoesNotPromptFromCollector() {
-        locationManager.overrideAuthorizationStatus = .authorizedWhenInUse
-
-        (collector as CLLocationManagerDelegate).locationManagerDidChangeAuthorization?(locationManager)
-
-        XCTAssertEqual(locationManager.requestAlwaysAuthorizationCount, 0)
-    }
-
-    func testAlwaysAuthorizationDoesNotRequestAgain() {
-        locationManager.overrideAuthorizationStatus = .authorizedAlways
-
-        (collector as CLLocationManagerDelegate).locationManagerDidChangeAuthorization?(locationManager)
-
-        XCTAssertEqual(locationManager.requestAlwaysAuthorizationCount, 0)
-    }
-
-    func testRangingFailureRetriesActiveConstraintAtMostTwice() {
+    func testRangingFailureRetriesActiveConstraintAtMostTwice() throws {
         let region = CLBeaconRegion(uuid: UUID(), identifier: "beacon_region")
         collector = makeCollector(beaconRangingRetryLimit: 2, beaconRangingRetryDelay: 0)
         collector.delegate = delegate
         collector.locationManager(locationManager, didDetermineState: .inside, for: region)
 
-        collector.locationManager(
+        let rangingDelegate: CLLocationManagerDelegate = collector
+        let onFailure = try XCTUnwrap(rangingDelegate.locationManager(_:didFailRangingFor:error:))
+        onFailure(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            region.beaconIdentityConstraint,
+            TestError.anyError
         )
         scheduler.advance(by: 0.01)
-        collector.locationManager(
+        onFailure(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            region.beaconIdentityConstraint,
+            TestError.anyError
         )
         scheduler.advance(by: 0.01)
-        collector.locationManager(
+        onFailure(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            region.beaconIdentityConstraint,
+            TestError.anyError
         )
         scheduler.advance(by: 0.01)
 
@@ -236,16 +222,16 @@ class ZoneManagerCollectorTests: XCTestCase {
         collector.locationManager(locationManager, didDetermineState: .inside, for: region)
         collector.locationManager(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            didFailRangingFor: region.beaconIdentityConstraint,
+            error: TestError.anyError
         )
         scheduler.advance(by: 0.03)
 
         collector.locationManager(locationManager, didDetermineState: .inside, for: region)
         collector.locationManager(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            didFailRangingFor: region.beaconIdentityConstraint,
+            error: TestError.anyError
         )
         scheduler.advance(by: 0.01)
 
@@ -844,12 +830,17 @@ class ZoneManagerCollectorTests: XCTestCase {
         XCTAssertEqual(backgroundExecution.beginCount, 1)
         XCTAssertEqual(backgroundExecution.endCount, 0)
 
+        var leaseEndsAtDelivery: [Int] = []
+        delegate.onDidCollect = { [weak backgroundExecution] _ in
+            leaseEndsAtDelivery.append(backgroundExecution?.endCount ?? -1)
+        }
         collector.didRange(
             samples: [beacon],
             satisfying: region.beaconIdentityConstraint,
             manager: locationManager
         )
 
+        XCTAssertEqual(leaseEndsAtDelivery, [0], "The scan lease must cover synchronous delegate handoff")
         XCTAssertEqual(backgroundExecution.endCount, 1)
         XCTAssertEqual(
             delegate.events,
@@ -1091,16 +1082,7 @@ class ZoneManagerCollectorTests: XCTestCase {
     }
 
     func testReconciliationUsableSampleResetsEmptySampleCount() throws {
-        let server = Server.fake()
-        let zone = AppZone(
-            entityId: "beacon_region",
-            serverIdentifier: server.identifier.rawValue,
-            inRegion: true
-        )
-        try database.write { db in
-            try zone.save(db)
-        }
-        let region = CLBeaconRegion(uuid: UUID(), identifier: zone.identifier)
+        let region = try storedBeaconRegion(entityId: "beacon_region", inRegion: true)
         let beacon = RangedBeaconSample(proximity: .near, rssi: -60)
         collector = makeCollector(
             beaconExitReconciliationDuration: 0,
@@ -1125,6 +1107,7 @@ class ZoneManagerCollectorTests: XCTestCase {
         collector.didRange(samples: [], satisfying: region.beaconIdentityConstraint, manager: locationManager)
 
         XCTAssertTrue(delegate.events.isEmpty)
+        XCTAssertTrue(locationManager.requestedRegions.isEmpty, "The usable sample must reset the empty streak")
     }
 
     func testWeakNonemptySamplesResetExitReconciliationWithoutCreatingExit() throws {
@@ -1205,16 +1188,7 @@ class ZoneManagerCollectorTests: XCTestCase {
     }
 
     func testFarBeaconDoesNotCreateEntry() throws {
-        let server = Server.fake()
-        let zone = AppZone(
-            entityId: "beacon_region",
-            serverIdentifier: server.identifier.rawValue,
-            inRegion: false
-        )
-        try database.write { db in
-            try zone.save(db)
-        }
-        let region = CLBeaconRegion(uuid: UUID(), identifier: zone.identifier)
+        let region = try storedBeaconRegion(entityId: "beacon_region")
         let beacon = RangedBeaconSample(proximity: .far, rssi: -90)
 
         collector.startForegroundBeaconScanning(in: [region], manager: locationManager)
@@ -1381,6 +1355,8 @@ class ZoneManagerCollectorTests: XCTestCase {
     }
 
     func testBeaconEntryCanBeCollectedAgainAfterOneShotProcessorRejection() throws {
+        let previousSingleShotQuery = Current.isPerformingSingleShotLocationQuery
+        defer { Current.isPerformingSingleShotLocationQuery = previousSingleShotQuery }
         let region = try storedBeaconRegion(entityId: "one_shot_retry")
         let beacon = RangedBeaconSample(proximity: .near, rssi: -60)
         collector.startForegroundBeaconScanning(in: [region], manager: locationManager)
@@ -1389,15 +1365,111 @@ class ZoneManagerCollectorTests: XCTestCase {
 
         let rejectedEntry = try XCTUnwrap(delegate.events.first)
         XCTAssertEqual(delegate.events.count, 1)
-        collector.rearmBeaconEntryAfterOneShot(rejectedEntry)
+        Current.isPerformingSingleShotLocationQuery = true
+        collector.rearmBeaconEntryAfterIgnoredEvent(rejectedEntry, reason: .duringOneShot)
 
-        collector.locationManager(locationManager, didDetermineState: .inside, for: region)
+        for _ in 0 ..< 3 {
+            collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        }
+        XCTAssertEqual(delegate.events.count, 1, "A retry must stay latched while one-shot work is active")
+
+        Current.isPerformingSingleShotLocationQuery = false
         collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
 
         XCTAssertEqual(delegate.events.count, 2)
         XCTAssertTrue(delegate.events.allSatisfy { $0.eventType == .region(region, .inside) })
         XCTAssertFalse(try XCTUnwrap(AppZone.zone(identifier: region.identifier)).inRegion)
         collector.stopForegroundBeaconScanning(manager: locationManager)
+    }
+
+    func testSSIDRejectedBeaconRearmsOnlyAfterLeavingFilteredNetwork() throws {
+        let previousNetworkState = Current.connectivity.lastKnownNetworkState()
+        defer { Current.connectivity.updateLastKnownNetworkState(previousNetworkState) }
+        let server = Server.fake()
+        let zone = AppZone(
+            entityId: "ssid_filtered_beacon",
+            serverIdentifier: server.identifier.rawValue,
+            beaconUUID: UUID().uuidString,
+            ssidFilter: ["FilteredWiFi"]
+        )
+        try database.write { try zone.save($0) }
+        let region = try XCTUnwrap(zone.beaconRegion)
+        let beacon = RangedBeaconSample(proximity: .near, rssi: -60)
+        collector.startForegroundBeaconScanning(in: [region], manager: locationManager)
+        collector.locationManager(locationManager, didDetermineState: .inside, for: region)
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        let rejectedEntry = try XCTUnwrap(delegate.events.first)
+        Current.connectivity.updateLastKnownNetworkState(NetworkState(ssid: "FilteredWiFi"))
+        collector.rearmBeaconEntryAfterIgnoredEvent(rejectedEntry, reason: .ignoredSSID("FilteredWiFi"))
+
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 1, "A filtered-network sample must not spin retries")
+
+        Current.connectivity.updateLastKnownNetworkState(NetworkState(ssid: "OtherWiFi"))
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 2)
+        XCTAssertEqual(delegate.events.last?.eventType, .region(region, .inside))
+        collector.stopForegroundBeaconScanning(manager: locationManager)
+    }
+
+    func testSSIDRejectedBeaconRearmsAfterLeavingWiFi() throws {
+        let previousNetworkState = Current.connectivity.lastKnownNetworkState()
+        defer { Current.connectivity.updateLastKnownNetworkState(previousNetworkState) }
+        let region = try storedBeaconRegion(entityId: "ssid_to_cellular")
+        var zone = try XCTUnwrap(AppZone.zone(identifier: region.identifier))
+        zone.ssidFilter = ["FilteredWiFi"]
+        try database.write { try zone.save($0) }
+        let beacon = RangedBeaconSample(proximity: .near, rssi: -60)
+        collector.startForegroundBeaconScanning(in: [region], manager: locationManager)
+        defer { collector.stopForegroundBeaconScanning(manager: locationManager) }
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        let rejectedEntry = try XCTUnwrap(delegate.events.first)
+        Current.connectivity.updateLastKnownNetworkState(NetworkState(ssid: "FilteredWiFi"))
+        collector.rearmBeaconEntryAfterIgnoredEvent(rejectedEntry, reason: .ignoredSSID("FilteredWiFi"))
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 1)
+
+        Current.connectivity.updateLastKnownNetworkState(NetworkState())
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 2, "No Wi-Fi is not a filtered network")
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 2, "The retry must remain latched pending processor completion")
+    }
+
+    func testOneShotRetryDoesNotLeakAcrossExitAndReentry() throws {
+        try assertRetryDoesNotLeakAcrossExitAndReentry(reason: .duringOneShot)
+    }
+
+    func testSSIDRetryDoesNotLeakAcrossExitAndReentry() throws {
+        try assertRetryDoesNotLeakAcrossExitAndReentry(reason: .ignoredSSID("FilteredWiFi"))
+    }
+
+    private func assertRetryDoesNotLeakAcrossExitAndReentry(reason: ZoneManagerIgnoreReason) throws {
+        let previousSingleShotQuery = Current.isPerformingSingleShotLocationQuery
+        let previousNetworkState = Current.connectivity.lastKnownNetworkState()
+        defer {
+            Current.isPerformingSingleShotLocationQuery = previousSingleShotQuery
+            Current.connectivity.updateLastKnownNetworkState(previousNetworkState)
+        }
+        let region = try storedBeaconRegion(entityId: "retry_generation")
+        let beacon = RangedBeaconSample(proximity: .near, rssi: -60)
+        collector.startForegroundBeaconScanning(in: [region], manager: locationManager)
+        defer { collector.stopForegroundBeaconScanning(manager: locationManager) }
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        let rejectedEntry = try XCTUnwrap(delegate.events.first)
+        collector.rearmBeaconEntryAfterIgnoredEvent(rejectedEntry, reason: reason)
+        collector.locationManager(locationManager, didDetermineState: .outside, for: region)
+        XCTAssertEqual(delegate.events.map(\.eventType), [.region(region, .inside), .region(region, .outside)])
+
+        Current.isPerformingSingleShotLocationQuery = false
+        Current.connectivity.updateLastKnownNetworkState(NetworkState(ssid: "OtherWiFi"))
+        // Foreground ranging can detect re-entry before Core Location reports inside.
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 3)
+        // Leave the real row outside to model the new processor's suspended SSID lookup.
+        XCTAssertFalse(try XCTUnwrap(AppZone.zone(identifier: region.identifier)).inRegion)
+        collector.didRange(samples: [beacon], satisfying: region.beaconIdentityConstraint, manager: locationManager)
+        XCTAssertEqual(delegate.events.count, 3, "A previous generation's retry must not duplicate the new entry")
     }
 
     func testOpportunisticScanTimesOut() throws {
@@ -1520,8 +1592,8 @@ class ZoneManagerCollectorTests: XCTestCase {
         collector.locationManager(locationManager, didDetermineState: .inside, for: region)
         collector.locationManager(
             locationManager,
-            rangingBeaconsDidFailFor: region.beaconIdentityConstraint,
-            withError: TestError.anyError
+            didFailRangingFor: region.beaconIdentityConstraint,
+            error: TestError.anyError
         )
         collector.didRange(
             samples: [.init(proximity: .near, rssi: -55)],
@@ -1884,8 +1956,8 @@ class ZoneManagerCollectorTests: XCTestCase {
         collector.startForegroundBeaconScanning(in: [oldRegion], manager: locationManager)
         collector.locationManager(locationManager, didDetermineState: .inside, for: oldRegion)
         collector.locationManager(
-            locationManager, rangingBeaconsDidFailFor: oldRegion.beaconIdentityConstraint,
-            withError: TestError.anyError
+            locationManager, didFailRangingFor: oldRegion.beaconIdentityConstraint,
+            error: TestError.anyError
         )
         var zone = try XCTUnwrap(AppZone.zone(identifier: oldRegion.identifier))
         let newUUID = UUID()

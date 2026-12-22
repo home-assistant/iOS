@@ -9,6 +9,18 @@ class ZoneManager {
     private struct FiredBeaconEntry {
         let constraint: CLBeaconIdentityConstraint
         let sendToken: UUID
+        var requestPending: Bool
+        var retryEvent: ZoneManagerEvent?
+    }
+
+    private struct BeaconEntryRetry {
+        let constraint: CLBeaconIdentityConstraint
+        let generation: UUID
+    }
+
+    private struct BeaconEntryGeneration {
+        let constraint: CLBeaconIdentityConstraint
+        let token: UUID
     }
 
     let locationManager: CLLocationManager
@@ -19,7 +31,8 @@ class ZoneManager {
 
     private var synchronizedRegions = Set<CLRegion>()
     private var firedBeaconEntries = [String: FiredBeaconEntry]()
-    private var beaconEntriesRetriedAfterOneShot = [String: CLBeaconIdentityConstraint]()
+    private var beaconEntryGenerations = [String: BeaconEntryGeneration]()
+    private var beaconEntriesRetriedAfterIgnoredEvent = [String: BeaconEntryRetry]()
     private var observationToken: AnyDatabaseCancellable?
     private let isApplicationActive: () -> Bool
     private let syncExecutor: (@escaping () -> Void) -> Void
@@ -90,6 +103,7 @@ class ZoneManager {
 
         collector.startForegroundBeaconScanning(
             in: synchronizedRegions,
+            zones: zones,
             manager: locationManager
         )
         collector.stopBackgroundBeaconMonitoring(manager: locationManager)
@@ -209,20 +223,24 @@ class ZoneManager {
         switch event.eventType {
         case let .region(region, state):
             if let beaconRegion = region as? CLBeaconRegion {
-                switch state {
-                case .inside where beaconEntriesRetriedAfterOneShot[beaconRegion.identifier] ==
-                    beaconRegion.beaconIdentityConstraint:
-                    beaconEntriesRetriedAfterOneShot.removeValue(forKey: beaconRegion.identifier)
+                if state == .inside,
+                   let retry = beaconEntriesRetriedAfterIgnoredEvent[beaconRegion.identifier],
+                   retry.constraint == beaconRegion.beaconIdentityConstraint,
+                   retry.generation == event.beaconEntryGeneration {
+                    if var fired = firedBeaconEntries[beaconRegion.identifier],
+                       fired.constraint == retry.constraint,
+                       fired.requestPending {
+                        fired.retryEvent = event
+                        firedBeaconEntries[beaconRegion.identifier] = fired
+                    } else {
+                        beaconEntriesRetriedAfterIgnoredEvent.removeValue(forKey: beaconRegion.identifier)
+                    }
                     return
-                case .outside where beaconEntriesRetriedAfterOneShot[beaconRegion.identifier] ==
-                    beaconRegion.beaconIdentityConstraint:
-                    beaconEntriesRetriedAfterOneShot.removeValue(forKey: beaconRegion.identifier)
-                default:
-                    break
                 }
                 if state == .outside,
                    firedBeaconEntries[beaconRegion.identifier]?.constraint == beaconRegion.beaconIdentityConstraint {
                     firedBeaconEntries.removeValue(forKey: beaconRegion.identifier)
+                    beaconEntriesRetriedAfterIgnoredEvent.removeValue(forKey: beaconRegion.identifier)
                 }
             }
             guard let api = Current.api(for: server) else {
@@ -234,7 +252,9 @@ class ZoneManager {
                 let sendToken = UUID()
                 firedBeaconEntries[beaconRegion.identifier] = FiredBeaconEntry(
                     constraint: beaconRegion.beaconIdentityConstraint,
-                    sendToken: sendToken
+                    sendToken: sendToken,
+                    requestPending: true,
+                    retryEvent: nil
                 )
                 beaconEntrySendToken = sendToken
             } else {
@@ -245,12 +265,14 @@ class ZoneManager {
                 switch result {
                 case .fulfilled:
                     Current.Log.info("Fired ZoneManager event")
+                    if let beaconRegion = region as? CLBeaconRegion,
+                       let sendToken = beaconEntrySendToken {
+                        self?.finishBeaconEntryRequest(result, for: beaconRegion, sendToken: sendToken)
+                    }
                 case let .rejected(error):
                     if let beaconRegion = region as? CLBeaconRegion,
-                       let sendToken = beaconEntrySendToken,
-                       self?.firedBeaconEntries[beaconRegion.identifier]?.sendToken == sendToken {
-                        self?.firedBeaconEntries.removeValue(forKey: beaconRegion.identifier)
-                        self?.beaconEntriesRetriedAfterOneShot.removeValue(forKey: beaconRegion.identifier)
+                       let sendToken = beaconEntrySendToken {
+                        self?.finishBeaconEntryRequest(result, for: beaconRegion, sendToken: sendToken)
                     }
                     let message = "Failed to fire ZoneManager event: \(error.localizedDescription)"
                     Current.Log.error(message)
@@ -265,6 +287,44 @@ class ZoneManager {
         case .locationChange:
             break
         }
+    }
+
+    private func finishBeaconEntryRequest(
+        _ result: Result<Void>,
+        for region: CLBeaconRegion,
+        sendToken: UUID
+    ) {
+        let identifier = region.identifier
+        guard var fired = firedBeaconEntries[identifier], fired.sendToken == sendToken else { return }
+
+        let retryEvent = fired.retryEvent
+        switch result {
+        case .fulfilled:
+            fired.requestPending = false
+            fired.retryEvent = nil
+            firedBeaconEntries[identifier] = fired
+        case .rejected:
+            firedBeaconEntries.removeValue(forKey: identifier)
+        }
+
+        guard let retryEvent else {
+            if case .rejected = result {
+                beaconEntriesRetriedAfterIgnoredEvent.removeValue(forKey: identifier)
+            }
+            return
+        }
+
+        let generation = retryEvent.beaconEntryGeneration
+        guard beaconEntryGenerations[identifier]?.token == generation,
+              beaconEntriesRetriedAfterIgnoredEvent[identifier]?.generation == generation else {
+            if case .rejected = result {
+                beaconEntriesRetriedAfterIgnoredEvent.removeValue(forKey: identifier)
+            }
+            return
+        }
+
+        beaconEntriesRetriedAfterIgnoredEvent.removeValue(forKey: identifier)
+        fire(event: retryEvent)
     }
 
     private func sync(zones: AnyCollection<AppZone>) {
@@ -295,6 +355,8 @@ class ZoneManager {
 
         let needsRemoval = actual.subtracting(expected)
         let needsAddition = expected.subtracting(actual)
+
+        let trackedZones = Array(zones)
 
         // Applied on the main thread because the collector (and its ignore-next-state bookkeeping)
         // is only ever touched from there; synchronously, so the next queued sync's reads observe
@@ -341,7 +403,11 @@ class ZoneManager {
             }
 
             if isApplicationActive() {
-                collector.startForegroundBeaconScanning(in: expectedRegions, manager: locationManager)
+                collector.startForegroundBeaconScanning(
+                    in: expectedRegions,
+                    zones: trackedZones,
+                    manager: locationManager
+                )
                 collector.stopBackgroundBeaconMonitoring(manager: locationManager)
             } else {
                 if beaconDefinitionsChanged {
@@ -383,7 +449,28 @@ extension ZoneManager: ZoneManagerCollectorDelegate {
         log(state: state)
     }
 
-    func collector(_ collector: ZoneManagerCollector, didCollect event: ZoneManagerEvent) {
+    func collector(_ collector: ZoneManagerCollector, didCollect originalEvent: ZoneManagerEvent) {
+        var event = originalEvent
+        if Current.isTestFlight, case let .region(region as CLBeaconRegion, state) = event.eventType {
+            switch state {
+            case .inside:
+                let generation: BeaconEntryGeneration
+                if let current = beaconEntryGenerations[region.identifier],
+                   current.constraint == region.beaconIdentityConstraint {
+                    generation = current
+                } else {
+                    generation = BeaconEntryGeneration(constraint: region.beaconIdentityConstraint, token: UUID())
+                    beaconEntryGenerations[region.identifier] = generation
+                }
+                event.beaconEntryGeneration = generation.token
+            case .outside:
+                if beaconEntryGenerations[region.identifier]?.constraint == region.beaconIdentityConstraint {
+                    beaconEntryGenerations.removeValue(forKey: region.identifier)
+                }
+            case .unknown:
+                break
+            }
+        }
         fire(event: event)
         perform(event: event)
     }
@@ -393,13 +480,25 @@ extension ZoneManager: ZoneManagerProcessorDelegate {
     func processor(_ processor: ZoneManagerProcessor, didLog state: ZoneManagerState) {
         if Current.isTestFlight,
            case let .didIgnore(event, error) = state,
-           (error as? ZoneManagerIgnoreReason) == .duringOneShot,
+           let reason = error as? ZoneManagerIgnoreReason,
+           reason == .duringOneShot || isIgnoredSSID(reason),
            case let .region(region as CLBeaconRegion, .inside) = event.eventType {
-            if firedBeaconEntries[region.identifier]?.constraint == region.beaconIdentityConstraint {
-                beaconEntriesRetriedAfterOneShot[region.identifier] = region.beaconIdentityConstraint
+            if let generation = event.beaconEntryGeneration,
+               beaconEntryGenerations[region.identifier]?.constraint == region.beaconIdentityConstraint,
+               beaconEntryGenerations[region.identifier]?.token == generation,
+               firedBeaconEntries[region.identifier]?.constraint == region.beaconIdentityConstraint {
+                beaconEntriesRetriedAfterIgnoredEvent[region.identifier] = BeaconEntryRetry(
+                    constraint: region.beaconIdentityConstraint,
+                    generation: generation
+                )
+                collector.rearmBeaconEntryAfterIgnoredEvent(event, reason: reason)
             }
-            collector.rearmBeaconEntryAfterOneShot(event)
         }
         log(state: state)
+    }
+
+    private func isIgnoredSSID(_ reason: ZoneManagerIgnoreReason) -> Bool {
+        if case .ignoredSSID = reason { return true }
+        return false
     }
 }

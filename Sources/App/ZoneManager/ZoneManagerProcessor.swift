@@ -202,12 +202,25 @@ class ZoneManagerProcessorImpl: ZoneManagerProcessor {
                 return ignore(.ignoredSSID(currentSSID))
             }
 
-            zone.setInRegion(state == .inside)
+            if let beaconRegion = region as? CLBeaconRegion {
+                guard zone.setInRegion(state == .inside, ifBeaconMatches: beaconRegion.beaconIdentityConstraint) else {
+                    return ignore(.beaconDefinitionChanged)
+                }
+            } else {
+                zone.setInRegion(state == .inside)
+            }
 
             // Preserve the existing location contract: a beacon exit has no GPS or
             // location_name and must not replace the device tracker with unknown.
             if region is CLBeaconRegion, state == .outside {
                 return ignore(.beaconExitIgnored)
+            }
+
+            if region is CLBeaconRegion, zone.isPassive {
+                // A beacon has no position of its own, so the update would report the zone's center
+                // as the device location, which can put the tracker in an overlapping zone like home.
+                // Passive zones are only for automations: the zone event fired by ZoneManager is enough.
+                return ignore(.passiveBeaconIgnored)
             }
 
             return .value(())

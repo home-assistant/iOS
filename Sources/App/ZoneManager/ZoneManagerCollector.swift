@@ -11,12 +11,19 @@ protocol ZoneManagerCollector: CLLocationManagerDelegate {
     var delegate: ZoneManagerCollectorDelegate? { get set }
     var isApplicationActive: () -> Bool { get set }
     func ignoreNextState(for region: CLRegion)
-    func rearmBeaconEntryAfterOneShot(_ event: ZoneManagerEvent)
+    func rearmBeaconEntryAfterIgnoredEvent(_ event: ZoneManagerEvent, reason: ZoneManagerIgnoreReason)
     func startForegroundBeaconScanning(in regions: Set<CLRegion>, manager: CLLocationManager)
+    func startForegroundBeaconScanning(in regions: Set<CLRegion>, zones: [AppZone], manager: CLLocationManager)
     func stopForegroundBeaconScanning(manager: CLLocationManager)
     func startBackgroundBeaconMonitoring(in regions: Set<CLRegion>, manager: CLLocationManager)
     func stopBackgroundBeaconMonitoring(manager: CLLocationManager)
     func startOpportunisticBeaconScanning(in regions: Set<CLRegion>, manager: CLLocationManager)
+}
+
+extension ZoneManagerCollector {
+    func startForegroundBeaconScanning(in regions: Set<CLRegion>, zones: [AppZone], manager: CLLocationManager) {
+        startForegroundBeaconScanning(in: regions, manager: manager)
+    }
 }
 
 class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
@@ -43,6 +50,8 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
     private var pendingBeaconEntries = [String: PendingBeaconEntry]()
     private var foregroundBeaconEntries = [String: ForegroundBeaconEntry]()
     private var foregroundBeaconIdentifiersInside = [String: CLBeaconIdentityConstraint]()
+    private var beaconEntriesAwaitingRetryAfterOneShot = [String: CLBeaconIdentityConstraint]()
+    private var beaconEntriesBlockedBySSID = [String: CLBeaconIdentityConstraint]()
     private var observedBeaconExits = [String: CLBeaconIdentityConstraint]()
     private var opportunisticBeaconEntries = [String: ForegroundBeaconEntry]()
     private var backgroundBeaconRegions = [String: CLBeaconRegion]()
@@ -95,7 +104,7 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         ignoredNextRegions.insert(region)
     }
 
-    func rearmBeaconEntryAfterOneShot(_ event: ZoneManagerEvent) {
+    func rearmBeaconEntryAfterIgnoredEvent(_ event: ZoneManagerEvent, reason: ZoneManagerIgnoreReason) {
         guard Current.isTestFlight,
               case let .region(region as CLBeaconRegion, .inside) = event.eventType,
               let previousZone = event.associatedZone,
@@ -106,14 +115,26 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
               foregroundBeaconIdentifiersInside[region.identifier] == region.beaconIdentityConstraint,
               observedBeaconExits[region.identifier] != region.beaconIdentityConstraint else { return }
 
-        foregroundBeaconIdentifiersInside.removeValue(forKey: region.identifier)
+        switch reason {
+        case .duringOneShot:
+            beaconEntriesAwaitingRetryAfterOneShot[region.identifier] = region.beaconIdentityConstraint
+        case .ignoredSSID:
+            beaconEntriesBlockedBySSID[region.identifier] = region.beaconIdentityConstraint
+        default:
+            return
+        }
     }
 
     func startForegroundBeaconScanning(in regions: Set<CLRegion>, manager: CLLocationManager) {
+        startForegroundBeaconScanning(in: regions, zones: AppZone.trackedZones(), manager: manager)
+    }
+
+    func startForegroundBeaconScanning(in regions: Set<CLRegion>, zones: [AppZone], manager: CLLocationManager) {
         // Keep the new radio behaviour in beta until device validation is complete.
         guard Current.isTestFlight else { return }
-        let desiredEntries = beaconEntries(in: regions)
-        invalidateChangedBeaconEntries(desiredEntries, manager: manager)
+        let zonesByIdentifier = Dictionary(uniqueKeysWithValues: zones.map { ($0.identifier, $0) })
+        let desiredEntries = beaconEntries(in: regions, zonesByIdentifier: zonesByIdentifier)
+        invalidateChangedBeaconEntries(desiredEntries, zonesByIdentifier: zonesByIdentifier, manager: manager)
         let identifiersToRemove = foregroundBeaconEntries.compactMap { identifier, entry in
             desiredEntries[identifier]?.constraint == entry.constraint ? nil : identifier
         }
@@ -251,8 +272,8 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
 
     func locationManager(
         _ manager: CLLocationManager,
-        rangingBeaconsDidFailFor beaconConstraint: CLBeaconIdentityConstraint,
-        withError error: Error
+        didFailRangingFor beaconConstraint: CLBeaconIdentityConstraint,
+        error: Error
     ) {
         delegate?.collector(self, didLog: .didFailRanging(beaconConstraint, error))
 
@@ -308,6 +329,13 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
                 cancelPendingBeaconEntry(for: beaconRegion, manager: manager)
                 cancelOpportunisticBeaconEntry(for: beaconRegion, manager: manager)
                 foregroundBeaconIdentifiersInside.removeValue(forKey: beaconRegion.identifier)
+                if beaconEntriesAwaitingRetryAfterOneShot[beaconRegion.identifier] ==
+                    beaconRegion.beaconIdentityConstraint {
+                    beaconEntriesAwaitingRetryAfterOneShot.removeValue(forKey: beaconRegion.identifier)
+                }
+                if beaconEntriesBlockedBySSID[beaconRegion.identifier] == beaconRegion.beaconIdentityConstraint {
+                    beaconEntriesBlockedBySSID.removeValue(forKey: beaconRegion.identifier)
+                }
                 if event.associatedZone?.beaconRegion?.beaconIdentityConstraint == beaconRegion
                     .beaconIdentityConstraint {
                     observedBeaconExits[beaconRegion.identifier] = beaconRegion.beaconIdentityConstraint
@@ -364,8 +392,6 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
 
         stopRangingIfUnused(beaconConstraint, manager: manager)
 
-        endBackgroundScanExecutionIfIdle()
-
         let diagnostic = BeaconDiagnostic(
             proximity: Self.diagnosticProximity(detectedBeacon.proximity),
             rssi: detectedBeacon.rssi,
@@ -376,6 +402,9 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
             event.beaconDiagnostic = diagnostic
             delegate?.collector(self, didCollect: event)
         }
+        // Keep the execution assertion until every verified event has synchronously
+        // crossed the delegate boundary that starts processing and delivery work.
+        endBackgroundScanExecutionIfIdle()
     }
 
     func locationManager(
@@ -516,10 +545,13 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         }
     }
 
-    private func beaconEntries(in regions: Set<CLRegion>) -> [String: ForegroundBeaconEntry] {
+    private func beaconEntries(
+        in regions: Set<CLRegion>,
+        zonesByIdentifier: [String: AppZone]? = nil
+    ) -> [String: ForegroundBeaconEntry] {
         Dictionary(uniqueKeysWithValues: regions.compactMap { region -> (String, ForegroundBeaconEntry)? in
             guard let beaconRegion = region as? CLBeaconRegion else { return nil }
-            let event = Self.event(for: beaconRegion, state: .inside)
+            let event = Self.event(for: beaconRegion, state: .inside, zonesByIdentifier: zonesByIdentifier)
             guard event.associatedZone != nil else { return nil }
             return (
                 beaconRegion.identifier,
@@ -585,10 +617,6 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
         event: ZoneManagerEvent,
         events: inout [ZoneManagerEvent]
     ) {
-        if case let .region(sampledRegion as CLBeaconRegion, _) = event.eventType,
-           foregroundBeaconIdentifiersInside[identifier] == sampledRegion.beaconIdentityConstraint {
-            return
-        }
         // Database observation may still be queued behind this radio callback. Validate
         // its evidence against the authoritative row before latching or emitting entry.
         guard Current.settingsStore.locationSources.zone,
@@ -598,6 +626,23 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
               let currentRegion = currentZone.beaconRegion,
               case let .region(sampledRegion as CLBeaconRegion, _) = event.eventType,
               currentRegion.beaconIdentityConstraint == sampledRegion.beaconIdentityConstraint else { return }
+
+        if foregroundBeaconIdentifiersInside[identifier] == sampledRegion.beaconIdentityConstraint {
+            if beaconEntriesAwaitingRetryAfterOneShot[identifier] == sampledRegion.beaconIdentityConstraint {
+                guard !Current.isPerformingSingleShotLocationQuery else { return }
+                beaconEntriesAwaitingRetryAfterOneShot.removeValue(forKey: identifier)
+            } else if beaconEntriesBlockedBySSID[identifier] == sampledRegion.beaconIdentityConstraint {
+                if let ssid = Current.connectivity.lastKnownNetworkState().ssid,
+                   currentZone.ssidFilter.contains(ssid) { return }
+                beaconEntriesBlockedBySSID.removeValue(forKey: identifier)
+            } else {
+                return
+            }
+            foregroundBeaconIdentifiersInside.removeValue(forKey: identifier)
+        }
+        // Retry reasons belong to the entry being accepted, not a future entry.
+        beaconEntriesAwaitingRetryAfterOneShot.removeValue(forKey: identifier)
+        beaconEntriesBlockedBySSID.removeValue(forKey: identifier)
         // An observed exit is newer than the stored row while its processor write is pending.
         // It survives radio-owner handoffs and is consumed only by a matching usable sample.
         let wasOutside = observedBeaconExits.removeValue(forKey: identifier) == sampledRegion.beaconIdentityConstraint
@@ -611,14 +656,25 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
 
     private func invalidateChangedBeaconEntries(
         _ desiredEntries: [String: ForegroundBeaconEntry],
+        zonesByIdentifier: [String: AppZone]? = nil,
         manager: CLLocationManager
     ) {
         foregroundBeaconIdentifiersInside = foregroundBeaconIdentifiersInside.filter { identifier, constraint in
-            guard let zone = AppZone.zone(identifier: identifier), zone.trackingEnabled else { return false }
+            let zone = zonesByIdentifier?[identifier] ??
+                (zonesByIdentifier == nil ? AppZone.zone(identifier: identifier) : nil)
+            guard let zone, zone.trackingEnabled else { return false }
             return zone.beaconRegion?.beaconIdentityConstraint == constraint
         }
+        beaconEntriesAwaitingRetryAfterOneShot = beaconEntriesAwaitingRetryAfterOneShot.filter {
+            foregroundBeaconIdentifiersInside[$0.key] == $0.value
+        }
+        beaconEntriesBlockedBySSID = beaconEntriesBlockedBySSID.filter {
+            foregroundBeaconIdentifiersInside[$0.key] == $0.value
+        }
         observedBeaconExits = observedBeaconExits.filter { identifier, constraint in
-            guard let zone = AppZone.zone(identifier: identifier), zone.trackingEnabled else { return false }
+            let zone = zonesByIdentifier?[identifier] ??
+                (zonesByIdentifier == nil ? AppZone.zone(identifier: identifier) : nil)
+            guard let zone, zone.trackingEnabled else { return false }
             return zone.beaconRegion?.beaconIdentityConstraint == constraint
         }
         var removedConstraints = Set<CLBeaconIdentityConstraint>()
@@ -714,13 +770,23 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
             opportunisticBeaconEntries.values.contains { $0.constraint == constraint }
     }
 
-    private static func event(for region: CLRegion, state: CLRegionState) -> ZoneManagerEvent {
+    private static func event(
+        for region: CLRegion,
+        state: CLRegionState,
+        zonesByIdentifier: [String: AppZone]? = nil
+    ) -> ZoneManagerEvent {
         // regions for small zones are suffixed with "@<angle>"; the zone's
         // identifier is the prefix
         let baseIdentifier = region.identifier.components(separatedBy: "@").first ?? region.identifier
-        var zone = AppZone.zone(identifier: region.identifier)
-        if zone == nil, baseIdentifier != region.identifier {
-            zone = AppZone.zone(identifier: baseIdentifier)
+        let zone: AppZone?
+        if let zonesByIdentifier {
+            zone = zonesByIdentifier[region.identifier] ?? zonesByIdentifier[baseIdentifier]
+        } else {
+            var storedZone = AppZone.zone(identifier: region.identifier)
+            if storedZone == nil, baseIdentifier != region.identifier {
+                storedZone = AppZone.zone(identifier: baseIdentifier)
+            }
+            zone = storedZone
         }
 
         return ZoneManagerEvent(
