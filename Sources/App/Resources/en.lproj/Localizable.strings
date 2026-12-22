@@ -1223,6 +1223,10 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "live_activity.title" = "Live Activities";
 "live_activity.token_unreachable.body" = "Home Assistant couldn't be reached to register this Live Activity, so it won't receive updates. Check the server's connection security level in the companion app settings, and if you rely on your internal URL make sure location permission is set to “Always”.";
 "live_activity.token_unreachable.title" = "Live Activity won't update";
+"local_dashboard.close" = "Close preview";
+"local_dashboard.details" = "The preview may include camera images and is available for up to 24 hours. Over HTTPS the app also saves the start page and dashboard configuration. Over unencrypted HTTP only the preview is saved, and only on your recognized home network. Turn off to clear the local cache.";
+"local_dashboard.preview" = "Saved preview · Not live";
+"local_dashboard.title" = "Save dashboard locally";
 "local_push.state_notification.connected.body" = "Connected to %@";
 "local_push.state_notification.connected.title" = "Local push connected";
 "local_push.state_notification.disconnected.body" = "Lost %1$@: %2$@";
@@ -4957,7 +4961,3 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.todo_list.title" = "To-do List";
 "yaml_preview.share" = "Share Contents";
 "yes_label" = "Yes";
-"local_dashboard.title" = "Save dashboard locally";
-"local_dashboard.details" = "The preview may include camera images and is available for up to 24 hours. The start page and dashboard are cached over HTTPS or over HTTP on a recognized home network. HTTP is unencrypted. Turn off to clear the local cache.";
-"local_dashboard.preview" = "Saved preview · Not live";
-"local_dashboard.close" = "Close preview";
