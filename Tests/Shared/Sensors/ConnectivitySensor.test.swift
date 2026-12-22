@@ -487,8 +487,16 @@ class ConnectivitySensorTests: XCTestCase {
     /// Runs overlap, and the container numbers each by when it began. An older run that finishes last has to
     /// carry the address the device has by then, not the one it had when the run began.
     func testIPAddressOfAnOlderRunThatFinishesLastIsNotStale() async throws {
-        // Everything but the two closures below is stubbed here.
-        _ = try setUp(ssid: "home", bssid: "home-bssid", networkType: .wifi, cellularNetworkType: nil)
+        // Everything but the two closures below is stubbed here. Configure the baseline without
+        // synchronously blocking the Promise from this async test.
+        Current.connectivity.hasWiFi = { true }
+        Current.connectivity.simpleNetworkType = { .wifi }
+        Current.connectivity.cellularNetworkType = { .wifi }
+        Current.connectivity.telephonyCarriers = { nil }
+        Current.connectivity.telephonyRadioAccessTechnology = { nil }
+        Current.connectivity.networkAttributes = { [:] }
+        Current.connectivity.wifiIPAddresses = { NetworkInterfaceAddresses() }
+        Current.connectivity.isWiFiAddressReportingEnabled = { true }
 
         var address = "192.168.178.27"
         var fetches = 0
