@@ -29,6 +29,15 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
         self.barItems = barItems()
     }
 
+    /// The menu at the end of a built-in page's bar.
+    private var menuItem: NativeHomeMenuItem {
+        NativeHomeMenuItem(
+            viewModel: viewModel,
+            editTitle: nil,
+            onEdit: {}
+        )
+    }
+
     var body: some View {
         let location = viewModel.location(forAddress: address)
         // The dashboard of the user's the page is, whether or not it can be drawn: it has to be
@@ -55,6 +64,62 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 } else {
                     loading
                 }
+            case .history:
+                DashboardHistoryPage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                // Another address is another question, which starts afresh.
+                .id(address)
+            case .logbook:
+                DashboardLogbookPage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                .id(address)
+            case .todo:
+                DashboardTodoPage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                .id(address)
+            case .calendar:
+                DashboardCalendarPage(host: viewModel, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+            case .map:
+                DashboardMapPage(host: viewModel, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+            case .mediaBrowser:
+                DashboardMediaBrowserPage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                // Another player's address opens on that player.
+                .id(address)
+            case .profile:
+                DashboardProfilePage(host: viewModel, address: address, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
+                // Another tab's address opens on that tab.
+                .id(address)
+            case .energy:
+                DashboardEnergyPage(host: viewModel, title: title) {
+                    barItems
+                } menuItems: {
+                    menuItem
+                }
             case nil:
                 if viewModel.knowsThePages {
                     unavailable(L10n.NativeHome.Unavailable.Page.message)
@@ -64,6 +129,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 }
             }
         }
+        // The built-in pages read their words where they start, above what each puts around itself.
+        .environment(\.dashboardPanelStrings, .app)
         .task(id: userDashboardPath) {
             if let userDashboardPath {
                 await viewModel.loadDashboard(urlPath: userDashboardPath)

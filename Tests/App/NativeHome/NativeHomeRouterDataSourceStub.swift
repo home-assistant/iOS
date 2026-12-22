@@ -11,7 +11,13 @@ final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
     /// The views of the home dashboard.
     var homeViews: Set<String> = ["overview", "areas-kitchen", "lights"]
     /// The user's dashboards, by their address, with their views. One with no views cannot be drawn.
-    var dashboards: [String: [String]] = ["lovelace": ["rooms", "garden"], "generated": []]
+    var dashboards: [String: [String]] = ["lovelace": ["rooms", "garden"], "generated": [], "places": []]
+    /// The built-in pages the server has, by their panel.
+    var builtInPages: [String: NativeDashboardLocation] = [
+        "energy": .energy, "history": .history, "logbook": .logbook, "todo": .todo, "profile": .profile,
+    ]
+    /// The dashboards that turn out to be the map once they are read.
+    var maps: Set<String> = ["places"]
     private(set) var loaded: Set<String> = []
 
     func hasView(atPath viewPath: String) -> Bool {
@@ -23,11 +29,17 @@ final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
             return .home(viewPath: viewPath)
         }
         let components = (address ?? "").split(separator: "/").map(String.init)
-        guard let urlPath = components.first else {
+        guard let urlPath = components.first?.split(separator: "?").first.map(String.init) else {
             return nil
+        }
+        if let page = builtInPages[urlPath] {
+            return page
         }
         guard dashboards[urlPath] != nil else {
             return nil
+        }
+        if maps.contains(urlPath), loaded.contains(urlPath) {
+            return .map
         }
         return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
     }

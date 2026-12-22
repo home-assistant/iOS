@@ -49,6 +49,9 @@ final class NativeTabBarViewModel: ObservableObject {
             self?.overlayState.currentPath = address
         }
         nativeHome.router.didMove(to: overlayState.currentPath)
+        nativeHome.onLogOut = { [weak self] in
+            self?.showServerSettings()
+        }
         return nativeHome
     }()
 
@@ -256,6 +259,22 @@ final class NativeTabBarViewModel: ObservableObject {
         let itemId = itemId(forPath: address)
         let item = (mainItems + fixedItems + hiddenSidebarItems).first { $0.id == itemId }
         return (address, item?.title ?? address ?? "")
+    }
+
+    /// Opens the app's settings, where its servers are, over everything else: the profile asks for
+    /// them from a page that may itself be presented (the More page's cover), which would hide them.
+    func showServerSettings() {
+        if isShowingMorePage {
+            closeMorePage()
+        }
+        appCoordinator().done { coordinator in
+            coordinator.dismissPresentedContent {
+                // A sheet just taken down cannot be replaced in the same turn.
+                DispatchQueue.main.async {
+                    coordinator.showSettings()
+                }
+            }
+        }
     }
 
     /// Takes the app back to the page it opens on: the first tab, with nothing pushed over it.

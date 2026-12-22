@@ -4575,8 +4575,64 @@ public enum L10n {
       public static var connecting: String { return L10n.tr("Localizable", "native_home.cache.connecting") }
     }
     public enum Calendar {
+      /// Add event
+      public static var addEvent: String { return L10n.tr("Localizable", "native_home.calendar.add_event") }
       /// All day
       public static var allDay: String { return L10n.tr("Localizable", "native_home.calendar.all_day") }
+      /// Calendar
+      public static var calendar: String { return L10n.tr("Localizable", "native_home.calendar.calendar") }
+      /// My calendars
+      public static var calendars: String { return L10n.tr("Localizable", "native_home.calendar.calendars") }
+      /// Delete event
+      public static var deleteEvent: String { return L10n.tr("Localizable", "native_home.calendar.delete_event") }
+      /// Do you want to delete this event?
+      public static var deletePrompt: String { return L10n.tr("Localizable", "native_home.calendar.delete_prompt") }
+      /// Description
+      public static var description: String { return L10n.tr("Localizable", "native_home.calendar.description") }
+      /// Edit event
+      public static var editEvent: String { return L10n.tr("Localizable", "native_home.calendar.edit_event") }
+      /// End
+      public static var end: String { return L10n.tr("Localizable", "native_home.calendar.end") }
+      /// Location
+      public static var location: String { return L10n.tr("Localizable", "native_home.calendar.location") }
+      /// There are no calendars.
+      public static var noCalendars: String { return L10n.tr("Localizable", "native_home.calendar.no_calendars") }
+      /// No events
+      public static var noEvents: String { return L10n.tr("Localizable", "native_home.calendar.no_events") }
+      /// Which events do you want to delete?
+      public static var recurringDeletePrompt: String { return L10n.tr("Localizable", "native_home.calendar.recurring_delete_prompt") }
+      /// Which events do you want to update?
+      public static var recurringUpdatePrompt: String { return L10n.tr("Localizable", "native_home.calendar.recurring_update_prompt") }
+      /// Repeat
+      public static var `repeat`: String { return L10n.tr("Localizable", "native_home.calendar.repeat") }
+      /// Custom
+      public static var repeatCustom: String { return L10n.tr("Localizable", "native_home.calendar.repeat_custom") }
+      /// Daily
+      public static var repeatDaily: String { return L10n.tr("Localizable", "native_home.calendar.repeat_daily") }
+      /// Repeat interval: %li
+      public static func repeatInterval(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.calendar.repeat_interval", p1)
+      }
+      /// Monthly
+      public static var repeatMonthly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_monthly") }
+      /// No repeat
+      public static var repeatNone: String { return L10n.tr("Localizable", "native_home.calendar.repeat_none") }
+      /// Weekly
+      public static var repeatWeekly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_weekly") }
+      /// Yearly
+      public static var repeatYearly: String { return L10n.tr("Localizable", "native_home.calendar.repeat_yearly") }
+      /// Save event
+      public static var save: String { return L10n.tr("Localizable", "native_home.calendar.save") }
+      /// Start
+      public static var start: String { return L10n.tr("Localizable", "native_home.calendar.start") }
+      /// Summary
+      public static var summary: String { return L10n.tr("Localizable", "native_home.calendar.summary") }
+      /// Tentative
+      public static var tentative: String { return L10n.tr("Localizable", "native_home.calendar.tentative") }
+      /// This and all future events
+      public static var thisAndFuture: String { return L10n.tr("Localizable", "native_home.calendar.this_and_future") }
+      /// Only this event
+      public static var thisEvent: String { return L10n.tr("Localizable", "native_home.calendar.this_event") }
       /// Today
       public static var today: String { return L10n.tr("Localizable", "native_home.calendar.today") }
     }
@@ -4758,6 +4814,20 @@ public enum L10n {
       /// Debug
       public static var title: String { return L10n.tr("Localizable", "native_home.debug.title") }
     }
+    public enum Discovered {
+      /// Add
+      public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
+      /// Adding a device
+      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
+      /// Ignore
+      public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
+      /// No devices were discovered
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered.none") }
+      /// Open device page
+      public static var openConfigurationUrl: String { return L10n.tr("Localizable", "native_home.discovered.open_configuration_url") }
+      /// Discovered
+      public static var title: String { return L10n.tr("Localizable", "native_home.discovered.title") }
+    }
     public enum DiscoveredDevices {
       /// No devices to add
       public static var `none`: String { return L10n.tr("Localizable", "native_home.discovered_devices.none") }
@@ -4772,6 +4842,236 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.discovered_devices.count.other", p1)
         }
+      }
+    }
+    public enum Energy {
+      /// Battery
+      public static var battery: String { return L10n.tr("Localizable", "native_home.energy.battery") }
+      /// Individual devices
+      public static var devices: String { return L10n.tr("Localizable", "native_home.energy.devices") }
+      /// Energy distribution
+      public static var distribution: String { return L10n.tr("Localizable", "native_home.energy.distribution") }
+      /// The energy statistics could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.energy.failed") }
+      /// Gas
+      public static var gas: String { return L10n.tr("Localizable", "native_home.energy.gas") }
+      /// Grid
+      public static var grid: String { return L10n.tr("Localizable", "native_home.energy.grid") }
+      /// Home
+      public static var home: String { return L10n.tr("Localizable", "native_home.energy.home") }
+      /// The energy dashboard has not been set up yet. Setting it up has no native version yet.
+      public static var notSetUp: String { return L10n.tr("Localizable", "native_home.energy.not_set_up") }
+      /// Solar
+      public static var solar: String { return L10n.tr("Localizable", "native_home.energy.solar") }
+      /// Total
+      public static var total: String { return L10n.tr("Localizable", "native_home.energy.total") }
+      /// Totals
+      public static var totals: String { return L10n.tr("Localizable", "native_home.energy.totals") }
+      /// Electricity
+      public static var usage: String { return L10n.tr("Localizable", "native_home.energy.usage") }
+      /// Water
+      public static var water: String { return L10n.tr("Localizable", "native_home.energy.water") }
+      public enum Balance {
+        /// Total energy exported: %@
+        public static func exported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.exported", String(describing: p1))
+        }
+        /// Total energy imported: %@
+        public static func imported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.imported", String(describing: p1))
+        }
+        /// Net energy exported: %@
+        public static func netExport(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.net_export", String(describing: p1))
+        }
+        /// Net energy imported: %@
+        public static func netImport(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.balance.net_import", String(describing: p1))
+        }
+      }
+      public enum Card {
+        /// Individual devices detail
+        public static var devicesDetail: String { return L10n.tr("Localizable", "native_home.energy.card.devices_detail") }
+        /// Energy flow
+        public static var energyFlow: String { return L10n.tr("Localizable", "native_home.energy.card.energy_flow") }
+        /// Gas consumption
+        public static var gasConsumption: String { return L10n.tr("Localizable", "native_home.energy.card.gas_consumption") }
+        /// Gas flow
+        public static var gasFlow: String { return L10n.tr("Localizable", "native_home.energy.card.gas_flow") }
+        /// Current gas flow
+        public static var gasFlowNow: String { return L10n.tr("Localizable", "native_home.energy.card.gas_flow_now") }
+        /// Grid energy balance
+        public static var gridBalance: String { return L10n.tr("Localizable", "native_home.energy.card.grid_balance") }
+        /// Current power flow
+        public static var powerFlow: String { return L10n.tr("Localizable", "native_home.energy.card.power_flow") }
+        /// Power profile
+        public static var powerProfile: String { return L10n.tr("Localizable", "native_home.energy.card.power_profile") }
+        /// Solar production
+        public static var solarProduction: String { return L10n.tr("Localizable", "native_home.energy.card.solar_production") }
+        /// Water consumption
+        public static var waterConsumption: String { return L10n.tr("Localizable", "native_home.energy.card.water_consumption") }
+        /// Water flow
+        public static var waterFlow: String { return L10n.tr("Localizable", "native_home.energy.card.water_flow") }
+        /// Current water flow
+        public static var waterFlowNow: String { return L10n.tr("Localizable", "native_home.energy.card.water_flow_now") }
+      }
+      public enum Compare {
+        /// You are comparing the period %@ with the period %@
+        public static func info(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.compare.info", String(describing: p1), String(describing: p2))
+        }
+      }
+      public enum Date {
+        /// Combine sources
+        public static var combineSources: String { return L10n.tr("Localizable", "native_home.energy.date.combine_sources") }
+        /// Compare data
+        public static var compare: String { return L10n.tr("Localizable", "native_home.energy.date.compare") }
+        /// Download data
+        public static var downloadData: String { return L10n.tr("Localizable", "native_home.energy.date.download_data") }
+        /// Last 12 months
+        public static var last12Months: String { return L10n.tr("Localizable", "native_home.energy.date.last12_months") }
+        /// Last 365 days
+        public static var last365Days: String { return L10n.tr("Localizable", "native_home.energy.date.last365_days") }
+        /// More options
+        public static var moreOptions: String { return L10n.tr("Localizable", "native_home.energy.date.more_options") }
+        /// Next
+        public static var next: String { return L10n.tr("Localizable", "native_home.energy.date.next") }
+        /// Now
+        public static var now: String { return L10n.tr("Localizable", "native_home.energy.date.now") }
+        /// Previous
+        public static var previous: String { return L10n.tr("Localizable", "native_home.energy.date.previous") }
+        /// Select time period
+        public static var selectPeriod: String { return L10n.tr("Localizable", "native_home.energy.date.select_period") }
+        /// This quarter
+        public static var thisQuarter: String { return L10n.tr("Localizable", "native_home.energy.date.this_quarter") }
+      }
+      public enum Gauge {
+        /// Entity not found
+        public static var entityNotFound: String { return L10n.tr("Localizable", "native_home.energy.gauge.entity_not_found") }
+        /// Low-carbon electricity consumed
+        public static var lowCarbonConsumed: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_consumed") }
+        /// Consumed low-carbon electricity couldn't be calculated
+        public static var lowCarbonNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_not_calculated") }
+        /// This card indicates how much of the electricity consumed by your home was generated using non-fossil fuels like solar, wind, and nuclear. The higher, the better!
+        public static var lowCarbonTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.low_carbon_tooltip") }
+        /// Net imported from the grid
+        public static var netConsumedGrid: String { return L10n.tr("Localizable", "native_home.energy.gauge.net_consumed_grid") }
+        /// Net exported to the grid
+        public static var netReturnedGrid: String { return L10n.tr("Localizable", "native_home.energy.gauge.net_returned_grid") }
+        /// If the needle is in the purple, you exported more energy to the grid than you imported from it. If it's in the blue, you imported more energy from the grid than you exported.
+        public static var neutralityColors: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_colors") }
+        /// Grid neutrality could not be calculated
+        public static var neutralityNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_not_calculated") }
+        /// This card indicates your grid energy usage.
+        public static var neutralityTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.neutrality_tooltip") }
+        /// You have not produced any solar energy
+        public static var notProducedSolar: String { return L10n.tr("Localizable", "native_home.energy.gauge.not_produced_solar") }
+        /// Self-consumed solar energy
+        public static var selfConsumedSolar: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_consumed_solar") }
+        /// Self-sufficiency
+        public static var selfSufficiency: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency") }
+        /// Self-sufficiency couldn't be calculated
+        public static var selfSufficiencyNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency_not_calculated") }
+        /// This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).
+        public static var selfSufficiencyTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.self_sufficiency_tooltip") }
+        /// If this number is typically very low, indicating excess solar production, you might want to consider charging a home battery or electric car from your solar panels at times of high solar production.
+        public static var solarConsumedBatteryTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_battery_tooltip") }
+        /// Self-consumed solar energy couldn't be calculated
+        public static var solarConsumedNotCalculated: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_not_calculated") }
+        /// This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid.
+        public static var solarConsumedTooltip: String { return L10n.tr("Localizable", "native_home.energy.gauge.solar_consumed_tooltip") }
+      }
+      public enum Graph {
+        /// Change chart type
+        public static var changeChartType: String { return L10n.tr("Localizable", "native_home.energy.graph.change_chart_type") }
+        /// Net grid cost %@
+        public static func netCost(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.net_cost", String(describing: p1))
+        }
+        /// There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard.
+        public static var noData: String { return L10n.tr("Localizable", "native_home.energy.graph.no_data") }
+        /// There is no data for this period.
+        public static var noDataPeriod: String { return L10n.tr("Localizable", "native_home.energy.graph.no_data_period") }
+        /// Production %@
+        public static func production(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.production", String(describing: p1))
+        }
+        /// Total %@
+        public static func total(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.total", String(describing: p1))
+        }
+        /// Total produced %@
+        public static func totalProduced(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.graph.total_produced", String(describing: p1))
+        }
+      }
+      public enum Phrase {
+        /// Battery total
+        public static var batteryTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.battery_total") }
+        /// Gas total
+        public static var gasTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.gas_total") }
+        /// Grid total
+        public static var gridTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.grid_total") }
+        /// Low-carbon
+        public static var lowCarbon: String { return L10n.tr("Localizable", "native_home.energy.phrase.low_carbon") }
+        /// %@ charged
+        public static func namedBatteryCharged(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_battery_charged", String(describing: p1))
+        }
+        /// %@ discharged
+        public static func namedBatteryDischarged(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_battery_discharged", String(describing: p1))
+        }
+        /// %@ consumed
+        public static func namedGridConsumed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_consumed", String(describing: p1))
+        }
+        /// %@ exported
+        public static func namedGridExported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_exported", String(describing: p1))
+        }
+        /// %@ imported
+        public static func namedGridImported(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.named_grid_imported", String(describing: p1))
+        }
+        /// Over-reported consumption
+        public static var overReportedConsumption: String { return L10n.tr("Localizable", "native_home.energy.phrase.over_reported_consumption") }
+        /// Solar total
+        public static var solarTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.solar_total") }
+        /// Total costs
+        public static var totalCosts: String { return L10n.tr("Localizable", "native_home.energy.phrase.total_costs") }
+        /// %@ (untracked)
+        public static func untracked(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.energy.phrase.untracked", String(describing: p1))
+        }
+        /// Untracked consumption
+        public static var untrackedConsumption: String { return L10n.tr("Localizable", "native_home.energy.phrase.untracked_consumption") }
+        /// Water total
+        public static var waterTotal: String { return L10n.tr("Localizable", "native_home.energy.phrase.water_total") }
+      }
+      public enum Table {
+        /// Cost
+        public static var cost: String { return L10n.tr("Localizable", "native_home.energy.table.cost") }
+        /// Energy
+        public static var energy: String { return L10n.tr("Localizable", "native_home.energy.table.energy") }
+        /// Previous cost
+        public static var previousCost: String { return L10n.tr("Localizable", "native_home.energy.table.previous_cost") }
+        /// Previous energy
+        public static var previousEnergy: String { return L10n.tr("Localizable", "native_home.energy.table.previous_energy") }
+        /// Source
+        public static var source: String { return L10n.tr("Localizable", "native_home.energy.table.source") }
+      }
+      public enum View {
+        /// Electricity
+        public static var electricity: String { return L10n.tr("Localizable", "native_home.energy.view.electricity") }
+        /// Gas
+        public static var gas: String { return L10n.tr("Localizable", "native_home.energy.view.gas") }
+        /// Now
+        public static var now: String { return L10n.tr("Localizable", "native_home.energy.view.now") }
+        /// Summary
+        public static var summary: String { return L10n.tr("Localizable", "native_home.energy.view.summary") }
+        /// Water
+        public static var water: String { return L10n.tr("Localizable", "native_home.energy.view.water") }
       }
     }
     public enum Error {
@@ -4933,8 +5233,94 @@ public enum L10n {
       }
     }
     public enum History {
+      /// Change sources
+      public static var changeSources: String { return L10n.tr("Localizable", "native_home.history.change_sources") }
+      /// Clear filter
+      public static var clearFilter: String { return L10n.tr("Localizable", "native_home.history.clear_filter") }
+      /// The history could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.history.failed") }
       /// No state history found.
       public static var noHistory: String { return L10n.tr("Localizable", "native_home.history.no_history") }
+      /// No history for the current selection. Try changing the targets, filters, or time range.
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.history.no_results") }
+      /// No results found
+      public static var noResultsTitle: String { return L10n.tr("Localizable", "native_home.history.no_results_title") }
+      /// No targets selected
+      public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.no_targets") }
+      /// Sources
+      public static var sources: String { return L10n.tr("Localizable", "native_home.history.sources") }
+      /// Sources: %li
+      public static func sourcesCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.history.sources_count", p1)
+      }
+      /// Select areas, devices, entities or labels to see their history
+      public static var startSearch: String { return L10n.tr("Localizable", "native_home.history.start_search") }
+      /// Nothing to show yet
+      public static var startSearchTitle: String { return L10n.tr("Localizable", "native_home.history.start_search_title") }
+      public enum Range {
+        /// Last 12 hours
+        public static var last12Hours: String { return L10n.tr("Localizable", "native_home.history.range.last12_hours") }
+        /// Last 24 hours
+        public static var last24Hours: String { return L10n.tr("Localizable", "native_home.history.range.last24_hours") }
+        /// Last 30 days
+        public static var last30Days: String { return L10n.tr("Localizable", "native_home.history.range.last30_days") }
+        /// Last 7 days
+        public static var last7Days: String { return L10n.tr("Localizable", "native_home.history.range.last7_days") }
+        /// Last hour
+        public static var lastHour: String { return L10n.tr("Localizable", "native_home.history.range.last_hour") }
+        /// Select
+        public static var select: String { return L10n.tr("Localizable", "native_home.history.range.select") }
+        /// This month
+        public static var thisMonth: String { return L10n.tr("Localizable", "native_home.history.range.this_month") }
+        /// This week
+        public static var thisWeek: String { return L10n.tr("Localizable", "native_home.history.range.this_week") }
+        /// This year
+        public static var thisYear: String { return L10n.tr("Localizable", "native_home.history.range.this_year") }
+        /// Time from
+        public static var timeFrom: String { return L10n.tr("Localizable", "native_home.history.range.time_from") }
+        /// Time to
+        public static var timeTo: String { return L10n.tr("Localizable", "native_home.history.range.time_to") }
+        /// Today
+        public static var today: String { return L10n.tr("Localizable", "native_home.history.range.today") }
+        /// Yesterday
+        public static var yesterday: String { return L10n.tr("Localizable", "native_home.history.range.yesterday") }
+      }
+      public enum ShowResults {
+        /// Show %li result
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.history.show_results.one", p1)
+        }
+        /// Show %li results
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.history.show_results.other", p1)
+        }
+      }
+      public enum Target {
+        /// Add target
+        public static var add: String { return L10n.tr("Localizable", "native_home.history.target.add") }
+        /// Areas
+        public static var areas: String { return L10n.tr("Localizable", "native_home.history.target.areas") }
+        /// Devices
+        public static var devices: String { return L10n.tr("Localizable", "native_home.history.target.devices") }
+        /// Entities
+        public static var entities: String { return L10n.tr("Localizable", "native_home.history.target.entities") }
+        /// Labels
+        public static var labels: String { return L10n.tr("Localizable", "native_home.history.target.labels") }
+        /// No targets
+        public static var noTargets: String { return L10n.tr("Localizable", "native_home.history.target.no_targets") }
+        /// Remove
+        public static var remove: String { return L10n.tr("Localizable", "native_home.history.target.remove") }
+        public enum EntitiesCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.history.target.entities_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.history.target.entities_count.other", p1)
+          }
+        }
+      }
     }
     public enum Lights {
       /// Off
@@ -4971,12 +5357,18 @@ public enum L10n {
       public static var empty: String { return L10n.tr("Localizable", "native_home.logbook.empty") }
       /// Event detected
       public static var eventDetected: String { return L10n.tr("Localizable", "native_home.logbook.event_detected") }
+      /// The logbook could not be read.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.logbook.failed") }
       /// Home Assistant starting
       public static var homeAssistantStarting: String { return L10n.tr("Localizable", "native_home.logbook.home_assistant_starting") }
       /// Home Assistant stopping
       public static var homeAssistantStopping: String { return L10n.tr("Localizable", "native_home.logbook.home_assistant_stopping") }
       /// Manual event received
       public static var manualEvent: String { return L10n.tr("Localizable", "native_home.logbook.manual_event") }
+      /// No activity for the current selection. Try changing the targets, filters, or time range.
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.logbook.no_results") }
+      /// Showing all activity. Add targets to narrow it down.
+      public static var noTargets: String { return L10n.tr("Localizable", "native_home.logbook.no_targets") }
       /// Pressed
       public static var pressed: String { return L10n.tr("Localizable", "native_home.logbook.pressed") }
       /// Ran
@@ -5019,8 +5411,40 @@ public enum L10n {
       }
     }
     public enum Map {
+      /// Activity
+      public static var activity: String { return L10n.tr("Localizable", "native_home.map.activity") }
+      /// Activity couldn't be loaded
+      public static var activityUnavailable: String { return L10n.tr("Localizable", "native_home.map.activity_unavailable") }
+      /// Back
+      public static var back: String { return L10n.tr("Localizable", "native_home.map.back") }
+      /// Devices
+      public static var devices: String { return L10n.tr("Localizable", "native_home.map.devices") }
+      /// Directions
+      public static var directions: String { return L10n.tr("Localizable", "native_home.map.directions") }
+      /// Me
+      public static var me: String { return L10n.tr("Localizable", "native_home.map.me") }
+      /// No recent activity
+      public static var noActivity: String { return L10n.tr("Localizable", "native_home.map.no_activity") }
+      /// No one here
+      public static var noOneHere: String { return L10n.tr("Localizable", "native_home.map.no_one_here") }
+      /// 1 person
+      public static var onePerson: String { return L10n.tr("Localizable", "native_home.map.one_person") }
+      /// People
+      public static var people: String { return L10n.tr("Localizable", "native_home.map.people") }
+      /// %li people
+      public static func peopleCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.map.people_count", p1)
+      }
       /// Reset focus
       public static var resetFocus: String { return L10n.tr("Localizable", "native_home.map.reset_focus") }
+      /// Settings
+      public static var settings: String { return L10n.tr("Localizable", "native_home.map.settings") }
+      /// People, devices and zones
+      public static var showList: String { return L10n.tr("Localizable", "native_home.map.show_list") }
+      /// Show more
+      public static var showMore: String { return L10n.tr("Localizable", "native_home.map.show_more") }
+      /// Zones
+      public static var zones: String { return L10n.tr("Localizable", "native_home.map.zones") }
     }
     public enum Media {
       /// Browse media
@@ -5053,6 +5477,26 @@ public enum L10n {
       public static var volumeMute: String { return L10n.tr("Localizable", "native_home.media.volume_mute") }
       /// Volume up
       public static var volumeUp: String { return L10n.tr("Localizable", "native_home.media.volume_up") }
+    }
+    public enum MediaBrowser {
+      /// Choose player
+      public static var choosePlayer: String { return L10n.tr("Localizable", "native_home.media_browser.choose_player") }
+      /// Media browsing error
+      public static var error: String { return L10n.tr("Localizable", "native_home.media_browser.error") }
+      /// No items
+      public static var noItems: String { return L10n.tr("Localizable", "native_home.media_browser.no_items") }
+      /// Hidden because the selected player can't play them: %li
+      public static func notShown(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.media_browser.not_shown", p1)
+      }
+      /// Nothing playing
+      public static var nothingPlaying: String { return L10n.tr("Localizable", "native_home.media_browser.nothing_playing") }
+      /// Play
+      public static var play: String { return L10n.tr("Localizable", "native_home.media_browser.play") }
+      /// Try again
+      public static var retry: String { return L10n.tr("Localizable", "native_home.media_browser.retry") }
+      /// This device
+      public static var thisDevice: String { return L10n.tr("Localizable", "native_home.media_browser.this_device") }
     }
     public enum Menu {
       /// Assist
@@ -5522,6 +5966,266 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "native_home.other_devices.all_organized.title") }
       }
     }
+    public enum Profile {
+      /// Accent color
+      public static var accentColor: String { return L10n.tr("Localizable", "native_home.profile.accent_color") }
+      /// Are you sure you want to delete the long-lived access token for %@?
+      public static func accessTokensConfirmDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_confirm_delete_text", String(describing: p1))
+      }
+      /// Delete long-lived access token?
+      public static var accessTokensConfirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_confirm_delete_title") }
+      /// Create token
+      public static var accessTokensCreate: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_create") }
+      /// Failed to create the access token.
+      public static var accessTokensCreateFailed: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_create_failed") }
+      /// Created %@
+      public static func accessTokensCreated(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_created", String(describing: p1))
+      }
+      /// Token created: %@
+      public static func accessTokensCreatedTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.access_tokens_created_title", String(describing: p1))
+      }
+      /// Failed to delete the access token.
+      public static var accessTokensDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_delete_failed") }
+      /// Create long-lived access tokens to allow your scripts to interact with your Home Assistant instance. Each token will be valid for 10 years from creation. The following long-lived access tokens are currently active.
+      public static var accessTokensDescription: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_description") }
+      /// You have no long-lived access tokens yet.
+      public static var accessTokensEmpty: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_empty") }
+      /// Generate QR code
+      public static var accessTokensGenerateQrCode: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_generate_qr_code") }
+      /// Long-lived access tokens
+      public static var accessTokensHeader: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_header") }
+      /// Learn how to make authenticated requests.
+      public static var accessTokensLearnMore: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_learn_more") }
+      /// Name
+      public static var accessTokensName: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_name") }
+      /// A token with this name already exists.
+      public static var accessTokensNameExists: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_name_exists") }
+      /// Copy your access token. It will not be shown again.
+      public static var accessTokensPromptCopy: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_prompt_copy") }
+      /// Change password
+      public static var changePassword: String { return L10n.tr("Localizable", "native_home.profile.change_password") }
+      /// Confirm new password
+      public static var changePasswordConfirm: String { return L10n.tr("Localizable", "native_home.profile.change_password_confirm") }
+      /// Current password
+      public static var changePasswordCurrent: String { return L10n.tr("Localizable", "native_home.profile.change_password_current") }
+      /// Not all devices could be logged out
+      public static var changePasswordDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.change_password_delete_failed") }
+      /// Do you want to log out from all devices?
+      public static var changePasswordLogOutAll: String { return L10n.tr("Localizable", "native_home.profile.change_password_log_out_all") }
+      /// This will require you to log in again on all devices with your new password, including this one.
+      public static var changePasswordLogOutAllText: String { return L10n.tr("Localizable", "native_home.profile.change_password_log_out_all_text") }
+      /// Entered new password values do not match
+      public static var changePasswordMismatch: String { return L10n.tr("Localizable", "native_home.profile.change_password_mismatch") }
+      /// New password
+      public static var changePasswordNew: String { return L10n.tr("Localizable", "native_home.profile.change_password_new") }
+      /// New password must be different than current password
+      public static var changePasswordNewIsOld: String { return L10n.tr("Localizable", "native_home.profile.change_password_new_is_old") }
+      /// Submit
+      public static var changePasswordSubmit: String { return L10n.tr("Localizable", "native_home.profile.change_password_submit") }
+      /// Password changed successfully
+      public static var changePasswordSuccess: String { return L10n.tr("Localizable", "native_home.profile.change_password_success") }
+      /// Copied to clipboard
+      public static var copied: String { return L10n.tr("Localizable", "native_home.profile.copied") }
+      /// Copy
+      public static var copy: String { return L10n.tr("Localizable", "native_home.profile.copy") }
+      /// You are currently logged in as %@.
+      public static func currentUser(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.current_user", String(describing: p1))
+      }
+      /// Change the order and hide items from the sidebar
+      public static var customizeSidebar: String { return L10n.tr("Localizable", "native_home.profile.customize_sidebar") }
+      /// Dashboard
+      public static var dashboard: String { return L10n.tr("Localizable", "native_home.profile.dashboard") }
+      /// Climate
+      public static var dashboardClimate: String { return L10n.tr("Localizable", "native_home.profile.dashboard_climate") }
+      /// Pick a default dashboard to show.
+      public static var dashboardDescription: String { return L10n.tr("Localizable", "native_home.profile.dashboard_description") }
+      /// Energy
+      public static var dashboardEnergy: String { return L10n.tr("Localizable", "native_home.profile.dashboard_energy") }
+      /// Overview
+      public static var dashboardHome: String { return L10n.tr("Localizable", "native_home.profile.dashboard_home") }
+      /// Lights
+      public static var dashboardLight: String { return L10n.tr("Localizable", "native_home.profile.dashboard_light") }
+      /// Overview
+      public static var dashboardLovelace: String { return L10n.tr("Localizable", "native_home.profile.dashboard_lovelace") }
+      /// Maintenance
+      public static var dashboardMaintenance: String { return L10n.tr("Localizable", "native_home.profile.dashboard_maintenance") }
+      /// Security
+      public static var dashboardSecurity: String { return L10n.tr("Localizable", "native_home.profile.dashboard_security") }
+      /// Auto (use system settings)
+      public static var dashboardSystem: String { return L10n.tr("Localizable", "native_home.profile.dashboard_system") }
+      /// Date format
+      public static var dateFormat: String { return L10n.tr("Localizable", "native_home.profile.date_format") }
+      /// Choose how dates are formatted.
+      public static var dateFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.date_format_description") }
+      /// Day-Month-Year
+      public static var dateFormatDmy: String { return L10n.tr("Localizable", "native_home.profile.date_format_dmy") }
+      /// Month-Day-Year
+      public static var dateFormatMdy: String { return L10n.tr("Localizable", "native_home.profile.date_format_mdy") }
+      /// Year-Month-Day
+      public static var dateFormatYmd: String { return L10n.tr("Localizable", "native_home.profile.date_format_ymd") }
+      /// Delete
+      public static var delete: String { return L10n.tr("Localizable", "native_home.profile.delete") }
+      /// Delete all
+      public static var deleteAll: String { return L10n.tr("Localizable", "native_home.profile.delete_all") }
+      /// Disable
+      public static var disable: String { return L10n.tr("Localizable", "native_home.profile.disable") }
+      /// Edit
+      public static var edit: String { return L10n.tr("Localizable", "native_home.profile.edit") }
+      /// Display entity IDs in picker
+      public static var entityIdPicker: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker") }
+      /// Shows the full entity IDs when selecting entities from a menu list.
+      public static var entityIdPickerDescription: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker_description") }
+      /// First day of the week
+      public static var firstWeekday: String { return L10n.tr("Localizable", "native_home.profile.first_weekday") }
+      /// Choose the starting day for calendars.
+      public static var firstWeekdayDescription: String { return L10n.tr("Localizable", "native_home.profile.first_weekday_description") }
+      /// Auto (use language setting)
+      public static var formatLanguage: String { return L10n.tr("Localizable", "native_home.profile.format_language") }
+      /// Use system locale
+      public static var formatSystem: String { return L10n.tr("Localizable", "native_home.profile.format_system") }
+      /// General
+      public static var general: String { return L10n.tr("Localizable", "native_home.profile.general") }
+      /// Help translating
+      public static var helpTranslating: String { return L10n.tr("Localizable", "native_home.profile.help_translating") }
+      /// You are an owner.
+      public static var isOwner: String { return L10n.tr("Localizable", "native_home.profile.is_owner") }
+      /// Language
+      public static var language: String { return L10n.tr("Localizable", "native_home.profile.language") }
+      /// Localization
+      public static var localization: String { return L10n.tr("Localizable", "native_home.profile.localization") }
+      /// These settings are tied to your account and control how dates, times, and numbers are displayed.
+      public static var localizationDetail: String { return L10n.tr("Localizable", "native_home.profile.localization_detail") }
+      /// Are you sure you want to disable %@?
+      public static func mfaConfirmDisable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.mfa_confirm_disable", String(describing: p1))
+      }
+      /// Enable
+      public static var mfaEnable: String { return L10n.tr("Localizable", "native_home.profile.mfa_enable") }
+      /// Multi-factor authentication modules
+      public static var mfaHeader: String { return L10n.tr("Localizable", "native_home.profile.mfa_header") }
+      /// No
+      public static var no: String { return L10n.tr("Localizable", "native_home.profile.no") }
+      /// Number format
+      public static var numberFormat: String { return L10n.tr("Localizable", "native_home.profile.number_format") }
+      /// Choose how numbers are formatted.
+      public static var numberFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.number_format_description") }
+      /// None
+      public static var numberFormatNone: String { return L10n.tr("Localizable", "native_home.profile.number_format_none") }
+      /// Primary color
+      public static var primaryColor: String { return L10n.tr("Localizable", "native_home.profile.primary_color") }
+      /// Security
+      public static var security: String { return L10n.tr("Localizable", "native_home.profile.security") }
+      /// Server settings
+      public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }
+      /// Logging out of this server, or removing it, is done in the app's settings.
+      public static var serverSettingsText: String { return L10n.tr("Localizable", "native_home.profile.server_settings_text") }
+      /// Open the app's settings?
+      public static var serverSettingsTitle: String { return L10n.tr("Localizable", "native_home.profile.server_settings_title") }
+      /// Android app
+      public static var sessionsAndroidApp: String { return L10n.tr("Localizable", "native_home.profile.sessions_android_app") }
+      /// Are you sure you want to delete all refresh tokens? These associated devices will not have access anymore. Your current session and long-lived access tokens will not be deleted.
+      public static var sessionsConfirmDeleteAll: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_all") }
+      /// Delete all refresh tokens?
+      public static var sessionsConfirmDeleteAllTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_all_title") }
+      /// The refresh token for '%@' will be permanently deleted. This associated device will not have access anymore.
+      public static func sessionsConfirmDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_text", String(describing: p1))
+      }
+      /// Delete refresh token?
+      public static var sessionsConfirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_delete_title") }
+      /// The refresh token for '%@' will never expire. Disabling token expiration can reduce security. Only disable token expiration on devices that are infrequently used (+90 days between use).
+      public static func sessionsConfirmDisableExpirationText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_confirm_disable_expiration_text", String(describing: p1))
+      }
+      /// Disable token expiration?
+      public static var sessionsConfirmDisableExpirationTitle: String { return L10n.tr("Localizable", "native_home.profile.sessions_confirm_disable_expiration_title") }
+      /// Created %@
+      public static func sessionsCreated(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_created", String(describing: p1))
+      }
+      /// Your current session
+      public static var sessionsCurrent: String { return L10n.tr("Localizable", "native_home.profile.sessions_current") }
+      /// Delete all tokens
+      public static var sessionsDeleteAll: String { return L10n.tr("Localizable", "native_home.profile.sessions_delete_all") }
+      /// Failed to delete the refresh token.
+      public static var sessionsDeleteFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_delete_failed") }
+      /// Each refresh token represents a login session. Refresh tokens will be automatically deleted when you log out. Unused refresh tokens will be automatically deleted after 90 days. The following refresh tokens are currently active for your account.
+      public static var sessionsDescription: String { return L10n.tr("Localizable", "native_home.profile.sessions_description") }
+      /// Disable token expiration
+      public static var sessionsDisableExpiration: String { return L10n.tr("Localizable", "native_home.profile.sessions_disable_expiration") }
+      /// Failed to disable refresh token expiration
+      public static var sessionsDisableExpirationFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_disable_expiration_failed") }
+      /// Enable token expiration
+      public static var sessionsEnableExpiration: String { return L10n.tr("Localizable", "native_home.profile.sessions_enable_expiration") }
+      /// Failed to enable refresh token expiration
+      public static var sessionsEnableExpirationFailed: String { return L10n.tr("Localizable", "native_home.profile.sessions_enable_expiration_failed") }
+      /// Expires %@
+      public static func sessionsExpires(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_expires", String(describing: p1))
+      }
+      /// Refresh tokens
+      public static var sessionsHeader: String { return L10n.tr("Localizable", "native_home.profile.sessions_header") }
+      /// iOS app
+      public static var sessionsIosApp: String { return L10n.tr("Localizable", "native_home.profile.sessions_ios_app") }
+      /// Last used %@ from %@
+      public static func sessionsLastUsed(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.sessions_last_used", String(describing: p1), String(describing: p2))
+      }
+      /// Never expires
+      public static var sessionsNeverExpires: String { return L10n.tr("Localizable", "native_home.profile.sessions_never_expires") }
+      /// Has never been used
+      public static var sessionsNotUsed: String { return L10n.tr("Localizable", "native_home.profile.sessions_not_used") }
+      /// Theme
+      public static var theme: String { return L10n.tr("Localizable", "native_home.profile.theme") }
+      /// Auto
+      public static var themeAuto: String { return L10n.tr("Localizable", "native_home.profile.theme_auto") }
+      /// Dark
+      public static var themeDark: String { return L10n.tr("Localizable", "native_home.profile.theme_dark") }
+      /// Learn about themes
+      public static var themeLearnMore: String { return L10n.tr("Localizable", "native_home.profile.theme_learn_more") }
+      /// Light
+      public static var themeLight: String { return L10n.tr("Localizable", "native_home.profile.theme_light") }
+      /// Theme mode
+      public static var themeMode: String { return L10n.tr("Localizable", "native_home.profile.theme_mode") }
+      /// No themes available.
+      public static var themeNoThemes: String { return L10n.tr("Localizable", "native_home.profile.theme_no_themes") }
+      /// Reset
+      public static var themeReset: String { return L10n.tr("Localizable", "native_home.profile.theme_reset") }
+      /// Unable to save theme settings to your user profile.
+      public static var themeSaveFailed: String { return L10n.tr("Localizable", "native_home.profile.theme_save_failed") }
+      /// Use default theme
+      public static var themeUseDefault: String { return L10n.tr("Localizable", "native_home.profile.theme_use_default") }
+      /// Time format
+      public static var timeFormat: String { return L10n.tr("Localizable", "native_home.profile.time_format") }
+      /// 12 hours (AM/PM)
+      public static var timeFormat12: String { return L10n.tr("Localizable", "native_home.profile.time_format_12") }
+      /// 24 hours
+      public static var timeFormat24: String { return L10n.tr("Localizable", "native_home.profile.time_format_24") }
+      /// Choose how times are formatted.
+      public static var timeFormatDescription: String { return L10n.tr("Localizable", "native_home.profile.time_format_description") }
+      /// Time zone
+      public static var timeZone: String { return L10n.tr("Localizable", "native_home.profile.time_zone") }
+      /// Choose the time zone to use for displaying times.
+      public static var timeZoneDescription: String { return L10n.tr("Localizable", "native_home.profile.time_zone_description") }
+      /// Use your local time zone (%@)
+      public static func timeZoneLocal(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.time_zone_local", String(describing: p1))
+      }
+      /// Use server time zone (%@)
+      public static func timeZoneServer(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.time_zone_server", String(describing: p1))
+      }
+      /// User preferences
+      public static var userPreferences: String { return L10n.tr("Localizable", "native_home.profile.user_preferences") }
+      /// The following settings are tied to your account and will persist across all sessions and devices.
+      public static var userPreferencesDetail: String { return L10n.tr("Localizable", "native_home.profile.user_preferences_detail") }
+      /// Yes
+      public static var yes: String { return L10n.tr("Localizable", "native_home.profile.yes") }
+    }
     public enum RecoveryMode {
       /// Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.
       public static var description: String { return L10n.tr("Localizable", "native_home.recovery_mode.description") }
@@ -5529,10 +6233,48 @@ public enum L10n {
       public static var header: String { return L10n.tr("Localizable", "native_home.recovery_mode.header") }
     }
     public enum Repairs {
+      /// This stops working in version %@. Please address before upgrading.
+      public static func breaksInVersion(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.breaks_in_version", String(describing: p1))
+      }
+      /// %@ by %@
+      public static func createdAtBy(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.created_at_by", String(describing: p1), String(describing: p2))
+      }
+      /// Critical
+      public static var critical: String { return L10n.tr("Localizable", "native_home.repairs.critical") }
+      /// Error
+      public static var error: String { return L10n.tr("Localizable", "native_home.repairs.error") }
+      /// The repairs could not be loaded.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.repairs.failed") }
+      /// Ignore
+      public static var ignore: String { return L10n.tr("Localizable", "native_home.repairs.ignore") }
+      /// This issue was ignored in version %@.
+      public static func ignoredInVersion(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.ignored_in_version", String(describing: p1))
+      }
+      /// Ignored in version %@
+      public static func ignoredInVersionShort(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.ignored_in_version_short", String(describing: p1))
+      }
+      /// Learn more
+      public static var learnMore: String { return L10n.tr("Localizable", "native_home.repairs.learn_more") }
+      /// There are currently no repairs pending
+      public static var noRepairs: String { return L10n.tr("Localizable", "native_home.repairs.no_repairs") }
       /// No issues
       public static var `none`: String { return L10n.tr("Localizable", "native_home.repairs.none") }
+      /// Repair
+      public static var repair: String { return L10n.tr("Localizable", "native_home.repairs.repair") }
+      /// Reported by %@
+      public static func reportedBy(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.repairs.reported_by", String(describing: p1))
+      }
+      /// Show ignored repairs
+      public static var showIgnored: String { return L10n.tr("Localizable", "native_home.repairs.show_ignored") }
       /// Repairs
       public static var title: String { return L10n.tr("Localizable", "native_home.repairs.title") }
+      /// Unignore
+      public static var unignore: String { return L10n.tr("Localizable", "native_home.repairs.unignore") }
       public enum Count {
         /// %li issue
         public static func one(_ p1: Int) -> String {
@@ -5686,6 +6428,40 @@ public enum L10n {
       /// Details
       public static var details: String { return L10n.tr("Localizable", "native_home.tile.details") }
     }
+    public enum Todo {
+      /// Active
+      public static var active: String { return L10n.tr("Localizable", "native_home.todo.active") }
+      /// Add item
+      public static var addItem: String { return L10n.tr("Localizable", "native_home.todo.add_item") }
+      /// The completed items will be permanently removed from the to-do list.
+      public static var clearConfirmMessage: String { return L10n.tr("Localizable", "native_home.todo.clear_confirm_message") }
+      /// Remove completed items?
+      public static var clearConfirmTitle: String { return L10n.tr("Localizable", "native_home.todo.clear_confirm_title") }
+      /// Remove completed items
+      public static var clearItems: String { return L10n.tr("Localizable", "native_home.todo.clear_items") }
+      /// Completed
+      public static var completed: String { return L10n.tr("Localizable", "native_home.todo.completed") }
+      /// Do you want to delete this item?
+      public static var deleteConfirm: String { return L10n.tr("Localizable", "native_home.todo.delete_confirm") }
+      /// Delete item
+      public static var deleteItem: String { return L10n.tr("Localizable", "native_home.todo.delete_item") }
+      /// Description
+      public static var description: String { return L10n.tr("Localizable", "native_home.todo.description") }
+      /// Due date
+      public static var due: String { return L10n.tr("Localizable", "native_home.todo.due") }
+      /// Edit item
+      public static var editItem: String { return L10n.tr("Localizable", "native_home.todo.edit_item") }
+      /// You have no to-do items!
+      public static var noItems: String { return L10n.tr("Localizable", "native_home.todo.no_items") }
+      /// There are no to-do lists.
+      public static var noLists: String { return L10n.tr("Localizable", "native_home.todo.no_lists") }
+      /// Save item
+      public static var save: String { return L10n.tr("Localizable", "native_home.todo.save") }
+      /// Task name
+      public static var summary: String { return L10n.tr("Localizable", "native_home.todo.summary") }
+      /// Today
+      public static var today: String { return L10n.tr("Localizable", "native_home.todo.today") }
+    }
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
@@ -5757,10 +6533,36 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "native_home.unsupported_row.title") }
     }
     public enum Updates {
+      /// Check for updates
+      public static var check: String { return L10n.tr("Localizable", "native_home.updates.check") }
+      /// Apps
+      public static var groupApps: String { return L10n.tr("Localizable", "native_home.updates.group_apps") }
+      /// Home Assistant
+      public static var groupSystem: String { return L10n.tr("Localizable", "native_home.updates.group_system") }
+      /// Installing
+      public static var installing: String { return L10n.tr("Localizable", "native_home.updates.installing") }
+      /// No area
+      public static var noArea: String { return L10n.tr("Localizable", "native_home.updates.no_area") }
+      /// No new updates found
+      public static var noNewUpdates: String { return L10n.tr("Localizable", "native_home.updates.no_new_updates") }
+      /// No updates available
+      public static var noUpdates: String { return L10n.tr("Localizable", "native_home.updates.no_updates") }
       /// Up to date
       public static var `none`: String { return L10n.tr("Localizable", "native_home.updates.none") }
+      /// Not installable
+      public static var notInstallableTitle: String { return L10n.tr("Localizable", "native_home.updates.not_installable_title") }
+      /// Show skipped updates
+      public static var showSkipped: String { return L10n.tr("Localizable", "native_home.updates.show_skipped") }
+      /// Skipped
+      public static var skipped: String { return L10n.tr("Localizable", "native_home.updates.skipped") }
+      /// Skipped updates
+      public static var skippedTitle: String { return L10n.tr("Localizable", "native_home.updates.skipped_title") }
       /// Updates
       public static var title: String { return L10n.tr("Localizable", "native_home.updates.title") }
+      /// Update
+      public static var update: String { return L10n.tr("Localizable", "native_home.updates.update") }
+      /// Update all
+      public static var updateAll: String { return L10n.tr("Localizable", "native_home.updates.update_all") }
       public enum Count {
         /// %li update available
         public static func one(_ p1: Int) -> String {
@@ -5770,6 +6572,16 @@ public enum L10n {
         public static func other(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.updates.count.other", p1)
         }
+      }
+      public enum NoUpdateEntities {
+        /// You do not have any integrations that provide updates.
+        public static var message: String { return L10n.tr("Localizable", "native_home.updates.no_update_entities.message") }
+        /// Unable to check for updates
+        public static var title: String { return L10n.tr("Localizable", "native_home.updates.no_update_entities.title") }
+      }
+      public enum NotLoaded {
+        /// The integrations that provide updates are not loaded. Try again later.
+        public static var message: String { return L10n.tr("Localizable", "native_home.updates.not_loaded.message") }
       }
     }
     public enum Weather {

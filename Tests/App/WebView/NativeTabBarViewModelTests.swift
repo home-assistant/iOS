@@ -641,6 +641,24 @@ struct NativeTabBarViewModelTests {
         #expect(!sut.isShowingMorePage)
     }
 
+    @Test("The profile's server settings open over everything, the More page's cover included")
+    func serverSettingsOpenOverEverything() async throws {
+        let sut = makeFixture("serverSettings", isNativeHome: true).sut
+        let coordinator = MockAppCoordinator()
+        sut.appCoordinator = { .value(coordinator) }
+        try sut.open(item("map", in: sut))
+        #expect(sut.isShowingMorePage)
+
+        sut.nativeHome.logOut()
+        for _ in 0 ..< 50 where !coordinator.showSettingsCalled {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(!sut.isShowingMorePage)
+        #expect(coordinator.dismissPresentedContentCallCount == 1)
+        #expect(coordinator.showSettingsCalled)
+    }
+
     @Test("A summary the home dashboard opens belongs to the home dashboard's tab")
     func nativeHomeSummariesStayWithTheHomeDashboard() {
         let native = makeFixture("nativeSummaries", isNativeHome: true).sut

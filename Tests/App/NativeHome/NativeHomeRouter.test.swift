@@ -55,9 +55,9 @@ struct NativeHomeRouterTests {
     @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
         let fixture = makeFixture()
 
-        fixture.router.navigate(to: "/energy")
+        fixture.router.navigate(to: "/config")
 
-        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/energy"))
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config"))
         #expect(fixture.router.path.isEmpty)
     }
 
@@ -132,6 +132,15 @@ struct NativeHomeRouterTests {
 
         fixture.router.dismissAll()
         #expect(fixture.router.camera == nil)
+    }
+
+    @Test func somewhereElseTakesTheMapsOverviewDown() {
+        let fixture = makeFixture()
+        fixture.router.isShowingMapOverview = true
+
+        fixture.router.dismissAll()
+
+        #expect(!fixture.router.isShowingMapOverview)
     }
 
     // MARK: - What has no native version
@@ -264,6 +273,74 @@ struct NativeHomeRouterTests {
             fixture.router.unsupportedAction?.message
                 == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
         )
+    }
+
+    // MARK: - The built-in pages
+
+    @Test func aBuiltInPageIsMovedToClosingWhatIsPresentedAndKeepsTheQueryItReads() async {
+        let fixture = makeFixture()
+        fixture.router.moreInfo = DashboardMoreInfoTarget(entityId: "light.a", sourceID: nil)
+
+        fixture.router.open(address: "/history?entity_id=light.a&start_date=2026-01-01")
+        await settle()
+        #expect(fixture.router.moreInfo == nil)
+
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.open(address: "/energy?period=week")
+        await settle()
+        #expect(fixture.router.areaSheet == nil)
+
+        fixture.router.restore(address: "/todo?entity_id=todo.shopping")
+        await settle()
+
+        #expect(fixture.moves() == [
+            "/history?entity_id=light.a&start_date=2026-01-01",
+            "/energy",
+            "/todo?entity_id=todo.shopping",
+        ])
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func aTapOpensABuiltInPageAsAPageOfItsOwn() {
+        let fixture = makeFixture()
+        fixture.router.moreInfo = DashboardMoreInfoTarget(entityId: "light.a", sourceID: nil)
+
+        fixture.router.openPage("/logbook?entity_id=light.a")
+        fixture.router.openPage("/profile?tab=security")
+
+        #expect(fixture.moves() == ["/logbook?entity_id=light.a", "/profile"])
+        #expect(fixture.router.moreInfo == nil)
+        #expect(fixture.router.path.isEmpty)
+    }
+
+    @Test func aDashboardThatTurnsOutToBeTheMapIsMovedTo() async {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/places")
+        await settle()
+        #expect(fixture.moves() == ["/places"])
+        #expect(fixture.router.path.isEmpty)
+
+        let linked = makeFixture()
+        linked.router.open(address: "/places")
+        await settle()
+        #expect(linked.moves() == ["/places"])
+        #expect(linked.router.unsupportedAction == nil)
+    }
+
+    @Test func aBuiltInPageAskedForBeforeThePagesAreKnownIsNotLost() async {
+        let fixture = makeFixture()
+        fixture.dataSource.knowsThePages = false
+
+        fixture.router.restore(address: "/logbook?entity_id=light.a")
+        await settle()
+        #expect(fixture.moves().isEmpty)
+
+        fixture.dataSource.knowsThePages = true
+        fixture.router.dashboardDidChange()
+        await settle()
+
+        #expect(fixture.moves() == ["/logbook?entity_id=light.a"])
     }
 
     @Test func anEntitysLinkNamesItInItsQuery() {
