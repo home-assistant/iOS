@@ -222,6 +222,11 @@ struct HomeAssistantStandByView: View {
                 WebFrontendGesturesOverlay(onGestureAction: onGestureAction)
             }
         }
+        .background {
+            if !showsEmptyState, Current.settingsStore.localDashboardEnabled {
+                DashboardStandByOverlay.placeholder
+            }
+        }
         .background(Color(uiColor: .systemBackground))
         .overlay(alignment: .topLeading) {
             delayedSettingsButton
