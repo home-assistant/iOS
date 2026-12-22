@@ -38,6 +38,7 @@ final class WebFrontendOverlayState: ObservableObject {
     /// tab bar steps aside for it and comes back when the dialog closes or the frontend moves on to
     /// another route; see `WebViewController+OnscreenContent`.
     @Published var isMoreInfoDialogOpen = false
+    @Published var dashboardPreview: (image: UIImage, date: Date)?
 
     /// Theme color for the top status-bar inset, drawn by `HomeAssistantView` over the (always edge-to-edge)
     /// web view. Nil when there should be no themed bar — i.e. edge-to-edge / full-screen is enabled, or on
