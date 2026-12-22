@@ -544,11 +544,11 @@ final class HomeAssistantViewModel: ObservableObject {
             do {
               let node = document.querySelector("home-assistant");
               for (const tag of ["home-assistant-main", "ha-drawer", "partial-panel-resolver",
-                                 "ha-panel-lovelace", "hui-root"]) {
+                                 "ha-panel-lovelace, ha-panel-home", "hui-root"]) {
                 const next = node?.shadowRoot?.querySelector(tag) || node?.querySelector(tag);
                 if (next) node = next;
               }
-              if (node?.localName === "hui-root" && node.getBoundingClientRect().width) {
+              if (["hui-root", "ha-panel-home"].includes(node?.localName) && node.getBoundingClientRect().width) {
                 await frame();
                 await frame();
                 return true;
