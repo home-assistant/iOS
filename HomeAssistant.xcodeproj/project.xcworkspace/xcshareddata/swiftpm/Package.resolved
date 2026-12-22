@@ -1,5 +1,5 @@
 {
-  "originHash" : "fde80a33b114422d2c28b688e8733b4d2c8f33c483fc6794740d9f5f29d3cf0f",
+  "originHash" : "e275eb5befbfb83ed73ec73df475be2309e77891e7e6087e131ba1c4b9a63447",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "c24be0c9d68bc4903f616b895aae9296ae80cdb8",
         "version" : "0.4.21"
+      }
+    },
+    {
+      "identity" : "havocabularykit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HAVocabularyKit.git",
+      "state" : {
+        "revision" : "e07803ecfb5b57d6f99d590fcd009970ee52613d",
+        "version" : "0.2.0"
       }
     },
     {

@@ -38,7 +38,7 @@ public extension Domain {
         case .vacuum, .lawnMower: .sparkles
         case .weather, .sun: .cloudSun
         case .update: .arrowTriangle2Circlepath
-        case .timer, .counter: .timer
+        case .timer, .timerList, .counter: .timer
         case .button, .inputButton: .handTap
         case .number, .inputNumber: .numberCircle
         case .select, .inputSelect: .listBullet

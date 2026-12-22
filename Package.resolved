@@ -122,6 +122,14 @@
         }
       },
       {
+        "package": "havocabularykit",
+        "repositoryURL": "https://github.com/bgoncal/HAVocabularyKit.git",
+        "state": {
+          "revision": "e07803ecfb5b57d6f99d590fcd009970ee52613d",
+          "version": "0.2.0"
+        }
+      },
+      {
         "package": "interop-ios-for-google-sdks",
         "repositoryURL": "https://github.com/google/interop-ios-for-google-sdks.git",
         "state": {
