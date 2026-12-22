@@ -306,6 +306,16 @@ public class SettingsStore {
         }
     }
 
+    #if os(iOS)
+    public var localDashboardEnabled: Bool {
+        get { prefs.bool(forKey: "localDashboardEnabled") }
+        set {
+            prefs.set(newValue, forKey: "localDashboardEnabled")
+            if !newValue { LocalDashboardCache.clear() }
+        }
+    }
+    #endif
+
     /// Reopens the last page visited in the frontend when the app launches.
     /// Disabled by default (opt-in); toggled in Settings > Server Switching.
     /// Installs that predate the opt-in default keep the old behavior via
