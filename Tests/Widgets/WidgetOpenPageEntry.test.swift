@@ -13,6 +13,10 @@ import WidgetKit
 struct WidgetOpenPageEntryTests {
     // MARK: - Tiles
 
+    @Test func anEmptyEntryHasNoTiles() {
+        #expect(WidgetOpenPageEntry().tiles.isEmpty)
+    }
+
     /// The lock screen draws the sample page while widget data is hidden there. A link on it would open
     /// that page on the first server instead of the configured one (#6395).
     @Test func aSamplePageHasNoLink() {
@@ -57,6 +61,16 @@ struct WidgetOpenPageEntryTests {
     }
 
     // MARK: - Taps outside a link
+
+    /// A tap with no configuration must leave the app where it would normally open.
+    @Test @MainActor func aTapWithoutAWidgetConfigurationOpensNoURL() {
+        let activity = NSUserActivity(activityType: HAApp.openPageWidgetActivityType)
+        var openedURLs: [URL] = []
+
+        HAApp.handleOpenPageWidget(userActivity: activity) { openedURLs.append($0) }
+
+        #expect(openedURLs.isEmpty)
+    }
 
     @available(iOS 17, *)
     @Test func theConfiguredPageOpensOnItsOwnServer() throws {

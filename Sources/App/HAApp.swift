@@ -21,7 +21,9 @@ struct HAApp: App {
                 .onOpenURL { handleIncoming(url: $0) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { handleIncoming(userActivity: $0) }
                 .onContinueUserActivity(CSSearchableItemActionType) { handleIncoming(userActivity: $0) }
-                .onContinueUserActivity(Self.openPageWidgetActivityType) { handleOpenPageWidget(userActivity: $0) }
+                .onContinueUserActivity(Self.openPageWidgetActivityType) {
+                    Self.handleOpenPageWidget(userActivity: $0, open: handleIncoming(url:))
+                }
                 // SwiftUI copy of the launch screen; hides the system-splash → first-screen hand-off by
                 // morphing the splash logo into the first screen's logo before fading out.
                 .overlay { LaunchSplashOverlayView(state: .shared) }
@@ -87,11 +89,11 @@ struct HAApp: App {
     /// Opens the page the tapped widget is configured with, exactly as its link would have. Without one
     /// the app stays where it normally opens.
     @MainActor
-    private func handleOpenPageWidget(userActivity: NSUserActivity) {
+    static func handleOpenPageWidget(userActivity: NSUserActivity, open: (URL) -> Void) {
         guard #available(iOS 17, *),
               let url = userActivity.widgetConfigurationIntent(of: WidgetOpenPageAppIntent.self)?.launchURL else {
             return
         }
-        handleIncoming(url: url)
+        open(url)
     }
 }
