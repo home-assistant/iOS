@@ -4957,3 +4957,7 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.todo_list.title" = "To-do List";
 "yaml_preview.share" = "Share Contents";
 "yes_label" = "Yes";
+"local_dashboard.title" = "Save dashboard locally";
+"local_dashboard.details" = "The preview may include camera images and is available for up to 24 hours. The start page and dashboard are cached over HTTPS or over HTTP on a recognized home network. HTTP is unencrypted. Turn off to clear the local cache.";
+"local_dashboard.preview" = "Saved preview · Not live";
+"local_dashboard.close" = "Close preview";
