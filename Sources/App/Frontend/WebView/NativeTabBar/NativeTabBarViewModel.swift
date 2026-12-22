@@ -5,6 +5,9 @@ import Shared
 import SwiftUI
 
 /// Lays the list's first entries out as tabs, then More, and tracks in which tab the single web frontend shows.
+///
+/// With the App Labs native home on there is no web frontend: the tabs show the app's own pages, and
+/// "where the frontend is" is the page the app is on, which this model keeps in `overlayState`.
 @MainActor
 final class NativeTabBarViewModel: ObservableObject {
     static let maximumTabs = 4
@@ -28,6 +31,23 @@ final class NativeTabBarViewModel: ObservableObject {
     @Published private(set) var badgeTextColor: Color = .white
 
     let sidebar: MacSidebarViewModel
+    /// What the frontend reports about itself, for what is layered over it inside a tab.
+    let overlayState: WebFrontendOverlayState
+    /// The App Labs native home, which draws the tabs' pages in place of the frontend. One for the
+    /// whole bar, so moving between tabs does not load it again.
+    private(set) lazy var nativeHome: NativeHomeViewModel = {
+        let nativeHome = NativeHomeViewModel(server: sidebar.server)
+        nativeHome.usesVerticalBar = usesVerticalBar
+        // The page the app is on is this model's to keep, since the tabs follow it.
+        nativeHome.router.onMove = { [weak self] address in
+            self?.overlayState.currentPath = address
+        }
+        nativeHome.router.didMove(to: overlayState.currentPath)
+        return nativeHome
+    }()
+
+    /// Whether the App Labs native home is on, and with it no web frontend anywhere.
+    @Published private(set) var isNativeHome: Bool
     /// Opens the frontend's own quick search; the Search tab is an action, never a selected tab.
     var onQuickSearch: (() -> Void)?
     /// Opens Assist, zooming out of the given window frame when the tap has one.
@@ -37,7 +57,15 @@ final class NativeTabBarViewModel: ObservableObject {
     }
 
     /// The vertical bar draws its tabs out of process, so there is no spot on screen to zoom out of.
-    var usesVerticalBar = false
+    var usesVerticalBar = false {
+        didSet {
+            // The app's own pages draw their bar's items for the layout too.
+            if isNativeHome, nativeHome.usesVerticalBar != usesVerticalBar {
+                nativeHome.usesVerticalBar = usesVerticalBar
+            }
+        }
+    }
+
     /// The coordinator of the window this tab bar lives in, so switching servers from it stays in that window.
     var appCoordinator: () -> Guarantee<AppCoordinator> = { Current.sceneManager.appCoordinator }
 
@@ -46,7 +74,8 @@ final class NativeTabBarViewModel: ObservableObject {
     private var extras: NativeTabBarExtras
     private var mainItems: [MacSidebarItem] = []
     private var hiddenSidebarItems: [MacSidebarItem] = []
-    private var currentPath: String?
+    /// Published for the app's own pages, which are drawn from it; the frontend draws itself.
+    @Published private var currentPath: String?
     private var lastFrontendTab: NativeTabBarTab?
     private var cancellables = Set<AnyCancellable>()
 
@@ -54,12 +83,16 @@ final class NativeTabBarViewModel: ObservableObject {
         sidebar: MacSidebarViewModel,
         overlayState: WebFrontendOverlayState,
         tabBarState: NativeTabBarState? = nil,
+        nativeHomeState: NativeHomeState? = nil,
         extrasStore: NativeTabBarExtrasStore? = nil,
         servers: @escaping () -> [Server] = { Current.servers.all }
     ) {
         let tabBarState = tabBarState ?? .shared
+        let nativeHomeState = nativeHomeState ?? .shared
         let extrasStore = extrasStore ?? .shared
+        self.isNativeHome = nativeHomeState.isEnabled
         self.sidebar = sidebar
+        self.overlayState = overlayState
         self.allServers = servers
         self.extrasStore = extrasStore
         self.extras = extrasStore.extras(for: sidebar.server.identifier.rawValue)
@@ -104,10 +137,29 @@ final class NativeTabBarViewModel: ObservableObject {
         overlayState.$currentPath
             .receive(on: DispatchQueue.main)
             .sink { [weak self] path in
-                self?.currentPath = path
-                self?.syncSelectionWithCurrentPath()
+                guard let self else { return }
+                self.currentPath = path
+                syncSelectionWithCurrentPath()
+                if isNativeHome {
+                    nativeHome.router.didMove(to: path)
+                }
             }
             .store(in: &cancellables)
+
+        nativeHomeState.$isEnabled
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isEnabled in
+                guard let self else { return }
+                self.isNativeHome = isEnabled
+                // Where the web frontend was says nothing of where the app's own pages are, and
+                // the other way around: each starts from the tab that is selected.
+                self.overlayState.currentPath = nil
+                moveToSelectedTabIfNowhere()
+            }
+            .store(in: &cancellables)
+        moveToSelectedTabIfNowhere()
 
         overlayState.externalNavigationRequests
             .receive(on: DispatchQueue.main)
@@ -161,6 +213,60 @@ final class NativeTabBarViewModel: ObservableObject {
 
     var settingsItem: MacSidebarItem? {
         fixedItems.first { $0.id == MacSidebarItemsBuilder.settingsPanelPath }
+    }
+
+    // MARK: - The app's own pages
+
+    /// The page a tab shows while the native home is on: where the app is when that is in this tab,
+    /// and the tab's own page otherwise.
+    func address(for item: NativeTabBarItem) -> String? {
+        // Read where it is kept: this model's own copy follows it a turn of the run loop later.
+        if let address = overlayState.currentPath, itemId(forPath: address) == item.id {
+            return address
+        }
+        return item.sidebarItem?.navigationPath
+    }
+
+    /// The entry of the server's list of pages an address belongs to.
+    ///
+    /// With the native home on, a summary the home dashboard opens (Lights, Climate, Security) has
+    /// an address of its own (`/light`) and no entry in the list. It is a view of the home
+    /// dashboard there, so it belongs with it: opened from the Overview it stays in the Overview's
+    /// tab, instead of being a page with no tab.
+    func itemId(forPath path: String?) -> String? {
+        guard let itemId = MacSidebarItemsBuilder.itemId(forPath: path) else {
+            return nil
+        }
+        if isNativeHome, itemId != NativeHomePath.panel, NativeHomePath.viewPath(forAddress: path) != nil,
+           !(mainItems + fixedItems + hiddenSidebarItems).contains(where: { $0.id == itemId }) {
+            return NativeHomePath.panel
+        }
+        return itemId
+    }
+
+    /// The page the More tab shows once one was opened from its list, and what it is called.
+    var morePage: (address: String?, title: String) {
+        let address = overlayState.currentPath
+        let itemId = itemId(forPath: address)
+        let item = (mainItems + fixedItems + hiddenSidebarItems).first { $0.id == itemId }
+        return (address, item?.title ?? address ?? "")
+    }
+
+    /// Takes the app back to the page it opens on: the first tab, with nothing pushed over it.
+    func showRoot() {
+        nativeHome.router.popToRoot()
+        nativeHome.router.areaSheet = nil
+        if let first = tabItems.first(where: { $0.sidebarItem != nil }) {
+            didSelect(first.tab)
+        }
+    }
+
+    /// With no web frontend to say where it is, the app is on the selected tab's page until
+    /// something moves it.
+    private func moveToSelectedTabIfNowhere() {
+        guard isNativeHome, overlayState.currentPath == nil, case let .panel(id) = selection,
+              let path = tabItems.first(where: { $0.id == id })?.sidebarItem?.navigationPath else { return }
+        overlayState.currentPath = path
     }
 
     func start() {
@@ -243,7 +349,9 @@ final class NativeTabBarViewModel: ObservableObject {
         using presenter: AppSettingsPresenter?,
         zoomingFrom sourceID: String? = NativeTabBarViewModel.appSettingsTransitionID
     ) {
-        if let settings = settingsItem {
+        // Home Assistant's settings have no native version yet, and the app's own are where the
+        // native home is switched off: with it on, the gear always opens the app's.
+        if let settings = settingsItem, !isNativeHome {
             open(settings)
         } else if let presenter {
             showAppSettings(using: presenter, zoomingFrom: sourceID)
@@ -380,12 +488,13 @@ final class NativeTabBarViewModel: ObservableObject {
             lastFrontendTab = .more
         }
         syncSelectionWithCurrentPath()
+        moveToSelectedTabIfNowhere()
     }
 
     /// Follows navigation inside the visible frontend.
     private func syncSelectionWithCurrentPath() {
-        guard showsFrontend, let itemId = MacSidebarItemsBuilder.itemId(forPath: currentPath),
-              tabItems.contains(where: { $0.id == itemId }) else { return }
+        guard let itemId = itemId(forPath: currentPath), tabItems.contains(where: { $0.id == itemId }) else { return }
+        guard showsFrontend || isNativeHome else { return }
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
         selection = tab

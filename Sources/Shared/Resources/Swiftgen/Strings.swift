@@ -4532,6 +4532,8 @@ public enum L10n {
     public static var areas: String { return L10n.tr("Localizable", "native_home.areas") }
     /// Automations
     public static var automations: String { return L10n.tr("Localizable", "native_home.automations") }
+    /// Back
+    public static var back: String { return L10n.tr("Localizable", "native_home.back") }
     /// Devices
     public static var devices: String { return L10n.tr("Localizable", "native_home.devices") }
     /// Entity not found
@@ -4548,8 +4550,12 @@ public enum L10n {
     public static var scenes: String { return L10n.tr("Localizable", "native_home.scenes") }
     /// Summaries
     public static var summaries: String { return L10n.tr("Localizable", "native_home.summaries") }
+    /// Overview
+    public static var title: String { return L10n.tr("Localizable", "native_home.title") }
     /// Unnamed device
     public static var unnamedDevice: String { return L10n.tr("Localizable", "native_home.unnamed_device") }
+    /// Views
+    public static var views: String { return L10n.tr("Localizable", "native_home.views") }
     public enum Area {
       /// Area not found
       public static var notFound: String { return L10n.tr("Localizable", "native_home.area.not_found") }
@@ -4563,6 +4569,10 @@ public enum L10n {
         /// This is a blank canvas
         public static var title: String { return L10n.tr("Localizable", "native_home.area.no_devices.title") }
       }
+    }
+    public enum Cache {
+      /// Showing saved data. Connecting…
+      public static var connecting: String { return L10n.tr("Localizable", "native_home.cache.connecting") }
     }
     public enum Calendar {
       /// All day
@@ -4712,6 +4722,22 @@ public enum L10n {
       /// Usage Prediction integration is not loaded.
       public static var notLoaded: String { return L10n.tr("Localizable", "native_home.common_controls.not_loaded") }
     }
+    public enum Configuration {
+      public enum ViewPicker {
+        /// Bottom tab menu picker
+        public static var bottomMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_menu") }
+        /// Bottom segmented picker
+        public static var bottomSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_segmented") }
+        /// Where a dashboard with several views lets you go between them.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.footer") }
+        /// Dashboard views
+        public static var header: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.header") }
+        /// Menu from the title
+        public static var titleMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.title_menu") }
+        /// Segmented picker at the top
+        public static var topSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.top_segmented") }
+      }
+    }
     public enum Confirmation {
       /// Are you sure you want to run action “%@”?
       public static func action(_ p1: Any) -> String {
@@ -4741,6 +4767,12 @@ public enum L10n {
           return L10n.tr("Localizable", "native_home.discovered_devices.count.other", p1)
         }
       }
+    }
+    public enum Error {
+      /// Try again
+      public static var retry: String { return L10n.tr("Localizable", "native_home.error.retry") }
+      /// Could not load your home
+      public static var title: String { return L10n.tr("Localizable", "native_home.error.title") }
     }
     public enum Feature {
       /// Cover favorite positions
@@ -5015,6 +5047,18 @@ public enum L10n {
       public static var volumeMute: String { return L10n.tr("Localizable", "native_home.media.volume_mute") }
       /// Volume up
       public static var volumeUp: String { return L10n.tr("Localizable", "native_home.media.volume_up") }
+    }
+    public enum Menu {
+      /// Assist
+      public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
+      /// Edit area
+      public static var editArea: String { return L10n.tr("Localizable", "native_home.menu.edit_area") }
+      /// Edit dashboard
+      public static var editDashboard: String { return L10n.tr("Localizable", "native_home.menu.edit_dashboard") }
+      /// Edit overview
+      public static var editOverview: String { return L10n.tr("Localizable", "native_home.menu.edit_overview") }
+      /// More
+      public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
     }
     public enum MoreInfo {
       /// Activity
@@ -5639,6 +5683,10 @@ public enum L10n {
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
+      /// The page of a device
+      public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
+      /// Editing a dashboard
+      public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
       /// Copying favorites to other entities
       public static var favoritesCopy: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_copy") }
       /// Editing favorites
@@ -5659,12 +5707,36 @@ public enum L10n {
       public static var vacuumAreaMapping: String { return L10n.tr("Localizable", "native_home.unavailable.vacuum_area_mapping") }
       /// Voice assistants settings
       public static var voiceAssistants: String { return L10n.tr("Localizable", "native_home.unavailable.voice_assistants") }
+      public enum Page {
+        /// This page has no native version yet.
+        public static var message: String { return L10n.tr("Localizable", "native_home.unavailable.page.message") }
+        /// This dashboard is generated by a strategy that has no native version yet.
+        public static var strategyDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.page.strategy_dashboard") }
+      }
     }
     public enum Unsupported {
+      /// The “%@” action has no native version yet.
+      public static func action(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.action", String(describing: p1))
+      }
       /// The “%@” feature has no native version yet.
       public static func cardFeature(_ p1: Any) -> String {
         return L10n.tr("Localizable", "native_home.unsupported.card_feature", String(describing: p1))
       }
+      /// “%@” has no native details yet.
+      public static func details(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.details", String(describing: p1))
+      }
+      /// “%@” is not available natively yet.
+      public static func feature(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.feature", String(describing: p1))
+      }
+      /// The page “%@” is not available natively yet.
+      public static func page(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.unsupported.page", String(describing: p1))
+      }
+      /// Not available natively yet
+      public static var title: String { return L10n.tr("Localizable", "native_home.unsupported.title") }
     }
     public enum UnsupportedCard {
       /// The "%@" card has no native version yet.
@@ -6952,6 +7024,44 @@ public enum L10n {
         public static var footer: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.footer") }
         /// Native sidebar
         public static var title: String { return L10n.tr("Localizable", "settings.app_labs.mac_native_sidebar.title") }
+      }
+      public enum NativeHome {
+        /// Configure
+        public static var configure: String { return L10n.tr("Localizable", "settings.app_labs.native_home.configure") }
+        /// Draws the Home dashboard and your own dashboards with native controls, with no web view at all. A card or a page with no native version yet shows a placeholder, and anything else that is not available natively yet says so in an alert. Replaces the Home Assistant sidebar with the native tab bar.
+        public static var summary: String { return L10n.tr("Localizable", "settings.app_labs.native_home.summary") }
+        /// Native UI
+        public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.title") }
+        public enum Warning {
+          /// Turn on Native UI
+          public static var confirm: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.confirm") }
+          /// Before you turn on Native UI
+          public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.title") }
+          public enum AdvancedUsers {
+            /// We don't recommend it yet if your dashboards are heavily customized.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.advanced_users.body") }
+            /// Not for advanced users
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.advanced_users.title") }
+          }
+          public enum CustomCards {
+            /// Custom cards, like the ones from the Marketplace, aren't supported.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.body") }
+            /// No custom cards
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.custom_cards.title") }
+          }
+          public enum Experiment {
+            /// It's still being built and can change or break at any time.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.experiment.body") }
+            /// It's an experiment
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.experiment.title") }
+          }
+          public enum MissingFeatures {
+            /// Some Home Assistant features aren't available yet.
+            public static var body: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.missing_features.body") }
+            /// Not everything is here
+            public static var title: String { return L10n.tr("Localizable", "settings.app_labs.native_home.warning.missing_features.title") }
+          }
+        }
       }
       public enum SettingsRow {
         /// TestFlight-only experiments. They have no planned release and can be removed at any time.

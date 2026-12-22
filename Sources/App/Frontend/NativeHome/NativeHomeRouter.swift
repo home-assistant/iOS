@@ -1,0 +1,369 @@
+import Shared
+import SwiftUI
+
+/// Where the native dashboards are and what is presented over them: the page the app is on, the
+/// stack of views pushed over it, the sheets, and the alert for what has no native version yet.
+///
+/// It decides where a tap that navigates leads. What there is to navigate between it asks its
+/// data source. No web frontend stands behind it: what the app does not draw itself is said in
+/// the alert, by name, and nothing else happens.
+@MainActor
+final class NativeHomeRouter: ObservableObject {
+    /// The views pushed over the root, by path: views of the home dashboard, and views of the
+    /// user's own dashboards as `/urlPath/viewId` routes.
+    @Published var path: [String] = []
+    /// The entity whose details are shown natively, over the dashboard.
+    @Published var moreInfo: DashboardMoreInfoTarget?
+    /// The camera shown in the app's player over the whole screen, out of the card that was tapped.
+    @Published var camera: DashboardMoreInfoTarget?
+    /// Assist, shown over the dashboard when asked for.
+    @Published var assist: NativeHomeAssistRequest?
+    /// An action waiting for a yes, to be asked about in an alert.
+    @Published var confirmation: DashboardConfirmationRequest?
+    /// What was asked for that has no native version yet, to be said in an alert.
+    @Published var unsupportedAction: NativeHomeUnsupportedAction?
+    /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
+    @Published var areaSheet: NativeHomeSheet? {
+        didSet {
+            if areaSheet == nil, !sheetPath.isEmpty {
+                sheetPath = []
+            }
+        }
+    }
+
+    /// The screens pushed inside that sheet.
+    @Published var sheetPath: [String] = []
+
+    /// The page the app is on, as its address on the server (`/home`, `/lovelace/rooms`): the tab
+    /// that is selected, or where a tap or a link led from there. Whoever hosts the native
+    /// dashboards keeps it, since the tabs are theirs; ``move(to:)`` asks them to change it.
+    var address: String?
+    /// Changes the page the app is on, which is the host's to keep.
+    var onMove: ((String) -> Void)?
+
+    weak var dataSource: NativeHomeRouterDataSource?
+
+    private let context: DashboardContext
+    /// The view the frontend was on before there was a dashboard to show it in.
+    private var pendingViewPath: String?
+    /// A page asked for before the server's pages were known, gone to once they are, and whether
+    /// to say it has no native version.
+    private var pendingAddress: (address: String, sayingWhatIsMissing: Bool)?
+    /// An entity whose details were asked for before the server's pages were known.
+    private var pendingDetails: String?
+
+    /// What the paths of the home dashboard's area views start with.
+    private static let areaViewPrefix = "areas-"
+
+    /// - Parameter context: the dashboards' context, which knows what was last tapped: what a
+    ///   sheet grows out of.
+    init(context: DashboardContext) {
+        self.context = context
+    }
+
+    /// A binding to a part of where the user is, for the stack or sheet that shows it.
+    func binding<Value>(_ keyPath: ReferenceWritableKeyPath<NativeHomeRouter, Value>) -> Binding<Value> {
+        Binding(
+            get: { self[keyPath: keyPath] },
+            set: { self[keyPath: keyPath] = $0 }
+        )
+    }
+
+    // MARK: - The stack
+
+    /// The view the native home is showing, as a path of the home dashboard.
+    var currentViewPath: String {
+        // Screens of the user's own dashboards pushed on the same stack are not views of the home.
+        path.last { !NativeHomePath.isDashboardRoute($0) }
+            ?? NativeHomePath.overview
+    }
+
+    /// Takes every pushed screen off the stack.
+    func popToRoot() {
+        if !path.isEmpty {
+            path = []
+        }
+    }
+
+    /// Takes the screens of the user's own dashboards off the stack, leaving the home's views.
+    func popDashboardRoutes() {
+        if path.contains(where: NativeHomePath.isDashboardRoute) {
+            path.removeAll(where: NativeHomePath.isDashboardRoute)
+        }
+    }
+
+    /// Shows the view of the home dashboard the app moved to from outside it (a tab, a link, a
+    /// notification).
+    func show(viewPath: String) {
+        guard let dataSource, dataSource.hasDashboard else {
+            // Not generated yet: the view is opened as soon as there is a dashboard to find it in.
+            pendingViewPath = viewPath
+            return
+        }
+        guard viewPath != currentViewPath else {
+            return
+        }
+        if isOverview(viewPath) {
+            path = []
+        } else if dataSource.hasView(atPath: viewPath) {
+            path = [viewPath]
+        }
+    }
+
+    /// The home dashboard was generated again: views that are gone leave the stack, and the view
+    /// that was waiting for a dashboard is shown.
+    func dashboardDidChange() {
+        guard let dataSource else {
+            return
+        }
+        // An area that was removed takes its view with it.
+        let remaining = path.filter {
+            NativeHomePath.isDashboardRoute($0) || dataSource.hasView(atPath: $0)
+        }
+        if remaining != path {
+            path = remaining
+        }
+        if let viewPath = pendingViewPath {
+            pendingViewPath = nil
+            show(viewPath: viewPath)
+        }
+        guard dataSource.knowsThePages else {
+            return
+        }
+        if let pending = pendingAddress {
+            pendingAddress = nil
+            go(to: pending.address, sayingWhatIsMissing: pending.sayingWhatIsMissing)
+        }
+        if let entityId = pendingDetails {
+            pendingDetails = nil
+            showDetails(of: entityId)
+        }
+    }
+
+    private func isOverview(_ viewPath: String) -> Bool {
+        viewPath == NativeHomePath.overview || viewPath == dataSource?.overviewViewId
+    }
+
+    /// Whether the page the app is on is the home dashboard.
+    private var isHomeRoot: Bool {
+        address.flatMap { NativeHomePath.viewPath(forAddress: $0) } != nil
+    }
+
+    // MARK: - The page the app is on
+
+    /// Takes the app to another page, by its address.
+    func move(to address: String) {
+        onMove?(address)
+    }
+
+    /// The app moved to another page. A sheet is over the home dashboard: when the app leaves it
+    /// (a tab, a link, a notification), the sheet goes.
+    func didMove(to address: String?) {
+        self.address = address
+        guard areaSheet != nil, let address else {
+            return
+        }
+        if case .home = dataSource?.location(forAddress: address) {
+            return
+        }
+        areaSheet = nil
+    }
+
+    /// Goes where something outside the dashboards asked for: a link, a notification, a
+    /// shortcut. The page becomes the one the app is on when it is one the app draws; any other
+    /// is said to have no native version yet.
+    func open(address: String) {
+        go(to: address, sayingWhatIsMissing: true)
+    }
+
+    /// Goes back to the page the app was on when it was last closed, when it is one the app draws.
+    /// Nobody asked for that page just now, so one with no native version is not said: the app
+    /// stays on the page it opens on.
+    func restore(address: String) {
+        go(to: address, sayingWhatIsMissing: false)
+    }
+
+    /// Shows an entity's details over the page the app is on, once the server's pages are known.
+    func showDetails(of entityId: String) {
+        guard dataSource?.knowsThePages == true else {
+            pendingDetails = entityId
+            return
+        }
+        context.perform(.moreInfo(entityId: entityId))
+    }
+
+    /// The entity a link names to show the details of over its page.
+    static func entityId(inAddress address: String) -> String? {
+        URLComponents(string: address)?.queryItems?
+            .first { $0.name == AppConstants.QueryItems.openMoreInfoDialog.rawValue }?.value
+    }
+
+    private func go(to address: String, sayingWhatIsMissing: Bool) {
+        // Before the server's pages are known, a page cannot be told from one with no native
+        // version: it is gone to once they are.
+        guard dataSource?.knowsThePages == true else {
+            pendingAddress = (address, sayingWhatIsMissing)
+            return
+        }
+        let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
+        // A link can name an entity whose details to open over the page.
+        let entityId = Self.entityId(inAddress: address)
+        Task { [weak self] in
+            guard let self, let dataSource else {
+                return
+            }
+            switch dataSource.location(forAddress: page) {
+            case .home:
+                moveClosingWhatIsPresented(to: page)
+            case let .dashboard(urlPath, viewPath):
+                if !dataSource.isDashboardLoaded(urlPath: urlPath) {
+                    await dataSource.loadDashboard(urlPath: urlPath)
+                }
+                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil else {
+                    if sayingWhatIsMissing {
+                        present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                    }
+                    return
+                }
+                moveClosingWhatIsPresented(to: page)
+            case nil:
+                if sayingWhatIsMissing {
+                    present(unsupported: L10n.NativeHome.Unsupported.page(page))
+                }
+                return
+            }
+            if let entityId {
+                context.perform(.moreInfo(entityId: entityId))
+            }
+        }
+    }
+
+    private func moveClosingWhatIsPresented(to address: String) {
+        dismissAll()
+        move(to: address)
+    }
+
+    /// Takes down everything presented over the pages, for something that takes the screen over.
+    func dismissAll() {
+        moreInfo = nil
+        camera = nil
+        areaSheet = nil
+        assist = nil
+        confirmation = nil
+    }
+
+    // MARK: - Where a tap leads
+
+    /// Follows a `navigate` action: to a view of the home dashboard, a view of one of the user's
+    /// dashboards, or a page of the server's that may have no native version.
+    ///
+    /// An area opens in a sheet out of its card. From a section's heading it is pushed like any
+    /// other view: the heading shows a chevron, which is what a push looks like.
+    func navigate(to navigationPath: String, from origin: DashboardNavigationOrigin = .card) {
+        guard let viewPath = NativeHomePath.viewPath(forNavigationPath: navigationPath),
+              dataSource?.hasView(atPath: viewPath) == true else {
+            // A path with no slash is a view of the home dashboard the native home does not draw.
+            openPage(navigationPath.hasPrefix("/") ? navigationPath : "/\(NativeHomePath.panel)/\(navigationPath)")
+            return
+        }
+        if let areaSheet {
+            // From inside a sheet: the overview is what the sheet is over, and anything else is
+            // pushed inside it.
+            if isOverview(viewPath) {
+                self.areaSheet = nil
+            } else if viewPath != sheetPath.last ?? areaSheet.route {
+                sheetPath.append(viewPath)
+            }
+        } else if isHomeRoot {
+            if isOverview(viewPath) {
+                path = []
+            } else if viewPath.hasPrefix(Self.areaViewPrefix), origin != .heading {
+                presentSheet(route: viewPath)
+            } else if viewPath != currentViewPath {
+                path.append(viewPath)
+            }
+        } else if isOverview(viewPath) {
+            // From another dashboard, the overview is the home tab's root, not a screen to push.
+            move(to: "/\(NativeHomePath.panel)")
+        } else {
+            path.append(viewPath)
+        }
+    }
+
+    /// Goes to a page of the server's. A view of one of the user's dashboards is pushed over the
+    /// screen the tap came from. Any other page (settings, repairs, energy) has no native version
+    /// yet, which is said: nothing stands in for it.
+    func openPage(_ path: String) {
+        let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
+        guard let dataSource,
+              case let .dashboard(urlPath, viewPath) = dataSource.location(forAddress: address) else {
+            present(unsupported: L10n.NativeHome.Unsupported.page(address))
+            return
+        }
+        Task { [weak self] in
+            guard let self else {
+                return
+            }
+            // A dashboard nothing has shown yet has to be read to know whether it can be drawn.
+            if !dataSource.isDashboardLoaded(urlPath: urlPath) {
+                await dataSource.loadDashboard(urlPath: urlPath)
+            }
+            if let view = dataSource.userView(urlPath: urlPath, viewPath: viewPath) {
+                let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)
+                if areaSheet != nil {
+                    if sheetPath.last != route {
+                        sheetPath.append(route)
+                    }
+                } else if self.path.last != route {
+                    self.path.append(route)
+                }
+            } else {
+                present(unsupported: L10n.NativeHome.Unsupported.page(address))
+            }
+        }
+    }
+
+    // MARK: - What is presented
+
+    /// Shows an entity's details natively, growing out of what was tapped.
+    func presentMoreInfo(entityId: String) {
+        afterTheTap { router in
+            router.moreInfo = DashboardMoreInfoTarget(entityId: entityId, sourceID: router.context.lastTapSource)
+        }
+    }
+
+    /// Shows a camera in the app's player, growing out of what was tapped.
+    func presentCamera(entityId: String) {
+        afterTheTap { router in
+            router.camera = DashboardMoreInfoTarget(entityId: entityId, sourceID: router.context.lastTapSource)
+        }
+    }
+
+    /// Says what was asked for and has no native version yet.
+    func present(unsupported message: String) {
+        unsupportedAction = NativeHomeUnsupportedAction(message: message)
+    }
+
+    /// Says that something the app offers a way to has no native version yet, by its name.
+    func present(unavailable name: String) {
+        present(unsupported: L10n.NativeHome.Unsupported.feature(name))
+    }
+
+    /// Opens a view in a sheet over the dashboard, growing out of what was tapped.
+    private func presentSheet(route: String) {
+        afterTheTap { router in
+            router.areaSheet = NativeHomeSheet(route: route, sourceID: router.context.lastTapSource)
+        }
+    }
+
+    /// Runs once the tap has been dealt with all the way up. What was tapped names itself
+    /// alongside the tap, not before it, and a sheet has to know what to grow out of.
+    private func afterTheTap(_ present: @escaping @MainActor (NativeHomeRouter) -> Void) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                return
+            }
+            present(self)
+        }
+    }
+}

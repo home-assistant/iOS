@@ -1,7 +1,7 @@
 import Foundation
 import Shared
 
-protocol WebViewControllerProtocol: AnyObject {
+protocol WebViewControllerProtocol: AppOverlayPresenter {
     var server: Server { get }
     var connectionState: FrontEndConnectionState { get }
     var overlayedController: UIViewController? { get }

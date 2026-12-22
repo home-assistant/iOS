@@ -13,8 +13,8 @@ class IncomingURLHandler {
     /// Shows a camera in the native player over the frontend. Replaced by tests, which have no
     /// frontend to present on.
     lazy var presentCamera: (_ entityId: String, _ serverId: String?) -> Void = { [weak self] entityId, serverId in
-        self?.presentOverFrontend { webViewController in
-            CameraOverlayPresenter.shared.show(entityId: entityId, serverId: serverId, on: webViewController)
+        self?.presentOverFrontend { frontend in
+            CameraOverlayPresenter.shared.show(entityId: entityId, serverId: serverId, on: frontend)
         }
     }
 
@@ -194,25 +194,37 @@ class IncomingURLHandler {
                     $0.identifier.rawValue == serverId
                 }) ?? Current.servers.all.first else { return false }
 
-                let showAssist: (WebViewController) -> Void = { webViewController in
-                    webViewController.webViewExternalMessageHandler.showAssist(
-                        server: server,
-                        pipeline: pipelineId,
-                        autoStartRecording: startlistening
-                    )
+                let showAssist: (any WebFrontend) -> Void = { frontend in
+                    if let nativeFrontend = frontend as? NativeHomeFrontend {
+                        // The App Labs native home has no web view to go through: Assist opens
+                        // over its pages.
+                        Task { @MainActor in
+                            nativeFrontend.showAssist(
+                                server: server,
+                                pipelineId: pipelineId,
+                                startsListening: startlistening
+                            )
+                        }
+                    } else if let webViewController = frontend as? WebViewController {
+                        webViewController.webViewExternalMessageHandler.showAssist(
+                            server: server,
+                            pipeline: pipelineId,
+                            autoStartRecording: startlistening
+                        )
+                    }
                 }
                 if AssistSession.shared.inProgress {
-                    Current.sceneManager.webViewControllerPromise.done(showAssist)
+                    Current.sceneManager.withFrontend(showAssist)
                 } else {
                     presentOverFrontend(showAssist)
                 }
             case .createCustomWidget:
-                presentOverFrontend { webViewController in
+                presentOverFrontend { frontend in
                     let mainView = CustomWidgetsListView()
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
                                 CloseButton {
-                                    webViewController.dismissOverlayController(
+                                    frontend.dismissOverlayController(
                                         animated: true,
                                         completion: nil
                                     )
@@ -224,7 +236,7 @@ class IncomingURLHandler {
                             mainView
                         }
                     ))
-                    webViewController.presentOverlayController(controller: controller, animated: true)
+                    frontend.presentOverlayController(controller: controller, animated: true)
                 }
             case .invite:
                 // homeassistant://invite#url=http%3A%2F%2Fhomeassistant.local%3A8123
@@ -609,17 +621,20 @@ class IncomingURLHandler {
     /// Clears whatever is on screen — SwiftUI sheets included — before handing the frontend to `present`.
     /// A link that opens the app to launch something has to take over from the content the user had open,
     /// otherwise presenting over the web view fails and the link looks ignored.
-    private func presentOverFrontend(_ present: @escaping (WebViewController) -> Void) {
+    ///
+    /// The frontend is whichever is on screen: the web view, or the app's own pages with the App Labs
+    /// native home on.
+    private func presentOverFrontend(_ present: @escaping (any WebFrontend) -> Void) {
         // The handler is a throwaway created per incoming link, so the coordinator is captured up front
         // rather than reached through `self`, which is gone by the time the promise resolves.
         let appCoordinator: AppCoordinator? = coordinator
-        Current.sceneManager.webViewControllerPromise.done { webViewController in
+        Current.sceneManager.withFrontend { frontend in
             guard let appCoordinator else {
-                present(webViewController)
+                present(frontend)
                 return
             }
             appCoordinator.dismissPresentedContent {
-                present(webViewController)
+                present(frontend)
             }
         }
     }
@@ -629,9 +644,13 @@ class IncomingURLHandler {
     /// the screen over, so a sheet the user opened stays where it was.
     private func presentOnTopmost(_ controller: UIViewController, animated: Bool = true) {
         let appCoordinator: AppCoordinator? = coordinator
-        Current.sceneManager.webViewControllerPromise.done { webViewController in
+        Current.sceneManager.withFrontend { frontend in
             guard let appCoordinator else {
-                webViewController.present(controller, animated: animated, completion: nil)
+                if let webViewController = frontend as? UIViewController {
+                    webViewController.present(controller, animated: animated, completion: nil)
+                } else {
+                    frontend.presentOverlayController(controller: controller, animated: animated)
+                }
                 return
             }
             appCoordinator.present(controller, animated: animated, completion: nil)
