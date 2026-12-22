@@ -36,6 +36,8 @@ final class CarPlayPaginatedListTemplate {
     private let minimumUpdateInterval: TimeInterval
     private var isWaitingForNextUpdate = false
     private var hasPendingUpdate = false
+    /// Changes whenever a placeholder takes over, so updates queued before it are dropped.
+    private var updateGeneration = 0
     private var pageButtons = PageButtons.none
 
     private(set) var template: CPTemplate
@@ -85,8 +87,8 @@ final class CarPlayPaginatedListTemplate {
     }
 
     func updateItems(items: [CPListItem], footerItems: [any CPListTemplateItem] = []) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .list = content else {
                 assertionFailure("Attempted to update list items on a grid-backed CarPlayPaginatedListTemplate")
                 return
@@ -98,8 +100,8 @@ final class CarPlayPaginatedListTemplate {
     }
 
     func updateItems(items: [any CPListTemplateItem], footerItems: [any CPListTemplateItem] = []) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .list = content else {
                 assertionFailure("Attempted to update list items on a grid-backed CarPlayPaginatedListTemplate")
                 return
@@ -111,8 +113,8 @@ final class CarPlayPaginatedListTemplate {
     }
 
     func updateGridButtons(gridButtons: [CPGridButton]) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .grid = content else {
                 assertionFailure("Attempted to update grid buttons on a list-backed CarPlayPaginatedListTemplate")
                 return
@@ -122,9 +124,10 @@ final class CarPlayPaginatedListTemplate {
         }
     }
 
-    /// Drops the update still waiting its turn and the page buttons, for callers about to fill the
+    /// Drops the updates still waiting their turn and the page buttons, for callers about to fill the
     /// template themselves.
     func prepareForPlaceholder() {
+        updateGeneration += 1
         hasPendingUpdate = false
         updatePageButtons(.none)
     }

@@ -156,6 +156,16 @@ struct CarPlayPaginatedListTemplateTests {
         #expect(rows(sut).isEmpty)
     }
 
+    @Test func aPlaceholderIsNotReplacedByAQueuedUpdate() async {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [])
+        sut.updateItems(items: items(2))
+
+        sut.prepareForPlaceholder()
+        sut.listTemplate?.updateSections([])
+        await mainQueue()
+        #expect(rows(sut).isEmpty)
+    }
+
     @Test func gridButtonsBecomeHeaderButtonsAndPage() async throws {
         guard #available(iOS 26.0, *) else { return }
         let sut = CarPlayPaginatedListTemplate(title: "Grid", gridButtons: [], paginationStyle: .inline)
