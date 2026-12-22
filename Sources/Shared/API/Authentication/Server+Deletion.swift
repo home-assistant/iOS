@@ -18,6 +18,7 @@ public extension Server {
         await waitAtLeast.async()
 
         Current.api(for: self)?.connection.disconnect()
+        LocalDashboardCache.remove(serverID: identifier.rawValue)
         Current.servers.remove(identifier: identifier)
         Current.sensors.forgetSensorSelection(forServerWithIdentifier: identifier)
         SiriServerExposure.delete(serverId: identifier.rawValue)
