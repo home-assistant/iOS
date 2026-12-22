@@ -14,6 +14,13 @@ final class CarPlayPaginatedListTemplate {
         case previous
     }
 
+    private struct PageButtons: Equatable {
+        static let none = PageButtons(hasPrevious: false, hasNext: false)
+
+        let hasPrevious: Bool
+        let hasNext: Bool
+    }
+
     private enum Content {
         case list([any CPListTemplateItem], supportsInlinePagination: Bool)
         case grid([CPGridButton])
@@ -24,13 +31,27 @@ final class CarPlayPaginatedListTemplate {
     private var currentPage: Int
     private let title: String
     private let paginationStyle: PaginationStyle
+    /// Shortest time between two updates sent to CarPlay, or 0 to send each one right away. Updates
+    /// arriving sooner are merged, as HomeView stops responding when a list is reloaded in bursts.
+    private let minimumUpdateInterval: TimeInterval
+    private var isWaitingForNextUpdate = false
+    private var hasPendingUpdate = false
+    /// Changes whenever a placeholder takes over, so updates queued before it are dropped.
+    private var updateGeneration = 0
+    private var pageButtons = PageButtons.none
 
     private(set) var template: CPTemplate
     var listTemplate: CPListTemplate? { template as? CPListTemplate }
     var gridTemplate: CPGridTemplate? { template as? CPGridTemplate }
 
-    init(title: String, items: [CPListItem], paginationStyle: PaginationStyle = .navigation) {
+    init(
+        title: String,
+        items: [CPListItem],
+        paginationStyle: PaginationStyle = .navigation,
+        minimumUpdateInterval: TimeInterval = 0
+    ) {
         self.title = title
+        self.minimumUpdateInterval = minimumUpdateInterval
         self.content = .list(items, supportsInlinePagination: true)
         self.paginationStyle = paginationStyle
         self.currentPage = 0
@@ -43,6 +64,7 @@ final class CarPlayPaginatedListTemplate {
         paginationStyle: PaginationStyle = .navigation
     ) {
         self.title = title
+        self.minimumUpdateInterval = 0
         self.content = .list(templateItems, supportsInlinePagination: false)
         self.paginationStyle = paginationStyle
         self.currentPage = 0
@@ -51,6 +73,7 @@ final class CarPlayPaginatedListTemplate {
 
     init(title: String, gridButtons: [CPGridButton], paginationStyle: PaginationStyle = .navigation) {
         self.title = title
+        self.minimumUpdateInterval = 0
         self.content = .grid(gridButtons)
         self.paginationStyle = paginationStyle == .inline ? .navigation : paginationStyle
         self.currentPage = 0
@@ -64,40 +87,67 @@ final class CarPlayPaginatedListTemplate {
     }
 
     func updateItems(items: [CPListItem], footerItems: [any CPListTemplateItem] = []) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .list = content else {
                 assertionFailure("Attempted to update list items on a grid-backed CarPlayPaginatedListTemplate")
                 return
             }
             content = .list(items, supportsInlinePagination: true)
             self.footerItems = footerItems
-            updateTemplate()
+            scheduleUpdate()
         }
     }
 
     func updateItems(items: [any CPListTemplateItem], footerItems: [any CPListTemplateItem] = []) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .list = content else {
                 assertionFailure("Attempted to update list items on a grid-backed CarPlayPaginatedListTemplate")
                 return
             }
             content = .list(items, supportsInlinePagination: false)
             self.footerItems = footerItems
-            updateTemplate()
+            scheduleUpdate()
         }
     }
 
     func updateGridButtons(gridButtons: [CPGridButton]) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+        DispatchQueue.main.async { [weak self, updateGeneration] in
+            guard let self, updateGeneration == self.updateGeneration else { return }
             guard case .grid = content else {
                 assertionFailure("Attempted to update grid buttons on a list-backed CarPlayPaginatedListTemplate")
                 return
             }
             content = .grid(gridButtons)
-            updateTemplate()
+            scheduleUpdate()
+        }
+    }
+
+    /// Drops the updates still waiting their turn and the page buttons, for callers about to fill the
+    /// template themselves.
+    func prepareForPlaceholder() {
+        updateGeneration += 1
+        hasPendingUpdate = false
+        updatePageButtons(.none)
+    }
+
+    private func scheduleUpdate() {
+        guard !isWaitingForNextUpdate else {
+            hasPendingUpdate = true
+            return
+        }
+        hasPendingUpdate = false
+        updateTemplate()
+
+        guard minimumUpdateInterval > 0 else { return }
+        isWaitingForNextUpdate = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + minimumUpdateInterval) { [weak self] in
+            guard let self else { return }
+            isWaitingForNextUpdate = false
+            if hasPendingUpdate {
+                scheduleUpdate()
+            }
         }
     }
 
@@ -120,15 +170,11 @@ final class CarPlayPaginatedListTemplate {
                 pageItems.insert(inlineNextItem, at: pageItems.endIndex)
             }
             applyListSections(sectionsAppendingFooter([CPListSection(items: pageItems)]))
-            updateTrailingNavigationButtons([])
+            updatePageButtons(.none)
             return
         }
 
-        updateTrailingNavigationButtons(getPageButtons(
-            endIndex: endIndex,
-            currentPage: currentPage,
-            totalCount: totalItems
-        ))
+        updatePageButtons(PageButtons(hasPrevious: currentPage > 0, hasNext: endIndex < totalItems))
 
         switch content {
         case .list:
@@ -238,7 +284,11 @@ final class CarPlayPaginatedListTemplate {
         }
     }
 
-    private func updateTrailingNavigationButtons(_ buttons: [CPBarButton]) {
+    private func updatePageButtons(_ newPageButtons: PageButtons) {
+        guard pageButtons != newPageButtons else { return }
+        pageButtons = newPageButtons
+
+        let buttons = barButtons(for: newPageButtons)
         if let listTemplate {
             listTemplate.trailingNavigationBarButtons = buttons
         } else {
@@ -246,43 +296,23 @@ final class CarPlayPaginatedListTemplate {
         }
     }
 
-    private func getPageButtons(endIndex: Int, currentPage: Int, totalCount: Int) -> [CPBarButton] {
-        var barButtons: [CPBarButton] = []
+    private func barButtons(for pageButtons: PageButtons) -> [CPBarButton] {
+        guard pageButtons != .none else { return [] }
+        return [
+            pageButton(symbol: .arrowForward, direction: .next, isVisible: pageButtons.hasNext),
+            pageButton(symbol: .arrowBackward, direction: .previous, isVisible: pageButtons.hasPrevious),
+        ]
+    }
 
-        let forwardImage = UIImage(systemSymbol: .arrowForward)
-        let backwardImage = UIImage(systemSymbol: .arrowBackward)
-
-        if endIndex < totalCount {
-            barButtons.append(CPBarButton(
-                image: forwardImage,
-                handler: { [weak self] _ in
-                    self?.changePage(to: .next)
-                }
-            ))
-        } else {
-            barButtons
-                .append(CPBarButton(
-                    image: UIImage(size: forwardImage.size, color: UIColor.clear),
-                    handler: nil
-                ))
+    /// A hidden arrow keeps its space, so the other one doesn't move between pages.
+    private func pageButton(symbol: SFSymbol, direction: PageDirection, isVisible: Bool) -> CPBarButton {
+        let image = UIImage(systemSymbol: symbol)
+        guard isVisible else {
+            return CPBarButton(image: UIImage(size: image.size, color: UIColor.clear), handler: nil)
         }
-
-        if currentPage > 0 {
-            barButtons.append(CPBarButton(
-                image: backwardImage,
-                handler: { [weak self] _ in
-                    self?.changePage(to: .previous)
-                }
-            ))
-        } else {
-            barButtons
-                .append(CPBarButton(
-                    image: UIImage(size: backwardImage.size, color: UIColor.clear),
-                    handler: nil
-                ))
+        return CPBarButton(image: image) { [weak self] _ in
+            self?.changePage(to: direction)
         }
-
-        return barButtons
     }
 
     func changePage(to: PageDirection) {
