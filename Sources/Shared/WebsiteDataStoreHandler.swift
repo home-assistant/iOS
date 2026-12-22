@@ -38,6 +38,9 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
 
     func cleanCache(dataTypes: Set<String>, completion: (() -> Void)? = nil) {
         Self.onMainThread {
+            if !dataTypes.isDisjoint(with: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
+                LocalDashboardCache.clear()
+            }
             self.removeData(dataTypes) {
                 if dataTypes.isSuperset(of: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) {
                     self.lastFrontendAssetCacheCleanVersion = Current.clientVersion().description
