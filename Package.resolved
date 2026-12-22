@@ -125,8 +125,8 @@
         "package": "hadesignsystemkit",
         "repositoryURL": "https://github.com/bgoncal/HADesignSystemKit.git",
         "state": {
-          "revision": "78e153ce6e6e45c752c28c899408a132c64399dc",
-          "version": "0.2.4"
+          "revision": "ba04774ef7e2f8d92c614d670586cb0a3708a724",
+          "version": "0.2.7"
         }
       },
       {
