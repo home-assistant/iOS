@@ -13,7 +13,7 @@
 "panel::maintenance" = "Vedligeholdelse";
 "panel::map" = "Kort";
 "panel::media_browser" = "Medier";
-"panel::notfound" = "Siden er ikke fundet";
+"panel::notfound" = "Siden blev ikke fundet";
 "panel::profile" = "Profil";
 "panel::security" = "Sikkerhed";
 "panel::shopping_list" = "Indkøbsliste";

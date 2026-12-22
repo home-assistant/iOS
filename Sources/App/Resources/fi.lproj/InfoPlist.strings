@@ -8,7 +8,7 @@
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Salli sijainnin käyttö \"Aina\", jotta sovellus voi päivittää sijaintisi Home Assistantiin ja valita taustalla paikallisen yhteyden ja etäyhteyden välillä.";
 "NSLocationAlwaysUsageDescription" = "Tarvitsemme aina pääsyn sijaintisi ominaisuuksiin kuten iBeacons, geofences, paikanpäivitykseen taustassa ja tarkkaan sijaintiraportointiin.";
 "NSLocationUsageDescription" = "When enabled, your device location is sent to your Home Assistant server as a device tracker.";
-"NSLocationWhenInUseUsageDescription" = "Paikannusoikeuden salliminen ainoastaan kun sovellus on käytössä, poistaa iBeaconit, geofenssit, taussaolevat sijaintipäivitykset sekä tarkan sijaintiraportoinnin käytöstä.";
+"NSLocationWhenInUseUsageDescription" = "Tämä sovellus tarvitsee sijaintitietoja voidakseen muodostaa suoran yhteyden Home Assistant -asennukseesi. \n \n 1️⃣ Sijaintitietojasi käytetään ainoastaan sen tarkistamiseen, oletko yhteydessä paikalliseen verkkoon. \n \n 2️⃣ Tietoja ei jaeta kenellekään. \n \n 3️⃣ Jos et salli tätä, sovellus muodostaa yhteyden aina internetin kautta. Jos asetusta ei ole määritetty, sovellus suojaa tietojasi ja estää yhteyden muodostamisen.";
 "NSMicrophoneUsageDescription" = "Record audio using your Home Assistant frontend.";
 "NSMotionUsageDescription" = "Liikettä käytetään parantamaan sijaintipäivityksiä nykyisellä liiketyypillä, sekä tarjoamaan perusdataa askelmittarille.";
 "NSPhotoLibraryAddUsageDescription" = "Kuvakirjaston käytön salliminen on edelletty valokuvien tallentamiseen Web-näkymästä.";

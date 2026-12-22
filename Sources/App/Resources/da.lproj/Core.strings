@@ -89,11 +89,11 @@
 "component::camera::entity_component::_::state_attributes::motion_detection::state::true" = "Aktiveret";
 "component::camera::title" = "Kamera";
 "component::climate::entity_component::_::state::auto" = "Auto";
-"component::climate::entity_component::_::state::cool" = "Afkøling";
-"component::climate::entity_component::_::state::dry" = "Tørring";
+"component::climate::entity_component::_::state::cool" = "Køling";
+"component::climate::entity_component::_::state::dry" = "Affugtning";
 "component::climate::entity_component::_::state::fan_only" = "Kun blæser";
 "component::climate::entity_component::_::state::heat" = "Opvarmning";
-"component::climate::entity_component::_::state::heat_cool" = "Opvarm/køl";
+"component::climate::entity_component::_::state::heat_cool" = "Opvarmning/køling";
 "component::climate::entity_component::_::state::off" = "Fra";
 "component::climate::entity_component::_::state_attributes::fan_mode::state::off" = "Fra";
 "component::climate::entity_component::_::state_attributes::fan_mode::state::on" = "Til";
