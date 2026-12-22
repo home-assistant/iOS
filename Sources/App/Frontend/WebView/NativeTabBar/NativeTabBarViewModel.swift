@@ -14,6 +14,12 @@ final class NativeTabBarViewModel: ObservableObject {
     static let appSettingsTransitionID = "nativeTabBarAppSettings"
     static let customizeTransitionID = "nativeTabBarCustomize"
 
+    /// What a row of the More tab's list is called as a transition source, for the page that
+    /// grows out of it.
+    static func morePageTransitionID(itemId: String) -> String {
+        "nativeTabBarMorePage.\(itemId)"
+    }
+
     @Published private(set) var tabItems: [NativeTabBarItem] = []
     /// Entries that did not make it into the bar, in list order.
     @Published private(set) var moreItems: [NativeTabBarItem] = []
@@ -139,7 +145,7 @@ final class NativeTabBarViewModel: ObservableObject {
             .sink { [weak self] path in
                 guard let self else { return }
                 self.currentPath = path
-                syncSelectionWithCurrentPath()
+                syncSelectionWithCurrentPath(didMove: true)
                 if isNativeHome {
                     nativeHome.router.didMove(to: path)
                 }
@@ -492,9 +498,24 @@ final class NativeTabBarViewModel: ObservableObject {
     }
 
     /// Follows navigation inside the visible frontend.
-    private func syncSelectionWithCurrentPath() {
-        guard let itemId = itemId(forPath: currentPath), tabItems.contains(where: { $0.id == itemId }) else { return }
+    ///
+    /// - Parameter didMove: whether this is the page changing, rather than the tabs.
+    private func syncSelectionWithCurrentPath(didMove: Bool = false) {
+        guard let itemId = itemId(forPath: currentPath) else { return }
+        guard tabItems.contains(where: { $0.id == itemId }) else {
+            // The app's own pages can move to one that has no tab (a link from a dashboard to the
+            // home dashboard, kept in More): it shows where the pages without a tab do.
+            if isNativeHome, didMove, selection != .more || !moreShowsFrontend {
+                selection = .more
+                moreShowsFrontend = true
+                lastFrontendTab = .more
+            }
+            return
+        }
         guard showsFrontend || isNativeHome else { return }
+        // On the More tab's list, the tabs changing (a page promoted into the bar) is no reason to
+        // leave it: only the app moving is.
+        if isNativeHome, !didMove, selection == .more, !moreShowsFrontend { return }
         let tab = NativeTabBarTab.panel(id: itemId)
         guard selection != tab else { return }
         selection = tab
@@ -517,5 +538,15 @@ final class NativeTabBarViewModel: ObservableObject {
     private func showMoreList() {
         selection = .more
         moreShowsFrontend = false
+    }
+
+    /// Whether a page opened from the More tab's list is on screen.
+    var isShowingMorePage: Bool {
+        selection == .more && moreShowsFrontend
+    }
+
+    /// Goes back from a page opened from the More tab's list to the list.
+    func closeMorePage() {
+        showMoreList()
     }
 }

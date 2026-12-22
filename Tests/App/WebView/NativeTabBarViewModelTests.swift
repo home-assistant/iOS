@@ -587,7 +587,7 @@ struct NativeTabBarViewModelTests {
         #expect(sut.address(for: home) == "/home")
     }
 
-    @Test("A page the native home moves to follows into its tab")
+    @Test("A page the native home moves to follows into its tab, or into More when it has none")
     func nativeHomeMovesBetweenTabs() async throws {
         let fixture = makeFixture("nativeMoves", isNativeHome: true)
         let sut = fixture.sut
@@ -596,6 +596,49 @@ struct NativeTabBarViewModelTests {
         try await Task.sleep(for: .milliseconds(50))
         #expect(sut.selection == .panel(id: "alpha"))
         #expect(sut.nativeHome.router.address == "/alpha/garden")
+
+        // The map has no tab: it is in More.
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.selection == .more)
+        #expect(sut.moreShowsFrontend)
+        #expect(sut.morePage.address == "/map")
+        #expect(sut.morePage.title == "Map")
+        // It is shown over the whole screen, out of its row of the list.
+        #expect(sut.isShowingMorePage)
+        #expect(NativeTabBarViewModel.morePageTransitionID(itemId: "map") == "nativeTabBarMorePage.map")
+
+        // Closed, the list is back, and the page can be opened again.
+        sut.closeMorePage()
+        #expect(sut.selection == .more)
+        #expect(!sut.isShowingMorePage)
+        try sut.open(item("map", in: sut))
+        #expect(sut.isShowingMorePage)
+        // In a tab, nothing is shown over the screen.
+        sut.didSelect(.panel(id: "alpha"))
+        #expect(!sut.isShowingMorePage)
+        sut.nativeHome.router.move(to: "/map")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(sut.isShowingMorePage)
+
+        // Back on the list, the tabs changing does not bring the page back: hiding Assist rebuilds
+        // them at once with the map still in More,
+        sut.didSelect(.more)
+        #expect(!sut.moreShowsFrontend)
+        try sut.hide(item(assist, in: sut))
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(sut.moreItems.map(\.id) == ["map"])
+        // and hiding Energy, once the list behind the tabs follows, promotes the map into the bar
+        // without opening it.
+        try sut.hide(item("energy", in: sut))
+        for _ in 0 ..< 50 where !sut.regularTabItems.contains(where: { $0.id == "map" }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(sut.regularTabItems.map(\.id).contains("map"))
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(!sut.isShowingMorePage)
     }
 
     @Test("A summary the home dashboard opens belongs to the home dashboard's tab")

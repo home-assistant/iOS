@@ -12,7 +12,8 @@ struct NativeTabBarContainerView: View {
     @ObservedObject var viewModel: NativeTabBarViewModel
     @Environment(\.serverSelectionNamespace) private var transitionNamespace
     @State private var hasVerticalBar = false
-    @ObservedObject private var nativeHome = NativeHomeState.shared
+    /// Whether the native home is on: the app's, or one a test hands in.
+    @ObservedObject var nativeHome = NativeHomeState.shared
     let webViewController: WebViewController?
     let frontendOpacity: Double
     let frontendIgnoredSafeAreaEdges: Edge.Set
@@ -34,13 +35,16 @@ struct NativeTabBarContainerView: View {
         .onDisappear { viewModel.stop() }
     }
 
-    /// The native home has a bar of its own on every page, so it carries the tab's picture on any
-    /// phone.
+    /// The native home has a bar of its own on every page, so it carries the tab's items: the picture
+    /// on any phone, and the bell with it where a vertical bar holds them.
     @ToolbarContentBuilder
     private func nativeHomeBarItems(avatar: UIImage) -> some ToolbarContent {
-        if let profile = viewModel.profileItem {
-            NativeTabBarProfileToolbarItem(viewModel: viewModel, profile: profile, avatar: avatar)
-        }
+        NativeTabBarBarItems(
+            viewModel: viewModel,
+            avatar: avatar,
+            isShown: true,
+            isInNativeHome: true
+        )
     }
 
     private func tabView(avatar: UIImage) -> some View {
@@ -110,17 +114,10 @@ struct NativeTabBarContainerView: View {
                         .ignoresSafeArea(edges: frontendIgnoredSafeAreaEdges)
                         .transition(.move(edge: .trailing))
                     }
-                    if viewModel.moreShowsFrontend, nativeHome.isEnabled {
-                        // App Labs: a page opened from the list is the app's own, where the
-                        // frontend would be. Tapping More again goes back to the list.
-                        let page = viewModel.morePage
-                        NativeHomePage(viewModel: viewModel.nativeHome, address: page.address, title: page.title) {
-                            nativeHomeBarItems(avatar: avatar)
-                        }
-                        .transition(.move(edge: .trailing))
-                    }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
+                // App Labs: a page opened from the list is the app's own, over the whole screen.
+                .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)
             } label: {
                 Label(L10n.TabBar.More.title, systemSymbol: .ellipsis)
@@ -150,7 +147,10 @@ struct NativeTabBarContainerView: View {
         // App Labs: what the app's own pages present, over whichever tab is on screen.
         .modify { view in
             if nativeHome.isEnabled {
-                view.modifier(NativeHomeChrome(viewModel: viewModel.nativeHome))
+                view.modifier(NativeHomeChrome(
+                    viewModel: viewModel.nativeHome,
+                    level: .tabs(isCovered: viewModel.isShowingMorePage)
+                ))
             } else {
                 view
             }
