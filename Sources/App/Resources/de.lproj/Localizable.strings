@@ -4958,7 +4958,3 @@ Klicke mit der rechten Maustaste auf deinen Schreibtisch, wähle „Widgets bear
 "widgets.todo_list.title" = "To-do-Liste";
 "yaml_preview.share" = "Inhalt teilen";
 "yes_label" = "Ja";
-"local_dashboard.title" = "Dashboard lokal speichern";
-"local_dashboard.details" = "Die Vorschau kann Kamerabilder enthalten und bleibt bis zu 24 Stunden sichtbar. Startseite und Dashboard werden über HTTPS oder per HTTP im erkannten Heimnetz gespeichert. HTTP ist unverschlüsselt. Ausschalten löscht den lokalen Cache.";
-"local_dashboard.preview" = "Gespeicherte Vorschau · Nicht live";
-"local_dashboard.close" = "Vorschau schließen";
