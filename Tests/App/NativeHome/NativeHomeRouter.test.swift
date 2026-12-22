@@ -52,6 +52,120 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.path.isEmpty)
     }
 
+    @Test func aPageOfTheSettingsTheAppDrawsIsPushedForAnAdministrator() {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/config/updates?historyBack=1")
+
+        #expect(fixture.router.path == [NativeConfigPage.updates.route])
+        #expect(NativeConfigPage(route: fixture.router.path[0]) == .updates)
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(fixture.moves().isEmpty)
+    }
+
+    @Test func aPageAboutOneOfTheRegistriesIsPushedWithWhatItIsAbout() {
+        let fixture = makeFixture()
+
+        fixture.router.openPage("/config/devices/device/abc123")
+        fixture.router.openPage("/config/integrations/integration/hue")
+
+        #expect(fixture.router.path == [
+            NativeConfigPage.device("abc123").route,
+            NativeConfigPage.integration("hue").route,
+        ])
+        #expect(fixture.router.unsupportedAction == nil)
+        #expect(fixture.moves().isEmpty)
+    }
+
+    @Test func aPageOfTheSettingsIsNeitherAViewOfTheHomeNorTakenAwayWhenTheHomeChanges() {
+        let fixture = makeFixture()
+        fixture.router.navigate(to: "lights")
+        fixture.router.openPage("/config/areas")
+
+        #expect(fixture.router.currentViewPath == "lights")
+
+        fixture.router.dashboardDidChange()
+
+        #expect(fixture.router.path == ["lights", NativeConfigPage.areas.route])
+    }
+
+    @Test func aPageOfTheSettingsIsNotForSomeoneWhoIsNotAnAdministrator() {
+        let fixture = makeFixture()
+        fixture.dataSource.isAdmin = false
+
+        fixture.router.openPage("/config/updates")
+
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/updates"))
+    }
+
+    /// At launch the user is not known yet: a link to the settings waits for them rather than
+    /// being refused to an administrator.
+    @Test func aLinkToTheSettingsBeforeTheUserIsKnownWaitsForThem() async {
+        let fixture = makeFixture()
+        fixture.dataSource.knowsThePages = false
+        fixture.dataSource.isAdmin = false
+
+        fixture.router.open(address: "/config/updates")
+        await settle()
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.unsupportedAction == nil)
+
+        fixture.dataSource.isAdmin = true
+        fixture.dataSource.knowsThePages = true
+        fixture.router.dashboardDidChange()
+        await settle()
+
+        #expect(fixture.router.path == [NativeConfigPage.updates.route])
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func aLinkToASettingsPageOpensTheEntityItNames() async {
+        let fixture = makeFixture()
+        var requests: [DashboardActionRequest] = []
+        fixture.context.perform = { requests.append($0) }
+
+        fixture.router.open(address: "/config/updates?more-info-entity-id=update.home_assistant_core")
+        await settle()
+
+        #expect(fixture.router.path == [NativeConfigPage.updates.route])
+        #expect(requests == [.moreInfo(entityId: "update.home_assistant_core")])
+    }
+
+    @Test func aLinkToTheSettingsOpensTheEntityItNamesOnceTheyAreUp() async {
+        let fixture = makeFixture()
+        var requests: [DashboardActionRequest] = []
+        var settingsOpened = 0
+        fixture.context.perform = { requests.append($0) }
+        fixture.router.onOpenSettings = { settingsOpened += 1 }
+
+        fixture.router.open(address: "/config?more-info-entity-id=update.home_assistant_core")
+        await settle()
+        #expect(settingsOpened == 1)
+        #expect(requests.isEmpty)
+
+        fixture.router.isCoveredBySettings = true
+        await settle()
+
+        #expect(requests == [.moreInfo(entityId: "update.home_assistant_core")])
+    }
+
+    /// Energy draws its own stack, which shows nothing pushed on the router's: a settings page
+    /// opened from it is a sheet over it.
+    @Test func aSettingsPageFromAPageWithAStackOfItsOwnOpensInASheet() async {
+        let fixture = makeFixture(address: "/energy")
+
+        fixture.router.openPage("/config/updates")
+        await settle()
+
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.areaSheet?.route == NativeConfigPage.updates.route)
+
+        // Inside the sheet, the next one is pushed there.
+        fixture.router.openPage("/config/areas")
+        #expect(fixture.router.sheetPath == [NativeConfigPage.areas.route])
+    }
+
     @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
         let fixture = makeFixture()
 

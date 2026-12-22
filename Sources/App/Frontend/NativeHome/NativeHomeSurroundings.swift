@@ -2,7 +2,8 @@ import HADashboardPanelsKit
 import SwiftUI
 
 /// What everything the native home draws is drawn inside: the dashboard context, the server's
-/// theme, and the pages' words in the user's language.
+/// theme, the pages' words in the user's language, and where a settings
+/// page's rows lead.
 struct NativeHomeSurroundings: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
 
@@ -15,5 +16,16 @@ struct NativeHomeSurroundings: ViewModifier {
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.
             .dashboardPanelsEditors()
+            // A row that leads to a settings page (in the settings, or in an entity's details)
+            // shows the page at its address, when the app draws it. The settings are an
+            // administrator's.
+            .environment(\.dashboardConfigDestination, DashboardConfigDestination { path in
+                guard viewModel.context.hass.user?.isAdmin == true else {
+                    return nil
+                }
+                return NativeConfigPage(address: path).map { page in
+                    AnyView(NativeConfigPageView(viewModel: viewModel, page: page).nativeHomeEnvironment(viewModel))
+                }
+            })
     }
 }

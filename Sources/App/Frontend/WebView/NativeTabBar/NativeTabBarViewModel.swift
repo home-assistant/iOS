@@ -59,6 +59,10 @@ final class NativeTabBarViewModel: ObservableObject {
         nativeHome.onLogOut = { [weak self] in
             self?.showServerSettings()
         }
+        // Home Assistant's settings are listed in the app's own.
+        nativeHome.router.onOpenSettings = { [weak self] in
+            self?.appCoordinator().done { $0.showSettings() }
+        }
         return nativeHome
     }()
 

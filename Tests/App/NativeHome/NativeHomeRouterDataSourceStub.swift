@@ -6,6 +6,7 @@ import Foundation
 @MainActor
 final class NativeHomeRouterDataSourceStub: NativeHomeRouterDataSource {
     var hasDashboard = true
+    var isAdmin = true
     var overviewViewId: String? = "overview"
     var knowsThePages = true
     /// The views of the home dashboard.

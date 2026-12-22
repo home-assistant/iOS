@@ -117,8 +117,8 @@
         "package": "hadashboardkit",
         "repositoryURL": "https://github.com/bgoncal/HADashboardKit.git",
         "state": {
-          "revision": "4b2b1c176938d132d6906964c139c4d44c29f22f",
-          "version": "0.7.4"
+          "revision": "855a82dd0c4c6266e7d917dc78c63bb5f1a47f32",
+          "version": "0.7.6"
         }
       },
       {

@@ -6,7 +6,6 @@ struct NFCTagView: View {
     let identifier: String
 
     @State private var shareWrapper: ShareWrapper?
-    @State private var showYamlSheet = false
 
     var body: some View {
         List {
@@ -17,9 +16,6 @@ struct NFCTagView: View {
         .navigationTitle(L10n.Nfc.Detail.title)
         .navigationBarTitleDisplayMode(.inline)
         .shareSheet(item: $shareWrapper)
-        .sheet(isPresented: $showYamlSheet) {
-            YamlCodeView(yaml: yamlExample)
-        }
     }
 
     private var identifierSection: some View {
@@ -99,20 +95,15 @@ struct NFCTagView: View {
 
     private var exampleTriggerSection: some View {
         Section(L10n.Nfc.Detail.exampleTrigger) {
-            Button {
-                showYamlSheet = true
+            // A row with a chevron pushes what it leads to.
+            NavigationLink {
+                YamlCodePreviewView(yaml: yamlExample)
             } label: {
-                HStack {
-                    Text(yamlExample)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundColor(.secondary)
-                        .lineLimit(3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Image(systemSymbol: .chevronRight)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                Text(yamlExample)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundColor(.secondary)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -122,44 +113,6 @@ struct NFCTagView: View {
         - platform: tag
           tag_id: \(identifier)
         """
-    }
-}
-
-// MARK: - YAML Code View
-
-struct YamlCodeView: View {
-    let yaml: String
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                Text(yaml)
-                    .font(.system(.body, design: .monospaced))
-                    .textSelection(.enabled)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Color(UIColor.secondarySystemBackground))
-            .navigationTitle("YAML")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.closeLabel) {
-                        dismiss()
-                    }
-                }
-
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        UIPasteboard.general.string = yaml
-                    } label: {
-                        Label(L10n.Nfc.Detail.copy, systemSymbol: .docOnDoc)
-                    }
-                }
-            }
-        }
-        .navigationViewStyle(.stack)
     }
 }
 

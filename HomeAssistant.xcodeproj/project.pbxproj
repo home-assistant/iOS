@@ -1729,6 +1729,7 @@
 				Settings/ServerSwitchingSettingsView.swift,
 				Settings/ServerSwitchingSettingsViewModel.swift,
 				Settings/SettingsItem.swift,
+				Settings/SettingsListChrome.swift,
 				Settings/SettingsScreenSearchable.swift,
 				Settings/SettingsSearchEntry.swift,
 				Settings/SettingsSection.swift,
@@ -1978,6 +1979,7 @@
 				Settings/ServerSwitchingSettingsView.swift,
 				Settings/ServerSwitchingSettingsViewModel.swift,
 				Settings/SettingsItem.swift,
+				Settings/SettingsListChrome.swift,
 				Settings/SettingsScreenSearchable.swift,
 				Settings/SettingsSearchEntry.swift,
 				Settings/SettingsSection.swift,
@@ -6440,7 +6442,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.7.4;
+				minimumVersion = 0.7.6;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
