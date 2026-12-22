@@ -1,0 +1,203 @@
+import AppIntents
+import Foundation
+import HAKit
+@testable import HomeAssistant
+@testable import Shared
+import SharedTesting
+import Testing
+
+/// The hidden App Intents the dashboards run: each sends its own command with its fields, refuses
+/// commands that are not its own, and fails for a server the app does not have.
+///
+/// `.isolatedEnvironment`: the server and its API are installed per test.
+@Suite(.isolatedEnvironment)
+@MainActor
+struct DashboardServerAppIntentsTests {
+    @available(iOS 17.0, *)
+    @Test func noDashboardIntentIsOfferedInShortcuts() {
+        let intents: [any DashboardServerAppIntent] = [
+            BrowseMediaAppIntent(), ChangeCalendarEventAppIntent(), ConfigPanelAppIntent(),
+            GetAreaRegistryAppIntent(), GetAutomaticEntityIdsAppIntent(), GetCommonControlsAppIntent(),
+            GetConvertibleUnitsAppIntent(), GetCurrentUserAppIntent(), GetDashboardConfigurationAppIntent(),
+            GetDashboardPictureAppIntent(), GetDeviceRegistryAppIntent(), GetEnergyInfoAppIntent(),
+            GetEnergyPreferencesAppIntent(), GetEnergyStatisticsAppIntent(), GetEntityHistoryAppIntent(),
+            GetEntityIconsAppIntent(), GetEntityOrderAppIntent(), GetEntityRegistryAppIntent(),
+            GetEntityRegistryEntryAppIntent(), GetFloorRegistryAppIntent(), GetFrontendSystemDataAppIntent(),
+            GetFrontendTranslationsAppIntent(), GetFrontendUserDataAppIntent(), GetHistoryPeriodAppIntent(),
+            GetLogbookAppIntent(), GetLogbookPeriodAppIntent(), GetPanelsAppIntent(), GetRelatedItemsAppIntent(),
+            GetRepairsAppIntent(), GetScriptConfigurationAppIntent(), GetServerConfigurationAppIntent(),
+            GetStatisticsAppIntent(), GetStatisticsMetadataAppIntent(), GetThemesAppIntent(),
+            IgnoreConfigFlowAppIntent(), IgnoreRepairsIssueAppIntent(), MoveTodoItemAppIntent(),
+            PerformDashboardActionAppIntent(), ProfileAppIntent(), RecorderStatisticsAppIntent(),
+            RemoveEntityRegistryEntryAppIntent(), SystemAppIntent(), ToggleDashboardEntityAppIntent(),
+            UpdateEntityRegistryEntryAppIntent(),
+        ]
+        for intent in intents {
+            #expect(!type(of: intent).isDiscoverable, "\(type(of: intent)) is offered in Shortcuts")
+        }
+    }
+
+    // MARK: - Reads
+
+    @Test func theServersRegistriesAndSettingsAreReadByTheirCommands() async throws {
+        let stub = DashboardTestServer.install(respond: { request in
+            .success(HAData(value: ["command": request.type.command]))
+        })
+        let id = stub.server.identifier.rawValue
+        let replies = try await [
+            GetAreaRegistryAppIntent(serverId: id).perform().value,
+            GetCommonControlsAppIntent(serverId: id).perform().value,
+            GetCurrentUserAppIntent(serverId: id).perform().value,
+            GetDeviceRegistryAppIntent(serverId: id).perform().value,
+            GetEnergyPreferencesAppIntent(serverId: id).perform().value,
+            GetEntityRegistryAppIntent(serverId: id).perform().value,
+            GetFloorRegistryAppIntent(serverId: id).perform().value,
+            GetPanelsAppIntent(serverId: id).perform().value,
+            GetRepairsAppIntent(serverId: id).perform().value,
+            GetServerConfigurationAppIntent(serverId: id).perform().value,
+            GetThemesAppIntent(serverId: id).perform().value,
+        ]
+        let commands: [DashboardServerCommand] = [
+            .areaRegistry, .commonControls, .currentUser, .deviceRegistry, .energyPreferences, .entityRegistry,
+            .floorRegistry, .panels, .repairs, .serverConfiguration, .themes,
+        ]
+        #expect(
+            replies == commands
+                .map { #"{"command":"\#($0.rawValue.replacingOccurrences(of: "/", with: "\\/"))"}"# }
+        )
+        #expect(stub.sentCommands == commands.map(\.rawValue))
+    }
+
+    @Test func theFrontendsDataIsReadByItsKey() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["value": 1])) })
+        let id = stub.server.identifier.rawValue
+        _ = try await GetFrontendSystemDataAppIntent(serverId: id, key: "core").perform()
+        #expect(stub.sentData(.frontendSystemData)?["key"] as? String == "core")
+        _ = try await GetFrontendUserDataAppIntent(serverId: id, key: "language").perform()
+        #expect(stub.sentData(.frontendUserData)?["key"] as? String == "language")
+        _ = try await GetEntityIconsAppIntent(serverId: id).perform()
+        #expect(stub.sentData(.icons)?["category"] as? String == "entity")
+    }
+
+    @Test func translationsAreReadForTheIntegrationsAskedFor() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["resources": [:]])) })
+        let id = stub.server.identifier.rawValue
+        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "state").perform()
+        let all = try #require(stub.sentData(.translations))
+        #expect(all["language"] as? String == "nl")
+        #expect(all["category"] as? String == "state")
+        #expect(all["integration"] == nil)
+        _ = try await GetFrontendTranslationsAppIntent(
+            serverId: id,
+            language: "nl",
+            category: "entity",
+            integrations: ["hue"]
+        ).perform()
+        #expect(stub.sentData(.translations)?["integration"] as? [String] == ["hue"])
+        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "x", integrations: [])
+            .perform()
+        #expect(stub.sentData(.translations)?["integration"] == nil)
+    }
+
+    @Test func aDashboardsConfigurationIsReadByItsPath() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["views": []])) })
+        let id = stub.server.identifier.rawValue
+        let reply = try await GetDashboardConfigurationAppIntent(serverId: id, urlPath: "lovelace-home").perform().value
+        #expect(reply == #"{"views":[]}"#)
+        #expect(stub.sentData(.dashboardConfiguration)?["url_path"] as? String == "lovelace-home")
+        #expect(stub.sentData(.dashboardConfiguration)?["force"] as? Bool == false)
+        _ = try await GetDashboardConfigurationAppIntent(serverId: id, urlPath: nil).perform()
+        #expect(stub.sentData(.dashboardConfiguration)?["url_path"] is NSNull)
+    }
+
+    @Test func theEntityOrderNeedsAListOfStates() async throws {
+        let stub = DashboardTestServer.install(replies: ["get_states": ["entity_id": "light.a"]])
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await GetEntityOrderAppIntent(serverId: stub.server.identifier.rawValue).perform()
+        }
+    }
+
+    @Test func theEntityOrderIsTheStatesOrder() async throws {
+        let stub = DashboardTestServer.install(replies: ["get_states": [["entity_id": "b.b"], ["entity_id": "a.a"]]])
+        let order = try await GetEntityOrderAppIntent(serverId: stub.server.identifier.rawValue).perform().value
+        #expect(order == #"["b.b","a.a"]"#)
+    }
+
+    // MARK: - Refusals
+
+    @Test func anIntentForAServerTheAppDoesNotHaveFails() async {
+        _ = DashboardTestServer.install()
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await GetPanelsAppIntent(serverId: "gone").perform()
+        }
+    }
+
+    @Test func anIntentForAServerWithoutAConnectionFails() async {
+        let server = DashboardTestServer.installUnreachable()
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await GetPanelsAppIntent(serverId: server.identifier.rawValue).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await GetEntityOrderAppIntent(serverId: server.identifier.rawValue).perform()
+        }
+    }
+
+    @Test func aPagesIntentOnlySendsItsOwnCommands() async {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        let id = stub.server.identifier.rawValue
+        // Each is handed another page's command, or fields that are not a JSON object.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await BrowseMediaAppIntent(serverId: id, command: .changePassword, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await BrowseMediaAppIntent(serverId: id, command: .browseMediaSource, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await ChangeCalendarEventAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await ConfigPanelAppIntent(serverId: id, command: .removeEntityRegistryEntry, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await ProfileAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RecorderStatisticsAppIntent(serverId: id, command: .history, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemAppIntent(
+                serverId: id,
+                command: .supervisorAPI,
+                dataJSON: #"{"endpoint":"/host/reboot","method":"post"}"#
+            )
+            .perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await UpdateEntityRegistryEntryAppIntent(serverId: id, entityId: "light.a", changes: "[1]").perform()
+        }
+        #expect(stub.sentCommands.isEmpty)
+    }
+
+    @Test func anActionMustBeNamedAsDomainAndService() async {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        let id = stub.server.identifier.rawValue
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await PerformDashboardActionAppIntent(serverId: id, action: "toggle", target: nil, data: nil).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await PerformDashboardActionAppIntent(serverId: id, action: "light.toggle", target: "[]", data: nil)
+                .perform()
+        }
+        #expect(stub.sentCommands.isEmpty)
+    }
+
+    @Test func anActionWithoutTargetOrDataSendsNothingBesideIt() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        let id = stub.server.identifier.rawValue
+        _ = try await PerformDashboardActionAppIntent(serverId: id, action: "scene.turn_on", target: "", data: nil)
+            .perform()
+        let sent = try #require(stub.sentData(named: "call_service"))
+        #expect(sent["domain"] as? String == "scene")
+        #expect((sent["service_data"] as? [String: Any])?.isEmpty == true)
+    }
+}
