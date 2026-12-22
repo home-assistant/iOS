@@ -1,3 +1,4 @@
+import SFSafeSymbols
 import Shared
 import SwiftUI
 import UIKit
@@ -225,11 +226,63 @@ struct HomeAssistantView: View, WebFrontendView {
                 onLogoDismiss: viewModel.forceDismissStandByView,
                 onCleanCacheAndReload: viewModel.cleanCacheAndReload
             )
+            .opacity(viewModel.showsDashboardPreview ? 0 : 1)
+            .accessibilityHidden(viewModel.showsDashboardPreview)
+            .overlay { DashboardStandByOverlay(viewModel: viewModel) }
             .transition(.opacity)
             .opacity(viewModel.standByOpacity)
             .allowsHitTesting(viewModel.standByOpacity > 0)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(AccessibilityIdentifier.frontendStandBy.rawValue)
+        }
+    }
+}
+
+/// The snapshot itself is pinned to the web view. Only the label and tap target live in SwiftUI.
+struct DashboardStandByOverlay: View {
+    @ObservedObject var viewModel: HomeAssistantViewModel
+
+    var body: some View {
+        if viewModel.showsDashboardPreview, let preview = viewModel.overlayState.dashboardPreview {
+            Color.clear
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { viewModel.overlayState.dashboardPreview = nil }
+                .overlay(alignment: .top) {
+                    Button {
+                        viewModel.overlayState.dashboardPreview = nil
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemSymbol: .clock)
+                            Text(L10n.LocalDashboard.preview)
+                            Text(preview.date, style: .time)
+                            Image(systemSymbol: .xmarkCircleFill)
+                        }
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.regularMaterial, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(L10n.LocalDashboard.close))
+                    .padding(.top, 4)
+                }
+        } else if Current.settingsStore.localDashboardEnabled,
+                  viewModel.overlayState.emptyState == nil,
+                  viewModel.overlayState.connectionState == .unknown,
+                  viewModel.webViewController == nil || viewModel.overlayState.isLoading {
+            ZStack(alignment: .top) {
+                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                Image("dashboard-placeholder")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 480)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }
