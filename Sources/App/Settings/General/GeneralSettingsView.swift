@@ -49,6 +49,17 @@ struct GeneralSettingsView: View {
                 rememberLastPage
             }
 
+            if !Current.isCatalyst {
+                Section {
+                    Toggle(L10n.LocalDashboard.title, isOn: Binding(
+                        get: { Current.settingsStore.localDashboardEnabled },
+                        set: { Current.settingsStore.localDashboardEnabled = $0; redrawView() }
+                    ))
+                } footer: {
+                    Text(L10n.LocalDashboard.details)
+                }
+            }
+
             EnhancedWebSecuritySettingsRow(viewModel: .init())
         }
         .id(redrawHelper)
