@@ -311,7 +311,11 @@ public class SettingsStore {
         get { prefs.bool(forKey: "localDashboardEnabled") }
         set {
             prefs.set(newValue, forKey: "localDashboardEnabled")
-            if !newValue { LocalDashboardCache.clear() }
+            if newValue {
+                NotificationCenter.default.post(name: LocalDashboardCache.enabled, object: nil)
+            } else {
+                LocalDashboardCache.clear()
+            }
         }
     }
     #endif
