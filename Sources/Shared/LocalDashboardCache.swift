@@ -18,7 +18,8 @@ public struct LocalDashboardCache: Sendable, Equatable {
     let folder: URL
     private let key: String
     public let url: URL
-    public let allowsFrontend: Bool
+    public let allowsPreview: Bool
+    public var allowsFrontend: Bool { url.scheme == "https" }
 
     private static func digest(_ value: String) -> String {
         SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -34,17 +35,17 @@ public struct LocalDashboardCache: Sendable, Equatable {
     ) {
         guard !login.isEmpty, !serverID.isEmpty, url.host != nil, url.user == nil, url.password == nil,
               ["https", "http"].contains(url.scheme), url.fragment == nil,
-              url.query == "external_auth=1" else { return nil }
+              url.query == nil || url.query == "external_auth=1" else { return nil }
         let segments = url.pathComponents.dropFirst()
         let path = segments.first ?? ""
         guard segments.count <= 2,
-              path.isEmpty || path == "lovelace" || path == "home" || path.hasPrefix("dashboard-"),
+              path.isEmpty || path == "lovelace" || path == "home" || Self.isDashboard(path, serverID: serverID),
               segments.allSatisfy({ !$0.contains("/") && !$0.contains("\\") && $0 != "." && $0 != ".." }),
               let encoded = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath,
               !encoded.lowercased().contains("%2f"), !encoded.contains("//") else { return nil }
         // The app may allow a fallback to HTTP even when the home network is unknown.
         // Never reuse executable content on that fallback, even if a file exists for the URL.
-        self.allowsFrontend = url.scheme == "https" || (
+        self.allowsPreview = url.scheme == "https" || (
             isOnHomeNetwork && internalURL?.scheme == "http" &&
                 internalURL?.host?.lowercased() == url.host?.lowercased() &&
                 (internalURL?.port ?? 80) == (url.port ?? 80) &&
@@ -60,6 +61,17 @@ public struct LocalDashboardCache: Sendable, Equatable {
         }
         self.key = Self.digest([login, version, url.absoluteString].joined(separator: "\u{0}"))
     }
+
+    private static func isDashboard(_ path: String, serverID: String) -> Bool {
+        guard let panels = try? AppPanel.panels(serverId: serverID) else { return false }
+        return panels.contains {
+            $0
+                .path == path &&
+                ($0.component == AppPanel.lovelaceComponent || $0.component == AppPanel.homeDashboardComponent)
+        }
+    }
+
+    public static let enabled = Notification.Name("LocalDashboardCache.enabled")
 
     public static func clear() {
         registry.lock.withLock {
@@ -109,6 +121,7 @@ public struct LocalDashboardCache: Sendable, Equatable {
             registry.generations[folder] = nil
             try? FileManager.default.removeItem(at: folder)
         }
+        NotificationCenter.default.post(name: cleared, object: serverID)
     }
 
     public func remove() {
@@ -124,7 +137,7 @@ public struct LocalDashboardCache: Sendable, Equatable {
     }
 
     private func write(_ data: Data, suffix: String) throws {
-        guard allowsFrontend else { return }
+        guard suffix == ".jpg" ? allowsPreview : allowsFrontend else { return }
         try Self.registry.lock.withLock {
             guard Self.registry.generations[folder] == generation else { return }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -134,7 +147,7 @@ public struct LocalDashboardCache: Sendable, Equatable {
 
     private func read(_ suffix: String, lifetime: TimeInterval) -> (Data, Date)? {
         let path = file(suffix)
-        guard allowsFrontend,
+        guard suffix == ".jpg" ? allowsPreview : allowsFrontend,
               let size = try? path.resourceValues(forKeys: [.fileSizeKey]).fileSize,
               size > 0, size <= (suffix == ".jpg" ? 8 : 2) * 1024 * 1024,
               let date = try? path.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
@@ -249,7 +262,7 @@ public struct LocalDashboardCache: Sendable, Equatable {
               if (window.llConfUrlPath !== saved.path || !window.hassConnection) return live;
               if (!verified) {
                 const actual = live || window.hassConnection.then(({conn}) =>
-                  conn.sendMessagePromise({type:"lovelace/config",url_path:saved.path,force:false}));
+                  conn.sendMessagePromise({type:"lovelace/config",url_path:saved.path === "lovelace" ? null : saved.path,force:false}));
                 verified = Promise.resolve(actual).then(fresh =>
                   JSON.stringify(fresh) === JSON.stringify(saved.config) ? saved.config : fresh);
               }
