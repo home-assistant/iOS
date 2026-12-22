@@ -1,3 +1,4 @@
+import AppIntents
 import CoreSpotlight
 import PromiseKit
 import Shared
@@ -6,6 +7,10 @@ import UIKit
 
 @main
 struct HAApp: App {
+    /// What WidgetKit names the activity for a tap on the Open Page widget outside any link: the
+    /// identifier of its configuration intent, which can't be referenced here before iOS 17.
+    static let openPageWidgetActivityType = "WidgetOpenPageIntent"
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
@@ -16,6 +21,7 @@ struct HAApp: App {
                 .onOpenURL { handleIncoming(url: $0) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { handleIncoming(userActivity: $0) }
                 .onContinueUserActivity(CSSearchableItemActionType) { handleIncoming(userActivity: $0) }
+                .onContinueUserActivity(Self.openPageWidgetActivityType) { handleOpenPageWidget(userActivity: $0) }
                 // SwiftUI copy of the launch screen; hides the system-splash → first-screen hand-off by
                 // morphing the splash logo into the first screen's logo before fading out.
                 .overlay { LaunchSplashOverlayView(state: .shared) }
@@ -76,5 +82,16 @@ struct HAApp: App {
         Current.sceneManager.appCoordinator.done {
             IncomingURLHandler(coordinator: $0).handle(userActivity: userActivity)
         }
+    }
+
+    /// Opens the page the tapped widget is configured with, exactly as its link would have. Without one
+    /// the app stays where it normally opens.
+    @MainActor
+    private func handleOpenPageWidget(userActivity: NSUserActivity) {
+        guard #available(iOS 17, *),
+              let url = userActivity.widgetConfigurationIntent(of: WidgetOpenPageAppIntent.self)?.launchURL else {
+            return
+        }
+        handleIncoming(url: url)
     }
 }

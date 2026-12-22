@@ -3,21 +3,14 @@ import Shared
 import SwiftUI
 import WidgetKit
 
-struct WidgetOpenPageEntry: TimelineEntry {
-    var date = Date()
-    var pages: [PageAppEntity] = []
-    /// True for the gallery sample, whose pages belong to no real server — the view uses this to
-    /// skip the server-name subtitle rather than resolving one that doesn't apply.
-    var isPreview = false
-}
-
 @available(iOS 17.0, *)
 struct WidgetOpenPageProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetOpenPageEntry
     typealias Intent = WidgetOpenPageAppIntent
 
     /// The gallery renders this, redacted, until the snapshot below arrives — so it is the same
-    /// mock, and the card never flips from one shape to another as it loads.
+    /// mock, and the card never flips from one shape to another as it loads. The lock screen also
+    /// renders it while widget data is hidden there, and that one can be tapped.
     func placeholder(in context: Context) -> WidgetOpenPageEntry {
         previewEntry(in: context)
     }

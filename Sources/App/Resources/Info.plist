@@ -153,6 +153,7 @@
 		<string>INSendMessageIntent</string>
 		<string>ReloadWidgetsAppIntent</string>
 		<string>ScriptAppIntent</string>
+		<string>WidgetOpenPageIntent</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
