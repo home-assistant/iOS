@@ -79,6 +79,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     var dashboardDecode: Task<Void, Never>?
     var dashboardCache: LocalDashboardCache?
     var dashboardCapture: Task<Void, Never>?
+    var dashboardNavigation: WKNavigation?
+    var dashboardStartURL: URL?
+    var dashboardCaptureURL: URL?
     var dashboardFallback: Task<Void, Never>?
     var connectionState: FrontEndConnectionState = .unknown {
         didSet {

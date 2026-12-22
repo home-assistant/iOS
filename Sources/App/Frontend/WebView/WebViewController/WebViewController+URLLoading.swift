@@ -9,7 +9,10 @@ import UIKit
 extension WebViewController {
     func observeConnectionNotifications() {
         NotificationCenter.default.addObserver(
-            self, selector: #selector(discardLocalDashboard), name: LocalDashboardCache.cleared, object: nil
+            self, selector: #selector(dashboardCleared(_:)), name: LocalDashboardCache.cleared, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(dashboardEnabled), name: LocalDashboardCache.enabled, object: nil
         )
         for name: Notification.Name in [
             HomeAssistantAPI.didConnectNotification,

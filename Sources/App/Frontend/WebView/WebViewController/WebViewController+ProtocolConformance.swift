@@ -166,6 +166,7 @@ extension WebViewController: WebViewControllerProtocol {
             return
         }
         Current.Log.verbose("Requesting webView navigation to \(String(describing: request.url?.absoluteString))")
+        cancelDashboardFallback()
         webView.load(request)
     }
 

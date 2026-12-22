@@ -4,16 +4,53 @@ import UIKit
 @preconcurrency import WebKit
 
 extension WebViewController {
-    @objc func discardLocalDashboard() {
+    @objc nonisolated func dashboardCleared(_ notification: Notification) {
+        let id = notification.object as? String
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { clearDashboard(for: id) }
+        } else {
+            Task { @MainActor in self.clearDashboard(for: id) }
+        }
+    }
+
+    private func clearDashboard(for id: String?) {
+        guard id == nil || id == server.identifier.rawValue else { return }
+        discardLocalDashboard()
+    }
+
+    @objc func dashboardEnabled() {
+        guard connectionState.isReadyForDisplay else { return }
+        dashboardDidConnect()
+    }
+
+    func cancelDashboardFallback() {
+        dashboardFallback?.cancel()
+        dashboardFallback = nil
+        dashboardNavigation = nil
+    }
+
+    func trackDashboardRoute(_ url: URL) {
+        guard let start = dashboardStartURL ?? dashboardCache?.url else { return }
+        if dashboardNavigation != nil, !Self.sameDashboardRequest(url, start) { cancelDashboardFallback() }
+        guard url.baseIsEqual(to: start), !url.path.isEmpty, url.path != "/" else { return }
+        if dashboardCaptureURL == nil { dashboardCaptureURL = url }
+        if dashboardCaptureURL != url { dashboardCapture?.cancel() }
+    }
+
+    private var dashboardAccessBlocked: Bool {
+        connectionState == .authInvalid || untrustedServerTrust != nil || clientCertificateIssue != nil
+    }
+
+    func discardLocalDashboard() {
         dashboardPrefetch?.task.cancel()
         dashboardPrefetch = nil
         dashboardDecode?.cancel()
+        overlayState?.dashboardPreview = nil
         dashboardPreviewObserver = nil
         dashboardCapture?.cancel()
-        dashboardFallback?.cancel()
+        cancelDashboardFallback()
         if dashboardCache != nil { Current.Log.verbose("Local dashboard: clearing active entry") }
         dashboardCache = nil
-        overlayState?.dashboardPreview = nil
         dashboardImageView?.removeFromSuperview()
     }
 
@@ -26,7 +63,7 @@ extension WebViewController {
         guard let base = route.evaluateActiveURL(),
               var components = URLComponents(url: base, resolvingAgainstBaseURL: true) else { return }
         components.queryItems = [URLQueryItem(name: "external_auth", value: "1")]
-        guard let url = components.url, let cache = dashboardStore(for: url), cache.allowsFrontend else { return }
+        guard let url = components.url, let cache = dashboardStore(for: url), cache.allowsPreview else { return }
         dashboardPrefetch = (cache, Self.decodePreview(cache))
     }
 
@@ -43,8 +80,10 @@ extension WebViewController {
         let prefetched = dashboardPrefetch
         dashboardPrefetch = nil
         discardLocalDashboard()
-        guard !Current.isCatalyst, Current.settingsStore.localDashboardEnabled,
-              let url = request.url, let cache = dashboardStore(for: url), cache.allowsFrontend else {
+        dashboardStartURL = request.url
+        dashboardCaptureURL = nil
+        guard !dashboardAccessBlocked, !Current.isCatalyst, Current.settingsStore.localDashboardEnabled,
+              let url = request.url, let cache = dashboardStore(for: url), cache.allowsPreview else {
             load(request: request)
             return
         }
@@ -56,15 +95,17 @@ extension WebViewController {
             guard let (image, date) = result, !Task.isCancelled, let self,
                   dashboardCache == cache, dashboardStore(for: url) == cache,
                   !didLogOut, !isRetired, !isAppInBackground(), connectionState != .loaded,
-                  connectionState != .authInvalid, Current.settingsStore.localDashboardEnabled,
+                  !dashboardAccessBlocked, Current.settingsStore.localDashboardEnabled,
                   let overlayState else { return }
             showDashboardPreview(image, date: date, state: overlayState)
         }
+        guard cache.allowsFrontend else {
+            load(request: request)
+            return
+        }
         let page = await Task.detached(priority: .userInitiated) { cache.page() }.value
         guard !Task.isCancelled, !isRetired, !didLogOut, !isAppInBackground() else { return }
-        guard connectionState != .authInvalid, untrustedServerTrust == nil,
-              clientCertificateIssue == nil else { return }
-        guard dashboardCache == cache, Current.settingsStore.localDashboardEnabled,
+        guard !dashboardAccessBlocked, dashboardCache == cache, Current.settingsStore.localDashboardEnabled,
               dashboardStore(for: url) == cache else {
             guard dashboardCache == nil || dashboardCache == cache else { return }
             discardLocalDashboard()
@@ -81,24 +122,23 @@ extension WebViewController {
         }
 
         // Preserve the original origin, response security headers and the normal WebKit subresource cache.
-        webView.loadSimulatedRequest(request, response: response, responseData: data)
+        let navigation = webView.loadSimulatedRequest(request, response: response, responseData: data)
+        dashboardNavigation = navigation
         dashboardFallback = Task { [weak self] in
             try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled, let self, !isRetired, !didLogOut, !isAppInBackground(),
-                  connectionState != .loaded, connectionState != .authInvalid,
-                  webView.url?.baseIsEqual(to: url) == true, dashboardCache == cache,
-                  untrustedServerTrust == nil, clientCertificateIssue == nil else { return }
+            guard !Task.isCancelled, let self, dashboardNavigation === navigation,
+                  let active = await server.webviewURL(), active.baseIsEqual(to: url),
+                  !Task.isCancelled, dashboardNavigation === navigation, !dashboardAccessBlocked,
+                  !isRetired, !didLogOut, !isAppInBackground(), dashboardCache == cache,
+                  let current = webView.url, Self.sameDashboardRequest(current, url) else { return }
             cache.removePage()
-            guard let active = await server.webviewURL(), active.baseIsEqual(to: url),
-                  !Task.isCancelled, !isRetired, !didLogOut, !isAppInBackground(),
-                  dashboardCache == cache, webView.url?.baseIsEqual(to: url) == true else { return }
             load(request: request)
         }
     }
 
     /// The snapshot represents the WKWebView bounds, not the safe area of the standby sheet.
     /// Pin all four edges to the source view so rotation and status bar changes move both together.
-    private func showDashboardPreview(_ image: UIImage, date: Date, state: WebFrontendOverlayState) {
+    func showDashboardPreview(_ image: UIImage, date: Date, state: WebFrontendOverlayState) {
         guard let parent = webView.superview else { return }
         let cover = UIImageView()
         cover.translatesAutoresizingMaskIntoConstraints = false
@@ -116,9 +156,13 @@ extension WebViewController {
         ])
         cover.image = image
         dashboardImageView = cover
+        let wasHidden = webView.accessibilityElementsHidden
+        webView.accessibilityElementsHidden = true
         state.dashboardPreview = (image, date)
-        dashboardPreviewObserver = state.$dashboardPreview.sink { [weak cover] value in
-            if value == nil { cover?.removeFromSuperview() }
+        dashboardPreviewObserver = state.$dashboardPreview.sink { [weak cover, weak webView] value in
+            guard value == nil, let cover else { return }
+            cover.removeFromSuperview()
+            webView?.accessibilityElementsHidden = wasHidden
         }
         Current.Log.info("Local dashboard: preview ready")
     }
@@ -126,38 +170,46 @@ extension WebViewController {
     func dashboardStore(for url: URL) -> LocalDashboardCache? {
         // The active-URL lookup already refreshed network information before startDashboard.
         let connection = server.info.connection
-        var home = url.scheme == "http" && connection.isOnInternalNetwork(
+        let home = url.scheme == "http" && connection.isOnInternalNetwork(
             using: Current.connectivity.lastKnownNetworkState()
         )
-        var internalURL = connection.address(for: .internal)
-        #if targetEnvironment(simulator)
-        var route = connection
-        // The simulator supplies no SSID. Only use the LAN address already selected by
-        // the normal connection policy, and only if it is configured for this server.
-        if url.scheme == "http", url.isLocal, Current.connectivity.lastKnownNetworkState().ssid == nil,
-           let active = route.evaluateActiveURL(), active.baseIsEqual(to: url),
-           [internalURL, connection.address(for: .external)].contains(where: { $0?.baseIsEqual(to: url) == true }) {
-            internalURL = active
-            home = true
-        }
-        #endif
         return LocalDashboardCache(
             serverID: server.identifier.rawValue,
             login: server.info.token.refreshToken,
             version: server.info.version.description,
             url: url,
-            internalURL: internalURL,
+            internalURL: connection.address(for: .internal),
             isOnHomeNetwork: home
         )
     }
 
+    private static func sameDashboardRequest(_ lhs: URL, _ rhs: URL) -> Bool {
+        lhs == rhs || (
+            lhs.baseIsEqual(to: rhs) && lhs.path.count <= 1 && rhs.path.count <= 1 &&
+                lhs.query == rhs.query && lhs.fragment == rhs.fragment
+        )
+    }
+
+    private func activeDashboard(for current: URL) -> LocalDashboardCache? {
+        var route = server.info.connection
+        let start = dashboardStartURL ?? current
+        guard let active = route.evaluateActiveURL(), active.baseIsEqual(to: current),
+              start.baseIsEqual(to: current), let cache = dashboardStore(for: start),
+              cache.allowsPreview else { return nil }
+        return cache
+    }
+
     func dashboardDidConnect() {
+        cancelDashboardFallback()
         // A connected socket can precede the first rendered card by seconds.
         // Leave the preview mounted through the loader's hand-off to the live view.
         guard connectionState == .loaded || server.info.version < .frontendLoadedExternalBus else { return }
         dashboardDecode?.cancel()
-        dashboardFallback?.cancel()
-        guard let cache = dashboardCache, Current.settingsStore.localDashboardEnabled else { return }
+        guard Current.settingsStore.localDashboardEnabled, !Current.isCatalyst, !isRetired,
+              !didLogOut, !dashboardAccessBlocked, presentedPath == nil, let current = webView?.url else { return }
+        guard let cache = dashboardCache ?? activeDashboard(for: current) else { return }
+        dashboardCache = cache
+        trackDashboardRoute(current)
         dashboardCapture?.cancel()
         Current.Log.verbose("Local dashboard: scheduling capture")
         dashboardCapture = Task { [weak self] in
@@ -172,12 +224,10 @@ extension WebViewController {
             // Let custom cards settle. Update only the originally opened view, never follow the user
             // into a settings panel, a different dashboard, or a more-info dialog.
             try? await Task.sleep(for: .seconds(2))
-            var firstURL: URL?
             var retries = 2
             while !Task.isCancelled, self?.dashboardCache == cache {
                 if let current = self?.webView.url {
-                    if firstURL == nil { firstURL = current }
-                    guard firstURL == current else { return }
+                    guard self?.dashboardCaptureURL == nil || self?.dashboardCaptureURL == current else { return }
                     let saved = await self?.captureDashboard(cache, current: current)
                     if saved == false, retries > 0 {
                         retries -= 1
@@ -192,9 +242,8 @@ extension WebViewController {
     }
 
     // Fetch the public document without WebKit cookies, credentials or trust overrides.
-    private func fillDashboardPage(_ cache: LocalDashboardCache) async {
-        guard await canUpdateDashboard(cache) else { return }
-        let config = URLSessionConfiguration.ephemeral
+    func fillDashboardPage(_ cache: LocalDashboardCache, config: URLSessionConfiguration = .ephemeral) async {
+        guard cache.allowsFrontend, await canUpdateDashboard(cache) else { return }
         config.urlCache = nil
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.httpCookieStorage = nil
@@ -216,14 +265,15 @@ extension WebViewController {
     }
 
     private func canUpdateDashboard(_ cache: LocalDashboardCache) async -> Bool {
-        if cache.url.scheme == "http", cache.allowsFrontend {
+        if cache.url.scheme == "http", cache.allowsPreview {
             await Current.connectivity.refreshNetworkInformation()
         }
-        return !Task.isCancelled && !isRetired && !didLogOut && !isAppInBackground() && dashboardCache == cache &&
+        return !dashboardAccessBlocked && !Task
+            .isCancelled && !isRetired && !didLogOut && !isAppInBackground() && dashboardCache == cache &&
             Current.settingsStore.localDashboardEnabled && dashboardStore(for: cache.url) == cache
     }
 
-    private func captureDashboard(_ cache: LocalDashboardCache, current: URL) async -> Bool {
+    func captureDashboard(_ cache: LocalDashboardCache, current: URL) async -> Bool {
         guard isFrontendOnScreen, connectionState.isReadyForDisplay, !isRetired, !didLogOut,
               current.baseIsEqual(to: cache.url), cache.url.path.count <= 1 || current.path == cache.url.path,
               onscreenEntityId == nil, webView.bounds.width > 0 else {
@@ -247,9 +297,13 @@ extension WebViewController {
                 host.shadowRoot?.querySelector("dialog[open], ha-dialog[open], [aria-modal=true]")) return false;
           }
           for (const tag of ["home-assistant-main", "ha-drawer", "partial-panel-resolver",
-                             "ha-panel-lovelace"]) {
+                             "ha-panel-lovelace, ha-panel-home"]) {
             const next = node.shadowRoot?.querySelector(tag) || node.querySelector(tag);
             if (next) node = next;
+          }
+          if (node.shadowRoot?.querySelector("dialog[open], ha-dialog[open], [aria-modal=true]")) return false;
+          if (node.tagName === "HA-PANEL-HOME") {
+            return node.shadowRoot?.childElementCount && node.getBoundingClientRect().width ? "home" : false;
           }
           if (node.tagName !== "HA-PANEL-LOVELACE" || !node.lovelace || node.lovelace.editMode ||
               !node.shadowRoot?.querySelector("hui-root")?.getBoundingClientRect().width) return false;
@@ -259,7 +313,8 @@ extension WebViewController {
         let result = try? await webView.evaluateJavaScript(probe)
         guard let json = result as? String,
               !Task.isCancelled, webView.url == current, isFrontendOnScreen,
-              let image = try? await webView.takeSnapshot(configuration: nil) else {
+              let image = try? await webView.takeSnapshot(configuration: nil),
+              await (try? webView.evaluateJavaScript(probe)) as? String == json else {
             Current.Log.verbose("Local dashboard: capture skipped for unavailable or covered panel")
             return false
         }
@@ -273,7 +328,7 @@ extension WebViewController {
         }
         do {
             try await Task.detached(priority: .utility) {
-                try cache.saveConfiguration(json)
+                if json != "home" { try cache.saveConfiguration(json) }
                 try cache.savePreview(bytes)
             }.value
             Current.Log.verbose("Local dashboard: saved preview")
