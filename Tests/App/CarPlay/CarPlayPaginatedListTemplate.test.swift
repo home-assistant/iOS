@@ -97,6 +97,65 @@ struct CarPlayPaginatedListTemplateTests {
         #expect(sut.gridTemplate == nil)
     }
 
+    @Test func aSinglePageHasNoBarButtons() async {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [])
+        sut.updateItems(items: items(2))
+        let applied = await applied(sut) { rows(sut).count == 2 }
+        #expect(applied)
+        #expect(sut.listTemplate?.trailingNavigationBarButtons.isEmpty == true)
+    }
+
+    @Test func barButtonsAreOnlyReplacedWhenThePagesChange() async {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [])
+        sut.updateItems(items: items(pageSize + 1))
+        let applied = await applied(sut) { !rows(sut).isEmpty }
+        #expect(applied)
+        let button = sut.listTemplate?.trailingNavigationBarButtons.first
+        #expect(button != nil)
+
+        sut.updateTemplate()
+        #expect(sut.listTemplate?.trailingNavigationBarButtons.first === button)
+
+        sut.prepareForPlaceholder()
+        #expect(sut.listTemplate?.trailingNavigationBarButtons.isEmpty == true)
+
+        sut.updateTemplate()
+        #expect(sut.listTemplate?.trailingNavigationBarButtons.count == 2)
+    }
+
+    /// Returns once everything already due on the main queue `delay` from now has run.
+    private func mainQueue(after delay: TimeInterval = 0) async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { continuation.resume() }
+        }
+    }
+
+    @Test func updatesInABurstAreHeldBack() async {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [], minimumUpdateInterval: 60)
+        (1 ... 3).forEach { sut.updateItems(items: items($0)) }
+        await mainQueue()
+        #expect(rows(sut).count == 1, "the first update shows right away, the others wait")
+    }
+
+    @Test func theLastUpdateOfABurstIsShown() async {
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [], minimumUpdateInterval: 0.05)
+        (1 ... 3).forEach { sut.updateItems(items: items($0)) }
+        let applied = await applied(sut) { rows(sut).count == 3 }
+        #expect(applied)
+    }
+
+    @Test func aPlaceholderIsNotReplacedByAWaitingUpdate() async {
+        let interval: TimeInterval = 0.05
+        let sut = CarPlayPaginatedListTemplate(title: "List", items: [], minimumUpdateInterval: interval)
+        (1 ... 3).forEach { sut.updateItems(items: items($0)) }
+        await mainQueue()
+
+        sut.prepareForPlaceholder()
+        sut.listTemplate?.updateSections([])
+        await mainQueue(after: interval)
+        #expect(rows(sut).isEmpty)
+    }
+
     @Test func gridButtonsBecomeHeaderButtonsAndPage() async throws {
         guard #available(iOS 26.0, *) else { return }
         let sut = CarPlayPaginatedListTemplate(title: "Grid", gridButtons: [], paginationStyle: .inline)
