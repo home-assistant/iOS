@@ -101,6 +101,7 @@ extension WebViewController: WebViewControllerProtocol {
         // Possible values: connected, loaded, disconnected, auth-invalid
         switch resolvedState {
         case .connected, .loaded:
+            dashboardDidConnect()
             resetBlankFrontendRecoveryIfRendered(for: resolvedState)
             hideEmptyState()
             updateFrontendKioskMode()

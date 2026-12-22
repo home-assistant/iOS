@@ -117,6 +117,8 @@ extension WebViewController {
     }
 
     func handleSceneDidEnterBackground() {
+        dashboardDecode?.cancel()
+        overlayState?.dashboardPreview = nil
         didEnterBackgroundSinceLastActivation = true
     }
 

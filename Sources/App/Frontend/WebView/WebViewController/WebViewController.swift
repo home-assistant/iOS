@@ -73,7 +73,21 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
     }
 
-    var connectionState: FrontEndConnectionState = .unknown
+    weak var dashboardImageView: UIImageView?
+    var dashboardPreviewObserver: AnyCancellable?
+    var dashboardPrefetch: (cache: LocalDashboardCache, task: Task<(UIImage, Date)?, Never>)?
+    var dashboardDecode: Task<Void, Never>?
+    var dashboardCache: LocalDashboardCache?
+    var dashboardCapture: Task<Void, Never>?
+    var dashboardFallback: Task<Void, Never>?
+    var connectionState: FrontEndConnectionState = .unknown {
+        didSet {
+            if connectionState == .authInvalid {
+                LocalDashboardCache.remove(serverID: server.identifier.rawValue)
+                discardLocalDashboard()
+            }
+        }
+    }
 
     /// Set when the user signed out from the frontend. The server stays registered, so the empty state
     /// asks for a log in rather than reporting an expired session, until re-authentication succeeds.
@@ -369,6 +383,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        prefetchDashboardPreview()
         becomeFirstResponder()
 
         observeConnectionNotifications()

@@ -80,6 +80,8 @@ extension WebViewController {
     }
 
     private func handleReauthenticated() {
+        LocalDashboardCache.remove(serverID: server.identifier.rawValue)
+        discardLocalDashboard()
         didLogOut = false
         connectionState = .unknown
 
@@ -101,6 +103,8 @@ extension WebViewController {
               reauthenticatedServer.identifier == server.identifier else { return }
         DispatchQueue.main.async { [self] in
             Current.Log.info("Server \(server.identifier.rawValue) re-authenticated, reloading its web view")
+            LocalDashboardCache.remove(serverID: server.identifier.rawValue)
+            discardLocalDashboard()
             didLogOut = false
             connectionState = .unknown
             hideEmptyState()

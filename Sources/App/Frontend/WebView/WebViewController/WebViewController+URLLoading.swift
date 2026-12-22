@@ -8,6 +8,9 @@ import UIKit
 
 extension WebViewController {
     func observeConnectionNotifications() {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(discardLocalDashboard), name: LocalDashboardCache.cleared, object: nil
+        )
         for name: Notification.Name in [
             HomeAssistantAPI.didConnectNotification,
             UIApplication.didBecomeActiveNotification,
@@ -216,6 +219,7 @@ extension WebViewController {
         guard let webviewURL = await server.webviewURL() else {
             guard !Task.isCancelled else { return }
             Current.Log.info("not loading, no url")
+            discardLocalDashboard()
             showNoActiveURLError()
             return
         }
@@ -223,6 +227,10 @@ extension WebViewController {
         guard !Task.isCancelled else { return }
 
         hideNoActiveURLError()
+        if let cache = dashboardCache,
+           !cache.url.baseIsEqual(to: webviewURL) || dashboardStore(for: cache.url) != cache {
+            discardLocalDashboard()
+        }
 
         if Self.isHeldByCertificateIssue(
             loading: webviewURL,
@@ -230,6 +238,7 @@ extension WebViewController {
             certificateSettingsChanged: certificateSettingsChangedSinceIssue,
             latestLoadError: latestLoadError
         ) {
+            discardLocalDashboard()
             Current.Log.info("not loading, waiting on the certificate the last load of \(webviewURL) failed over")
             return
         }
@@ -246,7 +255,7 @@ extension WebViewController {
         // navigation that stalls on suspension, leaving webView.url pointing at a page that
         // never loaded (which would defeat the empty-web-view checks above and the fallback).
         guard !Task.isCancelled, !isAppInBackground() else { return }
-        load(request: request)
+        await startDashboard(request)
     }
 
     /// Whether an automatic load of `url` should wait for the user: the last load of the same server address
@@ -377,6 +386,7 @@ extension WebViewController {
             guard let self else { return }
             guard let webviewURL = await server.webviewURL() else {
                 Current.Log.error("Cannot navigate to root, \(server.identifier.rawValue) has no active URL")
+                discardLocalDashboard()
                 showNoActiveURLError()
                 return
             }
@@ -406,6 +416,7 @@ extension WebViewController {
             guard let webviewURL = await server.webviewURL() else {
                 guard !Task.isCancelled else { return }
                 Current.Log.error("Cannot redirect to root, \(server.identifier.rawValue) has no active URL")
+                discardLocalDashboard()
                 showNoActiveURLError()
                 return
             }
