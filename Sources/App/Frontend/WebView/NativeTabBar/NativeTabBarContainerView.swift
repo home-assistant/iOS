@@ -12,6 +12,8 @@ struct NativeTabBarContainerView: View {
     @ObservedObject var viewModel: NativeTabBarViewModel
     @Environment(\.serverSelectionNamespace) private var transitionNamespace
     @State private var hasVerticalBar = false
+    /// Whether the native home is on: the app's, or one a test hands in.
+    @ObservedObject var nativeHome = NativeHomeState.shared
     let webViewController: WebViewController?
     let frontendOpacity: Double
     let frontendIgnoredSafeAreaEdges: Edge.Set
@@ -24,14 +26,35 @@ struct NativeTabBarContainerView: View {
     }
 
     var body: some View {
-        NativeTabBarAvatarLoader(viewModel: viewModel, isActive: hasVerticalBar) { avatar in
+        // The picture is needed wherever it is shown: in the vertical bar, and in the native
+        // home's own bar on any phone.
+        NativeTabBarAvatarLoader(viewModel: viewModel, isActive: hasVerticalBar || nativeHome.isEnabled) { avatar in
             tabView(avatar: avatar)
         }
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
     }
 
+    /// The native home has a bar of its own on every page, so it carries the tab's items: the picture
+    /// on any phone, and the bell with it where a vertical bar holds them.
+    @ToolbarContentBuilder
+    private func nativeHomeBarItems(avatar: UIImage) -> some ToolbarContent {
+        NativeTabBarBarItems(
+            viewModel: viewModel,
+            avatar: avatar,
+            isShown: true,
+            isInNativeHome: true
+        )
+    }
+
     private func tabView(avatar: UIImage) -> some View {
+        tabs(avatar: avatar)
+            // Everything native under the tabs, their bar and what they present is drawn in the
+            // server's theme.
+            .nativeHomeTheme(nativeHome.isEnabled ? viewModel.nativeHome : nil)
+    }
+
+    private func tabs(avatar: UIImage) -> some View {
         TabView(selection: Binding(
             get: { viewModel.selection },
             set: { viewModel.didSelect($0) }
@@ -39,7 +62,16 @@ struct NativeTabBarContainerView: View {
             ForEach(viewModel.regularTabItems) { item in
                 Tab(value: item.tab) {
                     Group {
-                        if item.sidebarItem != nil {
+                        if item.sidebarItem != nil, nativeHome.isEnabled {
+                            // App Labs: the app's own page, with no web frontend anywhere.
+                            NativeHomePage(
+                                viewModel: viewModel.nativeHome,
+                                address: viewModel.address(for: item),
+                                title: item.title
+                            ) {
+                                nativeHomeBarItems(avatar: avatar)
+                            }
+                        } else if item.sidebarItem != nil {
                             NativeTabBarFrontendTabView(
                                 viewModel: viewModel,
                                 item: item,
@@ -72,7 +104,7 @@ struct NativeTabBarContainerView: View {
                     NavigationStack {
                         NativeTabBarMoreView(viewModel: viewModel, usesVerticalBar: hasVerticalBar, avatar: avatar)
                     }
-                    if viewModel.moreShowsFrontend {
+                    if viewModel.moreShowsFrontend, !nativeHome.isEnabled {
                         NativeTabBarFrontendSlot(
                             controller: webViewController,
                             isActive: viewModel.selection == .more,
@@ -84,6 +116,8 @@ struct NativeTabBarContainerView: View {
                     }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
+                // App Labs: a page opened from the list is the app's own, over the whole screen.
+                .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)
             } label: {
                 Label(L10n.TabBar.More.title, systemSymbol: .ellipsis)
@@ -91,7 +125,16 @@ struct NativeTabBarContainerView: View {
             if let searchRoleItem = viewModel.searchRoleItem {
                 if searchRoleItem.kind == .search {
                     Tab(value: NativeTabBarTab.search, role: .search) {
-                        Color.clear
+                        if nativeHome.isEnabled {
+                            // App Labs: the app's own search, as the tab itself rather than a sheet
+                            // opened over another tab.
+                            NativeHomeSearchView(viewModel: viewModel.nativeHome) {
+                                viewModel.leaveSearch()
+                            }
+                            .nativeHomeEnvironment(viewModel.nativeHome)
+                        } else {
+                            Color.clear
+                        }
                     }
                 } else {
                     Tab(value: searchRoleItem.tab, role: .search) {
@@ -108,6 +151,17 @@ struct NativeTabBarContainerView: View {
                         }
                     }
                 }
+            }
+        }
+        // App Labs: what the app's own pages present, over whichever tab is on screen.
+        .modify { view in
+            if nativeHome.isEnabled {
+                view.modifier(NativeHomeChrome(
+                    viewModel: viewModel.nativeHome,
+                    level: .tabs(isCovered: viewModel.isShowingMorePage)
+                ))
+            } else {
+                view
             }
         }
         .tabViewSearchActivation(.searchTabSelection)

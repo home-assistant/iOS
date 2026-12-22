@@ -21,7 +21,8 @@ struct MacSidebarViewModelTests {
             overlayState: WebFrontendOverlayState(),
             snapshotStore: MacSidebarSnapshotStore(userDefaults: userDefaults)
         )
-        #expect(viewModel.accentColor == .haPrimary)
+        // The design system's colours follow the server's theme, so they are compared as drawn.
+        #expect(Self.resolved(viewModel.accentColor) == Self.resolved(.haPrimary))
 
         stub.set(.purple, for: .primaryColor)
         NotificationCenter.default.post(name: FrontendThemeProvider.didChangeNotification, object: nil)
@@ -63,5 +64,9 @@ struct MacSidebarViewModelTests {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return condition()
+    }
+
+    private static func resolved(_ color: Color) -> UIColor {
+        UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
     }
 }

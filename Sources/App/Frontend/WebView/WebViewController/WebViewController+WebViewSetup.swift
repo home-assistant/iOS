@@ -60,6 +60,11 @@ extension WebViewController {
                   let cleanURL = Self.urlWithoutExternalAuth(webViewURL), let scheme = cleanURL.scheme else {
                 return
             }
+            // A web view opened for one page is not where the app is.
+            guard presentedPath == nil else {
+                onPresentedPathChange?(cleanURL.path.isEmpty ? "/" : cleanURL.path)
+                return
+            }
             let currentURL = cleanURL.absoluteString
 
             guard ["http", "https"].contains(scheme) else {

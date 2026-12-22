@@ -92,8 +92,8 @@ struct ServerSelectionListView: View {
     }
 
     private func updateActiveServer() {
-        Current.sceneManager.webViewControllerPromise.done { controller in
-            activeServerIdentifier = controller.server.identifier
+        Current.sceneManager.withFrontend { frontend in
+            activeServerIdentifier = frontend.server.identifier
         }
     }
 }

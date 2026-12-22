@@ -1,5 +1,5 @@
 import Foundation
-import HADesignSystem
+import HADesignSystemKit
 import SwiftUI
 
 /// The color an entity's icon is drawn with, following home-assistant/frontend's tile card

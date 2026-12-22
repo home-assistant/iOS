@@ -1,4 +1,4 @@
-import HADesignSystem
+import HADesignSystemKit
 import SharedTesting
 
 import SwiftUI
