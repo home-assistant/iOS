@@ -275,13 +275,14 @@
 		D0C88460211ED11A00CCB501 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D0C8845F211ED11900CCB501 /* SafariServices.framework */; };
 		D0EEF301214D8EAB00D1D360 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D0EEF300214D8EAB00D1D360 /* CoreLocation.framework */; };
 		DA6F4C18D66EDBA5DCEAE833 /* Database/DatabaseMigration.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892F0EF22A0B9F20AAEE4CCA /* Database/DatabaseMigration.test.swift */; };
-		DE51600000000000000000A3 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A2 /* HADesignSystem */; };
-		DE51600000000000000000A5 /* HADesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A4 /* HADesignSystem */; };
+		DE51600000000000000000A3 /* HADesignSystemKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A2 /* HADesignSystemKit */; };
+		DE51600000000000000000A5 /* HADesignSystemKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000A4 /* HADesignSystemKit */; };
 		DE51600000000000000000B3 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B2 /* WebhookCrypto */; };
 		DE51600000000000000000B5 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000B4 /* WebhookCrypto */; };
 		DE51600000000000000000C3 /* HAUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000C2 /* HAUtilities */; };
-		DE51600000000000000000D3 /* HAIconic in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000D2 /* HAIconic */; };
-		DE51600000000000000000D5 /* HAIconic in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000D4 /* HAIconic */; };
+		DE51600000000000000000D3 /* HAIconicKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000D2 /* HAIconicKit */; };
+		DE51600000000000000000D5 /* HAIconicKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000D4 /* HAIconicKit */; };
+		DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000003A2 /* HADesignSystemGallery */; };
 		DE51600000000000000000E3 /* HAModels in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000E2 /* HAModels */; };
 		DE51600000000000000000E5 /* HAModels in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000E4 /* HAModels */; };
 		DE51600000000000000000F3 /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000000F2 /* HANetworking */; };
@@ -2720,7 +2721,6 @@
 		42EDE699300315A50051FC9B /* Cameras */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Cameras; sourceTree = "<group>"; };
 		42EDE69D300315A50051FC9B /* ClientEvents */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ClientEvents; sourceTree = "<group>"; };
 		42EDE6A4300315A50051FC9B /* Container */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Container; sourceTree = "<group>"; };
-		42EDE6A6300315A50051FC9B /* Environment */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Environment; sourceTree = "<group>"; };
 		42EDE6E6300315A50051FC9B /* Frontend */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Frontend; sourceTree = "<group>"; };
 		42EDE6ED300315A50051FC9B /* Notifications */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Notifications; sourceTree = "<group>"; };
 		42EDE72C300315A50051FC9B /* Onboarding */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000300510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000400510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Onboarding; sourceTree = "<group>"; };
@@ -2924,8 +2924,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DE51600000000000000000A5 /* HADesignSystem in Frameworks */,
-				DE51600000000000000000D5 /* HAIconic in Frameworks */,
+				DE51600000000000000000A5 /* HADesignSystemKit in Frameworks */,
+				DE51600000000000000000D5 /* HAIconicKit in Frameworks */,
 				DE51600000000000000000F5 /* HANetworking in Frameworks */,
 				DE51600000000000000001B5 /* HAAuthKit in Frameworks */,
 				DE51600000000000000000B5 /* WebhookCrypto in Frameworks */,
@@ -2959,8 +2959,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DE51600000000000000000A3 /* HADesignSystem in Frameworks */,
-				DE51600000000000000000D3 /* HAIconic in Frameworks */,
+				DE51600000000000000000A3 /* HADesignSystemKit in Frameworks */,
+				DE51600000000000000003A3 /* HADesignSystemGallery in Frameworks */,
+				DE51600000000000000000D3 /* HAIconicKit in Frameworks */,
 				DE51600000000000000000F3 /* HANetworking in Frameworks */,
 				DE51600000000000000001A3 /* HAAuthKitUI in Frameworks */,
 				DE51600000000000000001B3 /* HAAuthKit in Frameworks */,
@@ -3073,7 +3074,6 @@
 				42EDE699300315A50051FC9B /* Cameras */,
 				42EDE69D300315A50051FC9B /* ClientEvents */,
 				42EDE6A4300315A50051FC9B /* Container */,
-				42EDE6A6300315A50051FC9B /* Environment */,
 				42EDE6E6300315A50051FC9B /* Frontend */,
 				42EDE6ED300315A50051FC9B /* Notifications */,
 				42EDE72C300315A50051FC9B /* Onboarding */,
@@ -3661,7 +3661,6 @@
 				42EDE699300315A50051FC9B /* Cameras */,
 				42EDE69D300315A50051FC9B /* ClientEvents */,
 				42EDE6A4300315A50051FC9B /* Container */,
-				42EDE6A6300315A50051FC9B /* Environment */,
 				42EDE6E6300315A50051FC9B /* Frontend */,
 				42EDE6ED300315A50051FC9B /* Notifications */,
 				42EDE72C300315A50051FC9B /* Onboarding */,
@@ -3835,8 +3834,8 @@
 			name = "Shared-watchOS";
 			packageProductDependencies = (
 				427692E42B98B83200F24321 /* SharedPush */,
-				DE51600000000000000000A4 /* HADesignSystem */,
-				DE51600000000000000000D4 /* HAIconic */,
+				DE51600000000000000000A4 /* HADesignSystemKit */,
+				DE51600000000000000000D4 /* HAIconicKit */,
 				DE51600000000000000000F4 /* HANetworking */,
 				DE51600000000000000001B4 /* HAAuthKit */,
 				DE51600000000000000000B4 /* WebhookCrypto */,
@@ -3953,8 +3952,9 @@
 			name = "Shared-iOS";
 			packageProductDependencies = (
 				427692E22B98B82500F24321 /* SharedPush */,
-				DE51600000000000000000A2 /* HADesignSystem */,
-				DE51600000000000000000D2 /* HAIconic */,
+				DE51600000000000000000A2 /* HADesignSystemKit */,
+				DE51600000000000000003A2 /* HADesignSystemGallery */,
+				DE51600000000000000000D2 /* HAIconicKit */,
 				DE51600000000000000000F2 /* HANetworking */,
 				DE51600000000000000001A2 /* HAAuthKitUI */,
 				DE51600000000000000001B2 /* HAAuthKit */,
@@ -4237,8 +4237,8 @@
 				42B89EA62E05CC54000224A2 /* XCRemoteSwiftPackageReference "WebRTC" */,
 				42E00D0F2E1E7487006D140D /* XCLocalSwiftPackageReference "Sources/SharedPush" */,
 				42886DEE0000000000000010 /* XCLocalSwiftPackageReference "Sources/PromiseKitDynamic" */,
-				DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */,
-				DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */,
+				DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */,
+				DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */,
 				DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */,
 				DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */,
 				DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */,
@@ -6277,10 +6277,6 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAWatchCommunicationMessages;
 		};
-		DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HADesignSystem;
-		};
 		DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/WebhookCrypto;
@@ -6288,10 +6284,6 @@
 		DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HAUtilities;
-		};
-		DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Sources/HAIconic;
 		};
 		DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -6350,6 +6342,22 @@
 			requirement = {
 				kind = exactVersion;
 				version = 8.2.0;
+			};
+		};
+		DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.2.4;
+			};
+		};
+		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bgoncal/HAIconicKit.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.2.0;
 			};
 		};
 		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
@@ -6853,15 +6861,15 @@
 			package = CEA1C4A10000000000000001 /* XCRemoteSwiftPackageReference "KeychainAccess" */;
 			productName = KeychainAccess;
 		};
-		DE51600000000000000000A2 /* HADesignSystem */ = {
+		DE51600000000000000000A2 /* HADesignSystemKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
-			productName = HADesignSystem;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */;
+			productName = HADesignSystemKit;
 		};
-		DE51600000000000000000A4 /* HADesignSystem */ = {
+		DE51600000000000000000A4 /* HADesignSystemKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000A1 /* XCLocalSwiftPackageReference "Sources/HADesignSystem" */;
-			productName = HADesignSystem;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */;
+			productName = HADesignSystemKit;
 		};
 		DE51600000000000000000B2 /* WebhookCrypto */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -6878,15 +6886,15 @@
 			package = DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */;
 			productName = HAUtilities;
 		};
-		DE51600000000000000000D2 /* HAIconic */ = {
+		DE51600000000000000000D2 /* HAIconicKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */;
-			productName = HAIconic;
+			package = DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */;
+			productName = HAIconicKit;
 		};
-		DE51600000000000000000D4 /* HAIconic */ = {
+		DE51600000000000000000D4 /* HAIconicKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000000D1 /* XCLocalSwiftPackageReference "Sources/HAIconic" */;
-			productName = HAIconic;
+			package = DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */;
+			productName = HAIconicKit;
 		};
 		DE51600000000000000000E2 /* HAModels */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -6922,6 +6930,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
 			productName = HAAuthKit;
+		};
+		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */;
+			productName = HADesignSystemGallery;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
 			isa = XCSwiftPackageProductDependency;

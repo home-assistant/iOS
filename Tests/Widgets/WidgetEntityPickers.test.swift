@@ -3,7 +3,7 @@
 import AppIntents
 import Foundation
 import GRDB
-import HADesignSystem
+import HADesignSystemKit
 import SFSafeSymbols
 @testable import Shared
 import SharedTesting

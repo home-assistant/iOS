@@ -114,6 +114,22 @@
         }
       },
       {
+        "package": "hadesignsystemkit",
+        "repositoryURL": "https://github.com/bgoncal/HADesignSystemKit.git",
+        "state": {
+          "revision": "78e153ce6e6e45c752c28c899408a132c64399dc",
+          "version": "0.2.4"
+        }
+      },
+      {
+        "package": "haiconickit",
+        "repositoryURL": "https://github.com/bgoncal/HAIconicKit.git",
+        "state": {
+          "revision": "64ac31fd210ccba778b40dfdc83ef8fafba13693",
+          "version": "0.2.0"
+        }
+      },
+      {
         "package": "hakit",
         "repositoryURL": "https://github.com/home-assistant/HAKit.git",
         "state": {

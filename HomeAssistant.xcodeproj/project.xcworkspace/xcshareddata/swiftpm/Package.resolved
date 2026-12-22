@@ -1,5 +1,5 @@
 {
-  "originHash" : "e275eb5befbfb83ed73ec73df475be2309e77891e7e6087e131ba1c4b9a63447",
+  "originHash" : "3fea871c7ff5e8972d80afb8c59fda25281c31aa5c1599f7c76ecad4ebbbd38e",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -125,6 +125,24 @@
       "state" : {
         "revision" : "3135cb7c4f5a0bef4718da57a4016e759f2ba7d5",
         "version" : "0.3.2"
+      }
+    },
+    {
+      "identity" : "hadesignsystemkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
+      "state" : {
+        "revision" : "78e153ce6e6e45c752c28c899408a132c64399dc",
+        "version" : "0.2.4"
+      }
+    },
+    {
+      "identity" : "haiconickit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bgoncal/HAIconicKit.git",
+      "state" : {
+        "revision" : "64ac31fd210ccba778b40dfdc83ef8fafba13693",
+        "version" : "0.2.0"
       }
     },
     {
