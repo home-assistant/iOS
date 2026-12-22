@@ -7,6 +7,7 @@ import PromiseKit
 import SafariServices
 import Shared
 import SwiftUI
+import WidgetKit
 
 class IncomingURLHandler {
     private(set) weak var coordinator: AppCoordinator!
@@ -40,6 +41,7 @@ class IncomingURLHandler {
     @discardableResult
     func handle(url: URL) -> Bool {
         Current.Log.verbose("Received URL: \(url)")
+        resetCustomWidgetConfirmations()
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
             serviceData = queryItems
@@ -291,6 +293,18 @@ class IncomingURLHandler {
             } else {
                 return false
             }
+        }
+    }
+
+    /// A custom widget item that opens a link is confirmed by following the link, which runs nothing in the
+    /// widget that could clear its "Are you sure?". iOS hands every link of a widget to the app, so it is
+    /// cleared once the link gets here.
+    private func resetCustomWidgetConfirmations() {
+        let widgets = try? CustomWidget.widgets()
+        guard widgets?.contains(where: { !$0.itemsStates.isEmpty }) == true else { return }
+        Task {
+            _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.custom.rawValue)
         }
     }
 
