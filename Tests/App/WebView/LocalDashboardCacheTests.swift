@@ -1,3 +1,4 @@
+import GRDB
 @testable import Shared
 import XCTest
 
@@ -69,6 +70,30 @@ final class LocalDashboardCacheTests: XCTestCase {
         XCTAssertNil(local.page())
     }
 
+    func testRememberedPathsAcceptOnlyTheRegisteredDashboard() throws {
+        let database = try DatabaseQueue()
+        try AppPanelTable().createIfNeeded(database: database)
+        let previous = Current.database
+        Current.database = { database }
+        defer { Current.database = previous }
+        let custom = try XCTUnwrap(URL(string: "https://example.invalid/hidden-dashboard/kitchen"))
+        let regular = try store(address: URL(string: "https://example.invalid/lovelace/kitchen"))
+        try regular.savePreview(page)
+        XCTAssertEqual(regular.preview()?.0, page)
+        try database.write { db in
+            for (path, component) in [("hidden-dashboard", "lovelace"), ("dashboard-other", "custom")] {
+                try AppPanel(
+                    serverId: serverID, title: path, path: path, component: component, showInSidebar: false
+                ).insert(db)
+            }
+        }
+        let cache = try store(address: custom)
+        XCTAssertEqual(cache.url, custom)
+        XCTAssertNil(LocalDashboardCache(serverID: "other", login: "alice", version: "1", url: custom))
+        let other = try XCTUnwrap(URL(string: "https://example.invalid/dashboard-other"))
+        XCTAssertNil(LocalDashboardCache(serverID: serverID, login: "alice", version: "1", url: other))
+    }
+
     func testOnlyValidLovelaceConfigurationIsPreloaded() throws {
         let cache = try store()
         let response = HTTPURLResponse(
@@ -86,7 +111,7 @@ final class LocalDashboardCacheTests: XCTestCase {
         XCTAssertFalse(html.contains("</script>private"))
     }
 
-    func testHomeHTTPRestoresThePageConfigurationAndPreview() throws {
+    func testHomeHTTPOnlyRestoresThePreview() throws {
         let home = URL(string: "http://192.168.178.100:8123")!
         let start = URL(string: "http://192.168.178.100:8123/lovelace/0?external_auth=1")!
         func cache(atHome: Bool) throws -> LocalDashboardCache {
@@ -104,19 +129,18 @@ final class LocalDashboardCacheTests: XCTestCase {
         try trusted.saveConfiguration(#"{"path":"lovelace","config":{"views":[]}}"#)
         try trusted.savePreview(page)
         let restored = try cache(atHome: true)
-        XCTAssertTrue(restored.hasPage)
-        let (html, reply) = try XCTUnwrap(restored.page())
-        XCTAssertEqual(reply.url, start)
-        XCTAssertTrue(String(decoding: html, as: UTF8.self).contains("llConfProm"))
+        XCTAssertFalse(restored.allowsFrontend)
+        XCTAssertNil(restored.page())
         XCTAssertEqual(restored.preview()?.0, page)
 
-        // Same address and credentials on another Wi-Fi must not expose or overwrite the saved HTML.
+        // Same address and credentials on another Wi-Fi must not expose or overwrite the saved preview.
         let away = try cache(atHome: false)
         XCTAssertFalse(away.hasPage)
         XCTAssertNil(away.page())
         try away.savePage(page + Data("other".utf8), response: response)
         try away.saveConfiguration(#"{"path":"lovelace","config":{"views":[{}]}}"#)
-        XCTAssertEqual(try cache(atHome: true).page()?.0, html)
+        XCTAssertNil(away.preview())
+        XCTAssertNil(try cache(atHome: true).page())
     }
 
     func testHomeHTTPRequiresMatchingInternalOrigin() throws {
@@ -126,13 +150,13 @@ final class LocalDashboardCacheTests: XCTestCase {
                 serverID: serverID, login: "alice", version: "1", url: start,
                 internalURL: URL(string: address), isOnHomeNetwork: true
             ))
-            XCTAssertFalse(cache.allowsFrontend, address)
+            XCTAssertFalse(cache.allowsPreview, address)
         }
         let cache = try XCTUnwrap(LocalDashboardCache(
             serverID: serverID, login: "alice", version: "1", url: start,
             internalURL: URL(string: "http://HA.local:80"), isOnHomeNetwork: true
         ))
-        XCTAssertTrue(cache.allowsFrontend)
+        XCTAssertTrue(cache.allowsPreview)
         let redirected = try XCTUnwrap(HTTPURLResponse(
             url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "text/html"]
         ))
@@ -141,14 +165,14 @@ final class LocalDashboardCacheTests: XCTestCase {
     }
 
     func testRootRequestAcceptsURLSessionSlashButRejectsAnotherQuery() throws {
-        let start = URL(string: "http://ha.local:8123?external_auth=1")!
+        let start = URL(string: "https://ha.local:8123?external_auth=1")!
         let cache = try XCTUnwrap(LocalDashboardCache(
             serverID: serverID, login: "alice", version: "1", url: start,
-            internalURL: URL(string: "http://ha.local:8123"), isOnHomeNetwork: true
+            internalURL: URL(string: "https://ha.local:8123"), isOnHomeNetwork: true
         ))
         for query in ["different=1", "external_auth=1"] {
             let response = try XCTUnwrap(HTTPURLResponse(
-                url: URL(string: "http://ha.local:8123/?\(query)")!,
+                url: URL(string: "https://ha.local:8123/?\(query)")!,
                 statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "text/html"]
             ))
             try cache.savePage(page, response: response)

@@ -4,23 +4,27 @@ import XCTest
 
 final class DashboardWebKitTests: XCTestCase {
     @MainActor
-    func testHTTPUsesConfirmedConfigAndPreservesOrigin() async throws {
-        try await checkDocument(scheme: "http", result: "resolve({views:[{title:'Küche'}]})", expected: "Küche")
+    func testDefaultDashboardUsesConfirmedConfigAndPreservesOrigin() async throws {
+        try await checkDocument(path: "lovelace", result: "resolve({views:[{title:'Küche'}]})", expected: "Küche")
     }
 
     @MainActor
     func testHTTPSReturnsUpdatedConfigWithoutRedirect() async throws {
-        try await checkDocument(scheme: "https", result: "resolve({views:[{title:'Updated'}]})", expected: "Updated")
+        try await checkDocument(
+            path: "hidden-dashboard",
+            result: "resolve({views:[{title:'Updated'}]})",
+            expected: "Updated"
+        )
     }
 
     @MainActor
     func testDeniedDashboardIsNotDelivered() async throws {
-        try await checkDocument(scheme: "https", result: "reject(Error('denied'))", expected: "denied")
+        try await checkDocument(path: "hidden-dashboard", result: "reject(Error('denied'))", expected: "denied")
     }
 
     @MainActor
-    private func checkDocument(scheme: String, result: String, expected: String) async throws {
-        let origin = "\(scheme)://dashboard.invalid:8123"
+    private func checkDocument(path: String, result: String, expected: String) async throws {
+        let origin = "https://dashboard.invalid:8123"
         let url = try XCTUnwrap(URL(string: origin + "/?external_auth=1"))
         let cache = try XCTUnwrap(LocalDashboardCache(
             serverID: UUID().uuidString, login: "test", version: "1", url: url,
@@ -36,7 +40,9 @@ final class DashboardWebKitTests: XCTestCase {
         <script>
           let resolve, reject, delivered = false;
           const request = new Promise((ok, err) => {resolve = ok; reject = err;});
-          window.hassConnection = Promise.resolve({conn: {sendMessagePromise: () => request}});
+          window.hassConnection = Promise.resolve({conn: {sendMessagePromise: message =>
+            message.url_path === \(path == "lovelace" ? "null" : "'hidden-dashboard'") ?
+              request : Promise.reject(Error("wrong dashboard"))}});
           const read = window.llConfProm;
           window.llConfProm = undefined;
           read.then(v => v.views[0].title, e => e.message).then(value => {
@@ -51,7 +57,7 @@ final class DashboardWebKitTests: XCTestCase {
         </script></body></html>
         """
         try cache.savePage(Data(html.utf8), response: response)
-        try cache.saveConfiguration(#"{"path":"lovelace","config":{"views":[{"title":"Küche"}]}}"#)
+        try cache.saveConfiguration(#"{"path":"\#(path)","config":{"views":[{"title":"Küche"}]}}"#)
         let (body, reply) = try XCTUnwrap(cache.page())
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()

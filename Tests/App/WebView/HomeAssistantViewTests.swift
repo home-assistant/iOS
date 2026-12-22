@@ -1,6 +1,7 @@
 import Combine
 @testable import HomeAssistant
 @testable import Shared
+import SnapshotTesting
 import SwiftUI
 import UIKit
 import WebKit
@@ -24,6 +25,87 @@ final class HomeAssistantViewTests: XCTestCase {
         super.tearDown()
     }
 
+    func testDashboardStandBySnapshots() throws {
+        let size = CGSize(width: 320, height: 568)
+        let bounds = CGRect(origin: .zero, size: size)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for saved in [true, false] {
+                let state = WebFrontendOverlayState()
+                let model = HomeAssistantViewModel(server: Server.fake(), overlayState: state)
+                let controller = WebViewController(server: model.server)
+                controller.overlayState = state
+                let parent = UIViewController()
+                let window = UIWindow(windowScene: scene)
+                window.frame = bounds
+                window.overrideUserInterfaceStyle = style
+                window.rootViewController = parent
+                window.isHidden = false
+                defer {
+                    controller.discardLocalDashboard()
+                    window.isHidden = true
+                    window.rootViewController = nil
+                }
+                parent.view.backgroundColor = .systemBackground
+                if saved {
+                    let web = WKWebView(frame: bounds.insetBy(dx: 8, dy: 28))
+                    controller.webView = web
+                    parent.view.addSubview(web)
+                    let image = UIGraphicsImageRenderer(bounds: web.bounds, format: format).image { context in
+                        // System teal differs between OS releases. Keep the alignment marker fixed.
+                        UIColor(displayP3Red: 88 / 255, green: 192 / 255, blue: 205 / 255, alpha: 1).setFill()
+                        context.fill(web.bounds)
+                        (style == .light ? UIColor.white : UIColor.black).setFill()
+                        context.fill(web.bounds.insetBy(dx: 6, dy: 6))
+                    }
+                    controller.showDashboardPreview(
+                        image,
+                        date: Date(timeIntervalSince1970: 1_704_110_400),
+                        state: state
+                    )
+                }
+                let content = ZStack {
+                    if saved {
+                        DashboardStandByOverlay(viewModel: model)
+                    } else {
+                        DashboardStandByOverlay.placeholder
+                    }
+                }
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .environment(\.timeZone, .gmt)
+                .environment(\.dynamicTypeSize, .large)
+                let host = UIHostingController(rootView: content)
+                parent.addChild(host)
+                // Keep the content area constant across devices with different status bars.
+                host.safeAreaRegions = []
+                host.view.frame = bounds.insetBy(dx: 0, dy: 30)
+                host.view.backgroundColor = .clear
+                parent.view.addSubview(host.view)
+                host.didMove(toParent: parent)
+                window.layoutIfNeeded()
+                let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+                    window.drawHierarchy(in: bounds, afterScreenUpdates: true)
+                }
+                // Keep the 3x and 2x renderings of the material and thin border separate.
+                let savedName = window.screen.scale > 2 ? "saved-phone" : "saved"
+                let name = saved ? savedName : "placeholder"
+                if saved {
+                    XCTAssertEqual(controller.dashboardImageView?.frame, controller.webView.frame)
+                }
+                // Compare the composited border in sRGB. Core Image's perceptual comparison
+                // can report differences here even when the displayed colors are identical.
+                let strategy: Snapshotting<UIImage, UIImage> = saved ?
+                    .image(precision: 0.995) : .image(precision: 0.98, perceptualPrecision: 0.96)
+                assertSnapshot(
+                    of: image, as: strategy,
+                    named: "\(name)-\(style == .light ? "light" : "dark")"
+                )
+            }
+        }
+    }
+
     func testDashboardOverlayCoversLoadingAndPreviewButLeavesConnectionErrorsAccessible() {
         let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
         Current.settingsStore.localDashboardEnabled = true
@@ -36,7 +118,7 @@ final class HomeAssistantViewTests: XCTestCase {
             return host.sizeThatFits(in: size)
         }
 
-        XCTAssertEqual(overlaySize(), size)
+        XCTAssertEqual(overlaySize(), .zero)
         state.emptyState = emptyStateContent()
         XCTAssertEqual(overlaySize(), .zero)
         state.dashboardPreview = (UIImage(), Date())

@@ -61,7 +61,9 @@ final class WebViewControllerTests: XCTestCase {
         sut.view.setNeedsLayout()
         sut.view.layoutIfNeeded()
         XCTAssertEqual(sut.dashboardImageView?.frame, web.frame)
+        XCTAssertTrue(web.accessibilityElementsHidden)
         overlay.dashboardPreview = nil
+        XCTAssertFalse(web.accessibilityElementsHidden)
         XCTAssertNil(sut.dashboardImageView?.superview)
         sut.connectionState = .authInvalid
         XCTAssertNil(sut.dashboardCache)
@@ -2429,19 +2431,120 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         sut.dashboardDidConnect()
         // Wait for the first capture attempt, not just for the much earlier HTML download.
         await waitUntil { web.title == "Probed behind dialog" }
-        XCTAssertTrue(cache.hasPage)
+        XCTAssertFalse(cache.hasPage)
         XCTAssertNil(cache.preview())
         _ = try await web.evaluateJavaScript("document.querySelector('dialog').close(); true")
         await waitUntil { cache.preview() != nil }
         let bytes = try XCTUnwrap(cache.preview()?.0)
         XCTAssertNotNil(UIImage(data: bytes))
-        let page = try XCTUnwrap(cache.page()?.0)
-        XCTAssertTrue(String(decoding: page, as: UTF8.self).contains("llConfProm"))
+        XCTAssertNil(cache.page())
+        sut.dashboardCapture?.cancel()
+        let current = try XCTUnwrap(web.url)
+        _ = try await web.evaluateJavaScript("""
+        panel.remove();
+        const home = app.appendChild(document.createElement("ha-panel-home"));
+        home.style.display = "block";
+        home.attachShadow({mode:"open"}).innerHTML = "<div>Home</div>";
+        true
+        """)
+        let homeSaved = await sut.captureDashboard(cache, current: current)
+        XCTAssertTrue(homeSaved)
+        let homePreview = cache.preview()?.0
+        _ = try await web.evaluateJavaScript("""
+        const query = document.querySelector.bind(document);
+        let probes = 0;
+        document.querySelector = selector => {
+          if (selector === "home-assistant" && ++probes === 2) dialog.showModal();
+          return query(selector);
+        };
+        true
+        """)
+        let covered = await sut.captureDashboard(cache, current: current)
+        XCTAssertFalse(covered)
+        XCTAssertEqual(cache.preview()?.0, homePreview)
         sut.discardLocalDashboard()
         sut.prefetchDashboardPreview()
         let decoded = await sut.dashboardPrefetch?.task.value
         XCTAssertNotNil(decoded)
         XCTAssertEqual(sut.dashboardPrefetch?.cache, cache)
+    }
+
+    func testEnablingAfterLoadStartsCaptureAndClearsOnlyMatchingWindows() throws {
+        let url = try XCTUnwrap(URL(string: "https://dashboard.invalid/home"))
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "https://dashboard.invalid"), for: .external)
+            _ = info.connection.evaluateActiveURL()
+        }
+        let sut = makeSUT(server: server)
+        let web = LoadRecordingWebView()
+        web.currentURL = url
+        sut.webView = web
+        sut.observeConnectionNotifications()
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        defer {
+            sut.discardLocalDashboard()
+            Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled")
+        }
+        sut.connectionState = .loaded
+        Current.settingsStore.localDashboardEnabled = true
+        let first = try XCTUnwrap(sut.dashboardCache)
+        XCTAssertNotNil(sut.dashboardCapture)
+        XCTAssertEqual(sut.dashboardCaptureURL, url)
+        try sut.trackDashboardRoute(XCTUnwrap(URL(string: "https://dashboard.invalid/lovelace")))
+        XCTAssertTrue(sut.dashboardCapture?.isCancelled == true)
+        XCTAssertEqual(sut.dashboardCaptureURL, url)
+        LocalDashboardCache.remove(serverID: UUID().uuidString)
+        XCTAssertEqual(sut.dashboardCache, first)
+        LocalDashboardCache.remove(serverID: server.identifier.rawValue)
+        XCTAssertNil(sut.dashboardCache)
+        sut.dashboardDidConnect()
+        XCTAssertNotEqual(try XCTUnwrap(sut.dashboardCache), first)
+    }
+
+    func testPublicPageFetchUsesHTTPSWithoutCookies() async throws {
+        let sut = makeSUT()
+        let url = try XCTUnwrap(URL(string: "https://dashboard.invalid/lovelace"))
+        let cache = try XCTUnwrap(sut.dashboardStore(for: url))
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        let handler = ConnectivityURLProtocol.handler
+        Current.settingsStore.localDashboardEnabled = true
+        sut.dashboardCache = cache
+        defer {
+            ConnectivityURLProtocol.handler = handler
+            sut.discardLocalDashboard()
+            cache.remove()
+            Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled")
+        }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [ConnectivityURLProtocol.self]
+        let reply = try XCTUnwrap(HTTPURLResponse(
+            url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "text/html"]
+        ))
+        let data = Data("<home-assistant></home-assistant><!-- /frontend_latest/ -->".utf8)
+        ConnectivityURLProtocol.handler = { task, client in
+            XCTAssertEqual(task.request.url, url)
+            XCTAssertNil(task.request.value(forHTTPHeaderField: "Cookie"))
+            XCTAssertNil(task.request.value(forHTTPHeaderField: "Authorization"))
+            client.urlProtocol(task, didReceive: reply, cacheStoragePolicy: .notAllowed)
+            client.urlProtocol(task, didLoad: data)
+            client.urlProtocolDidFinishLoading(task)
+        }
+        await sut.fillDashboardPage(cache, config: config)
+        XCTAssertEqual(cache.page()?.0, data)
+    }
+
+    func testAuthenticationFailureBypassesCacheWithoutDroppingRetry() async throws {
+        let sut = makeSUT()
+        let web = LoadRecordingWebView()
+        sut.webView = web
+        sut.connectionState = .authInvalid
+        let previous = Current.settingsStore.prefs.object(forKey: "localDashboardEnabled")
+        Current.settingsStore.localDashboardEnabled = true
+        defer { Current.settingsStore.prefs.set(previous, forKey: "localDashboardEnabled") }
+        let url = try XCTUnwrap(URL(string: "https://other.invalid/?external_auth=1"))
+        await sut.startDashboard(URLRequest(url: url))
+        XCTAssertEqual(web.loadedRequests.first?.url, url)
+        XCTAssertNil(sut.dashboardCache)
     }
 
     func testStalledCachedDocumentFallsBackToTheActiveURL() async throws {
@@ -2469,6 +2572,17 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         web.currentURL = cache.url
         await sut.startDashboard(URLRequest(url: cache.url))
         XCTAssertTrue(web.loadedRequests.isEmpty)
+        XCTAssertNotNil(sut.dashboardNavigation)
+        sut.connectionState = .connected
+        sut.dashboardDidConnect()
+        XCTAssertNil(sut.dashboardFallback)
+        XCTAssertTrue(cache.hasPage)
+        await sut.startDashboard(URLRequest(url: cache.url))
+        try sut.trackDashboardRoute(XCTUnwrap(URL(string: "https://dashboard.invalid/energy")))
+        XCTAssertNil(sut.dashboardFallback)
+        XCTAssertTrue(cache.hasPage)
+        sut.connectionState = .loaded
+        await sut.startDashboard(URLRequest(url: cache.url))
         await sut.dashboardFallback?.value
         XCTAssertFalse(cache.hasPage)
         XCTAssertEqual(web.loadedRequests.map(\.url), [cache.url])
