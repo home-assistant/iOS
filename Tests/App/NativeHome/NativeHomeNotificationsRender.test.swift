@@ -54,12 +54,13 @@ struct NativeHomeNotificationsRenderTests {
         #expect(dismissedAll)
     }
 
-    @Test func theBellOpensTheNotificationsAndTheMenuTheSearch() async throws {
+    @Test func theBellOpensTheNotificationsAndTheBarsButtonsTheirScreens() async throws {
         let (_, viewModel) = try await notifiedViewModel()
         defer { viewModel.stop() }
         let sourceID = NativeHomeMenuItem.newNotificationsSourceID()
+        var edits = 0
         let driver = await SwiftUIScreenDriver.show(
-            BarHost(viewModel: viewModel, sourceID: sourceID),
+            BarHost(viewModel: viewModel, sourceID: sourceID, onEdit: { edits += 1 }),
             size: CGSize(width: 390, height: 844),
             inNavigationStack: false
         )
@@ -69,12 +70,83 @@ struct NativeHomeNotificationsRenderTests {
         #expect(viewModel.router.isShowingNotifications)
         #expect(viewModel.router.notificationsSourceID == sourceID)
 
+        if #available(iOS 27.0, *) {
+            // Each action is a button of the bar's own, called by its name.
+            await #expect(driver.tapBarButton(titled: "Edit overview"))
+            #expect(edits == 1)
+            await #expect(driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+            #expect(viewModel.router.isShowingSearch)
+            #expect(driver.menuButtonsInViewOrder.isEmpty)
+        } else {
+            let menu = try #require(driver.menuButtonsInViewOrder.first)
+            let titles = await driver.menuItemTitles(of: menu)
+            #expect(titles.contains("Edit overview"))
+            await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.search, in: menu))
+            #expect(viewModel.router.isShowingSearch)
+        }
+    }
+
+    /// Over a tab bar that has the search tab, the bar above does not offer the search again.
+    @Test func overATabBarWithTheSearchTabTheBarHasNoSearch() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", tabBarHasSearch: true),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        if #available(iOS 27.0, *) {
+            await #expect(!driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+            await #expect(driver.tapBarButton(titled: "Edit overview"))
+        } else {
+            let menu = try #require(driver.menuButtonsInViewOrder.first)
+            let titles = await driver.menuItemTitles(of: menu)
+            #expect(!titles.contains(L10n.NativeHome.Menu.search))
+            #expect(titles.contains("Edit overview"))
+        }
+        #expect(!viewModel.router.isShowingSearch)
+    }
+
+    /// Where the bar has no overflow of its own, the actions are in one menu beside the bell.
+    @Test func theActionsAreInOneMenuWhereTheBarHasNoOverflow() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        var edits = 0
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", gathersActionsInOneMenu: true, onEdit: { edits += 1 }),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
         let menu = try #require(driver.menuButtonsInViewOrder.first)
         let titles = await driver.menuItemTitles(of: menu)
-        #expect(titles.contains(L10n.NativeHome.Menu.assist))
-        #expect(titles.contains("Edit overview"))
+        #expect(titles == [L10n.NativeHome.Menu.search, L10n.NativeHome.Menu.assist, "Edit overview"])
+        await #expect(driver.chooseMenuItem("Edit overview", in: menu))
+        #expect(edits == 1)
         await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.search, in: menu))
         #expect(viewModel.router.isShowingSearch)
+        await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.assist, in: menu))
+        #expect(viewModel.router.assist != nil)
+
+        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Notifications.title))
+        #expect(viewModel.router.isShowingNotifications)
+    }
+
+    /// With nothing to offer there is no menu: its place is the spinner's.
+    @Test func withNoActionsThereIsNoMenu() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            NativeHomeActionsMenu(viewModel: viewModel, actions: [], editTitle: nil, onEdit: {}),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        #expect(driver.menuButtonsInViewOrder.isEmpty)
     }
 
     @Test func theSearchAndTheNotificationsArePresentedOverThePage() async throws {
@@ -218,6 +290,9 @@ struct NativeHomeNotificationsRenderTests {
         @Namespace private var namespace
         let viewModel: NativeHomeViewModel
         let sourceID: String
+        var tabBarHasSearch = false
+        var gathersActionsInOneMenu = false
+        var onEdit: () -> Void = {}
 
         var body: some View {
             NavigationStack {
@@ -226,12 +301,14 @@ struct NativeHomeNotificationsRenderTests {
                         NativeHomeMenuItem(
                             viewModel: viewModel,
                             editTitle: "Edit overview",
-                            onEdit: {},
-                            notificationsSourceID: sourceID
+                            onEdit: onEdit,
+                            notificationsSourceID: sourceID,
+                            gathersActionsInOneMenu: gathersActionsInOneMenu
                         )
                     }
             }
             .environment(\.dashboardTransitionNamespace, namespace)
+            .environment(\.nativeHomeTabBarHasSearch, tabBarHasSearch)
         }
     }
 

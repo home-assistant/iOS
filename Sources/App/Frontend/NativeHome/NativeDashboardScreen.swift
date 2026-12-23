@@ -35,7 +35,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             // The views the dashboard has a tab for. A subview is reached from a card.
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
-            DashboardViewScreen(view: view)
+            DashboardViewScreen(view: view, dashboardBackground: dashboard.background)
                 .refreshable {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }

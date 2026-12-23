@@ -20,14 +20,15 @@ struct NativeHomeSheetView: View {
                 showsMenu: false,
                 isSheetRoot: true
             ) {
-                closeButton
+                barItems(for: sheet.route)
             }
             .navigationDestination(for: String.self) { route in
                 NativeHomeDestinationView(viewModel: viewModel, route: route, isHomeRoot: false, showsMenu: false) {
-                    closeButton
+                    barItems(for: route)
                 }
             }
         }
+        .nativeHomeThemeRebuild(viewModel)
         .nativeHomeEnvironment(viewModel)
         .environment(\.dashboardTransitionNamespace, transitionNamespace)
         .environment(\.dashboardStatusMessage, viewModel.statusMessage)
@@ -46,12 +47,29 @@ struct NativeHomeSheetView: View {
         }
     }
 
+    /// The way out of the sheet, and before it the editor of the area a screen of it shows. Beside
+    /// a large title both are at the trailing end, where the way out stays the last.
     @ToolbarContentBuilder
-    private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            CloseButton(alternativeAction: { viewModel.router.areaSheet = nil })
-                .tint(.primary)
+    private func barItems(for route: String) -> some ToolbarContent {
+        if NativeHomePath.areaId(forViewPath: route) != nil, let title = viewModel.editTitle(forViewPath: route) {
+            ToolbarItem(placement: .topBarTrailing) {
+                NativeHomeBarActionButton(action: .edit, title: title) {
+                    viewModel.edit(viewPath: route)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                closeButton
+            }
+        } else {
+            ToolbarItem(placement: .cancellationAction) {
+                closeButton
+            }
         }
+    }
+
+    private var closeButton: some View {
+        CloseButton(alternativeAction: { viewModel.router.areaSheet = nil })
+            .tint(.primary)
     }
 }
 

@@ -222,7 +222,7 @@ struct SettingsView: View {
     /// own settings behind one row where the frontend lists the app it runs in. A search here finds
     /// both.
     private var homeAssistantSettingsContent: some View {
-        List {
+        HAInsetList {
             if isSearching {
                 searchResultsContent(includesHomeAssistantPages: true)
             } else {
@@ -261,7 +261,7 @@ struct SettingsView: View {
     }
 
     private func iOSListContent(isRoot: Bool) -> some View {
-        List {
+        HAInsetList {
             if isSearching {
                 searchResultsContent(includesHomeAssistantPages: false)
             } else {
@@ -612,7 +612,7 @@ struct SettingsView: View {
             } label: {
                 Label {
                     Text(title)
-                        .foregroundStyle(Color.primary)
+                        .haTextStyle(.primary)
                 } icon: {
                     MaterialDesignIconsImage(icon: NativeHomeSearchSettings.blueprintsIcon, size: SettingsItem.iconSize)
                 }
@@ -624,12 +624,12 @@ struct SettingsView: View {
         Label {
             VStack(alignment: .leading) {
                 Text(page.title)
-                    .foregroundStyle(Color.primary)
+                    .haTextStyle(.primary)
                 // Found by what the page is about, it says so.
                 if let searchQuery, !page.title.localizedStandardContains(searchQuery) {
                     Text(page.summary)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         } icon: {
@@ -777,7 +777,7 @@ struct SettingsView: View {
                 }
                 if let subtitle {
                     Text(subtitle)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .foregroundColor(.secondary)
                 }
             }
@@ -788,6 +788,7 @@ struct SettingsView: View {
                 item.icon
             }
         }
+        .haThemedFont()
     }
 
     private var aboutViewContent: some View {

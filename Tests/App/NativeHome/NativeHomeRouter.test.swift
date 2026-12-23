@@ -340,6 +340,25 @@ struct NativeHomeRouterTests {
         #expect(!fixture.router.isShowingMapOverview)
     }
 
+    /// An editor left behind would come back over the page the screen is next opened on.
+    @Test(arguments: [true, false])
+    func somewhereElseTakesTheEditorsDown(byDismissing isDismissed: Bool) {
+        let fixture = makeFixture()
+        fixture.router.isEditingHome = true
+        fixture.router.isEditingSecurity = true
+        fixture.router.editedArea = NativeHomeEditedArea(id: "kitchen")
+
+        if isDismissed {
+            fixture.router.dismissAll()
+        } else {
+            fixture.router.navigate(to: "lights")
+        }
+
+        #expect(!fixture.router.isEditingHome)
+        #expect(!fixture.router.isEditingSecurity)
+        #expect(fixture.router.editedArea == nil)
+    }
+
     // MARK: - What has no native version
 
     @Test func whatHasNoNativeVersionIsSaidByName() {

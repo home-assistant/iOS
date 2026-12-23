@@ -75,7 +75,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                         NativeHomeMenuItem(
                             viewModel: viewModel,
                             editTitle: isHomeRoot ? viewModel.editTitle(forViewPath: route) : nil,
-                            onEdit: { viewModel.edit() },
+                            onEdit: { viewModel.edit(viewPath: route) },
                             notificationsSourceID: notificationsSourceID
                         )
                     }
