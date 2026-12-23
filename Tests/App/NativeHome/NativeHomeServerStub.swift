@@ -47,7 +47,7 @@ final class NativeHomeServerStub {
 
     /// Gives the server its connection, as when it is reached.
     func installAPI() {
-        server.info.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .external)
+        server.info.connection.set(address: URL(string: "http://homeassistant.invalid:8123"), for: .external)
         _ = server.info.connection.evaluateActiveURL()
         let api = HomeAssistantAPI(server: server)
         api.connection = connection

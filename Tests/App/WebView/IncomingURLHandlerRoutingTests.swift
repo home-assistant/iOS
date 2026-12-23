@@ -478,7 +478,7 @@ struct IncomingURLHandlerRoutingTests {
 
     @Test func anInvitationWithAFragmentIsAccepted() async throws {
         try await withHarness { harness in
-            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.local%3A8123")
+            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.invalid%3A8123")
             #expect(harness.handler.handle(url: link))
         }
     }

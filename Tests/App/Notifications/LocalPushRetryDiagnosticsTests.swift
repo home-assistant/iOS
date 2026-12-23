@@ -87,7 +87,7 @@ final class LocalPushRetryDiagnosticsTests: XCTestCase {
             info.connection.isLocalPushEnabled = localPushEnabled
             info.connection.internalSSIDs = internalSSIDs
             if hasInternalURL {
-                info.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal)
+                info.connection.set(address: URL(string: "http://homeassistant.invalid:8123"), for: .internal)
             }
         }
         return server

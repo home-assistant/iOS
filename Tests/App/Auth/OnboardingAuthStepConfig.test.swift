@@ -50,7 +50,7 @@ class OnboardingAuthStepConfigTests: XCTestCase {
     func testPerformSendsThroughTheSignedInURL() {
         _ = step.perform(point: .afterRegister)
 
-        XCTAssertEqual(api.getConfigOverrideURL, URL(string: "http://homeassistant.local:8123"))
+        XCTAssertEqual(api.getConfigOverrideURL, URL(string: "http://homeassistant.invalid:8123"))
     }
 
     func testSignedInURLPrefersTheInternalURL() {
