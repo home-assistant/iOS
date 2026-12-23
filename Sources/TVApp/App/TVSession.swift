@@ -1,0 +1,59 @@
+import Foundation
+import Shared
+
+/// Whether the TV is signed in, and to what.
+@MainActor
+final class TVSession: ObservableObject {
+    /// The home that is shown, or `nil` for the QR code.
+    @Published private(set) var home: TVHomeModel?
+    /// Why the TV is back at the QR code, when it was not the user who signed out.
+    @Published private(set) var notice: String?
+
+    private let servers: ServerManager
+
+    init(servers: ServerManager = Current.servers) {
+        self.servers = servers
+        if let server = servers.all.first {
+            show(server)
+        }
+    }
+
+    /// Keeps the server the phone signed the TV in to, and shows its home.
+    func signIn(_ info: ServerInfo, token: HATokenInfo) {
+        notice = nil
+        show(servers.add(info, token: token))
+    }
+
+    /// Ends the session, on the server too, and goes back to the QR code.
+    func signOut() {
+        guard let home else {
+            return
+        }
+        let server = home.server
+        forget(home)
+        Task {
+            // The tokens are gone from the TV whatever the server answers.
+            await server.tokens.revoke()
+            servers.remove(server)
+        }
+    }
+
+    private func show(_ server: Server) {
+        let home = TVHomeModel(server: server)
+        server.tokens.onReauthenticationRequired = { [weak self, weak home] _ in
+            guard let self, let home else {
+                return
+            }
+            forget(home)
+            servers.remove(home.server)
+            notice = L10n.TvApp.Pairing.signedOut(home.server.info.name)
+        }
+        self.home = home
+    }
+
+    private func forget(_ home: TVHomeModel) {
+        home.stop()
+        TVHomeCache.remove(serverId: home.server.identifier.rawValue)
+        self.home = nil
+    }
+}

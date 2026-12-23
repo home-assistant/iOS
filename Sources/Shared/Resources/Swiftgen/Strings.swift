@@ -10778,6 +10778,54 @@ public enum L10n {
         public static var body: String { return L10n.tr("Localizable", "settings.app_labs.testflight_only.body") }
       }
     }
+    public enum AppleTv {
+      /// Which server should the Apple TV sign in to?
+      public static var chooseServer: String { return L10n.tr("Localizable", "settings.apple_tv.choose_server") }
+      /// Show your dashboards on your Apple TV. Open Home Assistant on the Apple TV, then scan the code on its screen.
+      public static var description: String { return L10n.tr("Localizable", "settings.apple_tv.description") }
+      /// Scan code
+      public static var scan: String { return L10n.tr("Localizable", "settings.apple_tv.scan") }
+      /// Point the camera at the code on the TV
+      public static var scanDescription: String { return L10n.tr("Localizable", "settings.apple_tv.scan_description") }
+      /// Signing in the Apple TV…
+      public static var sending: String { return L10n.tr("Localizable", "settings.apple_tv.sending") }
+      /// Sign in on “%@”
+      public static func signIn(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "settings.apple_tv.sign_in", String(describing: p1))
+      }
+      /// You will sign in to Home Assistant once more, for the Apple TV. It can then see and control what you can. You can sign it out at any time from your profile in Home Assistant.
+      public static var signInDescription: String { return L10n.tr("Localizable", "settings.apple_tv.sign_in_description") }
+      /// “%@” is signed in
+      public static func success(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "settings.apple_tv.success", String(describing: p1))
+      }
+      /// Apple TV
+      public static var title: String { return L10n.tr("Localizable", "settings.apple_tv.title") }
+      /// Apple TV
+      public static var unnamedDevice: String { return L10n.tr("Localizable", "settings.apple_tv.unnamed_device") }
+      public enum Error {
+        /// %@ asks for a client certificate, which the Apple TV app does not support yet.
+        public static func certificate(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.certificate", String(describing: p1))
+        }
+        /// This is not a code from Home Assistant on an Apple TV.
+        public static var invalidCode: String { return L10n.tr("Localizable", "settings.apple_tv.error.invalid_code") }
+        /// Add a Home Assistant server to this app first, then scan the code again.
+        public static var noServer: String { return L10n.tr("Localizable", "settings.apple_tv.error.no_server") }
+        /// Home Assistant did not accept the sign-in. Try again.
+        public static var refused: String { return L10n.tr("Localizable", "settings.apple_tv.error.refused") }
+        /// The Apple TV could not reach %@. Check that both are on the same network.
+        public static func serverUnreachable(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.server_unreachable", String(describing: p1))
+        }
+        /// The Apple TV was not signed in
+        public static var title: String { return L10n.tr("Localizable", "settings.apple_tv.error.title") }
+        /// The Apple TV did not answer. Check that it still shows the code, and that your phone is on the same network.
+        public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_tv.error.unreachable") }
+        /// Update Home Assistant on this device and on the Apple TV, then try again.
+        public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_tv.error.update_required") }
+      }
+    }
     public enum ConnectionSection {
       /// Activate
       public static var activateServer: String { return L10n.tr("Localizable", "settings.connection_section.activate_server") }
@@ -12194,6 +12242,8 @@ public enum L10n {
       public static var appIconShortcuts: String { return L10n.tr("Localizable", "settings.search_keywords.app_icon_shortcuts") }
       /// experimental, beta, labs, features, testflight, sidebar
       public static var appLabs: String { return L10n.tr("Localizable", "settings.search_keywords.app_labs") }
+      /// tv, tvos, television, qr, code, sign in
+      public static var appleTv: String { return L10n.tr("Localizable", "settings.search_keywords.apple_tv") }
       /// car, vehicle, driving, dashboard
       public static var carPlay: String { return L10n.tr("Localizable", "settings.search_keywords.car_play") }
       /// watch face, apple watch, glance
@@ -13726,6 +13776,163 @@ public enum L10n {
     public static var reauthenticationRequired: String { return L10n.tr("Localizable", "token_error.reauthentication_required") }
     /// Token is unavailable.
     public static var tokenUnavailable: String { return L10n.tr("Localizable", "token_error.token_unavailable") }
+  }
+
+  public enum TvApp {
+    public enum Color {
+      /// Blue
+      public static var blue: String { return L10n.tr("Localizable", "tv_app.color.blue") }
+      /// Green
+      public static var green: String { return L10n.tr("Localizable", "tv_app.color.green") }
+      /// Light blue
+      public static var lightBlue: String { return L10n.tr("Localizable", "tv_app.color.light_blue") }
+      /// Orange
+      public static var orange: String { return L10n.tr("Localizable", "tv_app.color.orange") }
+      /// Pink
+      public static var pink: String { return L10n.tr("Localizable", "tv_app.color.pink") }
+      /// Purple
+      public static var purple: String { return L10n.tr("Localizable", "tv_app.color.purple") }
+      /// Red
+      public static var red: String { return L10n.tr("Localizable", "tv_app.color.red") }
+      /// Teal
+      public static var teal: String { return L10n.tr("Localizable", "tv_app.color.teal") }
+      /// Yellow
+      public static var yellow: String { return L10n.tr("Localizable", "tv_app.color.yellow") }
+    }
+    public enum Control {
+      /// Brightness
+      public static var brightness: String { return L10n.tr("Localizable", "tv_app.control.brightness") }
+      /// Close
+      public static var close: String { return L10n.tr("Localizable", "tv_app.control.close") }
+      /// Decrease
+      public static var decrease: String { return L10n.tr("Localizable", "tv_app.control.decrease") }
+      /// Increase
+      public static var increase: String { return L10n.tr("Localizable", "tv_app.control.increase") }
+      /// Lock
+      public static var lock: String { return L10n.tr("Localizable", "tv_app.control.lock") }
+      /// Mute
+      public static var mute: String { return L10n.tr("Localizable", "tv_app.control.mute") }
+      /// Next
+      public static var next: String { return L10n.tr("Localizable", "tv_app.control.next") }
+      /// Open
+      public static var `open`: String { return L10n.tr("Localizable", "tv_app.control.open") }
+      /// Pause
+      public static var pause: String { return L10n.tr("Localizable", "tv_app.control.pause") }
+      /// Play
+      public static var play: String { return L10n.tr("Localizable", "tv_app.control.play") }
+      /// Position
+      public static var position: String { return L10n.tr("Localizable", "tv_app.control.position") }
+      /// Previous
+      public static var previous: String { return L10n.tr("Localizable", "tv_app.control.previous") }
+      /// Repeat
+      public static var `repeat`: String { return L10n.tr("Localizable", "tv_app.control.repeat") }
+      /// Shuffle
+      public static var shuffle: String { return L10n.tr("Localizable", "tv_app.control.shuffle") }
+      /// Speed
+      public static var speed: String { return L10n.tr("Localizable", "tv_app.control.speed") }
+      /// Stop
+      public static var stop: String { return L10n.tr("Localizable", "tv_app.control.stop") }
+      /// Temperature
+      public static var temperature: String { return L10n.tr("Localizable", "tv_app.control.temperature") }
+      /// Turn off
+      public static var turnOff: String { return L10n.tr("Localizable", "tv_app.control.turn_off") }
+      /// Turn on
+      public static var turnOn: String { return L10n.tr("Localizable", "tv_app.control.turn_on") }
+      /// Unlock
+      public static var unlock: String { return L10n.tr("Localizable", "tv_app.control.unlock") }
+      /// Unmute
+      public static var unmute: String { return L10n.tr("Localizable", "tv_app.control.unmute") }
+      /// Value
+      public static var value: String { return L10n.tr("Localizable", "tv_app.control.value") }
+      /// Volume
+      public static var volume: String { return L10n.tr("Localizable", "tv_app.control.volume") }
+    }
+    public enum Home {
+      /// Connecting to %@…
+      public static func connecting(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.home.connecting", String(describing: p1))
+      }
+      /// Hold Select for details
+      public static var holdHint: String { return L10n.tr("Localizable", "tv_app.home.hold_hint") }
+      /// %@ cannot be reached
+      public static func unreachable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.home.unreachable", String(describing: p1))
+      }
+      /// Check that Home Assistant is running and that this Apple TV is on the same network. It keeps trying in the meantime.
+      public static var unreachableMessage: String { return L10n.tr("Localizable", "tv_app.home.unreachable_message") }
+      /// Views
+      public static var views: String { return L10n.tr("Localizable", "tv_app.home.views") }
+    }
+    public enum Pairing {
+      /// QR code to sign in with
+      public static var code: String { return L10n.tr("Localizable", "tv_app.pairing.code") }
+      /// Connect this Apple TV to your home network to sign in.
+      public static var noNetwork: String { return L10n.tr("Localizable", "tv_app.pairing.no_network") }
+      /// Home Assistant did not accept the sign-in. Scan the code to try again.
+      public static var refused: String { return L10n.tr("Localizable", "tv_app.pairing.refused") }
+      /// This Apple TV could not reach %@. Check that it is on the same network, then scan the code again.
+      public static func serverUnreachable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.pairing.server_unreachable", String(describing: p1))
+      }
+      /// This Apple TV was signed out of %@. Scan the code to sign in again.
+      public static func signedOut(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.pairing.signed_out", String(describing: p1))
+      }
+      /// Signing in to %@…
+      public static func signingIn(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.pairing.signing_in", String(describing: p1))
+      }
+      /// Connect your iPhone to the same network as this Apple TV.
+      public static var stepNetwork: String { return L10n.tr("Localizable", "tv_app.pairing.step_network") }
+      /// Scan the code with your iPhone’s camera, or in the Home Assistant app under Settings > Apple TV.
+      public static var stepScan: String { return L10n.tr("Localizable", "tv_app.pairing.step_scan") }
+      /// Sign in on your iPhone. The Apple TV does the rest.
+      public static var stepSignIn: String { return L10n.tr("Localizable", "tv_app.pairing.step_sign_in") }
+      /// Sign in with your iPhone
+      public static var title: String { return L10n.tr("Localizable", "tv_app.pairing.title") }
+    }
+    public enum Settings {
+      /// Address
+      public static var address: String { return L10n.tr("Localizable", "tv_app.settings.address") }
+      /// Show custom cards placeholder
+      public static var customCards: String { return L10n.tr("Localizable", "tv_app.settings.custom_cards") }
+      /// Name
+      public static var name: String { return L10n.tr("Localizable", "tv_app.settings.name") }
+      /// Off
+      public static var off: String { return L10n.tr("Localizable", "tv_app.settings.off") }
+      /// On
+      public static var on: String { return L10n.tr("Localizable", "tv_app.settings.on") }
+      /// Server
+      public static var server: String { return L10n.tr("Localizable", "tv_app.settings.server") }
+      /// Sign out
+      public static var signOut: String { return L10n.tr("Localizable", "tv_app.settings.sign_out") }
+      /// Sign out of %@ on this Apple TV?
+      public static func signOutConfirmation(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.settings.sign_out_confirmation", String(describing: p1))
+      }
+      /// User
+      public static var user: String { return L10n.tr("Localizable", "tv_app.settings.user") }
+    }
+    public enum Tab {
+      /// Home
+      public static var home: String { return L10n.tr("Localizable", "tv_app.tab.home") }
+      /// Overview
+      public static var overview: String { return L10n.tr("Localizable", "tv_app.tab.overview") }
+      /// Settings
+      public static var settings: String { return L10n.tr("Localizable", "tv_app.tab.settings") }
+    }
+    public enum Unavailable {
+      /// The “%@” card is not available on Apple TV yet
+      public static func card(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "tv_app.unavailable.card", String(describing: p1))
+      }
+      /// This is not available on Apple TV yet. Use Home Assistant on your phone or computer instead.
+      public static var message: String { return L10n.tr("Localizable", "tv_app.unavailable.message") }
+      /// This page only has custom cards, which can't be shown on Apple TV
+      public static var onlyCustomCards: String { return L10n.tr("Localizable", "tv_app.unavailable.only_custom_cards") }
+      /// Not available yet
+      public static var title: String { return L10n.tr("Localizable", "tv_app.unavailable.title") }
+    }
   }
 
   public enum Unauthenticated {

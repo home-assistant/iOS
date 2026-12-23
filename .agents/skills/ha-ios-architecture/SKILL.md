@@ -8,7 +8,7 @@ description: Home Assistant iOS project layout, build setup, and the "World" dep
 Home Assistant for Apple Platforms is a native Swift companion app for [Home Assistant](https://www.home-assistant.io/) home automation. The primary user interaction is through a `WKWebView` displaying the Home Assistant web frontend, with native features for notifications, sensors, location tracking, widgets, CarPlay, Apple Watch, and more.
 
 - **Language**: Swift 5.8+
-- **Platforms**: iOS, watchOS, macOS (Catalyst), CarPlay
+- **Platforms**: iOS, watchOS, tvOS, macOS (Catalyst), CarPlay
 - **Build System**: Xcode 27.0+, Swift Package Manager
 - **Project**: Open `HomeAssistant.xcodeproj` directly (dependencies are managed via Swift Package Manager)
 
@@ -31,6 +31,8 @@ DEVELOPMENT_TEAM = YourTeamID
 BUNDLE_ID_PREFIX = some.bundle.prefix
 ```
 
+For the project's own team, the targets that need a profile by name have it in the xcconfig files, never in the Xcode project: `CODE_SIGN_STYLE_QMQYCKL255_<target>` and `PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_<target>` in `HomeAssistant.debug.xcconfig` (`Local Developer: Main App`, `Local Developer: Push Provider`, `Local Developer: TV App`), and `iOS App Store - <target>` or `tvOS App Store - <target>` in `HomeAssistant.release.xcconfig`. A development profile only works on the devices it lists, so an Apple TV has to be registered with the team and added to `Local Developer: TV App`.
+
 ## Project Structure
 
 ```
@@ -39,6 +41,9 @@ Sources/
 ├── Shared/           # Shared code across all platforms
 ├── Watch/            # watchOS-specific code
 ├── WatchApp/         # watchOS app target
+├── TVApp/            # tvOS app target
+├── TVShared/         # The tvOS app's own half of `Shared`
+├── HADevicePairing/  # Local package: signing an Apple TV in with an iPhone
 ├── MacBridge/        # macOS Catalyst bridge
 ├── CarPlay/          # CarPlay integration
 ├── Extensions/       # App Extensions (widgets, notifications, intents)
@@ -51,6 +56,7 @@ Sources/
 Tests/
 ├── App/              # App-level tests
 ├── Shared/           # Shared module tests
+├── TV/               # tvOS app tests
 ├── UI/               # UI tests
 ├── Widgets/          # Widget tests
 ├── Mocks/            # Mock objects for testing
@@ -67,7 +73,7 @@ The login and token layer (login page address, token exchange, refresh and revok
 
 A dashboard drawn natively goes through seven layers, and each has one home:
 
-- **[HADashboardKit](https://github.com/bgoncal/HADashboardKit)** (remote package, up to the next minor version in the Xcode project) holds every layer below except the app's own; its `HADashboardKit` product (Foundation and Yams only) is the parser and nothing else: it reads a Lovelace configuration (YAML, the `lovelace/config` JSON, or one built in memory) into a typed model with `HADashboardParser`. It is feature agnostic and purpose agnostic: no drawing, no layout, no words, no server, no generated dashboards, and no notion of what the app can draw. What it has no model for is kept as `.unknown` with its `type` and `raw` configuration, for the reader to decide about. A new card type starts in that repository (its README lists the two steps), followed by a tag and a bump of the package reference in the Xcode project; anything a renderer needs to know about that card (its size in a grid, its view) goes in the renderer.
+- **[HADashboardKit](https://github.com/bgoncal/HADashboardKit)** (remote package, pinned to a commit in the Xcode project) holds every layer below except the app's own; its `HADashboardKit` product (Foundation and Yams only) is the parser and nothing else: it reads a Lovelace configuration (YAML, the `lovelace/config` JSON, or one built in memory) into a typed model with `HADashboardParser`. It is feature agnostic and purpose agnostic: no drawing, no layout, no words, no server, no generated dashboards, and no notion of what the app can draw. What it has no model for is kept as `.unknown` with its `type` and `raw` configuration, for the reader to decide about. A new card type starts in that repository (its README lists the two steps), followed by moving the commit the Xcode project pins; anything a renderer needs to know about that card (its size in a grid, its view) goes in the renderer.
 - **`HADashboardStrategiesKit`** (a product of HADashboardKit, depends on the parser only) is the port of the frontend's dashboard strategies: `HADashboardStrategyResolver` generates the built-in home dashboard and its summary views from a `HomeAssistantSnapshot`, as configuration that goes through the parser like any other. Its README maps each strategy file to the frontend file it ports. The parser never imports it.
 - **`HAEntityDisplayKit`** (a product of HADashboardKit, Foundation only, tested on the host with `swift test`) writes an entity the way the frontend does: a port of its `compute_state_display`, `compute_attribute_display`, number, date, time and duration formatting, and the rules of its `state-display` element (which pieces a tile shows, and when one is left out). It is fed the user's formats (`frontend/get_user_data`, key `language`), the server's translations (`frontend/get_translations`, categories `entity` and `entity_component`), its units and time zone, and the entity registry. Nothing else in the app words a state for a dashboard: a number, a date or a state name that reads differently from the browser is a bug there, fixed with a test taken from the frontend's own.
 - **[HADesignSystemKit](https://github.com/bgoncal/HADesignSystemKit)** (remote package, with [HAIconicKit](https://github.com/bgoncal/HAIconicKit) and [HAVocabularyKit](https://github.com/bgoncal/HAVocabularyKit)) draws: the cards are the existing ports (`HATileCard`, `HAHeadingCard`…), laid out by `HADashboardGrid`.
@@ -75,6 +81,24 @@ A dashboard drawn natively goes through seven layers, and each has one home:
 - **`HADashboardUIKit`** (a product of HADashboardKit, linked into `Shared-iOS` and re-exported, with the runtime) is the iOS renderer: it maps a parsed card and the live state of its entity onto a design-system component (`DashboardCardView` is the one switch from card type to view), decides what a card with no model becomes, gives each card type its default size in a section's grid (`Layout/`), and works for any parsed dashboard. It compiles without the app: it cannot import `Shared`, so it has no `L10n`, no `Current` and no feature types. Where the runtime meets SwiftUI is `DashboardContext.connectRenderer()` (the animation of a change of states, the haptics) and `DashboardEntityPresenter+Color` (the runtime's colour terms read against the design system's theme); whoever makes a `DashboardContext` to draw with these views calls `connectRenderer()` once. Its tests are in the package (`Tests/`).
 - **`Sources/App/Frontend/Dashboard`** is the app's side of the renderer: `DashboardStrings+App` and `DashboardEntityDescriber+App` hand over the app's translations and its icons, `DashboardServerClient` answers what cards ask of the server, `DashboardServerConnection` carries the subscriptions.
 - **`Sources/App/Frontend/NativeHome`** is the App Labs "Native Home" feature: the app's own pages in place of the web frontend. **While it is on there is no web view at all**: `HomeAssistantViewModel` makes none (`ensureWebViewController` refuses), retires the one there was, and reports a `NativeHomeFrontend` to the app coordinator in its place, so links, notifications and shortcuts land on the app's pages. A page the app draws (the home dashboard, the user's own dashboards) is shown; anything else is never handed to a web view: a tab shows `NativeHomeUnavailablePageView`, and a tap, a link or a menu entry that leads there says so in the "Not available natively yet" alert, by name (`NativeHomeRouter.present(unsupported:)` / `present(unavailable:)`, `DashboardActionRequest.unavailable`). Do not add a web fallback for something that is missing: name it in the alert. What only presents over "the frontend" or refreshes it (the camera player, the "Add to" screens, a link that opens a screen of the app's) takes an `AppOverlayPresenter` and reaches it through `Current.sceneManager.withFrontend`, which hands over the web view or the app's own pages, whichever is on screen; `webViewControllerPromise` is only for what needs the web view itself, and never resolves while the native home is on. A camera's details are the app's full-screen `CameraPlayerView`. It always comes with the native tab bar (`AppLabsFeature.isNativeTabBarActive`), whose tabs are its pages (`NativeHomePage`), with what they present hosted once over the tabs (`NativeHomeChrome`).
+
+### Which version of the kits
+
+The Xcode project pins `HADashboardKit` and `HADesignSystemKit` to a commit (`kind = revision`), because several branches and two apps move them at different times. The other kits stay on versions.
+
+- Pin only a commit that is on the kit's `main` and whose CI has finished. `main` is never force-pushed: a pinned commit has to stay there.
+- A branch moves its own pin, in the change that needs it.
+- **Check the design system when you move `HADashboardKit`.** Its `Package.swift` asks for a version of `HADesignSystemKit`, and a commit pinned here overrides that without a word: a design system that is too old resolves, and only fails to compile or draws wrong. The pinned commit has to contain the tag it asks for.
+- A breaking change to `HADashboardKit` or `HADashboardRuntimeKit` has two renderers to build: `HADashboardUIKit` for iOS and `HADashboardTVKit` for tvOS, whose files are empty on iOS.
+
+### The Apple TV app
+
+`TVApp` has the iPhone app's bundle identifier, so the App Store treats the two as one app. It shows the native dashboards and nothing else: there is no web view on tvOS.
+
+- **`Shared-tvOS`** is a framework whose module is called `Shared`, like `Shared-iOS` and `Shared-watchOS`, but it is small. `Sources/TVShared` declares tvOS versions of what the iOS files it compiles expect (`Current`, `Server`, `AppIntentServerAPI`), and the target adds single files from `Sources/Shared` that need nothing else (`L10n`, `DashboardServerCommand`, the domain rules). That is what lets the dashboards' App Intents and their words (`Sources/App/Frontend/Dashboard`, `Sources/Extensions/AppIntents/Dashboard`) compile for both platforms as they are. To use another shared file on tvOS, add it to the target's membership in the project file. Do not copy it, and do not add the rest of `Shared` with it.
+- **`HADashboardTVKit`** (a product of HADashboardKit, linked into `Shared-tvOS` and re-exported) is the tvOS renderer, over the same `HADashboardRuntimeKit` as the iOS one. Everything is drawn for focus: a card with one entity is a tile, selecting it does what a tap on its icon does in the browser (`Domain.actsWhenSelected`), and holding Select opens the entity's details, where every control is a round button, a stepper or a menu (`TVEntityControls`). Custom cards are left out unless `tvShowsCustomCards` asks for their placeholder. It imports neither `Shared` nor a design system: colours come from the server's theme through `ThemeEngine`.
+- **A camera on the TV** (`Sources/TVApp/Camera`) plays over WebRTC, or over HLS where the server offers no WebRTC or it fails. The iPhone app's WebRTC package has no tvOS version, so `TVApp` links LiveKit's build of it (`LiveKitWebRTC`, types prefixed `LKRTC`), and `TVCameraPeer` is the counterpart of `WebRTCClient`.
+- **`HADevicePairing`** (local package, linked by both apps) is the sign-in. The TV listens on the local network and shows a QR code (`PairingOffer`, a link to `home-assistant.io/get-mobile-app` with the offer after the `#`, so that the system camera opens the app, or the App Store without it) with its address and a one-time public key. The phone logs in on the server's own page, then sends the authorization code encrypted with that key (`PairingSender`); the TV exchanges it for its own tokens (`ServerSignIn`). The phone's tokens are never shared. An offer that leads outside the local network is refused.
 
 Cards never call the server: they hand a `DashboardActionRequest` to the `DashboardContext`, so the whole tree renders from `DashboardPreviewFixtures` in a preview.
 

@@ -1,4 +1,3 @@
-import HADashboardUIKit
 import Shared
 
 extension DashboardFormStrings {
