@@ -29,6 +29,7 @@ public enum LogRedaction {
     /// Assistant's preferences the PIN that opens doors.
     static let credentialKeys: Set<String> = [
         "client_secret",
+        "credential_data",
         "current_password",
         "google_secure_devices_pin",
         "new_password",
@@ -142,13 +143,25 @@ public enum LogRedaction {
         anchors: [passwordQuery]
     )
 
+    /// The code a lock or an alarm is given with an action. Only messages that are sent have it under
+    /// this name: in what the server says, a `code` is the kind of an error.
+    private static let actionCodeRule: Rule? = Rule(
+        pattern: #"(\"code\"\s*:\s*\")(?:[^"\\]|\\.)*"#,
+        template: "$1\(placeholder)",
+        anchors: ["code"]
+    )
+
     /// Takes passwords out of a line, whether or not logs are redacted otherwise.
     public static func redactCredentials(_ text: String) -> String {
         guard credentialKeys.contains(where: text.contains) else {
             return text
         }
+        return apply([credentialRule, passwordQueryRule], to: text)
+    }
+
+    private static func apply(_ rules: [Rule?], to text: String) -> String {
         let result = NSMutableString(string: text)
-        for rule in [credentialRule, passwordQueryRule].compactMap({ $0 }) {
+        for rule in rules.compactMap({ $0 }) {
             rule.expression.replaceMatches(
                 in: result,
                 range: NSRange(location: 0, length: result.length),
@@ -162,17 +175,24 @@ public enum LogRedaction {
     /// data['password']. Got 'hunter2'`), up to the end of the string it is said in.
     private static let refusedValueExpression = try? NSRegularExpression(pattern: #"(Got )(?:[^"\\]|\\.)*"#)
 
-    /// The commands of which only the name is logged, as the WebSocket writes them in its messages.
-    private static let unloggedCommandTypes = DashboardServerCommand.unloggedCommands.map {
-        #""type":""# + $0.rawValue.replacingOccurrences(of: "/", with: #"\/"#) + #"""#
+    /// The commands and the subscriptions of which only the name is logged.
+    private static let unloggedNames = Set(DashboardServerCommand.unloggedCommands.map(\.rawValue))
+        .union(DashboardServerSubscription.unloggedSubscriptions.map(\.rawValue))
+
+    /// Their names, as the WebSocket writes them in its messages.
+    private static let unloggedTypes = unloggedNames.map {
+        #""type":""# + $0.replacingOccurrences(of: "/", with: #"\/"#) + #"""#
     }
 
     /// Takes what is secret out of a line the WebSocket logs, whether or not logs are redacted
     /// otherwise: it logs every message it sends in full, and every refusal with the value the
     /// server refused.
     public static func redactWebSocket(_ text: String) -> String {
-        if text.hasPrefix(sendingPrefix + "{"), unloggedCommandTypes.contains(where: text.contains) {
+        if text.hasPrefix(sendingPrefix + "{"), unloggedTypes.contains(where: text.contains) {
             return redactMessage(text)
+        }
+        if text.hasPrefix(sendingPrefix) {
+            return apply([actionCodeRule], to: redactCredentials(text))
         }
         guard text.hasPrefix("Received: result failure"), let refusedValueExpression else {
             return redactCredentials(text)
@@ -196,7 +216,7 @@ public enum LogRedaction {
             return sendingPrefix + placeholder
         }
         // Another command can hold such a name somewhere in what it sends.
-        guard DashboardServerCommand.unloggedCommands.contains(where: { $0.rawValue == type }) else {
+        guard unloggedNames.contains(type) else {
             return redactCredentials(text)
         }
         let identifier = message["id"].map { "\($0) " } ?? ""

@@ -22,7 +22,11 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardsStrings, words.dashboards)
             .environment(\.dashboardAutomationsStrings, words.automations)
             .environment(\.dashboardVoiceStrings, words.voice)
+            .environment(\.dashboardIntegrationsStrings, words.integrations)
             .environment(\.homeEditingStrings, words.homeEditing)
+            // What the integrations' panels add to an integration's page and to a device's: the way
+            // to the panel, "Add device", and what Zigbee, Z-Wave, Matter and MQTT say of a device.
+            .environment(\.dashboardIntegrationElements, .integrations(host: viewModel))
             // A dashboard's energy cards draw as the energy page does, from what it reads.
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.

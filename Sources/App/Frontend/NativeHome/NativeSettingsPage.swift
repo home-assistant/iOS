@@ -14,6 +14,10 @@ import Shared
 ///
 /// The voice assistants' pages are the kit's as well, read from the address in full: which
 /// assistants the exposed entities are shown for and which pipeline is run are in its query.
+///
+/// The connectivity list and the integrations' panels (Zigbee, Z-Wave, Matter, Thread, Bluetooth,
+/// MQTT, infrared, radio frequency, Modbus) are the kit's too, read from the address in full: a
+/// Z-Wave or a Thread page reads which network it is of from the query (`?config_entry=`).
 enum NativeSettingsPage: Hashable {
     case registries(RegistriesRoute)
     case system(SystemPagesRoute)
@@ -22,6 +26,8 @@ enum NativeSettingsPage: Hashable {
     case config(NativeConfigPage)
     /// The dashboards and their resources, and the energy configuration with its editors.
     case dashboards(DashboardsRoute)
+    /// The connectivity list and the integrations' panels.
+    case integrations(IntegrationsRoute)
 
     /// What a registries' page starts with as an element of a native stack's path, as a page of
     /// the app's table starts with `config:`.
@@ -37,6 +43,10 @@ enum NativeSettingsPage: Hashable {
 
     /// What a voice assistants' page starts with as an element of a native stack's path.
     static let voiceRoutePrefix = "voice:"
+
+    /// What a page of the connectivity list or of an integration's panel starts with as an element
+    /// of a native stack's path.
+    static let integrationsRoutePrefix = "integrations:"
 
     /// Addresses the frontend also opens a kit's page at, by the one the kit reads: the
     /// integrations to add, and performing an action from when it was calling a service.
@@ -76,6 +86,8 @@ enum NativeSettingsPage: Hashable {
             return .automations(route)
         } else if let route = voiceRoute(address: address) {
             return .voice(route)
+        } else if let route = integrationsRoute(address: address) {
+            return .integrations(route)
         } else if let page = NativeConfigPage(address: address) {
             return .config(page)
         }
@@ -105,6 +117,7 @@ enum NativeSettingsPage: Hashable {
 
     private static let kitRoutePrefixes = [
         registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix, automationsRoutePrefix, voiceRoutePrefix,
+        integrationsRoutePrefix,
     ]
 
     /// The page of a route without its prefix, which is empty for a route of the app's own table.
@@ -120,6 +133,8 @@ enum NativeSettingsPage: Hashable {
             AutomationsRoute(address: address).map(NativeSettingsPage.automations)
         case voiceRoutePrefix:
             voiceRoute(address: address).map(NativeSettingsPage.voice)
+        case integrationsRoutePrefix:
+            integrationsRoute(address: address).map(NativeSettingsPage.integrations)
         default:
             NativeConfigPage(route: address).map(NativeSettingsPage.config)
         }
@@ -135,6 +150,7 @@ enum NativeSettingsPage: Hashable {
         case let .voice(route): route.address
         case let .config(page): page.address
         case let .dashboards(route): route.address
+        case let .integrations(route): route.address
         }
     }
 
@@ -148,6 +164,7 @@ enum NativeSettingsPage: Hashable {
         case let .voice(route): Self.voiceRoutePrefix + route.address
         case let .config(page): page.route
         case let .dashboards(route): Self.dashboardsRoutePrefix + route.address
+        case let .integrations(route): Self.integrationsRoutePrefix + route.address
         }
     }
 
@@ -175,6 +192,21 @@ enum NativeSettingsPage: Hashable {
         VoiceRoute(
             address: address.split(separator: "#", omittingEmptySubsequences: false).first.map(String.init) ?? address
         )
+    }
+
+    /// The page of the connectivity list or of an integration's panel an address is, with the query
+    /// it reads. LoRaWAN's and the serial ports' addresses are the kit's to read too, but it draws
+    /// no page for them yet: they are no page of the app's either.
+    private static func integrationsRoute(address: String) -> IntegrationsRoute? {
+        guard let route = IntegrationsRoute(address: address) else {
+            return nil
+        }
+        switch route {
+        case .lorawan, .serial:
+            return nil
+        default:
+            return route
+        }
     }
 
     /// An address with its path as the kit reads it, and its query as it came.
