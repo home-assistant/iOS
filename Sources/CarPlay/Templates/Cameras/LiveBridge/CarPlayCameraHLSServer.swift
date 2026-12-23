@@ -26,7 +26,7 @@ final class CarPlayCameraHLSServer {
 
     private let queue = DispatchQueue(label: "carplay-camera-hls-server")
     private let token = UUID().uuidString
-    private let port: NWEndpoint.Port
+    private let makeListener: () throws -> NWListener
     private let findAddresses: () -> [String: String]
     private var listener: NWListener?
     private var connections: [ObjectIdentifier: NWConnection] = [:]
@@ -38,19 +38,16 @@ final class CarPlayCameraHLSServer {
     private var waitingRequests: [(connection: NWConnection, request: String)] = []
 
     init(
-        port: NWEndpoint.Port = .any,
+        makeListener: @escaping () throws -> NWListener = localNetworkListener,
         findAddresses: @escaping () -> [String: String] = interfaceAddresses
     ) {
-        self.port = port
+        self.makeListener = makeListener
         self.findAddresses = findAddresses
     }
 
     func start() {
-        let parameters = NWParameters.tcp
-        // The display is never reached over the mobile network, and nobody else there should reach this.
-        parameters.prohibitedInterfaceTypes = [.cellular]
         do {
-            let listener = try NWListener(using: parameters, on: port)
+            let listener = try makeListener()
             listener.newConnectionHandler = { [weak self] in self?.accept($0) }
             listener.stateUpdateHandler = { [weak self] in self?.listenerDidChange(to: $0) }
             self.listener = listener
@@ -231,6 +228,13 @@ final class CarPlayCameraHLSServer {
         let upper = min(Int(bounds[1]) ?? length - 1, length - 1)
         guard lower <= upper else { return nil }
         return lower ..< upper + 1
+    }
+
+    /// The display is never reached over the mobile network, and nobody else there should reach this.
+    private static func localNetworkListener() throws -> NWListener {
+        let parameters = NWParameters.tcp
+        parameters.prohibitedInterfaceTypes = [.cellular]
+        return try NWListener(using: parameters)
     }
 
     /// The IPv4 address of each network interface, without loopback.

@@ -13,14 +13,14 @@ final class CameraFrames {
         lock.withLock { CMTime(value: frameCount, timescale: 20) }
     }
 
-    /// Sends frames until the condition holds, or for ten minutes of video.
+    /// Sends frames until the condition holds, or for five minutes of video.
     @MainActor
     func send(
         _ frame: RTCVideoFrame,
         to segmenter: CarPlayCameraSegmenter,
         until condition: () -> Bool
     ) async -> Bool {
-        for _ in 0 ..< 12000 where !condition() {
+        for _ in 0 ..< 6000 where !condition() {
             lock.withLock { frameCount += 1 }
             segmenter.renderFrame(frame)
             try? await Task.sleep(nanoseconds: 5_000_000)
@@ -29,18 +29,27 @@ final class CameraFrames {
     }
 
     /// What the hardware decoder produces.
-    static func decodedInHardware(width: Int = 320, height: Int = 180) throws -> RTCVideoFrame {
+    static func decodedInHardware(
+        width: Int = 320,
+        height: Int = 180,
+        format: OSType = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+    ) throws -> RTCVideoFrame {
         var pixelBuffer: CVPixelBuffer?
         CVPixelBufferCreate(
             nil,
             width,
             height,
-            kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+            format,
             [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary,
             &pixelBuffer
         )
         let buffer = try RTCCVPixelBuffer(pixelBuffer: #require(pixelBuffer))
         return RTCVideoFrame(buffer: buffer, rotation: ._0, timeStampNs: 0)
+    }
+
+    /// A frame in a format no encoder takes.
+    static func unusable() throws -> RTCVideoFrame {
+        try decodedInHardware(format: kCVPixelFormatType_DisparityFloat32)
     }
 
     /// What a software decoder produces.

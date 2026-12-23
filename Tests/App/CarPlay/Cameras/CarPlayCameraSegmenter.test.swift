@@ -50,6 +50,19 @@ struct CarPlayCameraSegmenterTests {
         #expect(output.failures == 0)
     }
 
+    /// Scaling this down leaves less than a pixel of height, which the writer raises an exception for.
+    @Test func anExtremelyWideStreamIsNoProblem() async throws {
+        let frames = CameraFrames()
+        let segmenter = CarPlayCameraSegmenter(currentTime: { frames.currentTime })
+        let output = Output(of: segmenter)
+
+        let frame = try CameraFrames.decodedInHardware(width: 4000, height: 2)
+        let hasStarted = await frames.send(frame, to: segmenter) { output.firstFrames == 1 }
+        segmenter.stop()
+
+        #expect(hasStarted)
+    }
+
     @Test func nothingIsSegmentedAfterStopping() async throws {
         let frames = CameraFrames()
         let segmenter = CarPlayCameraSegmenter(currentTime: { frames.currentTime })
@@ -66,14 +79,13 @@ struct CarPlayCameraSegmenterTests {
         #expect(output.failures == 0)
     }
 
-    /// A size no encoder takes.
     @Test func aStreamThatCannotBeEncodedIsReportedOnce() async throws {
         let frames = CameraFrames()
         let segmenter = CarPlayCameraSegmenter(currentTime: { frames.currentTime })
         let output = Output(of: segmenter)
 
         let hasFailed = try await frames.send(
-            CameraFrames.decodedInHardware(width: 4000, height: 2),
+            CameraFrames.unusable(),
             to: segmenter
         ) { output.failures > 0 }
 

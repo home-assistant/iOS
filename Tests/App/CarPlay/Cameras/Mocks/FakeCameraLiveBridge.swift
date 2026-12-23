@@ -3,7 +3,7 @@ import Foundation
 
 final class FakeCameraLiveBridge: CarPlayCameraLiveBridging {
     var onFailure: ((Error) -> Void)?
-    var result: Result<URL, Error> = .success(URL(string: "http://127.0.0.1:9/token/live.m3u8")!)
+    var result: Result<URL, Error> = .success(URL(string: "http://192.0.2.1:9/token/live.m3u8")!)
     /// Runs while the player waits for the address.
     var whileStarting: (() async -> Void)?
     private(set) var stopCount = 0

@@ -35,9 +35,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
     ) {
         self.viewModel = viewModel
         self.isVideoSupported = isVideoSupported
-        guard let listTemplate = paginatedList.listTemplate else {
-            fatalError("Expected CarPlayPaginatedListTemplate to create a CPListTemplate")
-        }
+        guard let listTemplate = paginatedList.listTemplate else { fatalError("Expected a CPListTemplate") }
         self.template = listTemplate
         template.tabTitle = L10n.CarPlay.Navigation.Tab.cameras
         template.tabImage = Domain.camera.icon().carPlayIcon()
@@ -126,8 +124,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
                 sportsOverlay: nil
             ),
             title: camera.name,
-            subtitle: camera.isAvailable ? nil : CoreStrings
-                .getDomainStateLocalizedTitle(state: Domain.State.unavailable.rawValue),
+            subtitle: camera.isAvailable ? nil : Domain.camera.localizedState(for: Domain.State.unavailable.rawValue),
             tintColor: nil
         )
         element.isEnabled = camera.isAvailable

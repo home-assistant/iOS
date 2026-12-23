@@ -43,8 +43,8 @@ struct CarPlayCameraPlayerTests {
         let servers = FakeServerManager()
         Current.servers = servers
         let local = Server.fake { info in
-            // Nothing ever answers there.
-            info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
+            // Reserved for documentation: nothing answers there, not even to refuse.
+            info.connection.set(address: URL(string: "http://192.0.2.1:9"), for: .external)
         }
         self.server = servers.add(identifier: local.identifier, serverInfo: local.info)
         let api = HomeAssistantAPI(server: server)
@@ -119,7 +119,7 @@ struct CarPlayCameraPlayerTests {
         try await answerStreamRequest(with: .success(.dictionary(["url": "/api/hls/token/master_playlist.m3u8"])))
         try await playing
 
-        #expect(playedURL?.absoluteString == "http://127.0.0.1:9/api/hls/token/master_playlist.m3u8")
+        #expect(playedURL?.absoluteString == "http://192.0.2.1:9/api/hls/token/master_playlist.m3u8")
     }
 
     @Test func aCameraWithoutAnyStreamSaysSo() async throws {
@@ -155,6 +155,9 @@ struct CarPlayCameraPlayerTests {
     /// answers for the server's stream either, which leaves nothing to play.
     @Test func whenNothingLoadsTheDriverIsTold() async throws {
         defer { finish() }
+        let refusing = try #require(URL(string: "http://127.0.0.1:9"))
+        bridge.result = .success(refusing.appendingPathComponent("live.m3u8"))
+        server.update { $0.connection.set(address: refusing, for: .external) }
         var errors: [CarPlayOperationError] = []
         sut.onFailure = { errors.append($0) }
         try await sut.play(camera, artwork: nil)
@@ -259,6 +262,21 @@ struct CarPlayCameraPlayerTests {
         Current.cachedApis = [:]
         await #expect(throws: CarPlayOperationError.self) { try await sut.play(camera, artwork: nil) }
         #expect(!sut.isPlaying)
+    }
+
+    /// Without a bridge of its own, the player asks the server for the camera over WebRTC.
+    @Test func theAppsPlayerStartsWithWebRTC() async {
+        defer { finish() }
+        let sut = CarPlayCameraPlayer(audioSession: audioSession.session)
+        let playing = Task { try await sut.play(camera, artwork: nil) }
+
+        let hasAsked = await carPlayEventually {
+            connection.pendingRequests.contains { $0.request.type == .webSocket("camera/webrtc/get_client_config") }
+        }
+        #expect(hasAsked)
+        playing.cancel()
+        _ = await playing.result
+        sut.stop()
     }
 
     /// What the app itself uses, which the simulator may refuse.

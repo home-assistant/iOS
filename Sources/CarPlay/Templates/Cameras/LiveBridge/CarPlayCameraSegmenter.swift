@@ -68,9 +68,9 @@ final class CarPlayCameraSegmenter: NSObject {
 
     private func startWriting(width: Int, height: Int, at hostTime: CMTime) throws {
         let scale = min(1, Self.maximumSide / CGFloat(max(width, height)))
-        // Encoders need even dimensions.
-        let outputWidth = Int(CGFloat(width) * scale / 2) * 2
-        let outputHeight = Int(CGFloat(height) * scale / 2) * 2
+        // Encoders need even dimensions, and the writer raises an exception for zero.
+        let outputWidth = max(2, Int(CGFloat(width) * scale / 2) * 2)
+        let outputHeight = max(2, Int(CGFloat(height) * scale / 2) * 2)
 
         let writer = AVAssetWriter(contentType: .mpeg4Movie)
         writer.outputFileTypeProfile = .mpeg4AppleHLS

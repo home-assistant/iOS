@@ -161,7 +161,9 @@ struct CarPlayCameraHLSServerTests {
         let port = try await UInt16(#require(start(first, firstEvents).port))
 
         let second = try CarPlayCameraHLSServer(
-            port: #require(NWEndpoint.Port(rawValue: port)),
+            makeListener: { [port = #require(NWEndpoint.Port(rawValue: port))] in
+                try NWListener(using: .tcp, on: port)
+            },
             findAddresses: { [loopback] in loopback }
         )
         let events = Events(of: second)
@@ -170,6 +172,42 @@ struct CarPlayCameraHLSServerTests {
 
         let hasFailed = await LoadTolerantDeadline.waitUntil { !events.errors.isEmpty }
         #expect(hasFailed)
+    }
+
+    @Test func aPhoneThatCannotListenIsReported() {
+        let server = CarPlayCameraHLSServer(makeListener: { throw URLError(.cannotConnectToHost) })
+        var errors: [Error] = []
+        server.onFailure = { errors.append($0) }
+
+        server.start()
+
+        #expect(errors.first is URLError)
+    }
+
+    /// Nothing guarantees that a request arrives in one piece.
+    @Test func aRequestMayArriveInParts() async throws {
+        let server = CarPlayCameraHLSServer(findAddresses: { [loopback] in loopback })
+        let events = Events(of: server)
+        defer { server.stop() }
+        let port = try await UInt16(#require(start(server, events).port))
+        let connection = try NWConnection(
+            host: "127.0.0.1",
+            port: #require(NWEndpoint.Port(rawValue: port)),
+            using: .tcp
+        )
+        defer { connection.cancel() }
+        connection.start(queue: .main)
+
+        for part in ["GET /guess/init.mp4 HT", "TP/1.1\r\n\r\n"] {
+            connection.send(content: Data(part.utf8), completion: .idempotent)
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        var answer: Data?
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1024) { data, _, _, _ in answer = data }
+
+        let isAnswered = await LoadTolerantDeadline.waitUntil { answer != nil }
+        #expect(isAnswered)
+        #expect(String(decoding: answer ?? Data(), as: UTF8.self).hasPrefix("HTTP/1.1 404"))
     }
 
     @Test func loopbackIsNotAnAddressADisplayCanUse() {

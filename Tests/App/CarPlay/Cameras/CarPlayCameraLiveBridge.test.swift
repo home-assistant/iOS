@@ -98,7 +98,7 @@ struct CarPlayCameraLiveBridgeTests {
         bridge.onFailure = { errors.append($0) }
         _ = try await bridge.start()
 
-        let frame = try CameraFrames.decodedInHardware(width: 4000, height: 2)
+        let frame = try CameraFrames.unusable()
         let isReported = await frames.send(frame, to: segmenter) { !errors.isEmpty }
 
         #expect(isReported)

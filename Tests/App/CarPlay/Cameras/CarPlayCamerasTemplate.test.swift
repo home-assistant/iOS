@@ -123,7 +123,7 @@ struct CarPlayCamerasTemplateTests {
         defer { finish() }
         try save(area: "Garden", order: 0, entities: ["camera.pond", "camera.gate"])
         try save(area: "Attic", order: 1, entities: ["camera.attic"])
-        try database.write { db in
+        try await database.write { [server] db in
             var hidden = try EntityRegistryListForDisplay.Entity(data: .dictionary(["ei": "camera.hidden", "hb": true]))
             hidden.serverId = server.identifier.rawValue
             try hidden.insert(db)
@@ -298,17 +298,48 @@ struct CarPlayCamerasTemplateTests {
         #expect(cards(sut).first?.playbackConfiguration == nil)
     }
 
-    /// The still comes from the server's camera proxy, which nothing answers for here.
-    @Test func theAppsStillsComeFromTheServer() async throws {
+    /// Each still makes the camera produce an image, so they aren't asked for on every visit.
+    @Test func stillsAreRefreshedAfterAWhile() async throws {
+        guard #available(iOS 26.4, *) else { return }
         defer { finish() }
+        let sut = makeSut()
+        try show([("camera.a", "A", "idle")], in: sut)
+        let hasAsked = await carPlayEventually { stills.requested.count == 1 }
+        try #require(hasAsked)
+        let isShown = await carPlayEventually { cards(sut).count == 1 }
+        try #require(isShown)
+        let before = cards(sut)[0]
+        stills.answer("camera.a")
+        let isLoaded = await carPlayEventually { cards(sut)[0] !== before }
+        try #require(isLoaded)
+
+        sut.templateWillAppear(template: sut.template)
+        #expect(stills.requested.count == 1)
+
+        Current.date = { Date().addingTimeInterval(6 * 60) }
+        sut.templateWillAppear(template: sut.template)
+        let hasAskedAgain = await carPlayEventually { stills.requested.count == 2 }
+        #expect(hasAskedAgain)
+    }
+
+    @Test func theAppsStillsComeFromTheServersCameraProxy() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let listener = try CountingHTTPListener()
+        defer { listener.stop() }
+        let port = await listener.waitForPort()
+        let address = try URL(string: "http://127.0.0.1:\(#require(port))")
+        server.update { $0.connection.set(address: address, for: .external) }
         let viewModel = CarPlayCamerasViewModel(
             player: player,
             stillCache: CarPlayCameraStillCache(directory: cacheDirectory)
         )
-        let camera = CarPlayCamera(
-            serverId: server.identifier.rawValue, entityId: "camera.a", name: "A", isAvailable: true
-        )
-        try viewModel.update(serverId: camera.serverId, entities: states([("camera.a", "A", "idle")]))
-        #expect(viewModel.snapshot(for: camera) == nil)
+
+        try viewModel.update(serverId: server.identifier.rawValue, entities: states([("camera.a", "A", "idle")]))
+
+        let hasAsked = await LoadTolerantDeadline.waitUntil {
+            listener.requestLines.contains { $0.contains("/api/camera_proxy/camera.a") }
+        }
+        #expect(hasAsked)
     }
 }
