@@ -33,4 +33,59 @@ struct LaunchSplashOverlayStateTests {
         #expect(state.phase == .waiting)
         #expect(state.latestDestinationLogoFrame == nil)
     }
+
+    // MARK: - Work that waits for the hand-off
+
+    @Test func workRunsAtOnceWhenTheOverlayIsAlreadyGone() {
+        let state = LaunchSplashOverlayState()
+        state.fadeOut()
+        state.finish()
+        var runs = 0
+
+        state.afterHandOff(timeout: .seconds(60)) { runs += 1 }
+
+        #expect(runs == 1)
+    }
+
+    @Test func workWaitsForTheOverlayToGoAndRunsOnce() async {
+        let state = LaunchSplashOverlayState()
+        var runs = 0
+        state.afterHandOff(timeout: .seconds(60)) { runs += 1 }
+        #expect(runs == 0)
+
+        state.fadeOut()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(runs == 0)
+
+        state.finish()
+        let deadline = Date().addingTimeInterval(30)
+        while runs == 0, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(runs == 1)
+        // Finishing again, or the wait's own time running out later, does not run it twice.
+        state.finish()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(runs == 1)
+    }
+
+    @Test func workRunsWhenItsTimeIsUpThoughTheOverlayNeverGoes() async {
+        let state = LaunchSplashOverlayState()
+        var runs = 0
+        state.afterHandOff(timeout: .milliseconds(50)) { runs += 1 }
+        #expect(runs == 0)
+
+        let deadline = Date().addingTimeInterval(30)
+        while runs == 0, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(runs == 1)
+        #expect(state.phase == .waiting)
+
+        // The overlay going afterwards finds nothing left to run.
+        state.fadeOut()
+        state.finish()
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(runs == 1)
+    }
 }

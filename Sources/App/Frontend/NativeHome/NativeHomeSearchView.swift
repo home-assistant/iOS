@@ -169,8 +169,9 @@ struct NativeHomeSearchView: View {
             close { router.navigate(to: "areas-\(areaId)") }
         case let .page(path):
             close { router.open(address: path) }
-        case .device:
-            unavailable = NativeHomeUnavailableFeature.devicePage.name
+        case let .device(deviceId):
+            // The device's page is one of the settings' the app draws, pushed like the others.
+            close { router.openPage(NativeConfigPage.device(deviceId).address) }
         case let .setting(id):
             if let page = NativeHomeSearchSettings.homeAssistantPage(id) {
                 if NativeConfigPage(address: page.path) != nil {

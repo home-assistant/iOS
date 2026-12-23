@@ -39,7 +39,7 @@ struct NativeConfigPageTests {
     @Test(arguments: [
         "/config",
         "/config/integrations/dashboard/add",
-        "/config/automation/edit/1700000000001",
+        "/hacs",
         "/config/areas/area/",
         "/config/devices/device/abc/extra",
         "/home",

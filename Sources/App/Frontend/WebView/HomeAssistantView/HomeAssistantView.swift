@@ -75,12 +75,6 @@ struct HomeAssistantView: View, WebFrontendView {
             viewModel?.nativeFrontend?.window = window
         })
         .background(HingeReader())
-        .onAppear {
-            // The app's own pages have no logo for the launch splash to turn into.
-            if viewModel.isNativeHome {
-                LaunchSplashOverlayState.shared.fadeOut()
-            }
-        }
         .onChange(of: nativeTabBar.isEnabled) { _ in
             // The frontend reads the `hasSidebar` external config once per page load, so a fresh web
             // view is what applies the new value. Reloading in place keeps the fade/loader state

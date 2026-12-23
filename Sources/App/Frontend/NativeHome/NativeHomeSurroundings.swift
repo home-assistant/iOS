@@ -8,13 +8,15 @@ struct NativeHomeSurroundings: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
 
     func body(content: Content) -> some View {
+        // Made once: this is read again every time the view model changes.
+        let words = NativeHomeWords.current
         content
             .environmentObject(viewModel.context)
             .modifier(NativeHomeThemeModifier(viewModel: viewModel))
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }
-            .environment(\.dashboardPanelStrings, .app)
+            .environment(\.dashboardPanelStrings, words.panel)
             // A dashboard's energy cards draw as the energy page does, from what it reads.
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.

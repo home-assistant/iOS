@@ -99,13 +99,13 @@ struct NativeHomeSearchViewRenderTests {
 
         await driver.search("Hue bridge")
         await driver.tapRow(IndexPath(item: 0, section: 0))
-        let device = await driver.waitUntil { driver.alert != nil }
+        // The device's page is one of the settings', which are an administrator's: whoever is
+        // not one (nobody is known here yet) is told the page is not theirs to open.
+        let address = NativeConfigPage.device("hue").address
+        let device = await driver.waitUntil { viewModel.router.unsupportedAction != nil }
         #expect(device)
-        #expect(
-            driver.alert?.message == L10n.NativeHome.Unsupported
-                .feature(NativeHomeUnavailableFeature.devicePage.name)
-        )
-        await driver.tapAlertButton(L10n.okLabel)
+        #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page(address))
+        viewModel.router.unsupportedAction = nil
 
         await driver.search(cloud.title)
         await driver.tapRow(IndexPath(item: 0, section: 0))

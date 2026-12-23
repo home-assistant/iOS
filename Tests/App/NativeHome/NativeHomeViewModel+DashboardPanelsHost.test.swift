@@ -292,6 +292,24 @@ struct NativeHomeViewModelDashboardPanelsHostTests {
         #expect(stub.sent("get_panels").count == reads + 1)
     }
 
+    @Test func changingTheUsersNameReadsThemAgain() async throws {
+        let home = NativeHomeStubServer.homeReply()
+        let stub = NativeHomeStubServer.install { request in
+            request.type.command == "person/update_own_profile" ? HAData(value: [String: Any]()) : home(request)
+        }
+        let viewModel = await stub.loadedViewModel()
+        let reads = stub.sent("get_panels").count
+
+        let saved = await viewModel.profile(.updateOwnProfile(name: "Alex", picture: .unchanged))
+        if case .failure = saved {
+            Issue.record("The name was not saved")
+        }
+        #expect(stub.sent("get_panels").count == reads + 1)
+        let sent = try #require(stub.sent("person/update_own_profile").first)
+        #expect(sent.data["name"] as? String == "Alex")
+        #expect(sent.data["picture"] == nil)
+    }
+
     @Test func theHostHandsOutWhatThePagesAreDrawnWith() async throws {
         let stub = NativeHomeStubServer.install()
         let viewModel = await stub.loadedViewModel()

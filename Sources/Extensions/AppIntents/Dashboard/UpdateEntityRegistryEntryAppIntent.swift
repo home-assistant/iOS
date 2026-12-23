@@ -3,8 +3,10 @@ import Foundation
 import Shared
 
 /// Changes fields of one entity's entry in the server's entity registry: its name, its icon, its
-/// id, its area, whether it is enabled and whether it is shown. Hands back the entry as it is
-/// after the change, as JSON.
+/// id, its area, whether it is enabled, whether it is shown and its options, such as its favourite
+/// colours. Hands back the entry as it is after the change, as JSON.
+///
+/// Only the fields of ``EntityRegistryEntryField`` are sent.
 struct UpdateEntityRegistryEntryAppIntent: AppIntent, DashboardServerAppIntent {
     static var title: LocalizedStringResource = "Update entity registry entry"
     static var isDiscoverable: Bool = false
@@ -30,7 +32,8 @@ struct UpdateEntityRegistryEntryAppIntent: AppIntent, DashboardServerAppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        guard let fields = try JSONSerialization.jsonObject(with: Data(changes.utf8)) as? [String: Any] else {
+        guard let fields = try JSONSerialization.jsonObject(with: Data(changes.utf8)) as? [String: Any],
+              EntityRegistryEntryField.allows(fields) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }
         return try await .result(value: AppIntentServerAPI.reply(

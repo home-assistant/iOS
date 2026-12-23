@@ -566,6 +566,7 @@ struct DashboardServerClient {
         case .setRefreshTokenExpiry: .setRefreshTokenExpiry
         case .createLongLivedAccessToken: .createLongLivedAccessToken
         case .disableMFAModule: .deposeMFA
+        case .updateOwnProfile: .updateOwnProfile
         }
         do {
             // A password or a token is in what is sent and what comes back: neither is logged.
@@ -709,6 +710,7 @@ struct DashboardServerClient {
         case .performAction: .executeScript
         case .statisticIds: .statisticIds
         case .validateStatistics: .validateStatistics
+        case .integrationSetups: .integrationSetupInfo
         case .fireEvent: .fireEvent
         case .parseSentences: .debugConversation
         case .setLocationName: .updateCoreConfiguration
@@ -754,6 +756,29 @@ struct DashboardServerClient {
                 data: eventType.isEmpty ? [:] : ["event_type": eventType],
                 failed: { error in
                     Current.Log.error("Dashboard: listening to events failed: \(error)")
+                    continuation.finish()
+                }
+            ) { message in
+                continuation.yield(message)
+            }
+            continuation.onTermination = { _ in
+                token.cancel()
+            }
+        }
+    }
+
+    /// Follows the server's startup for as long as the stream is read. A stream that ends before
+    /// its first message is a server that tells nothing of its startup: one from before it could.
+    func bootstrapProgress() -> AsyncStream<HADashboardValue> {
+        AsyncStream { continuation in
+            guard let api = Current.api(for: server) else {
+                continuation.finish()
+                return
+            }
+            let token = DashboardServerConnection(connection: api.connection).subscribe(
+                to: .bootstrapProgress,
+                failed: { error in
+                    Current.Log.info("Dashboard: the server tells nothing of its startup: \(error)")
                     continuation.finish()
                 }
             ) { message in

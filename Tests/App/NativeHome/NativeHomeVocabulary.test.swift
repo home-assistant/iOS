@@ -73,13 +73,15 @@ struct NativeHomeVocabularyTests {
         (.fireEvent, "fire_event"),
         (.debugConversation, "conversation/agent/homeassistant/debug"),
         (.updateCoreConfiguration, "config/core/update"),
+        (.integrationSetupInfo, "integration/setup_info"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 80)
+        #expect(DashboardServerCommand.allCases.count == 82)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 82)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -89,6 +91,7 @@ struct NativeHomeVocabularyTests {
         #expect(DashboardServerCommand.createLongLivedAccessToken.rawValue == "auth/long_lived_access_token")
         #expect(DashboardServerCommand.changePassword.rawValue == "config/auth_provider/homeassistant/change_password")
         #expect(DashboardServerCommand.deposeMFA.rawValue == "auth/depose_mfa")
+        #expect(DashboardServerCommand.updateOwnProfile.rawValue == "person/update_own_profile")
         #expect(DashboardServerCommand.browseMediaPlayer.rawValue == "media_player/browse_media")
         #expect(DashboardServerCommand.browseMediaSource.rawValue == "media_source/browse_media")
         #expect(DashboardServerCommand.resolveMediaSource.rawValue == "media_source/resolve_media")
@@ -103,7 +106,7 @@ struct NativeHomeVocabularyTests {
             .moveTodoItem, .createCalendarEvent, .updateCalendarEvent, .deleteCalendarEvent, .setFrontendUserData,
             .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
             .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
-            .updateCoreConfiguration,
+            .updateCoreConfiguration, .updateOwnProfile,
         ])
     }
 
@@ -127,7 +130,7 @@ struct NativeHomeVocabularyTests {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
             "persistent_notification/subscribe", "todo/item/subscribe", "calendar/event/subscribe",
-            "render_template", "timer_list/item/subscribe", "subscribe_events",
+            "render_template", "timer_list/item/subscribe", "subscribe_events", "subscribe_bootstrap_progress",
         ])
     }
 }

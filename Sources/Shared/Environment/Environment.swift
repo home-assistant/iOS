@@ -282,6 +282,10 @@ public class AppEnvironment {
             case .warning: Current.impactFeedback.notificationOccurred(.warning)
             }
         }
+        // Readied when a touch goes down, so that the haptic is felt as the tap ends.
+        HADesignSystemEnvironment.current.prepareHaptics = {
+            Current.impactFeedback.prepare()
+        }
         #endif
 
         (crashReporter as? CrashReporterImpl)?.setup()

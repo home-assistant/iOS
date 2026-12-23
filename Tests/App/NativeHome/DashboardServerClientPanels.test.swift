@@ -104,6 +104,8 @@ struct DashboardServerClientPanelsTests {
         (.setRefreshTokenExpiry(id: "token", isEnabled: true), .setRefreshTokenExpiry),
         (.createLongLivedAccessToken(name: "Script"), .createLongLivedAccessToken),
         (.disableMFAModule(id: "totp"), .deposeMFA),
+        (.updateOwnProfile(name: "Alex", picture: .unchanged), .updateOwnProfile),
+        (.updateOwnProfile(name: nil, picture: .set("/api/image/serve/a/512x512")), .updateOwnProfile),
     ])
     func aProfileRequestIsSentAsItsCommand(
         request: ProfileServerRequest,
@@ -114,6 +116,14 @@ struct DashboardServerClientPanelsTests {
         #expect(reply == ["ok": true])
         let sent = try #require(stub.sentData(command))
         #expect(HADashboardValue(any: sent) == request.data)
+    }
+
+    @Test func clearingTheProfilePictureSendsNull() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        _ = try await stub.client.profile(.updateOwnProfile(name: nil, picture: .cleared)).get()
+        let sent = try #require(stub.sentData(.updateOwnProfile))
+        #expect(sent.count == 1)
+        #expect(sent["picture"] is NSNull)
     }
 
     @Test func aProfileRequestWithAnEmptyReplyIsNull() async throws {
