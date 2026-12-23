@@ -105,4 +105,21 @@ struct SpeechTranscriberSessionTests {
         #expect(reports.listening.last == false)
         #expect(!engine.isRunning)
     }
+
+    /// A microphone that can't be used reports an empty format, which would crash the tap.
+    @Test func aMissingMicrophoneFailsTheStart() async throws {
+        guard #available(iOS 17.0, *) else { return }
+        guard SFSpeechRecognizer(locale: Locale(identifier: "en-US"))?.isAvailable == true else { return }
+        let reports = Reports()
+        let transcriber = try transcriber(reports, engine: makeEngine(), managesAudioSession: false)
+        transcriber.microphoneFormat = { _ in AVAudioFormat() }
+
+        let error = await #expect(throws: Transcriber.TranscriberError.self) {
+            try await transcriber.startListening()
+        }
+
+        #expect(error?.errorDescription == Transcriber.TranscriberError.audioEngineError.errorDescription)
+        #expect(!transcriber.isListening)
+        #expect(reports.listening == [true, false])
+    }
 }
