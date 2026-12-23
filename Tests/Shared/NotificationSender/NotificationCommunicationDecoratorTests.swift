@@ -192,7 +192,7 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
     }
 
     func testBuildIntent_iconURL_cacheMiss_downloadsThenCaches() async throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/icon.png"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/icon.png"))
         let pngBytes = makeRedPNG()
 
         let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
@@ -215,7 +215,7 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
     }
 
     func testBuildIntent_iconURL_downloadFails_returnsIntentWithNilImage() async throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/missing.png"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/missing.png"))
         let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
             HTTPStubsResponse(data: Data(), statusCode: 500, headers: nil)
         }
@@ -233,7 +233,7 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
     }
 
     func testBuildIntent_iconURL_withoutAPI_hasNoImage() async throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/no-api.png"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/no-api.png"))
         let info = NotificationSenderInfo(source: .iconURL(url, needsAuth: false), senderName: "Alex")
 
         let intent = await decorator.buildIntent(sender: info, title: "Alex", body: "Hi", api: nil)
@@ -243,7 +243,7 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
     }
 
     func testBuildIntent_iconURL_notAnImage_hasNoImage() async throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/not-an-image.png"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/not-an-image.png"))
         let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
             HTTPStubsResponse(data: Data("definitely not a picture".utf8), statusCode: 200, headers: nil)
         }
@@ -257,7 +257,7 @@ final class NotificationCommunicationDecoratorTests: XCTestCase {
     }
 
     func testBuildIntent_iconURL_tooLarge_hasNoImage() async throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/huge.png"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/huge.png"))
         let huge = Data(count: 5 * 1024 * 1024 + 1)
         let stubDesc = HTTPStubs.stubRequests(passingTest: { $0.url == url }) { _ in
             HTTPStubsResponse(data: huge, statusCode: 200, headers: nil)

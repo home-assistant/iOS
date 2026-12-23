@@ -13,7 +13,7 @@ struct WatchRelayRequestHandlerTests {
 
     /// A server whose configured URLs are the ones the re-basing and allowlist tests expect.
     private func server(
-        internalURL: String? = "http://homeassistant.local:8123",
+        internalURL: String? = "http://homeassistant.invalid:8123",
         externalURL: String? = "https://ha.example.com"
     ) -> Server {
         ServerFixture.reset()
@@ -111,14 +111,14 @@ struct WatchRelayRequestHandlerTests {
         let response = await WatchRelayRequestHandler.response(
             to: payload().content,
             servers: [server()],
-            resolveActiveURL: { _ in url("http://homeassistant.local:8123") },
+            resolveActiveURL: { _ in url("http://homeassistant.invalid:8123") },
             perform: { request, _, _ in
                 dialed.value = request.url
                 return (Data("ok".utf8), http(200))
             }
         )
 
-        #expect(dialed.value?.absoluteString == "http://homeassistant.local:8123/api/services/light/toggle")
+        #expect(dialed.value?.absoluteString == "http://homeassistant.invalid:8123/api/services/light/toggle")
         guard case let .response(statusCode, _, body) = response else {
             Issue.record("expected a response")
             return
