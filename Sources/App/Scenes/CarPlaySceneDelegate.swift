@@ -14,15 +14,17 @@ class CarPlaySceneDelegate: UIResponder {
     private var serversListTemplate: (any CarPlayTemplateProvider)?
     private var quickAccessListTemplate: (any CarPlayTemplateProvider)?
     private var areasZonesListTemplate: (any CarPlayTemplateProvider)?
+    private var camerasTemplate: CarPlayCamerasTemplate?
     /// Quick Access folders promoted to their own tab, keyed by folder id.
     private var folderTabTemplates: [String: any CarPlayTemplateProvider] = [:]
-    private var includedDomains: [Domain] = Domain.carPlaySupported
+    private var includedDomains: [Domain] = Domain.carPlaySupported + [.camera]
 
     var allTemplates: [any CarPlayTemplateProvider] {
         [
             quickAccessListTemplate,
             areasZonesListTemplate,
             domainsListTemplate,
+            camerasTemplate,
             serversListTemplate,
         ].compactMap({ $0 }) + Array(folderTabTemplates.values)
     }
@@ -82,6 +84,9 @@ class CarPlaySceneDelegate: UIResponder {
             if !config.tabs.contains(.domains) {
                 domainsListTemplate = nil
             }
+            // Rebuilding the tab replaces its player too, so it must not keep playing without one.
+            camerasTemplate?.stopPlayback()
+            camerasTemplate = nil
             if !config.tabs.contains(.settings) {
                 serversListTemplate = nil
             }
@@ -99,6 +104,9 @@ class CarPlaySceneDelegate: UIResponder {
                 case .domains:
                     domainsListTemplate = CarPlayDomainsListTemplate.build()
                     return domainsListTemplate
+                case .cameras:
+                    camerasTemplate = CarPlayCamerasTemplate.build()
+                    return camerasTemplate
                 case .settings:
                     buildServerTab()
                     return serversListTemplate
@@ -118,6 +126,8 @@ class CarPlaySceneDelegate: UIResponder {
             // appearing later always rebuilds instead of matching a stale tab comparison.
             cachedConfig = nil
             folderTabTemplates = [:]
+            camerasTemplate?.stopPlayback()
+            camerasTemplate = nil
             buildQuickAccessTab()
             buildServerTab()
             visibleTemplates = allTemplates
@@ -211,6 +221,7 @@ class CarPlaySceneDelegate: UIResponder {
         serversListTemplate?.interfaceController = interfaceController
         quickAccessListTemplate?.interfaceController = interfaceController
         areasZonesListTemplate?.interfaceController = interfaceController
+        camerasTemplate?.interfaceController = interfaceController
         for var folderTemplate in folderTabTemplates.values {
             folderTemplate.interfaceController = interfaceController
         }
@@ -235,9 +246,14 @@ class CarPlaySceneDelegate: UIResponder {
             ]
         }
 
+        guard let api = Current.api(for: server) else {
+            Current.Log.error("No API available to subscribe to CarPlay entities for server \(server.identifier)")
+            return
+        }
+
         // Guarantee fresh data
-        Current.api(for: server)?.connection.disconnect()
-        entitiesSubscriptionToken = Current.api(for: server)?.connection.caches.states(filter)
+        api.connection.disconnect()
+        entitiesSubscriptionToken = api.connection.caches.states(filter)
             .subscribe { [weak self] _, states in
                 self?.latestStates = states
                 self?.latestStatesServerId = server.identifier.rawValue
@@ -245,6 +261,8 @@ class CarPlaySceneDelegate: UIResponder {
                     $0.entitiesStateChange(serverId: server.identifier.rawValue, entities: states)
                 }
             }
+        // HAKit doesn't reconnect by itself after a disconnect we asked for, nor when subscribing.
+        api.connectWebSocketIfNeeded()
     }
 
     // Quick access entities may not be from the same server that is selected as default in CarPlay
@@ -325,6 +343,7 @@ class CarPlaySceneDelegate: UIResponder {
         [
             areasZonesListTemplate,
             domainsListTemplate,
+            camerasTemplate,
             serversListTemplate,
         ].compactMap({ $0 }).forEach {
             $0.entitiesStateChange(serverId: latestStatesServerId, entities: latestStates)
@@ -358,6 +377,15 @@ extension CarPlaySceneDelegate: CPTemplateApplicationSceneDelegate {
     ) {
         self.interfaceController = interfaceController
         self.interfaceController?.delegate = self
+    }
+
+    /// CarPlay's video player doesn't put the app in the background, but leaving the app does.
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        camerasTemplate?.stopPlayback()
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        camerasTemplate?.stopPlayback()
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
