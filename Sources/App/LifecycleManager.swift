@@ -7,6 +7,7 @@ class LifecycleManager {
     private let periodicUpdateManager = PeriodicUpdateManager(
         applicationStateGetter: { UIApplication.shared.applicationState }
     )
+    private let widgetsReloader = BackgroundWidgetsReloader()
     private var underlyingActive: UInt32 = 0
     private(set) var isActive: Bool {
         get {
@@ -58,6 +59,7 @@ class LifecycleManager {
             name: UIApplication.didEnterBackgroundNotification,
             object: nil
         )
+        widgetsReloader.startObserving()
     }
 
     func didFinishLaunching() {
@@ -133,7 +135,6 @@ class LifecycleManager {
         }.cauterize()
 
         periodicUpdateManager.invalidatePeriodicUpdateTimer(forBackground: true)
-        DataWidgetsUpdater.update()
         BackgroundRefreshManager.scheduleAppRefresh()
     }
 

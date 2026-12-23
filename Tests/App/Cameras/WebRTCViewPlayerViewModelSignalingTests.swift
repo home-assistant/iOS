@@ -289,7 +289,7 @@ final class WebRTCViewPlayerViewModelSignalingTests: XCTestCase {
     func testNothingIsHeldOnTheInternalURL() throws {
         holdPrivateCandidates()
         server.update { info in
-            info.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal)
+            info.connection.set(address: URL(string: "http://homeassistant.invalid:8123"), for: .internal)
             info.connection.overrideActiveURLType = .internal
             _ = info.connection.evaluateActiveURL()
         }

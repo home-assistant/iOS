@@ -76,7 +76,11 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
     /// `folder` is provided when this template renders a folder promoted to its own tab
     /// (`CarPlayQuickAccessViewModel.Source.folder`); it supplies the tab's title and icon.
-    init(viewModel: CarPlayQuickAccessViewModel, folder: MagicItem? = nil) {
+    init(
+        viewModel: CarPlayQuickAccessViewModel,
+        folder: MagicItem? = nil,
+        minimumUpdateInterval: TimeInterval = 0.5
+    ) {
         self.viewModel = viewModel
 
         let title: String
@@ -95,7 +99,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         self.paginatedList = CarPlayPaginatedListTemplate(
             title: title,
             items: [],
-            paginationStyle: .inline
+            paginationStyle: .inline,
+            minimumUpdateInterval: minimumUpdateInterval
         )
 
         guard let template = paginatedList.listTemplate else {
@@ -270,10 +275,6 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         magicItem.serverUniqueId
     }
 
-    private func rowCacheKey(for magicItem: MagicItem) -> String {
-        "\(magicItem.serverUniqueId)-\(magicItem.type.rawValue)"
-    }
-
     private func isExecuting(_ magicItem: MagicItem) -> Bool {
         executingItemIds.contains(executionKey(for: magicItem))
     }
@@ -346,7 +347,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         if #available(iOS 26.0, *), currentLayout == .grid {
             paginatedList.updateItems(items: rowItems(displayItems: actionDisplayItems(includeEdit: false)))
         } else {
-            template.trailingNavigationBarButtons = []
+            paginatedList.prepareForPlaceholder()
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         }
     }
@@ -356,14 +357,14 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             text: L10n.CarPlay.QuickAccess.Empty.title,
             detailText: L10n.CarPlay.QuickAccess.Empty.body
         )
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         template.updateSections([.init(items: [item])])
     }
 
     /// Empty state of a folder tab: offer to add items into the folder from the car, matching the
     /// Quick Access tab's empty state; an info row when the add/edit affordances are hidden.
     private func presentEmptyFolderState() {
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         if currentShowAddEditButtons {
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         } else {
@@ -418,8 +419,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         var rows: [CPListItem] = []
         rows.reserveCapacity(items.count)
 
-        for magicItem in items {
-            let key = rowCacheKey(for: magicItem)
+        for (itemKey, magicItem) in items.keyedItems {
+            let key = "\(itemKey)-\(magicItem.type.rawValue)"
             let item = cache[key] ?? CPListItem(text: nil, detailText: nil)
 
             switch magicItem.type {

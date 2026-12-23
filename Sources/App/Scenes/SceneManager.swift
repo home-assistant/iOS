@@ -159,6 +159,48 @@ final class SceneManager {
             webViewControllerSeal(controller)
             webViewControllerSeal = { _ in }
         }
+        handToWaiters(controller)
+    }
+
+    /// Called once the App Labs native home's pages stand where the web frontend would, which
+    /// is when whoever asked for a frontend before there was one is handed them.
+    func nativeFrontendDidStart(_ frontend: NativeHomeFrontend) {
+        handToWaiters(frontend)
+    }
+
+    /// Whoever asked for a frontend before there was any, waiting for the first to come of either
+    /// kind: which one it is is only known once it is there.
+    private var frontendWaiters: [(any WebFrontend) -> Void] = []
+
+    private func handToWaiters(_ frontend: any WebFrontend) {
+        let waiters = frontendWaiters
+        frontendWaiters = []
+        for body in waiters {
+            DispatchQueue.main.async { body(frontend) }
+        }
+    }
+
+    /// Hands `body` the frontend on screen, whichever kind it is, once there is one: the app's own
+    /// pages while the App Labs native home is on, the web view otherwise. For whoever only presents
+    /// over the frontend or refreshes it. Called on the main queue.
+    func withFrontend(_ body: @escaping (any WebFrontend) -> Void) {
+        if let nativeFrontend = appCoordinatorPromise.value?.frontend as? NativeHomeFrontend {
+            DispatchQueue.main.async { body(nativeFrontend) }
+        } else if let webViewController = webViewControllerPromise.value {
+            DispatchQueue.main.async { body(webViewController) }
+        } else {
+            frontendWaiters.append(body)
+        }
+    }
+
+    /// Lets go of a retired frontend that nothing replaced: the App Labs native home has no web view,
+    /// so the last one there was would otherwise stay in the promise for as long as the native home is
+    /// on. Whoever asks for a frontend meanwhile waits for the next one, as at launch.
+    @MainActor
+    func forgetRetiredWebViewController() {
+        registeredWebViewControllers.removeAll { $0.value?.isRetired ?? true }
+        guard webViewControllerPromise.value?.isRetired == true else { return }
+        (webViewControllerPromise, webViewControllerSeal) = Guarantee<WebViewController>.pending()
     }
 
     /// Hands a retired app-wide frontend, and its coordinator, over to the newest one on screen, if any.
@@ -197,6 +239,39 @@ final class SceneManager {
     /// notifications, App Intents). Anything triggered from a window should go through
     /// `appCoordinator(for:)` so it stays in that window.
     var appCoordinator: Guarantee<AppCoordinator> { appCoordinatorPromise }
+
+    /// All live, non-retired frontend controllers across open windows, newest first.
+    @MainActor
+    var activeWebViewControllers: [WebViewController] {
+        var seen = Set<ObjectIdentifier>()
+        return registeredAppCoordinators.reversed().compactMap { entry -> WebViewController? in
+            guard let controller = entry.value?.frontend as? WebViewController, !controller.isRetired else {
+                return nil
+            }
+            guard seen.insert(ObjectIdentifier(controller)).inserted else { return nil }
+            return controller
+        }
+    }
+
+    /// The best dashboard window to handle an incoming remote command on multi-window platforms:
+    /// prefers the key foreground-active window, then any foreground window, then any live window.
+    @MainActor
+    var preferredWebViewController: WebViewController? {
+        let live = activeWebViewControllers
+        if let keyActive = live.first(where: {
+            guard let window = $0.presentationWindow else { return false }
+            return window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
+        }) {
+            return keyActive
+        }
+        if let foreground = live.first(where: {
+            let state = $0.presentationWindow?.windowScene?.activationState
+            return state == .foregroundActive || state == .foregroundInactive
+        }) {
+            return foreground
+        }
+        return live.first
+    }
 
     /// Called by `HomeAssistantView` once its coordinator exists.
     func registerAppCoordinator(_ coordinator: AppCoordinator) {

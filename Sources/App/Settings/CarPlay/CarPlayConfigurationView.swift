@@ -154,8 +154,11 @@ struct CarPlayConfigurationView: View {
                     layoutPickerOption(layout).tag(layout)
                 }
             }
-            ForEach(viewModel.config.quickAccessItems, id: \.serverUniqueId) { item in
-                makeListItem(item: item)
+            ForEach(
+                Array(viewModel.config.quickAccessItems.keyedItems.enumerated()),
+                id: \.element.key
+            ) { index, entry in
+                makeListItem(item: entry.item, index: index)
             }
             .onMove { indices, newOffset in
                 viewModel.moveItem(from: indices, to: newOffset)
@@ -223,7 +226,7 @@ struct CarPlayConfigurationView: View {
     }
 
     @ViewBuilder
-    private func makeListItem(item: MagicItem) -> some View {
+    private func makeListItem(item: MagicItem, index: Int) -> some View {
         if item.type == .folder {
             NavigationLink {
                 CarPlayFolderDetailView(
@@ -236,7 +239,7 @@ struct CarPlayConfigurationView: View {
         } else if item.type == .assistPrompt {
             NavigationLink {
                 AssistPromptMagicItemView(mode: .edit, item: item) { updatedMagicItem in
-                    viewModel.updateItem(updatedMagicItem)
+                    viewModel.updateItem(updatedMagicItem, at: index)
                 }
             } label: {
                 itemRow(item: item)
@@ -244,7 +247,7 @@ struct CarPlayConfigurationView: View {
         } else {
             NavigationLink {
                 MagicItemCustomizationView(mode: .edit, context: .carPlay, item: item) { updatedMagicItem in
-                    viewModel.updateItem(updatedMagicItem)
+                    viewModel.updateItem(updatedMagicItem, at: index)
                 }
             } label: {
                 itemRow(item: item)

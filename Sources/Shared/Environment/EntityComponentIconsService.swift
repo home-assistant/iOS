@@ -19,7 +19,8 @@ final class EntityComponentIconsService: EntityComponentIconsProviderProtocol {
     /// [ServerId: EntityComponentIconsMap]
     private var maps: [String: EntityComponentIconsMap] = [:]
     /// In-flight request per server, so a fetch for one server never cancels another's.
-    private var requests: [String: HACancellable] = [:]
+    /// The request in flight for each server, which every caller that asks meanwhile waits on.
+    private var tasks: [String: Task<EntityComponentIconsMap, Never>] = [:]
 
     func iconsMap(for serverId: String) -> EntityComponentIconsMap? {
         lock.lock()
@@ -37,37 +38,61 @@ final class EntityComponentIconsService: EntityComponentIconsProviderProtocol {
             return nil
         }
 
+        // Callers that overlap share one request. Cancelling the one in flight for a new one, as
+        // this used to, left the first caller waiting for an answer that never came: a cancelled
+        // request drops its completion without calling it.
         let serverId = server.identifier.rawValue
-        lock.lock()
-        requests[serverId]?.cancel()
-        lock.unlock()
-
-        let map: EntityComponentIconsMap = await withCheckedContinuation { continuation in
-            let request = connection.send(
-                HATypedRequest<EntityComponentIconsResponse>.frontendGetIcons(category: "entity_component"),
-                completion: { result in
-                    switch result {
-                    case let .success(data):
-                        continuation.resume(returning: data.resources)
-                    case let .failure(error):
-                        Current.Log.error(userInfo: [
-                            "Failed to retrieve entity component icons": error.localizedDescription,
-                        ])
-                        continuation.resume(returning: [:])
+        let task = sharedTask(for: serverId) {
+            await withCheckedContinuation { continuation in
+                connection.send(
+                    HATypedRequest<EntityComponentIconsResponse>.frontendGetIcons(category: "entity_component"),
+                    completion: { result in
+                        switch result {
+                        case let .success(data):
+                            continuation.resume(returning: data.resources)
+                        case let .failure(error):
+                            Current.Log.error(userInfo: [
+                                "Failed to retrieve entity component icons": error.localizedDescription,
+                            ])
+                            continuation.resume(returning: [:])
+                        }
                     }
-                }
-            )
-            lock.lock()
-            requests[serverId] = request
-            lock.unlock()
+                )
+            }
         }
+        let map = await task.value
+        finish(task, for: serverId, with: map)
+        return map
+    }
 
+    private func sharedTask(
+        for serverId: String,
+        operation: @escaping () async -> EntityComponentIconsMap
+    ) -> Task<EntityComponentIconsMap, Never> {
         lock.lock()
-        requests[serverId] = nil
+        defer { lock.unlock() }
+        if let running = tasks[serverId] {
+            return running
+        }
+        // Sent from the main actor, like the app's other requests: sends racing each other from
+        // different threads can reach the server with their identifiers out of order.
+        let task = Task { @MainActor in await operation() }
+        tasks[serverId] = task
+        return task
+    }
+
+    private func finish(
+        _ task: Task<EntityComponentIconsMap, Never>,
+        for serverId: String,
+        with map: EntityComponentIconsMap
+    ) {
+        lock.lock()
+        defer { lock.unlock() }
+        if tasks[serverId] == task {
+            tasks[serverId] = nil
+        }
         if !map.isEmpty {
             maps[serverId] = map
         }
-        lock.unlock()
-        return map
     }
 }

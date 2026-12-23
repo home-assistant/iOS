@@ -8,7 +8,7 @@ import UIKit
 /// buttons, and with one that already carries a scheme.
 @MainActor
 struct ManualURLEntryViewTests {
-    @Test(arguments: ["", "homeassistant.local:8123", "https://homeassistant.local:8123", "ha"])
+    @Test(arguments: ["", "homeassistant.invalid:8123", "https://homeassistant.invalid:8123", "ha"])
     func rendersForEachKindOfAddress(initialURL: String) async {
         var connected: [URL] = []
         let controller =

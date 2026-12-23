@@ -50,7 +50,7 @@ enum WebViewExternalBusMessage: String, CaseIterable {
                 "allow_remote_control": Current.settingsStore.preferNativeAudioPlayer
                     && Current.settingsStore.allowHomeAssistantPlaybackControl,
             ],
-            "hasSidebar": AppLabsFeature.iosNativeTabBar.isEnabled,
+            "hasSidebar": AppLabsFeature.isNativeTabBarActive,
             "canWriteTag": Current.tags.isNFCAvailable,
             "canCommissionMatter": Current.matter.isAvailable,
             "canShareMatterDeviceToAppleHome": Current.matter.canShareDevice,

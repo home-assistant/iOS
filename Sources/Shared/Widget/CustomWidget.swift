@@ -5,8 +5,14 @@ public struct CustomWidget: Codable, FetchableRecord, PersistableRecord, Equatab
     public var id: String
     public var name: String
     public var items: [MagicItem]
-    /// Controls the UI state of the widget when the item tapped requires confirmation [ServerUniqueId: ItemState]
+    /// Controls the UI state of the widget when the item tapped requires confirmation [itemKeys element: ItemState]
     public var itemsStates: [String: ItemState]
+
+    /// One key per item, in the same order as `items`, unique within the widget even when several
+    /// items point at the same entity.
+    public var itemKeys: [String] {
+        items.itemKeys
+    }
 
     public init(id: String, name: String, items: [MagicItem], itemsStates: [String: ItemState] = [:]) {
         self.id = id

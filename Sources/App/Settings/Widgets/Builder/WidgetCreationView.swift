@@ -128,8 +128,8 @@ struct WidgetCreationView: View {
 
     private var itemsView: some View {
         Section {
-            ForEach(viewModel.widget.items, id: \.serverUniqueId) { item in
-                makeListItem(item: item)
+            ForEach(Array(viewModel.widget.items.keyedItems.enumerated()), id: \.element.key) { index, entry in
+                makeListItem(item: entry.item, index: index)
             }
             .onMove { indices, newOffset in
                 viewModel.moveItem(from: indices, to: newOffset)
@@ -152,11 +152,11 @@ struct WidgetCreationView: View {
         }
     }
 
-    private func makeListItem(item: MagicItem) -> some View {
+    private func makeListItem(item: MagicItem, index: Int) -> some View {
         HStack {
             NavigationLink {
                 MagicItemCustomizationView(mode: .edit, context: .widget, item: item) { updatedMagicItem in
-                    viewModel.updateItem(updatedMagicItem)
+                    viewModel.updateItem(updatedMagicItem, at: index)
                 }
             } label: {
                 MagicItemConfigurationRow(
@@ -169,7 +169,7 @@ struct WidgetCreationView: View {
             Spacer()
             #if targetEnvironment(macCatalyst)
             Button {
-                viewModel.deleteItem(item)
+                viewModel.deleteItem(at: IndexSet(integer: index))
             } label: {
                 Image(systemSymbol: .trash)
                     .foregroundStyle(.red)
@@ -180,7 +180,7 @@ struct WidgetCreationView: View {
     }
 
     private var widgetPreviewItems: some View {
-        let models = viewModel.widget.items.map { magicItem in
+        let models = zip(viewModel.widget.items, viewModel.widget.itemKeys).map { magicItem, itemKey in
             let info = viewModel.magicItemInfo(for: magicItem)
             let textColor = Color(hex: magicItem.customization?.textColor)
             let iconColor = Color(hex: magicItem.customization?.customIconColor)
@@ -202,7 +202,7 @@ struct WidgetCreationView: View {
             }()
 
             return WidgetBasicViewModel(
-                id: magicItem.id,
+                id: itemKey,
                 title: title,
                 subtitle: nil,
                 interactionType: .appIntent(.refresh),

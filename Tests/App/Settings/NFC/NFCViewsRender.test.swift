@@ -167,14 +167,14 @@ struct NFCViewsRenderTests {
         }
     }
 
-    /// The YAML sheet's toolbar copies the YAML and closes.
+    /// The YAML page's toolbar copies the YAML.
     @Test func theYAMLViewCopiesItsYAML() async throws {
         let pasteboard = UIPasteboard.general
         let previous = pasteboard.string
         defer { pasteboard.string = previous ?? "" }
 
         let yaml = "tag_id: front-door"
-        let driver = await SwiftUIScreenDriver.show(YamlCodeView(yaml: yaml), inNavigationStack: false)
+        let driver = await SwiftUIScreenDriver.show(YamlCodePreviewView(yaml: yaml), inNavigationStack: true)
         defer { driver.close() }
 
         for index in driver.barButtons.indices {

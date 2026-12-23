@@ -69,6 +69,7 @@ struct CarPlayConfigTests {
         #expect(CarPlayTab(rawValue: "quickAccess") == .quickAccess)
         #expect(CarPlayTab(rawValue: "areas") == .areas)
         #expect(CarPlayTab(rawValue: "domains") == .domains)
+        #expect(CarPlayTab(rawValue: "cameras") == .cameras)
         #expect(CarPlayTab(rawValue: "settings") == .settings)
         #expect(CarPlayTab(rawValue: "folder:abc") == .folder(folderId: "abc"))
         #expect(CarPlayTab(rawValue: "bogus") == nil)
@@ -147,9 +148,9 @@ struct CarPlayConfigTests {
     }
 
     @Test func builtInTabsAreTheOnlyCasesAndEachHasAName() {
-        #expect(CarPlayTab.allCases == [.quickAccess, .areas, .domains, .settings])
+        #expect(CarPlayTab.allCases == [.quickAccess, .areas, .domains, .cameras, .settings])
         #expect(CarPlayTab.domains.name == L10n.CarPlay.Navigation.Tab.domains)
-        #expect(Set(CarPlayTab.allCases.map(\.name)).count == 4)
+        #expect(Set(CarPlayTab.allCases.map(\.name)).count == 5)
     }
 
     @Test func decodingAnUnknownTabFails() {

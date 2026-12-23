@@ -55,6 +55,8 @@ struct CustomWidgetToggleAppIntent: AppIntent {
             "ToggleAppIntent: toggling, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
         )
         AppIntentHaptics.notify()
+        // What the entity's state reads once the call has taken effect; `nil` when that can't be told.
+        var hasSettled: ((String) -> Bool)?
         do {
             if let targetValue {
                 guard WidgetOptimisticToggle.supports(domain) else {
@@ -66,8 +68,14 @@ struct CustomWidgetToggleAppIntent: AppIntent {
                     service: .init(stringLiteral: targetValue ? Service.turnOn.rawValue : Service.turnOff.rawValue),
                     data: ["entity_id": entityId]
                 )).promise.asyncValue(timeout: 10)
-            } else {
-                try await EntityToggler.toggle(domain: domain, entityId: entityId, connection: connection)
+                let target: Domain.State = targetValue ? .on : .off
+                hasSettled = { $0 == target.rawValue }
+            } else if let previousState = try await EntityToggler.toggle(
+                domain: domain,
+                entityId: entityId,
+                connection: connection
+            ) {
+                hasSettled = { $0 != previousState }
             }
             Current.Log.verbose(
                 "ToggleAppIntent: toggled, serverId: \(serverId), domain: \(domain.rawValue), entityId: \(entityId)"
@@ -84,12 +92,40 @@ struct CustomWidgetToggleAppIntent: AppIntent {
             ))
         }
         _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()
-        if widgetShowingStates {
-            /* Since when you toggle an entity not always it reflects the new state right away
-             and at the same time push notifications to update widgets are currently not working reliably
-             in iOS, this delay is out best effort for the user to see the correct state after finishing the interaction */
-            try await Task.sleep(nanoseconds: 1_000_000_000)
+        if widgetShowingStates, let hasSettled {
+            await Self.waitForState(of: entityId, connection: connection, until: hasSettled)
         }
+        WidgetEntitiesStateCache.invalidateAll()
         return .result()
+    }
+
+    /// Holds the widget until the entity reports the state the tap asked for, so the reload that
+    /// follows shows it: not every integration has updated the state by the time the call returns.
+    ///
+    /// iOS ignores every tap on a widget while one of its intents runs, so this used to be a flat
+    /// second that left the other tiles dead after each tap. The state is read straight away
+    /// instead — usually it has already moved — and polled only while it hasn't, up to that second.
+    /// A state that can't be read is not asked for again: the rest of the second is waited out.
+    static func waitForState(
+        of entityId: String,
+        connection: HAConnection,
+        timeout: TimeInterval = 1,
+        pollInterval: TimeInterval = 0.2,
+        until hasSettled: @escaping (String) -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while true {
+            let remaining = deadline.timeIntervalSinceNow
+            guard remaining > 0 else { break }
+            let answer = try? await connection.send(.init(type: .rest(.get, "states/\(entityId)")), timeout: remaining)
+            if let state = answer?.decode("state", fallback: String?.none), hasSettled(state) {
+                return
+            }
+            let untilDeadline = deadline.timeIntervalSinceNow
+            let pause = answer == nil ? untilDeadline : min(pollInterval, untilDeadline)
+            guard pause > 0 else { break }
+            try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+        }
+        Current.Log.verbose("ToggleAppIntent: \(entityId) didn't report its new state within \(timeout) s")
     }
 }

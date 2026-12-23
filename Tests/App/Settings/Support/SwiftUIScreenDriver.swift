@@ -117,6 +117,11 @@ final class SwiftUIScreenDriver {
         navigationController?.topViewController?.view ?? host.view
     }
 
+    /// The title of the screen currently on top of the navigation stack.
+    var topTitle: String? {
+        navigationController?.topViewController?.navigationItem.title
+    }
+
     func pop() async {
         let before = depth
         navigationController?.popViewController(animated: false)

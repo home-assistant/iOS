@@ -3,6 +3,7 @@
 import Foundation
 import GRDB
 import HAKit
+import HAKit_Mocks
 @testable import Shared
 import SharedTesting
 import Testing
@@ -41,7 +42,7 @@ struct CustomWidgetIntentsTests {
 
         _ = try await toggle(serverId: "custom-server", domain: "light", entityId: "light.a").perform()
 
-        #expect(connection.sentCommands.contains("call_service"))
+        #expect(connection.sentCommands == ["states/light.a", "call_service"])
         #expect(notifications.ids.isEmpty)
         let afterToggle = try storedStates(of: "w")
         #expect(afterToggle.isEmpty)
@@ -85,6 +86,131 @@ struct CustomWidgetIntentsTests {
         #expect(notifications.ids == [.intentToggleFailed, .intentToggleFailed])
     }
 
+    // MARK: - Waiting for the new state
+
+    /// iOS ignores taps on a widget while one of its intents runs, so a toggle on a widget showing
+    /// states only holds on until the state has moved: here it already has, and one read settles it.
+    @Test(arguments: [true, false])
+    func aToggleWaitsOnlyUntilTheStateHasMoved(target: Bool) async throws {
+        let (_, connection, _) = try install { request in
+            request.type.command == "states/light.a"
+                ? .success(HAData(value: ["entity_id": "light.a", "state": target ? "on" : "off"]))
+                : .success(.empty)
+        }
+        let intent = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        intent.targetValue = target
+        intent.widgetShowingStates = true
+
+        _ = try await intent.perform()
+
+        #expect(connection.sentCommands == ["call_service", "states/light.a"])
+    }
+
+    /// Without a target, the toggle waits for the state to leave the one it was decided on.
+    @Test func aToggleWithoutTargetWaitsForTheStateToChange() async throws {
+        var reads = 0
+        let (_, connection, _) = try install { request in
+            guard request.type.command == "states/light.a" else { return .success(.empty) }
+            reads += 1
+            // The first read decides the toggle; by the next one the light has turned off.
+            return .success(HAData(value: ["entity_id": "light.a", "state": reads == 1 ? "on" : "off"]))
+        }
+        let intent = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        intent.widgetShowingStates = true
+
+        _ = try await intent.perform()
+
+        #expect(connection.sentCommands == ["states/light.a", "call_service", "states/light.a"])
+    }
+
+    /// A state that hasn't moved yet is read again until it has.
+    @Test func waitingReadsTheStateUntilItHasMoved() async throws {
+        var reads = 0
+        let connection = WidgetStubConnection { _ in
+            reads += 1
+            return .success(HAData(value: ["entity_id": "light.a", "state": reads < 3 ? "off" : "on"]))
+        }
+
+        // The timeout only bounds a failure: the wait ends on the third read.
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 60,
+            pollInterval: 0.01,
+            until: { $0 == "on" }
+        )
+
+        #expect(connection.sentCommands == ["states/light.a", "states/light.a", "states/light.a"])
+    }
+
+    /// A failed call has no state to wait for, and a widget without states needs none.
+    @Test func noStateIsAwaitedWhenItCannotOrNeedNotBeShown() async throws {
+        let (_, failing, _) = try install { _ in .failure(widgetStubUnexpected) }
+        let failed = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        failed.targetValue = true
+        failed.widgetShowingStates = true
+        _ = try await failed.perform()
+        #expect(failing.sentCommands == ["call_service"])
+
+        let (_, connection, _) = try install { _ in .success(.empty) }
+        let hidden = toggle(serverId: "custom-server", domain: "light", entityId: "light.a")
+        hidden.targetValue = true
+        _ = try await hidden.perform()
+        #expect(connection.sentCommands == ["call_service"])
+    }
+
+    /// A state that never moves is read until the time is up.
+    @Test func waitingGivesUpOnAStateThatNeverMoves() async throws {
+        let connection = WidgetStubConnection { _ in
+            .success(HAData(value: ["entity_id": "light.a", "state": "off"]))
+        }
+
+        let started = Date()
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.2,
+            pollInterval: 0.05,
+            until: { $0 == "on" }
+        )
+
+        #expect(Date().timeIntervalSince(started) >= 0.2)
+        #expect(Set(connection.sentCommands) == ["states/light.a"])
+    }
+
+    /// A state that can't be read is asked for once: the rest of the time is waited out, as it
+    /// always was, instead of sending the server a request it keeps refusing.
+    @Test func waitingAsksOnlyOnceForAStateThatCannotBeRead() async throws {
+        let connection = WidgetStubConnection { _ in .failure(widgetStubUnexpected) }
+
+        let started = Date()
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.2,
+            pollInterval: 0.01,
+            until: { $0 == "on" }
+        )
+
+        #expect(Date().timeIntervalSince(started) >= 0.2)
+        #expect(connection.sentCommands == ["states/light.a"])
+    }
+
+    /// A server that never answers is given up on when the time is up, and the request is cancelled.
+    @Test func waitingCancelsAReadTheServerNeverAnswers() async throws {
+        let connection = HAMockConnection()
+
+        await CustomWidgetToggleAppIntent.waitForState(
+            of: "light.a",
+            connection: connection,
+            timeout: 0.1,
+            until: { $0 == "on" }
+        )
+
+        #expect(connection.pendingRequests.map(\.request.type) == [.rest(.get, "states/light.a")])
+        #expect(connection.cancelledRequests.map(\.type) == [.rest(.get, "states/light.a")])
+    }
+
     /// A server with no usable URL can't be reached, and the tap says so instead of doing nothing.
     @Test func anUnreachableServerTellsTheUser() async throws {
         let (_, connection, notifications) = try install(offline: true)
@@ -108,9 +234,12 @@ struct CustomWidgetIntentsTests {
 
     @Test func activateRunsTheMainActionAndReportsFailures() async throws {
         let (_, connection, notifications) = try install { _ in .success(.empty) }
+        let cachedBefore = WidgetEntitiesStateCache(cacheCreatedDate: Date(), states: [:])
         _ = try await activate(serverId: "custom-server", domain: "scene", entityId: "scene.a").perform()
         #expect(connection.sentCommands == ["call_service"])
         #expect(notifications.ids.isEmpty)
+        // What it ran may have changed the states the widget cached.
+        #expect(cachedBefore.isInvalidated(in: AppConstants.widgetsCacheURL))
 
         let failing = WidgetStubConnection { _ in .failure(widgetStubUnexpected) }
         try Current.api(for: #require(Current.servers.all.first))?.connection = failing
@@ -146,9 +275,11 @@ struct CustomWidgetIntentsTests {
         intent.serverId = "custom-server"
         intent.actionId = "light.turn_on"
         intent.payload = #"{"entity_id": "light.a"}"#
+        let cachedBefore = WidgetEntitiesStateCache(cacheCreatedDate: Date(), states: [:])
         _ = try await intent.perform()
         #expect(connection.sentCommands == ["call_service"])
         #expect(notifications.ids.isEmpty)
+        #expect(cachedBefore.isInvalidated(in: AppConstants.widgetsCacheURL))
 
         let invalid = CustomWidgetPerformActionAppIntent()
         invalid.serverId = "custom-server"
@@ -189,6 +320,25 @@ struct CustomWidgetIntentsTests {
         _ = try await intent.perform()
         let tapPending = try storedStates(of: "w")
         #expect(tapPending == [item.serverUniqueId: .pendingTapConfirmation])
+    }
+
+    @Test func aTapOnARepeatedEntityMarksOnlyThatItem() async throws {
+        let item = MagicItem(id: "lock.front_door", serverId: "custom-server", type: .entity)
+        _ = try install(widgets: [CustomWidget(id: "w", name: "W", items: [item, item])])
+        let secondKey = "\(item.serverUniqueId)#2"
+
+        let intent = UpdateWidgetItemConfirmationStateAppIntent()
+        intent.widgetId = "w"
+        intent.serverUniqueId = secondKey
+        intent.confirmsTapAction = nil
+        _ = try await intent.perform()
+        let pending = try storedStates(of: "w")
+        #expect(pending == [secondKey: .pendingConfirmation])
+
+        intent.serverUniqueId = "\(item.serverUniqueId)#3"
+        _ = try await intent.perform()
+        let missing = try storedStates(of: "w")
+        #expect(missing.isEmpty)
     }
 
     @Test func resettingWithoutWidgetsOrDatabaseDoesNothing() async throws {

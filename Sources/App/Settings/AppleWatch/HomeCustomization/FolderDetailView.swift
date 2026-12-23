@@ -17,8 +17,8 @@ struct FolderDetailView: View {
     var body: some View {
         List {
             Section {
-                ForEach(folderItems, id: \.serverUniqueId) { item in
-                    row(for: item)
+                ForEach(Array(folderItems.keyedItems.enumerated()), id: \.element.key) { index, entry in
+                    row(for: entry.item, at: index)
                 }
                 .onMove { indices, newOffset in
                     viewModel.moveItemWithinFolder(folderId: folderId, from: indices, to: newOffset)
@@ -86,7 +86,7 @@ struct FolderDetailView: View {
     }
 
     @ViewBuilder
-    private func row(for item: MagicItem) -> some View {
+    private func row(for item: MagicItem, at index: Int) -> some View {
         if item.type == .complication {
             // Nothing to customize: a complication renders from its own configuration, so a name or
             // color set here would be silently ignored. Swipe removes it, as for any other row.
@@ -94,7 +94,7 @@ struct FolderDetailView: View {
         } else if item.type == .assistPrompt {
             NavigationLink {
                 AssistPromptMagicItemView(mode: .edit, item: item) { updatedMagicItem in
-                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem)
+                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem, at: index)
                 }
             } label: {
                 itemLabel(item: item)
@@ -102,7 +102,7 @@ struct FolderDetailView: View {
         } else {
             NavigationLink {
                 MagicItemCustomizationView(mode: .edit, context: .watch, item: item) { updatedMagicItem in
-                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem)
+                    viewModel.updateItemInFolder(folderId: folderId, item: updatedMagicItem, at: index)
                 }
             } label: {
                 itemLabel(item: item)

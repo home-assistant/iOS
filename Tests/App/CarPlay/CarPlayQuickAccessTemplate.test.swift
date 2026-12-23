@@ -78,7 +78,7 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         info.connection.set(address: URL(string: "http://127.0.0.1:9"), for: .external)
         server = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: info)
         navigator = FakeCarPlayNavigator()
-        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel())
+        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel(), minimumUpdateInterval: 0)
         sut.navigatorOverride = navigator
     }
 
@@ -239,7 +239,7 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         let previousProvider = Current.magicItemProvider
         defer { Current.magicItemProvider = previousProvider }
         Current.magicItemProvider = { ConfirmationRequiredMagicItemProvider() }
-        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel())
+        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel(), minimumUpdateInterval: 0)
         connectAPI()
         let presenter = FakeCarPlayAlertPresenter()
         sut.alertPresenterOverride = presenter
@@ -395,7 +395,11 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         let provider = NamingMagicItemProvider()
         provider.customization = customization
         Current.magicItemProvider = { provider }
-        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel(source: source), folder: folder)
+        sut = CarPlayQuickAccessTemplate(
+            viewModel: CarPlayQuickAccessViewModel(source: source),
+            folder: folder,
+            minimumUpdateInterval: 0
+        )
         sut.navigatorOverride = navigator
         sut.alertPresenterOverride = navigator
     }
@@ -475,7 +479,7 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         let broken = try DatabaseQueue()
         Current.database = { broken }
         let viewModel = CarPlayQuickAccessViewModel()
-        sut = CarPlayQuickAccessTemplate(viewModel: viewModel)
+        sut = CarPlayQuickAccessTemplate(viewModel: viewModel, minimumUpdateInterval: 0)
         sut.navigatorOverride = navigator
 
         viewModel.update()
@@ -562,6 +566,22 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
         CarPlayTestRows.tapImageRow(footerTiles, index: 1)
         XCTAssertEqual(navigator.pushedTemplates.count, 3)
         drainMainQueue()
+    }
+
+    func testItemsForTheSameEntityGetTheirOwnRows() {
+        var first = item(id: "light.kitchen", type: .entity)
+        first.displayText = "Kitchen (first)"
+        var second = item(id: "light.kitchen", type: .entity)
+        second.displayText = "Kitchen (second)"
+        makeSut()
+        for _ in 0 ..< 2 {
+            sut.updateList(for: [first, second], layout: .list, showAddEditButtons: false)
+            drainMainQueue()
+        }
+
+        let rendered = listRows()
+        XCTAssertEqual(rendered.map(\.text), ["Kitchen (first)", "Kitchen (second)"])
+        XCTAssertNotIdentical(rendered.first, rendered.last)
     }
 
     func testFolderRowsOpenTheirContentsAndStayCurrent() throws {
@@ -739,7 +759,7 @@ final class CarPlayQuickAccessTemplateTests: XCTestCase {
 
     func testCancellingARunConfirmationRunsNothing() throws {
         Current.magicItemProvider = { ConfirmationRequiredMagicItemProvider() }
-        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel())
+        sut = CarPlayQuickAccessTemplate(viewModel: CarPlayQuickAccessViewModel(), minimumUpdateInterval: 0)
         connectAPI()
         let presenter = FakeCarPlayAlertPresenter()
         sut.alertPresenterOverride = presenter

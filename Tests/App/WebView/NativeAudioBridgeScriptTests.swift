@@ -107,7 +107,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             store.allowHomeAssistantPlaybackControl = remoteAllowed
             controller.removeScriptMessageHandler(forName: "nativeAudio", contentWorld: .page)
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 15)
 
         let capabilities = try await webView.callAsyncJavaScript(
@@ -185,7 +185,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             Current.cachedApis = previousCachedApis
             Current.servers = previousServers
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 15)
         handler.ensureRemoteControl(for: webView)
         let first = XCTNSPredicateExpectation(
@@ -214,7 +214,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(connection.pendingSubscriptions.count, 2)
 
         let owner = try XCTUnwrap(player.owner)
-        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.local:8123")!))
+        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.invalid:8123")!))
         let replacement = NativeAudioMediaContext(server: server, origin: origin, cookies: [], credential: nil)
         _ = try player.replace(
             NativeAudioQueue(items: []), owner: owner, context: replacement,
@@ -295,7 +295,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             player.stop()
             controller.removeScriptMessageHandler(forName: "nativeAudio", contentWorld: .page)
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 15)
         let code = try await webView.callAsyncJavaScript(
             """
@@ -349,7 +349,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
         let player = NativeAudioPlayer.shared
         NativeAudioRemoteController.shared.revoke()
         player.stop()
-        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.local:8123")!))
+        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.invalid:8123")!))
         let owner = "\(server.identifier.rawValue)|\(origin.value)"
         let context = NativeAudioMediaContext(server: server, origin: origin, cookies: [], credential: nil)
         _ = try player.ensureRemoteSession(owner: owner, context: context)
@@ -403,7 +403,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             controller.removeScriptMessageHandler(forName: "nativeAudio", contentWorld: .page)
             controller.removeScriptMessageHandler(forName: "testGate", contentWorld: .page)
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 30)
 
         let reply = try await webView.callAsyncJavaScript(
@@ -453,7 +453,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             Current.isCatalyst = previousCatalyst
             Current.servers = previousServers
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 15)
 
         handler.ensureRemoteControl(for: webView)
@@ -509,7 +509,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
             Current.servers = previousServers
             controller.removeScriptMessageHandler(forName: "nativeAudio", contentWorld: .page)
         }
-        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.local:8123"))
+        webView.loadHTMLString("<html></html>", baseURL: URL(string: "http://homeassistant.invalid:8123"))
         await fulfillment(of: [loaded], timeout: 15)
 
         handler.ensureRemoteControl(for: webView)
@@ -579,7 +579,7 @@ final class NativeAudioBridgeScriptTests: XCTestCase {
         defer { webView.stopLoading() }
         webView.loadHTMLString(
             "<script>window.addEventListener('companion-native-audio-preference-change', e => window.preference = e.detail);</script>",
-            baseURL: URL(string: "http://homeassistant.local:8123")
+            baseURL: URL(string: "http://homeassistant.invalid:8123")
         )
         await fulfillment(of: [loaded], timeout: 15)
 

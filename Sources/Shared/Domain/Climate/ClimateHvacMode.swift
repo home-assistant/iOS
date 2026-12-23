@@ -1,19 +1,8 @@
 import Foundation
 
-/// The climate domain's well-known `hvac_modes` values, mirroring Home Assistant core's `HVACMode`.
-///
-/// Integrations can only report these modes, but parse defensively: unknown raw values fall back to
-/// a humanized version of the raw string (see `localizedTitle(forMode:)`).
-public enum ClimateHvacMode: String, CaseIterable {
-    case off
-    case heat
-    case cool
-    case heatCool = "heat_cool"
-    case auto
-    case dry
-    case fanOnly = "fan_only"
-
-    public var title: String {
+/// What the app knows about each HVAC mode: its name in the user's language and its icon.
+public extension ClimateHvacMode {
+    var title: String {
         switch self {
         case .off:
             return L10n.Climate.HvacMode.off
@@ -33,7 +22,7 @@ public enum ClimateHvacMode: String, CaseIterable {
     }
 
     /// Icon matching the frontend's HVAC mode iconography.
-    public var icon: MaterialDesignIcons {
+    var icon: MaterialDesignIcons {
         switch self {
         case .off:
             return .powerIcon
@@ -54,7 +43,7 @@ public enum ClimateHvacMode: String, CaseIterable {
 
     /// Localized display name for a raw `hvac_modes` value, falling back to the humanized raw value
     /// for modes this app doesn't know about.
-    public static func localizedTitle(forMode mode: String) -> String {
+    static func localizedTitle(forMode mode: String) -> String {
         if let known = ClimateHvacMode(rawValue: mode) {
             return known.title
         }

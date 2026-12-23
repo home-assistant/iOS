@@ -68,18 +68,18 @@ final class NativeAudioResourceLoaderTests: XCTestCase {
         let previousCachedApis = Current.cachedApis
         defer { Current.cachedApis = previousCachedApis }
         let server = Server.fake()
-        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.local:8123")!))
+        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.invalid:8123")!))
         let context = NativeAudioMediaContext(server: server, origin: origin, cookies: [], credential: nil)
 
         let serverMedia = try context
-            .prepare(item(url: "http://homeassistant.local:8123/api/media/song?signature=test"))
+            .prepare(item(url: "http://homeassistant.invalid:8123/api/media/song?signature=test"))
         XCTAssertNotNil(serverMedia.loader)
         serverMedia.cancel()
         let externalMedia = try context.prepare(item(url: "https://other.example/song.wav"))
         XCTAssertNil(externalMedia.loader)
         externalMedia.cancel()
         XCTAssertThrowsError(try context.prepare(item(
-            url: "http://homeassistant.local:8123/api/media/stream.m3u8", mimeType: "application/vnd.apple.mpegurl"
+            url: "http://homeassistant.invalid:8123/api/media/stream.m3u8", mimeType: "application/vnd.apple.mpegurl"
         ))) { error in
             XCTAssertEqual((error as? NativeAudioPlayer.Failure)?.code, "unsupported_protected_stream")
         }
@@ -217,7 +217,7 @@ final class NativeAudioResourceLoaderTests: XCTestCase {
             client.urlProtocol(stub, didLoad: fixture.subdata(in: start ..< (end + 1)))
             client.urlProtocolDidFinishLoading(stub)
         }
-        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.local:8123")!))
+        let origin = try XCTUnwrap(NativeAudioOrigin(url: URL(string: "http://homeassistant.invalid:8123")!))
         let context = NativeAudioMediaContext(server: server, origin: origin, cookies: [], credential: nil)
         let prepared = try context.prepare(item(url: "http://internal.example:8123/api/media/song.wav?signature=test"))
         defer { prepared.cancel(); prepared.item.asset.cancelLoading() }
