@@ -197,7 +197,7 @@ struct NativeConfigPageViewTests {
 
         #expect(destinations == [
             "/config/logs": true,
-            "/config/cloud": false,
+            "/config/cloud": true,
             "/config/devices/device/hue": true,
             "/config/zone/edit/zone.home": true,
             "/config/helpers/add?domain=input_boolean": true,

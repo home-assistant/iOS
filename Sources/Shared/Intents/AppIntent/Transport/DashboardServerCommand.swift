@@ -351,6 +351,42 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case saveBlueprint = "blueprint/save"
     case deleteBlueprint = "blueprint/delete"
     case substituteBlueprint = "blueprint/substitute"
+    /// The voice assistants' pages: an Assist pipeline made, changed, deleted and preferred, what one can be
+    /// made of, the devices that run them, the runs the server remembers, what new entities are exposed to,
+    /// entities' entries in full, and whether Home Assistant Cloud is signed in (which assistants there are).
+    case createAssistPipeline = "assist_pipeline/pipeline/create"
+    case updateAssistPipeline = "assist_pipeline/pipeline/update"
+    case deleteAssistPipeline = "assist_pipeline/pipeline/delete"
+    case setPreferredAssistPipeline = "assist_pipeline/pipeline/set_preferred"
+    case assistPipelineLanguages = "assist_pipeline/language/list"
+    case assistDevices = "assist_pipeline/device/list"
+    case assistPipelineRuns = "assist_pipeline/pipeline_debug/list"
+    case assistPipelineRun = "assist_pipeline/pipeline_debug/get"
+    case conversationAgents = "conversation/agent/list"
+    case speechToTextEngines = "stt/engine/list"
+    case textToSpeechEngines = "tts/engine/list"
+    case textToSpeechVoices = "tts/engine/voices"
+    case wakeWords = "wake_word/info"
+    case exposesNewEntities = "homeassistant/expose_new_entities/get"
+    case setExposesNewEntities = "homeassistant/expose_new_entities/set"
+    case entityRegistryEntries = "config/entity_registry/get_entries"
+    /// Home Assistant Cloud's pages: the subscription, what is switched on, the remote connection, the webhooks
+    /// that go through Cloud, the voices it speaks with, forgetting what the server keeps of an account, and a
+    /// new account that signs in on its own once its address is confirmed. Signing in is not a command: it is
+    /// posted (`CloudAccountEndpoint`).
+    case cloudSubscription = "cloud/subscription"
+    case updateCloudPreferences = "cloud/update_prefs"
+    case connectCloudRemote = "cloud/remote/connect"
+    case disconnectCloudRemote = "cloud/remote/disconnect"
+    case createCloudhook = "cloud/cloudhook/create"
+    case deleteCloudhook = "cloud/cloudhook/delete"
+    case removeCloudData = "cloud/remove_data"
+    case cloudTextToSpeechInfo = "cloud/tts/info"
+    case attemptCloudAutoLogin = "cloud/attempt_auto_login_now"
+    case resendCloudAutoLoginConfirmation = "cloud/resend_auto_login_confirm"
+    case cancelCloudAutoLogin = "cloud/cancel_auto_login"
+    /// The webhooks the server listens on, which Cloud can give an address to.
+    case webhooks = "webhook/list"
 
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
@@ -419,6 +455,21 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
         case .validateConfig, .testCondition, .deviceTriggerCapabilities, .deviceConditionCapabilities,
              .deviceActionCapabilities, .traces, .trace, .traceContexts, .blueprints, .importBlueprint,
              .substituteBlueprint:
+            return false
+        // The voice assistants' pages.
+        case .createAssistPipeline, .updateAssistPipeline, .deleteAssistPipeline, .setPreferredAssistPipeline,
+             .setExposesNewEntities:
+            return true
+        // Home Assistant Cloud's pages.
+        case .updateCloudPreferences, .connectCloudRemote, .disconnectCloudRemote, .createCloudhook,
+             .deleteCloudhook, .removeCloudData, .attemptCloudAutoLogin, .resendCloudAutoLoginConfirmation,
+             .cancelCloudAutoLogin:
+            return true
+        case .cloudSubscription, .cloudTextToSpeechInfo, .webhooks:
+            return false
+        case .assistPipelineLanguages, .assistDevices, .assistPipelineRuns, .assistPipelineRun, .conversationAgents,
+             .speechToTextEngines, .textToSpeechEngines, .textToSpeechVoices, .wakeWords, .exposesNewEntities,
+             .entityRegistryEntries:
             return false
         }
     }

@@ -7,7 +7,8 @@ import Shared
 /// developer tools. The registries' editors and the pages with an id are
 /// ``NativeSettingsPage/registries(_:)``; the system's pages, the developer tools' tabs and the
 /// discovery browsers are ``NativeSettingsPage/system(_:)``; the dashboards, their resources and
-/// the energy configuration are ``NativeSettingsPage/dashboards(_:)``.
+/// the energy configuration are ``NativeSettingsPage/dashboards(_:)``; the voice assistants' pages
+/// are ``NativeSettingsPage/voice(_:)``.
 enum NativeConfigPage: Hashable {
     case updates
     case repairs
@@ -23,8 +24,6 @@ enum NativeConfigPage: Hashable {
     case system
     case analytics
     case about
-    /// The voice assistants: the Assist pipelines, and what each assistant is given.
-    case voiceAssistants
     /// The developer tools' list, and the tabs the kit's route does not draw.
     case tools
     case toolsYAML
@@ -46,10 +45,6 @@ enum NativeConfigPage: Hashable {
         (.system, ["/config/system"]),
         (.analytics, ["/config/analytics"]),
         (.about, ["/config/info"]),
-        (
-            .voiceAssistants,
-            ["/config/voice-assistants", "/config/voice-assistants/assistants", "/config/voice-assistants/expose"]
-        ),
         (.tools, ["/config/tools", "/developer-tools"]),
         (.toolsYAML, [ToolsTab.yaml.path, "/developer-tools/yaml"]),
         (.toolsAssist, [ToolsTab.assist.path, "/developer-tools/assist"]),

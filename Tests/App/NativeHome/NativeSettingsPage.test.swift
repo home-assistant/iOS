@@ -59,7 +59,7 @@ struct NativeSettingsPageTests {
     }
 
     @Test(arguments: [
-        "/config", "/config/cloud", "/config/category/dashboards", "/config/zone/edit", "/config/person/edit",
+        "/config", "/config/category/dashboards", "/config/zone/edit", "/config/person/edit",
         "/config/areas/area/", "/config/devices/device/abc/extra", "/hacs", "/home", "",
     ])
     func anyOtherAddressIsNoPage(address: String) {

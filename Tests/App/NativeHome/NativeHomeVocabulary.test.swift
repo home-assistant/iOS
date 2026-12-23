@@ -218,9 +218,57 @@ struct NativeHomeVocabularyTests {
         ]))
     }
 
+    /// The voice assistants' pages.
+    private static let voiceCommandNames: [(DashboardServerCommand, String)] = [
+        (.createAssistPipeline, "assist_pipeline/pipeline/create"),
+        (.updateAssistPipeline, "assist_pipeline/pipeline/update"),
+        (.deleteAssistPipeline, "assist_pipeline/pipeline/delete"),
+        (.setPreferredAssistPipeline, "assist_pipeline/pipeline/set_preferred"),
+        (.assistPipelineLanguages, "assist_pipeline/language/list"),
+        (.assistDevices, "assist_pipeline/device/list"),
+        (.assistPipelineRuns, "assist_pipeline/pipeline_debug/list"),
+        (.assistPipelineRun, "assist_pipeline/pipeline_debug/get"),
+        (.conversationAgents, "conversation/agent/list"),
+        (.speechToTextEngines, "stt/engine/list"),
+        (.textToSpeechEngines, "tts/engine/list"),
+        (.textToSpeechVoices, "tts/engine/voices"),
+        (.wakeWords, "wake_word/info"),
+        (.exposesNewEntities, "homeassistant/expose_new_entities/get"),
+        (.setExposesNewEntities, "homeassistant/expose_new_entities/set"),
+        (.entityRegistryEntries, "config/entity_registry/get_entries"),
+        (.cloudStatus, "cloud/status"),
+        (.cloudSubscription, "cloud/subscription"),
+        (.updateCloudPreferences, "cloud/update_prefs"),
+        (.connectCloudRemote, "cloud/remote/connect"),
+        (.disconnectCloudRemote, "cloud/remote/disconnect"),
+        (.createCloudhook, "cloud/cloudhook/create"),
+        (.deleteCloudhook, "cloud/cloudhook/delete"),
+        (.removeCloudData, "cloud/remove_data"),
+        (.cloudTextToSpeechInfo, "cloud/tts/info"),
+        (.attemptCloudAutoLogin, "cloud/attempt_auto_login_now"),
+        (.resendCloudAutoLoginConfirmation, "cloud/resend_auto_login_confirm"),
+        (.cancelCloudAutoLogin, "cloud/cancel_auto_login"),
+        (.webhooks, "webhook/list"),
+    ]
+
+    @Test(arguments: voiceCommandNames)
+    func aVoiceCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
+    }
+
+    @Test func everyVoiceCommandIsNamed() {
+        #expect(Self.voiceCommandNames.count == 29)
+        #expect(Set(Self.voiceCommandNames.map(\.0)).count == 29)
+        // The pages also read the pipelines and what is exposed as the older page did, and expose
+        // entities as an entity's own page does.
+        #expect(VoiceAppIntent.commands == Set(Self.voiceCommandNames.map(\.0)).union([
+            .assistPipelines, .exposedEntities, .exposeEntity,
+        ]))
+    }
+
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 228)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 228)
+        #expect(DashboardServerCommand.allCases.count == 256)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 256)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -270,6 +318,13 @@ struct NativeHomeVocabularyTests {
             .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences,
             // What the automations' editors and the blueprints change (and `callService`, above).
             .saveBlueprint, .deleteBlueprint,
+            // What the voice assistants' pages change.
+            .createAssistPipeline, .updateAssistPipeline, .deleteAssistPipeline, .setPreferredAssistPipeline,
+            .setExposesNewEntities,
+            // What Home Assistant Cloud's pages change.
+            .updateCloudPreferences, .connectCloudRemote, .disconnectCloudRemote, .createCloudhook,
+            .deleteCloudhook, .removeCloudData, .attemptCloudAutoLogin, .resendCloudAutoLoginConfirmation,
+            .cancelCloudAutoLogin,
         ])
     }
 
@@ -355,6 +410,10 @@ struct NativeHomeVocabularyTests {
             // What the automations' editors follow.
             "trigger_platforms/subscribe", "condition_platforms/subscribe", "subscribe_trigger",
             "subscribe_condition",
+            // What the voice assistants' pages run.
+            "assist_pipeline/run",
+            // What Home Assistant Cloud's pages follow.
+            "cloud/subscribe_events",
         ])
     }
 }

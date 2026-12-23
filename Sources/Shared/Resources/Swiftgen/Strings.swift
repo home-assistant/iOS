@@ -13610,6 +13610,886 @@ public enum L10n {
         public static var message: String { return L10n.tr("Localizable", "native_home.updates.not_loaded.message") }
       }
     }
+    public enum Voice {
+      /// Add assistant
+      public static var addAssistant: String { return L10n.tr("Localizable", "native_home.voice.add_assistant") }
+      /// Add assistant
+      public static var addAssistantTitle: String { return L10n.tr("Localizable", "native_home.voice.add_assistant_title") }
+      /// Add streaming wake word
+      public static var addStreamingWakeWord: String { return L10n.tr("Localizable", "native_home.voice.add_streaming_wake_word") }
+      /// Aliases
+      public static var aliases: String { return L10n.tr("Localizable", "native_home.voice.aliases") }
+      /// %li aliases
+      public static func aliasesCount(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.voice.aliases_count", p1)
+      }
+      /// Assistant
+      public static var assistant: String { return L10n.tr("Localizable", "native_home.voice.assistant") }
+      /// Assistants
+      public static var assistants: String { return L10n.tr("Localizable", "native_home.voice.assistants") }
+      /// Cancel
+      public static var cancel: String { return L10n.tr("Localizable", "native_home.voice.cancel") }
+      /// Clear
+      public static var clear: String { return L10n.tr("Localizable", "native_home.voice.clear") }
+      /// Close
+      public static var close: String { return L10n.tr("Localizable", "native_home.voice.close") }
+      /// Conversation agent
+      public static var conversationAgent: String { return L10n.tr("Localizable", "native_home.voice.conversation_agent") }
+      /// Create
+      public static var create: String { return L10n.tr("Localizable", "native_home.voice.create") }
+      /// Debug
+      public static var debug: String { return L10n.tr("Localizable", "native_home.voice.debug") }
+      /// Running a pipeline from audio is done from Assist.
+      public static var debugAudioUnavailable: String { return L10n.tr("Localizable", "native_home.voice.debug_audio_unavailable") }
+      /// Error playing audio
+      public static var debugErrorAudio: String { return L10n.tr("Localizable", "native_home.voice.debug_error_audio") }
+      /// Error code
+      public static var debugErrorCode: String { return L10n.tr("Localizable", "native_home.voice.debug_error_code") }
+      /// Failed to fetch events
+      public static var debugErrorEvents: String { return L10n.tr("Localizable", "native_home.voice.debug_error_events") }
+      /// Failed to fetch pipeline runs
+      public static var debugErrorRuns: String { return L10n.tr("Localizable", "native_home.voice.debug_error_runs") }
+      /// Error showing run
+      public static var debugErrorShowingRun: String { return L10n.tr("Localizable", "native_home.voice.debug_error_showing_run") }
+      /// Error starting pipeline
+      public static var debugErrorStarting: String { return L10n.tr("Localizable", "native_home.voice.debug_error_starting") }
+      /// Error
+      public static var debugErrorTitle: String { return L10n.tr("Localizable", "native_home.voice.debug_error_title") }
+      /// Debug assistant
+      public static var debugHeader: String { return L10n.tr("Localizable", "native_home.voice.debug_header") }
+      /// Input text
+      public static var debugInputText: String { return L10n.tr("Localizable", "native_home.voice.debug_input_text") }
+      /// Newer run
+      public static var debugNewerRun: String { return L10n.tr("Localizable", "native_home.voice.debug_newer_run") }
+      /// There were no events in this run.
+      public static var debugNoEvents: String { return L10n.tr("Localizable", "native_home.voice.debug_no_events") }
+      /// No runs found
+      public static var debugNoRuns: String { return L10n.tr("Localizable", "native_home.voice.debug_no_runs") }
+      /// Older run
+      public static var debugOlderRun: String { return L10n.tr("Localizable", "native_home.voice.debug_older_run") }
+      /// Assist pipeline
+      public static var debugPipelineHeader: String { return L10n.tr("Localizable", "native_home.voice.debug_pipeline_header") }
+      /// Play audio
+      public static var debugPlayAudio: String { return L10n.tr("Localizable", "native_home.voice.debug_play_audio") }
+      /// Raw
+      public static var debugRaw: String { return L10n.tr("Localizable", "native_home.voice.debug_raw") }
+      /// Response
+      public static var debugResponse: String { return L10n.tr("Localizable", "native_home.voice.debug_response") }
+      /// Run
+      public static var debugRun: String { return L10n.tr("Localizable", "native_home.voice.debug_run") }
+      /// Run
+      public static var debugRunAction: String { return L10n.tr("Localizable", "native_home.voice.debug_run_action") }
+      /// Run audio pipeline
+      public static var debugRunAudio: String { return L10n.tr("Localizable", "native_home.voice.debug_run_audio") }
+      /// Run audio pipeline with wake word detection
+      public static var debugRunAudioWithWake: String { return L10n.tr("Localizable", "native_home.voice.debug_run_audio_with_wake") }
+      /// Run text pipeline
+      public static var debugRunText: String { return L10n.tr("Localizable", "native_home.voice.debug_run_text") }
+      /// %@s
+      public static func debugSeconds(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.debug_seconds", String(describing: p1))
+      }
+      /// Send
+      public static var debugSend: String { return L10n.tr("Localizable", "native_home.voice.debug_send") }
+      /// Start debug run
+      public static var debugStartRun: String { return L10n.tr("Localizable", "native_home.voice.debug_start_run") }
+      /// Stop audio
+      public static var debugStopAudio: String { return L10n.tr("Localizable", "native_home.voice.debug_stop_audio") }
+      /// Delete
+      public static var delete: String { return L10n.tr("Localizable", "native_home.voice.delete") }
+      /// %@ will be permanently deleted.
+      public static func deleteConfirmText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.delete_confirm_text", String(describing: p1))
+      }
+      /// Delete %@?
+      public static func deleteConfirmTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.delete_confirm_title", String(describing: p1))
+      }
+      /// You cannot delete the preferred assistant
+      public static var deleteErrorPreferred: String { return L10n.tr("Localizable", "native_home.voice.delete_error_preferred") }
+      /// Area
+      public static var devicesArea: String { return L10n.tr("Localizable", "native_home.voice.devices_area") }
+      /// Device
+      public static var devicesDevice: String { return L10n.tr("Localizable", "native_home.voice.devices_device") }
+      /// Assist devices
+      public static var devicesTitle: String { return L10n.tr("Localizable", "native_home.voice.devices_title") }
+      /// And more
+      public static var discoverAndMore: String { return L10n.tr("Localizable", "native_home.voice.discover_and_more") }
+      /// Control all your Home Assistant devices via any Google Home-enabled or Alexa-enabled device.
+      public static var discoverAssistantsText: String { return L10n.tr("Localizable", "native_home.voice.discover_assistants_text") }
+      /// Google Home and Amazon Alexa
+      public static var discoverAssistantsTitle: String { return L10n.tr("Localizable", "native_home.voice.discover_assistants_title") }
+      /// Secure remote access to your system while supporting the development of Home Assistant.
+      public static var discoverRemoteText: String { return L10n.tr("Localizable", "native_home.voice.discover_remote_text") }
+      /// Remote access
+      public static var discoverRemoteTitle: String { return L10n.tr("Localizable", "native_home.voice.discover_remote_title") }
+      /// Sign in
+      public static var discoverSignIn: String { return L10n.tr("Localizable", "native_home.voice.discover_sign_in") }
+      /// Bring personality to your home by having it speak to you using our neural-network-powered speech-to-text and text-to-speech services.
+      public static var discoverSpeechText: String { return L10n.tr("Localizable", "native_home.voice.discover_speech_text") }
+      /// Amazing speech options for Assist
+      public static var discoverSpeechTitle: String { return L10n.tr("Localizable", "native_home.voice.discover_speech_title") }
+      /// Get the best assistant with Home Assistant Link
+      public static var discoverTitle: String { return L10n.tr("Localizable", "native_home.voice.discover_title") }
+      /// Try 1 month for free
+      public static var discoverTry: String { return L10n.tr("Localizable", "native_home.voice.discover_try") }
+      /// Done
+      public static var done: String { return L10n.tr("Localizable", "native_home.voice.done") }
+      /// Duplicate
+      public static var duplicate: String { return L10n.tr("Localizable", "native_home.voice.duplicate") }
+      /// %@ (Copy)
+      public static func duplicateName(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.duplicate_name", String(describing: p1))
+      }
+      /// Expose
+      public static var expose: String { return L10n.tr("Localizable", "native_home.voice.expose") }
+      /// Do you want to expose %1$li entities to %2$@?
+      public static func exposeConfirmText(_ p1: Int, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.expose_confirm_text", p1, String(describing: p2))
+      }
+      /// Expose selected entities?
+      public static var exposeConfirmTitle: String { return L10n.tr("Localizable", "native_home.voice.expose_confirm_title") }
+      /// Expose entities
+      public static var exposeEntities: String { return L10n.tr("Localizable", "native_home.voice.expose_entities") }
+      /// Expose new entities
+      public static var exposeNewEntities: String { return L10n.tr("Localizable", "native_home.voice.expose_new_entities") }
+      /// Should new entities be exposed? Exposes supported devices that are not classified as security devices.
+      public static var exposeNewEntitiesInfo: String { return L10n.tr("Localizable", "native_home.voice.expose_new_entities_info") }
+      /// to %@
+      public static func exposeTo(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.expose_to", String(describing: p1))
+      }
+      /// Something went wrong. Try again.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.voice.failed") }
+      /// Language
+      public static var language: String { return L10n.tr("Localizable", "native_home.voice.language") }
+      /// Learn how it works
+      public static var learnHowItWorks: String { return L10n.tr("Localizable", "native_home.voice.learn_how_it_works") }
+      /// Configured in YAML, not editable in UI
+      public static var manuallyConfigured: String { return L10n.tr("Localizable", "native_home.voice.manually_configured") }
+      /// Menu
+      public static var menu: String { return L10n.tr("Localizable", "native_home.voice.menu") }
+      /// Name
+      public static var name: String { return L10n.tr("Localizable", "native_home.voice.name") }
+      /// Subscribe
+      public static var noCloudAction: String { return L10n.tr("Localizable", "native_home.voice.no_cloud_action") }
+      /// You should have an active Home Assistant Link subscription to use its speech services.
+      public static var noCloudMessage: String { return L10n.tr("Localizable", "native_home.voice.no_cloud_message") }
+      /// No entities
+      public static var noEntities: String { return L10n.tr("Localizable", "native_home.voice.no_entities") }
+      /// No entities exposed
+      public static var noExposedEntities: String { return L10n.tr("Localizable", "native_home.voice.no_exposed_entities") }
+      /// None
+      public static var `none`: String { return L10n.tr("Localizable", "native_home.voice.none") }
+      /// Not supported by this assistant
+      public static var notSupported: String { return L10n.tr("Localizable", "native_home.voice.not_supported") }
+      /// OK
+      public static var ok: String { return L10n.tr("Localizable", "native_home.voice.ok") }
+      /// Prefer handling commands locally
+      public static var preferLocalIntents: String { return L10n.tr("Localizable", "native_home.voice.prefer_local_intents") }
+      /// A command will first be sent to the local conversation agent. If the local agent does not handle the command, it will be sent to selected agent.
+      public static var preferLocalIntentsDescription: String { return L10n.tr("Localizable", "native_home.voice.prefer_local_intents_description") }
+      /// Preferred assistant
+      public static var preferred: String { return L10n.tr("Localizable", "native_home.voice.preferred") }
+      /// Preferred assistant (%@)
+      public static func preferredAssistant(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.preferred_assistant", String(describing: p1))
+      }
+      /// Remove
+      public static var remove: String { return L10n.tr("Localizable", "native_home.voice.remove") }
+      /// Search
+      public static var search: String { return L10n.tr("Localizable", "native_home.voice.search") }
+      /// Select
+      public static var select: String { return L10n.tr("Localizable", "native_home.voice.select") }
+      /// Set as preferred
+      public static var setAsPreferred: String { return L10n.tr("Localizable", "native_home.voice.set_as_preferred") }
+      /// Speech-to-text
+      public static var speechToText: String { return L10n.tr("Localizable", "native_home.voice.speech_to_text") }
+      /// Start conversation
+      public static var startConversation: String { return L10n.tr("Localizable", "native_home.voice.start_conversation") }
+      /// Give your assistant a name and select your language. Depending on this language, you may be able to choose region-specific variants below.
+      public static var stepConfigDescription: String { return L10n.tr("Localizable", "native_home.voice.step_config_description") }
+      /// Configuration
+      public static var stepConfigTitle: String { return L10n.tr("Localizable", "native_home.voice.step_config_title") }
+      /// The conversation agent is the brains of your assistant and will process the incoming text commands.
+      public static var stepConversationDescription: String { return L10n.tr("Localizable", "native_home.voice.step_conversation_description") }
+      /// When you are controlling your assistant with voice, the speech-to-text engine turns your voice command into text.
+      public static var stepSpeechToTextDescription: String { return L10n.tr("Localizable", "native_home.voice.step_speech_to_text_description") }
+      /// When you are controlling your assistant with voice, the text-to-speech engine turns the conversation text responses into audio.
+      public static var stepTextToSpeechDescription: String { return L10n.tr("Localizable", "native_home.voice.step_text_to_speech_description") }
+      /// If a device supports streaming wake word engines, you can activate Assist by saying this word.
+      public static var stepWakeWordDescription: String { return L10n.tr("Localizable", "native_home.voice.step_wake_word_description") }
+      /// Most recent devices support on-device wake word engines and are configured on their device page.
+      public static var stepWakeWordNote: String { return L10n.tr("Localizable", "native_home.voice.step_wake_word_note") }
+      /// Streaming wake word engine
+      public static var stepWakeWordTitle: String { return L10n.tr("Localizable", "native_home.voice.step_wake_word_title") }
+      /// Text-to-speech
+      public static var textToSpeech: String { return L10n.tr("Localizable", "native_home.voice.text_to_speech") }
+      /// Voice assistants
+      public static var title: String { return L10n.tr("Localizable", "native_home.voice.title") }
+      /// Error playing audio.
+      public static var tryErrorPlaying: String { return L10n.tr("Localizable", "native_home.voice.try_error_playing") }
+      /// Try text-to-speech
+      public static var tryHeader: String { return L10n.tr("Localizable", "native_home.voice.try_header") }
+      /// Message
+      public static var tryMessage: String { return L10n.tr("Localizable", "native_home.voice.try_message") }
+      /// Hello. How can I assist?
+      public static var tryMessageExample: String { return L10n.tr("Localizable", "native_home.voice.try_message_example") }
+      /// Enter a sentence to speak.
+      public static var tryMessagePlaceholder: String { return L10n.tr("Localizable", "native_home.voice.try_message_placeholder") }
+      /// Play
+      public static var tryPlay: String { return L10n.tr("Localizable", "native_home.voice.try_play") }
+      /// Unable to load example.
+      public static var tryUnableToLoad: String { return L10n.tr("Localizable", "native_home.voice.try_unable_to_load") }
+      /// Try voice
+      public static var tryVoice: String { return L10n.tr("Localizable", "native_home.voice.try_voice") }
+      /// Unexpose
+      public static var unexpose: String { return L10n.tr("Localizable", "native_home.voice.unexpose") }
+      /// Do you want to stop exposing %1$li entities to %2$@?
+      public static func unexposeConfirmText(_ p1: Int, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.voice.unexpose_confirm_text", p1, String(describing: p2))
+      }
+      /// Stop exposing selected entities?
+      public static var unexposeConfirmTitle: String { return L10n.tr("Localizable", "native_home.voice.unexpose_confirm_title") }
+      /// Unknown error
+      public static var unknownError: String { return L10n.tr("Localizable", "native_home.voice.unknown_error") }
+      /// Update
+      public static var update: String { return L10n.tr("Localizable", "native_home.voice.update") }
+      /// Voice
+      public static var voice: String { return L10n.tr("Localizable", "native_home.voice.voice") }
+      /// Wake word
+      public static var wakeWord: String { return L10n.tr("Localizable", "native_home.voice.wake_word") }
+      /// Wake word engine
+      public static var wakeWordEngine: String { return L10n.tr("Localizable", "native_home.voice.wake_word_engine") }
+      public enum AssistDevicesCount {
+        /// %li Assist device
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.assist_devices_count.one", p1)
+        }
+        /// %li Assist devices
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.assist_devices_count.other", p1)
+        }
+      }
+      public enum Cloud {
+        /// Enable the Home Assistant skill for Alexa
+        public static var alexaEnableSkill: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_enable_skill") }
+        /// Should new entities be exposed to Alexa automatically? Exposes supported devices that are not classified as security devices.
+        public static var alexaExposeNewInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_expose_new_info") }
+        /// With the Alexa integration for Home Assistant Link you'll be able to control all your Home Assistant devices via any Alexa-enabled device.
+        public static var alexaInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_info") }
+        /// Before you can use Alexa, you need to activate the Home Assistant skill for Alexa in the Alexa app.
+        public static var alexaNotConfiguredText: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_not_configured_text") }
+        /// Continue setting up Alexa
+        public static var alexaNotConfiguredTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_not_configured_title") }
+        /// If you enable state reporting, Home Assistant will send all state changes of exposed entities to Amazon. This allows you to always see the latest states in the Alexa app and use the state changes to create routines.
+        public static var alexaStateReportingInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_state_reporting_info") }
+        /// Alexa
+        public static var alexaTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.alexa_title") }
+        /// Connected at
+        public static var alreadyConnectedAt: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_at") }
+        /// Your Home Assistant Link backup may be overwritten if you proceed. We strongly recommend downloading your current backup from your Nabu Casa account page before continuing.
+        public static var alreadyConnectedBackupsText: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_backups_text") }
+        /// Home Assistant Link backups
+        public static var alreadyConnectedBackupsTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_backups_title") }
+        /// We noticed that another instance is currently connected to your Home Assistant Link account. Your Home Assistant Link account can only be signed in to one Home Assistant instance at a time. If you log in here, the other instance will be disconnected along with its Home Assistant Link services and you will need to be physically present to reconnect it.
+        /// 
+        /// Nabu Casa support is unable to remotely reconnect a disconnected Home Assistant instance.
+        public static var alreadyConnectedDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_description") }
+        /// Account linked to other Home Assistant
+        public static var alreadyConnectedHeading: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_heading") }
+        /// Hide IP address
+        public static var alreadyConnectedHideIp: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_hide_ip") }
+        /// IP address
+        public static var alreadyConnectedIp: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_ip") }
+        /// Log in here
+        public static var alreadyConnectedLogInHere: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_log_in_here") }
+        /// Instance name
+        public static var alreadyConnectedName: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_name") }
+        /// Other Home Assistant
+        public static var alreadyConnectedOther: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_other") }
+        /// Show IP address
+        public static var alreadyConnectedShowIp: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_show_ip") }
+        /// Instance version
+        public static var alreadyConnectedVersion: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_version") }
+        /// Assist
+        public static var assistCardTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.assist_card_title") }
+        /// Configure
+        public static var assistConfigure: String { return L10n.tr("Localizable", "native_home.voice.cloud.assist_configure") }
+        /// Assist allows you to control Home Assistant using natural language. It is built on top of an open voice foundation and powered by knowledge provided by our community.
+        public static var assistDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.assist_description") }
+        /// About off-site backup
+        public static var backupCardTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_card_title") }
+        /// Configure
+        public static var backupConfigure: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_configure") }
+        /// You have the option to store an encrypted Home Assistant backup on Home Assistant Link. This is included in your subscription at no extra cost.
+        public static var backupInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_info") }
+        /// My backup
+        public static var backupStatusTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_status_title") }
+        /// Off-site backup
+        public static var backupTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_title") }
+        /// Cancel
+        public static var cancel: String { return L10n.tr("Localizable", "native_home.voice.cloud.cancel") }
+        /// Alternative names:
+        public static var certificateAlternativeNames: String { return L10n.tr("Localizable", "native_home.voice.cloud.certificate_alternative_names") }
+        /// will be automatically renewed
+        public static var certificateAutoRenewed: String { return L10n.tr("Localizable", "native_home.voice.cloud.certificate_auto_renewed") }
+        /// Certificate expiration date:
+        public static var certificateExpirationDate: String { return L10n.tr("Localizable", "native_home.voice.cloud.certificate_expiration_date") }
+        /// Certificate fingerprint:
+        public static var certificateFingerprint: String { return L10n.tr("Localizable", "native_home.voice.cloud.certificate_fingerprint") }
+        /// Certificate information
+        public static var certificateInformation: String { return L10n.tr("Localizable", "native_home.voice.cloud.certificate_information") }
+        /// Close
+        public static var close: String { return L10n.tr("Localizable", "native_home.voice.cloud.close") }
+        /// If you no longer want to use this webhook, you can
+        public static var cloudhookDisableInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_disable_info") }
+        /// disable it
+        public static var cloudhookDisableLink: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_disable_link") }
+        /// Webhook for %@ will be disabled.
+        public static func cloudhookDisableText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_disable_text", String(describing: p1))
+        }
+        /// Disable webhook
+        public static var cloudhookDisableTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_disable_title") }
+        /// View documentation
+        public static var cloudhookDocumentation: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_documentation") }
+        /// Webhook for %@
+        public static func cloudhookFor(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_for", String(describing: p1))
+        }
+        /// This webhook is managed by an integration and cannot be disabled.
+        public static var cloudhookManaged: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_managed") }
+        /// Public address
+        public static var cloudhookPublicUrl: String { return L10n.tr("Localizable", "native_home.voice.cloud.cloudhook_public_url") }
+        /// With Home Assistant Link, the Home Assistant app keeps talking to your home even when you're away, so the data your automations rely on stays current wherever you are.
+        public static var companionConnectedIntro: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_connected_intro") }
+        /// Stay connected away from home
+        public static var companionConnectedTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_connected_title") }
+        /// Companion app
+        public static var companionTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_title") }
+        /// When you set up the Home Assistant app, it registers a webhook automatically. With your Home Assistant Link subscription that becomes a cloudhook, a unique secret URL hosted on Home Assistant Link.
+        public static var companionWebhookInfoOne: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_webhook_info_one") }
+        /// Your phone uses it to send location and sensor updates back home from anywhere, without opening ports or exposing your instance. You'll see it listed under Webhooks; there's no need to manage it yourself.
+        public static var companionWebhookInfoTwo: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_webhook_info_two") }
+        /// Automatic webhook
+        public static var companionWebhookTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_webhook_title") }
+        /// Configuration documentation
+        public static var configDocumentation: String { return L10n.tr("Localizable", "native_home.voice.cloud.config_documentation") }
+        /// Copied to clipboard
+        public static var copied: String { return L10n.tr("Localizable", "native_home.voice.cloud.copied") }
+        /// Copy link
+        public static var copyLink: String { return L10n.tr("Localizable", "native_home.voice.cloud.copy_link") }
+        /// Disable
+        public static var disable: String { return L10n.tr("Localizable", "native_home.voice.cloud.disable") }
+        /// Email
+        public static var email: String { return L10n.tr("Localizable", "native_home.voice.cloud.email") }
+        /// Invalid email
+        public static var emailError: String { return L10n.tr("Localizable", "native_home.voice.cloud.email_error") }
+        /// Enable state reporting
+        public static var enableStateReporting: String { return L10n.tr("Localizable", "native_home.voice.cloud.enable_state_reporting") }
+        /// Error
+        public static var errorTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.error_title") }
+        /// Expose new entities
+        public static var exposeNewEntities: String { return L10n.tr("Localizable", "native_home.voice.cloud.expose_new_entities") }
+        /// Alexa and Google
+        public static var featureAlexaGoogle: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_alexa_google") }
+        /// Off-site backups
+        public static var featureBackups: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_backups") }
+        /// Cameras and streaming
+        public static var featureCameras: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_cameras") }
+        /// Companion app
+        public static var featureCompanion: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_companion") }
+        /// Location and sensors
+        public static var featureCompanionSub: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_companion_sub") }
+        /// Remote access
+        public static var featureRemote: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_remote") }
+        /// Voice
+        public static var featureVoice: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_voice") }
+        /// Text-to-speech and speech-to-text
+        public static var featureVoiceSub: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_voice_sub") }
+        /// Webhooks
+        public static var featureWebhooks: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_webhooks") }
+        /// The best of Home Assistant, while funding its development. Securely reach your home from anywhere, add voice assistants, keep an off-site backup, and more. Built by the team behind Home Assistant.
+        public static var featuresIntro: String { return L10n.tr("Localizable", "native_home.voice.cloud.features_intro") }
+        /// Home Assistant Link features
+        public static var featuresTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.features_title") }
+        /// Check your email for instructions on how to reset your password.
+        public static var forgotCheckEmail: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_check_email") }
+        /// Enter your email address, and we will send you a link to reset your password.
+        public static var forgotInstructions: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_instructions") }
+        /// Forgot password?
+        public static var forgotPassword: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_password") }
+        /// Send reset email
+        public static var forgotSend: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_send") }
+        /// Forgot your password
+        public static var forgotSubtitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_subtitle") }
+        /// Forgot password
+        public static var forgotTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.forgot_title") }
+        /// Every Home Assistant Link subscription funds the Open Home Foundation, paying full-time developers to work on and keep the Home Assistant project independent. No private equity, no ads, no data harvesting.
+        public static var fundingNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.funding_note") }
+        /// Getting renewal date…
+        public static var gettingRenewalDate: String { return L10n.tr("Localizable", "native_home.voice.cloud.getting_renewal_date") }
+        /// Security devices PIN
+        public static var googleDevicesPin: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_devices_pin") }
+        /// Should new entities be exposed to Google Home automatically? Exposes supported devices that are not classified as security devices.
+        public static var googleExposeNewInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_expose_new_info") }
+        /// With the Google Home integration for Home Assistant Link, you'll be able to control all your Home Assistant devices via any Google Home-enabled device.
+        public static var googleInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_info") }
+        /// To start using Google Home, add the 'Home Assistant Link by Nabu Casa' service in the Google Home app on your smartphone.
+        public static var googleNotConfiguredText: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_not_configured_text") }
+        /// Continue setting up Google Home
+        public static var googleNotConfiguredTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_not_configured_title") }
+        /// Unable to store PIN:
+        public static var googlePinError: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_pin_error") }
+        /// Enter a PIN to use security devices
+        public static var googlePinHint: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_pin_hint") }
+        /// Please enter a PIN to interact with security devices. Security devices are doors, garage doors, and locks. You will be asked to say/enter this PIN when interacting with security devices via Google Home.
+        public static var googlePinInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_pin_info") }
+        /// Security devices
+        public static var googleSecurityDevices: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_security_devices") }
+        /// Google devices will not be able to talk locally with Home Assistant, because you have configured an SSL certificate for your HTTP integration.
+        public static var googleSslWarningText: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_ssl_warning_text") }
+        /// Local communication unavailable
+        public static var googleSslWarningTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_ssl_warning_title") }
+        /// If you enable state reporting, Home Assistant will send all state changes of exposed entities to Google. This speeds up voice commands and allows you to always see the latest states in the Google app.
+        public static var googleStateReportingInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_state_reporting_info") }
+        /// Google Home
+        public static var googleTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.google_title") }
+        /// The easy, secure, and private way to get more out of Home Assistant, and the simplest way to fund its development.
+        public static var heroLead: String { return L10n.tr("Localizable", "native_home.voice.cloud.hero_lead") }
+        /// Tools for your home, support for the Open Home
+        public static var heroTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.hero_title") }
+        /// Hide
+        public static var hideAddress: String { return L10n.tr("Localizable", "native_home.voice.cloud.hide_address") }
+        /// Hide email
+        public static var hideEmail: String { return L10n.tr("Localizable", "native_home.voice.cloud.hide_email") }
+        /// Makes camera feeds and Music Assistant streaming faster and more reliable, over a secure connection. Also used by go2rtc.
+        public static var iceServersInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.ice_servers_info") }
+        /// WebRTC connections
+        public static var iceServersTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.ice_servers_title") }
+        /// Learn how it works
+        public static var learnHowItWorks: String { return L10n.tr("Localizable", "native_home.voice.cloud.learn_how_it_works") }
+        /// Learn more
+        public static var learnMore: String { return L10n.tr("Localizable", "native_home.voice.cloud.learn_more") }
+        /// Manage account
+        public static var manageAccount: String { return L10n.tr("Localizable", "native_home.voice.cloud.manage_account") }
+        /// Editing which entities are exposed via the UI is disabled because you have configured entity filters in configuration.yaml.
+        public static var manualConfig: String { return L10n.tr("Localizable", "native_home.voice.cloud.manual_config") }
+        /// Nabu Casa account
+        public static var nabuCasaAccount: String { return L10n.tr("Localizable", "native_home.voice.cloud.nabu_casa_account") }
+        /// No
+        public static var no: String { return L10n.tr("Localizable", "native_home.voice.cloud.no") }
+        /// OK
+        public static var ok: String { return L10n.tr("Localizable", "native_home.voice.cloud.ok") }
+        /// This service is run by our partner [Nabu Casa, Inc](https://www.nabucasa.com), a company founded by the founders of Home Assistant.
+        public static var partnerNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.partner_note") }
+        /// Password
+        public static var password: String { return L10n.tr("Localizable", "native_home.voice.cloud.password") }
+        /// You need to change your password before logging in.
+        public static var passwordChangeRequired: String { return L10n.tr("Localizable", "native_home.voice.cloud.password_change_required") }
+        /// Passwords are at least 8 characters
+        public static var passwordError: String { return L10n.tr("Localizable", "native_home.voice.cloud.password_error") }
+        /// We couldn't sign you in automatically. Confirm your email, then sign in.
+        public static var registerAutoLoginFailed: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_auto_login_failed") }
+        /// Check your email
+        public static var registerCheckEmail: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_check_email") }
+        /// Checking for your confirmation…
+        public static var registerChecking: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_checking") }
+        /// I opened the confirmation link
+        public static var registerClickedConfirm: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_clicked_confirm") }
+        /// Open the confirmation link in the email we just sent to %@.
+        public static func registerConfirmBody(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.voice.cloud.register_confirm_body", String(describing: p1))
+        }
+        /// Create account
+        public static var registerCreateAccount: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_create_account") }
+        /// Email address
+        public static var registerEmail: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_email") }
+        /// Start free trial
+        public static var registerHeadline: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_headline") }
+        /// Create an account to start your free one-month trial with Home Assistant Link. No payment information necessary.
+        public static var registerInformation: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_information") }
+        /// Nothing arrived? Check your spam folder, or
+        public static var registerNothingArrived: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_nothing_arrived") }
+        /// resend the confirmation email
+        public static var registerResend: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_resend") }
+        /// Sign in instead
+        public static var registerSignInInstead: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_sign_in_instead") }
+        /// Start trial
+        public static var registerStartTrial: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_start_trial") }
+        /// By creating an account, you agree to our [Terms and conditions](https://www.nabucasa.com/tos/) and [Privacy policy](https://www.nabucasa.com/privacy_policy/).
+        public static var registerTerms: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_terms") }
+        /// Verification email sent. Check your inbox for instructions on how to activate your account.
+        public static var registerVerificationSent: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_verification_sent") }
+        /// Waiting for confirmation. We'll sign you in automatically.
+        public static var registerWaiting: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_waiting") }
+        /// Certificate renewal at %@
+        public static func remoteCertificateExpire(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.voice.cloud.remote_certificate_expire", String(describing: p1))
+        }
+        /// Certificate information
+        public static var remoteCertificateInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_certificate_info") }
+        /// Allow external activation of remote access
+        public static var remoteExternalActivation: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_external_activation") }
+        /// If you disable remote access on this page, having this setting enabled allows you to reactivate it remotely via your Nabu Casa account.
+        public static var remoteExternalActivationSecondary: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_external_activation_secondary") }
+        /// Home Assistant Link provides secure remote access to your instance while away from home. For more information on remote access and these settings, visit our security documentation.
+        public static var remoteInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_info") }
+        /// More details
+        public static var remoteMoreInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_more_info") }
+        /// Not connected. Trying to reconnect.
+        public static var remoteReconnecting: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_reconnecting") }
+        /// Security options
+        public static var remoteSecurityOptions: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_security_options") }
+        /// Want to use your own domain name? Learn how to set up a custom domain.
+        public static var remoteTipCustomDomain: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_tip_custom_domain") }
+        /// Remote access
+        public static var remoteTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_title") }
+        /// Your instance will be available at your Nabu Casa URL.
+        public static var remoteWillBeAvailable: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_will_be_available") }
+        /// Reset
+        public static var reset: String { return L10n.tr("Localizable", "native_home.voice.cloud.reset") }
+        /// Reset Home Assistant Link data
+        public static var resetData: String { return L10n.tr("Localizable", "native_home.voice.cloud.reset_data") }
+        /// This will reset all your Home Assistant Link settings. This includes your remote connection, Google Home, and Amazon Alexa integrations. This action cannot be undone.
+        public static var resetDataConfirmText: String { return L10n.tr("Localizable", "native_home.voice.cloud.reset_data_confirm_text") }
+        /// Reset Home Assistant Link data?
+        public static var resetDataConfirmTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.reset_data_confirm_title") }
+        /// Failed to reset Home Assistant Link data
+        public static var resetDataFailed: String { return L10n.tr("Localizable", "native_home.voice.cloud.reset_data_failed") }
+        /// Save
+        public static var save: String { return L10n.tr("Localizable", "native_home.voice.cloud.save") }
+        /// Successfully saved
+        public static var saved: String { return L10n.tr("Localizable", "native_home.voice.cloud.saved") }
+        /// Show
+        public static var showAddress: String { return L10n.tr("Localizable", "native_home.voice.cloud.show_address") }
+        /// Show email
+        public static var showEmail: String { return L10n.tr("Localizable", "native_home.voice.cloud.show_email") }
+        /// Show entities
+        public static var showEntities: String { return L10n.tr("Localizable", "native_home.voice.cloud.show_entities") }
+        /// Sign in
+        public static var signIn: String { return L10n.tr("Localizable", "native_home.voice.cloud.sign_in") }
+        /// Sign in to your Nabu Casa account.
+        public static var signInLead: String { return L10n.tr("Localizable", "native_home.voice.cloud.sign_in_lead") }
+        /// Sign out
+        public static var signOut: String { return L10n.tr("Localizable", "native_home.voice.cloud.sign_out") }
+        /// Are you sure you want to sign out?
+        public static var signOutConfirm: String { return L10n.tr("Localizable", "native_home.voice.cloud.sign_out_confirm") }
+        /// Speech-to-text
+        public static var sttCardTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.stt_card_title") }
+        /// Convert spoken language into text using our speech-to-text services. This is used by Assist to understand your voice commands.
+        public static var sttDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.stt_description") }
+        /// Submit
+        public static var submit: String { return L10n.tr("Localizable", "native_home.voice.cloud.submit") }
+        /// Subscription
+        public static var subscription: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription") }
+        /// It's because of people like you that we are able to make a great home automation experience for everyone.
+        public static var thankYouNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.thank_you_note") }
+        /// Thank you!
+        public static var thankYouTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.thank_you_title") }
+        /// Home Assistant Link
+        public static var title: String { return L10n.tr("Localizable", "native_home.voice.cloud.title") }
+        /// TOTP code
+        public static var totpCode: String { return L10n.tr("Localizable", "native_home.voice.cloud.totp_code") }
+        /// Two-factor authentication
+        public static var totpTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.totp_title") }
+        /// Try free for a month. No payment information required up front.
+        public static var trialNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.trial_note") }
+        /// Copy voice ID
+        public static var ttsCopyVoiceId: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_copy_voice_id") }
+        /// Default language to use
+        public static var ttsDefaultLanguage: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_default_language") }
+        /// Select the language for text-to-speech output.
+        public static var ttsDefaultLanguageDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_default_language_description") }
+        /// Default voice to use
+        public static var ttsDefaultVoice: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_default_voice") }
+        /// Choose a voice for the selected language.
+        public static var ttsDefaultVoiceDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_default_voice_description") }
+        /// Selected voice ID
+        public static var ttsSelectedVoiceId: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_selected_voice_id") }
+        /// You can use text-to-speech in automations and scripts by using the "tts.cloud_say" action.
+        public static var ttsTip: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_tip") }
+        /// Text-to-speech
+        public static var ttsTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_title") }
+        /// Try
+        public static var ttsTry: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_try") }
+        /// Unable to save default language.
+        public static var ttsUnableToSaveLanguage: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_unable_to_save_language") }
+        /// Unable to save default voice.
+        public static var ttsUnableToSaveVoice: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_unable_to_save_voice") }
+        /// Unknown error
+        public static var unknownError: String { return L10n.tr("Localizable", "native_home.voice.cloud.unknown_error") }
+        /// Unknown error
+        public static var unknownErrorShort: String { return L10n.tr("Localizable", "native_home.voice.cloud.unknown_error_short") }
+        /// Let an outside service send data into Home Assistant to trigger an automation. Each gets its own secret URL, with no open ports.
+        public static var webhooksAboutInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_about_info") }
+        /// Treat webhook URLs like passwords, and avoid wiring them to anything risky like unlocking a door.
+        public static var webhooksAboutNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_about_note") }
+        /// What you can do with webhooks
+        public static var webhooksAboutTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_about_title") }
+        /// %li active
+        public static func webhooksActive(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_active", p1)
+        }
+        /// webhook automation
+        public static var webhooksAutomation: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_automation") }
+        /// The Home Assistant app creates one of these automatically for each device you connect. With your Home Assistant Link subscription they become cloudhooks, so your phone can send location and sensor updates home from anywhere.
+        public static var webhooksCompanionInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_companion_info") }
+        /// Companion app webhooks
+        public static var webhooksCompanionTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_companion_title") }
+        /// Failed to disable webhook:
+        public static var webhooksDisableError: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_disable_error") }
+        /// Anything that is configured to be triggered by a webhook can be given a publicly accessible URL to allow you to send data back to Home Assistant from anywhere, without exposing your instance to the internet.
+        public static var webhooksInfo: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_info") }
+        /// webhook-based integration
+        public static var webhooksIntegrations: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_integrations") }
+        /// Learn more about creating webhook-powered automations
+        public static var webhooksLearnMore: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_learn_more") }
+        /// Loading…
+        public static var webhooksLoading: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_loading") }
+        /// Manage
+        public static var webhooksManage: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_manage") }
+        /// Looks like you have no webhooks yet. Get started by configuring a webhook-based integration or by creating a webhook automation.
+        public static var webhooksNone: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_none") }
+        /// Webhooks
+        public static var webhooksTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_title") }
+        /// Yes
+        public static var yes: String { return L10n.tr("Localizable", "native_home.voice.cloud.yes") }
+        public enum AssistantLinks {
+          /// Alexa linked
+          public static var alexa: String { return L10n.tr("Localizable", "native_home.voice.cloud.assistant_links.alexa") }
+          /// Alexa and Google linked
+          public static var both: String { return L10n.tr("Localizable", "native_home.voice.cloud.assistant_links.both") }
+          /// Google linked
+          public static var google: String { return L10n.tr("Localizable", "native_home.voice.cloud.assistant_links.google") }
+          /// Control your home with Amazon Alexa and Google Home
+          public static var `none`: String { return L10n.tr("Localizable", "native_home.voice.cloud.assistant_links.none") }
+        }
+        public enum BackupBullets {
+          /// One encrypted backup is stored off-site. When a new backup is created, the older version is automatically deleted.
+          public static var item1: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_bullets.item1") }
+          /// The maximum backup size is 5 GB. If the backup exceeds this limit, you will receive a notification.
+          public static var item2: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_bullets.item2") }
+          /// Backups stored off-site are always encrypted. The encryption key is included in the emergency kit.
+          public static var item3: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_bullets.item3") }
+          /// Nabu Casa has no access to your data or encryption key.
+          public static var item4: String { return L10n.tr("Localizable", "native_home.voice.cloud.backup_bullets.item4") }
+        }
+        public enum CompanionBullets {
+          /// Up-to-date sensors and location, even when you're away from home.
+          public static var item1: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_bullets.item1") }
+          /// Presence automations like "I just left home" keep running while you're out.
+          public static var item2: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_bullets.item2") }
+          /// Alerts that depend on your phone, like "battery low", keep firing on time.
+          public static var item3: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_bullets.item3") }
+          /// Everything travels over a secure connection, with no port forwarding and nothing on your network exposed.
+          public static var item4: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_bullets.item4") }
+          /// Push notifications are separate. They're delivered by Apple and Google and reach your phone even without this connection.
+          public static var item5: String { return L10n.tr("Localizable", "native_home.voice.cloud.companion_bullets.item5") }
+        }
+        public enum ExposedEntities {
+          /// %li entity exposed
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.exposed_entities.one", p1)
+          }
+          /// %li entities exposed
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.exposed_entities.other", p1)
+          }
+        }
+        public enum FeatureBody {
+          /// Your latest Home Assistant backup, automatically stored somewhere safe and only accessible with your private key, ready to restore your full system with one click.
+          public static var backup: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.backup") }
+          /// The Home Assistant app on your mobile device forms a secure connection home, encrypting your location and sensor data.
+          public static var companion: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.companion") }
+          /// Securely and privately reach your Home Assistant when you're away from home. Zero router configuration, port forwarding, or complex VPNs.
+          public static var remote: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.remote") }
+          /// Your subscription directly funds the Open Home Foundation, keeping Home Assistant independent and free from ads or data harvesting.
+          public static var support: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.support") }
+          /// Ease your transition to Home Assistant, use your Google and Alexa speakers to control every device. Set up in minutes, not hours.
+          public static var voiceControl: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.voice_control") }
+          /// More languages and higher accuracy for your own private voice assistant powered by Home Assistant.
+          public static var voiceQuality: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_body.voice_quality") }
+        }
+        public enum FeatureStatus {
+          /// Error
+          public static var error: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_status.error") }
+          /// Inactive
+          public static var inactive: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_status.inactive") }
+          /// Off
+          public static var off: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_status.off") }
+          /// On
+          public static var on: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_status.on") }
+          /// Preparing
+          public static var preparing: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_status.preparing") }
+        }
+        public enum FeatureTitle {
+          /// Backups kept safe
+          public static var backup: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.backup") }
+          /// Secure app connectivity
+          public static var companion: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.companion") }
+          /// Access from anywhere
+          public static var remote: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.remote") }
+          /// Support Home Assistant
+          public static var support: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.support") }
+          /// Alexa and Google Home made simple
+          public static var voiceControl: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.voice_control") }
+          /// Fast, accurate voice control
+          public static var voiceQuality: String { return L10n.tr("Localizable", "native_home.voice.cloud.feature_title.voice_quality") }
+        }
+        public enum LoginError {
+          /// Invalid two-factor authentication code.
+          public static var invalidTotpCode: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.invalid_totp_code") }
+          /// Multi-factor authentication expired, or not started. Please try again.
+          public static var mfaExpiredOrNotStarted: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.mfa_expired_or_not_started") }
+          /// You need to enter your two-factor authentication code.
+          public static var mfaRequired: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.mfa_required") }
+          /// You need to change your password before logging in.
+          public static var passwordChangeRequired: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.password_change_required") }
+          /// Unknown error
+          public static var unknown: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.unknown") }
+          /// You need to confirm your email before logging in.
+          public static var userNotConfirmed: String { return L10n.tr("Localizable", "native_home.voice.cloud.login_error.user_not_confirmed") }
+        }
+        public enum RemotePreparing {
+          /// There was an error generating the certificate, check your logs.
+          public static var error: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_preparing.error") }
+          /// Your certificate is loaded, waiting for validation.
+          public static var loaded: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_preparing.loaded") }
+          /// Your certificate is loading.
+          public static var loading: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_preparing.loading") }
+          /// Remote access is being prepared. We will notify you when it's ready.
+          public static var other: String { return L10n.tr("Localizable", "native_home.voice.cloud.remote_preparing.other") }
+        }
+        public enum StateReportingError {
+          /// Unable to disable report state.
+          public static var disable: String { return L10n.tr("Localizable", "native_home.voice.cloud.state_reporting_error.disable") }
+          /// Unable to enable report state.
+          public static var enable: String { return L10n.tr("Localizable", "native_home.voice.cloud.state_reporting_error.enable") }
+        }
+        public enum SubscriptionAlertAction {
+          /// Resubscribe
+          public static var canceled: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_action.canceled") }
+          /// Renew subscription
+          public static var expired: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_action.expired") }
+          /// Add payment method
+          public static var trial: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_action.trial") }
+        }
+        public enum SubscriptionAlertText {
+          /// Your subscription is canceled. You'll keep your Home Assistant Link features until %@.
+          public static func canceled(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_text.canceled", String(describing: p1))
+          }
+          /// Renew your subscription to restore remote access, backups, and voice.
+          public static var expired: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_text.expired") }
+          /// Add a payment method before your trial ends to keep your Home Assistant Link features.
+          public static var trial: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_text.trial") }
+        }
+        public enum SubscriptionAlertTitle {
+          /// Subscription canceled
+          public static var canceled: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_title.canceled") }
+          /// Subscription expired
+          public static var expired: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_title.expired") }
+          /// Free trial
+          public static var trial: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_alert_title.trial") }
+        }
+        public enum SubscriptionDetail {
+          /// Access ends %@
+          public static func canceled(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.subscription_detail.canceled", String(describing: p1))
+          }
+          /// Expired
+          public static var expired: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_detail.expired") }
+          /// Renews %@
+          public static func subscribed(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.subscription_detail.subscribed", String(describing: p1))
+          }
+          /// Trial ends %@
+          public static func trial(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.voice.cloud.subscription_detail.trial", String(describing: p1))
+          }
+          /// Unknown
+          public static var unknown: String { return L10n.tr("Localizable", "native_home.voice.cloud.subscription_detail.unknown") }
+        }
+        public enum WebhooksExamples {
+          /// A Netatmo camera spots motion and Home Assistant reacts instantly. The integration sets up its own webhook automatically.
+          public static var item1: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_examples.item1") }
+          /// A location app like OwnTracks reports you are home and runs your arrival automation.
+          public static var item2: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_examples.item2") }
+          /// An IFTTT applet or Node-RED flow triggers a scene or device.
+          public static var item3: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_examples.item3") }
+          /// Tapping an NFC tag or running a phone shortcut fires an automation.
+          public static var item4: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_examples.item4") }
+          /// An incoming SMS through Twilio kicks off an automation.
+          public static var item5: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_examples.item5") }
+        }
+      }
+      public enum DebugField {
+        /// Engine
+        public static var engine: String { return L10n.tr("Localizable", "native_home.voice.debug_field.engine") }
+        /// Input
+        public static var input: String { return L10n.tr("Localizable", "native_home.voice.debug_field.input") }
+        /// Language
+        public static var language: String { return L10n.tr("Localizable", "native_home.voice.debug_field.language") }
+        /// Model
+        public static var model: String { return L10n.tr("Localizable", "native_home.voice.debug_field.model") }
+        /// Output
+        public static var output: String { return L10n.tr("Localizable", "native_home.voice.debug_field.output") }
+        /// Pipeline
+        public static var pipeline: String { return L10n.tr("Localizable", "native_home.voice.debug_field.pipeline") }
+        /// Prefer handling locally
+        public static var preferLocal: String { return L10n.tr("Localizable", "native_home.voice.debug_field.prefer_local") }
+        /// Processed locally
+        public static var processedLocally: String { return L10n.tr("Localizable", "native_home.voice.debug_field.processed_locally") }
+        /// Response type
+        public static var responseType: String { return L10n.tr("Localizable", "native_home.voice.debug_field.response_type") }
+        /// Timestamp
+        public static var timestamp: String { return L10n.tr("Localizable", "native_home.voice.debug_field.timestamp") }
+        /// Voice
+        public static var voice: String { return L10n.tr("Localizable", "native_home.voice.debug_field.voice") }
+      }
+      public enum DebugStage {
+        /// Natural language processing
+        public static var intent: String { return L10n.tr("Localizable", "native_home.voice.debug_stage.intent") }
+        /// Speech-to-text
+        public static var speechToText: String { return L10n.tr("Localizable", "native_home.voice.debug_stage.speech_to_text") }
+        /// Text-to-speech
+        public static var textToSpeech: String { return L10n.tr("Localizable", "native_home.voice.debug_stage.text_to_speech") }
+        /// Wake word
+        public static var wakeWord: String { return L10n.tr("Localizable", "native_home.voice.debug_stage.wake_word") }
+      }
+      public enum ExposeCount {
+        /// Expose %li entity
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.expose_count.one", p1)
+        }
+        /// Expose %li entities
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.expose_count.other", p1)
+        }
+      }
+      public enum ExposedEntities {
+        /// %li entity exposed
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.exposed_entities.one", p1)
+        }
+        /// %li entities exposed
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.exposed_entities.other", p1)
+        }
+      }
+      public enum SearchEntities {
+        /// Search %li entity
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.search_entities.one", p1)
+        }
+        /// Search %li entities
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.voice.search_entities.other", p1)
+        }
+      }
+    }
     public enum Weather {
       /// Air pressure
       public static var airPressure: String { return L10n.tr("Localizable", "native_home.weather.air_pressure") }

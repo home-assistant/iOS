@@ -38,8 +38,6 @@ struct NativeConfigPageView: View {
             AnyView(DashboardAnalyticsPage(host: viewModel))
         case .about:
             AnyView(DashboardAboutPage(host: viewModel, appVersion: "\(AppConstants.version) (\(AppConstants.build))"))
-        case .voiceAssistants:
-            AnyView(DashboardVoiceAssistantsPage(host: viewModel))
         case .tools:
             AnyView(DashboardToolsPage(host: viewModel))
         case .toolsYAML:
