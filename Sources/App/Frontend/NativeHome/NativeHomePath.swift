@@ -66,8 +66,10 @@ enum NativeHomePath {
 
     /// A view of one of the user's dashboards as an element of a native stack's path. Views of
     /// the home dashboard are their own path there; these are told apart by their leading slash.
-    static func route(urlPath: String, viewId: String) -> String {
-        "/\(urlPath)/\(viewId)"
+    ///
+    /// - Parameter viewId: the view's path or index; `nil` for the dashboard's first view.
+    static func route(urlPath: String, viewId: String?) -> String {
+        viewId.map { "/\(urlPath)/\($0)" } ?? "/\(urlPath)"
     }
 
     /// Whether an element of a native stack's path is a view of one of the user's dashboards.

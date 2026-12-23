@@ -446,6 +446,109 @@ struct NativeHomePageRenderTests {
         }
     }
 
+    /// A pushed dashboard changes view in its place on the stack, and the page under it stays.
+    @Test func anotherViewOfAPushedDashboardTakesItsPlace() async throws {
+        try await withPickerStyle(.titleMenu) {
+            try await withPage(address: "/home", preloading: ["rooms"]) { _, viewModel, driver, address in
+                viewModel.router.path = [NativeHomePath.route(urlPath: "rooms", viewId: "main")]
+                let pushed = await driver.waitUntil { driver.depth == 2 }
+                try #require(pushed)
+                await driver.settle()
+
+                let viewPicked = await selectMenuItem("Second", besides: "Main", in: driver)
+                #expect(viewPicked)
+
+                #expect(viewModel.router.path == [NativeHomePath.route(urlPath: "rooms", viewId: "second")])
+                #expect(address.value == "/home")
+            }
+        }
+    }
+
+    /// A screen pushed by an address that names no view, or one that is gone, shows the first, and
+    /// changes view like any other.
+    @Test(arguments: ["gone", nil])
+    func aPushedDashboardChangesViewWhateverItsAddress(viewPath: String?) async throws {
+        try await withPickerStyle(.titleMenu) {
+            try await withPage(address: "/home", preloading: ["rooms"]) { _, viewModel, driver, _ in
+                viewModel.router.path = [NativeHomePath.route(urlPath: "rooms", viewId: viewPath)]
+                let pushed = await driver.waitUntil { driver.depth == 2 }
+                try #require(pushed)
+                await driver.settle()
+
+                let viewPicked = await selectMenuItem("Second", besides: "Main", in: driver)
+                #expect(viewPicked)
+
+                #expect(viewModel.router.path == [NativeHomePath.route(urlPath: "rooms", viewId: "second")])
+            }
+        }
+    }
+
+    /// The page the app is on when the view it is of is deleted shows the first, not that it has
+    /// no native version.
+    @Test func aPageOnAViewThatIsGoneShowsTheFirst() async throws {
+        try await withPickerStyle(.titleMenu) {
+            try await withPage(address: "/rooms/gone", preloading: ["rooms"]) { _, _, driver, address in
+                await driver.settle()
+                let labels = await driver.accessibilityLabels()
+                #expect(!labels.contains { $0.contains(L10n.NativeHome.Unavailable.Page.strategyDashboard) })
+
+                let viewPicked = await selectMenuItem("Second", besides: "Main", in: driver)
+                #expect(viewPicked)
+                #expect(address.value == "/rooms/second")
+            }
+        }
+    }
+
+    /// A dashboard with no views says so, with the editor that gives it one: as the page the app is
+    /// on, and pushed over another.
+    @Test(arguments: [true, false])
+    func aDashboardWithNoViewsCanBeEdited(isRoot: Bool) async throws {
+        try await withPage(
+            address: isRoot ? "/rooms" : "/home",
+            preloading: ["rooms"],
+            configure: { $0.dashboards["rooms"] = HAData(value: ["title": "Rooms", "views": [[String: Any]]()]) }
+        ) { _, viewModel, driver, _ in
+            if !isRoot {
+                viewModel.router.path = [NativeHomePath.route(urlPath: "rooms", viewId: nil)]
+                let pushed = await driver.waitUntil { driver.depth == 2 }
+                try #require(pushed)
+            }
+            let isSaid = await isLabelled(L10n.NativeHome.DashboardEditor.noViews, in: driver)
+            #expect(isSaid)
+
+            let editPicked = await pickBarAction(L10n.NativeHome.Menu.editDashboard, in: driver)
+            #expect(editPicked)
+            #expect(viewModel.router.editedDashboard?.urlPath == "rooms")
+        }
+    }
+
+    @Test func theDashboardsEditorClosesOntoWhatIsStored() async throws {
+        try await withPage(address: "/rooms", preloading: ["rooms"]) { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
+            try #require(drawn)
+
+            viewModel.edit(urlPath: "rooms", viewId: "main", viewPath: "main")
+            let hasDone = await driver.waitUntil {
+                driver.presented != nil && driver.barButtons.contains {
+                    $0.title == L10n.doneLabel || $0.accessibilityLabel == L10n.doneLabel
+                }
+            }
+            try #require(hasDone)
+            await driver.settle()
+            let reads = stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count
+            await #expect(driver.tapBarButton(titled: L10n.doneLabel))
+
+            let closed = await driver.waitUntil {
+                viewModel.router.editedDashboard == nil && driver.presented == nil
+            }
+            #expect(closed)
+            let readAgain = await driver.waitUntil {
+                stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count > reads
+            }
+            #expect(readAgain)
+        }
+    }
+
     // MARK: - Pages with no native version
 
     @Test func aDashboardGeneratedByAStrategyIsSaidToHaveNoNativeVersion() async throws {

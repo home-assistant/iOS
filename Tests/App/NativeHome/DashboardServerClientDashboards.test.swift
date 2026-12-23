@@ -68,6 +68,50 @@ struct DashboardServerClientDashboardsTests {
         #expect(stub.sentCommands.isEmpty)
     }
 
+    /// The editor saves the whole of what it read: what the server stores comes to it as it is.
+    @Test func aStoredConfigurationKeepsItsNulls() async throws {
+        let stored: [String: Any] = [
+            "title": NSNull(),
+            "views": [["path": "a", "cards": [["type": "tile", "name": NSNull(), "columns": 2, "wide": true]]]],
+        ]
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: stored)) })
+
+        let raw = try await stub.client.rawDashboardConfiguration(urlPath: "dashboard-garden").get()
+
+        #expect(raw as? NSDictionary == NSDictionary(dictionary: stored))
+        let sent = try #require(stub.sentData(.dashboardConfiguration))
+        #expect(sent["url_path"] as? String == "dashboard-garden")
+        #expect(sent["force"] as? Bool == true)
+
+        _ = await stub.client.rawDashboardConfiguration(urlPath: nil)
+        #expect(stub.sentData(.dashboardConfiguration)?["url_path"] is NSNull)
+    }
+
+    /// What was kept on the way in is kept on the way out.
+    @Test func aSavedConfigurationKeepsItsNulls() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        let stored: [String: Any] = ["title": NSNull(), "views": [["badges": NSNull(), "path": "a"]]]
+
+        _ = await stub.client.dashboards(
+            .saveDashboardConfig(urlPath: nil, config: HADashboardValue(preserving: stored))
+        )
+
+        let sent = try #require(stub.sentData(.saveDashboardConfiguration))
+        #expect(sent["config"] as? NSDictionary == NSDictionary(dictionary: stored))
+    }
+
+    @Test func aConfigurationThatIsNotStoredSaysSoToTheEditor() async {
+        let stub = DashboardTestServer.install(respond: { _ in
+            .failure(.external(.init(code: "config_not_found", message: "No config found.")))
+        })
+        let result = await stub.client.rawDashboardConfiguration(urlPath: nil)
+        guard case let .failure(error) = result else {
+            Issue.record("The server's refusal was taken for a configuration")
+            return
+        }
+        #expect(error == DashboardPanelError(message: "No config found."))
+    }
+
     /// A dashboard with nothing stored is known by what the server says of it.
     @Test func aDashboardWithNothingStoredSaysSo() async {
         let stub = DashboardTestServer.install(respond: { _ in

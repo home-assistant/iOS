@@ -94,12 +94,13 @@ struct NativeHomeViewModelDashboardDashboardsHostTests {
         let before = stub.sent("lovelace/config").count
 
         _ = try await viewModel.dashboards(.saveDashboardConfig(urlPath: "rooms", config: ["views": []])).get()
-        let after = stub.sent("lovelace/config").count
-        #expect(after > before)
+        #expect(stub.sent("lovelace/config").count > before)
 
-        // The overview too, which has no address of its own.
+        // The overview has no address of its own.
+        let beforeOverview = stub.sent("lovelace/config").count
         _ = try await viewModel.dashboards(.saveDashboardConfig(urlPath: nil, config: ["views": []])).get()
-        #expect(stub.sent("lovelace/config").count > after)
+        #expect(stub.sent("lovelace/config").count == beforeOverview + 1)
+        #expect(stub.sent("lovelace/config").last?.data["url_path"] is NSNull?)
     }
 
     @Test func eachChangeSaysWhatIsStale() {
@@ -115,6 +116,7 @@ struct NativeHomeViewModelDashboardDashboardsHostTests {
         #expect(refreshes(.saveEnergyPreferences([:])) == .energy)
         #expect(refreshes(.saveDashboardConfig(urlPath: "a-b", config: [:])) == .dashboard(urlPath: "a-b"))
         #expect(refreshes(.saveDashboardConfig(urlPath: nil, config: [:])) == .dashboard(urlPath: nil))
+        #expect(refreshes(.deleteDashboardConfig(urlPath: "a-b")) == .dashboard(urlPath: "a-b"))
         // What the app holds no copy of, and every read.
         #expect(refreshes(.saveSystemData(.energy, [:])) == nil)
         #expect(refreshes(.saveUserData(.energy, [:])) == nil)

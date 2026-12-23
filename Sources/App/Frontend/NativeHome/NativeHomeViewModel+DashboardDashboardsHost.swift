@@ -28,7 +28,7 @@ extension NativeHomeViewModel: DashboardDashboardsHost {
             .panels
         case .saveEnergyPreferences:
             .energy
-        case let .saveDashboardConfig(urlPath, _):
+        case let .saveDashboardConfig(urlPath, _), let .deleteDashboardConfig(urlPath):
             .dashboard(urlPath: urlPath)
         default:
             nil
@@ -44,8 +44,10 @@ extension NativeHomeViewModel: DashboardDashboardsHost {
         case .energy:
             await reload()
         case let .dashboard(urlPath):
-            // The overview has no address of its own: it is read as the one at `/lovelace`.
-            await loadDashboard(urlPath: urlPath ?? "lovelace")
+            // Its editor saves at every change, and has it read again as it closes.
+            if router.editedDashboard == nil {
+                await rereadDashboard(urlPath: urlPath ?? DashboardEditorAddress.overview)
+            }
         case nil:
             break
         }

@@ -31,7 +31,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
 
     var body: some View {
         let dashboard = viewModel.userDashboards[urlPath]
-        if let dashboard, let view = viewModel.userView(urlPath: urlPath, viewPath: viewPath) {
+        if let dashboard, let view = viewModel.shownView(urlPath: urlPath, viewPath: viewPath) {
             // The views the dashboard has a tab for. A subview is reached from a card.
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
@@ -40,13 +40,13 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
                 .navigationTitle(title)
-                // Going between the views is the root's business: a pushed screen is one view, and
-                // the stack's own back button leads its bar.
+                // A pushed screen goes between the views in its place on the stack: its back button
+                // leads out of the dashboard, not through the views that were looked at.
                 .modifier(NativeDashboardViewPickerModifier(
                     title: title,
-                    views: isRoot && !view.isSubview ? tabs.map(DashboardViewChoice.init) : [],
+                    views: !view.isSubview ? tabs.map(DashboardViewChoice.init) : [],
                     selection: view.id,
-                    onSelect: { viewModel.router.move(to: "/\(urlPath)/\($0)") }
+                    onSelect: { pick(viewId: $0) }
                 ))
                 .toolbar {
                     if isRoot, view.isSubview {
@@ -62,14 +62,22 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                         }
                     }
                     barItems
-                    NativeHomeMenuItem(
-                        viewModel: viewModel,
-                        editTitle: viewModel.canEditDashboard(urlPath: urlPath)
-                            ? L10n.NativeHome.Menu.editDashboard : nil,
-                        onEdit: { viewModel.edit() },
-                        notificationsSourceID: notificationsSourceID
-                    )
+                    menuItem(editing: view.id)
                 }
+        } else if let dashboard, dashboard.views.isEmpty {
+            // Nothing to draw yet: the editor is where its first view is added.
+            HAEmptyStateView(
+                icon: .viewDashboardOutlineIcon,
+                heading: L10n.NativeHome.DashboardEditor.noViews
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+            .navigationTitle(dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? "")
+            .dashboardBarStyle()
+            .toolbar {
+                barItems
+                menuItem(editing: nil)
+            }
         } else {
             // A dashboard a tap led to before it was read.
             ProgressView()
@@ -78,6 +86,28 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                 .task {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
+        }
+    }
+
+    /// The menu at the end of the bar, with the dashboard's editor for whoever may edit it.
+    ///
+    /// - Parameter viewId: the view that is shown; `nil` in a dashboard with no views.
+    private func menuItem(editing viewId: String?) -> NativeHomeMenuItem {
+        NativeHomeMenuItem(
+            viewModel: viewModel,
+            editTitle: viewModel.canEditDashboard(urlPath: urlPath) ? L10n.NativeHome.Menu.editDashboard : nil,
+            onEdit: { viewModel.edit(urlPath: urlPath, viewId: viewId, viewPath: viewPath) },
+            notificationsSourceID: notificationsSourceID
+        )
+    }
+
+    /// Goes to another view of the dashboard: the app's page changes under a root, and a pushed
+    /// screen is replaced, by the address it was pushed with.
+    private func pick(viewId: String) {
+        if isRoot {
+            viewModel.router.move(to: "/\(urlPath)/\(viewId)")
+        } else {
+            viewModel.router.replaceView(viewPath, with: viewId, ofDashboard: urlPath)
         }
     }
 }

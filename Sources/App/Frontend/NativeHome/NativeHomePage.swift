@@ -58,7 +58,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                     barItems
                 }
             case let .dashboard(urlPath, viewPath):
-                if viewModel.userView(urlPath: urlPath, viewPath: viewPath) != nil {
+                if viewModel.shownView(urlPath: urlPath, viewPath: viewPath) != nil
+                    || viewModel.hasNoViews(urlPath: urlPath) {
                     NativeDashboardView(viewModel: viewModel, urlPath: urlPath, viewPath: viewPath) {
                         barItems
                     }

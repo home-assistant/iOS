@@ -267,8 +267,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 344)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 344)
+        #expect(DashboardServerCommand.allCases.count == 345)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 345)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -314,8 +314,9 @@ struct NativeHomeVocabularyTests {
             .clearStatistics, .adjustSumStatistics,
             // What the dashboards' pages change.
             .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
-            .saveDashboardConfiguration, .updatePanel, .setFrontendSystemData, .createLovelaceResource,
-            .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences,
+            .saveDashboardConfiguration, .deleteDashboardConfiguration, .updatePanel, .setFrontendSystemData,
+            .createLovelaceResource, .updateLovelaceResource, .deleteLovelaceResource, .setupMFA,
+            .saveEnergyPreferences,
             // What the automations' editors and the blueprints change (and `callService`, above).
             .saveBlueprint, .deleteBlueprint,
             // What the voice assistants' pages change.
@@ -347,6 +348,7 @@ struct NativeHomeVocabularyTests {
         (.updateLovelaceDashboard, "lovelace/dashboards/update"),
         (.deleteLovelaceDashboard, "lovelace/dashboards/delete"),
         (.saveDashboardConfiguration, "lovelace/config/save"),
+        (.deleteDashboardConfiguration, "lovelace/config/delete"),
         (.updatePanel, "frontend/update_panel"),
         (.setFrontendSystemData, "frontend/set_system_data"),
         (.lovelaceInfo, "lovelace/info"),
