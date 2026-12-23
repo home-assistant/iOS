@@ -14,7 +14,7 @@ class IncomingURLHandler {
     /// frontend to present on.
     lazy var presentCamera: (_ entityId: String, _ serverId: String?) -> Void = { [weak self] entityId, serverId in
         self?.presentOverFrontend { frontend in
-            CameraOverlayPresenter.shared.show(entityId: entityId, serverId: serverId, on: frontend)
+            frontend.cameraOverlayPresenter.show(entityId: entityId, serverId: serverId, on: frontend)
         }
     }
 

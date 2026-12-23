@@ -49,10 +49,12 @@ struct KioskScreensaverSettingsView: View {
                     }
                 }
 
-                NavigationLink {
-                    KioskScreensaverDimmingSettingsView(viewModel: viewModel)
-                } label: {
-                    KioskRow.label(L10n.Kiosk.Screensaver.Dimming.title, icon: .brightness6Icon)
+                if !Current.isCatalyst || screensaver.wrappedValue.mode == .dim {
+                    NavigationLink {
+                        KioskScreensaverDimmingSettingsView(viewModel: viewModel)
+                    } label: {
+                        KioskRow.label(L10n.Kiosk.Screensaver.Dimming.title, icon: .brightness6Icon)
+                    }
                 }
 
                 if Current.motionDetection.canDetectMotion {
@@ -79,6 +81,12 @@ struct KioskScreensaverSettingsView: View {
                 showPreview = false
             }
         }
+        .onChange(of: viewModel.isUnlocked) { unlocked in
+            if !unlocked {
+                showPreview = false
+            }
+        }
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
 
@@ -133,6 +141,7 @@ struct KioskScreensaverClockSettingsView: View {
             }
         }
         .navigationTitle(L10n.Kiosk.Screensaver.Clock.title)
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
 
@@ -146,18 +155,27 @@ struct KioskScreensaverDimmingSettingsView: View {
     var body: some View {
         List {
             Section {
-                Toggle(isOn: screensaver.dimEnabled) {
-                    KioskRow.label(L10n.Kiosk.Screensaver.dim, icon: .brightness6Icon)
-                }
-                if screensaver.wrappedValue.dimEnabled {
+                if Current.isCatalyst {
                     KioskRow.slider(
                         L10n.Kiosk.Screensaver.dimmingLevel,
                         icon: .brightness6Icon,
                         value: screensaver.dimLevel
                     )
+                } else {
+                    Toggle(isOn: screensaver.dimEnabled) {
+                        KioskRow.label(L10n.Kiosk.Screensaver.dim, icon: .brightness6Icon)
+                    }
+                    if screensaver.wrappedValue.dimEnabled {
+                        KioskRow.slider(
+                            L10n.Kiosk.Screensaver.dimmingLevel,
+                            icon: .brightness6Icon,
+                            value: screensaver.dimLevel
+                        )
+                    }
                 }
             }
         }
         .navigationTitle(L10n.Kiosk.Screensaver.Dimming.title)
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }

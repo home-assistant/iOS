@@ -41,6 +41,24 @@ final class AppContainerCoordinatorTests: XCTestCase {
         XCTAssertTrue(completed)
     }
 
+    func testMacFrontendReplacementRetainsWindowCameraPresenterAcrossRebuilds() {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        let original = WebViewController(server: server)
+        coordinator.setFrontend(original)
+
+        let replacement = WebViewController(server: server)
+        coordinator.setFrontend(replacement)
+        XCTAssertIdentical(replacement.cameraOverlayPresenter, original.cameraOverlayPresenter)
+
+        let otherWindow = AppContainerCoordinator(themeModeApplier: themeModeApplier)
+        let otherFrontend = WebViewController(server: server)
+        otherWindow.setFrontend(otherFrontend)
+        XCTAssertNotIdentical(otherFrontend.cameraOverlayPresenter, original.cameraOverlayPresenter)
+    }
+
     func testDismissPresentedContentClearsTheFrontendsOwnOverlaysWhenNothingIsPresentedAtTheRoot() {
         coordinator.dismissPresentedContent(completion: nil)
 
