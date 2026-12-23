@@ -100,8 +100,11 @@ struct WatchEntityStateFetcherTests {
         #expect(entities.map(\.state) == ["on", "locked"])
     }
 
-    @Test func statesThatAreNotAListAreNone() throws {
-        let entities = try WatchEntityStateFetcher.entities(from: Data("{}".utf8))
+    @Test func aServerWithoutEntitiesIsNotAFailure() throws {
+        let entities = try WatchEntityStateFetcher.entities(from: Data("[]".utf8))
         #expect(entities.isEmpty)
+        #expect(throws: CocoaError.self) {
+            try WatchEntityStateFetcher.entities(from: Data("{}".utf8))
+        }
     }
 }

@@ -1,9 +1,11 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// The files each server's home dashboard is kept in, on the phone and on the watch. Every test has a
 /// folder of its own.
+@Suite(.isolatedEnvironment)
 struct WatchHomeDashboardStoreTests {
     private func withDirectory(_ body: () throws -> Void) throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -63,6 +65,16 @@ struct WatchHomeDashboardStoreTests {
             try WatchHomeDashboardStore.replaceAll(with: contents)
 
             #expect(WatchHomeDashboardStore.loadAll() == contents)
+        }
+    }
+
+    @Test func replacingWithTheSameContentsChangesNothing() throws {
+        try withDirectory {
+            let contents = ["s1": Data("a".utf8)]
+            let first = try WatchHomeDashboardStore.replaceAll(with: contents)
+            let again = try WatchHomeDashboardStore.replaceAll(with: contents)
+            #expect(first)
+            #expect(!again)
         }
     }
 }

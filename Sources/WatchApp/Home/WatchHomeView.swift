@@ -114,6 +114,13 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .watchConfigDidChange)) { _ in
             viewModel.loadCache()
         }
+        .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
+        }
+        // Follows a pushed mirror whose servers are restored too, which may be new to the watch.
+        .onReceive(NotificationCenter.default.publisher(for: WatchComplicationConfig.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
+        }
         .onReceive(NotificationCenter.default.publisher(for: WatchSettingsLaunch.launchNotification)) { _ in
             WatchSettingsLaunch.pendingLaunch = false
             showSettings = true

@@ -6,27 +6,52 @@ import Shared
 @MainActor
 enum WatchHomeDashboardFeed {
     private static var isRefreshing = false
+    /// Whether it was asked for again meanwhile.
+    private static var isRefreshNeeded = false
     private static let defaultLanguage = "en"
 
     /// Reads every server again, and sends the watch what changed.
     ///
     /// - Parameters:
+    ///   - onlyMissing: leaves out the servers there is something for already.
     ///   - asking: who answers for a server.
     ///   - send: has what changed sent to the watch.
     static func refresh(
+        onlyMissing: Bool = false,
         using communicator: WatchConnectivityManager = Communicator.shared,
         asking: (Server) -> any DashboardServerAsking = {
             AppIntentDashboardServer(serverId: $0.identifier.rawValue)
         },
         send: () -> Void = { WatchMirrorPushCoordinator.schedule(reason: .databaseUpdated) }
     ) async {
-        guard !isRefreshing, case .paired(.installed) = communicator.currentWatchState else { return }
+        // The cached state: the live one waits on the session's queue, and this is the main thread.
+        guard case .paired(.installed) = communicator.lastKnownWatchState else { return }
+        guard !isRefreshing else {
+            isRefreshNeeded = isRefreshNeeded || !onlyMissing
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
 
+        var onlyMissing = onlyMissing
+        repeat {
+            isRefreshNeeded = false
+            if await readServers(onlyMissing: onlyMissing, asking: asking) {
+                send()
+            }
+            onlyMissing = false
+        } while isRefreshNeeded
+    }
+
+    /// - Returns: whether any server's home is different from before.
+    private static func readServers(
+        onlyMissing: Bool,
+        asking: (Server) -> any DashboardServerAsking
+    ) async -> Bool {
         let servers = Current.servers.all
+        let known = onlyMissing ? WatchHomeDashboardStore.serverIds : []
         var hasChanges = false
-        for server in servers where Current.api(for: server) != nil {
+        for server in servers where Current.api(for: server) != nil && !known.contains(server.identifier.rawValue) {
             let serverId = server.identifier.rawValue
             guard let contents = await contents(
                 from: asking(server),
@@ -40,9 +65,7 @@ enum WatchHomeDashboardFeed {
             }
         }
         WatchHomeDashboardStore.removeAll(except: servers.map(\.identifier.rawValue))
-        if hasChanges {
-            send()
-        }
+        return hasChanges
     }
 
     /// What a server answers, over what it last did. `nil` when it doesn't.

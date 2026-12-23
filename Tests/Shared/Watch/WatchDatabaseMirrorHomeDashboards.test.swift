@@ -60,7 +60,8 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
         try withStore {
             try WatchHomeDashboardStore.save(Data("old".utf8), serverId: "gone")
 
-            try mirror(["s1": Data("a".utf8)]).apply()
+            let kept = try mirror(["s1": Data("a".utf8)]).apply()
+            #expect(kept == [Self.digestKey])
             #expect(WatchHomeDashboardStore.loadAll() == ["s1": Data("a".utf8)])
 
             try mirror(nil).apply()
@@ -106,8 +107,10 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
                     registry: [.init(serverId: "s1", entityId: "light.a", hidden: true)],
                     homeDashboards: ["s1": Data("a".utf8)]
                 )
-                try mirror.apply()
+                let kept = try mirror.apply()
 
+                // Not acknowledged, so that they are sent again.
+                #expect(kept == ["registry"])
                 #expect(WatchHomeDashboardStore.loadAll().isEmpty)
             }
             let entityIds = try Current.database().read { db in

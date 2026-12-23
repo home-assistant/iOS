@@ -45,7 +45,9 @@ final class WatchHomeDashboardModel: ObservableObject {
     private let generator = DashboardGenerator(strings: .app)
     private var data = DashboardServerData()
     private var contents: Data?
-    private var entityCount = 0
+    /// The entities the server has, `nil` until it answered.
+    private var entityIds: Set<String>?
+    private var latestLoad = 0
     private var pagesOnScreen = 0
     private var timer: Timer?
 
@@ -53,6 +55,9 @@ final class WatchHomeDashboardModel: ObservableObject {
         self.serverId = serverId
         self.context = DashboardContext(strings: .app, describer: .app(icons: icons))
         context.perform = { [weak self] in self?.handle($0) }
+        // Whether the server was starting is only known from when the phone last asked. What it has shows
+        // in its states.
+        generator.drawsHomeWhileStarting = true
     }
 
     private var server: Server? {
@@ -63,12 +68,15 @@ final class WatchHomeDashboardModel: ObservableObject {
 
     /// Reads what the phone last sent, when it is any different from what is shown.
     func load() async {
+        latestLoad += 1
+        let load = latestLoad
         let serverId = serverId
         let (contents, answers) = await Task.detached(priority: .userInitiated) {
             let contents = WatchHomeDashboardStore.load(serverId: serverId)
             return (contents, contents.flatMap(DashboardCacheContents.init(data:)))
         }.value
-        guard let answers, contents != self.contents else { return }
+        // A later load read the same or something newer.
+        guard load == latestLoad, let answers, contents != self.contents else { return }
         self.contents = contents
         icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
         data.applyServer(answers.responses)
@@ -77,7 +85,7 @@ final class WatchHomeDashboardModel: ObservableObject {
     }
 
     private func regenerate() {
-        guard contents != nil, entityCount > 0 else { return }
+        guard contents != nil, entityIds != nil else { return }
         generator.regenerate(
             context: context,
             data: data,
@@ -133,22 +141,23 @@ final class WatchHomeDashboardModel: ObservableObject {
             Task { [weak self] in
                 // A large home has thousands of them.
                 let entities = await Task.detached(priority: .userInitiated) {
-                    (try? WatchEntityStateFetcher.entities(from: data)) ?? []
+                    try? WatchEntityStateFetcher.entities(from: data)
                 }.value
+                guard let entities else { return }
                 self?.apply(entities)
             }
         }
     }
 
     func apply(_ entities: [HAEntity]) {
-        guard !entities.isEmpty else { return }
         context.states.update(HACachedStates(entitiesDictionary: Dictionary(
             entities.map { ($0.entityId, $0) },
             uniquingKeysWith: { first, _ in first }
         )))
         // Which entities there are decides what the home lists; the state they are in does not.
-        if entities.count != entityCount {
-            entityCount = entities.count
+        let entityIds = Set(entities.map(\.entityId))
+        if entityIds != self.entityIds {
+            self.entityIds = entityIds
             regenerate()
         }
     }

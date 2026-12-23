@@ -90,7 +90,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         .onDisappear {
             model.pageDidDisappear()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .watchConfigDidChange)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
             Task { await model.load() }
         }
     }

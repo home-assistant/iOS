@@ -12,11 +12,13 @@ public enum WatchEntityStateFetcher {
         try HAEntity(data: HAData(value: JSONSerialization.jsonObject(with: data)))
     }
 
-    /// Decodes a `GET /api/states` response body, leaving out what can't be read.
+    /// Decodes a `GET /api/states` response body, leaving out the states that can't be read. Throws when
+    /// it isn't a list of them, which is not the same as an empty one.
     public static func entities(from data: Data) throws -> [HAEntity] {
-        try (JSONSerialization.jsonObject(with: data) as? [Any] ?? []).compactMap { state in
-            try? HAEntity(data: HAData(value: state))
+        guard let states = try JSONSerialization.jsonObject(with: data) as? [Any] else {
+            throw CocoaError(.coderReadCorrupt)
         }
+        return states.compactMap { try? HAEntity(data: HAData(value: $0)) }
     }
 
     #if os(watchOS)

@@ -6,6 +6,9 @@ import Foundation
 /// The watch can't read it from the server itself: it is only answered over the WebSocket, which watchOS
 /// doesn't let apps open. The contents are opaque here, and written and read by the dashboards.
 public enum WatchHomeDashboardStore {
+    /// Posted on the main queue when the watch was sent other home dashboards than it had.
+    public static let didChangeNotification = Notification.Name("WatchHomeDashboardStoreDidChange")
+
     private static let fileExtension = "json"
 
     /// Set only by tests, to keep their files apart.
@@ -61,11 +64,22 @@ public enum WatchHomeDashboardStore {
         }
     }
 
-    /// Replaces everything there is.
-    public static func replaceAll(with contents: [String: Data]) throws {
+    /// Replaces everything there is, and announces it when it is any different.
+    ///
+    /// - Returns: whether it is.
+    @discardableResult
+    public static func replaceAll(with contents: [String: Data]) throws -> Bool {
+        guard loadAll() != contents else { return false }
+        // Whatever could be replaced before a failure has changed too.
+        defer {
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: didChangeNotification, object: nil)
+            }
+        }
         removeAll(except: Array(contents.keys))
         for (serverId, data) in contents {
             try save(data, serverId: serverId)
         }
+        return true
     }
 }

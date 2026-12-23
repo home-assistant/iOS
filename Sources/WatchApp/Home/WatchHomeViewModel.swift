@@ -608,12 +608,12 @@ final class WatchHomeViewModel: ObservableObject {
                 return
             }
             do {
-                try mirror.apply()
+                let keptDigestKeys = try mirror.apply()
                 // Only a successfully applied mirror advances the delta-sync baseline, and only for
                 // the tables it actually carried — see `mergeDatabaseMirrorDigests`.
                 WatchUserDefaults.shared.mergeDatabaseMirrorDigests(
                     responseDigests,
-                    carrying: mirror.carriedDigestKeys
+                    carrying: keptDigestKeys
                 )
                 Current.Log.info("Applied watch database mirror (\(data.count) bytes)")
                 Current.clientEventStore.addEvent(.init(
@@ -683,6 +683,15 @@ final class WatchHomeViewModel: ObservableObject {
         showError = false
     }
 
+    /// Reads which servers there is a home dashboard for.
+    @MainActor
+    func loadHomeDashboards() {
+        let homeDashboards = WatchHomeDashboardStore.serverIds
+        let serverIds = Current.servers.all.map(\.identifier.rawValue).filter(homeDashboards.contains)
+        guard homeDashboardServerIds != serverIds else { return }
+        homeDashboardServerIds = serverIds
+    }
+
     /// Render the home screen straight from the local GRDB — the config table plus names/icons/context
     /// resolved live by `MagicItemProvider` against the mirrored reference tables. No JSON cache: this
     /// mirrors how the iPhone watch-configuration editor resolves item info.
@@ -695,8 +704,7 @@ final class WatchHomeViewModel: ObservableObject {
             return
         }
         refreshServerURLAttention()
-        let homeDashboards = WatchHomeDashboardStore.serverIds
-        homeDashboardServerIds = Current.servers.all.map(\.identifier.rawValue).filter(homeDashboards.contains)
+        loadHomeDashboards()
         let fetchedConfig: WatchConfig?
         do {
             fetchedConfig = try Current.database().read { db in try WatchConfig.fetchOne(db) }

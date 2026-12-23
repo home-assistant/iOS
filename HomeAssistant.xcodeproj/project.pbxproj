@@ -784,6 +784,7 @@
 				Dashboard/ClimateHvacAction.swift,
 				Dashboard/DashboardComponentIcons.swift,
 				"Dashboard/DashboardEntityDescriber+App.swift",
+				"Dashboard/DashboardFormStrings+App.swift",
 				Dashboard/DashboardHomeSummaryText.swift,
 				Dashboard/DashboardRelatedKindText.swift,
 				"Dashboard/DashboardStrings+App.swift",

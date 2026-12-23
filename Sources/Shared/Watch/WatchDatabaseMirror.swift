@@ -351,7 +351,11 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// only ever holds mirrored rows in these tables, so a full replace is correct. The legacy
     /// `registryEntities` precision slice is upserted (not wiped) so a v1 payload doesn't disturb
     /// registry rows a v2 sync delivered; a carried full `registry` replaces the table outright.
-    public func apply() throws {
+    ///
+    /// - Returns: the digest keys of what was carried and kept, the only ones to acknowledge: anything
+    ///   else has to be sent again.
+    @discardableResult
+    public func apply() throws -> Set<String> {
         let counts = try Current.database().write { db -> [String: Int] in
             try applyReferenceTables(in: db)
             try applySettingsTables(in: db)
@@ -360,17 +364,21 @@ public struct WatchDatabaseMirror: WatchCodable {
             // applied rows back.
             return (try? Self.mirroredRowCounts(in: db)) ?? [:]
         }
-        applyHomeDashboards()
         logApplyOutcome(counts: counts)
+        return applyHomeDashboards() ? carriedDigestKeys : carriedDigestKeys.subtracting(["homeDashboards"])
     }
 
     /// Kept as files rather than rows. A failure costs the home dashboard alone, not the sync.
-    private func applyHomeDashboards() {
-        guard let homeDashboards else { return }
+    ///
+    /// - Returns: whether what was carried, if anything, was kept.
+    private func applyHomeDashboards() -> Bool {
+        guard let homeDashboards else { return true }
         do {
             try WatchHomeDashboardStore.replaceAll(with: homeDashboards)
+            return true
         } catch {
             Current.Log.error("Failed to keep the mirrored home dashboards: \(error)")
+            return false
         }
     }
 

@@ -140,7 +140,10 @@ struct WatchHomeDashboardFeedTests {
     }
 
     private func communicator(isWatchAppInstalled: Bool = true) -> WatchConnectivityManager {
-        WatchConnectivityManager(session: FakeSession(isWatchAppInstalled: isWatchAppInstalled))
+        let manager = WatchConnectivityManager(session: FakeSession(isWatchAppInstalled: isWatchAppInstalled))
+        // Read once up front, as activating the session does.
+        manager.notifyWatchState()
+        return manager
     }
 
     /// The servers' answers are kept, those of a server that is gone are not, and the watch is only sent
@@ -237,5 +240,72 @@ struct WatchHomeDashboardFeedTests {
         }
         #expect(sent == 0)
         #expect(home.servers.all.count == 1)
+    }
+
+    @Test func refreshingOnlyWhatIsMissingLeavesTheRest() async throws {
+        let home = NativeHomeServerStub()
+        let serverId = home.server.identifier.rawValue
+        func refreshMissing() async {
+            await WatchHomeDashboardFeed.refresh(
+                onlyMissing: true,
+                using: communicator(),
+                asking: { _ in FakeServer(answers: Self.registries) },
+                send: {}
+            )
+        }
+
+        try await withDirectory {
+            try WatchHomeDashboardStore.save(Data("last".utf8), serverId: serverId)
+            await refreshMissing()
+            #expect(WatchHomeDashboardStore.load(serverId: serverId) == Data("last".utf8))
+
+            WatchHomeDashboardStore.removeAll(except: [])
+            await refreshMissing()
+            #expect(WatchHomeDashboardStore.serverIds == [serverId])
+        }
+    }
+
+    /// What is asked for during a refresh isn't lost: the servers are read once more after it.
+    @Test func refreshingAgainMeanwhileReadsOnceMore() async throws {
+        let home = NativeHomeServerStub()
+        let communicator = communicator()
+        let server = AskingAgainServer(answers: Self.registries) {
+            await WatchHomeDashboardFeed.refresh(using: communicator)
+        }
+        var asked = 0
+
+        try await withDirectory {
+            await WatchHomeDashboardFeed.refresh(
+                using: communicator,
+                asking: { _ in
+                    asked += 1
+                    return server
+                },
+                send: {}
+            )
+            #expect(asked == 2)
+            #expect(home.servers.all.count == 1)
+        }
+    }
+
+    /// Asks for something of its own the first time it is asked for the areas.
+    @MainActor
+    private final class AskingAgainServer: DashboardServerAsking {
+        private let answers: [DashboardServerQuestion: HADashboardValue]
+        private let askAgain: @MainActor () async -> Void
+        private var hasAskedAgain = false
+
+        init(answers: [DashboardServerQuestion: HADashboardValue], askAgain: @escaping @MainActor () async -> Void) {
+            self.answers = answers
+            self.askAgain = askAgain
+        }
+
+        func answer(to question: DashboardServerQuestion) async -> HADashboardValue? {
+            if question == .areas, !hasAskedAgain {
+                hasAskedAgain = true
+                await askAgain()
+            }
+            return answers[question]
+        }
     }
 }
