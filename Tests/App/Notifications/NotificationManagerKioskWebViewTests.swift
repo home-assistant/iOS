@@ -7,6 +7,7 @@ import SharedTesting
 import Testing
 import UIKit
 import UserNotifications
+import WebKit
 
 /// The kiosk push commands that act on the web view on screen (camera overlay, volume, going
 /// back to the kiosk dashboard). They reach the scene's web view controller and app coordinator, so
@@ -257,6 +258,85 @@ struct NotificationManagerKioskWebViewTests {
             #expect(runKioskCommand(world, "kiosk_default") == [])
             await drainMainQueue()
             #expect(coordinator.openedServers.isEmpty)
+        }
+    }
+
+    @Test func defaultDashboardAtLaunchWaitsForNativeHomeWithoutAWebView() async throws {
+        try await withWorld { world in
+            let sceneManager = SceneManager()
+            let requested = Box()
+            world.manager.kioskSceneManager = {
+                requested.done = true
+                return sceneManager
+            }
+
+            #expect(runKioskCommand(world, "kiosk_default") == [])
+            await #expect(waitUntil { requested.done })
+
+            let root = Box()
+            let viewModel = NativeHomeViewModel(server: world.controller.server)
+            defer { viewModel.stop() }
+            let frontend = NativeHomeFrontend(viewModel: viewModel) { root.done = true }
+            sceneManager.nativeFrontendDidStart(frontend)
+            await #expect(waitUntil { root.done })
+        }
+    }
+
+    @Test func catalystCommandsIgnoreGracefullyWhenNoDashboardWindowIsOpen() async throws {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        try await withWorld { world in
+            let emptySceneManager = SceneManager()
+            world.manager.kioskSceneManager = { emptySceneManager }
+
+            #expect(runKioskCommand(world, "kiosk_show_camera", userInfo: ["entity_id": "camera.front_door"]) == [])
+            #expect(runKioskCommand(world, "kiosk_hide_camera") == [])
+            #expect(runKioskCommand(world, "kiosk_reload") == [])
+            #expect(runKioskCommand(world, "kiosk_default") == [])
+            await drainMainQueue()
+            #expect(CameraOverlayPresenter.shared.displayedCamera == nil)
+        }
+    }
+
+    @Test func catalystCommandsRouteToPreferredDashboardWindow() async throws {
+        let previousCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = previousCatalyst }
+
+        try await withWorld(kiosk: { _ in
+            KioskSettings(enabled: true, acceptRemoteCommands: true, showRemoteCommandConfirmations: false)
+        }) { world in
+            // `IdleWebViewController.make` marks its controller retired; build a non-retired controller
+            // with KVC-injected view (avoiding `viewDidLoad`) so `preferredWebViewController` selects it.
+            let liveController = WebViewController(server: world.controller.server)
+            liveController.webView = WKWebView()
+            liveController.setValue(UIView(), forKey: "view")
+            defer { liveController.retireFrontend() }
+
+            let sceneManager = SceneManager()
+            let coordinator = MockAppCoordinator()
+            coordinator.frontend = liveController
+            sceneManager.registerAppCoordinator(coordinator)
+            sceneManager.setWebViewController(liveController)
+            world.manager.kioskSceneManager = { sceneManager }
+
+            let presenter = liveController.cameraOverlayPresenter
+            let camera = CameraOverlayPresenter.Camera(
+                entityId: "camera.front_door",
+                serverIdentifier: liveController.server.identifier
+            )
+            #expect(runKioskCommand(world, "kiosk_show_camera", userInfo: ["entity_id": "camera.front_door"]) == [])
+            await #expect(waitUntil { presenter.displayedCamera == camera })
+            await #expect(waitUntil { !presenter.isDisplaying(camera) })
+
+            #expect(runKioskCommand(world, "kiosk_hide_camera") == [])
+            await #expect(waitUntil { presenter.displayedCamera == nil })
+
+            #expect(runKioskCommand(world, "kiosk_reload") == [])
+            #expect(runKioskCommand(world, "kiosk_default") == [])
+            await drainMainQueue()
         }
     }
 }
