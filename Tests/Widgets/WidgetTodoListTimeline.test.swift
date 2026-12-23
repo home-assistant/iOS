@@ -111,8 +111,17 @@ struct WidgetTodoListTimelineTests {
         #expect(loaded.entries.first?.loadFailed == false)
         #expect(loaded.policy == expected)
 
+        let configuration = WidgetTodoListAppIntent()
+        configuration.list = .init(
+            id: "list",
+            entityId: "todo.chores",
+            serverId: server.identifier.rawValue,
+            displayString: "Chores",
+            iconName: "checklist"
+        )
         Current.servers = FakeServerManager()
-        let withoutServer = await provider.timeline(for: .init(), in: TimelineContext())
+        let withoutServer = await provider.timeline(for: configuration, in: TimelineContext())
+        #expect(withoutServer.entries.first?.loadFailed == true)
         #expect(withoutServer.policy == expected)
     }
 
