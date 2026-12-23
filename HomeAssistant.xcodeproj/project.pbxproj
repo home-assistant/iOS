@@ -1540,6 +1540,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				CarPlay/CarPlayConfig.swift,
+				CarPlay/CarPlayDashboardTab.swift,
 				Kiosk/KioskSettings.swift,
 			);
 			target = B657A8E51CA646EB00121384 /* App */;
@@ -1609,6 +1610,7 @@
 				CarPlay/CarPlayAddItemMenu.swift,
 				CarPlay/CarPlayConfigurationView.swift,
 				CarPlay/CarPlayConfigurationViewModel.swift,
+				CarPlay/CarPlayDashboardPickerView.swift,
 				CarPlay/CarPlayFolderDetailView.swift,
 				CarPlay/CarPlayTabsSelectionView.swift,
 				CarPlay/CarPlayTroubleshootingSettingsView.swift,
@@ -1863,6 +1865,7 @@
 				CarPlay/CarPlayAddItemMenu.swift,
 				CarPlay/CarPlayConfigurationView.swift,
 				CarPlay/CarPlayConfigurationViewModel.swift,
+				CarPlay/CarPlayDashboardPickerView.swift,
 				CarPlay/CarPlayFolderDetailView.swift,
 				CarPlay/CarPlayTabsSelectionView.swift,
 				CarPlay/CarPlayTroubleshootingSettingsView.swift,

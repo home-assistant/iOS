@@ -78,6 +78,7 @@ struct CarPlayCameraStillCacheTests {
         for still in [nil, image(width: 40, height: 40)] {
             let card = CarPlayCameraCardImage.image(from: still)
             #expect(abs(card.size.width / card.size.height - 16 / 9) < 0.02)
+            #expect(card.size.width * card.scale <= 641, "no more pixels than the widest still has")
         }
     }
 }
