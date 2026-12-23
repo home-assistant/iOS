@@ -5355,6 +5355,20 @@ public enum L10n {
       }
     }
     public enum Configuration {
+      public enum Disconnected {
+        /// Strip above the page
+        public static var banner: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.banner") }
+        /// Icon in the navigation bar
+        public static var barButton: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.bar_button") }
+        /// Bar over the tab bar
+        public static var bottomAccessory: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.bottom_accessory") }
+        /// Where the pages say the server is out of reach.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.footer") }
+        /// Not connected
+        public static var header: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.header") }
+        /// Line under the title
+        public static var subtitle: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.subtitle") }
+      }
       public enum ViewPicker {
         /// Bottom tab menu picker
         public static var bottomMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_menu") }
@@ -5376,6 +5390,30 @@ public enum L10n {
         return L10n.tr("Localizable", "native_home.confirmation.action", String(describing: p1))
       }
     }
+    public enum Connection {
+      /// Connecting…
+      public static var connecting: String { return L10n.tr("Localizable", "native_home.connection.connecting") }
+      /// Not connected to %@. Reconnecting…
+      public static func disconnected(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.connection.disconnected", String(describing: p1))
+      }
+      public enum Lost {
+        /// %@ is out of reach. What you see is what it last said. Reconnecting…
+        public static func message(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.connection.lost.message", String(describing: p1))
+        }
+        /// Reconnecting to %@…
+        public static func reconnecting(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.connection.lost.reconnecting", String(describing: p1))
+        }
+        /// Reconnecting…
+        public static var retrying: String { return L10n.tr("Localizable", "native_home.connection.lost.retrying") }
+        /// Not connected · Reconnecting…
+        public static var subtitle: String { return L10n.tr("Localizable", "native_home.connection.lost.subtitle") }
+        /// Not connected
+        public static var title: String { return L10n.tr("Localizable", "native_home.connection.lost.title") }
+      }
+    }
     public enum Cover {
       /// Close
       public static var close: String { return L10n.tr("Localizable", "native_home.cover.close") }
@@ -5393,8 +5431,6 @@ public enum L10n {
     public enum Discovered {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
-      /// Adding a device
-      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
       /// Ignore
       public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
       /// No devices were discovered
@@ -6294,10 +6330,96 @@ public enum L10n {
       public enum Favorites {
         /// Copy favorites to...
         public static var copy: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy") }
+        /// Entities
+        public static var copyEntities: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_entities") }
+        /// Failed to update %li items.
+        public static func copyFailed(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.favorites.copy_failed", p1)
+        }
         /// Edit favorites
         public static var edit: String { return L10n.tr("Localizable", "native_home.more_info.favorites.edit") }
+        /// Edit favorite color %li
+        public static func editColorNumber(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.favorites.edit_color_number", p1)
+        }
+        /// Edit favorite colors
+        public static var editColors: String { return L10n.tr("Localizable", "native_home.more_info.favorites.edit_colors") }
         /// Reset favorites
         public static var reset: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset") }
+        /// Reset favorite colors
+        public static var resetColors: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_colors") }
+        /// Reset
+        public static var resetConfirm: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_confirm") }
+        public enum Colors {
+          /// Add new favorite color
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.add") }
+          /// Add favorite color
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.add_title") }
+          /// Delete favorite color %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete", p1)
+          }
+          /// This favorite color will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete_text") }
+          /// Delete favorite color?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete_title") }
+          /// Edit favorite color
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.edit_title") }
+        }
+        public enum CopyHelper {
+          /// Select one or more covers to receive the copied favorites from this cover. Covers must support the same position controls.
+          public static var cover: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.cover") }
+          /// Select one or more lights to receive the copied favorites from this light (must support same color modes).
+          public static var light: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.light") }
+          /// Select one or more valves to receive the copied favorites from this valve.
+          public static var valve: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.valve") }
+        }
+        public enum Mode {
+          /// Color
+          public static var color: String { return L10n.tr("Localizable", "native_home.more_info.favorites.mode.color") }
+          /// Temperature
+          public static var temperature: String { return L10n.tr("Localizable", "native_home.more_info.favorites.mode.temperature") }
+        }
+        public enum Positions {
+          /// Add new favorite position
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.add") }
+          /// Add favorite position
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.add_title") }
+          /// Delete favorite position %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete", p1)
+          }
+          /// This favorite position will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete_text") }
+          /// Delete favorite position?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete_title") }
+          /// Edit favorite position
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.edit_title") }
+        }
+        public enum ResetText {
+          /// Do you want to reset all favorites for this cover back to default?
+          public static var cover: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.cover") }
+          /// Do you want to reset all favorite colors for this light back to default?
+          public static var light: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.light") }
+          /// Do you want to reset all favorites for this valve back to default?
+          public static var valve: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.valve") }
+        }
+        public enum TiltPositions {
+          /// Add new favorite tilt position
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.add") }
+          /// Add favorite tilt position
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.add_title") }
+          /// Delete favorite tilt position %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete", p1)
+          }
+          /// This favorite tilt position will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete_text") }
+          /// Delete favorite tilt position?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete_title") }
+          /// Edit favorite tilt position
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.edit_title") }
+        }
       }
       public enum Humidifier {
         /// State
@@ -6352,8 +6474,6 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
-        /// This script asks for values before it runs. Filling them in has no native version yet.
-        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run
@@ -6663,6 +6783,20 @@ public enum L10n {
       public static var disable: String { return L10n.tr("Localizable", "native_home.profile.disable") }
       /// Edit
       public static var edit: String { return L10n.tr("Localizable", "native_home.profile.edit") }
+      /// Name
+      public static var editName: String { return L10n.tr("Localizable", "native_home.profile.edit_name") }
+      /// This name is also used for the person linked to your user.
+      public static var editNameHelper: String { return L10n.tr("Localizable", "native_home.profile.edit_name_helper") }
+      /// Your person is configured in YAML, so only your user name is changed.
+      public static var editNameHelperReadOnly: String { return L10n.tr("Localizable", "native_home.profile.edit_name_helper_read_only") }
+      /// Name is required
+      public static var editNameRequired: String { return L10n.tr("Localizable", "native_home.profile.edit_name_required") }
+      /// Your user is not linked to a person, so you cannot add a picture. Ask an administrator to link your user to a person.
+      public static var editNoPerson: String { return L10n.tr("Localizable", "native_home.profile.edit_no_person") }
+      /// Your person is configured in YAML, so its picture cannot be changed here.
+      public static var editPictureReadOnly: String { return L10n.tr("Localizable", "native_home.profile.edit_picture_read_only") }
+      /// Edit profile
+      public static var editProfile: String { return L10n.tr("Localizable", "native_home.profile.edit_profile") }
       /// Display entity IDs in picker
       public static var entityIdPicker: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker") }
       /// Shows the full entity IDs when selecting entities from a menu list.
@@ -7011,6 +7145,76 @@ public enum L10n {
     public enum Starting {
       /// Home Assistant is starting, please wait…
       public static var message: String { return L10n.tr("Localizable", "native_home.starting.message") }
+    }
+    public enum Startup {
+      /// Setting up now
+      public static var active: String { return L10n.tr("Localizable", "native_home.startup.active") }
+      /// Startup details
+      public static var details: String { return L10n.tr("Localizable", "native_home.startup.details") }
+      /// Starting for %li s
+      public static func elapsed(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.elapsed", p1)
+      }
+      /// Failed to set up
+      public static var failed: String { return L10n.tr("Localizable", "native_home.startup.failed") }
+      /// %li of %li integrations set up
+      public static func integrations(_ p1: Int, _ p2: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.integrations", p1, p2)
+      }
+      /// Not everything is available until startup is finished
+      public static var integrationsUnknown: String { return L10n.tr("Localizable", "native_home.startup.integrations_unknown") }
+      /// Details
+      public static var noticeDetails: String { return L10n.tr("Localizable", "native_home.startup.notice_details") }
+      /// Home Assistant has started!
+      public static var noticeStarted: String { return L10n.tr("Localizable", "native_home.startup.notice_started") }
+      /// Open integrations
+      public static var openIntegrations: String { return L10n.tr("Localizable", "native_home.startup.open_integrations") }
+      /// %@ s
+      public static func seconds(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.startup.seconds", String(describing: p1))
+      }
+      /// Slowest integrations
+      public static var slowest: String { return L10n.tr("Localizable", "native_home.startup.slowest") }
+      /// Home Assistant started in %li s.
+      public static func started(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.started", p1)
+      }
+      /// Home Assistant is starting
+      public static var starting: String { return L10n.tr("Localizable", "native_home.startup.starting") }
+      /// Some features may not be available yet
+      public static var startingSecondary: String { return L10n.tr("Localizable", "native_home.startup.starting_secondary") }
+      public enum NoticeStartedWithIssues {
+        /// Home Assistant has started. %li integration needs attention.
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.notice_started_with_issues.one", p1)
+        }
+        /// Home Assistant has started. %li integrations need attention.
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.notice_started_with_issues.other", p1)
+        }
+      }
+      public enum Phase {
+        /// Preparing startup
+        public static var preparing: String { return L10n.tr("Localizable", "native_home.startup.phase.preparing") }
+        /// Home Assistant has started
+        public static var running: String { return L10n.tr("Localizable", "native_home.startup.phase.running") }
+        /// Setting up integrations
+        public static var setup: String { return L10n.tr("Localizable", "native_home.startup.phase.setup") }
+        /// Running final startup tasks
+        public static var starting: String { return L10n.tr("Localizable", "native_home.startup.phase.starting") }
+        /// Finishing integration setup
+        public static var wrapUp: String { return L10n.tr("Localizable", "native_home.startup.phase.wrap_up") }
+      }
+      public enum StartedWithIssues {
+        /// Home Assistant started in %li s. %li integration needs attention.
+        public static func one(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.started_with_issues.one", p1, p2)
+        }
+        /// Home Assistant started in %li s. %li integrations need attention.
+        public static func other(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.started_with_issues.other", p1, p2)
+        }
+      }
     }
     public enum Status {
       public enum Alerts {
@@ -7925,16 +8129,8 @@ public enum L10n {
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
-      /// The page of a device
-      public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
       /// Editing a dashboard
       public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
-      /// Copying favorites to other entities
-      public static var favoritesCopy: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_copy") }
-      /// Editing favorites
-      public static var favoritesEdit: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_edit") }
-      /// Resetting favorites
-      public static var favoritesReset: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_reset") }
       /// Labels
       public static var labels: String { return L10n.tr("Localizable", "native_home.unavailable.labels") }
       /// The keypad of a lock

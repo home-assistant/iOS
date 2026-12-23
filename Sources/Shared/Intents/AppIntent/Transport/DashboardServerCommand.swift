@@ -104,6 +104,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case changePassword = "config/auth_provider/homeassistant/change_password"
     /// Stops a multi-factor authentication module asking the user.
     case deposeMFA = "auth/depose_mfa"
+    /// Changes the user's own name and picture (``OwnProfileField``).
+    case updateOwnProfile = "person/update_own_profile"
     /// The entity registry in full, the disabled entities among them, as the entities page lists it.
     case fullEntityRegistry = "config/entity_registry/list"
     /// The integrations' entries, of some types only when asked.
@@ -151,6 +153,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case statisticIds = "recorder/list_statistic_ids"
     /// What is wrong with the statistics the recorder keeps.
     case validateStatistics = "recorder/validate_statistics"
+    /// How long each integration took to set up when the server last started.
+    case integrationSetupInfo = "integration/setup_info"
     /// Makes an event happen, with its data.
     case fireEvent = "fire_event"
     /// How Assist's own agent understands sentences, without acting on them.
@@ -169,7 +173,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .moveTodoItem, .createCalendarEvent, .updateCalendarEvent, .deleteCalendarEvent, .setFrontendUserData,
              .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
              .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
-             .updateCoreConfiguration:
+             .updateCoreConfiguration, .updateOwnProfile:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
              .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
@@ -181,7 +185,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .fullEntityRegistry, .configEntries, .labelRegistry, .categoryRegistry, .tags, .persons, .zones, .users,
              .automationConfiguration, .systemLog, .network, .networkURLs, .hardwareInfo, .databaseUsage,
              .backupInfo, .analytics, .assistPipelines, .exposedEntities, .services, .statisticIds,
-             .validateStatistics, .debugConversation:
+             .validateStatistics, .debugConversation, .integrationSetupInfo:
             return false
         }
     }

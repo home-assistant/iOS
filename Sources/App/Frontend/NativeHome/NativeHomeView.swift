@@ -37,19 +37,18 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                         .refreshable {
                             await viewModel.reload()
                         }
-                } else if viewModel.hasFailed {
-                    HAEmptyStateView(icon: .homeAssistantIcon, heading: L10n.NativeHome.Error.title) {
-                        Button(L10n.NativeHome.Error.retry) {
-                            Task {
-                                await viewModel.reload()
-                            }
+                } else if viewModel.connectionStatus == .disconnected {
+                    // Nothing of the home, saved or fresh, and a server out of reach: the one
+                    // case with nothing to draw, so it is said where the home would be.
+                    NativeHomeUnreachableView {
+                        Task {
+                            await viewModel.reconnect()
                         }
-                        .buttonStyle(.primaryButton)
                     }
                 } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                    // Nothing of the home yet, and the bar says the server is being reached.
+                    FrontendColors.primaryBackgroundColor.color
+                        .ignoresSafeArea()
                 }
             }
             .navigationTitle(L10n.NativeHome.title)

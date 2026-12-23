@@ -73,6 +73,28 @@ struct NativeTabBarNativeHomeTests {
         #expect(viewModel.morePage.title == "/nowhere")
     }
 
+    /// The router asks the bar whether a page is on screen: one is on a tab and when one was opened
+    /// from the More tab's list, none while the list itself is up, where nothing would show what
+    /// the router pushed over the page.
+    @Test func theRouterIsToldWhetherAPageIsOnScreen() throws {
+        let viewModel = NativeTabBarViewModel.preview(suiteName: "NativeTabBarNativeHomeTests.onScreen")
+        defer { viewModel.nativeHome.stop() }
+        let isPageOnScreen = try #require(viewModel.nativeHome.router.isPageOnScreen)
+        let entry = try #require(viewModel.moreItems.compactMap(\.sidebarItem).first)
+
+        viewModel.open(entry)
+        #expect(viewModel.isShowingMorePage)
+        #expect(isPageOnScreen())
+
+        viewModel.closeMorePage()
+        #expect(!viewModel.showsFrontend)
+        #expect(!isPageOnScreen())
+
+        let tab = try #require(viewModel.tabItems.first { $0.sidebarItem != nil })
+        viewModel.didSelect(tab.tab)
+        #expect(isPageOnScreen())
+    }
+
     @Test func switchingTheNativeHomeOnAndOffSwapsTheFrontend() async throws {
         let tabBar = NativeTabBarViewModel.preview(suiteName: "NativeTabBarNativeHomeTests.switch")
         let frontendScreen = HomeAssistantViewModel(server: loopbackServer)
@@ -168,19 +190,18 @@ struct NativeTabBarNativeHomeTests {
     private func withNativeHome(_ body: () async throws -> Void) async throws {
         let previousIsTestFlight = Current.isTestFlight
         let wasEnabled = Current.appLabs.isEnabled(featureId: AppLabsFeature.nativeHome.rawValue)
+        // The flag is kept in the tests' database, so a run that leaves it on breaks the next one.
+        defer {
+            Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
+            Current.isTestFlight = previousIsTestFlight
+        }
         Current.isTestFlight = true
         Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHome.rawValue)
         let enabled = await waitUntil { NativeHomeState.shared.isEnabled }
         try #require(enabled)
-        do {
-            try await body()
-        } catch {
-            Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
-            throw error
-        }
+        try await body()
         Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
         _ = await waitUntil { NativeHomeState.shared.isEnabled == wasEnabled }
-        Current.isTestFlight = previousIsTestFlight
     }
 
     private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) async -> Bool {

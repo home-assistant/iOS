@@ -31,6 +31,37 @@ final class NativeHomeViewModel: ObservableObject {
     private var notificationStream = NativeHomeNotificationStream()
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
+    /// True from the moment the server could not be read until it is: what is drawn, if anything,
+    /// is what it last said.
+    @Published private(set) var isOutOfReach = false
+    /// True while Home Assistant is still starting. The home is drawn all the same, from what
+    /// the server has loaded so far, and a bar over the tabs says the rest is on its way.
+    @Published private(set) var isServerStarting = false
+    /// The state the server's core said it was in when it last answered. The pages' own word for
+    /// it would be wrong: the home is drawn while the server starts as if it ran.
+    @Published private(set) var coreState: ServerCoreState = .running
+    /// What follows the server's startup: what there is to say of it, and how far it has come.
+    @Published private(set) var startup = StartupProgressTracker()
+    /// Whether the startup's details are shown over the pages.
+    @Published var isShowingStartupDetails = false {
+        didSet {
+            guard isShowingStartupDetails != oldValue else { return }
+            if isShowingStartupDetails {
+                startup.detailsOpened()
+            } else {
+                startup.detailsClosed()
+                scheduleStartupNoticeEnd()
+            }
+        }
+    }
+
+    /// The subscription to the server's startup that is held, by the tracker's number for it.
+    private var heldStartupSubscription: Int?
+    private var startupTask: Task<Void, Never>?
+    private var startupNoticeTask: Task<Void, Never>?
+    /// How the server's connection is doing, as ``connectionMonitor`` counts it.
+    @Published private(set) var connectionPhase: NativeHomeConnectionMonitor.Phase = .waiting
+    private let connectionMonitor: NativeHomeConnectionMonitor
     /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
     /// labels. Whoever hosts the pages says so.
     @Published var usesVerticalBar = false
@@ -93,10 +124,15 @@ final class NativeHomeViewModel: ObservableObject {
     /// The dashboards asked for before the server could be asked, which are read once it can.
     private var awaitedDashboards: Set<String> = []
     private var hasStarted = false
+    /// True once the server has been asked for the first time since following it began: from
+    /// then on a connection that comes back is a reason to read it again.
+    private var isFollowingServer = false
     /// Counts the times following the server was stopped. Work that was waiting on the server
     /// when it was stops there: it finds the count changed.
     private var generation = 0
     private var hasLoadedRegistries = false
+    /// The states as the server last sent them, whatever of them is drawn.
+    private var serverStates: HACachedStates?
     private var lastEntityCount = 0
     /// The server's component icons, which the dashboards' describer reads each time it is asked
     /// for an icon.
@@ -126,8 +162,12 @@ final class NativeHomeViewModel: ObservableObject {
     /// How long what was read is left to settle before it is saved for the next launch.
     private static let saveDelay: Duration = .seconds(2)
 
-    init(server: Server) {
+    init(server: Server, connectionMonitor: NativeHomeConnectionMonitor? = nil) {
         self.server = server
+        self.connectionMonitor = connectionMonitor ?? NativeHomeConnectionMonitor()
+        // The frontend puts a card that says to wait where the home would be while the server
+        // starts. The app draws the home and says it over the tab bar instead.
+        generator.drawsHomeWhileStarting = true
         let componentIcons = DashboardComponentIcons()
         self.componentIcons = componentIcons
         let context = DashboardContext(
@@ -211,6 +251,12 @@ final class NativeHomeViewModel: ObservableObject {
                 self?.save()
             }
             .store(in: &observations)
+        followConnectionPhase()
+    }
+
+    deinit {
+        // What the server tells of its startup is asked for no longer.
+        startupTask?.cancel()
     }
 
     /// The questions to the server, which can only be asked once it has a connection.
@@ -233,6 +279,9 @@ final class NativeHomeViewModel: ObservableObject {
         }
         hasStarted = true
         let generation = generation
+        // The time the server takes to be reached counts from here.
+        objectWillChange.send()
+        connectionMonitor.begin()
         // What was drawn last time shows while the server is reached.
         await restore()
         // Right after launch the server may not have a connection yet: its URL is only known
@@ -253,6 +302,7 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         let connection = DashboardServerConnection(connection: api.connection)
+        connectionMonitor.follow(api.connection)
 
         subscriptions.add(api.connection.caches.states().subscribe { [weak self] _, states in
             Task { @MainActor [weak self] in
@@ -285,6 +335,7 @@ final class NativeHomeViewModel: ObservableObject {
         })
 
         await reload()
+        isFollowingServer = generation == self.generation
     }
 
     /// Something changed on the server that the dashboards are drawn from: it is read again.
@@ -318,6 +369,12 @@ final class NativeHomeViewModel: ObservableObject {
         discoveredFlows = [:]
         context.discoveredDevicesCount = nil
         hasStarted = false
+        isFollowingServer = false
+        connectionMonitor.stop()
+        isOutOfReach = false
+        isServerStarting = false
+        serverStates = nil
+        stopFollowingStartup()
         // Nothing of the home is kept on the device once the feature is off.
         isShowingCachedData = false
         NativeHomeCache.remove(serverId: server.identifier.rawValue)
@@ -327,6 +384,7 @@ final class NativeHomeViewModel: ObservableObject {
     func reload() async {
         guard let loader else {
             hasFailed = dashboard == nil
+            isOutOfReach = true
             return
         }
         hasFailed = false
@@ -348,9 +406,36 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         guard let fresh else {
-            // Without areas and entities there is no home to draw. What is on screen stays, and
-            // the server is asked again shortly: right after launch it may not be reachable yet.
-            hasFailed = dashboard == nil
+            serverDidNotAnswer()
+            return
+        }
+        await draw(fresh, generation: generation)
+    }
+
+    /// The server could not be read. Without areas and entities there is no home to draw: what is
+    /// on screen stays, and the server is asked again shortly, since right after launch it may
+    /// not be reachable yet.
+    private func serverDidNotAnswer() {
+        hasFailed = dashboard == nil
+        isOutOfReach = true
+        // What an unreachable server last said about starting is not what it is doing now.
+        isServerStarting = false
+        scheduleReload(after: Self.retryDelay)
+    }
+
+    /// Draws the home from what the server has just answered, unless it is still starting and
+    /// there is a home on screen to keep meanwhile.
+    private func draw(_ fresh: [String: HADashboardValue], generation: Int) async {
+        isOutOfReach = false
+        // Said only of a server that has just answered: the answers kept from last time may be
+        // from while it was starting.
+        if isServerStarting == data.isRunning {
+            isServerStarting = !data.isRunning
+        }
+        coreStateDidChange(to: data.coreState)
+        // A server still starting has only part of the home loaded. What is already drawn, from
+        // last time or from before the server restarted, stays until it has all of it.
+        if isServerStarting, dashboard != nil {
             scheduleReload(after: Self.retryDelay)
             return
         }
@@ -364,6 +449,11 @@ final class NativeHomeViewModel: ObservableObject {
         hasLoadedRegistries = true
         let isFirstAnswer = isShowingCachedData
         isShowingCachedData = false
+        // What was kept drawn while the server was awaited makes way for what it says now.
+        if let serverStates {
+            context.states.update(serverStates)
+            lastEntityCount = serverStates.all.count
+        }
         regenerate()
         scheduleSave()
         // The user's dashboards drawn from last time, and the ones asked for before the server
@@ -380,6 +470,11 @@ final class NativeHomeViewModel: ObservableObject {
             if let connection, generation == self.generation {
                 subscribeToDiscoveredDevices(connection: connection)
             }
+        }
+        // A server still starting is asked again shortly, should the word that it has started
+        // not arrive: what it loads meanwhile is drawn as it comes.
+        if isServerStarting, generation == self.generation {
+            scheduleReload(after: Self.retryDelay)
         }
     }
 
@@ -491,7 +586,34 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
-    private func apply(_ states: HACachedStates) {
+    /// Whether what is drawn is kept as it is for now: it was saved from the last launch and the
+    /// server has yet to answer in full, or the server is starting again and has only part of
+    /// the home loaded.
+    private var keepsWhatIsDrawn: Bool {
+        dashboard != nil && (isShowingCachedData || isServerStarting)
+    }
+
+    /// The states to draw from what the server sent. While what is drawn is being kept, an
+    /// entity the server has not sent (yet, if it is starting) keeps the state it was drawn
+    /// with, so that nothing leaves the home only to come back.
+    private func statesToDraw(from states: HACachedStates) -> HACachedStates {
+        guard keepsWhatIsDrawn else {
+            return states
+        }
+        let sent = Set(states.all.map(\.entityId))
+        let kept = context.states.all.filter { !sent.contains($0.entityId) }
+        guard !kept.isEmpty else {
+            return states
+        }
+        return HACachedStates(entitiesDictionary: Dictionary(
+            (Array(states.all) + kept).map { ($0.entityId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        ))
+    }
+
+    private func apply(_ serverStates: HACachedStates) {
+        self.serverStates = serverStates
+        let states = statesToDraw(from: serverStates)
         context.states.update(states)
         // An entity appearing or going away changes what the dashboard lists. A state changing
         // does not: the cards read states as they draw.
@@ -515,10 +637,157 @@ final class NativeHomeViewModel: ObservableObject {
 
     // MARK: - What is kept for the next launch
 
-    /// What a dashboard is waiting for while what it draws is from last time: said by the spinner
-    /// that stands in the bar's menu, and the dashboard is drawn without colour until then.
+    /// Whether what is drawn is the server's as it is now, on its way, or out of reach.
+    var connectionStatus: NativeHomeConnectionStatus {
+        // Nothing is said about a server that is not followed.
+        guard hasStarted else {
+            return .connected
+        }
+        if isOutOfReach || connectionPhase == .lost {
+            return .disconnected
+        }
+        if isShowingCachedData || dashboard == nil || connectionPhase == .waiting {
+            return .connecting
+        }
+        return .connected
+    }
+
+    /// What a dashboard is waiting for while what it draws is not the server's as it is now: the
+    /// dashboard is drawn without colour until then.
     var statusMessage: String? {
-        isShowingCachedData ? L10n.NativeHome.Cache.connecting : nil
+        switch connectionStatus {
+        case .connected: nil
+        case .connecting: connectingMessage
+        case .disconnected: L10n.NativeHome.Connection.disconnected(server.info.name)
+        }
+    }
+
+    /// What the spinner that stands in the bar's menu says while the server is being reached.
+    /// Once it is out of reach the menu is back, and a banner says so instead.
+    var connectingMessage: String? {
+        guard connectionStatus == .connecting else {
+            return nil
+        }
+        return dashboard == nil ? L10n.NativeHome.Connection.connecting : L10n.NativeHome.Cache.connecting
+    }
+
+    /// Whether there is something to put on screen: the home, saved or fresh, or word that the
+    /// server is out of reach. The launch screen stays up until there is.
+    var hasSomethingToShow: Bool {
+        dashboard != nil || connectionStatus == .disconnected
+    }
+
+    // MARK: - The server's startup
+
+    /// The core said what state it is in. A startup that begins is followed, step by step where
+    /// the server tells; one that ends is said to have, with what failed.
+    private func coreStateDidChange(to state: ServerCoreState) {
+        if coreState != state {
+            coreState = state
+        }
+        var tracker = startup
+        tracker.isAdmin = data.user?.isAdmin == true
+        tracker.coreStateChanged(to: state)
+        update(startup: tracker)
+    }
+
+    /// Takes what the tracker now says: its notice, and the subscription it wants held.
+    private func update(startup tracker: StartupProgressTracker) {
+        if tracker != startup {
+            startup = tracker
+        }
+        if tracker.subscription != heldStartupSubscription {
+            heldStartupSubscription = tracker.subscription
+            startupTask?.cancel()
+            startupTask = tracker.subscription.map { _ in
+                Task { [weak self] in
+                    guard let messages = self?.serverClient.bootstrapProgress() else {
+                        return
+                    }
+                    // Held only while a message is taken: the stream stays open for as long as the
+                    // server starts, and must not keep the pages of a server that is gone.
+                    var hasAnswered = false
+                    for await message in messages where !Task.isCancelled {
+                        hasAnswered = true
+                        self?.startupDidProgress(BootstrapProgress(value: message))
+                    }
+                    if !Task.isCancelled, !hasAnswered {
+                        self?.startupIsNotTold()
+                    }
+                }
+            }
+        }
+        scheduleStartupNoticeEnd()
+    }
+
+    /// Takes how far the server's startup has come, as it tells it.
+    private func startupDidProgress(_ progress: BootstrapProgress) {
+        var tracker = startup
+        tracker.received(progress)
+        update(startup: tracker)
+        // The server's last word on its startup is that it runs: it is read again at once,
+        // rather than when it next says its configuration changed.
+        if progress.phase == .running, coreState != .running {
+            coreStateDidChange(to: .running)
+            scheduleReload(after: .zero)
+        }
+    }
+
+    /// A server that tells nothing of its startup (one from before it could) has it followed by
+    /// its state alone.
+    private func startupIsNotTold() {
+        var tracker = startup
+        tracker.subscriptionRefused()
+        update(startup: tracker)
+    }
+
+    /// What is said once the server has started is said for a while, then goes by itself.
+    private func scheduleStartupNoticeEnd() {
+        startupNoticeTask?.cancel()
+        guard let duration = startup.notice?.duration, !isShowingStartupDetails else {
+            return
+        }
+        startupNoticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(duration))
+            guard !Task.isCancelled, let self else {
+                return
+            }
+            var tracker = startup
+            tracker.noticeDismissed()
+            update(startup: tracker)
+        }
+    }
+
+    private func stopFollowingStartup() {
+        startupTask?.cancel()
+        startupNoticeTask?.cancel()
+        heldStartupSubscription = nil
+        startup = StartupProgressTracker()
+        coreState = .running
+        isShowingStartupDetails = false
+    }
+
+    /// Reaches for the server now rather than when the connection next tries by itself.
+    func reconnect() async {
+        Current.api(for: server)?.connection.connect()
+        await reload()
+    }
+
+    /// The connection's phase as the pages draw it, and what its coming back asks for.
+    private func followConnectionPhase() {
+        connectionMonitor.$phase
+            .removeDuplicates()
+            .sink { [weak self] phase in
+                self?.connectionPhase = phase
+            }
+            .store(in: &observations)
+        // Back after being away, however shortly: what changed meanwhile is read.
+        connectionMonitor.opened
+            .sink { [weak self] in
+                guard let self, isFollowingServer else { return }
+                scheduleReload()
+            }
+            .store(in: &observations)
     }
 
     /// Draws what was saved the last time the app was open, when there is nothing drawn yet.

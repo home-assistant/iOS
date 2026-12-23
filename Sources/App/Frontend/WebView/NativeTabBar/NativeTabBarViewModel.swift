@@ -56,6 +56,10 @@ final class NativeTabBarViewModel: ObservableObject {
             self?.overlayState.currentPath = address
         }
         nativeHome.router.didMove(to: overlayState.currentPath)
+        // On the More tab's list, or the search, no page is on screen to show what is pushed over it.
+        nativeHome.router.isPageOnScreen = { [weak self] in
+            self?.showsFrontend ?? true
+        }
         nativeHome.onLogOut = { [weak self] in
             self?.showServerSettings()
         }

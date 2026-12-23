@@ -161,6 +161,14 @@ struct DashboardServerAppIntentsTests {
         await #expect(throws: ShortcutAppIntentError.self) {
             try await ProfileAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
         }
+        // One's own profile is changed by its name and picture alone.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await ProfileAppIntent(
+                serverId: id,
+                command: .updateOwnProfile,
+                dataJSON: #"{"name":"Alex","user_id":"other"}"#
+            ).perform()
+        }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await RecorderStatisticsAppIntent(serverId: id, command: .history, dataJSON: "{}").perform()
         }
@@ -174,6 +182,13 @@ struct DashboardServerAppIntentsTests {
         }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await UpdateEntityRegistryEntryAppIntent(serverId: id, entityId: "light.a", changes: "[1]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await UpdateEntityRegistryEntryAppIntent(
+                serverId: id,
+                entityId: "light.a",
+                changes: #"{"name":"Desk","aliases":["Lamp"]}"#
+            ).perform()
         }
         #expect(stub.sentCommands.isEmpty)
     }

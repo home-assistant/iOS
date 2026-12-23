@@ -523,7 +523,8 @@ final class SwiftUIScreenDriver {
         }
         // Waits for this alert to go, not for nothing to be presented: what the button did may
         // present something new (another alert, a sheet).
-        host.dismiss(animated: false)
+        // Only the alert closes, as after a tap: a sheet under it stays, and SwiftUI knows about it.
+        alert.presentingViewController?.dismiss(animated: false)
         await waitUntil { presented !== alert }
     }
 
