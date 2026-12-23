@@ -18,6 +18,7 @@ struct NativeHomeWordsTests {
         #expect(first.panel === second.panel)
         #expect(first.registries === second.registries)
         #expect(first.systemPages === second.systemPages)
+        #expect(first.dashboards === second.dashboards)
         #expect(!first.showsTranslationKeys)
     }
 

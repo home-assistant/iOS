@@ -311,12 +311,39 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case clearStatistics = "recorder/clear_statistics"
     case adjustSumStatistics = "recorder/adjust_sum_statistics"
 
+    // The dashboards' settings, their resources, the energy configuration and the profile's sheets.
+
+    /// A dashboard of the users' made, changed (its title, icon and who sees it) or deleted.
+    case createLovelaceDashboard = "lovelace/dashboards/create"
+    case updateLovelaceDashboard = "lovelace/dashboards/update"
+    case deleteLovelaceDashboard = "lovelace/dashboards/delete"
+    /// A whole configuration stored for a dashboard, in place of the one it had.
+    case saveDashboardConfiguration = "lovelace/config/save"
+    /// How a built-in panel is listed.
+    case updatePanel = "frontend/update_panel"
+    /// What the frontend keeps for everyone under a key, saved.
+    case setFrontendSystemData = "frontend/set_system_data"
+    /// Whether the dashboards' resources are kept by the server or written in YAML.
+    case lovelaceInfo = "lovelace/info"
+    /// The resources the dashboards load, and one made, changed or deleted.
+    case lovelaceResources = "lovelace/resources"
+    case createLovelaceResource = "lovelace/resources/create"
+    case updateLovelaceResource = "lovelace/resources/update"
+    case deleteLovelaceResource = "lovelace/resources/delete"
+    /// A step of setting up a multi-factor authentication module for the user.
+    case setupMFA = "auth/setup_mfa"
+    /// The energy sources, devices and fixed costs, saved.
+    case saveEnergyPreferences = "energy/save_prefs"
+    /// What is wrong with the energy configuration.
+    case validateEnergy = "energy/validate"
+
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
     public static let unloggedCommands: Set<DashboardServerCommand> = [
         .changePassword, .createCredentials, .adminChangePassword, .createApplicationCredential,
         .updateBackupConfig, .generateChosenBackup, .restoreBackup, .canDecryptBackupOnDownload, .signPath,
         .supervisorAPI,
+        .saveDashboardConfiguration, .setupMFA,
     ]
 
     /// Whether the command changes something on the server, rather than only reading it.
@@ -346,7 +373,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
              .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
              .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
-             .clearStatistics, .adjustSumStatistics:
+             .clearStatistics, .adjustSumStatistics,
+             .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
+             .saveDashboardConfiguration, .updatePanel, .setFrontendSystemData, .createLovelaceResource,
+             .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
              .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
@@ -365,7 +395,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules,
              .backupDetails, .backupAgents, .backupConfig, .canDecryptBackupOnDownload, .detectCoreConfiguration,
              .manifests, .labFeatures, .supervisorUpdateConfig, .entityRegistrySettings, .slugify,
-             .aiTaskPreferences, .cloudStatus, .httpConfig:
+             .aiTaskPreferences, .cloudStatus, .httpConfig,
+             .lovelaceInfo, .lovelaceResources, .validateEnergy:
             return false
         }
     }

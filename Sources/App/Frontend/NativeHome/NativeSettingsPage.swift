@@ -4,18 +4,23 @@ import Shared
 /// A page of Home Assistant's settings the app draws, pushed over the screen it was opened from:
 /// one of the registries' pages (the areas, labels, people, zones, users, a device, an integration,
 /// a helper's form) or of the system's (the backups, the logs, the network, the developer tools,
-/// the discovery browsers), which the kit reads from the address in full, its ids and its query,
-/// or one of the app's own table.
+/// the discovery browsers) or of the dashboards' (the dashboards, their resources, the energy
+/// configuration), which the kit reads from the address in full, its ids and its query, or one of
+/// the app's own table.
 enum NativeSettingsPage: Hashable {
     case registries(RegistriesRoute)
     case system(SystemPagesRoute)
     case config(NativeConfigPage)
+    /// The dashboards and their resources, and the energy configuration with its editors.
+    case dashboards(DashboardsRoute)
 
     /// What a registries' page starts with as an element of a native stack's path, as a page of
     /// the app's table starts with `config:`.
     static let registriesRoutePrefix = "registries:"
     /// What a system's page starts with as an element of a native stack's path.
     static let systemRoutePrefix = "system:"
+    /// What a page of the dashboards' settings starts with as an element of a native stack's path.
+    static let dashboardsRoutePrefix = "dashboards:"
 
     /// Addresses the frontend also opens a kit's page at, by the one the kit reads: the
     /// integrations to add, and performing an action from when it was calling a service.
@@ -29,17 +34,43 @@ enum NativeSettingsPage: Hashable {
     /// The page an address is, its query included: a registries' page reads it (`?domain=`), as a
     /// system's does (`?search=`, `?provider=`, `?dialog=system-health`). The kit's pages are
     /// asked before the app's table, whose older pages they take the place of.
-    init?(address: String) {
-        let canonical = Self.canonical(address)
-        if let route = RegistriesRoute(address: canonical) {
-            self = .registries(route)
-        } else if let route = SystemPagesRoute(address: canonical) {
-            self = .system(route)
-        } else if let page = NativeConfigPage(address: address) {
-            self = .config(page)
+    ///
+    /// The address is first taken where the frontend would end on from it
+    /// (``resolved(_:loadedComponents:)``): a page that is only known by the address as it came
+    /// is still found by it.
+    init?(address: String, loadedComponents: Set<String>? = nil) {
+        let resolved = Self.resolved(address, loadedComponents: loadedComponents)
+        if let page = Self.page(at: resolved) ?? (resolved == address ? nil : Self.page(at: address)) {
+            self = page
         } else {
             return nil
         }
+    }
+
+    private static func page(at address: String) -> NativeSettingsPage? {
+        let canonical = canonical(address)
+        if let route = RegistriesRoute(address: canonical) {
+            return .registries(route)
+        } else if let route = SystemPagesRoute(address: canonical) {
+            return .system(route)
+        } else if let route = DashboardsRoute(address: canonical), route.requiresAdmin {
+            // The profile's pages and a My link are not settings: the router opens those.
+            return .dashboards(route)
+        } else if let page = NativeConfigPage(address: address) {
+            return .config(page)
+        }
+        return nil
+    }
+
+    /// The address the frontend ends on from an address, by its own redirects and older spellings
+    /// (`/config/lovelace`, `/config/tools/service`, `/developer-tools/event`), with what the
+    /// server runs deciding where one of them leads. The developer tools' own address stays: the
+    /// frontend opens its first tab there, and the app lists the tabs.
+    static func resolved(_ address: String, loadedComponents: Set<String>? = nil) -> String {
+        if NativeConfigPage(address: address) == .tools {
+            return address
+        }
+        return FrontendAddressResolver.resolve(address, loadedComponents: loadedComponents)
     }
 
     /// The page a route of a native stack names. A route that starts as one of the kit's pages does
@@ -52,7 +83,9 @@ enum NativeSettingsPage: Hashable {
         self = page
     }
 
-    private static let kitRoutePrefixes = [registriesRoutePrefix, systemRoutePrefix]
+    private static let kitRoutePrefixes = [
+        registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix,
+    ]
 
     /// The page of a route without its prefix, which is empty for a route of the app's own table.
     private static func page(prefix: String, address: String) -> NativeSettingsPage? {
@@ -61,6 +94,8 @@ enum NativeSettingsPage: Hashable {
             RegistriesRoute(address: address).map(NativeSettingsPage.registries)
         case systemRoutePrefix:
             SystemPagesRoute(address: address).map(NativeSettingsPage.system)
+        case dashboardsRoutePrefix:
+            DashboardsRoute(address: address).flatMap { $0.requiresAdmin ? .dashboards($0) : nil }
         default:
             NativeConfigPage(route: address).map(NativeSettingsPage.config)
         }
@@ -73,6 +108,7 @@ enum NativeSettingsPage: Hashable {
         case let .registries(route): route.address
         case let .system(route): route.address
         case let .config(page): page.address
+        case let .dashboards(route): route.address
         }
     }
 
@@ -83,6 +119,16 @@ enum NativeSettingsPage: Hashable {
         case let .registries(route): Self.registriesRoutePrefix + route.address
         case let .system(route): Self.systemRoutePrefix + route.address
         case let .config(page): page.route
+        case let .dashboards(route): Self.dashboardsRoutePrefix + route.address
+        }
+    }
+
+    /// Whether the page, at the root of a sheet, is given the sheet's close button: the pages draw
+    /// no way out of their own there, but for a registries' editor, which draws its "Cancel".
+    var needsTheSheetsWayOut: Bool {
+        switch self {
+        case let .registries(route): !route.isEditor
+        default: true
         }
     }
 

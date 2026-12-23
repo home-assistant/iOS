@@ -160,6 +160,30 @@ struct NativeConfigPageViewTests {
         #expect(!driver.views(of: UIView.self).isEmpty)
     }
 
+    /// A dashboards' page draws no way out of its own at the root of a sheet: it is given the sheet's.
+    @Test func aDashboardsPageAtTheRootOfASheetHasTheSheetsWayOut() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        let route = NativeSettingsPage.dashboards(.resources).route
+        for isSheetRoot in [true, false] {
+            let driver = await SwiftUIScreenDriver.show(
+                NativeHomeDestinationView(
+                    viewModel: viewModel,
+                    route: route,
+                    isHomeRoot: false,
+                    isSheetRoot: isSheetRoot
+                ) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Way out") {}
+                    }
+                },
+                size: CGSize(width: 390, height: 844)
+            )
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains("Way out") == isSheetRoot)
+            driver.close()
+        }
+    }
+
     @Test func aRowLeadsToThePageTheAppDrawsAndNoOther() async throws {
         let viewModel = await NativeHomeStubServer.install().loadedViewModel()
         var destinations: [String: Bool] = [:]

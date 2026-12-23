@@ -19,6 +19,7 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardPanelStrings, words.panel)
             .environment(\.registriesStrings, words.registries)
             .environment(\.dashboardSystemPagesStrings, words.systemPages)
+            .environment(\.dashboardsStrings, words.dashboards)
             // A dashboard's energy cards draw as the energy page does, from what it reads.
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.
@@ -30,7 +31,8 @@ struct NativeHomeSurroundings: ViewModifier {
                 guard viewModel.context.hass.user?.isAdmin == true else {
                     return nil
                 }
-                return NativeSettingsPage(address: path).map { page in
+                let components = viewModel.context.hass.components
+                return NativeSettingsPage(address: path, loadedComponents: components).map { page in
                     AnyView(NativeSettingsPageView(viewModel: viewModel, page: page).nativeHomeEnvironment(viewModel))
                 }
             })
