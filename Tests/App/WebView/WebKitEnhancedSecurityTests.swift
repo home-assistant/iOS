@@ -13,7 +13,7 @@ struct WebKitEnhancedSecurityTests {
         "http://192.168.1.10:8123",
         "http://10.0.0.5:8123",
         "http://172.16.4.2:8123",
-        "http://homeassistant.local:8123",
+        "http://homeassistant.invalid:8123",
         "http://example.com",
         // Close enough to loopback to be worth pinning: neither is 127.*.*.* or a localhost name.
         "http://127.0.0.1.example.com",

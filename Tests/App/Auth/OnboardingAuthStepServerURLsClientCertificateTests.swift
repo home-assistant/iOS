@@ -7,7 +7,7 @@ import Testing
 @Suite(.sharedState)
 @MainActor
 struct OnboardingAuthStepServerURLsClientCertificateTests {
-    private static let signedInURL = URL(string: "http://homeassistant.local:8123")!
+    private static let signedInURL = URL(string: "http://homeassistant.invalid:8123")!
     private static let otherURL = URL(string: "https://example.duckdns.org")!
     private static let linkURL = URL(string: "https://abcdef.ui.nabu.casa")!
 

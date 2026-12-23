@@ -564,7 +564,7 @@ class ServerAlerterTests: XCTestCase {
         servers[0].info.version = Version(major: 100, minor: 0, patch: 0)
         servers[0].info.connection = ConnectionInfo(
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123"),
+            internalURL: URL(string: "http://homeassistant.invalid:8123"),
             cloudhookURL: nil,
             remoteUIURL: nil,
             webhookID: "webhook-id",
@@ -615,7 +615,7 @@ class ServerAlerterTests: XCTestCase {
         servers[0].info.version = Version(major: 100, minor: 0, patch: 0)
         servers[0].info.connection = ConnectionInfo(
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123"),
+            internalURL: URL(string: "http://homeassistant.invalid:8123"),
             cloudhookURL: nil,
             remoteUIURL: nil,
             webhookID: "webhook-id",
@@ -667,7 +667,7 @@ class ServerAlerterTests: XCTestCase {
         ServerAlerter.networkRetryTimeout = 0.1
         servers[0].info.connection = ConnectionInfo(
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123"),
+            internalURL: URL(string: "http://homeassistant.invalid:8123"),
             cloudhookURL: nil,
             remoteUIURL: nil,
             webhookID: "webhook-id",
@@ -738,7 +738,7 @@ class ServerAlerterTests: XCTestCase {
         Current.clientVersion = { Version(major: 100, minor: 0, patch: 0) }
         servers[0].info.connection = ConnectionInfo(
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123"),
+            internalURL: URL(string: "http://homeassistant.invalid:8123"),
             cloudhookURL: nil,
             remoteUIURL: nil,
             webhookID: "webhook-id",
@@ -797,7 +797,7 @@ class ServerAlerterTests: XCTestCase {
         ServerAlerter.networkRetryTimeout = 5
         servers[0].info.connection = ConnectionInfo(
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123"),
+            internalURL: URL(string: "http://homeassistant.invalid:8123"),
             cloudhookURL: nil,
             remoteUIURL: nil,
             webhookID: "webhook-id",
