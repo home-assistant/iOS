@@ -9,11 +9,11 @@ struct ControlOpenHomeAssistant: ControlWidget {
         StaticControlConfiguration(kind: WidgetsKind.controlOpenHomeAssistant.rawValue) {
             ControlWidgetButton(action: OpenHomeAssistantAppIntent()) {
                 // ControlWidget can only display SF Symbol (Custom Home Assistant SFSymbol)
-                Label(L10n.AppIntents.OpenHomeAssistant.title, image: "home-assistant")
+                Label(L10n.Widgets.Controls.OpenHomeAssistant.title, image: "home-assistant")
             }
             .tint(.haPrimary)
         }
-        .displayName(.init(stringLiteral: L10n.AppIntents.OpenHomeAssistant.title))
+        .displayName(.init(stringLiteral: L10n.Widgets.Controls.OpenHomeAssistant.title))
         .description(.init(stringLiteral: L10n.AppIntents.OpenHomeAssistant.description))
     }
 }

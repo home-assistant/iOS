@@ -14482,6 +14482,10 @@ public enum L10n {
           }
         }
       }
+      public enum OpenHomeAssistant {
+        /// Home Assistant
+        public static var title: String { return L10n.tr("Localizable", "widgets.controls.open_home_assistant.title") }
+      }
       public enum OpenInputBoolean {
         /// Opens the selected input boolean entity inside the app
         public static var description: String { return L10n.tr("Localizable", "widgets.controls.open_input_boolean.description") }
