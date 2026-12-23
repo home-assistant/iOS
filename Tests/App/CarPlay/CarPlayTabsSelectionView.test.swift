@@ -39,8 +39,7 @@ struct CarPlayTabsSelectionViewTests {
     /// With every tab active there is no inactive section at all.
     @Test func rendersWithoutInactiveTabs() {
         let viewModel = CarPlayConfigurationViewModel()
-        viewModel.updateTab(.domains, active: true)
-        viewModel.updateTab(.cameras, active: true)
+        CarPlayTab.allCases.forEach { viewModel.updateTab($0, active: true) }
         let host = CarPlaySwiftUIHost(NavigationStack { CarPlayTabsSelectionView(viewModel: viewModel) })
         defer { host.close() }
 
@@ -64,8 +63,8 @@ struct CarPlayTabsSelectionViewTests {
         let driver = await SwiftUIScreenDriver.show(CarPlayTabsSelectionView(viewModel: viewModel))
         defer { driver.close() }
         let activeBefore = viewModel.config.tabs
-        // Active tabs followed by the add button.
-        try #require(driver.rowCount(inSection: 0) == activeBefore.count + 1)
+        // Active tabs followed by the buttons that add a dashboard and a tab.
+        try #require(driver.rowCount(inSection: 0) == activeBefore.count + 2)
 
         try await #require(tapRow(named: "Errands", in: driver))
         #expect(viewModel.config.tabs.count == activeBefore.count + 1)

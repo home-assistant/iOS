@@ -1855,6 +1855,16 @@ public enum L10n {
           /// Add Tab
           public static var title: String { return L10n.tr("Localizable", "carPlay.config.tabs.add.title") }
         }
+        public enum Dashboard {
+          public enum Add {
+            /// Add Dashboard
+            public static var title: String { return L10n.tr("Localizable", "carPlay.config.tabs.dashboard.add.title") }
+          }
+          public enum Empty {
+            /// No other dashboards found
+            public static var title: String { return L10n.tr("Localizable", "carPlay.config.tabs.dashboard.empty.title") }
+          }
+        }
         public enum Maximum {
           /// CarPlay limits how many tabs are displayed in the car (up to %li, depending on the vehicle). Extra tabs won't be shown.
           public static func footer(_ p1: Int) -> String {
@@ -1869,6 +1879,16 @@ public enum L10n {
           /// New Tab
           public static var title: String { return L10n.tr("Localizable", "carPlay.config.tabs.new.title") }
         }
+      }
+    }
+    public enum Dashboard {
+      public enum Empty {
+        /// Nothing on this page can be shown in CarPlay
+        public static var title: String { return L10n.tr("Localizable", "carPlay.dashboard.empty.title") }
+      }
+      public enum NotSupported {
+        /// This dashboard can't be shown in CarPlay
+        public static var title: String { return L10n.tr("Localizable", "carPlay.dashboard.not_supported.title") }
       }
     }
     public enum Debug {
@@ -2101,6 +2121,8 @@ public enum L10n {
         public static var cameras: String { return L10n.tr("Localizable", "carPlay.navigation.tab.cameras") }
         /// Control
         public static var domains: String { return L10n.tr("Localizable", "carPlay.navigation.tab.domains") }
+        /// Home
+        public static var home: String { return L10n.tr("Localizable", "carPlay.navigation.tab.home") }
         /// Quick access
         public static var quickAccess: String { return L10n.tr("Localizable", "carPlay.navigation.tab.quick_access") }
         /// Settings

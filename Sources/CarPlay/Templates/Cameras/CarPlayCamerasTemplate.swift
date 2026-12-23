@@ -117,35 +117,10 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
 
     @available(iOS 26.4, *)
     private func makeElement(for camera: CarPlayCamera) -> CPListImageRowItemCardElement {
-        // CarPlay leaves out the subtitle of cards that play something, so the area is on the image.
-        let area = camera.areaName.map {
-            CPImageOverlay(
-                text: $0,
-                textColor: .white,
-                backgroundColor: .black.withAlphaComponent(0.6),
-                alignment: .leading
-            )
-        }
-        let element = CPListImageRowItemCardElement(
-            thumbnail: CPThumbnailImage(
-                image: CarPlayCameraCardImage.image(from: viewModel.snapshot(for: camera)),
-                imageOverlay: area,
-                sportsOverlay: nil
-            ),
-            title: camera.name,
-            subtitle: camera.isAvailable ? nil : Domain.camera.localizedState(for: Domain.State.unavailable.rawValue),
-            tintColor: nil
+        CarPlayCameraCard.element(
+            for: camera,
+            still: viewModel.snapshot(for: camera),
+            isVideoSupported: isVideoSupported()
         )
-        element.isEnabled = camera.isAvailable
-        // This makes CarPlay open its video player when the card is selected. Where video isn't supported
-        // it would open Now Playing instead, on top of the alert explaining that. A live stream has no
-        // elapsed time or duration.
-        element.playbackConfiguration = isVideoSupported() ? CPPlaybackConfiguration(
-            preferredPresentation: .video,
-            playbackAction: .play,
-            elapsedTime: .zero,
-            duration: .zero
-        ) : nil
-        return element
     }
 }

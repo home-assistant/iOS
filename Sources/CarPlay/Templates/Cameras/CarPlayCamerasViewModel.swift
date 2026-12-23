@@ -4,48 +4,27 @@ import Shared
 import UIKit
 
 final class CarPlayCamerasViewModel {
-    /// Shortest time between two stills of the same camera. Each one makes the camera produce an
-    /// image, travels over the phone's mobile data and redraws a row the driver may be tapping.
-    private static let snapshotInterval: TimeInterval = 5 * 60
-    private static let snapshotTimeout: TimeInterval = 8
-    /// Stills are requested in the order of the cards. A few at a time, so a camera that doesn't answer
-    /// doesn't hold back the ones after it.
-    private static let simultaneousSnapshots = 3
-    /// Stills arriving within this time are drawn together.
-    private static let redrawDelay: TimeInterval = 0.3
-
     weak var templateProvider: CarPlayCamerasTemplate?
 
     private let player: CarPlayCameraPlayer
-    private let stillCache: CarPlayCameraStillCache
-    private let loadSnapshot: (HomeAssistantAPI, String) async throws -> UIImage
+    private let stills: CarPlayCameraStillLoader
 
     /// Every camera in the last states, before hidden ones are left out.
     private var knownCameras: [CarPlayCamera]?
     private var cameras: [CarPlayCamera] = []
-    private var snapshots: [String: UIImage] = [:]
-    private var snapshotDates: [String: Date] = [:]
-    private var pendingSnapshots: [CarPlayCamera] = []
-    private var snapshotTasks: [Task<Void, Never>] = []
-    private var entityIdsToRedraw: Set<String> = []
     private var playTask: Task<Void, Never>?
 
     init(
         player: CarPlayCameraPlayer = CarPlayCameraPlayer(),
-        stillCache: CarPlayCameraStillCache = CarPlayCameraStillCache(),
-        loadSnapshot: @escaping (HomeAssistantAPI, String) async throws -> UIImage = {
-            try await $0.getCameraSnapshot(cameraEntityID: $1).asyncValue(timeout: snapshotTimeout)
-        }
+        stills: CarPlayCameraStillLoader = CarPlayCameraStillLoader()
     ) {
         self.player = player
-        self.stillCache = stillCache
-        self.loadSnapshot = loadSnapshot
-        stillCache.removeStills(exceptForServers: Current.servers.all.map(\.identifier.rawValue))
+        self.stills = stills
+        stills.onChange = { [weak self] in self?.templateProvider?.updateRows(containing: $0) }
         player.onFailure = { [weak self] in self?.templateProvider?.presentOperationFailure($0) }
     }
 
     deinit {
-        snapshotTasks.forEach { $0.cancel() }
         playTask?.cancel()
     }
 
@@ -65,21 +44,19 @@ final class CarPlayCamerasViewModel {
         // States arrive for every change of any entity; only rebuild the cards when a camera changed.
         guard updatedCameras != knownCameras else { return }
         if knownCameras?.first?.serverId != serverId {
-            snapshots = stillCache.stills(for: updatedCameras)
-            snapshotDates = [:]
+            stills.restore(updatedCameras)
         }
         knownCameras = updatedCameras
         cameras = arranged(updatedCameras, serverId: serverId)
         templateProvider?.show(cameras: cameras)
-        refreshSnapshots()
+        stills.refresh(cameras)
     }
 
     /// Lets go of the cameras of another server, as this one may never answer.
     func selectServer(id: String) {
         guard let serverId = knownCameras?.first?.serverId, serverId != id else { return }
         stopPlayback()
-        snapshotTasks.forEach { $0.cancel() }
-        snapshotTasks = []
+        stills.cancel()
         knownCameras = nil
         cameras = []
         templateProvider?.showLoading()
@@ -97,11 +74,11 @@ final class CarPlayCamerasViewModel {
                 templateProvider?.show(cameras: cameras)
             }
         }
-        refreshSnapshots()
+        stills.refresh(cameras)
     }
 
     func snapshot(for camera: CarPlayCamera) -> UIImage? {
-        snapshots[camera.entityId]
+        stills.still(for: camera)
     }
 
     func play(_ camera: CarPlayCamera, completion: @escaping () -> Void) {
@@ -162,61 +139,6 @@ final class CarPlayCamerasViewModel {
         } catch {
             Current.Log.error("Failed to fetch entity registry for CarPlay cameras: \(error.localizedDescription)")
             return []
-        }
-    }
-
-    // MARK: - Stills
-
-    /// Loads the missing and outdated stills, first cards first, and shows each as soon as it's in.
-    private func refreshSnapshots() {
-        // The cards showing them need iOS 26.4.
-        guard #available(iOS 26.4, *) else { return }
-        snapshotTasks.forEach { $0.cancel() }
-        snapshotTasks = []
-
-        let now = Current.date()
-        pendingSnapshots = cameras.filter { camera in
-            guard camera.isAvailable else { return false }
-            guard let date = snapshotDates[camera.entityId] else { return true }
-            return now.timeIntervalSince(date) >= Self.snapshotInterval
-        }
-        guard let serverId = pendingSnapshots.first?.serverId,
-              let server = Current.servers.server(forServerIdentifier: serverId),
-              let api = Current.api(for: server) else { return }
-        snapshotTasks = (0 ..< Self.simultaneousSnapshots).map { _ in
-            Task { @MainActor [weak self, loadSnapshot] in
-                while !Task.isCancelled, let camera = self?.nextPendingSnapshot() {
-                    var image: UIImage?
-                    do {
-                        image = try await CarPlayCameraStillCache.scaledDown(loadSnapshot(api, camera.entityId))
-                    } catch {
-                        Current.Log.error("CarPlay failed to load a still of \(camera.entityId): \(error)")
-                    }
-                    guard !Task.isCancelled else { return }
-                    self?.finishSnapshot(image, for: camera)
-                }
-            }
-        }
-    }
-
-    private func nextPendingSnapshot() -> CarPlayCamera? {
-        pendingSnapshots.isEmpty ? nil : pendingSnapshots.removeFirst()
-    }
-
-    private func finishSnapshot(_ image: UIImage?, for camera: CarPlayCamera) {
-        snapshotDates[camera.entityId] = Current.date()
-        guard let image else { return }
-        snapshots[camera.entityId] = image
-        stillCache.store(image, for: camera)
-
-        let isRedrawScheduled = !entityIdsToRedraw.isEmpty
-        entityIdsToRedraw.insert(camera.entityId)
-        guard !isRedrawScheduled else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.redrawDelay) { [weak self] in
-            guard let self else { return }
-            let entityIds = entityIdsToRedraw
-            entityIdsToRedraw = []
-            templateProvider?.updateRows(containing: entityIds)
         }
     }
 }
