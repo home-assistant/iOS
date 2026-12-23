@@ -7,15 +7,15 @@ struct ServerIdentityConflictingServerTests {
     @Test func prefersTheInternalAddress() {
         let info = with(ServerInfo.fake()) {
             $0.remoteName = "Home"
-            $0.connection.set(address: URL(string: "http://homeassistant.local:8123/"), for: .internal)
+            $0.connection.set(address: URL(string: "http://homeassistant.invalid:8123/"), for: .internal)
             $0.connection.set(address: URL(string: "https://home.example.com"), for: .external)
         }
 
         let server = ServerIdentityConflictingServer(info: info)
 
         #expect(server.name == "Home")
-        #expect(server.address == "http://homeassistant.local:8123")
-        #expect(server.id == "Home|http://homeassistant.local:8123")
+        #expect(server.address == "http://homeassistant.invalid:8123")
+        #expect(server.id == "Home|http://homeassistant.invalid:8123")
     }
 
     @Test func fallsBackToTheExternalAddress() {

@@ -77,7 +77,7 @@ struct ConnectionErrorDetailsViewRenderTests {
             remoteUI: false,
             useCloud: false,
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123")
+            internalURL: URL(string: "http://homeassistant.invalid:8123")
         )
         render(ConnectionErrorDetailsView(server: server, error: PlainError.failed, expandMoreDetails: true))
     }
