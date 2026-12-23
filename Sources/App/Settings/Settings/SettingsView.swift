@@ -523,7 +523,7 @@ struct SettingsView: View {
         guard let hass else {
             return []
         }
-        return ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+        return NativeSettingsPage.listedGroups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
     }
 
     /// What the native home on screen says of its server and user, as it changes.

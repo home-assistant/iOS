@@ -12,7 +12,7 @@ enum NativeHomeSearchSettings {
     static let blueprintsIcon = MaterialDesignIcons.paletteSwatchIcon
 
     static func items(hass: HomeAssistantSnapshot) -> [DashboardSearchItem] {
-        let pages = ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+        let pages = NativeSettingsPage.listedGroups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
             .joined()
             .map { page in
                 DashboardSearchItem(
