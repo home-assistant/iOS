@@ -82,6 +82,40 @@ struct WidgetTodoListTimelineTests {
         #expect(missing.entries.first?.loadFailed == true)
     }
 
+    /// The timeline's only entry is dated now, so asking for a reload at its end would have WidgetKit
+    /// reload the widget nonstop, whether or not the list could be loaded.
+    @available(iOS 17, *)
+    @Test func everyTimelineWaitsBeforeReloading() async throws {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        Current.date = { now }
+        let expected = TimelineReloadPolicy.after(now.addingTimeInterval(15 * 60))
+
+        _ = try install(entities: []) { _ in .failure(widgetStubUnexpected) }
+        let unconfigured = await provider.timeline(for: .init(), in: TimelineContext())
+        #expect(unconfigured.policy == expected)
+
+        let (server, _) = try install(entities: [("todo-server", "todo.chores", "Chores")]) { _ in
+            .failure(widgetStubUnexpected)
+        }
+        let failed = await provider.timeline(for: .init(), in: TimelineContext())
+        #expect(failed.entries.first?.loadFailed == true)
+        #expect(failed.policy == expected)
+
+        Current.api(for: server)?.connection = WidgetStubConnection { _ in
+            .success(HAData(value: [
+                "changed_states": [String](),
+                "service_response": ["todo.chores": ["items": [[String: String]]()]],
+            ]))
+        }
+        let loaded = await provider.timeline(for: .init(), in: TimelineContext())
+        #expect(loaded.entries.first?.loadFailed == false)
+        #expect(loaded.policy == expected)
+
+        Current.servers = FakeServerManager()
+        let withoutServer = await provider.timeline(for: .init(), in: TimelineContext())
+        #expect(withoutServer.policy == expected)
+    }
+
     /// The snapshot is an empty list outside the gallery and the mocked list inside it.
     @available(iOS 17, *)
     @Test func theSnapshotIsOnlyFilledInTheGallery() async throws {
