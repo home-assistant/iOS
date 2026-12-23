@@ -41,6 +41,55 @@ struct SettingsViewHomeAssistantPagesTests {
         withExtendedLifetime(coordinator) {}
     }
 
+    /// A screen opened from the app's own settings lands on top of them, and going back returns to them.
+    @Test func aScreenOfTheAppsSettingsIsPushedOverThem() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let companionTitle = L10n.NativeHome.Settings.Companion.title
+        let root = driver.depth
+        let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
+        await #expect(driver.tapButton(titled: companion))
+        let pushedTheApps = await driver.waitUntil {
+            driver.depth == root + 1 && driver.topTitle == companionTitle
+        }
+        #expect(pushedTheApps)
+
+        await #expect(driver.tapButton(titled: SettingsItem.location.title))
+
+        let pushedTheScreen = await driver.waitUntil {
+            driver.depth == root + 2 && driver.topTitle == L10n.SettingsDetails.Location.title
+        }
+        #expect(pushedTheScreen, "On top: \(driver.topTitle ?? "-")")
+
+        await driver.pop()
+        let backToTheApps = await driver.waitUntil { driver.topTitle == companionTitle }
+        #expect(backToTheApps, "On top: \(driver.topTitle ?? "-")")
+    }
+
+    /// Behind their row, the app's own settings still present and search.
+    @Test func theAppsSettingsPresentAndSearchBehindTheirRow() async throws {
+        let (driver, _, coordinator) = await show(height: 6000)
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let companionTitle = L10n.NativeHome.Settings.Companion.title
+        let aboutTitle = L10n.Settings.NavigationBar.AboutButton.title
+        let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
+        await #expect(driver.tapButton(titled: companion))
+        let pushedTheApps = await driver.waitUntil { driver.topTitle == companionTitle }
+        #expect(pushedTheApps)
+
+        await #expect(driver.tapButton(titled: aboutTitle))
+        let presentedAbout = await driver.waitUntil { driver.presented != nil }
+        #expect(presentedAbout)
+        await driver.dismissPresented()
+
+        let allRows = driver.rows.count
+        await driver.search(SettingsItem.location.title)
+        let filtered = await driver.waitUntil { driver.rows.count < allRows }
+        #expect(filtered, "Rows: \(driver.rows.count) of \(allRows)")
+    }
+
     @Test func aPageTheAppDoesNotDrawIsSaid() async throws {
         let (driver, _, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
@@ -79,7 +128,7 @@ struct SettingsViewHomeAssistantPagesTests {
     }
 
     /// The settings over a native home whose server has answered, as an administrator.
-    private func show() async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
+    private func show(height: CGFloat = 1400) async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
         let viewModel = await NativeHomeStubServer.install(
             reply: NativeHomeStubServer.homeReply(components: ["conversation", "energy", "cloud", "zone"])
         ).loadedViewModel()
@@ -94,7 +143,7 @@ struct SettingsViewHomeAssistantPagesTests {
             )
             .environment(\.appSettingsPresenter, presenter)
             .injectingViewControllerProvider(),
-            size: CGSize(width: 390, height: 1400),
+            size: CGSize(width: 390, height: height),
             inNavigationStack: false
         )
         return (driver, viewModel, coordinator)

@@ -121,6 +121,32 @@ struct NativeTabBarNativeHomeTests {
         }
     }
 
+    /// The hinge sensors read a view on screen, and there is no web view's to read.
+    @available(iOS 26, *)
+    @Test func theHingeIsReadWithoutAWebView() async throws {
+        try await withNativeHome {
+            var frontends: [NativeHomeFrontend] = []
+            let driver = await SwiftUIScreenDriver.show(
+                HomeAssistantView(
+                    server: loopbackServer,
+                    initialPath: nil,
+                    onWebViewController: { _ in },
+                    onNativeFrontend: { frontends.append($0) }
+                ),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer {
+                frontends.first?.viewModel.stop()
+                driver.close()
+            }
+            let hasReader = await driver.waitUntil {
+                driver.views(of: UIView.self).contains { String(describing: type(of: $0)).contains("HingeReader") }
+            }
+            #expect(hasReader)
+        }
+    }
+
     @Test func theNativeHomesConfigurationIsOfferedWhileItIsOn() async throws {
         try await withNativeHome {
             let driver = await SwiftUIScreenDriver.show(AppLabsView(features: [.nativeHome]))
