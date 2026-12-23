@@ -600,6 +600,9 @@
 "carPlay.action.execute.in_progress" = "Executing...";
 "carPlay.action.intro.item.body" = "Tap to continue on your iPhone";
 "carPlay.action.intro.item.title" = "Create your first action";
+"carPlay.cameras.requirement.subtitle" = "Requires iOS 26.4 or later";
+"carPlay.cameras.video_not_supported.short" = "Video not supported";
+"carPlay.cameras.video_not_supported.title" = "Video is not supported in this CarPlay yet";
 "carPlay.config.quick_access.layout.grid_requirement.subtitle" = "Requires iOS 26 or later";
 "carPlay.config.quick_access.show_add_edit_buttons.footer" = "Show buttons to add and edit Quick Access items directly from the car.";
 "carPlay.config.quick_access.show_add_edit_buttons.title" = "Show Add and Edit buttons";
@@ -681,6 +684,7 @@
 "carPlay.navigation.button.previous" = "Previous";
 "carPlay.navigation.tab.actions" = "Actions";
 "carPlay.navigation.tab.areas" = "Areas";
+"carPlay.navigation.tab.cameras" = "Cameras";
 "carPlay.navigation.tab.domains" = "Control";
 "carPlay.navigation.tab.quick_access" = "Quick access";
 "carPlay.navigation.tab.settings" = "Settings";

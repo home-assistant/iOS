@@ -2142,6 +2142,18 @@ public enum L10n {
         }
       }
     }
+    public enum Cameras {
+      public enum Requirement {
+        /// Requires iOS 26.4 or later
+        public static var subtitle: String { return L10n.tr("Localizable", "carPlay.cameras.requirement.subtitle") }
+      }
+      public enum VideoNotSupported {
+        /// Video not supported
+        public static var short: String { return L10n.tr("Localizable", "carPlay.cameras.video_not_supported.short") }
+        /// Video is not supported in this CarPlay yet
+        public static var title: String { return L10n.tr("Localizable", "carPlay.cameras.video_not_supported.title") }
+      }
+    }
     public enum Config {
       public enum QuickAccess {
         public enum Layout {
@@ -2406,6 +2418,8 @@ public enum L10n {
         public static var actions: String { return L10n.tr("Localizable", "carPlay.navigation.tab.actions") }
         /// Areas
         public static var areas: String { return L10n.tr("Localizable", "carPlay.navigation.tab.areas") }
+        /// Cameras
+        public static var cameras: String { return L10n.tr("Localizable", "carPlay.navigation.tab.cameras") }
         /// Control
         public static var domains: String { return L10n.tr("Localizable", "carPlay.navigation.tab.domains") }
         /// Quick access

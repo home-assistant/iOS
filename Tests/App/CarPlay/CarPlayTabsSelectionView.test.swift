@@ -40,6 +40,7 @@ struct CarPlayTabsSelectionViewTests {
     @Test func rendersWithoutInactiveTabs() {
         let viewModel = CarPlayConfigurationViewModel()
         viewModel.updateTab(.domains, active: true)
+        viewModel.updateTab(.cameras, active: true)
         let host = CarPlaySwiftUIHost(NavigationStack { CarPlayTabsSelectionView(viewModel: viewModel) })
         defer { host.close() }
 
