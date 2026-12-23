@@ -112,7 +112,7 @@ final class NativeHomeRouter: ObservableObject {
     var currentViewPath: String {
         // Screens of the user's own dashboards and settings pages pushed on the same stack are not
         // views of the home.
-        path.last { !NativeHomePath.isDashboardRoute($0) && NativeConfigPage(route: $0) == nil }
+        path.last { !NativeHomePath.isDashboardRoute($0) && NativeSettingsPage(route: $0) == nil }
             ?? NativeHomePath.overview
     }
 
@@ -156,7 +156,8 @@ final class NativeHomeRouter: ObservableObject {
         }
         // An area that was removed takes its view with it. A settings page is not a view: it stays.
         let remaining = path.filter {
-            NativeHomePath.isDashboardRoute($0) || NativeConfigPage(route: $0) != nil || dataSource.hasView(atPath: $0)
+            NativeHomePath.isDashboardRoute($0) || NativeSettingsPage(route: $0) != nil || dataSource
+                .hasView(atPath: $0)
         }
         if remaining != path {
             path = remaining
@@ -286,10 +287,11 @@ final class NativeHomeRouter: ObservableObject {
                     return
                 }
                 // One of the settings' pages the app draws (a link to the logs, the developer
-                // tools): pushed over the page the app is on, with the entity the link names over it.
-                if let configPage = NativeConfigPage(address: page), dataSource.isAdmin {
+                // tools, a device): pushed over the page the app is on, with the entity the link
+                // names over it. The address is read in full: a registries' page reads its query.
+                if let settingsPage = NativeSettingsPage(address: address), dataSource.isAdmin {
                     dismissAll()
-                    push(route: configPage.route)
+                    push(route: settingsPage.route)
                     if let entityId {
                         context.perform(.moreInfo(entityId: entityId))
                     }
@@ -388,8 +390,9 @@ final class NativeHomeRouter: ObservableObject {
             onOpenSettings()
             return
         }
-        // One of the settings' pages the app draws: pushed over the screen it was opened from.
-        if let page = NativeConfigPage(address: address), dataSource?.isAdmin == true {
+        // One of the settings' pages the app draws: pushed over the screen it was opened from. The
+        // address is read in full: a registries' page reads its query (`?domain=`).
+        if let page = NativeSettingsPage(address: path), dataSource?.isAdmin == true {
             push(route: page.route)
             return
         }

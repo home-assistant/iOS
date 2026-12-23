@@ -76,6 +76,10 @@ extension NativeHomeViewModel: DashboardPanelsHost {
         serverClient.bootstrapProgress()
     }
 
+    func dataEntryFlow(_ request: DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        await serverClient.dataEntryFlow(request, language: context.presenter.language.identifier)
+    }
+
     /// The app keeps its servers in its own settings: logging out of one is done there.
     func logOut() {
         onLogOut?()

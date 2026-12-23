@@ -161,6 +161,117 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case debugConversation = "conversation/agent/homeassistant/debug"
     /// Changes how the server is set up: its name, location, units.
     case updateCoreConfiguration = "config/core/update"
+    /// What every integration is called and how it is set up, for the list of those to add.
+    case integrationDescriptions = "integration/descriptions"
+    /// The areas' and floors' editors: an area or a floor is made, changed, deleted, and their order set.
+    case createArea = "config/area_registry/create"
+    case updateArea = "config/area_registry/update"
+    case deleteArea = "config/area_registry/delete"
+    case reorderAreas = "config/area_registry/reorder"
+    case createFloor = "config/floor_registry/create"
+    case updateFloor = "config/floor_registry/update"
+    case deleteFloor = "config/floor_registry/delete"
+    case reorderFloors = "config/floor_registry/reorder"
+    /// The labels' and categories' editors.
+    case createLabel = "config/label_registry/create"
+    case updateLabel = "config/label_registry/update"
+    case deleteLabel = "config/label_registry/delete"
+    case createCategory = "config/category_registry/create"
+    case updateCategory = "config/category_registry/update"
+    case deleteCategory = "config/category_registry/delete"
+    /// The tags', people's and zones' editors.
+    case createTag = "tag/create"
+    case updateTag = "tag/update"
+    case deleteTag = "tag/delete"
+    case createPerson = "person/create"
+    case updatePerson = "person/update"
+    case deletePerson = "person/delete"
+    case createZone = "zone/create"
+    case updateZone = "zone/update"
+    case deleteZone = "zone/delete"
+    /// The users' page: a user is made, changed, deleted, and given a username and a password.
+    case createUser = "config/auth/create"
+    case updateUser = "config/auth/update"
+    case deleteUser = "config/auth/delete"
+    case createCredentials = "config/auth_provider/homeassistant/create"
+    case adminChangePassword = "config/auth_provider/homeassistant/admin_change_password"
+    case adminChangeUsername = "config/auth_provider/homeassistant/admin_change_username"
+    /// A device's page: its name, area and labels, deleting it, the devices linked to it and what it offers
+    /// automations.
+    case updateDevice = "config/device_registry/update"
+    case removeDevice = "config/device_registry/remove"
+    case linkedDevices = "config/device_registry/list_linked_devices"
+    case deviceTriggers = "device_automation/trigger/list"
+    case deviceConditions = "device_automation/condition/list"
+    case deviceActions = "device_automation/action/list"
+    /// Gives entities to voice assistants, or takes them back.
+    case exposeEntity = "homeassistant/expose_entity"
+    /// An integration's entries: one in full, its name and system options, disabling it, and its sub-entries.
+    case configEntry = "config_entries/get_single"
+    case updateConfigEntry = "config_entries/update"
+    case disableConfigEntry = "config_entries/disable"
+    case subentries = "config_entries/subentries/list"
+    case updateSubentry = "config_entries/subentries/update"
+    case deleteSubentry = "config_entries/subentries/delete"
+    /// Which integrations hand out diagnostics, and a path of the server signed to download them.
+    case diagnosticsHandlers = "diagnostics/list"
+    case diagnosticsHandler = "diagnostics/get"
+    case signPath = "auth/sign_path"
+    /// What an integration says of itself, and which integrations log at which level.
+    case manifest = "manifest/get"
+    case logInfo = "logger/log_info"
+    case setIntegrationLogLevel = "logger/integration_log_level"
+    /// The application credentials, and the integrations that take them.
+    case applicationCredentials = "application_credentials/list"
+    case applicationCredentialsConfig = "application_credentials/config"
+    case applicationCredentialsConfigEntry = "application_credentials/config_entry"
+    case createApplicationCredential = "application_credentials/create"
+    case deleteApplicationCredential = "application_credentials/delete"
+    /// The helpers with a form of their own: each kind is listed, made, changed and deleted by its domain.
+    case inputBooleans = "input_boolean/list"
+    case createInputBoolean = "input_boolean/create"
+    case updateInputBoolean = "input_boolean/update"
+    case deleteInputBoolean = "input_boolean/delete"
+    case inputButtons = "input_button/list"
+    case createInputButton = "input_button/create"
+    case updateInputButton = "input_button/update"
+    case deleteInputButton = "input_button/delete"
+    case inputTexts = "input_text/list"
+    case createInputText = "input_text/create"
+    case updateInputText = "input_text/update"
+    case deleteInputText = "input_text/delete"
+    case inputNumbers = "input_number/list"
+    case createInputNumber = "input_number/create"
+    case updateInputNumber = "input_number/update"
+    case deleteInputNumber = "input_number/delete"
+    case inputDatetimes = "input_datetime/list"
+    case createInputDatetime = "input_datetime/create"
+    case updateInputDatetime = "input_datetime/update"
+    case deleteInputDatetime = "input_datetime/delete"
+    case inputSelects = "input_select/list"
+    case createInputSelect = "input_select/create"
+    case updateInputSelect = "input_select/update"
+    case deleteInputSelect = "input_select/delete"
+    case counters = "counter/list"
+    case createCounter = "counter/create"
+    case updateCounter = "counter/update"
+    case deleteCounter = "counter/delete"
+    case timers = "timer/list"
+    case createTimer = "timer/create"
+    case updateTimer = "timer/update"
+    case deleteTimer = "timer/delete"
+    case schedules = "schedule/list"
+    case createSchedule = "schedule/create"
+    case updateSchedule = "schedule/update"
+    case deleteSchedule = "schedule/delete"
+    /// Deletes a picture that was uploaded for an area or a person.
+    case deleteImage = "image/delete"
+
+    /// The commands that carry a password, a secret or a key: of what they send, only the
+    /// command's name is ever logged.
+    public static let unloggedCommands: Set<DashboardServerCommand> = [
+        .changePassword, .createCredentials, .adminChangePassword, .createApplicationCredential,
+    ]
 
     /// Whether the command changes something on the server, rather than only reading it.
     ///
@@ -173,7 +284,19 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .moveTodoItem, .createCalendarEvent, .updateCalendarEvent, .deleteCalendarEvent, .setFrontendUserData,
              .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
              .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
-             .updateCoreConfiguration, .updateOwnProfile:
+             .updateCoreConfiguration, .updateOwnProfile,
+             .createArea, .updateArea, .deleteArea, .reorderAreas, .createFloor, .updateFloor, .deleteFloor,
+             .reorderFloors, .createLabel, .updateLabel, .deleteLabel, .createCategory, .updateCategory,
+             .deleteCategory, .createTag, .updateTag, .deleteTag, .createPerson, .updatePerson, .deletePerson,
+             .createZone, .updateZone, .deleteZone, .createUser, .updateUser, .deleteUser, .createCredentials,
+             .adminChangePassword, .adminChangeUsername, .updateDevice, .removeDevice, .exposeEntity,
+             .updateConfigEntry, .disableConfigEntry, .updateSubentry, .deleteSubentry, .setIntegrationLogLevel,
+             .createApplicationCredential, .deleteApplicationCredential, .createInputBoolean, .updateInputBoolean,
+             .deleteInputBoolean, .createInputButton, .updateInputButton, .deleteInputButton, .createInputText,
+             .updateInputText, .deleteInputText, .createInputNumber, .updateInputNumber, .deleteInputNumber,
+             .createInputDatetime, .updateInputDatetime, .deleteInputDatetime, .createInputSelect,
+             .updateInputSelect, .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer,
+             .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
              .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
@@ -185,7 +308,11 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .fullEntityRegistry, .configEntries, .labelRegistry, .categoryRegistry, .tags, .persons, .zones, .users,
              .automationConfiguration, .systemLog, .network, .networkURLs, .hardwareInfo, .databaseUsage,
              .backupInfo, .analytics, .assistPipelines, .exposedEntities, .services, .statisticIds,
-             .validateStatistics, .debugConversation, .integrationSetupInfo:
+             .validateStatistics, .debugConversation, .integrationDescriptions, .integrationSetupInfo,
+             .linkedDevices, .deviceTriggers, .deviceConditions, .deviceActions, .configEntry, .subentries,
+             .diagnosticsHandlers, .diagnosticsHandler, .signPath, .manifest, .logInfo, .applicationCredentials,
+             .applicationCredentialsConfig, .applicationCredentialsConfigEntry, .inputBooleans, .inputButtons,
+             .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules:
             return false
         }
     }

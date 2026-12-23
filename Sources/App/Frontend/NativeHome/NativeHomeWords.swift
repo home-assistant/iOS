@@ -13,6 +13,7 @@ import Shared
 @MainActor
 final class NativeHomeWords {
     let panel: DashboardPanelStrings
+    let registries: RegistriesStrings
 
     /// Whether these were made while the translations' keys were shown in place of their text.
     let showsTranslationKeys: Bool
@@ -22,9 +23,14 @@ final class NativeHomeWords {
 
     private static var made: NativeHomeWords?
 
+    /// What the server calls the device classes, once its translations are read: the app has no
+    /// words of its own for them.
+    private static var deviceClassName: (@Sendable (_ domain: String, _ deviceClass: String) -> String)?
+
     private init(showsTranslationKeys: Bool) {
         self.showsTranslationKeys = showsTranslationKeys
         self.panel = .app
+        self.registries = .app
     }
 
     /// The words as the app says them now.
@@ -38,7 +44,22 @@ final class NativeHomeWords {
             return made
         }
         let words = NativeHomeWords(showsTranslationKeys: showingTranslationKeys)
+        if let deviceClassName {
+            words.registries.entities.deviceClassName = deviceClassName
+        }
         made = words
         return words
+    }
+
+    /// Names the device classes as the server does, in the user's language, and in English those
+    /// it has no word for.
+    static func nameDeviceClasses(in translations: [String: String]) {
+        guard !translations.isEmpty else { return }
+        let name: @Sendable (String, String) -> String = { domain, deviceClass in
+            translations["component.\(domain).entity_component.\(deviceClass).name"]
+                ?? RegistriesEntityStrings.englishDeviceClassName(domain: domain, deviceClass: deviceClass)
+        }
+        deviceClassName = name
+        made?.registries.entities.deviceClassName = name
     }
 }

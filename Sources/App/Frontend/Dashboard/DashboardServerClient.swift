@@ -666,6 +666,67 @@ struct DashboardServerClient {
         }
     }
 
+    // MARK: - Data entry flows
+
+    /// Asks what the pages that run data entry flows ask: a flow's step over REST through the
+    /// flows' hidden App Intent, the integrations to add, or a flow's words in `language`.
+    func dataEntryFlow(
+        _ request: DataEntryFlowServerRequest,
+        language: String
+    ) async -> Result<HADashboardValue, DashboardPanelError> {
+        do {
+            let reply: String?
+            switch request {
+            case .integrationDescriptions:
+                reply = try await ConfigPanelAppIntent(
+                    serverId: serverId,
+                    command: .integrationDescriptions,
+                    dataJSON: "{}"
+                ).perform().value
+            case let .translations(category, integrations):
+                reply = try await GetFrontendTranslationsAppIntent(
+                    serverId: serverId,
+                    language: language,
+                    category: category,
+                    integrations: integrations
+                ).perform().value
+            case .create, .fetch, .submit, .delete, .flowHandlers:
+                // The intent refuses a request that is none of the flows'.
+                reply = try await DataEntryFlowAppIntent(
+                    serverId: serverId,
+                    method: request.method?.rawValue ?? "",
+                    path: request.path ?? "",
+                    bodyJSON: request.body?.jsonText ?? "{}"
+                ).perform().value
+            }
+            return .success(HADashboardValue(jsonText: reply) ?? .null)
+        } catch {
+            Current.Log.error("Dashboard: a data entry flow's request failed: \(Self.loggedReason(error))")
+            return .failure(DashboardPanelError(message: Self.flowErrorMessage(error)))
+        }
+    }
+
+    /// What the server said went wrong with a flow's request: the `message` of the JSON it answers
+    /// a refused request with (`Invalid handler specified`), else the error's own description.
+    nonisolated static func flowErrorMessage(_ error: Error) -> String {
+        if case let HomeAssistantRESTError.unacceptableStatus(_, body) = error,
+           let body, let value = HADashboardValue(jsonText: body),
+           let message = value["message"]?.stringValue, !message.isEmpty {
+            return message
+        }
+        return error.localizedDescription
+    }
+
+    /// What is logged of a request that failed: the server can quote what it refused, a password
+    /// among it, in its answer, so of an answer only its status or its code is logged.
+    nonisolated static func loggedReason(_ error: Error) -> String {
+        switch error {
+        case let HomeAssistantRESTError.unacceptableStatus(code, _): "HTTP \(code)"
+        case let HAError.external(refusal): refusal.code
+        default: "\(error)"
+        }
+    }
+
     // MARK: - System and developer tools
 
     /// Reads what a system page shows, or asks the server to do what it offers, through the
