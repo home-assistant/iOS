@@ -157,7 +157,6 @@ struct BarcodeScannerModelTests {
         #expect(connection.videoOrientation == (supported ? .portrait : .landscapeRight))
     }
 
-    @available(iOS 17, *)
     @Test(arguments: [false, true])
     func theConnectionTurnsOnlyByAnAngleItSupports(_ supported: Bool) {
         let connection = FakeConnection(isVideoOrientationSupported: supported)
