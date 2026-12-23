@@ -107,13 +107,14 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
     case quickAccess
     case areas
     case domains
+    case cameras
     case settings
     /// A Quick Access folder promoted to its own tab; references the folder `MagicItem.id`.
     case folder(folderId: String)
 
     /// The fixed, built-in tabs. Folder tabs are user-created and are enumerated from the
     /// configuration's Quick Access folders instead.
-    public static var allCases: [CarPlayTab] { [.quickAccess, .areas, .domains, .settings] }
+    public static var allCases: [CarPlayTab] { [.quickAccess, .areas, .domains, .cameras, .settings] }
 
     public init?(rawValue: String) {
         switch rawValue {
@@ -123,6 +124,8 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             self = .areas
         case "domains":
             self = .domains
+        case "cameras":
+            self = .cameras
         case "settings":
             self = .settings
         default:
@@ -139,6 +142,8 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             return "areas"
         case .domains:
             return "domains"
+        case .cameras:
+            return "cameras"
         case .settings:
             return "settings"
         case let .folder(folderId):
@@ -178,6 +183,8 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             return L10n.CarPlay.Navigation.Tab.areas
         case .domains:
             return L10n.CarPlay.Navigation.Tab.domains
+        case .cameras:
+            return L10n.CarPlay.Navigation.Tab.cameras
         case .settings:
             return L10n.CarPlay.Navigation.Tab.settings
         case .folder:

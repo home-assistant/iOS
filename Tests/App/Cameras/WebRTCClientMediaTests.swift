@@ -17,6 +17,12 @@ final class WebRTCClientMediaTests: XCTestCase {
         ])
     }
 
+    func testTheVideoOnlyClientLeavesTheAudioOut() throws {
+        XCTAssertEqual(try offeredMedia(for: .videoOnly), [
+            .init(kind: "video", direction: "recvonly"),
+        ])
+    }
+
     func testTheMicrophoneClientOnlySendsAudio() throws {
         XCTAssertEqual(try offeredMedia(for: .microphone), [
             .init(kind: "audio", direction: "sendonly"),
@@ -46,6 +52,7 @@ final class WebRTCClientMediaTests: XCTestCase {
 
     func testOnlyClientsThatSendAudioRecordTheMicrophone() {
         XCTAssertFalse(WebRTCClientMedia.playback.recordsMicrophone)
+        XCTAssertFalse(WebRTCClientMedia.videoOnly.recordsMicrophone)
         XCTAssertTrue(WebRTCClientMedia.microphone.recordsMicrophone)
     }
 
