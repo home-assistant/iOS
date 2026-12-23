@@ -22,7 +22,7 @@ struct WebViewRestorationTypeTests {
     @Test func anActivityRestoresItsPageAndServer() throws {
         try withServers { servers in
             let server = try #require(servers.all.first)
-            let url = try #require(URL(string: "http://homeassistant.local:8123/lovelace/1"))
+            let url = try #require(URL(string: "http://homeassistant.invalid:8123/lovelace/1"))
             let activity = NSUserActivity(activityType: "restore")
             activity.userInfo = [
                 RestorableStateKey.lastURL.rawValue: url,
@@ -45,7 +45,7 @@ struct WebViewRestorationTypeTests {
     @Test func aCoderRestoresItsPageAndServer() throws {
         try withServers { servers in
             let server = try #require(servers.all.first)
-            let url = try #require(URL(string: "http://homeassistant.local:8123/energy"))
+            let url = try #require(URL(string: "http://homeassistant.invalid:8123/energy"))
             let archiver = NSKeyedArchiver(requiringSecureCoding: true)
             archiver.encode(url as NSURL, forKey: RestorableStateKey.lastURL.rawValue)
             archiver.encode(server.identifier.rawValue as NSString, forKey: RestorableStateKey.server.rawValue)

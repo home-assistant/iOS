@@ -261,7 +261,7 @@ final class OnboardingAuthStepDeviceNamingTests: XCTestCase {
     }
 
     func testSigningInAtAnAddressSavedServersShareTakesNoneOfTheirDevices() throws {
-        let address = URL(string: "http://homeassistant.local:8123")
+        let address = URL(string: "http://homeassistant.invalid:8123")
         let home = Server.fake(identifier: "home") { $0.connection.set(address: address, for: .internal) }
         let cabin = Server.fake(identifier: "cabin") { $0.connection.set(address: address, for: .internal) }
 

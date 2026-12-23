@@ -323,7 +323,7 @@ struct NativeHomeViewModelDashboardPanelsHostTests {
         let absolute = await viewModel.serverURL("https://cdn.example/a.png")
         #expect(absolute?.absoluteString == "https://cdn.example/a.png")
         let relative = await viewModel.serverURL("/local/a.png")
-        #expect(relative?.absoluteString == "http://homeassistant.local:8123/local/a.png")
+        #expect(relative?.absoluteString == "http://homeassistant.invalid:8123/local/a.png")
         #expect(DashboardPanelStrings.app.profileSessionsConfirmDisableExpirationText("iPhone").contains("iPhone"))
     }
 

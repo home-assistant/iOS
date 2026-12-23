@@ -36,7 +36,7 @@ final class NotificationManagerLocalPushInterfaceExtensionTests: XCTestCase {
         server.update { info in
             info.connection.isLocalPushEnabled = true
             info.connection.internalSSIDs = ["Home"]
-            info.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .internal)
+            info.connection.set(address: URL(string: "http://homeassistant.invalid:8123"), for: .internal)
         }
         return server
     }
