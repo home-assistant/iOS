@@ -13,7 +13,13 @@ struct NativeHomeSheetView: View {
 
     var body: some View {
         NavigationStack(path: viewModel.router.binding(\.sheetPath)) {
-            NativeHomeDestinationView(viewModel: viewModel, route: sheet.route, isHomeRoot: false, showsMenu: false) {
+            NativeHomeDestinationView(
+                viewModel: viewModel,
+                route: sheet.route,
+                isHomeRoot: false,
+                showsMenu: false,
+                isSheetRoot: true
+            ) {
                 closeButton
             }
             .navigationDestination(for: String.self) { route in

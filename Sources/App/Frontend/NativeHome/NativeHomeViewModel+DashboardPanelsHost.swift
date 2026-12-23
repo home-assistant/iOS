@@ -49,10 +49,12 @@ extension NativeHomeViewModel: DashboardPanelsHost {
     }
 
     /// Reads or changes what the profile shows. Once the user's language, formats or theme are
-    /// saved, everything the pages are drawn from is read again, as the server now holds it.
+    /// saved, or their own name or picture, everything the pages are drawn from is read again, as the
+    /// server now holds it.
     func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
         let result = await serverClient.profile(request)
-        if case .success = result, request.changesHowPagesAreDrawn {
+        let changesUser = if case .updateOwnProfile = request { true } else { false }
+        if case .success = result, request.changesHowPagesAreDrawn || changesUser {
             await reload()
         }
         return result
@@ -68,6 +70,14 @@ extension NativeHomeViewModel: DashboardPanelsHost {
 
     func events(ofType eventType: String) -> AsyncStream<HADashboardValue> {
         serverClient.events(ofType: eventType)
+    }
+
+    func bootstrapProgress() -> AsyncStream<HADashboardValue> {
+        serverClient.bootstrapProgress()
+    }
+
+    func dataEntryFlow(_ request: DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        await serverClient.dataEntryFlow(request, language: context.presenter.language.identifier)
     }
 
     /// The app keeps its servers in its own settings: logging out of one is done there.

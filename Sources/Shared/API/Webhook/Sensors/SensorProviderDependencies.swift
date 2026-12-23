@@ -7,10 +7,12 @@ public protocol SensorProviderUpdateSignaler: AnyObject {
 
 public class SensorProviderDependencies {
     var updateSignalHandler: (SensorProvider.Type) -> Void = { _ in }
-    private let updateSignalers = HAProtected<[String: [SensorProviderUpdateSignaler]]>(value: [:])
+    private let updateSignalers = HAProtected<[ObjectIdentifier: [SensorProviderUpdateSignaler]]>(value: [:])
 
-    private func key(for sensorProvider: SensorProvider) -> String {
-        String(describing: type(of: sensorProvider))
+    /// The provider's type itself, not its name: writing a type's name out is slow the first time
+    /// for each type, and every provider is asked on the main thread while the app launches.
+    private func key(for sensorProvider: SensorProvider) -> ObjectIdentifier {
+        ObjectIdentifier(type(of: sensorProvider))
     }
 
     func existingSignaler<SignalerType: SensorProviderUpdateSignaler>(

@@ -111,7 +111,12 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 // Another player's address opens on that player.
                 .id(address)
             case .profile:
-                DashboardProfilePage(host: viewModel, address: address, title: title) {
+                // It is called by the user's name, which they may change on it.
+                DashboardProfilePage(
+                    host: viewModel,
+                    address: address,
+                    title: viewModel.context.hass.user?.name ?? title
+                ) {
                     barItems
                 } menuItems: {
                     menuItem
@@ -138,7 +143,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
             }
         }
         // The built-in pages read their words where they start, above what each puts around itself.
-        .environment(\.dashboardPanelStrings, .app)
+        .environment(\.dashboardPanelStrings, NativeHomeWords.current.panel)
         .task(id: userDashboardPath) {
             if let userDashboardPath {
                 await viewModel.loadDashboard(urlPath: userDashboardPath)

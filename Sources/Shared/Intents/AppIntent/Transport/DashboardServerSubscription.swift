@@ -23,4 +23,7 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case timerListItems = "timer_list/item/subscribe"
     /// The events of a type the server fires, or of every type, as the developer tools listen.
     case events = "subscribe_events"
+    /// How far the server's startup has come: the step it is in, the integrations set up and the
+    /// ones being set up, again whenever that changes. A server from before 2026.12 refuses it.
+    case bootstrapProgress = "subscribe_bootstrap_progress"
 }

@@ -16,6 +16,8 @@ struct NativeTabBarMorePage: View {
             }
         }
         .modifier(NativeHomeChrome(viewModel: viewModel.nativeHome, level: .cover))
+        // What the pages say about their server, which the tab bar under the cover cannot.
+        .modifier(NativeHomeStatusAccessoryModifier(viewModel: viewModel.nativeHome, level: .cover))
         .tint(viewModel.accentColor)
     }
 }

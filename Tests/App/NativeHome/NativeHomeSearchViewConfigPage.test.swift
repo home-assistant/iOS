@@ -33,8 +33,8 @@ struct NativeHomeSearchViewConfigPageTests {
         #expect(leftTab)
         // Over a page that shows no pushed screens it opens in a sheet of its own.
         let pushed = await driver.waitUntil {
-            viewModel.router.path.contains(NativeConfigPage.areas.route)
-                || viewModel.router.areaSheet?.route == NativeConfigPage.areas.route
+            viewModel.router.path.contains(NativeSettingsPage.registries(.areas).route)
+                || viewModel.router.areaSheet?.route == NativeSettingsPage.registries(.areas).route
         }
         #expect(pushed)
     }

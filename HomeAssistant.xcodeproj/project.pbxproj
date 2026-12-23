@@ -810,6 +810,7 @@
 				AppIntents/Dashboard/BrowseMediaAppIntent.swift,
 				AppIntents/Dashboard/ChangeCalendarEventAppIntent.swift,
 				AppIntents/Dashboard/ConfigPanelAppIntent.swift,
+				AppIntents/Dashboard/DataEntryFlowAppIntent.swift,
 				AppIntents/Dashboard/DashboardServerAppIntent.swift,
 				AppIntents/Dashboard/GetAddonIngressAppIntent.swift,
 				AppIntents/Dashboard/GetAreaRegistryAppIntent.swift,
@@ -849,6 +850,9 @@
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
 				AppIntents/Dashboard/ProfileAppIntent.swift,
 				AppIntents/Dashboard/RecorderStatisticsAppIntent.swift,
+				AppIntents/Dashboard/RegistriesAppIntent.swift,
+				AppIntents/Dashboard/RegistriesRESTAppIntent.swift,
+				AppIntents/Dashboard/RegistriesRESTRefusal.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
@@ -6521,7 +6525,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.7;
+				minimumVersion = 0.10.1;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -6545,7 +6549,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.7.6;
+				minimumVersion = 0.34.1;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

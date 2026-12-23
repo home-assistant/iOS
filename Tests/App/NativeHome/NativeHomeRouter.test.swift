@@ -42,12 +42,9 @@ struct NativeHomeRouterTests {
     @Test func aPageWithNoNativeVersionIsSaidAndNothingElseHappens() {
         let fixture = makeFixture()
 
-        fixture.router.openPage("/config/integrations/dashboard/add?brand=hue")
+        fixture.router.openPage("/hacs?search=motion")
 
-        #expect(
-            fixture.router.unsupportedAction?.message
-                == L10n.NativeHome.Unsupported.page("/config/integrations/dashboard/add")
-        )
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
         #expect(fixture.moves().isEmpty)
         #expect(fixture.router.path.isEmpty)
     }
@@ -70,9 +67,10 @@ struct NativeHomeRouterTests {
         fixture.router.openPage("/config/integrations/integration/hue")
 
         #expect(fixture.router.path == [
-            NativeConfigPage.device("abc123").route,
-            NativeConfigPage.integration("hue").route,
+            "registries:/config/devices/device/abc123",
+            "registries:/config/integrations/integration/hue",
         ])
+        #expect(NativeSettingsPage(route: fixture.router.path[0]) == .registries(.device(deviceId: "abc123")))
         #expect(fixture.router.unsupportedAction == nil)
         #expect(fixture.moves().isEmpty)
     }
@@ -86,7 +84,7 @@ struct NativeHomeRouterTests {
 
         fixture.router.dashboardDidChange()
 
-        #expect(fixture.router.path == ["lights", NativeConfigPage.areas.route])
+        #expect(fixture.router.path == ["lights", NativeSettingsPage.registries(.areas).route])
     }
 
     @Test func aPageOfTheSettingsIsNotForSomeoneWhoIsNotAnAdministrator() {
@@ -163,7 +161,7 @@ struct NativeHomeRouterTests {
 
         // Inside the sheet, the next one is pushed there.
         fixture.router.openPage("/config/areas")
-        #expect(fixture.router.sheetPath == [NativeConfigPage.areas.route])
+        #expect(fixture.router.sheetPath == [NativeSettingsPage.registries(.areas).route])
     }
 
     /// A web page shows the router's stack, as a dashboard does: a settings page opened over it is
@@ -176,6 +174,48 @@ struct NativeHomeRouterTests {
 
         #expect(fixture.router.path == [NativeConfigPage.updates.route])
         #expect(fixture.router.areaSheet == nil)
+    }
+
+    /// On the More tab's list no page is on screen (a link closes the page that was over the
+    /// list): a settings page a link leads to opens in a sheet over the list, where the stack of
+    /// the page the app is on would not be seen until that page was opened again.
+    @Test func aLinkToASettingsPageWhileNoPageIsOnScreenOpensInASheet() async {
+        let fixture = makeFixture(address: "/home")
+        var isOnScreen = false
+        fixture.router.isPageOnScreen = { isOnScreen }
+
+        fixture.router.open(address: "/config/areas")
+        await settle()
+
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.areaSheet?.route == NativeSettingsPage.registries(.areas).route)
+        #expect(fixture.router.areaSheet?.sourceID == nil)
+        #expect(fixture.moves().isEmpty)
+
+        // What the sheet's page leads to is pushed inside the sheet.
+        fixture.router.openPage("/config/updates")
+        #expect(fixture.router.sheetPath == [NativeConfigPage.updates.route])
+        #expect(fixture.router.path.isEmpty)
+
+        // With the page back on screen, its stack is what shows a settings page again.
+        fixture.router.areaSheet = nil
+        isOnScreen = true
+        fixture.router.open(address: "/config/areas")
+        await settle()
+        #expect(fixture.router.path == [NativeSettingsPage.registries(.areas).route])
+        #expect(fixture.router.areaSheet == nil)
+    }
+
+    /// A tap on a row that leads to a settings page, from something shown over the More tab's
+    /// list (the search), is no different from a link.
+    @Test func aSettingsPageAskedForWhileNoPageIsOnScreenOpensInASheet() {
+        let fixture = makeFixture(address: "/lovelace/rooms")
+        fixture.router.isPageOnScreen = { false }
+
+        fixture.router.openPage("/config/updates")
+
+        #expect(fixture.router.path.isEmpty)
+        #expect(fixture.router.areaSheet?.route == NativeConfigPage.updates.route)
     }
 
     @Test func aNavigateActionToAPageWithNoNativeVersionIsSaid() {
@@ -238,6 +278,37 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.areaSheet?.route == "areas-kitchen")
     }
 
+    @Test func anAreasCardOnOneOfTheUsersDashboardsOpensItsAreaInASheetToo() async {
+        let fixture = makeFixture(address: "/lovelace/rooms")
+        fixture.context.lastTapSource = "card/area-kitchen"
+
+        fixture.router.navigate(to: "areas-kitchen", from: .card)
+        await settle()
+
+        #expect(fixture.router.areaSheet?.route == "areas-kitchen")
+        // Out of the card that was tapped, which is what makes it grow out of it.
+        #expect(fixture.router.areaSheet?.sourceID == "card/area-kitchen")
+        #expect(fixture.router.path.isEmpty)
+
+        // From a heading it is pushed, as on the home, and any other view of the home still is.
+        fixture.router.areaSheet = nil
+        fixture.router.navigate(to: "areas-kitchen", from: .heading)
+        fixture.router.navigate(to: "lights")
+        await settle()
+        #expect(fixture.router.areaSheet == nil)
+        #expect(fixture.router.path == ["areas-kitchen", "lights"])
+    }
+
+    @Test func anAreaFromAPageThatIsNotADashboardIsPushed() async {
+        let fixture = makeFixture(address: "/energy")
+
+        fixture.router.navigate(to: "areas-kitchen", from: .card)
+        await settle()
+
+        #expect(fixture.router.areaSheet == nil)
+        #expect(fixture.router.path == ["areas-kitchen"])
+    }
+
     @Test func theOverviewFromAnotherDashboardIsTheHomePage() {
         let fixture = makeFixture(address: "/lovelace/rooms")
 
@@ -280,7 +351,7 @@ struct NativeHomeRouterTests {
     }
 
     @Test func everyFeatureWithNoNativeVersionHasAName() {
-        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["device_page", "edit_dashboard"])
+        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["edit_dashboard"])
         for feature in NativeHomeUnavailableFeature.allCases {
             #expect(!feature.name.isEmpty)
         }
@@ -336,20 +407,17 @@ struct NativeHomeRouterTests {
     @Test func aLinkToAPageWithNoNativeVersionIsSaidAndTheAppStaysWhereItIs() async {
         let fixture = makeFixture()
 
-        fixture.router.open(address: "/config/automation/edit/1700000000001")
+        fixture.router.open(address: "/hacs")
         await settle()
 
         #expect(fixture.moves().isEmpty)
-        #expect(
-            fixture.router.unsupportedAction?.message
-                == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
-        )
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
     }
 
     @Test func aRememberedPageIsShownAgainWhenTheAppDrawsItAndIsNotSaidWhenItDoesNot() async {
         let fixture = makeFixture()
 
-        fixture.router.restore(address: "/config/automation/edit/1700000000001")
+        fixture.router.restore(address: "/hacs")
         fixture.router.restore(address: "/generated")
         await settle()
 
@@ -406,7 +474,7 @@ struct NativeHomeRouterTests {
         let fixture = makeFixture()
         fixture.dataSource.knowsThePages = false
 
-        fixture.router.open(address: "/config/automation/edit/1700000000001")
+        fixture.router.open(address: "/hacs")
         await settle()
         #expect(fixture.router.unsupportedAction == nil)
 
@@ -414,10 +482,7 @@ struct NativeHomeRouterTests {
         fixture.router.dashboardDidChange()
         await settle()
 
-        #expect(
-            fixture.router.unsupportedAction?.message
-                == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
-        )
+        #expect(fixture.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
     }
 
     // MARK: - The built-in pages
