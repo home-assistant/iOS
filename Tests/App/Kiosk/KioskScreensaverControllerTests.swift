@@ -173,6 +173,68 @@ final class KioskScreensaverControllerTests: XCTestCase {
         XCTAssertEqual(brightness, 0.8, accuracy: 0.001)
     }
 
+    func testWindowScopedCameraOverlayOnlyAffectsItsOwnScreensaverController() throws {
+        try database.write { db in
+            var settings = KioskSettings()
+            settings.enabled = true
+            settings.screensaver.enabled = true
+            settings.screensaver.timeToStart = .seconds30
+            try settings.insert(db, onConflict: .replace)
+        }
+        kiosk = KioskModeManager()
+
+        let windowA = NSObject()
+        let windowB = NSObject()
+        let windowASource = ObjectIdentifier(windowA)
+        let windowBSource = ObjectIdentifier(windowB)
+        let controllerA = KioskScreensaverController(kiosk: kiosk, cameraOverlaySource: windowASource)
+        let controllerB = KioskScreensaverController(kiosk: kiosk, cameraOverlaySource: windowBSource)
+        waitUntil("both screensaver controllers loaded settings") {
+            controllerA.screensaver.enabled && controllerB.screensaver.enabled
+        }
+
+        controllerA.show()
+        controllerB.show()
+        XCTAssertTrue(controllerA.isActive)
+        XCTAssertTrue(controllerB.isActive)
+
+        kiosk.setCameraOverlayVisible(true, source: windowASource)
+        waitUntil("window A screensaver dismissed by its own camera") { !controllerA.isActive }
+
+        XCTAssertFalse(controllerA.isActive)
+        XCTAssertFalse(controllerA.isIdleTimerArmed)
+        XCTAssertTrue(controllerB.isActive)
+
+        kiosk.setCameraOverlayVisible(false, source: windowASource)
+        waitUntil("window A idle timer rearmed after camera dismissed") { controllerA.isIdleTimerArmed }
+        XCTAssertTrue(controllerB.isActive)
+
+        // Calling setCameraOverlayVisible(false, source:) again is a no-op.
+        kiosk.setCameraOverlayVisible(false, source: windowASource)
+        XCTAssertFalse(kiosk.isCameraOverlayVisible)
+
+        // Unscoped controller with observeAggregateCameraOverlayWhenUnscoped == false ignores aggregate overlays
+        // until bound to its own window source via setCameraOverlaySource(_:).
+        let deferredController = KioskScreensaverController(
+            kiosk: kiosk,
+            observeAggregateCameraOverlayWhenUnscoped: false
+        )
+        waitUntil("deferred controller loaded settings") { deferredController.screensaver.enabled }
+        deferredController.show()
+        XCTAssertTrue(deferredController.isActive)
+
+        kiosk.setCameraOverlayVisible(true, source: windowBSource)
+        pumpMainQueue(for: 0.1)
+        XCTAssertTrue(deferredController.isActive)
+
+        // Binding to window B immediately suppresses the screensaver; setting the same source again is a no-op.
+        deferredController.setCameraOverlaySource(windowBSource)
+        deferredController.setCameraOverlaySource(windowBSource)
+        waitUntil("deferred controller dismissed after binding to window B") { !deferredController.isActive }
+        kiosk.setCameraOverlayVisible(false, source: windowBSource)
+        _ = (windowA, windowB)
+    }
+
     /// iOS does not always carry out a brightness change: when the screen did not follow the dim request,
     /// the periodic check dims it again, and the original brightness still comes back on dismissal.
     func testPeriodicCheckDimsAgainWhenTheScreenDidNotFollow() throws {

@@ -6,10 +6,16 @@ import UIKit
 /// only need this much of whichever is on screen.
 protocol AppOverlayPresenter: AnyObject {
     var server: Server { get }
+    var cameraOverlayPresenter: CameraOverlayPresenter { get }
     /// What is presented over the frontend right now, if anything.
     var overlayedController: UIViewController? { get }
     /// The window the frontend is in.
     var presentationWindow: UIWindow? { get }
     func presentOverlayController(controller: UIViewController, animated: Bool)
     func dismissOverlayController(animated: Bool, completion: (() -> Void)?)
+}
+
+extension AppOverlayPresenter {
+    /// The native home shares the iOS player. Mac web views supply their window's presenter.
+    var cameraOverlayPresenter: CameraOverlayPresenter { .shared }
 }

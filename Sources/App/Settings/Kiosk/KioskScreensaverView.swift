@@ -15,6 +15,10 @@ struct KioskScreensaverView: View {
             PixelShiftContainer(enabled: settings.pixelShiftEnabled && settings.mode == .clock) {
                 content
             }
+
+            if Current.isCatalyst {
+                MacInputWakeOverlay(onWake: onWake)
+            }
         }
         // The whole screensaver is edge to edge so the clock centers on the display, not on the
         // safe area a camera or vertical bar (iPhone Duo) leaves.
@@ -164,7 +168,7 @@ final class KioskScreensaverController: ObservableObject {
         didSet {
             guard oldValue != isActive else { return }
             // Mirror visibility into the shared kiosk manager so the kiosk screensaver sensor can report it.
-            kiosk.setScreensaverVisible(isActive)
+            kiosk.setScreensaverVisible(isActive, source: ObjectIdentifier(self))
         }
     }
 
@@ -175,6 +179,9 @@ final class KioskScreensaverController: ObservableObject {
     }
 
     private let kiosk: KioskModeManager
+    private let observeAggregateCameraOverlayWhenUnscoped: Bool
+    private var cameraOverlaySource: ObjectIdentifier?
+    private var cameraOverlayCancellable: AnyCancellable?
     private var isEnabled = false
     private var isCameraOverlayVisible = false
     private var brightnessBeforeDimming: CGFloat?
@@ -189,9 +196,15 @@ final class KioskScreensaverController: ObservableObject {
     /// How far the screen may be from the dim level before it is dimmed again.
     private static let dimLevelTolerance: CGFloat = 0.01
 
-    init(kiosk: KioskModeManager = Current.kiosk, dimCheckInterval: TimeInterval = 5) {
+    init(
+        kiosk: KioskModeManager = Current.kiosk,
+        dimCheckInterval: TimeInterval = 5,
+        cameraOverlaySource: ObjectIdentifier? = nil,
+        observeAggregateCameraOverlayWhenUnscoped: Bool = true
+    ) {
         self.kiosk = kiosk
         self.dimCheckInterval = dimCheckInterval
+        self.observeAggregateCameraOverlayWhenUnscoped = observeAggregateCameraOverlayWhenUnscoped
 
         kiosk.settingsPublisher
             .receive(on: DispatchQueue.main)
@@ -221,13 +234,7 @@ final class KioskScreensaverController: ObservableObject {
             .sink { [weak self] level in self?.keepBrightnessSetOnPurpose(level) }
             .store(in: &cancellables)
 
-        kiosk.cameraOverlayVisiblePublisher
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] visible in
-                self?.cameraOverlayVisibilityChanged(visible)
-            }
-            .store(in: &cancellables)
+        setCameraOverlaySource(cameraOverlaySource)
 
         kiosk.screensaverCommandPublisher
             .receive(on: DispatchQueue.main)
@@ -240,12 +247,39 @@ final class KioskScreensaverController: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// Scopes camera overlay observation to a single window's presenter on multi-window platforms, or
+    /// falls back to the aggregate publisher when `source` is `nil` and aggregate observation is enabled.
+    func setCameraOverlaySource(_ source: ObjectIdentifier?) {
+        if cameraOverlayCancellable != nil, cameraOverlaySource == source {
+            return
+        }
+        cameraOverlaySource = source
+        cameraOverlayCancellable?.cancel()
+        cameraOverlayCancellable = nil
+
+        let publisher: AnyPublisher<Bool, Never>?
+        if let source {
+            publisher = kiosk.cameraOverlayVisiblePublisher(for: source)
+        } else if observeAggregateCameraOverlayWhenUnscoped {
+            publisher = kiosk.cameraOverlayVisiblePublisher
+        } else {
+            publisher = nil
+        }
+
+        cameraOverlayCancellable = publisher?
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] visible in
+                self?.cameraOverlayVisibilityChanged(visible)
+            }
+    }
+
     deinit {
         idleTimer?.invalidate()
         restoreBrightness()
         Current.motionDetection.unregister(observer: self)
         // The screensaver is no longer on screen once this controller goes away (e.g. kiosk mode disabled).
-        kiosk.setScreensaverVisible(false)
+        kiosk.setScreensaverVisible(false, source: ObjectIdentifier(self))
     }
 
     func recordActivity() {
@@ -449,50 +483,5 @@ struct KioskActivityDetector: UIViewRepresentable {
 
     func updateUIView(_ uiView: UIView, context: Context) {
         (uiView as? ActivityDetectingView)?.onActivity = onActivity
-    }
-}
-
-private final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
-    var onActivity: (() -> Void)?
-    private weak var recognizer: AnyTouchRecognizer?
-
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-
-        if let recognizer {
-            recognizer.view?.removeGestureRecognizer(recognizer)
-            self.recognizer = nil
-        }
-
-        guard let window else { return }
-        let recognizer = AnyTouchRecognizer()
-        recognizer.onTouch = { [weak self] in self?.onActivity?() }
-        recognizer.cancelsTouchesInView = false
-        recognizer.delaysTouchesBegan = false
-        recognizer.delaysTouchesEnded = false
-        recognizer.delegate = self
-        window.addGestureRecognizer(recognizer)
-        self.recognizer = recognizer
-    }
-
-    func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-        true
-    }
-}
-
-private final class AnyTouchRecognizer: UIGestureRecognizer {
-    var onTouch: (() -> Void)?
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        super.touchesBegan(touches, with: event)
-        onTouch?()
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        super.touchesMoved(touches, with: event)
-        onTouch?()
     }
 }
