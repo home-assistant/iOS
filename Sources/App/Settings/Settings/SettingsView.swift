@@ -3,6 +3,14 @@ import Shared
 import SwiftUI
 
 struct SettingsView: View {
+    /// A screen of the settings the path holds. The app's own settings are one of them because their
+    /// rows push by value: pushed by view, they would stay over every screen opened from them.
+    private enum PushedScreen: Hashable {
+        /// The app's own settings, behind their row in Home Assistant's.
+        case companion
+        case item(SettingsItem)
+    }
+
     private enum Constants {
         static let macSidebarRowHeight: CGFloat = 32
         static let macSidebarBottomPadding: CGFloat = DesignSystem.Spaces.three
@@ -24,7 +32,7 @@ struct SettingsView: View {
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
-    @State private var path: [SettingsItem] = []
+    @State private var path: [PushedScreen] = []
     /// What Home Assistant's pages present grows out of, inside the settings.
     @Namespace private var settingsNamespace
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
@@ -171,8 +179,13 @@ struct SettingsView: View {
                     homeAssistantSettingsContent
                 }
             }
-            .navigationDestination(for: SettingsItem.self) { item in
-                item.destinationView
+            .navigationDestination(for: PushedScreen.self) { screen in
+                switch screen {
+                case .companion:
+                    iOSListContent(isRoot: false)
+                case let .item(item):
+                    item.destinationView
+                }
             }
         }
         // What Home Assistant's pages present (an entity's details, the alert for what has no native
@@ -192,7 +205,7 @@ struct SettingsView: View {
             guard let item else {
                 return
             }
-            path = [item]
+            path = [.item(item)]
             appSettingsPresenter?.requestedItem = nil
         }
     }
@@ -222,9 +235,7 @@ struct SettingsView: View {
                     // `dashboard_external_settings`: after the first group, as the frontend has it.
                     if index == 0 {
                         Section {
-                            NavigationLink {
-                                iOSListContent(isRoot: false)
-                            } label: {
+                            NavigationLink(value: PushedScreen.companion) {
                                 Label {
                                     VStack(alignment: .leading) {
                                         Text(L10n.NativeHome.Settings.Companion.title)
@@ -682,7 +693,7 @@ struct SettingsView: View {
             // Value-based, resolved by `navigationDestination(for:)` in `iOSView`, so
             // `item.destinationView` — and every destination's stored properties with it — is only
             // constructed on navigation instead of for every row on every list evaluation.
-            NavigationLink(value: item) {
+            NavigationLink(value: PushedScreen.item(item)) {
                 settingsItemLabel(item, subtitle: subtitle)
             }
             .accessibilityIdentifier(item.accessibilityIdentifier)

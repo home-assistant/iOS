@@ -71,6 +71,7 @@ struct HomeAssistantView: View, WebFrontendView {
         .background(WindowReader { [weak viewModel] window in
             viewModel?.nativeFrontend?.window = window
         })
+        .background(HingeReader())
         .onAppear {
             // The app's own pages have no logo for the launch splash to turn into.
             if viewModel.isNativeHome {
