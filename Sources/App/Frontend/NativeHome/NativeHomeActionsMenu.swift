@@ -37,8 +37,8 @@ struct NativeHomeActionsMenu: View {
         // A bar button is the colour of the bar's other glyphs, not the accent's.
         .tint(.primary)
         .accessibilityLabel(L10n.NativeHome.Menu.label)
-        // Until the server has answered, a spinner stands in the menu's place.
-        .modifier(NativeHomeConnectingIndicator(message: viewModel.statusMessage))
+        // While the server is being reached, a spinner stands in the menu's place.
+        .modifier(NativeHomeConnectingIndicator(message: viewModel.connectingMessage))
     }
 }
 

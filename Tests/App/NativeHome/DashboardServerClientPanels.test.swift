@@ -104,6 +104,8 @@ struct DashboardServerClientPanelsTests {
         (.setRefreshTokenExpiry(id: "token", isEnabled: true), .setRefreshTokenExpiry),
         (.createLongLivedAccessToken(name: "Script"), .createLongLivedAccessToken),
         (.disableMFAModule(id: "totp"), .deposeMFA),
+        (.updateOwnProfile(name: "Alex", picture: .unchanged), .updateOwnProfile),
+        (.updateOwnProfile(name: nil, picture: .set("/api/image/serve/a/512x512")), .updateOwnProfile),
     ])
     func aProfileRequestIsSentAsItsCommand(
         request: ProfileServerRequest,
@@ -114,6 +116,14 @@ struct DashboardServerClientPanelsTests {
         #expect(reply == ["ok": true])
         let sent = try #require(stub.sentData(command))
         #expect(HADashboardValue(any: sent) == request.data)
+    }
+
+    @Test func clearingTheProfilePictureSendsNull() async throws {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        _ = try await stub.client.profile(.updateOwnProfile(name: nil, picture: .cleared)).get()
+        let sent = try #require(stub.sentData(.updateOwnProfile))
+        #expect(sent.count == 1)
+        #expect(sent["picture"] is NSNull)
     }
 
     @Test func aProfileRequestWithAnEmptyReplyIsNull() async throws {
@@ -284,5 +294,48 @@ struct DashboardServerClientPanelsTests {
     @Test func aRefusedSystemPageSaysWhatWentWrong() async {
         let stub = DashboardTestServer.install()
         await #expect((try? stub.client.system(.network).get()) == nil)
+    }
+
+    // MARK: - Data entry flows
+
+    @Test func theIntegrationsToAddAreReadOverTheWebSocket() async throws {
+        let stub = DashboardTestServer.install(replies: [
+            "integration/descriptions": ["core": ["integration": ["hue": ["name": "Philips Hue"]]]],
+        ])
+        let reply = try await stub.client.dataEntryFlow(.integrationDescriptions, language: "en").get()
+        #expect(reply["core"]?["integration"]?["hue"]?["name"] == "Philips Hue")
+        #expect(stub.sentCommands.contains("integration/descriptions"))
+    }
+
+    @Test func aFlowsWordsAreReadInTheUsersLanguage() async throws {
+        let stub = DashboardTestServer.install(replies: [
+            "frontend/get_translations": ["resources": ["component.hue.config.step.init.title": "Pick a bridge"]],
+        ])
+        let reply = try await stub.client.dataEntryFlow(
+            .translations(category: "config", integrations: ["hue"]),
+            language: "pt-BR"
+        ).get()
+        #expect(reply["resources"]?["component.hue.config.step.init.title"] == "Pick a bridge")
+        let sent = try #require(stub.sentData(.translations))
+        #expect(sent["language"] as? String == "pt-BR")
+        #expect(sent["category"] as? String == "config")
+        #expect(sent["integration"] as? [String] == ["hue"])
+    }
+
+    @Test func wordsOfAnotherCategoryAreNotRead() async {
+        let stub = DashboardTestServer.install(replies: ["frontend/get_translations": ["resources": [:]]])
+        let result = await stub.client.dataEntryFlow(
+            .translations(category: "exceptions", integrations: []),
+            language: "en"
+        )
+        #expect((try? result.get()) == nil)
+        #expect(!stub.sentCommands.contains("frontend/get_translations"))
+    }
+
+    @Test func aFlowOfAKindTheAppDoesNotKnowIsNotStarted() async {
+        let stub = DashboardTestServer.install()
+        let result = await stub.client.dataEntryFlow(.create(type: .unknown, body: [:]), language: "en")
+        #expect((try? result.get()) == nil)
+        #expect(stub.sentCommands.isEmpty)
     }
 }

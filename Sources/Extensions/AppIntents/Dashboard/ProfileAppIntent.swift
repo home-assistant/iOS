@@ -2,9 +2,9 @@ import AppIntents
 import Foundation
 import Shared
 
-/// Reads or changes what the user's profile shows, as the profile does: who they are, what the
-/// frontend keeps for them, the themes and dashboards to pick from, their password, sessions,
-/// access tokens and multi-factor authentication modules. Hands back the server's reply as JSON.
+/// Reads or changes what the user's profile shows, as the profile does: who they are, their name
+/// and picture, what the frontend keeps for them, the themes and dashboards to pick from, their
+/// password, sessions, access tokens and multi-factor authentication modules. Hands back the server's reply as JSON.
 struct ProfileAppIntent: AppIntent, DashboardServerAppIntent {
     static var title: LocalizedStringResource = "Profile"
     static var isDiscoverable: Bool = false
@@ -45,12 +45,22 @@ struct ProfileAppIntent: AppIntent, DashboardServerAppIntent {
         .createLongLivedAccessToken,
         .changePassword,
         .deposeMFA,
+        .updateOwnProfile,
     ]
 
+    /// Whether a command may be sent with these fields from here.
+    static func allows(_ command: DashboardServerCommand, fields: [String: Any]) -> Bool {
+        guard commands.contains(command) else {
+            return false
+        }
+        return command != .updateOwnProfile || OwnProfileField.allows(fields)
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        guard let command = DashboardServerCommand(rawValue: command), Self.commands.contains(command),
+        guard let command = DashboardServerCommand(rawValue: command),
               let data = dataJSON.data(using: .utf8),
-              let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+              let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              Self.allows(command, fields: fields) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }
         return try await .result(value: AppIntentServerAPI.reply(to: command, on: server(), data: fields))

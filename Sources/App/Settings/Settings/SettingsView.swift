@@ -555,9 +555,9 @@ struct SettingsView: View {
     /// native version yet.
     @ViewBuilder
     private func homeAssistantPageRow(_ page: ConfigDashboardPage, searchQuery: String?) -> some View {
-        if let viewModel = nativeHomeViewModel, let nativePage = NativeConfigPage(address: page.path) {
+        if let viewModel = nativeHomeViewModel, let nativePage = NativeSettingsPage(address: page.path) {
             NavigationLink {
-                NativeConfigPageView(viewModel: viewModel, page: nativePage)
+                NativeSettingsPageView(viewModel: viewModel, page: nativePage)
                     .nativeHomeEnvironment(viewModel)
             } label: {
                 homeAssistantPageLabel(page, searchQuery: searchQuery)

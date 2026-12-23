@@ -48,7 +48,9 @@ struct NativeHomePageRenderTests {
     }
 
     @Test func pullingTheHomeDownReadsItAgain() async throws {
-        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+        // The home is read before the page is shown: a scroll view that takes the place of the
+        // empty page in a window of a test's own comes up without the control the driver pulls.
+        try await withPage(address: "/home", preloading: ["rooms"]) { stub, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             try #require(drawn)
             await driver.settle()
@@ -101,6 +103,52 @@ struct NativeHomePageRenderTests {
             #expect(retried)
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             #expect(drawn)
+        }
+    }
+
+    @Test func theBarSaysTheServerIsOutOfReachWithAWayToReachForIt() async throws {
+        try await withDisconnectedStyle(.barButton) {
+            try await withPage(address: "/home", failing: ["config/area_registry/list"]) { stub, viewModel, driver, _ in
+                let failed = await driver.waitUntil { viewModel.connectionStatus == .disconnected }
+                try #require(failed)
+
+                let opened = await driver.tapButton(titled: L10n.NativeHome.Connection.Lost.title)
+                #expect(opened)
+                let shown = await driver.waitUntil { driver.presented != nil }
+                try #require(shown)
+
+                stub.failing = []
+                let retried = await driver.tapButton(
+                    titled: L10n.NativeHome.Error.retry,
+                    in: driver.presented?.view
+                )
+                #expect(retried)
+                let connected = await driver.waitUntil { viewModel.connectionStatus == .connected }
+                #expect(connected)
+            }
+        }
+    }
+
+    @Test func thePagesSayUnderTheirTitleThatTheServerIsOutOfReach() async throws {
+        try await withDisconnectedStyle(.subtitle) {
+            try await withPage(address: "/home", failing: ["config/area_registry/list"]) { stub, viewModel, driver, _ in
+                let failed = await driver.waitUntil { viewModel.connectionStatus == .disconnected }
+                try #require(failed)
+                let labels = await driver.accessibilityLabels()
+                #expect(labels.contains { $0.contains(L10n.NativeHome.Connection.Lost.subtitle) })
+
+                stub.failing = []
+                await viewModel.reconnect()
+                // The bar draws its title again a moment after the server is back.
+                var isStillSaid = true
+                let deadline = Date().addingTimeInterval(10)
+                while isStillSaid, Date() < deadline {
+                    isStillSaid = await driver.accessibilityLabels()
+                        .contains { $0.contains(L10n.NativeHome.Connection.Lost.subtitle) }
+                }
+                #expect(viewModel.connectionStatus == .connected)
+                #expect(!isStillSaid)
+            }
         }
     }
 
@@ -185,7 +233,8 @@ struct NativeHomePageRenderTests {
             await driver.tapAlertButton("Yes")
             let ran = await driver.waitUntil { stub.connection.sent.count > sent }
             #expect(ran)
-            #expect(viewModel.router.confirmation == nil)
+            let cleared = await driver.waitUntil { viewModel.router.confirmation == nil }
+            #expect(cleared)
         }
     }
 
@@ -451,6 +500,17 @@ struct NativeHomePageRenderTests {
         let previous = configuration.viewPickerStyle
         configuration.viewPickerStyle = style
         defer { configuration.viewPickerStyle = previous }
+        try await body()
+    }
+
+    private func withDisconnectedStyle(
+        _ style: NativeHomeDisconnectedStyle,
+        _ body: () async throws -> Void
+    ) async throws {
+        let configuration = NativeHomeConfiguration.shared
+        let previous = configuration.disconnectedStyle
+        configuration.disconnectedStyle = style
+        defer { configuration.disconnectedStyle = previous }
         try await body()
     }
 

@@ -6,13 +6,13 @@ struct NativeHomeServerEventTests {
     @Test func theEventsAreNamedAsTheServerNamesThem() {
         #expect(Set(NativeHomeServerEvent.allCases.map(\.rawValue)) == [
             "area_registry_updated", "floor_registry_updated", "device_registry_updated", "entity_registry_updated",
-            "panels_updated", "lovelace_updated", "repairs_issue_registry_updated",
+            "panels_updated", "lovelace_updated", "repairs_issue_registry_updated", "core_config_updated",
         ])
     }
 
     @Test(arguments: [
         NativeHomeServerEvent.areaRegistryUpdated, .floorRegistryUpdated, .deviceRegistryUpdated,
-        .entityRegistryUpdated, .panelsUpdated,
+        .entityRegistryUpdated, .panelsUpdated, .coreConfigUpdated,
     ])
     func aRegistryChangingReadsTheRegistriesAgain(event: NativeHomeServerEvent) {
         #expect(event.effect == .registries)

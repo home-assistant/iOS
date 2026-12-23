@@ -29,7 +29,8 @@ struct DashboardServerAppIntentsTests {
             GetStatisticsAppIntent(), GetStatisticsMetadataAppIntent(), GetThemesAppIntent(),
             IgnoreConfigFlowAppIntent(), IgnoreRepairsIssueAppIntent(), MoveTodoItemAppIntent(),
             PerformDashboardActionAppIntent(), ProfileAppIntent(), RecorderStatisticsAppIntent(),
-            RemoveEntityRegistryEntryAppIntent(), SystemAppIntent(), ToggleDashboardEntityAppIntent(),
+            RegistriesAppIntent(), RegistriesRESTAppIntent(), RemoveEntityRegistryEntryAppIntent(),
+            SystemAppIntent(), ToggleDashboardEntityAppIntent(),
             UpdateEntityRegistryEntryAppIntent(),
         ]
         for intent in intents {
@@ -82,10 +83,10 @@ struct DashboardServerAppIntentsTests {
     @Test func translationsAreReadForTheIntegrationsAskedFor() async throws {
         let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["resources": [:]])) })
         let id = stub.server.identifier.rawValue
-        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "state").perform()
+        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "title").perform()
         let all = try #require(stub.sentData(.translations))
         #expect(all["language"] as? String == "nl")
-        #expect(all["category"] as? String == "state")
+        #expect(all["category"] as? String == "title")
         #expect(all["integration"] == nil)
         _ = try await GetFrontendTranslationsAppIntent(
             serverId: id,
@@ -94,9 +95,24 @@ struct DashboardServerAppIntentsTests {
             integrations: ["hue"]
         ).perform()
         #expect(stub.sentData(.translations)?["integration"] as? [String] == ["hue"])
-        _ = try await GetFrontendTranslationsAppIntent(serverId: id, language: "nl", category: "x", integrations: [])
-            .perform()
+        _ = try await GetFrontendTranslationsAppIntent(
+            serverId: id,
+            language: "nl",
+            category: "selector",
+            integrations: []
+        ).perform()
         #expect(stub.sentData(.translations)?["integration"] == nil)
+    }
+
+    @Test func translationsOfAnotherCategoryAreNotRead() async {
+        let stub = DashboardTestServer.install(respond: { _ in .success(HAData(value: ["resources": [:]])) })
+        let intent = GetFrontendTranslationsAppIntent(
+            serverId: stub.server.identifier.rawValue,
+            language: "nl",
+            category: "exceptions"
+        )
+        await #expect(throws: ShortcutAppIntentError.self) { try await intent.perform() }
+        #expect(stub.sentData(.translations) == nil)
     }
 
     @Test func aDashboardsConfigurationIsReadByItsPath() async throws {
@@ -161,6 +177,14 @@ struct DashboardServerAppIntentsTests {
         await #expect(throws: ShortcutAppIntentError.self) {
             try await ProfileAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
         }
+        // One's own profile is changed by its name and picture alone.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await ProfileAppIntent(
+                serverId: id,
+                command: .updateOwnProfile,
+                dataJSON: #"{"name":"Alex","user_id":"other"}"#
+            ).perform()
+        }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await RecorderStatisticsAppIntent(serverId: id, command: .history, dataJSON: "{}").perform()
         }
@@ -174,6 +198,39 @@ struct DashboardServerAppIntentsTests {
         }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await UpdateEntityRegistryEntryAppIntent(serverId: id, entityId: "light.a", changes: "[1]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await UpdateEntityRegistryEntryAppIntent(
+                serverId: id,
+                entityId: "light.a",
+                changes: #"{"name":"Desk","aliases":["Lamp"]}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesAppIntent(serverId: id, command: .changePassword, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesAppIntent(serverId: id, command: .createLabel, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesAppIntent(
+                serverId: id,
+                command: .updateCoreConfiguration,
+                dataJSON: #"{"location_name":"Cabin"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesAppIntent(serverId: id, command: .signPath, dataJSON: #"{"path":"/api/states"}"#)
+                .perform()
+        }
+        // The registries' REST intent sends nothing to a path that is not one of its own, nor a
+        // file to one that takes none.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesRESTAppIntent(serverId: id, method: "POST", path: "services/homeassistant/restart")
+                .perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await RegistriesRESTAppIntent(serverId: id, method: "POST", path: "image/upload").perform()
         }
         #expect(stub.sentCommands.isEmpty)
     }

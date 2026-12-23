@@ -6,6 +6,8 @@ extension DashboardPanelStrings {
     static var app: DashboardPanelStrings {
         var strings = DashboardPanelStrings()
         strings.config = .app
+        strings.flow = .app
+        strings.startup = .app
         strings.calendarAddEvent = L10n.NativeHome.Calendar.addEvent
         strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
         strings.calendarCalendar = L10n.NativeHome.Calendar.calendar
@@ -38,7 +40,6 @@ extension DashboardPanelStrings {
         strings.cancelLabel = L10n.cancelLabel
         strings.closeLabel = L10n.closeLabel
         strings.discoveredAdd = L10n.NativeHome.Discovered.add
-        strings.discoveredAddDevice = L10n.NativeHome.Discovered.addDevice
         strings.discoveredIgnore = L10n.NativeHome.Discovered.ignore
         strings.discoveredNone = L10n.NativeHome.Discovered.none
         strings.discoveredOpenConfigurationUrl = L10n.NativeHome.Discovered.openConfigurationUrl
@@ -301,6 +302,13 @@ extension DashboardPanelStrings {
         strings.profileDeleteAll = L10n.NativeHome.Profile.deleteAll
         strings.profileDisable = L10n.NativeHome.Profile.disable
         strings.profileEdit = L10n.NativeHome.Profile.edit
+        strings.profileEditName = L10n.NativeHome.Profile.editName
+        strings.profileEditNameHelper = L10n.NativeHome.Profile.editNameHelper
+        strings.profileEditNameHelperReadOnly = L10n.NativeHome.Profile.editNameHelperReadOnly
+        strings.profileEditNameRequired = L10n.NativeHome.Profile.editNameRequired
+        strings.profileEditNoPerson = L10n.NativeHome.Profile.editNoPerson
+        strings.profileEditPictureReadOnly = L10n.NativeHome.Profile.editPictureReadOnly
+        strings.profileEditProfile = L10n.NativeHome.Profile.editProfile
         strings.profileEntityIdPicker = L10n.NativeHome.Profile.entityIdPicker
         strings.profileEntityIdPickerDescription = L10n.NativeHome.Profile.entityIdPickerDescription
         strings.profileFirstWeekday = L10n.NativeHome.Profile.firstWeekday

@@ -115,6 +115,7 @@ extension DashboardStrings {
         strings.moreInfoEditFavorites = L10n.NativeHome.MoreInfo.Favorites.edit
         strings.moreInfoResetFavorites = L10n.NativeHome.MoreInfo.Favorites.reset
         strings.moreInfoCopyFavorites = L10n.NativeHome.MoreInfo.Favorites.copy
+        strings.applyFavorites()
         strings.addToAutomations = L10n.NativeHome.MoreInfo.AddTo.automations
         strings.addToScripts = L10n.NativeHome.MoreInfo.AddTo.scripts
         strings.addToAppActions = L10n.NativeHome.MoreInfo.AddTo.appActions
@@ -248,7 +249,7 @@ extension DashboardStrings {
         strings.scriptCancelAll = L10n.NativeHome.MoreInfo.Script.cancelAll
         strings.scriptRun = L10n.NativeHome.MoreInfo.Script.run
         strings.scriptRunScript = L10n.NativeHome.MoreInfo.Script.runScript
-        strings.scriptFieldsUnavailable = L10n.NativeHome.MoreInfo.Script.fieldsUnavailable
+        strings.form = .app
         strings.toggleEntity = { L10n.NativeHome.MoreInfo.Toggle.toggle($0) }
         strings.turnEntityOn = { L10n.NativeHome.MoreInfo.Toggle.turnOn($0) }
         strings.turnEntityOff = { L10n.NativeHome.MoreInfo.Toggle.turnOff($0) }

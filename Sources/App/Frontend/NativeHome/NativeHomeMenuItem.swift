@@ -29,6 +29,17 @@ struct NativeHomeMenuItem: ToolbarContent {
         if !viewModel.notifications.isEmpty {
             sourcedBell
         }
+        // Word that the server is out of reach, where that is said in the bar.
+        if viewModel.connectionStatus == .disconnected,
+           NativeHomeConfiguration.shared.disconnectedStyle == .barButton {
+            ToolbarItem(placement: .topBarTrailing) {
+                NativeHomeDisconnectedButton(serverName: viewModel.server.info.name) {
+                    Task {
+                        await viewModel.reconnect()
+                    }
+                }
+            }
+        }
         // There the menu stays in the bar across the top, opposite the title: it is about the
         // page, not one of the app's destinations. The Mac has no such bar, and its SDK no such
         // modifier.
