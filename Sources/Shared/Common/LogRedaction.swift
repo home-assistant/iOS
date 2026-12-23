@@ -31,6 +31,7 @@ public enum LogRedaction {
         "current_password",
         "new_password",
         "password",
+        "psk",
     ]
 
     private struct Rule {
@@ -127,17 +128,31 @@ public enum LogRedaction {
         )
     }()
 
+    /// What a password is written after in the query of a path: a backup's download carries the
+    /// key that decrypts it there, when the server is asked to sign the path and when it answers.
+    static let passwordQuery = "password="
+
+    private static let passwordQueryRule: Rule? = Rule(
+        // Up to the end of the JSON string the path is in: a password can hold anything, what the
+        // server adds after it too.
+        pattern: #"([?&]"# + passwordQuery + #")(?:[^"\\]|\\.)*"#,
+        template: "$1\(placeholder)",
+        anchors: [passwordQuery]
+    )
+
     /// Takes passwords out of a line, whether or not logs are redacted otherwise.
     public static func redactCredentials(_ text: String) -> String {
-        guard let credentialRule, credentialKeys.contains(where: text.contains) else {
+        guard credentialKeys.contains(where: text.contains) else {
             return text
         }
         let result = NSMutableString(string: text)
-        credentialRule.expression.replaceMatches(
-            in: result,
-            range: NSRange(location: 0, length: result.length),
-            withTemplate: credentialRule.template
-        )
+        for rule in [credentialRule, passwordQueryRule].compactMap({ $0 }) {
+            rule.expression.replaceMatches(
+                in: result,
+                range: NSRange(location: 0, length: result.length),
+                withTemplate: rule.template
+            )
+        }
         return result as String
     }
 
@@ -170,7 +185,8 @@ public enum LogRedaction {
 
     private static let sendingPrefix = "Sending: "
 
-    /// Leaves only the number and the name of a message whose command is not to be logged.
+    /// Leaves only the number and the name of a message whose command is not to be logged, and what
+    /// it asks the Supervisor for.
     private static func redactMessage(_ text: String) -> String {
         let json = Data(text.dropFirst(sendingPrefix.count).utf8)
         guard let message = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
@@ -182,7 +198,8 @@ public enum LogRedaction {
             return redactCredentials(text)
         }
         let identifier = message["id"].map { "\($0) " } ?? ""
-        return "\(sendingPrefix)\(identifier)\(type) \(placeholder)"
+        let endpoint = (message["endpoint"] as? String).map { " \($0)" } ?? ""
+        return "\(sendingPrefix)\(identifier)\(type)\(endpoint) \(placeholder)"
     }
 
     private static let matcherLock = NSLock()

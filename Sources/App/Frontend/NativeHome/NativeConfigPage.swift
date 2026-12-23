@@ -3,8 +3,10 @@ import Shared
 
 /// A page of Home Assistant's settings the app draws from its own table, pushed over the screen it
 /// was opened from: what the home's summaries of the system lead to, the lists of the home's
-/// devices, entities, integrations and automations, the system's pages and the developer tools.
-/// The registries' editors and the pages with an id are ``NativeSettingsPage/registries(_:)``.
+/// devices, entities, integrations and automations, the list of the system's pages and of the
+/// developer tools. The registries' editors and the pages with an id are
+/// ``NativeSettingsPage/registries(_:)``; the system's pages, the developer tools' tabs and the
+/// discovery browsers are ``NativeSettingsPage/system(_:)``.
 enum NativeConfigPage: Hashable {
     case updates
     case repairs
@@ -16,14 +18,8 @@ enum NativeConfigPage: Hashable {
     case scenes
     case scripts
     case helpers
-    /// The system's pages.
+    /// The list of the system's pages.
     case system
-    case general
-    case logs
-    case network
-    case storage
-    case hardware
-    case backups
     case analytics
     case about
     /// The voice assistants: the Assist pipelines, and what each assistant is given.
@@ -32,13 +28,8 @@ enum NativeConfigPage: Hashable {
     case dashboards
     /// What the energy dashboard reads.
     case energy
-    /// The developer tools, and each of their tabs the app draws.
+    /// The developer tools' list, and the tabs the kit's route does not draw.
     case tools
-    case toolsStates
-    case toolsActions
-    case toolsTemplate
-    case toolsEvents
-    case toolsStatistics
     case toolsYAML
     case toolsAssist
 
@@ -56,12 +47,6 @@ enum NativeConfigPage: Hashable {
         (.scripts, ["/config/script/dashboard", "/config/script"]),
         (.helpers, ["/config/helpers"]),
         (.system, ["/config/system"]),
-        (.general, ["/config/general"]),
-        (.logs, ["/config/logs"]),
-        (.network, ["/config/network"]),
-        (.storage, ["/config/storage"]),
-        (.hardware, ["/config/hardware"]),
-        (.backups, ["/config/backup", "/config/backup/overview", "/config/backup/backups"]),
         (.analytics, ["/config/analytics"]),
         (.about, ["/config/info"]),
         (
@@ -71,11 +56,6 @@ enum NativeConfigPage: Hashable {
         (.dashboards, ["/config/lovelace/dashboards"]),
         (.energy, ["/config/energy"]),
         (.tools, ["/config/tools", "/developer-tools"]),
-        (.toolsStates, [ToolsTab.state.path, "/developer-tools/state"]),
-        (.toolsActions, [ToolsTab.action.path, "/developer-tools/action", "/developer-tools/service"]),
-        (.toolsTemplate, [ToolsTab.template.path, "/developer-tools/template"]),
-        (.toolsEvents, [ToolsTab.event.path, "/developer-tools/event"]),
-        (.toolsStatistics, [ToolsTab.statistics.path, "/developer-tools/statistics"]),
         (.toolsYAML, [ToolsTab.yaml.path, "/developer-tools/yaml"]),
         (.toolsAssist, [ToolsTab.assist.path, "/developer-tools/assist"]),
     ]

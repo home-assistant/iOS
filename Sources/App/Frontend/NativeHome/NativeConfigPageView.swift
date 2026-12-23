@@ -34,18 +34,6 @@ struct NativeConfigPageView: View {
             AnyView(DashboardHelpersPage(host: viewModel))
         case .system:
             AnyView(DashboardSystemPage(host: viewModel))
-        case .general:
-            AnyView(DashboardGeneralPage(host: viewModel))
-        case .logs:
-            AnyView(DashboardLogsPage(host: viewModel))
-        case .network:
-            AnyView(DashboardNetworkPage(host: viewModel))
-        case .storage:
-            AnyView(DashboardStoragePage(host: viewModel))
-        case .hardware:
-            AnyView(DashboardHardwarePage(host: viewModel))
-        case .backups:
-            AnyView(DashboardBackupsPage(host: viewModel))
         case .analytics:
             AnyView(DashboardAnalyticsPage(host: viewModel))
         case .about:
@@ -58,16 +46,6 @@ struct NativeConfigPageView: View {
             AnyView(DashboardEnergyConfigurationPage(host: viewModel))
         case .tools:
             AnyView(DashboardToolsPage(host: viewModel))
-        case .toolsStates:
-            AnyView(DashboardStatesToolPage(host: viewModel))
-        case .toolsActions:
-            AnyView(DashboardActionsToolPage(host: viewModel))
-        case .toolsTemplate:
-            AnyView(DashboardTemplateToolPage(host: viewModel))
-        case .toolsEvents:
-            AnyView(DashboardEventsToolPage(host: viewModel))
-        case .toolsStatistics:
-            AnyView(DashboardStatisticsToolPage(host: viewModel))
         case .toolsYAML:
             AnyView(DashboardYAMLToolPage(host: viewModel))
         case .toolsAssist:

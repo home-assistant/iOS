@@ -2,8 +2,8 @@ import Shared
 import SwiftUI
 
 /// One of the settings' pages the app draws, for the native home's stack, the app's settings and the
-/// rows of a page that lead to another: a registries' page as the kit draws its address, or one of
-/// the app's own table.
+/// rows of a page that lead to another: a registries', a system's or a dashboards' page as
+/// the kit draws its address, or one of the app's own table.
 struct NativeSettingsPageView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     let page: NativeSettingsPage
@@ -15,6 +15,11 @@ struct NativeSettingsPageView: View {
         switch page {
         case let .registries(route):
             RegistriesRouteView(route: route, host: viewModel, isPushed: isPushed)
+        case .system(.systemInformation):
+            // The system information is a sheet over the repairs, as the frontend's dialog is.
+            NativeSystemInformationView(viewModel: viewModel)
+        case let .system(route):
+            SystemPagesRouteView(route: route, host: viewModel)
         case let .config(page):
             NativeConfigPageView(viewModel: viewModel, page: page)
         }

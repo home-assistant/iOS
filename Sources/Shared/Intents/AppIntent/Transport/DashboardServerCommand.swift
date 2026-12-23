@@ -266,11 +266,57 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case deleteSchedule = "schedule/delete"
     /// Deletes a picture that was uploaded for an area or a person.
     case deleteImage = "image/delete"
+    /// The backups' pages: one backup, where backups are kept, the automatic backups' settings and
+    /// changing them, a backup of what is chosen, deleting and restoring one, and whether a key
+    /// decrypts one as it is downloaded.
+    case backupDetails = "backup/details"
+    case backupAgents = "backup/agents/info"
+    case backupConfig = "backup/config/info"
+    case updateBackupConfig = "backup/config/update"
+    case generateChosenBackup = "backup/generate"
+    case deleteBackup = "backup/delete"
+    case restoreBackup = "backup/restore"
+    case canDecryptBackupOnDownload = "backup/can_decrypt_on_download"
+    /// Performs an action as the frontend's `hass.callService` does. The system's pages send three:
+    /// the log cleared, the YAML reloaded, Home Assistant restarted.
+    case callService = "call_service"
+    /// What the server guesses of where it is: units, currency, country, time zone.
+    case detectCoreConfiguration = "config/core/detect"
+    /// What every integration says of itself.
+    case manifests = "manifest/list"
+    /// The preview features the integrations offer, turning one on or off, and whether the
+    /// Supervisor backs up before it updates Home Assistant Core.
+    case labFeatures = "labs/list"
+    case updateLabFeature = "labs/update"
+    case supervisorUpdateConfig = "hassio/update/config/info"
+    /// How the entity ids of new entities are made, changing it, and a text as an id would spell it.
+    case entityRegistrySettings = "config/entity_registry/settings/get"
+    case updateEntityRegistrySettings = "config/entity_registry/settings/update"
+    case slugify
+    /// Which AI task entities do what.
+    case aiTaskPreferences = "ai_task/preferences/get"
+    case setAITaskPreferences = "ai_task/preferences/set"
+    /// Which network adapters the integrations use.
+    case configureNetwork = "network/configure"
+    /// Whether the user is logged in to Home Assistant Link and its remote connection is on.
+    case cloudStatus = "cloud/status"
+    /// The HTTP server's configurations, saving one as a trial and keeping the one on trial.
+    case httpConfig = "http/config"
+    case configureHTTP = "http/config/configure"
+    case promoteHTTPConfig = "http/config/promote"
+    /// The statistics tool's fixes: the recorder's repairs raised or withdrawn, a statistic's unit
+    /// said to be another, statistics deleted, a sum adjusted.
+    case updateStatisticsIssues = "recorder/update_statistics_issues"
+    case updateStatisticsMetadata = "recorder/update_statistics_metadata"
+    case clearStatistics = "recorder/clear_statistics"
+    case adjustSumStatistics = "recorder/adjust_sum_statistics"
 
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
     public static let unloggedCommands: Set<DashboardServerCommand> = [
         .changePassword, .createCredentials, .adminChangePassword, .createApplicationCredential,
+        .updateBackupConfig, .generateChosenBackup, .restoreBackup, .canDecryptBackupOnDownload, .signPath,
+        .supervisorAPI,
     ]
 
     /// Whether the command changes something on the server, rather than only reading it.
@@ -296,7 +342,11 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .updateInputText, .deleteInputText, .createInputNumber, .updateInputNumber, .deleteInputNumber,
              .createInputDatetime, .updateInputDatetime, .deleteInputDatetime, .createInputSelect,
              .updateInputSelect, .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer,
-             .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage:
+             .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
+             .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
+             .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
+             .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
+             .clearStatistics, .adjustSumStatistics:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
              .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
@@ -312,8 +362,21 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .linkedDevices, .deviceTriggers, .deviceConditions, .deviceActions, .configEntry, .subentries,
              .diagnosticsHandlers, .diagnosticsHandler, .signPath, .manifest, .logInfo, .applicationCredentials,
              .applicationCredentialsConfig, .applicationCredentialsConfigEntry, .inputBooleans, .inputButtons,
-             .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules:
+             .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules,
+             .backupDetails, .backupAgents, .backupConfig, .canDecryptBackupOnDownload, .detectCoreConfiguration,
+             .manifests, .labFeatures, .supervisorUpdateConfig, .entityRegistrySettings, .slugify,
+             .aiTaskPreferences, .cloudStatus, .httpConfig:
             return false
         }
+    }
+
+    /// Whether the command changes something when it is sent with these fields: the Supervisor's
+    /// API reads with `get` and changes with anything else (a reboot, a new hostname), which is
+    /// not sent a second time either.
+    public func changesServer(fields: [String: Any]) -> Bool {
+        if self == .supervisorAPI {
+            return (fields["method"] as? String).map { $0.lowercased() != "get" } ?? false
+        }
+        return changesServer
     }
 }

@@ -185,8 +185,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 173)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 173)
+        #expect(DashboardServerCommand.allCases.count == 201)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 201)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -225,7 +225,46 @@ struct NativeHomeVocabularyTests {
             .createInputDatetime, .updateInputDatetime, .deleteInputDatetime, .createInputSelect, .updateInputSelect,
             .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer, .updateTimer,
             .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
+            // What the system's pages change.
+            .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
+            .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
+            .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
+            .clearStatistics, .adjustSumStatistics,
         ])
+    }
+
+    @Test(arguments: [
+        (DashboardServerCommand.backupDetails, "backup/details"),
+        (.backupAgents, "backup/agents/info"),
+        (.backupConfig, "backup/config/info"),
+        (.updateBackupConfig, "backup/config/update"),
+        (.generateChosenBackup, "backup/generate"),
+        (.deleteBackup, "backup/delete"),
+        (.restoreBackup, "backup/restore"),
+        (.canDecryptBackupOnDownload, "backup/can_decrypt_on_download"),
+        (.callService, "call_service"),
+        (.detectCoreConfiguration, "config/core/detect"),
+        (.manifests, "manifest/list"),
+        (.labFeatures, "labs/list"),
+        (.updateLabFeature, "labs/update"),
+        (.supervisorUpdateConfig, "hassio/update/config/info"),
+        (.entityRegistrySettings, "config/entity_registry/settings/get"),
+        (.updateEntityRegistrySettings, "config/entity_registry/settings/update"),
+        (.slugify, "slugify"),
+        (.aiTaskPreferences, "ai_task/preferences/get"),
+        (.setAITaskPreferences, "ai_task/preferences/set"),
+        (.configureNetwork, "network/configure"),
+        (.cloudStatus, "cloud/status"),
+        (.httpConfig, "http/config"),
+        (.configureHTTP, "http/config/configure"),
+        (.promoteHTTPConfig, "http/config/promote"),
+        (.updateStatisticsIssues, "recorder/update_statistics_issues"),
+        (.updateStatisticsMetadata, "recorder/update_statistics_metadata"),
+        (.clearStatistics, "recorder/clear_statistics"),
+        (.adjustSumStatistics, "recorder/adjust_sum_statistics"),
+    ])
+    func aSystemPagesCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
     }
 
     @Test func theSettingsPagesOnlyReadWhatTheirListsShow() {
@@ -249,6 +288,10 @@ struct NativeHomeVocabularyTests {
             "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
             "persistent_notification/subscribe", "todo/item/subscribe", "calendar/event/subscribe",
             "render_template", "timer_list/item/subscribe", "subscribe_events", "subscribe_bootstrap_progress",
+            // What the system's pages follow.
+            "backup/subscribe_events", "system_log/subscribe_raw", "system_health/info",
+            "hardware/subscribe_system_status", "dhcp/subscribe_discovery", "ssdp/subscribe_discovery",
+            "zeroconf/subscribe_discovery",
         ])
     }
 }

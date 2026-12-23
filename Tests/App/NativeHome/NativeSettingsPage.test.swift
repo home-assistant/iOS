@@ -101,6 +101,9 @@ struct NativeSettingsPageTests {
         #expect(NativeSettingsPage(route: "/config/labels") == nil)
         // A route names a page of its own kind only.
         #expect(NativeSettingsPage(route: "registries:/config/logs") == nil)
+        #expect(NativeSettingsPage(route: "system:/config/labels") == nil)
+        #expect(NativeSettingsPage(route: "config:/config/logs") == nil)
+        #expect(NativeSettingsPage(route: "system:") == nil)
         #expect(NativeSettingsPage(route: "config:/config/labels") == nil)
         #expect(NativeSettingsPage(route: "registries:") == nil)
     }
@@ -203,6 +206,165 @@ struct NativeSettingsPageTests {
         #expect(router.currentViewPath == NativeHomePath.overview)
         router.dashboardDidChange()
         #expect(router.path == ["registries:/config/devices/device/abc"])
+        withExtendedLifetime(dataSource) {}
+    }
+
+    // MARK: - The system's pages
+
+    private static func query(_ items: (String, String)...) -> SystemPagesQuery {
+        SystemPagesQuery(items: items.map { SystemPagesQuery.Item(name: $0.0, value: $0.1) })
+    }
+
+    private static let systemAddresses: [(String, SystemPagesRoute)] = [
+        ("/config/backup", .backupOverview),
+        ("/config/backup/overview", .backupOverview),
+        ("/config/backup/backups", .backups(SystemPagesQuery())),
+        ("/config/backup/backups?type=manual&search=night", .backups(query(("type", "manual"), ("search", "night")))),
+        ("/config/backup/details/abc123", .backupDetails(id: "abc123")),
+        ("/config/backup/settings", .backupSettings),
+        ("/config/backup/location/backup.local", .backupLocation(agentId: "backup.local")),
+        ("/config/general", .general),
+        ("/config/logs", .logs(SystemPagesQuery())),
+        ("/config/logs?search=zha&level=error", .logs(query(("search", "zha"), ("level", "error")))),
+        ("/config/logs?provider=supervisor", .logs(query(("provider", "supervisor")))),
+        ("/config/repairs?dialog=system-health", .systemInformation),
+        ("/config/entity-id-format", .entityIdFormat),
+        ("/config/ai", .ai),
+        ("/config/labs", .labs(SystemPagesQuery())),
+        ("/config/labs?domain=kitchen_sink&preview_feature=special", .labs(query(
+            ("domain", "kitchen_sink"),
+            ("preview_feature", "special")
+        ))),
+        ("/config/network", .network),
+        ("/config/storage", .storage),
+        ("/config/hardware", .hardware),
+        ("/config/hardware/overview", .hardware),
+        ("/config/hardware/all", .hardwareAll),
+        ("/config/tools/state", .toolsState(SystemPagesQuery())),
+        ("/config/tools/state?search=sun", .toolsState(query(("search", "sun")))),
+        ("/developer-tools/state", .toolsState(SystemPagesQuery())),
+        ("/config/developer-tools/statistics?search=energy", .toolsStatistics(query(("search", "energy")))),
+        ("/config/tools/action?service=light.turn_on", .toolsAction(query(("service", "light.turn_on")))),
+        ("/developer-tools/service", .toolsAction(SystemPagesQuery())),
+        ("/developer-tools/service?service=light.turn_on", .toolsAction(query(("service", "light.turn_on")))),
+        ("/config/tools/service", .toolsAction(SystemPagesQuery())),
+        ("/developer-tools/service/", .toolsAction(SystemPagesQuery())),
+        ("/developer-tools/service/?service=light.turn_on", .toolsAction(query(("service", "light.turn_on")))),
+        ("/config/tools/template", .toolsTemplate),
+        ("/developer-tools/event", .toolsEvent),
+        ("/config/dhcp", .dhcp(SystemPagesQuery())),
+        ("/config/dhcp?mac_address=AA:BB", .dhcp(query(("mac_address", "AA:BB")))),
+        ("/config/ssdp", .ssdp(SystemPagesQuery())),
+        ("/config/zeroconf", .zeroconf(SystemPagesQuery())),
+    ]
+
+    @Test func aSystemsAddressIsTheKitsPageWithItsIdsAndQuery() {
+        for (address, route) in Self.systemAddresses {
+            #expect(NativeSettingsPage(address: address) == .system(route), "\(address)")
+        }
+    }
+
+    @Test func aSystemsPageComesBackFromItsRouteAndItsAddress() {
+        for (address, route) in Self.systemAddresses {
+            let page = NativeSettingsPage.system(route)
+            #expect(NativeSettingsPage(route: page.route) == page, "\(address)")
+            #expect(NativeSettingsPage(address: page.address) == page, "\(address)")
+            #expect(page.route == NativeSettingsPage.systemRoutePrefix + route.address)
+            #expect(page.address == route.address)
+        }
+        #expect(
+            NativeSettingsPage.system(.logs(Self.query(("search", "zha"))))
+                .route == "system:/config/logs?search=zha"
+        )
+        #expect(NativeSettingsPage.system(.systemInformation).route == "system:/config/repairs?dialog=system-health")
+    }
+
+    @Test func pagesAreToldApartByTheirQuery() {
+        let plain = NativeSettingsPage.system(.logs(SystemPagesQuery()))
+        let searched = NativeSettingsPage.system(.logs(Self.query(("search", "zha"))))
+        #expect(plain != searched)
+        #expect(Set([plain, searched, plain]).count == 2)
+        #expect(plain.hashValue == NativeSettingsPage(address: "/config/logs")?.hashValue)
+    }
+
+    /// What the kit's route does not draw keeps its note: nothing of the app's stands in for it.
+    @Test(arguments: [
+        "/config/tools/action-history", "/config/tools/debug-console", "/config/backup/app-update-backups",
+        "/config/backup/details", "/config/backup/location/", "/config/hardware/other",
+    ])
+    func whatTheSystemsRouteDoesNotCoverIsNoPage(address: String) {
+        #expect(NativeSettingsPage(address: address) == nil)
+    }
+
+    @Test func aTapPushesASystemsPageWithItsQuery() {
+        let (router, dataSource) = router()
+
+        router.openPage("/config/logs?search=zha")
+        router.openPage("/config/backup/details/abc123")
+        router.openPage("/config/repairs?dialog=system-health")
+
+        #expect(router.path == [
+            "system:/config/logs?search=zha",
+            "system:/config/backup/details/abc123",
+            "system:/config/repairs?dialog=system-health",
+        ])
+        #expect(router.unsupportedAction == nil)
+        withExtendedLifetime(dataSource) {}
+    }
+
+    @Test func aLinkPushesASystemsPageWithItsQuery() async {
+        let (router, dataSource) = router()
+
+        router.open(address: "/config/tools/state?search=sun")
+        let isPushed = await waitUntil { !router.path.isEmpty }
+
+        #expect(isPushed)
+        #expect(router.path == ["system:/config/tools/state?search=sun"])
+        #expect(router.unsupportedAction == nil)
+        withExtendedLifetime(dataSource) {}
+    }
+
+    @Test func whatHasNoNativeVersionIsStillSaid() async {
+        let (router, dataSource) = router()
+
+        router.openPage("/config/tools/action-history")
+        #expect(router.path.isEmpty)
+        #expect(
+            router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/tools/action-history")
+        )
+
+        router.unsupportedAction = nil
+        router.open(address: "/config/tools/debug-console")
+        let isRefused = await waitUntil { router.unsupportedAction != nil }
+        #expect(isRefused)
+        #expect(router.path.isEmpty)
+        #expect(router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/tools/debug-console"))
+        withExtendedLifetime(dataSource) {}
+    }
+
+    @Test func aSystemsPageIsNotForSomeoneWhoIsNotAnAdministrator() async {
+        let (router, dataSource) = router(isAdmin: false)
+
+        router.openPage("/config/backup")
+        #expect(router.path.isEmpty)
+        #expect(router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/backup"))
+
+        router.unsupportedAction = nil
+        router.open(address: "/config/logs?search=zha")
+        let isRefused = await waitUntil { router.unsupportedAction != nil }
+        #expect(isRefused)
+        #expect(router.path.isEmpty)
+        #expect(router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/logs"))
+        withExtendedLifetime(dataSource) {}
+    }
+
+    @Test func aSystemsPageIsNeitherAViewOfTheHomeNorTakenAwayWhenTheHomeChanges() {
+        let (router, dataSource) = router()
+        router.openPage("/config/network")
+
+        #expect(router.currentViewPath == NativeHomePath.overview)
+        router.dashboardDidChange()
+        #expect(router.path == ["system:/config/network"])
         withExtendedLifetime(dataSource) {}
     }
 }
