@@ -118,6 +118,8 @@ struct NativeTabBarNativeHomeTests {
             #expect(frontend.viewModel.router.areaSheet == nil)
             // No web view is made while the native home is on.
             #expect(webViews == 0)
+            // The hinge sensors are still fed without one.
+            #expect(hostsHingeReader(in: window))
         }
     }
 
@@ -155,6 +157,10 @@ struct NativeTabBarNativeHomeTests {
         Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
         _ = await waitUntil { NativeHomeState.shared.isEnabled == wasEnabled }
         Current.isTestFlight = previousIsTestFlight
+    }
+
+    private func hostsHingeReader(in view: UIView) -> Bool {
+        String(describing: type(of: view)).contains("HingeReader") || view.subviews.contains(where: hostsHingeReader)
     }
 
     private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) async -> Bool {
