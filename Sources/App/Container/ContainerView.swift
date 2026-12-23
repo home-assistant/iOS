@@ -78,11 +78,22 @@ struct ContainerView: View {
     /// it would make iOS 27.1 reserve iPhone Duo's vertical bar: an 84 pt safe-area strip the frontend never
     /// fills, on the outer edge of its Split View pane.
     private func frontend(server: Server, initialPath: String?) -> some View {
-        HomeAssistantView(server: server, initialPath: initialPath, appCoordinator: coordinator) { webViewController in
-            bindCoordinator()
-            coordinator.setFrontend(webViewController)
-            Current.sceneManager.setWebViewController(webViewController)
-        }
+        HomeAssistantView(
+            server: server,
+            initialPath: initialPath,
+            appCoordinator: coordinator,
+            onWebViewController: { webViewController in
+                bindCoordinator()
+                coordinator.setFrontend(webViewController)
+                Current.sceneManager.setWebViewController(webViewController)
+            },
+            onNativeFrontend: { nativeFrontend in
+                // The App Labs native home: the app's own pages are the frontend, with no web view.
+                bindCoordinator()
+                coordinator.setFrontend(nativeFrontend)
+                Current.sceneManager.nativeFrontendDidStart(nativeFrontend)
+            }
+        )
         .id(server.identifier.rawValue)
     }
 
@@ -106,6 +117,6 @@ struct ContainerView: View {
     /// Re-evaluates the web view after a forced cover (onboarding permissions) is dismissed, mirroring the
     /// old `presentOverlayController`'s `onDisappear { refresh() }`.
     private func refreshWebView() {
-        Current.sceneManager.webViewControllerPromise.done { $0.refresh() }
+        Current.sceneManager.withFrontend { $0.refresh() }
     }
 }

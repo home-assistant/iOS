@@ -42,11 +42,3 @@ plist:
       params:
         enumName: SharedPlistFiles
         forceFileNameEnum: true
-json:
-  inputs:
-    - Tools/MaterialDesignIcons.json
-  outputs:
-    templatePath: Tools/icons.stencil
-    output: Sources/HAIconic/Sources/MaterialDesignIcons.swift
-    params:
-      publicAccess: true

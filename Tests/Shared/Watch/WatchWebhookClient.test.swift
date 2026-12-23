@@ -4,7 +4,7 @@ import Testing
 
 struct WatchWebhookClientTests {
     private let secret: [UInt8] = Array(0 ..< 32)
-    private let internalURL = URL(string: "http://homeassistant.local:8123")!
+    private let internalURL = URL(string: "http://homeassistant.invalid:8123")!
     private let externalURL = URL(string: "https://example.duckdns.org")!
 
     private func registration(cloudhook: Bool) -> WatchDeviceRegistration {
@@ -23,7 +23,7 @@ struct WatchWebhookClientTests {
             registration: registration(cloudhook: true)
         )
 
-        #expect(url.absoluteString == "http://homeassistant.local:8123/api/webhook/watch-hook")
+        #expect(url.absoluteString == "http://homeassistant.invalid:8123/api/webhook/watch-hook")
     }
 
     @Test func usesCloudhookAwayFromInternalURL() {
@@ -135,7 +135,7 @@ struct WatchWebhookClientTests {
         )
 
         let request = try #require(capture.request)
-        #expect(request.url?.absoluteString == "http://homeassistant.local:8123/api/webhook/watch-hook")
+        #expect(request.url?.absoluteString == "http://homeassistant.invalid:8123/api/webhook/watch-hook")
         #expect(request.httpMethod == "POST")
         #expect(request.timeoutInterval == 5)
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")

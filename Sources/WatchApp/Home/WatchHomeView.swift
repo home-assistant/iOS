@@ -33,6 +33,7 @@ struct WatchHomeView: View {
     struct EditableItem: Identifiable {
         let id: String
         let item: MagicItem
+        let index: Int
     }
 
     /// A single sheet enum avoids stacking multiple `.sheet` modifiers on one view, which is
@@ -313,10 +314,10 @@ struct WatchHomeView: View {
                         item: editable.item,
                         info: viewModel.info(for: editable.item)
                     ) { item in
-                        viewModel.updateItem(item, info: viewModel.info(for: editable.item))
+                        viewModel.updateItem(item, at: editable.index, info: viewModel.info(for: editable.item))
                         activeSheet = nil
                     } onDelete: {
-                        viewModel.removeItem(editable.item)
+                        viewModel.removeItem(editable.item, at: editable.index)
                         viewModel.saveConfig()
                         activeSheet = nil
                     }
@@ -352,7 +353,7 @@ struct WatchHomeView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach(viewModel.watchConfig.items.filter { $0.type != .complication }, id: \.serverUniqueId) { item in
+            ForEach(viewModel.watchConfig.items.filter { $0.type != .complication }.keyedItems, id: \.key) { _, item in
                 if item.type == .folder {
                     WatchFolderRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
                 } else if item.type == .area {
@@ -366,7 +367,7 @@ struct WatchHomeView: View {
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach(viewModel.watchConfig.items.filter { $0.type == .complication }, id: \.serverUniqueId) { item in
+        ForEach(viewModel.watchConfig.items.filter { $0.type == .complication }.keyedItems, id: \.key) { _, item in
             WatchComplicationRow(item: item, itemInfo: viewModel.info(for: item))
         }
     }
@@ -442,7 +443,7 @@ struct WatchHomeView: View {
         if isEditing {
             VStack(spacing: DesignSystem.Spaces.half) {
                 Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item))
+                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: index))
                 } label: {
                     WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
                 }

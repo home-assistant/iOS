@@ -41,6 +41,11 @@ final class HomeAssistantViewModel: ObservableObject {
 
     @Published var webViewResetID = UUID()
     @Published var webViewController: WebViewController?
+    /// Whether the App Labs native home is on. With it on there is no web frontend at all: no web
+    /// view is made, the one there was is let go, and the app's own pages are what is on screen.
+    @Published private(set) var isNativeHome: Bool
+    /// The app's own pages, as the frontend the app coordinator drives while the native home is on.
+    private(set) var nativeFrontend: NativeHomeFrontend?
     @Published var contentOpacity: Double = 0
     @Published var isFullScreenLoaderMounted = true
     @Published var isFullScreenLoaderVisible = true
@@ -52,6 +57,7 @@ final class HomeAssistantViewModel: ObservableObject {
     @Published var isPullToRefreshActive = false
 
     private let onWebViewController: ((WebViewController) -> Void)?
+    private let onNativeFrontend: ((NativeHomeFrontend) -> Void)?
     private weak var appCoordinator: AppCoordinator?
 
     /// Overridable so tests can exercise the watchdog without waiting out the real timeout.
@@ -82,66 +88,45 @@ final class HomeAssistantViewModel: ObservableObject {
         overlayState: WebFrontendOverlayState? = nil,
         chrome: WebViewChromeState? = nil,
         reconnectManager: WebViewReconnectManager? = nil,
+        nativeHomeState: NativeHomeState? = nil,
         appCoordinator: AppCoordinator? = nil,
-        onWebViewController: ((WebViewController) -> Void)? = nil
+        onWebViewController: ((WebViewController) -> Void)? = nil,
+        onNativeFrontend: ((NativeHomeFrontend) -> Void)? = nil
     ) {
+        let nativeHomeState = nativeHomeState ?? .shared
         self.server = server
         self.initialPath = initialPath
         self.overlayState = overlayState ?? WebFrontendOverlayState()
         self.chrome = chrome ?? WebViewChromeState()
         self.reconnectManager = reconnectManager ?? WebViewReconnectManager()
         self.onWebViewController = onWebViewController
+        self.onNativeFrontend = onNativeFrontend
         self.appCoordinator = appCoordinator
+        self.isNativeHome = nativeHomeState.isEnabled
         self.sidebar = MacSidebarViewModel(server: server, overlayState: self.overlayState)
-        self.tabBar = NativeTabBarViewModel(sidebar: sidebar, overlayState: self.overlayState)
+        self.tabBar = NativeTabBarViewModel(
+            sidebar: sidebar,
+            overlayState: self.overlayState,
+            nativeHomeState: nativeHomeState
+        )
 
-        sidebar.onNavigate = { [weak self] path in
-            self?.webViewController?.openSidebarPath(path)
-        }
-        tabBar.appCoordinator = { [weak self] in
-            self?.windowCoordinator ?? Current.sceneManager.appCoordinator
-        }
-        tabBar.onQuickSearch = { [weak self] in
-            self?.webViewController?.webViewGestureHandler.handleGestureAction(.quickSearch)
-        }
-        tabBar.onAssist = { [weak self] sourceFrame in
-            guard let self, let webViewController else { return }
-            if let sourceFrame {
-                webViewController.setAssistZoomOrigin(sourceFrame)
-            } else {
-                webViewController.presentsNextAssistAsSheet = true
-            }
-            webViewController.webViewExternalMessageHandler.showAssist(
-                server: server,
-                pipeline: "",
-                autoStartRecording: false
-            )
-        }
-        sidebar.onShowNotifications = { [weak self] in
-            guard let webViewController = self?.webViewController else { return }
-            NotificationDrawerToggle(
-                evaluateJavaScript: { webViewController.evaluateJavaScript($0, completion: $1) },
-                showDrawer: {
-                    webViewController.webViewExternalMessageHandler.sendExternalBusCommandWithRetry(
-                        command: .showNotifications,
-                        payload: nil
-                    )
-                }
-            ).toggle()
-        }
-        sidebar.readLocalStorage = { [weak self] key, completion in
-            guard let webViewController = self?.webViewController else {
-                completion(nil)
-                return
-            }
-            webViewController.evaluateJavaScript("window.localStorage.getItem('\(key)')") { result, _ in
-                completion(result as? String)
-            }
-        }
-
+        bindTabBar()
+        bindSidebar()
         bindObservableChildren()
         bindOverlayState()
         beginFullScreenLoaderCycle()
+
+        nativeHomeState.$isEnabled
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isEnabled in
+                self?.nativeHomeDidChange(isEnabled: isEnabled)
+            }
+            .store(in: &cancellables)
+        if isNativeHome {
+            startNativeFrontend()
+        }
     }
 
     deinit {
@@ -164,9 +149,10 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     /// Whether the stand-by overlay is actually on screen: the no-active-URL block takes over the whole
-    /// frontend and replaces it.
+    /// frontend and replaces it, and the app's own pages have no frontend loading behind them to wait for.
     var isStandByViewVisible: Bool {
-        shouldShowStandByView && !overlayState.showsNoActiveURL
+        guard shouldShowStandByView, !overlayState.showsNoActiveURL else { return false }
+        return !isNativeHome
     }
 
     var webViewContentOpacity: Double {
@@ -228,8 +214,47 @@ final class HomeAssistantViewModel: ObservableObject {
         overlayState.emptyState = nil
         overlayState.showsNoActiveURL = false
         webViewController = nil
+        // The native home has no frontend to load in its place.
+        guard !isNativeHome else { return }
         beginFullScreenLoaderCycle()
         webViewResetID = UUID()
+    }
+
+    // MARK: - The native home
+
+    /// The App Labs native home was switched on or off. On, the web frontend goes for good: its page is
+    /// taken down, and nothing keeps its web view. Off, the frontend loads again as at launch.
+    func nativeHomeDidChange(isEnabled: Bool) {
+        guard isEnabled != isNativeHome else { return }
+        isNativeHome = isEnabled
+        if isEnabled {
+            resetWebFrontend()
+            pullToRefreshObserver = nil
+            pullToRefreshProgress = 0
+            isPullToRefreshActive = false
+            // The scene manager hands the last frontend out until there is another, which would keep
+            // a retired one's web view for as long as the native home is on.
+            Current.sceneManager.forgetRetiredWebViewController()
+            startNativeFrontend()
+        } else {
+            nativeFrontend = nil
+            resetWebFrontend()
+        }
+    }
+
+    private func startNativeFrontend() {
+        let frontend = NativeHomeFrontend(viewModel: tabBar.nativeHome) { [weak self] in
+            self?.tabBar.showRoot()
+        }
+        nativeFrontend = frontend
+        tabBar.nativeHome.overlayPresenter = frontend
+        onNativeFrontend?(frontend)
+        // The page the app was last closed on is shown again when it is one of its own. One the
+        // web frontend left behind is not: nobody asked for it now, so nothing is said either.
+        if let initialPath {
+            self.initialPath = nil
+            frontend.restore(address: initialPath)
+        }
     }
 
     func cleanCacheAndReload() {
@@ -261,7 +286,8 @@ final class HomeAssistantViewModel: ObservableObject {
     /// Builds the frontend when the native tab bar hosts it: there the web view lives in a tab slot rather
     /// than in a `FrontendView`, so the slot asks for it the first time it is on screen.
     func ensureWebViewController() {
-        guard webViewController == nil else { return }
+        // With the native home on, nothing gets a web view, whoever asks.
+        guard webViewController == nil, !isNativeHome else { return }
         handleWebViewController(makeFrontendView().makeWebViewController())
     }
 
@@ -295,6 +321,79 @@ final class HomeAssistantViewModel: ObservableObject {
             .cleanCache(dataTypes: WebsiteDataStoreHandlerImpl.frontendAssetDataTypes) { [weak self] in
                 self?.pullToRefreshReload(controller)
             }
+    }
+
+    /// What the tab bar and the list behind it ask for goes to the frontend, or, with the App Labs
+    /// native home on, to the app's own pages: there is no frontend to send anything to then.
+    private func bindTabBar() {
+        sidebar.onNavigate = { [weak self] path in
+            guard let self else { return }
+            if isNativeHome {
+                // No frontend to send there: the page is the app's own, and the tabs follow it.
+                overlayState.currentPath = path
+            } else {
+                webViewController?.openSidebarPath(path)
+            }
+        }
+        tabBar.appCoordinator = { [weak self] in
+            self?.windowCoordinator ?? Current.sceneManager.appCoordinator
+        }
+        tabBar.onQuickSearch = { [weak self] in
+            guard let self else { return }
+            if isNativeHome {
+                tabBar.nativeHome.showSearch()
+            } else {
+                webViewController?.webViewGestureHandler.handleGestureAction(.quickSearch)
+            }
+        }
+        tabBar.onAssist = { [weak self] sourceFrame in
+            guard let self else { return }
+            if isNativeHome {
+                tabBar.nativeHome.showAssist()
+                return
+            }
+            guard let webViewController else { return }
+            if let sourceFrame {
+                webViewController.setAssistZoomOrigin(sourceFrame)
+            } else {
+                webViewController.presentsNextAssistAsSheet = true
+            }
+            webViewController.webViewExternalMessageHandler.showAssist(
+                server: server,
+                pipeline: "",
+                autoStartRecording: false
+            )
+        }
+    }
+
+    /// What the list of pages asks for beyond moving between them.
+    private func bindSidebar() {
+        sidebar.onShowNotifications = { [weak self] in
+            guard let self else { return }
+            if isNativeHome {
+                tabBar.nativeHome.showNotifications()
+                return
+            }
+            guard let webViewController else { return }
+            NotificationDrawerToggle(
+                evaluateJavaScript: { webViewController.evaluateJavaScript($0, completion: $1) },
+                showDrawer: {
+                    webViewController.webViewExternalMessageHandler.sendExternalBusCommandWithRetry(
+                        command: .showNotifications,
+                        payload: nil
+                    )
+                }
+            ).toggle()
+        }
+        sidebar.readLocalStorage = { [weak self] key, completion in
+            guard let webViewController = self?.webViewController else {
+                completion(nil)
+                return
+            }
+            webViewController.evaluateJavaScript("window.localStorage.getItem('\(key)')") { result, _ in
+                completion(result as? String)
+            }
+        }
     }
 
     private func bindObservableChildren() {
@@ -487,7 +586,8 @@ final class HomeAssistantViewModel: ObservableObject {
 
     private var windowCoordinator: Guarantee<AppCoordinator> {
         if let appCoordinator { return .value(appCoordinator) }
-        return Current.sceneManager.appCoordinator(for: webViewController?.presentationWindow?.windowScene)
+        let window = webViewController?.presentationWindow ?? nativeFrontend?.presentationWindow
+        return Current.sceneManager.appCoordinator(for: window?.windowScene)
     }
 
     func activate(server: Server) {

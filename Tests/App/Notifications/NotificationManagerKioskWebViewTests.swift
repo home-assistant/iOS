@@ -261,6 +261,27 @@ struct NotificationManagerKioskWebViewTests {
         }
     }
 
+    @Test func defaultDashboardAtLaunchWaitsForNativeHomeWithoutAWebView() async throws {
+        try await withWorld { world in
+            let sceneManager = SceneManager()
+            let requested = Box()
+            world.manager.kioskSceneManager = {
+                requested.done = true
+                return sceneManager
+            }
+
+            #expect(runKioskCommand(world, "kiosk_default") == [])
+            await #expect(waitUntil { requested.done })
+
+            let root = Box()
+            let viewModel = NativeHomeViewModel(server: world.controller.server)
+            defer { viewModel.stop() }
+            let frontend = NativeHomeFrontend(viewModel: viewModel) { root.done = true }
+            sceneManager.nativeFrontendDidStart(frontend)
+            await #expect(waitUntil { root.done })
+        }
+    }
+
     @Test func catalystCommandsIgnoreGracefullyWhenNoDashboardWindowIsOpen() async throws {
         let previousCatalyst = Current.isCatalyst
         Current.isCatalyst = true

@@ -38,7 +38,7 @@ enum KioskPushCommand: String, CaseIterable {
         case .setBrightness, .setVolume:
             return false
         case .showScreensaver, .hideScreensaver, .showCamera, .hideCamera, .setScreensaverMode,
-             .setScreensaverBrightness, .reload, .defaultDashboard:
+             .setScreensaverBrightness, .setKeepScreenOn, .reload, .defaultDashboard:
             return true
         }
     }

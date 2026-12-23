@@ -61,12 +61,10 @@ final class WatchConfigurationViewModel: ObservableObject {
         }
     }
 
-    func updateItem(_ item: MagicItem) {
+    func updateItem(_ item: MagicItem, at index: Int? = nil) {
         // Try root level first
-        if let indexToUpdate = watchConfig.items
-            .firstIndex(where: { $0.isSameStoredItem(as: item) }) {
-            watchConfig.items.remove(at: indexToUpdate)
-            watchConfig.items.insert(item, at: indexToUpdate)
+        if let indexToUpdate = watchConfig.items.storedIndex(of: item, preferring: index) {
+            watchConfig.items[indexToUpdate] = item
             return
         }
         // Try inside folders
@@ -94,13 +92,12 @@ final class WatchConfigurationViewModel: ObservableObject {
         }
     }
 
-    func updateItemInFolder(folderId: String, item: MagicItem) {
+    func updateItemInFolder(folderId: String, item: MagicItem, at index: Int? = nil) {
         guard let folderIndex = watchConfig.items
             .firstIndex(where: { $0.type == .folder && $0.id == folderId }) else { return }
         var folder = watchConfig.items[folderIndex]
         var folderItems = folder.items ?? []
-        if let itemIndex = folderItems
-            .firstIndex(where: { $0.isSameStoredItem(as: item) }) {
+        if let itemIndex = folderItems.storedIndex(of: item, preferring: index) {
             folderItems[itemIndex] = item
             folder.items = folderItems
             watchConfig.items[folderIndex] = folder

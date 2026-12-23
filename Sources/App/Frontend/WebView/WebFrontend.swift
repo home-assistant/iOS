@@ -11,7 +11,7 @@ protocol WebFrontendView: View {
 
 /// The running web frontend the app coordinator drives. Abstracts `WebViewController` so the coordinator
 /// (`AppContainerCoordinator`) never references it directly. `WebViewController` conforms below.
-protocol WebFrontend: AnyObject {
+protocol WebFrontend: AppOverlayPresenter {
     var server: Server { get }
     var presentationWindow: UIWindow? { get }
     func show(alert: ServerAlert)

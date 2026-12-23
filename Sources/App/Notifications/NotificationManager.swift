@@ -76,15 +76,19 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     /// Injectable so tests can isolate multi-window Catalyst resolution without touching the app singleton.
     var kioskSceneManager: () -> SceneManager = { Current.sceneManager }
 
-    @MainActor
-    private func resolveKioskWebViewController() async -> WebViewController? {
-        let sceneManager = kioskSceneManager()
-        if Current.isCatalyst {
-            return sceneManager.preferredWebViewController
-        }
-        return await withCheckedContinuation { continuation in
-            sceneManager.webViewControllerPromise.done(on: .main) { controller in
-                continuation.resume(returning: controller)
+    /// On Mac a command needs a live dashboard window. On iOS wait for whichever frontend starts
+    /// first, including the native home, which has no web view.
+    private func withKioskFrontend(_ body: @escaping (any WebFrontend) -> Void) {
+        Task { @MainActor [weak self] in
+            guard let sceneManager = self?.kioskSceneManager() else { return }
+            if Current.isCatalyst {
+                guard let controller = sceneManager.preferredWebViewController else {
+                    Current.Log.info("Ignoring kiosk command: no live dashboard window")
+                    return
+                }
+                body(controller)
+            } else {
+                sceneManager.withFrontend(body)
             }
         }
     }
@@ -95,18 +99,11 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
             return
         }
 
-        Task { @MainActor [weak self] in
+        // Over whichever frontend is on screen: the web view, or the app's own pages.
+        withKioskFrontend { [weak self] frontend in
             guard let self else { return }
-            guard let webViewController = await resolveKioskWebViewController() else {
-                Current.Log.info("Ignoring kiosk_show_camera command: no live dashboard window")
-                return
-            }
-            let server = cameraServer(from: userInfo, fallback: webViewController.server)
-            webViewController.cameraOverlayPresenter.show(
-                entityId: entityId,
-                server: server,
-                on: webViewController
-            )
+            let server = cameraServer(from: userInfo, fallback: frontend.server)
+            frontend.cameraOverlayPresenter.show(entityId: entityId, server: server, on: frontend)
         }
     }
 
@@ -160,13 +157,8 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     }
 
     private func hideCamera() {
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            guard let webViewController = await resolveKioskWebViewController() else {
-                Current.Log.info("Ignoring kiosk_hide_camera command: no live dashboard window")
-                return
-            }
-            webViewController.cameraOverlayPresenter.hide(on: webViewController)
+        withKioskFrontend { frontend in
+            frontend.cameraOverlayPresenter.hide(on: frontend)
         }
     }
 
@@ -180,25 +172,25 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
 
     private func setSystemVolume(_ level: Float) {
         let clamped = min(max(level, 0), 1)
-        Current.sceneManager.webViewControllerPromise
-            .done(on: .main) { [weak self] webViewController in
-                guard let self else { return }
-                if volumeControlView.superview == nil {
-                    webViewController.view.addSubview(volumeControlView)
-                }
-                // The slider only exists once the view is in the hierarchy, so read it on the next loop.
-                DispatchQueue.main.async {
-                    guard let slider = self.volumeControlView.subviews.compactMap({ $0 as? UISlider }).first else {
-                        Current.Log.error("Unable to locate system volume slider for kiosk command")
-                        return
-                    }
-                    slider.setValue(clamped, animated: false)
-                    slider.sendActions(for: .touchUpInside)
-                    Current.Log.info("Kiosk set system volume to \(clamped)")
-                }
-            }.catch { error in
-                Current.Log.error("Failed to set volume from push command: \(error)")
+        Current.sceneManager.withFrontend { [weak self] frontend in
+            guard let self else { return }
+            if volumeControlView.superview == nil {
+                // The volume view only has to be in a view hierarchy: the web view's, or the
+                // window's where the app's own pages are the frontend.
+                let host = (frontend as? UIViewController)?.view ?? frontend.presentationWindow
+                host?.addSubview(volumeControlView)
             }
+            // The slider only exists once the view is in the hierarchy, so read it on the next loop.
+            DispatchQueue.main.async {
+                guard let slider = self.volumeControlView.subviews.compactMap({ $0 as? UISlider }).first else {
+                    Current.Log.error("Unable to locate system volume slider for kiosk command")
+                    return
+                }
+                slider.setValue(clamped, animated: false)
+                slider.sendActions(for: .touchUpInside)
+                Current.Log.info("Kiosk set system volume to \(clamped)")
+            }
+        }
     }
 
     func resetPushID() -> Promise<String> {
@@ -657,13 +649,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 Current.Log.error("Ignoring \(command.rawValue): missing or invalid enabled in payload")
             }
         case .reload:
-            Task { @MainActor [weak self] in
-                guard let webViewController = await self?.resolveKioskWebViewController() else {
-                    Current.Log.info("Ignoring kiosk_reload command: no live dashboard window")
-                    return
-                }
-                webViewController.refresh()
-            }
+            withKioskFrontend { $0.refresh() }
         case .defaultDashboard:
             returnToKioskDefault()
         }
@@ -676,19 +662,18 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     /// Mirrors `OnboardingStateObservable.applyKioskTarget(_:)`.
     private func returnToKioskDefault() {
         let serverId = Current.kioskSettings.serverId
-        Task { @MainActor [weak self] in
-            guard let webViewController = await self?.resolveKioskWebViewController() else {
-                Current.Log.info("Ignoring kiosk_default command: no live dashboard window")
-                return
-            }
-            webViewController.cameraOverlayPresenter.hide(on: webViewController)
-            if let serverId,
-               serverId != webViewController.server.identifier.rawValue,
+        withKioskFrontend { frontend in
+            frontend.cameraOverlayPresenter.hide(on: frontend)
+            if let serverId, serverId != frontend.server.identifier.rawValue,
                let server = Current.servers.server(forServerIdentifier: serverId) {
-                Current.sceneManager.appCoordinator(for: webViewController.presentationWindow?.windowScene)
+                Current.sceneManager.appCoordinator(for: frontend.presentationWindow?.windowScene)
                     .done { $0.open(server: server) }
-            } else {
+            } else if let webViewController = frontend as? WebViewController {
                 webViewController.applyKioskDashboard()
+            } else {
+                // The app's own pages have no kiosk dashboard of their own: they go back to where
+                // they open.
+                frontend.navigateToRoot()
             }
         }
     }

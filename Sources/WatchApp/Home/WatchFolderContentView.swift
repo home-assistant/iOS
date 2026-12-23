@@ -52,10 +52,15 @@ struct WatchFolderContentView: View {
                         item: editable.item,
                         info: viewModel.info(for: editable.item)
                     ) { item in
-                        viewModel.updateItem(item, info: viewModel.info(for: editable.item))
+                        viewModel.updateItem(
+                            item,
+                            at: editable.index,
+                            inFolder: folderId,
+                            info: viewModel.info(for: editable.item)
+                        )
                         activeSheet = nil
                     } onDelete: {
-                        viewModel.removeItem(editable.item)
+                        viewModel.removeItem(editable.item, at: editable.index, inFolder: folderId)
                         viewModel.saveConfig()
                         activeSheet = nil
                     }
@@ -77,8 +82,8 @@ struct WatchFolderContentView: View {
         // No long-press-to-edit here: a gesture on the row swallows the tap of the `Button` it is built
         // from on watchOS before 26, which left every item unresponsive. Edit mode is entered from the
         // header's pencil button instead.
-        ForEach(Array((folder?.items ?? []).enumerated()), id: \.element.serverUniqueId) { index, item in
-            rowContent(for: item, at: index)
+        ForEach(Array((folder?.items ?? []).keyedItems.enumerated()), id: \.element.key) { index, entry in
+            rowContent(for: entry.item, at: index)
         }
         .onMove(perform: isEditing ? moveItems : nil)
         .onDelete(perform: isEditing ? deleteItems : nil)
@@ -92,7 +97,7 @@ struct WatchFolderContentView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach((folder?.items ?? []).filter { $0.type != .complication }, id: \.serverUniqueId) { item in
+            ForEach((folder?.items ?? []).filter { $0.type != .complication }.keyedItems, id: \.key) { _, item in
                 if item.type == .area {
                     WatchAreaItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
                 } else if item.isAssist {
@@ -104,7 +109,7 @@ struct WatchFolderContentView: View {
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach((folder?.items ?? []).filter { $0.type == .complication }, id: \.serverUniqueId) { item in
+        ForEach((folder?.items ?? []).filter { $0.type == .complication }.keyedItems, id: \.key) { _, item in
             WatchComplicationRow(item: item, itemInfo: viewModel.info(for: item))
         }
     }
@@ -114,7 +119,7 @@ struct WatchFolderContentView: View {
         if isEditing {
             VStack(spacing: DesignSystem.Spaces.half) {
                 Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item))
+                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: index))
                 } label: {
                     WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
                 }

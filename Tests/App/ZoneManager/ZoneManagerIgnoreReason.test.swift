@@ -11,6 +11,7 @@ struct ZoneManagerIgnoreReasonTests {
         (.zoneDisabled, "zone has tracking disabled"),
         (.ignoredSSID("HomeWiFi"), "ignored due to ssid HomeWiFi"),
         (.beaconExitIgnored, "beacon exit ignored"),
+        (.passiveBeaconIgnored, "beacon of a passive zone ignored"),
         (.recentlyUpdated, "recent location update already occurred"),
         (.zoneAlreadyExited, "zone already exited through another of its regions"),
     ])

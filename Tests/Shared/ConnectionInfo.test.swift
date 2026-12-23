@@ -998,7 +998,7 @@ class ConnectionInfoTests: XCTestCase {
     func testHostAndPortIdentitiesCoverInternalAndExternalButNotRemoteUI() {
         var info = ConnectionInfo(
             externalURL: URL(string: "https://home.example.com"),
-            internalURL: URL(string: "http://HomeAssistant.local:8123/lovelace"),
+            internalURL: URL(string: "http://HomeAssistant.invalid:8123/lovelace"),
             cloudhookURL: nil,
             remoteUIURL: URL(string: "https://remote.ui.nabu.casa"),
             webhookID: "webhook",
@@ -1010,7 +1010,7 @@ class ConnectionInfoTests: XCTestCase {
             connectionAccessSecurityLevel: .undefined
         )
 
-        XCTAssertEqual(info.hostAndPortIdentities, ["homeassistant.local:8123", "home.example.com:443"])
+        XCTAssertEqual(info.hostAndPortIdentities, ["homeassistant.invalid:8123", "home.example.com:443"])
 
         info.set(address: nil, for: .external)
         info.set(address: nil, for: .internal)
@@ -1019,13 +1019,13 @@ class ConnectionInfoTests: XCTestCase {
 
     func testHostAndPortIdentitiesOfURLsDropDuplicatesAndMissingHosts() {
         let identities = URL.hostAndPortIdentities(of: [
-            URL(string: "http://homeassistant.local:8123"),
-            URL(string: "https://homeassistant.local:8123/auth"),
+            URL(string: "http://homeassistant.invalid:8123"),
+            URL(string: "https://homeassistant.invalid:8123/auth"),
             URL(string: "file:///tmp/nothing"),
             nil,
         ])
 
-        XCTAssertEqual(identities, ["homeassistant.local:8123"])
+        XCTAssertEqual(identities, ["homeassistant.invalid:8123"])
     }
 }
 

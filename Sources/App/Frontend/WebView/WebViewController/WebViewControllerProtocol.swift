@@ -1,11 +1,10 @@
 import Foundation
 import Shared
 
-protocol WebViewControllerProtocol: AnyObject {
+protocol WebViewControllerProtocol: AppOverlayPresenter {
     var server: Server { get }
     var connectionState: FrontEndConnectionState { get }
     var overlayedController: UIViewController? { get }
-    var cameraOverlayPresenter: CameraOverlayPresenter { get }
     /// Source view the zoom transition into Assist grows from; see `AssistZoomAnchorView`. Nil when the
     /// frontend isn't on screen to zoom out of, in which case Assist cross-dissolves in instead.
     var assistZoomAnchorView: UIView? { get }

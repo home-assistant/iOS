@@ -4,7 +4,7 @@
 "NSFocusStatusUsageDescription" = "Informar seu estado de foco como um sensor.";
 "NSHealthShareUsageDescription" = "Ler métricas selecionadas do Apple Saúde para que possam ser compartilhadas com o Home Assistant como sensores.";
 "NSHealthUpdateUsageDescription" = "O Home Assistant não grava nenhum dado no Apple Saúde.";
-"NSLocalNetworkUsageDescription" = "Localize e comunique-se com sua instância do Home Assistant.";
+"NSLocalNetworkUsageDescription" = "Localizar e se comunicar com sua instância do Home Assistant.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Permita o acesso à localização \"Sempre\" para que o aplicativo possa atualizar sua localização no Home Assistant e escolher entre sua conexão local e remota em segundo plano.";
 "NSLocationAlwaysUsageDescription" = "Sempre precisamos de acesso à sua localização para recursos como iBeacons, cercas geográficas, atualizações de localização em segundo plano e relatórios precisos.";
 "NSLocationUsageDescription" = "Quando habilitado, a localização do seu dispositivo é enviada para seu servidor do Home Assistant como um rastreador de dispositivo.";

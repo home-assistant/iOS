@@ -134,8 +134,15 @@ public class ServerAlerter {
     /// How many launches show an alert's banner before it stays hidden.
     static let maximumDisplayCount = 2
 
-    /// How long a server gets to say whether the user is an administrator before it counts as "no".
-    static let userTimeout: TimeInterval = 10
+    /// How long a server gets to say whether the user is an administrator before it counts as "no". At
+    /// launch that includes connecting and signing in, which a busy device can take well over 10 seconds
+    /// to do, and only an admin-only alert waits for it.
+    static let userTimeout: TimeInterval = 30
+
+    /// How long to keep learning the network while no server can be asked, and how long to wait between
+    /// attempts. Non-private for tests.
+    static var networkRetryTimeout: TimeInterval = userTimeout
+    static var networkRetryInterval: TimeInterval = 1
 
     /// The launch argument the end-to-end tests pass their own feed in with (`-E2E_ALERTS_URL <url>`).
     static let e2eFeedURLKey = "E2E_ALERTS_URL"
@@ -181,23 +188,24 @@ public class ServerAlerter {
         }
 
         return firstly {
-            when(fulfilled: URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data), isAdminOnAnyServerPromise())
-        }.map { [self] data, isAdmin -> [ServerAlert] in
-            try decode(data).filter { alert in
-                guard !isHandled(alert: alert) else {
-                    return false
-                }
-
-                guard !alert.adminOnly || isAdmin else {
-                    return false
-                }
-
-                return alert.applies(
-                    toAppVersion: Current.clientVersion(),
-                    serverVersions: Current.servers.all.map(\.info.version)
-                )
+            URLSession.shared.dataTask(.promise, with: apiUrl).map(\.data)
+        }.map { [self] data -> [ServerAlert] in
+            try decode(data).filter(isApplicable(_:))
+        }.then { [self] alerts -> Promise<[ServerAlert]> in
+            // Only an admin-only alert needs the servers asked, which can take up to `userTimeout`.
+            guard alerts.contains(where: \.adminOnly) else { return .value(alerts) }
+            return isAdminOnAnyServerPromise().map { [self] isAdmin in
+                // Asked again: while the servers answered, one may have updated its Core or been removed.
+                alerts.filter { (!$0.adminOnly || isAdmin) && isApplicable($0) }
             }
         }.firstValue
+    }
+
+    private func isApplicable(_ alert: ServerAlert) -> Bool {
+        !isHandled(alert: alert) && alert.applies(
+            toAppVersion: Current.clientVersion(),
+            serverVersions: Current.servers.all.map(\.info.version)
+        )
     }
 
     /// Every published alert, newest first, whether or not it applies to this device. Admin-only
@@ -217,10 +225,7 @@ public class ServerAlerter {
 
     /// Asks every server at once, so one that is offline costs at most `userTimeout`.
     private func isAdminOnAnyServer() async -> Bool {
-        // At launch the network information is not loaded yet, and a server reached through its
-        // internal URL has no API until it is: without it, admin-only alerts never showed.
-        await Current.connectivity.refreshNetworkInformation()
-        let users = Current.apis.map { $0.connection.caches.user.once().promise }
+        let users = await reachableAPIs().map { $0.connection.caches.user.once().promise }
         return await withTaskGroup(of: Bool.self) { group in
             for user in users {
                 group.addTask { await (try? Promise(user).asyncValue(timeout: Self.userTimeout))?.isAdmin == true }
@@ -231,6 +236,23 @@ public class ServerAlerter {
             }
             return false
         }
+    }
+
+    /// At launch the network information is not loaded yet, and a server reached through its internal
+    /// URL has no API until it is: without it, admin-only alerts never showed. A busy launch can also
+    /// outlast the refresh, which then keeps what was known before, nothing on a cold launch, so while
+    /// no server can be asked it is tried again for as long as a server gets to answer.
+    private func reachableAPIs() async -> [HomeAssistantAPI] {
+        let deadline = Date().addingTimeInterval(Self.networkRetryTimeout)
+        await Current.connectivity.refreshNetworkInformation()
+        var apis = Current.apis
+        while apis.isEmpty, !Current.servers.all.isEmpty, Date() < deadline {
+            // Throws once the task is cancelled, e.g. by leaving the Alerts screen, which ends the retries.
+            guard await (try? Task.sleep(for: .seconds(Self.networkRetryInterval))) != nil else { break }
+            await Current.connectivity.refreshNetworkInformation()
+            apis = Current.apis
+        }
+        return apis
     }
 
     private func decode(_ data: Data) throws -> [ServerAlert] {

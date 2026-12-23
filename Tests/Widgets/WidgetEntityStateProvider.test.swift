@@ -44,6 +44,52 @@ struct WidgetEntityStateProviderTests {
         #expect(connection.sent.isEmpty)
     }
 
+    /// A tile's action changes the states, so the caches written before it are fetched again even
+    /// though they are fresh. One written after it is served as usual.
+    @available(iOS 17, *)
+    @Test func aFreshCacheWrittenBeforeAnInvalidationIsRefetched() async throws {
+        // A folder of its own: the invalidation covers every cache next to it.
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("widget-states-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cacheURL = directory.appendingPathComponent("cache.json")
+        let connection = install { _ in
+            .success(HAData(value: ["state": "on", "attributes": [String: Any]()]))
+        }
+        let provider = Self.provider(cacheURL: cacheURL, validity: 600)
+
+        WidgetEntitiesStateCache.invalidateAll(in: directory)
+        try Self.writeCache([Self.light: Self.state("Cached")], createdAt: Date(), to: cacheURL)
+        let served = await provider.states(showStates: true, items: [Self.light])
+        #expect(served[Self.light]?.value == "Cached")
+        #expect(connection.sent.isEmpty)
+
+        WidgetEntitiesStateCache.invalidateAll(in: directory)
+        let fetched = await provider.states(showStates: true, items: [Self.light])
+        #expect(fetched[Self.light]?.rawState == "on")
+        #expect(connection.sentCommands == ["states/light.kitchen"])
+
+        // An invalidation made with an earlier clock doesn't bring older caches back.
+        let older = WidgetEntitiesStateCache(cacheCreatedDate: Date(timeIntervalSinceNow: -60), states: [:])
+        Current.date = { Date(timeIntervalSince1970: 0) }
+        WidgetEntitiesStateCache.invalidateAll(in: directory)
+        #expect(older.isInvalidated(in: directory))
+    }
+
+    /// An invalidation that can't be written leaves the caches as they were.
+    @Test func anInvalidationThatCannotBeWrittenChangesNothing() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("widget-states-\(UUID().uuidString)")
+        try Data().write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        // A file where the folder should be: nothing can be created inside it.
+        let directory = file.appendingPathComponent("caches", isDirectory: true)
+
+        WidgetEntitiesStateCache.invalidateAll(in: directory)
+
+        let cache = WidgetEntitiesStateCache(cacheCreatedDate: .distantPast, states: [:])
+        #expect(!cache.isInvalidated(in: directory))
+    }
+
     /// A stale cache is refreshed; an item whose fetch fails keeps its cached state, items the
     /// filter rejects or that name no known server are left out, and the result is cached.
     @available(iOS 17, *)

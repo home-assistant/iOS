@@ -16,11 +16,9 @@ public protocol HACalendarsModelProtocol {
 /// (`src/data/calendar.ts`): every `calendar.*` entity that has a state, isn't `unavailable`, and
 /// isn't hidden in the entity registry, sorted by entity id.
 ///
-/// The frontend colors each calendar from the entity registry's `options.calendar.color` and falls
-/// back to `getColorByIndex`. The app fetches the registry through
-/// `config/entity_registry/list_for_display`, which does not carry entity options, so only the
-/// index-based fallback is available here — the same palette, in the same order, so the colors line
-/// up with the frontend for every calendar the user hasn't recolored.
+/// Like the frontend, each calendar takes the color set in the entity registry's
+/// `options.calendar.color` and falls back to `getColorByIndex`. `list_for_display` does not carry
+/// entity options, so the calendars' own entries are read with `config/entity_registry/get_entries`.
 final class HACalendarsModel: HACalendarsModelProtocol {
     static var shared: HACalendarsModelProtocol = HACalendarsModel()
 
@@ -35,13 +33,16 @@ final class HACalendarsModel: HACalendarsModelProtocol {
         )
         let hiddenEntityIds = Set(registryRows.filter(\.isHidden).map(\.entityId))
 
-        let calendars = entities
+        let calendarEntities = entities
             .filter { entity in
                 entity.domain == Self.calendarDomain
                     && entity.state != "unavailable"
                     && !hiddenEntityIds.contains(entity.entityId)
             }
             .sorted(by: { $0.entityId < $1.entityId })
+        let colors = await registryColors(for: calendarEntities.map(\.entityId), server: server)
+
+        let calendars = calendarEntities
             .enumerated()
             .map { index, entity in
                 HACalendar(
@@ -49,7 +50,7 @@ final class HACalendarsModel: HACalendarsModelProtocol {
                     serverId: serverId,
                     entityId: entity.entityId,
                     name: registryNames[entity.entityId] ?? entity.attributes.friendlyName ?? entity.entityId,
-                    backgroundColor: HACalendar.defaultColor(at: index),
+                    backgroundColor: colors[entity.entityId] ?? HACalendar.defaultColor(at: index),
                     supportedFeatures: (entity.attributes.dictionary["supported_features"] as? Int) ?? 0,
                     sortOrder: index
                 )
@@ -59,6 +60,30 @@ final class HACalendarsModel: HACalendarsModelProtocol {
             "Found \(calendars.count) calendars for server \(server.info.name) out of \(entities.count) entities"
         )
         await HACalendar.replaceAll(calendars, serverId: serverId)
+    }
+
+    private func registryColors(for entityIds: [String], server: Server) async -> [String: String] {
+        guard !entityIds.isEmpty else { return [:] }
+        guard let api = Current.api(for: server) else {
+            Current.Log.error("No API available to read calendar colors for \(server.info.name)")
+            return storedCustomColors(serverId: server.identifier.rawValue)
+        }
+
+        do {
+            return try await api.calendarRegistryColors(entityIds: entityIds).colors
+        } catch {
+            Current.Log.error("Failed to fetch calendar colors: \(error)")
+            return storedCustomColors(serverId: server.identifier.rawValue)
+        }
+    }
+
+    private func storedCustomColors(serverId: String) -> [String: String] {
+        Dictionary(
+            HACalendar.all(serverId: serverId)
+                .filter { $0.backgroundColor != HACalendar.defaultColor(at: $0.sortOrder) }
+                .map { ($0.entityId, $0.backgroundColor) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     @discardableResult
