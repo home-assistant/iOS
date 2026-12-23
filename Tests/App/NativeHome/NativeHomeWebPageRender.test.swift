@@ -78,7 +78,7 @@ struct NativeHomeWebPageRenderTests {
         defer { driver.close() }
         await driver.settle()
         // A settings page a search opened over the site is pushed on the page's stack.
-        viewModel.router.path = [NativeConfigPage.areas.route]
+        viewModel.router.path = [NativeSettingsPage.registries(.areas).route]
         let pushed = await driver.waitUntil { driver.depth > 1 }
         #expect(pushed)
 

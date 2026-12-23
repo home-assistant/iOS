@@ -195,9 +195,71 @@ struct LogRedactionTests {
         #expect(LogRedaction.redactCredentials(#"{"password": "secret"}"#) == #"{"password": "<redacted>"}"#)
     }
 
+    /// Adding an application's credentials sends its client secret, which never reaches a log.
+    @Test func clientSecretsAreAlwaysRedacted() {
+        let line = #"Sending: {"client_id":"abc","client_secret":"s3cr\"et","domain":"nest","id":7,"type":"#
+            + #""application_credentials\/create"}"#
+
+        #expect(
+            LogRedaction.redactCredentials(line) ==
+                #"Sending: {"client_id":"abc","client_secret":"<redacted>","domain":"nest","id":7,"type":"#
+                + #""application_credentials\/create"}"#
+        )
+        let created = #"Sending: {"id":9,"password":"hunter2","type":"config\/auth_provider\/homeassistant\/create"}"#
+        #expect(!LogRedaction.redactCredentials(created).contains("hunter2"))
+    }
+
     @Test func linesWithoutPasswordsAreLeftAlone() {
         let line = #"Sending: {"id":3,"type":"get_states"}"#
 
         #expect(LogRedaction.redactCredentials(line) == line)
+    }
+
+    /// Of a command that carries a password or a secret, the WebSocket's log keeps only the name.
+    @Test(arguments: DashboardServerCommand.unloggedCommands)
+    func ofACommandWithASecretOnlyTheNameIsLogged(command: DashboardServerCommand) {
+        let type = command.rawValue.replacingOccurrences(of: "/", with: #"\/"#)
+        let line = #"Sending: {"id":9,"type":""# + type + #"","value":"hunter2"}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(command.rawValue) <redacted>")
+    }
+
+    @Test func aMessageThatOnlyNamesSuchACommandIsLogged() {
+        let line = #"Sending: {"data":{"type":"config\/auth_provider\/homeassistant\/create"},"id":4,"password":"#
+            + #""hunter2","type":"fire_event"}"#
+
+        #expect(
+            LogRedaction.redactWebSocket(line)
+                == #"Sending: {"data":{"type":"config\/auth_provider\/homeassistant\/create"},"id":4,"password":"#
+                + #""<redacted>","type":"fire_event"}"#
+        )
+    }
+
+    @Test func aMessageThatCannotBeReadIsNotLogged() {
+        let line = #"Sending: {"type":"application_credentials\/create","secret":"hunter2"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: <redacted>")
+    }
+
+    /// The server quotes the value it refused, which the WebSocket logs twice.
+    @Test func aRefusedValueIsNotLogged() {
+        let line = #"Received: result failure 12: external(HAKit.HAError.ExternalError(code: "invalid_format", "#
+            + #"message: "expected str @ data[\'password\']. Got \'hunter2 \"x\"\'")) via {"id":12,"error":"#
+            + #"{"code":"invalid_format","message":"expected str @ data['password']. Got 'hunter2 \"x\"'"}}"#
+
+        #expect(
+            LogRedaction.redactWebSocket(line)
+                == #"Received: result failure 12: external(HAKit.HAError.ExternalError(code: "invalid_format", "#
+                + #"message: "expected str @ data[\'password\']. Got <redacted>")) via {"id":12,"error":"#
+                + #"{"code":"invalid_format","message":"expected str @ data['password']. Got <redacted>"}}"#
+        )
+    }
+
+    @Test(arguments: [
+        #"Sending: {"id":3,"type":"get_states"}"#, "Received: result success 3", "Received: event: for 3",
+        #"Sending: {"id":3,"text":"Got it","type":"fire_event"}"#,
+    ])
+    func theWebSocketsOtherLinesAreLeftAlone(line: String) {
+        #expect(LogRedaction.redactWebSocket(line) == line)
     }
 }

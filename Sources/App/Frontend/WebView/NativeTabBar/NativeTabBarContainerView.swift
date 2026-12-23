@@ -164,6 +164,12 @@ struct NativeTabBarContainerView: View {
                 view
             }
         }
+        // App Labs: what the pages say about their server over the tab bar: that it is starting,
+        // or out of reach.
+        .modifier(NativeHomeStatusAccessoryModifier(
+            viewModel: viewModel.nativeHome,
+            level: .tabs(isCovered: viewModel.isShowingMorePage)
+        ))
         .tabViewSearchActivation(.searchTabSelection)
         .tabBarMinimizeBehavior(.onScrollDown)
         .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.isTabBarHidden)

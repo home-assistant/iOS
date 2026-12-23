@@ -2865,6 +2865,24 @@ public enum L10n {
       /// Previous period
       public static var previous: String { return L10n.tr("Localizable", "component.energy_period.previous") }
     }
+    public enum Form {
+      /// Add
+      public static var add: String { return L10n.tr("Localizable", "component.form.add") }
+      /// Done
+      public static var done: String { return L10n.tr("Localizable", "component.form.done") }
+      /// Hide password
+      public static var hidePassword: String { return L10n.tr("Localizable", "component.form.hide_password") }
+      /// No matching items found
+      public static var noMatchingItems: String { return L10n.tr("Localizable", "component.form.no_matching_items") }
+      /// Search
+      public static var search: String { return L10n.tr("Localizable", "component.form.search") }
+      /// Show password
+      public static var showPassword: String { return L10n.tr("Localizable", "component.form.show_password") }
+      /// Use “%@”
+      public static func useCustomValue(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "component.form.use_custom_value", String(describing: p1))
+      }
+    }
     public enum Light {
       /// Brightness
       public static var brightness: String { return L10n.tr("Localizable", "component.light.brightness") }
@@ -5676,6 +5694,20 @@ public enum L10n {
       }
     }
     public enum Configuration {
+      public enum Disconnected {
+        /// Strip above the page
+        public static var banner: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.banner") }
+        /// Icon in the navigation bar
+        public static var barButton: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.bar_button") }
+        /// Bar over the tab bar
+        public static var bottomAccessory: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.bottom_accessory") }
+        /// Where the pages say the server is out of reach.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.footer") }
+        /// Not connected
+        public static var header: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.header") }
+        /// Line under the title
+        public static var subtitle: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.subtitle") }
+      }
       public enum ViewPicker {
         /// Bottom tab menu picker
         public static var bottomMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_menu") }
@@ -5697,6 +5729,30 @@ public enum L10n {
         return L10n.tr("Localizable", "native_home.confirmation.action", String(describing: p1))
       }
     }
+    public enum Connection {
+      /// Connecting…
+      public static var connecting: String { return L10n.tr("Localizable", "native_home.connection.connecting") }
+      /// Not connected to %@. Reconnecting…
+      public static func disconnected(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.connection.disconnected", String(describing: p1))
+      }
+      public enum Lost {
+        /// %@ is out of reach. What you see is what it last said. Reconnecting…
+        public static func message(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.connection.lost.message", String(describing: p1))
+        }
+        /// Reconnecting to %@…
+        public static func reconnecting(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.connection.lost.reconnecting", String(describing: p1))
+        }
+        /// Reconnecting…
+        public static var retrying: String { return L10n.tr("Localizable", "native_home.connection.lost.retrying") }
+        /// Not connected · Reconnecting…
+        public static var subtitle: String { return L10n.tr("Localizable", "native_home.connection.lost.subtitle") }
+        /// Not connected
+        public static var title: String { return L10n.tr("Localizable", "native_home.connection.lost.title") }
+      }
+    }
     public enum Cover {
       /// Close
       public static var close: String { return L10n.tr("Localizable", "native_home.cover.close") }
@@ -5714,8 +5770,6 @@ public enum L10n {
     public enum Discovered {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
-      /// Adding a device
-      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
       /// Ignore
       public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
       /// No devices were discovered
@@ -6128,6 +6182,84 @@ public enum L10n {
         /// Stop valve
         public static var stopLabel: String { return L10n.tr("Localizable", "native_home.feature.valve.stop_label") }
       }
+    }
+    public enum Flow {
+      /// Aborted
+      public static var aborted: String { return L10n.tr("Localizable", "native_home.flow.aborted") }
+      /// Add integration
+      public static var addIntegration: String { return L10n.tr("Localizable", "native_home.flow.add_integration") }
+      /// Configure
+      public static var configure: String { return L10n.tr("Localizable", "native_home.flow.configure") }
+      /// Create helper
+      public static var createHelper: String { return L10n.tr("Localizable", "native_home.flow.create_helper") }
+      /// Created configuration for %@.
+      public static func createdConfig(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.created_config", String(describing: p1))
+      }
+      /// Custom integration
+      public static var custom: String { return L10n.tr("Localizable", "native_home.flow.custom") }
+      /// Error
+      public static var error: String { return L10n.tr("Localizable", "native_home.flow.error") }
+      /// This step requires you to visit an external website to be completed.
+      public static var externalDescription: String { return L10n.tr("Localizable", "native_home.flow.external_description") }
+      /// Something went wrong. Try again.
+      public static var failed: String { return L10n.tr("Localizable", "native_home.flow.failed") }
+      /// Finish
+      public static var finish: String { return L10n.tr("Localizable", "native_home.flow.finish") }
+      /// In progress
+      public static var inProgress: String { return L10n.tr("Localizable", "native_home.flow.in_progress") }
+      /// Next
+      public static var next: String { return L10n.tr("Localizable", "native_home.flow.next") }
+      /// No integrations found
+      public static var noResults: String { return L10n.tr("Localizable", "native_home.flow.no_results") }
+      /// Open website
+      public static var openWebsite: String { return L10n.tr("Localizable", "native_home.flow.open_website") }
+      /// Options successfully saved.
+      public static var optionsSaved: String { return L10n.tr("Localizable", "native_home.flow.options_saved") }
+      /// Options
+      public static var optionsTitle: String { return L10n.tr("Localizable", "native_home.flow.options_title") }
+      /// This step's preview has no native version yet.
+      public static var previewUnavailable: String { return L10n.tr("Localizable", "native_home.flow.preview_unavailable") }
+      /// Repair issue
+      public static var repairTitle: String { return L10n.tr("Localizable", "native_home.flow.repair_title") }
+      /// The issue is repaired!
+      public static var repaired: String { return L10n.tr("Localizable", "native_home.flow.repaired") }
+      /// Not all required fields are filled in.
+      public static var requiredFieldsMissing: String { return L10n.tr("Localizable", "native_home.flow.required_fields_missing") }
+      /// Search for a brand name
+      public static var searchIntegrations: String { return L10n.tr("Localizable", "native_home.flow.search_integrations") }
+      /// Submit
+      public static var submit: String { return L10n.tr("Localizable", "native_home.flow.submit") }
+      /// Success
+      public static var success: String { return L10n.tr("Localizable", "native_home.flow.success") }
+      /// %1$@ is supported by %2$@. Set up %2$@ to add it.
+      public static func supportedBy(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.supported_by", String(describing: p1), String(describing: p2))
+      }
+      /// %@ cannot be set up from the UI. It is set up in your configuration.yaml file.
+      public static func yamlOnly(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.flow.yaml_only", String(describing: p1))
+      }
+    }
+    public enum Form {
+      /// “%@” has no native version yet.
+      public static func fieldUnavailable(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.form.field_unavailable", String(describing: p1))
+      }
+      /// This is not valid JSON.
+      public static var invalidJson: String { return L10n.tr("Localizable", "native_home.form.invalid_json") }
+      /// Area
+      public static var targetArea: String { return L10n.tr("Localizable", "native_home.form.target_area") }
+      /// Device
+      public static var targetDevice: String { return L10n.tr("Localizable", "native_home.form.target_device") }
+      /// Entity
+      public static var targetEntity: String { return L10n.tr("Localizable", "native_home.form.target_entity") }
+      /// Floor
+      public static var targetFloor: String { return L10n.tr("Localizable", "native_home.form.target_floor") }
+      /// Label
+      public static var targetLabel: String { return L10n.tr("Localizable", "native_home.form.target_label") }
+      /// Unknown item
+      public static var unknownItem: String { return L10n.tr("Localizable", "native_home.form.unknown_item") }
     }
     public enum History {
       /// Change sources
@@ -6615,10 +6747,96 @@ public enum L10n {
       public enum Favorites {
         /// Copy favorites to...
         public static var copy: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy") }
+        /// Entities
+        public static var copyEntities: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_entities") }
+        /// Failed to update %li items.
+        public static func copyFailed(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.favorites.copy_failed", p1)
+        }
         /// Edit favorites
         public static var edit: String { return L10n.tr("Localizable", "native_home.more_info.favorites.edit") }
+        /// Edit favorite color %li
+        public static func editColorNumber(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.more_info.favorites.edit_color_number", p1)
+        }
+        /// Edit favorite colors
+        public static var editColors: String { return L10n.tr("Localizable", "native_home.more_info.favorites.edit_colors") }
         /// Reset favorites
         public static var reset: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset") }
+        /// Reset favorite colors
+        public static var resetColors: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_colors") }
+        /// Reset
+        public static var resetConfirm: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_confirm") }
+        public enum Colors {
+          /// Add new favorite color
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.add") }
+          /// Add favorite color
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.add_title") }
+          /// Delete favorite color %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete", p1)
+          }
+          /// This favorite color will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete_text") }
+          /// Delete favorite color?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.delete_title") }
+          /// Edit favorite color
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.colors.edit_title") }
+        }
+        public enum CopyHelper {
+          /// Select one or more covers to receive the copied favorites from this cover. Covers must support the same position controls.
+          public static var cover: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.cover") }
+          /// Select one or more lights to receive the copied favorites from this light (must support same color modes).
+          public static var light: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.light") }
+          /// Select one or more valves to receive the copied favorites from this valve.
+          public static var valve: String { return L10n.tr("Localizable", "native_home.more_info.favorites.copy_helper.valve") }
+        }
+        public enum Mode {
+          /// Color
+          public static var color: String { return L10n.tr("Localizable", "native_home.more_info.favorites.mode.color") }
+          /// Temperature
+          public static var temperature: String { return L10n.tr("Localizable", "native_home.more_info.favorites.mode.temperature") }
+        }
+        public enum Positions {
+          /// Add new favorite position
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.add") }
+          /// Add favorite position
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.add_title") }
+          /// Delete favorite position %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete", p1)
+          }
+          /// This favorite position will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete_text") }
+          /// Delete favorite position?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.delete_title") }
+          /// Edit favorite position
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.positions.edit_title") }
+        }
+        public enum ResetText {
+          /// Do you want to reset all favorites for this cover back to default?
+          public static var cover: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.cover") }
+          /// Do you want to reset all favorite colors for this light back to default?
+          public static var light: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.light") }
+          /// Do you want to reset all favorites for this valve back to default?
+          public static var valve: String { return L10n.tr("Localizable", "native_home.more_info.favorites.reset_text.valve") }
+        }
+        public enum TiltPositions {
+          /// Add new favorite tilt position
+          public static var add: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.add") }
+          /// Add favorite tilt position
+          public static var addTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.add_title") }
+          /// Delete favorite tilt position %li
+          public static func delete(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete", p1)
+          }
+          /// This favorite tilt position will be permanently deleted.
+          public static var deleteText: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete_text") }
+          /// Delete favorite tilt position?
+          public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.delete_title") }
+          /// Edit favorite tilt position
+          public static var editTitle: String { return L10n.tr("Localizable", "native_home.more_info.favorites.tilt_positions.edit_title") }
+        }
       }
       public enum Humidifier {
         /// State
@@ -6673,8 +6891,6 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
-        /// This script asks for values before it runs. Filling them in has no native version yet.
-        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run
@@ -6984,6 +7200,20 @@ public enum L10n {
       public static var disable: String { return L10n.tr("Localizable", "native_home.profile.disable") }
       /// Edit
       public static var edit: String { return L10n.tr("Localizable", "native_home.profile.edit") }
+      /// Name
+      public static var editName: String { return L10n.tr("Localizable", "native_home.profile.edit_name") }
+      /// This name is also used for the person linked to your user.
+      public static var editNameHelper: String { return L10n.tr("Localizable", "native_home.profile.edit_name_helper") }
+      /// Your person is configured in YAML, so only your user name is changed.
+      public static var editNameHelperReadOnly: String { return L10n.tr("Localizable", "native_home.profile.edit_name_helper_read_only") }
+      /// Name is required
+      public static var editNameRequired: String { return L10n.tr("Localizable", "native_home.profile.edit_name_required") }
+      /// Your user is not linked to a person, so you cannot add a picture. Ask an administrator to link your user to a person.
+      public static var editNoPerson: String { return L10n.tr("Localizable", "native_home.profile.edit_no_person") }
+      /// Your person is configured in YAML, so its picture cannot be changed here.
+      public static var editPictureReadOnly: String { return L10n.tr("Localizable", "native_home.profile.edit_picture_read_only") }
+      /// Edit profile
+      public static var editProfile: String { return L10n.tr("Localizable", "native_home.profile.edit_profile") }
       /// Display entity IDs in picker
       public static var entityIdPicker: String { return L10n.tr("Localizable", "native_home.profile.entity_id_picker") }
       /// Shows the full entity IDs when selecting entities from a menu list.
@@ -7140,6 +7370,1132 @@ public enum L10n {
       public static var description: String { return L10n.tr("Localizable", "native_home.recovery_mode.description") }
       /// Recovery mode activated
       public static var header: String { return L10n.tr("Localizable", "native_home.recovery_mode.header") }
+    }
+    public enum Registries {
+      /// Add
+      public static var add: String { return L10n.tr("Localizable", "native_home.registries.add") }
+      /// Add alias
+      public static var addAlias: String { return L10n.tr("Localizable", "native_home.registries.add_alias") }
+      /// Add to your home
+      public static var addToHome: String { return L10n.tr("Localizable", "native_home.registries.add_to_home") }
+      /// Area
+      public static var area: String { return L10n.tr("Localizable", "native_home.registries.area") }
+      /// Add labels
+      public static var areaAddLabels: String { return L10n.tr("Localizable", "native_home.registries.area_add_labels") }
+      /// Aliases
+      public static var areaAliases: String { return L10n.tr("Localizable", "native_home.registries.area_aliases") }
+      /// Aliases are alternative names used in voice assistants to refer to this area.
+      public static var areaAliasesDescription: String { return L10n.tr("Localizable", "native_home.registries.area_aliases_description") }
+      /// Create area
+      public static var areaCreate: String { return L10n.tr("Localizable", "native_home.registries.area_create") }
+      /// This area will be permanently deleted and all devices belonging to this area will become unassigned.
+      public static var areaDeleteText: String { return L10n.tr("Localizable", "native_home.registries.area_delete_text") }
+      /// Delete %@?
+      public static func areaDeleteTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.area_delete_title", String(describing: p1))
+      }
+      /// A room or space, like the kitchen.
+      public static var areaDescription: String { return L10n.tr("Localizable", "native_home.registries.area_description") }
+      /// Edit area
+      public static var areaEdit: String { return L10n.tr("Localizable", "native_home.registries.area_edit") }
+      /// Floor
+      public static var areaFloor: String { return L10n.tr("Localizable", "native_home.registries.area_floor") }
+      /// Humidity sensor
+      public static var areaHumidity: String { return L10n.tr("Localizable", "native_home.registries.area_humidity") }
+      /// Sensor that represents the area humidity.
+      public static var areaHumidityDescription: String { return L10n.tr("Localizable", "native_home.registries.area_humidity_description") }
+      /// Icon
+      public static var areaIcon: String { return L10n.tr("Localizable", "native_home.registries.area_icon") }
+      /// Area ID
+      public static var areaId: String { return L10n.tr("Localizable", "native_home.registries.area_id") }
+      /// Name
+      public static var areaName: String { return L10n.tr("Localizable", "native_home.registries.area_name") }
+      /// Name is required
+      public static var areaNameRequired: String { return L10n.tr("Localizable", "native_home.registries.area_name_required") }
+      /// Area not found
+      public static var areaNotFound: String { return L10n.tr("Localizable", "native_home.registries.area_not_found") }
+      /// Occupancy sensor
+      public static var areaOccupancy: String { return L10n.tr("Localizable", "native_home.registries.area_occupancy") }
+      /// PIR or mmWave sensor that shows whether the area is in use.
+      public static var areaOccupancyDescription: String { return L10n.tr("Localizable", "native_home.registries.area_occupancy_description") }
+      /// Picture
+      public static var areaPicture: String { return L10n.tr("Localizable", "native_home.registries.area_picture") }
+      /// The address of a picture, as the server serves it or on the web.
+      public static var areaPictureHelper: String { return L10n.tr("Localizable", "native_home.registries.area_picture_helper") }
+      /// Related sensors
+      public static var areaRelatedSensors: String { return L10n.tr("Localizable", "native_home.registries.area_related_sensors") }
+      /// Area settings
+      public static var areaSettings: String { return L10n.tr("Localizable", "native_home.registries.area_settings") }
+      /// Temperature sensor
+      public static var areaTemperature: String { return L10n.tr("Localizable", "native_home.registries.area_temperature") }
+      /// Sensor that represents the area temperature.
+      public static var areaTemperatureDescription: String { return L10n.tr("Localizable", "native_home.registries.area_temperature_description") }
+      /// Update area
+      public static var areaUpdate: String { return L10n.tr("Localizable", "native_home.registries.area_update") }
+      /// Looks like you have no areas yet!
+      public static var areasNone: String { return L10n.tr("Localizable", "native_home.registries.areas_none") }
+      /// Other areas
+      public static var areasOther: String { return L10n.tr("Localizable", "native_home.registries.areas_other") }
+      /// Areas
+      public static var areasTitle: String { return L10n.tr("Localizable", "native_home.registries.areas_title") }
+      /// Cancel
+      public static var cancel: String { return L10n.tr("Localizable", "native_home.registries.cancel") }
+      /// No categories
+      public static var categoriesNone: String { return L10n.tr("Localizable", "native_home.registries.categories_none") }
+      /// Categories
+      public static var categoriesTitle: String { return L10n.tr("Localizable", "native_home.registries.categories_title") }
+      /// Add category
+      public static var categoryAdd: String { return L10n.tr("Localizable", "native_home.registries.category_add") }
+      /// Create category
+      public static var categoryCreate: String { return L10n.tr("Localizable", "native_home.registries.category_create") }
+      /// Delete category
+      public static var categoryDelete: String { return L10n.tr("Localizable", "native_home.registries.category_delete") }
+      /// This will delete the category and unassign everything that is currently assigned to it.
+      public static var categoryDeleteText: String { return L10n.tr("Localizable", "native_home.registries.category_delete_text") }
+      /// Delete category?
+      public static var categoryDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.category_delete_title") }
+      /// Edit category
+      public static var categoryEdit: String { return L10n.tr("Localizable", "native_home.registries.category_edit") }
+      /// Icon
+      public static var categoryIcon: String { return L10n.tr("Localizable", "native_home.registries.category_icon") }
+      /// Name
+      public static var categoryName: String { return L10n.tr("Localizable", "native_home.registries.category_name") }
+      /// An unknown error happened when saving the category
+      public static var categoryUnknownError: String { return L10n.tr("Localizable", "native_home.registries.category_unknown_error") }
+      /// Close
+      public static var close: String { return L10n.tr("Localizable", "native_home.registries.close") }
+      /// Create
+      public static var create: String { return L10n.tr("Localizable", "native_home.registries.create") }
+      /// Delete
+      public static var delete: String { return L10n.tr("Localizable", "native_home.registries.delete") }
+      /// Edit
+      public static var edit: String { return L10n.tr("Localizable", "native_home.registries.edit") }
+      /// Edit %@
+      public static func editItem(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.edit_item", String(describing: p1))
+      }
+      /// Floor
+      public static var floor: String { return L10n.tr("Localizable", "native_home.registries.floor") }
+      /// Add area
+      public static var floorAddArea: String { return L10n.tr("Localizable", "native_home.registries.floor_add_area") }
+      /// Aliases
+      public static var floorAliases: String { return L10n.tr("Localizable", "native_home.registries.floor_aliases") }
+      /// Aliases are alternative names used in voice assistants to refer to this floor.
+      public static var floorAliasesDescription: String { return L10n.tr("Localizable", "native_home.registries.floor_aliases_description") }
+      /// Areas
+      public static var floorAreas: String { return L10n.tr("Localizable", "native_home.registries.floor_areas") }
+      /// Specify the areas that are on this floor.
+      public static var floorAreasDescription: String { return L10n.tr("Localizable", "native_home.registries.floor_areas_description") }
+      /// Create floor
+      public static var floorCreate: String { return L10n.tr("Localizable", "native_home.registries.floor_create") }
+      /// Delete floor
+      public static var floorDelete: String { return L10n.tr("Localizable", "native_home.registries.floor_delete") }
+      /// Deleting the floor will unassign all areas from it.
+      public static var floorDeleteText: String { return L10n.tr("Localizable", "native_home.registries.floor_delete_text") }
+      /// Delete floor?
+      public static var floorDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.floor_delete_title") }
+      /// A group of areas, like the ground floor.
+      public static var floorDescription: String { return L10n.tr("Localizable", "native_home.registries.floor_description") }
+      /// Edit floor
+      public static var floorEdit: String { return L10n.tr("Localizable", "native_home.registries.floor_edit") }
+      /// Floor ID
+      public static var floorId: String { return L10n.tr("Localizable", "native_home.registries.floor_id") }
+      /// Level
+      public static var floorLevel: String { return L10n.tr("Localizable", "native_home.registries.floor_level") }
+      /// Used to determine the default floor icon. Does not influence the floor order.
+      public static var floorLevelHelper: String { return L10n.tr("Localizable", "native_home.registries.floor_level_helper") }
+      /// Name
+      public static var floorName: String { return L10n.tr("Localizable", "native_home.registries.floor_name") }
+      /// Name is required
+      public static var floorNameRequired: String { return L10n.tr("Localizable", "native_home.registries.floor_name_required") }
+      /// Update floor
+      public static var floorUpdate: String { return L10n.tr("Localizable", "native_home.registries.floor_update") }
+      /// Color
+      public static var labelColor: String { return L10n.tr("Localizable", "native_home.registries.label_color") }
+      /// Create label
+      public static var labelCreate: String { return L10n.tr("Localizable", "native_home.registries.label_create") }
+      /// Are you sure you want to delete label %@? It will be removed from all areas, devices, and entities.
+      public static func labelDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.label_delete_text", String(describing: p1))
+      }
+      /// Delete label?
+      public static var labelDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.label_delete_title") }
+      /// Description
+      public static var labelDescription: String { return L10n.tr("Localizable", "native_home.registries.label_description") }
+      /// Icon
+      public static var labelIcon: String { return L10n.tr("Localizable", "native_home.registries.label_icon") }
+      /// Name
+      public static var labelName: String { return L10n.tr("Localizable", "native_home.registries.label_name") }
+      /// New label
+      public static var labelNew: String { return L10n.tr("Localizable", "native_home.registries.label_new") }
+      /// Labels
+      public static var labels: String { return L10n.tr("Localizable", "native_home.registries.labels") }
+      /// You don't have any labels
+      public static var labelsNone: String { return L10n.tr("Localizable", "native_home.registries.labels_none") }
+      /// Labels
+      public static var labelsTitle: String { return L10n.tr("Localizable", "native_home.registries.labels_title") }
+      /// Unable to load. Check your connection to Home Assistant.
+      public static var loadFailed: String { return L10n.tr("Localizable", "native_home.registries.load_failed") }
+      /// m
+      public static var metres: String { return L10n.tr("Localizable", "native_home.registries.metres") }
+      /// OK
+      public static var ok: String { return L10n.tr("Localizable", "native_home.registries.ok") }
+      /// Looks like you have not added any people yet.
+      public static var peopleNone: String { return L10n.tr("Localizable", "native_home.registries.people_none") }
+      /// People
+      public static var peopleTitle: String { return L10n.tr("Localizable", "native_home.registries.people_title") }
+      /// People configured via configuration.yaml cannot be edited via the UI.
+      public static var peopleYamlNote: String { return L10n.tr("Localizable", "native_home.registries.people_yaml_note") }
+      /// Add person
+      public static var personAdd: String { return L10n.tr("Localizable", "native_home.registries.person_add") }
+      /// Allow login
+      public static var personAllowLogin: String { return L10n.tr("Localizable", "native_home.registries.person_allow_login") }
+      /// Allow access using username and password.
+      public static var personAllowLoginDescription: String { return L10n.tr("Localizable", "native_home.registries.person_allow_login_description") }
+      /// This person will be permanently deleted and all devices belonging to this person will become unassigned.
+      public static var personDeleteText: String { return L10n.tr("Localizable", "native_home.registries.person_delete_text") }
+      /// Delete %@?
+      public static func personDeleteTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.person_delete_title", String(describing: p1))
+      }
+      /// The user account for '%@' will be permanently deleted. You can still track the user, but the person will no longer be able to log in.
+      public static func personDeleteUserText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.person_delete_user_text", String(describing: p1))
+      }
+      /// Delete user account
+      public static var personDeleteUserTitle: String { return L10n.tr("Localizable", "native_home.registries.person_delete_user_title") }
+      /// Select the devices that belong to this person
+      public static var personDeviceTrackersIntro: String { return L10n.tr("Localizable", "native_home.registries.person_device_trackers_intro") }
+      /// Linked user
+      public static var personLinkedUser: String { return L10n.tr("Localizable", "native_home.registries.person_linked_user") }
+      /// Name
+      public static var personName: String { return L10n.tr("Localizable", "native_home.registries.person_name") }
+      /// Name is required
+      public static var personNameRequired: String { return L10n.tr("Localizable", "native_home.registries.person_name_required") }
+      /// When you have devices that indicate the presence of a person, you will be able to assign them to a person here. You can add your first device by adding a presence detection integration from the integrations page.
+      public static var personNoDeviceTrackers: String { return L10n.tr("Localizable", "native_home.registries.person_no_device_trackers") }
+      /// None
+      public static var personNoUser: String { return L10n.tr("Localizable", "native_home.registries.person_no_user") }
+      /// Pick device to track
+      public static var personPickDevice: String { return L10n.tr("Localizable", "native_home.registries.person_pick_device") }
+      /// Picture
+      public static var personPicture: String { return L10n.tr("Localizable", "native_home.registries.person_picture") }
+      /// Track device
+      public static var personTrackDevice: String { return L10n.tr("Localizable", "native_home.registries.person_track_device") }
+      /// Add picture
+      public static var pictureAdd: String { return L10n.tr("Localizable", "native_home.registries.picture_add") }
+      /// Clear picture
+      public static var pictureClear: String { return L10n.tr("Localizable", "native_home.registries.picture_clear") }
+      /// Crop
+      public static var pictureCrop: String { return L10n.tr("Localizable", "native_home.registries.picture_crop") }
+      /// Picture to crop
+      public static var pictureCropTitle: String { return L10n.tr("Localizable", "native_home.registries.picture_crop_title") }
+      /// Current picture
+      public static var pictureCurrent: String { return L10n.tr("Localizable", "native_home.registries.picture_current") }
+      /// Supports JPEG, PNG, or GIF image.
+      public static var pictureFormats: String { return L10n.tr("Localizable", "native_home.registries.picture_formats") }
+      /// This picture could not be loaded. Try another file.
+      public static var pictureLoadError: String { return L10n.tr("Localizable", "native_home.registries.picture_load_error") }
+      /// Uploaded image %@ is too large
+      public static func pictureTooLarge(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.picture_too_large", String(describing: p1))
+      }
+      /// Unsupported format, please choose a JPEG, PNG, or GIF image.
+      public static var pictureUnsupported: String { return L10n.tr("Localizable", "native_home.registries.picture_unsupported") }
+      /// Use original
+      public static var pictureUseOriginal: String { return L10n.tr("Localizable", "native_home.registries.picture_use_original") }
+      /// Remove
+      public static var remove: String { return L10n.tr("Localizable", "native_home.registries.remove") }
+      /// Reorder
+      public static var reorder: String { return L10n.tr("Localizable", "native_home.registries.reorder") }
+      /// No areas on this floor
+      public static var reorderEmptyFloor: String { return L10n.tr("Localizable", "native_home.registries.reorder_empty_floor") }
+      /// Failed to save order
+      public static var reorderFailed: String { return L10n.tr("Localizable", "native_home.registries.reorder_failed") }
+      /// Reorder floors and areas
+      public static var reorderTitle: String { return L10n.tr("Localizable", "native_home.registries.reorder_title") }
+      /// This field is required
+      public static var `required`: String { return L10n.tr("Localizable", "native_home.registries.required") }
+      /// Save
+      public static var save: String { return L10n.tr("Localizable", "native_home.registries.save") }
+      /// Add tag
+      public static var tagAdd: String { return L10n.tr("Localizable", "native_home.registries.tag_add") }
+      /// Tag IDs are written to the physical tag and can't be changed later. A random UUID is usually safer because the ID stays decoupled from what the tag does. You can rename the tag any time, and reuse the same physical tag in different automations.
+      public static var tagCustomIdWarning: String { return L10n.tr("Localizable", "native_home.registries.tag_custom_id_warning") }
+      /// The tag '%@' will be permanently deleted.
+      public static func tagDeleteText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.tag_delete_text", String(describing: p1))
+      }
+      /// Delete tag?
+      public static var tagDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.tag_delete_title") }
+      /// Description
+      public static var tagDescription: String { return L10n.tr("Localizable", "native_home.registries.tag_description") }
+      /// Tag details
+      public static var tagDetails: String { return L10n.tr("Localizable", "native_home.registries.tag_details") }
+      /// Tag ID
+      public static var tagId: String { return L10n.tr("Localizable", "native_home.registries.tag_id") }
+      /// Auto-generated if left empty
+      public static var tagIdPlaceholder: String { return L10n.tr("Localizable", "native_home.registries.tag_id_placeholder") }
+      /// Name
+      public static var tagName: String { return L10n.tr("Localizable", "native_home.registries.tag_name") }
+      /// Never scanned
+      public static var tagNeverScanned: String { return L10n.tr("Localizable", "native_home.registries.tag_never_scanned") }
+      /// New tag
+      public static var tagNew: String { return L10n.tr("Localizable", "native_home.registries.tag_new") }
+      /// QR code for tag %@
+      public static func tagQrCode(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.tag_qr_code", String(describing: p1))
+      }
+      /// A tag can trigger an automation when scanned, you can use NFC tags, QR codes or any other kind of tag. Use our Companion apps to write this tag to a programmable NFC tag or copy and print the QR code below.
+      public static var tagUsage: String { return L10n.tr("Localizable", "native_home.registries.tag_usage") }
+      /// Use a custom tag ID
+      public static var tagUseCustomId: String { return L10n.tr("Localizable", "native_home.registries.tag_use_custom_id") }
+      /// No tags
+      public static var tagsNone: String { return L10n.tr("Localizable", "native_home.registries.tags_none") }
+      /// Tags
+      public static var tagsTitle: String { return L10n.tr("Localizable", "native_home.registries.tags_title") }
+      /// Unknown error
+      public static var unknownError: String { return L10n.tr("Localizable", "native_home.registries.unknown_error") }
+      /// Update
+      public static var update: String { return L10n.tr("Localizable", "native_home.registries.update") }
+      /// Active
+      public static var userActive: String { return L10n.tr("Localizable", "native_home.registries.user_active") }
+      /// Controls if user can log in
+      public static var userActiveDescription: String { return L10n.tr("Localizable", "native_home.registries.user_active_description") }
+      /// Add user
+      public static var userAdd: String { return L10n.tr("Localizable", "native_home.registries.user_add") }
+      /// Administrator
+      public static var userAdmin: String { return L10n.tr("Localizable", "native_home.registries.user_admin") }
+      /// Administrators can manage users, devices, automations and dashboards.
+      public static var userAdminDescription: String { return L10n.tr("Localizable", "native_home.registries.user_admin_description") }
+      /// Change
+      public static var userChange: String { return L10n.tr("Localizable", "native_home.registries.user_change") }
+      /// Change password
+      public static var userChangePassword: String { return L10n.tr("Localizable", "native_home.registries.user_change_password") }
+      /// Change username
+      public static var userChangeUsername: String { return L10n.tr("Localizable", "native_home.registries.user_change_username") }
+      /// Failed to change username
+      public static var userChangeUsernameFailed: String { return L10n.tr("Localizable", "native_home.registries.user_change_username_failed") }
+      /// Delete user
+      public static var userDelete: String { return L10n.tr("Localizable", "native_home.registries.user_delete") }
+      /// This user will be permanently deleted.
+      public static var userDeleteText: String { return L10n.tr("Localizable", "native_home.registries.user_delete_text") }
+      /// Delete %@?
+      public static func userDeleteTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.registries.user_delete_title", String(describing: p1))
+      }
+      /// Display name
+      public static var userDisplayName: String { return L10n.tr("Localizable", "native_home.registries.user_display_name") }
+      /// ID
+      public static var userId: String { return L10n.tr("Localizable", "native_home.registries.user_id") }
+      /// Local user
+      public static var userLocal: String { return L10n.tr("Localizable", "native_home.registries.user_local") }
+      /// Local access only
+      public static var userLocalOnly: String { return L10n.tr("Localizable", "native_home.registries.user_local_only") }
+      /// Can only log in from the local network
+      public static var userLocalOnlyDescription: String { return L10n.tr("Localizable", "native_home.registries.user_local_only_description") }
+      /// New password
+      public static var userNewPassword: String { return L10n.tr("Localizable", "native_home.registries.user_new_password") }
+      /// New username
+      public static var userNewUsername: String { return L10n.tr("Localizable", "native_home.registries.user_new_username") }
+      /// Disabled
+      public static var userNotActive: String { return L10n.tr("Localizable", "native_home.registries.user_not_active") }
+      /// Owner
+      public static var userOwner: String { return L10n.tr("Localizable", "native_home.registries.user_owner") }
+      /// Password
+      public static var userPassword: String { return L10n.tr("Localizable", "native_home.registries.user_password") }
+      /// The password has been changed successfully.
+      public static var userPasswordChanged: String { return L10n.tr("Localizable", "native_home.registries.user_password_changed") }
+      /// Confirm password
+      public static var userPasswordConfirm: String { return L10n.tr("Localizable", "native_home.registries.user_password_confirm") }
+      /// Passwords don't match
+      public static var userPasswordsDoNotMatch: String { return L10n.tr("Localizable", "native_home.registries.user_passwords_do_not_match") }
+      /// The user group feature is a work in progress. The user will be unable to administer the instance via the UI. We're still auditing all management API endpoints to ensure that they correctly limit access to administrators.
+      public static var userPrivilegesNote: String { return L10n.tr("Localizable", "native_home.registries.user_privileges_note") }
+      /// System user
+      public static var userSystem: String { return L10n.tr("Localizable", "native_home.registries.user_system") }
+      /// System users cannot be updated.
+      public static var userSystemReadOnly: String { return L10n.tr("Localizable", "native_home.registries.user_system_read_only") }
+      /// Unnamed user
+      public static var userUnnamed: String { return L10n.tr("Localizable", "native_home.registries.user_unnamed") }
+      /// Username
+      public static var userUsername: String { return L10n.tr("Localizable", "native_home.registries.user_username") }
+      /// The username has been changed successfully.
+      public static var userUsernameChanged: String { return L10n.tr("Localizable", "native_home.registries.user_username_changed") }
+      /// View user
+      public static var userView: String { return L10n.tr("Localizable", "native_home.registries.user_view") }
+      /// Users
+      public static var usersTitle: String { return L10n.tr("Localizable", "native_home.registries.users_title") }
+      /// Unable to edit zone
+      public static var zoneCannotEdit: String { return L10n.tr("Localizable", "native_home.registries.zone_cannot_edit") }
+      /// Create zone
+      public static var zoneCreate: String { return L10n.tr("Localizable", "native_home.registries.zone_create") }
+      /// Are you sure you want to delete this zone?
+      public static var zoneDeleteText: String { return L10n.tr("Localizable", "native_home.registries.zone_delete_text") }
+      /// Home Assistant location
+      public static var zoneHomeLocation: String { return L10n.tr("Localizable", "native_home.registries.zone_home_location") }
+      /// Icon
+      public static var zoneIcon: String { return L10n.tr("Localizable", "native_home.registries.zone_icon") }
+      /// Icon should be in the format 'prefix:iconname', for example: 'mdi:home'
+      public static var zoneIconError: String { return L10n.tr("Localizable", "native_home.registries.zone_icon_error") }
+      /// Latitude
+      public static var zoneLatitude: String { return L10n.tr("Localizable", "native_home.registries.zone_latitude") }
+      /// Map location
+      public static var zoneLocation: String { return L10n.tr("Localizable", "native_home.registries.zone_location") }
+      /// Longitude
+      public static var zoneLongitude: String { return L10n.tr("Localizable", "native_home.registries.zone_longitude") }
+      /// Name
+      public static var zoneName: String { return L10n.tr("Localizable", "native_home.registries.zone_name") }
+      /// New zone
+      public static var zoneNew: String { return L10n.tr("Localizable", "native_home.registries.zone_new") }
+      /// Passive
+      public static var zonePassive: String { return L10n.tr("Localizable", "native_home.registries.zone_passive") }
+      /// Passive zones are hidden in the frontend and not shown as a location of people or device trackers. This is useful if you just want to use them for automations.
+      public static var zonePassiveNote: String { return L10n.tr("Localizable", "native_home.registries.zone_passive_note") }
+      /// Radius
+      public static var zoneRadius: String { return L10n.tr("Localizable", "native_home.registries.zone_radius") }
+      /// Looks like you have not created any zones yet.
+      public static var zonesNone: String { return L10n.tr("Localizable", "native_home.registries.zones_none") }
+      /// Zones
+      public static var zonesTitle: String { return L10n.tr("Localizable", "native_home.registries.zones_title") }
+      /// Zones configured via configuration.yaml cannot be edited via the UI.
+      public static var zonesYamlNote: String { return L10n.tr("Localizable", "native_home.registries.zones_yaml_note") }
+      public enum CategoryScope {
+        /// Automations
+        public static var automation: String { return L10n.tr("Localizable", "native_home.registries.category_scope.automation") }
+        /// Helpers
+        public static var helpers: String { return L10n.tr("Localizable", "native_home.registries.category_scope.helpers") }
+        /// Scenes
+        public static var scene: String { return L10n.tr("Localizable", "native_home.registries.category_scope.scene") }
+        /// Scripts
+        public static var script: String { return L10n.tr("Localizable", "native_home.registries.category_scope.script") }
+      }
+      public enum ColorName {
+        /// Accent
+        public static var accent: String { return L10n.tr("Localizable", "native_home.registries.color_name.accent") }
+        /// Amber
+        public static var amber: String { return L10n.tr("Localizable", "native_home.registries.color_name.amber") }
+        /// Black
+        public static var black: String { return L10n.tr("Localizable", "native_home.registries.color_name.black") }
+        /// Blue
+        public static var blue: String { return L10n.tr("Localizable", "native_home.registries.color_name.blue") }
+        /// Blue grey
+        public static var blueGrey: String { return L10n.tr("Localizable", "native_home.registries.color_name.blue_grey") }
+        /// Brown
+        public static var brown: String { return L10n.tr("Localizable", "native_home.registries.color_name.brown") }
+        /// Cyan
+        public static var cyan: String { return L10n.tr("Localizable", "native_home.registries.color_name.cyan") }
+        /// Dark grey
+        public static var darkGrey: String { return L10n.tr("Localizable", "native_home.registries.color_name.dark_grey") }
+        /// Deep orange
+        public static var deepOrange: String { return L10n.tr("Localizable", "native_home.registries.color_name.deep_orange") }
+        /// Deep purple
+        public static var deepPurple: String { return L10n.tr("Localizable", "native_home.registries.color_name.deep_purple") }
+        /// Green
+        public static var green: String { return L10n.tr("Localizable", "native_home.registries.color_name.green") }
+        /// Grey
+        public static var grey: String { return L10n.tr("Localizable", "native_home.registries.color_name.grey") }
+        /// Indigo
+        public static var indigo: String { return L10n.tr("Localizable", "native_home.registries.color_name.indigo") }
+        /// Light blue
+        public static var lightBlue: String { return L10n.tr("Localizable", "native_home.registries.color_name.light_blue") }
+        /// Light green
+        public static var lightGreen: String { return L10n.tr("Localizable", "native_home.registries.color_name.light_green") }
+        /// Light grey
+        public static var lightGrey: String { return L10n.tr("Localizable", "native_home.registries.color_name.light_grey") }
+        /// Lime
+        public static var lime: String { return L10n.tr("Localizable", "native_home.registries.color_name.lime") }
+        /// Orange
+        public static var orange: String { return L10n.tr("Localizable", "native_home.registries.color_name.orange") }
+        /// Pink
+        public static var pink: String { return L10n.tr("Localizable", "native_home.registries.color_name.pink") }
+        /// Primary
+        public static var primary: String { return L10n.tr("Localizable", "native_home.registries.color_name.primary") }
+        /// Purple
+        public static var purple: String { return L10n.tr("Localizable", "native_home.registries.color_name.purple") }
+        /// Red
+        public static var red: String { return L10n.tr("Localizable", "native_home.registries.color_name.red") }
+        /// Teal
+        public static var teal: String { return L10n.tr("Localizable", "native_home.registries.color_name.teal") }
+        /// White
+        public static var white: String { return L10n.tr("Localizable", "native_home.registries.color_name.white") }
+        /// Yellow
+        public static var yellow: String { return L10n.tr("Localizable", "native_home.registries.color_name.yellow") }
+      }
+      public enum Devices {
+        /// Add to…
+        public static var addTo: String { return L10n.tr("Localizable", "native_home.registries.devices.add_to") }
+        /// Add %@ to…
+        public static func addToTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.add_to_title", String(describing: p1))
+        }
+        /// Automations
+        public static var automationsHeading: String { return L10n.tr("Localizable", "native_home.registries.devices.automations_heading") }
+        /// Are you sure you want to remove this device?
+        public static var confirmDelete: String { return L10n.tr("Localizable", "native_home.registries.devices.confirm_delete") }
+        /// Are you sure you want to remove this device from %@?
+        public static func confirmDeleteIntegration(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.confirm_delete_integration", String(describing: p1))
+        }
+        /// Remove device?
+        public static var confirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.devices.confirm_delete_title") }
+        /// There are no more devices for the config entry %@, do you want to disable the config entry instead?
+        public static func confirmDisableEntryMessage(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.confirm_disable_entry_message", String(describing: p1))
+        }
+        /// Disable config entry?
+        public static var confirmDisableEntryTitle: String { return L10n.tr("Localizable", "native_home.registries.devices.confirm_disable_entry_title") }
+        /// Remove device
+        public static var deleteDevice: String { return L10n.tr("Localizable", "native_home.registries.devices.delete_device") }
+        /// Remove device from %@
+        public static func deleteDeviceIntegration(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.delete_device_integration", String(describing: p1))
+        }
+        /// Download diagnostics
+        public static var downloadDiagnostics: String { return L10n.tr("Localizable", "native_home.registries.devices.download_diagnostics") }
+        /// Download %@ diagnostics
+        public static func downloadDiagnosticsIntegration(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.download_diagnostics_integration", String(describing: p1))
+        }
+        /// Edit settings
+        public static var editSettings: String { return L10n.tr("Localizable", "native_home.registries.devices.edit_settings") }
+        /// Enable
+        public static var enable: String { return L10n.tr("Localizable", "native_home.registries.devices.enable") }
+        /// The %1$@ is disabled by %2$@
+        public static func enabledCause(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.enabled_cause", String(describing: p1), String(describing: p2))
+        }
+        /// Disabled devices and services will not be shown and entities belonging to them will be disabled, too.
+        public static var enabledDescription: String { return L10n.tr("Localizable", "native_home.registries.devices.enabled_description") }
+        /// Enable %@
+        public static func enabledLabel(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.enabled_label", String(describing: p1))
+        }
+        /// Error removing device
+        public static var errorDelete: String { return L10n.tr("Localizable", "native_home.registries.devices.error_delete") }
+        /// These devices share hardware with this device and are managed by other integrations.
+        public static var linkedDevicesDescription: String { return L10n.tr("Localizable", "native_home.registries.devices.linked_devices_description") }
+        /// Linked devices
+        public static var linkedDevicesHeading: String { return L10n.tr("Localizable", "native_home.registries.devices.linked_devices_heading") }
+        /// Menu
+        public static var menu: String { return L10n.tr("Localizable", "native_home.registries.devices.menu") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.registries.devices.name") }
+        /// No
+        public static var no: String { return L10n.tr("Localizable", "native_home.registries.devices.no") }
+        /// Scenes
+        public static var scenesHeading: String { return L10n.tr("Localizable", "native_home.registries.devices.scenes_heading") }
+        /// Scripts
+        public static var scriptsHeading: String { return L10n.tr("Localizable", "native_home.registries.devices.scripts_heading") }
+        /// unknown entity
+        public static var unknownEntity: String { return L10n.tr("Localizable", "native_home.registries.devices.unknown_entity") }
+        /// Unknown error
+        public static var unknownError: String { return L10n.tr("Localizable", "native_home.registries.devices.unknown_error") }
+        /// Unnamed %@
+        public static func unnamedDevice(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.devices.unnamed_device", String(describing: p1))
+        }
+        /// Update
+        public static var update: String { return L10n.tr("Localizable", "native_home.registries.devices.update") }
+        /// Updating the device failed
+        public static var updateDeviceError: String { return L10n.tr("Localizable", "native_home.registries.devices.update_device_error") }
+        /// Yes
+        public static var yes: String { return L10n.tr("Localizable", "native_home.registries.devices.yes") }
+        public enum AddToOption {
+          /// Create as a new action
+          public static var automationAction: String { return L10n.tr("Localizable", "native_home.registries.devices.add_to_option.automation_action") }
+          /// Create as a new condition
+          public static var automationCondition: String { return L10n.tr("Localizable", "native_home.registries.devices.add_to_option.automation_condition") }
+          /// Create as a new trigger
+          public static var automationTrigger: String { return L10n.tr("Localizable", "native_home.registries.devices.add_to_option.automation_trigger") }
+          /// Create as a new scene
+          public static var scene: String { return L10n.tr("Localizable", "native_home.registries.devices.add_to_option.scene") }
+        }
+        public enum DisabledBy {
+          /// Config entry
+          public static var configEntry: String { return L10n.tr("Localizable", "native_home.registries.devices.disabled_by.config_entry") }
+          /// Device
+          public static var device: String { return L10n.tr("Localizable", "native_home.registries.devices.disabled_by.device") }
+          /// Integration
+          public static var integration: String { return L10n.tr("Localizable", "native_home.registries.devices.disabled_by.integration") }
+          /// User
+          public static var user: String { return L10n.tr("Localizable", "native_home.registries.devices.disabled_by.user") }
+        }
+        public enum NoAutomations {
+          /// No actions
+          public static var action: String { return L10n.tr("Localizable", "native_home.registries.devices.no_automations.action") }
+          /// No conditions
+          public static var condition: String { return L10n.tr("Localizable", "native_home.registries.devices.no_automations.condition") }
+          /// No triggers
+          public static var trigger: String { return L10n.tr("Localizable", "native_home.registries.devices.no_automations.trigger") }
+        }
+        public enum TypeName {
+          /// device
+          public static var device: String { return L10n.tr("Localizable", "native_home.registries.devices.type_name.device") }
+          /// service
+          public static var service: String { return L10n.tr("Localizable", "native_home.registries.devices.type_name.service") }
+        }
+      }
+      public enum Entities {
+        /// Alias
+        public static var aliasLabel: String { return L10n.tr("Localizable", "native_home.registries.entities.alias_label") }
+        /// Remove alias
+        public static var aliasRemove: String { return L10n.tr("Localizable", "native_home.registries.entities.alias_remove") }
+        /// Aliases are the names voice assistants use for this entity.
+        public static var aliasesDescription: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_description") }
+        /// Amazon Alexa uses only the first alias.
+        public static var aliasesDescriptionAlexa: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_description_alexa") }
+        /// Assist uses all aliases equally.
+        public static var aliasesDescriptionAssist: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_description_assist") }
+        /// Google Home uses the first alias as the main name and the rest as alternatives.
+        public static var aliasesDescriptionGoogle: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_description_google") }
+        /// Aliases
+        public static var aliasesHeader: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_header") }
+        /// Aliases are not supported for entities without a unique ID. See the %@ for more detail.
+        public static func aliasesNoUniqueId(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.aliases_no_unique_id", String(describing: p1))
+        }
+        /// No aliases have been added yet
+        public static var aliasesNone: String { return L10n.tr("Localizable", "native_home.registries.entities.aliases_none") }
+        /// Associated zone
+        public static var associatedZone: String { return L10n.tr("Localizable", "native_home.registries.entities.associated_zone") }
+        /// Calendar color
+        public static var calendarColor: String { return L10n.tr("Localizable", "native_home.registries.entities.calendar_color") }
+        /// change the device area
+        public static var changeDeviceAreaLink: String { return L10n.tr("Localizable", "native_home.registries.entities.change_device_area_link") }
+        /// change the device name
+        public static var changeDeviceNameLink: String { return L10n.tr("Localizable", "native_home.registries.entities.change_device_name_link") }
+        /// You can %@ in the device settings
+        public static func changeDeviceSettings(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.change_device_settings", String(describing: p1))
+        }
+        /// %@ options
+        public static func configureState(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.configure_state", String(describing: p1))
+        }
+        /// Specific settings for %@
+        public static func configureStateSecondary(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.configure_state_secondary", String(describing: p1))
+        }
+        /// Deleting "%@" is an irreversible action. Are you sure you want to continue?
+        public static func confirmDelete(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete", String(describing: p1))
+        }
+        /// This entity is part of %@. If you delete it, you will need to update those manually.
+        public static func confirmDeleteRelated(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_related", String(describing: p1))
+        }
+        /// Delete entity
+        public static var confirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_title") }
+        /// Default code
+        public static var defaultCode: String { return L10n.tr("Localizable", "native_home.registries.entities.default_code") }
+        /// Code does not match code format
+        public static var defaultCodeError: String { return L10n.tr("Localizable", "native_home.registries.entities.default_code_error") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.registries.entities.delete") }
+        /// The device of this entity is disabled.
+        public static var deviceDisabled: String { return L10n.tr("Localizable", "native_home.registries.entities.device_disabled") }
+        /// Enable
+        public static var enableEntity: String { return L10n.tr("Localizable", "native_home.registries.entities.enable_entity") }
+        /// Cannot change status. Disabled by %@.
+        public static func enabledCause(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.enabled_cause", String(describing: p1))
+        }
+        /// The enabled entities will be added to Home Assistant in %li seconds
+        public static func enabledDelayConfirm(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.enabled_delay_confirm", p1)
+        }
+        /// Disabled entities will not be added to Home Assistant.
+        public static var enabledDescription: String { return L10n.tr("Localizable", "native_home.registries.entities.enabled_description") }
+        /// Enabled
+        public static var enabledLabel: String { return L10n.tr("Localizable", "native_home.registries.entities.enabled_label") }
+        /// Restart Home Assistant to finish enabling the entities
+        public static var enabledRestartConfirm: String { return L10n.tr("Localizable", "native_home.registries.entities.enabled_restart_confirm") }
+        /// This entity is disabled.
+        public static var entityDisabled: String { return L10n.tr("Localizable", "native_home.registries.entities.entity_disabled") }
+        /// Entity ID
+        public static var entityId: String { return L10n.tr("Localizable", "native_home.registries.entities.entity_id") }
+        /// Default name. When enabled, it is used as the first alias.
+        public static var entityNameAliasDescription: String { return L10n.tr("Localizable", "native_home.registries.entities.entity_name_alias_description") }
+        /// Expose
+        public static var exposeHeader: String { return L10n.tr("Localizable", "native_home.registries.entities.expose_header") }
+        /// documentation
+        public static var faq: String { return L10n.tr("Localizable", "native_home.registries.entities.faq") }
+        /// Hidden by %@.
+        public static func hiddenCause(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.hidden_cause", String(describing: p1))
+        }
+        /// Hidden entities will not be included in auto-populated dashboards or when their area, device or label is referenced. Their history is still tracked and you can still interact with them with actions.
+        public static var hiddenExplanation: String { return L10n.tr("Localizable", "native_home.registries.entities.hidden_explanation") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.registries.entities.icon") }
+        /// Main entity of the device (%@)
+        public static func mainEntity(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.main_entity", String(describing: p1))
+        }
+        /// Represents the device's main function and has no separate name.
+        public static var mainEntityDescription: String { return L10n.tr("Localizable", "native_home.registries.entities.main_entity_description") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.registries.entities.name") }
+        /// Configure aliases and expose settings for voice assistants
+        public static var noAliases: String { return L10n.tr("Localizable", "native_home.registries.entities.no_aliases") }
+        /// This entity ('%1$@') does not have a unique ID, therefore its settings cannot be managed from the UI. See the %2$@ for more detail.
+        public static func noUniqueId(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.no_unique_id", String(describing: p1), String(describing: p2))
+        }
+        /// Open device settings
+        public static var openDeviceSettings: String { return L10n.tr("Localizable", "native_home.registries.entities.open_device_settings") }
+        /// Display precision
+        public static var precision: String { return L10n.tr("Localizable", "native_home.registries.entities.precision") }
+        /// Default (%@)
+        public static func precisionDefault(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.precision_default", String(describing: p1))
+        }
+        /// Restore entity ID
+        public static var restoreEntityId: String { return L10n.tr("Localizable", "native_home.registries.entities.restore_entity_id") }
+        /// Restore default name
+        public static var restoreName: String { return L10n.tr("Localizable", "native_home.registries.entities.restore_name") }
+        /// Settings
+        public static var settings: String { return L10n.tr("Localizable", "native_home.registries.entities.settings") }
+        /// Show as
+        public static var showAs: String { return L10n.tr("Localizable", "native_home.registries.entities.show_as") }
+        /// Type
+        public static var type: String { return L10n.tr("Localizable", "native_home.registries.entities.type") }
+        /// Default (%@)
+        public static func typeDefault(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.type_default", String(describing: p1))
+        }
+        /// This entity is unavailable.
+        public static var unavailable: String { return L10n.tr("Localizable", "native_home.registries.entities.unavailable") }
+        /// Unit of measurement
+        public static var unitOfMeasurement: String { return L10n.tr("Localizable", "native_home.registries.entities.unit_of_measurement") }
+        /// Unnamed entity
+        public static var unnamedEntity: String { return L10n.tr("Localizable", "native_home.registries.entities.unnamed_entity") }
+        /// Update
+        public static var update: String { return L10n.tr("Localizable", "native_home.registries.entities.update") }
+        /// Use device area
+        public static var useDeviceArea: String { return L10n.tr("Localizable", "native_home.registries.entities.use_device_area") }
+        /// This entity is in %@. As a main entity, it will use the area of its device instead.
+        public static func useDeviceAreaConfirmText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.use_device_area_confirm_text", String(describing: p1))
+        }
+        /// Use the area of the device?
+        public static var useDeviceAreaConfirmTitle: String { return L10n.tr("Localizable", "native_home.registries.entities.use_device_area_confirm_title") }
+        /// A main entity always uses the area of its device. You can %@ in the device settings.
+        public static func useDeviceAreaRequired(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entities.use_device_area_required", String(describing: p1))
+        }
+        /// Visible
+        public static var visibleLabel: String { return L10n.tr("Localizable", "native_home.registries.entities.visible_label") }
+        /// Voice assistants
+        public static var voiceAssistants: String { return L10n.tr("Localizable", "native_home.registries.entities.voice_assistants") }
+        public enum AssistantName {
+          /// Amazon Alexa
+          public static var alexa: String { return L10n.tr("Localizable", "native_home.registries.entities.assistant_name.alexa") }
+          /// Assist
+          public static var assist: String { return L10n.tr("Localizable", "native_home.registries.entities.assistant_name.assist") }
+          /// Google Home
+          public static var googleAssistant: String { return L10n.tr("Localizable", "native_home.registries.entities.assistant_name.google_assistant") }
+        }
+        public enum ConfirmDeleteCount {
+          public enum Automation {
+            /// %li automation
+            public static func one(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.automation.one", p1)
+            }
+            /// %li automations
+            public static func other(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.automation.other", p1)
+            }
+          }
+          public enum Group {
+            /// %li group
+            public static func one(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.group.one", p1)
+            }
+            /// %li groups
+            public static func other(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.group.other", p1)
+            }
+          }
+          public enum Scene {
+            /// %li scene
+            public static func one(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.scene.one", p1)
+            }
+            /// %li scenes
+            public static func other(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.scene.other", p1)
+            }
+          }
+          public enum Script {
+            /// %li script
+            public static func one(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.script.one", p1)
+            }
+            /// %li scripts
+            public static func other(_ p1: Int) -> String {
+              return L10n.tr("Localizable", "native_home.registries.entities.confirm_delete_count.script.other", p1)
+            }
+          }
+        }
+        public enum DisabledByName {
+          /// Config entry
+          public static var configEntry: String { return L10n.tr("Localizable", "native_home.registries.entities.disabled_by_name.config_entry") }
+          /// Device
+          public static var device: String { return L10n.tr("Localizable", "native_home.registries.entities.disabled_by_name.device") }
+          /// Integration
+          public static var integration: String { return L10n.tr("Localizable", "native_home.registries.entities.disabled_by_name.integration") }
+          /// User
+          public static var user: String { return L10n.tr("Localizable", "native_home.registries.entities.disabled_by_name.user") }
+        }
+        public enum DomainName {
+          /// Binary sensor
+          public static var binarySensor: String { return L10n.tr("Localizable", "native_home.registries.entities.domain_name.binary_sensor") }
+          /// Cover
+          public static var cover: String { return L10n.tr("Localizable", "native_home.registries.entities.domain_name.cover") }
+          /// Switch
+          public static var `switch`: String { return L10n.tr("Localizable", "native_home.registries.entities.domain_name.switch") }
+        }
+        public enum HiddenByName {
+          /// Device
+          public static var device: String { return L10n.tr("Localizable", "native_home.registries.entities.hidden_by_name.device") }
+          /// Integration
+          public static var integration: String { return L10n.tr("Localizable", "native_home.registries.entities.hidden_by_name.integration") }
+          /// User
+          public static var user: String { return L10n.tr("Localizable", "native_home.registries.entities.hidden_by_name.user") }
+        }
+      }
+      public enum Entries {
+        /// Copied to clipboard
+        public static var copied: String { return L10n.tr("Localizable", "native_home.registries.entries.copied") }
+        /// Add
+        public static var credentialAdd: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_add") }
+        /// OAuth client ID
+        public static var credentialClientId: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_client_id") }
+        /// Public identifier of the OAuth application
+        public static var credentialClientIdHelper: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_client_id_helper") }
+        /// OAuth client secret
+        public static var credentialClientSecret: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_client_secret") }
+        /// Secret of the OAuth application
+        public static var credentialClientSecretHelper: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_client_secret_helper") }
+        /// Add application credentials
+        public static var credentialEditorCaption: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_editor_caption") }
+        /// OAuth is used to grant Home Assistant secure delegated access to information on other websites without revealing your personal credentials.
+        public static var credentialEditorDescription: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_editor_description") }
+        /// Integration
+        public static var credentialIntegration: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_integration") }
+        /// Name
+        public static var credentialName: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_name") }
+        /// Deleting application credentials failed
+        public static var credentialRemoveError: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_remove_error") }
+        /// Application credentials in use by an integration may not be deleted.
+        public static var credentialRemoveText: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_remove_text") }
+        /// Delete application credential?
+        public static var credentialRemoveTitle: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_remove_title") }
+        /// View application credentials documentation
+        public static var credentialViewDocumentation: String { return L10n.tr("Localizable", "native_home.registries.entries.credential_view_documentation") }
+        /// Add application credential
+        public static var credentialsAdd: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_add") }
+        /// Application credentials
+        public static var credentialsCaption: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_caption") }
+        /// If you delete them, you will need to enter credentials when setting up the integration again. If you keep them, they will be used automatically when setting up the integration again or may be accessed from the Application credentials menu.
+        public static var credentialsDeleteDetail: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_delete_detail") }
+        /// Deleting application credentials failed
+        public static var credentialsDeleteError: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_delete_error") }
+        /// Would you like to also delete application credentials for this integration?
+        public static var credentialsDeletePrompt: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_delete_prompt") }
+        /// Application credentials
+        public static var credentialsDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_delete_title") }
+        /// Keep
+        public static var credentialsKeep: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_keep") }
+        /// An unknown error occurred while loading application credentials.
+        public static var credentialsLoadFailed: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_load_failed") }
+        /// No data
+        public static var credentialsNone: String { return L10n.tr("Localizable", "native_home.registries.entries.credentials_none") }
+        /// Its devices and entities will be permanently deleted.
+        public static var deleteConfirmText: String { return L10n.tr("Localizable", "native_home.registries.entries.delete_confirm_text") }
+        /// Delete %@?
+        public static func deleteConfirmTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entries.delete_confirm_title", String(describing: p1))
+        }
+        /// Its devices and entities will be disabled.
+        public static var disableConfirmText: String { return L10n.tr("Localizable", "native_home.registries.entries.disable_confirm_text") }
+        /// Disable %@?
+        public static func disableConfirmTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entries.disable_confirm_title", String(describing: p1))
+        }
+        /// Enabling or disabling of the integration failed
+        public static var disableError: String { return L10n.tr("Localizable", "native_home.registries.entries.disable_error") }
+        /// Restart Home Assistant to finish disabling this integration
+        public static var disableRestartConfirm: String { return L10n.tr("Localizable", "native_home.registries.entries.disable_restart_confirm") }
+        /// If newly discovered entities for %@ should be automatically enabled.
+        public static func enableNewEntitiesDescription(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entries.enable_new_entities_description", String(describing: p1))
+        }
+        /// Enable newly added entities
+        public static var enableNewEntitiesLabel: String { return L10n.tr("Localizable", "native_home.registries.entries.enable_new_entities_label") }
+        /// If Home Assistant should automatically poll %@ entities for state changes.
+        public static func enablePollingDescription(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entries.enable_polling_description", String(describing: p1))
+        }
+        /// Enable polling for changes
+        public static var enablePollingLabel: String { return L10n.tr("Localizable", "native_home.registries.entries.enable_polling_label") }
+        /// Restart Home Assistant to finish enabling this integration
+        public static var enableRestartConfirm: String { return L10n.tr("Localizable", "native_home.registries.entries.enable_restart_confirm") }
+        /// Entries
+        public static var entries: String { return L10n.tr("Localizable", "native_home.registries.entries.entries") }
+        /// Menu
+        public static var menu: String { return L10n.tr("Localizable", "native_home.registries.entries.menu") }
+        /// The integration was reloaded
+        public static var reloadConfirm: String { return L10n.tr("Localizable", "native_home.registries.entries.reload_confirm") }
+        /// Restart Home Assistant to finish reloading this integration
+        public static var reloadRestartConfirm: String { return L10n.tr("Localizable", "native_home.registries.entries.reload_restart_confirm") }
+        /// Rename
+        public static var rename: String { return L10n.tr("Localizable", "native_home.registries.entries.rename") }
+        /// Edit the name of this config entry
+        public static var renameDialog: String { return L10n.tr("Localizable", "native_home.registries.entries.rename_dialog") }
+        /// Entry name
+        public static var renameInputLabel: String { return L10n.tr("Localizable", "native_home.registries.entries.rename_input_label") }
+        /// Restart Home Assistant to finish removing this integration
+        public static var restartConfirm: String { return L10n.tr("Localizable", "native_home.registries.entries.restart_confirm") }
+        /// You need to restart Home Assistant for your changes to take effect.
+        public static var restartHomeAssistant: String { return L10n.tr("Localizable", "native_home.registries.entries.restart_home_assistant") }
+        /// System options for %@
+        public static func systemOptionsTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.entries.system_options_title", String(describing: p1))
+        }
+        /// Update
+        public static var systemOptionsUpdate: String { return L10n.tr("Localizable", "native_home.registries.entries.system_options_update") }
+        public enum Action {
+          /// Copy entry ID
+          public static var copy: String { return L10n.tr("Localizable", "native_home.registries.entries.action.copy") }
+          /// Delete
+          public static var delete: String { return L10n.tr("Localizable", "native_home.registries.entries.action.delete") }
+          /// Download diagnostics
+          public static var diagnostics: String { return L10n.tr("Localizable", "native_home.registries.entries.action.diagnostics") }
+          /// Disable
+          public static var disable: String { return L10n.tr("Localizable", "native_home.registries.entries.action.disable") }
+          /// Enable
+          public static var enable: String { return L10n.tr("Localizable", "native_home.registries.entries.action.enable") }
+          /// Reconfigure
+          public static var reconfigure: String { return L10n.tr("Localizable", "native_home.registries.entries.action.reconfigure") }
+          /// Reload
+          public static var reload: String { return L10n.tr("Localizable", "native_home.registries.entries.action.reload") }
+          /// Rename
+          public static var rename: String { return L10n.tr("Localizable", "native_home.registries.entries.action.rename") }
+          /// System options
+          public static var systemOptions: String { return L10n.tr("Localizable", "native_home.registries.entries.action.system_options") }
+        }
+      }
+      public enum Helpers {
+        /// Apply
+        public static var apply: String { return L10n.tr("Localizable", "native_home.registries.helpers.apply") }
+        /// Area
+        public static var area: String { return L10n.tr("Localizable", "native_home.registries.helpers.area") }
+        /// Each time Home Assistant starts
+        public static var booleanInitial: String { return L10n.tr("Localizable", "native_home.registries.helpers.boolean_initial") }
+        /// Changing this does not affect the toggle right now.
+        public static var booleanInitialHelper: String { return L10n.tr("Localizable", "native_home.registries.helpers.boolean_initial_helper") }
+        /// Restore previous state
+        public static var booleanRestore: String { return L10n.tr("Localizable", "native_home.registries.helpers.boolean_restore") }
+        /// Turn off
+        public static var booleanTurnOff: String { return L10n.tr("Localizable", "native_home.registries.helpers.boolean_turn_off") }
+        /// Turn on
+        public static var booleanTurnOn: String { return L10n.tr("Localizable", "native_home.registries.helpers.boolean_turn_on") }
+        /// Do you want to set up %@?
+        public static func confirmNew(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.confirm_new", String(describing: p1))
+        }
+        /// Copy
+        public static var copy: String { return L10n.tr("Localizable", "native_home.registries.helpers.copy") }
+        /// Initial value
+        public static var counterInitial: String { return L10n.tr("Localizable", "native_home.registries.helpers.counter_initial") }
+        /// Maximum value
+        public static var counterMaximum: String { return L10n.tr("Localizable", "native_home.registries.helpers.counter_maximum") }
+        /// Minimum value
+        public static var counterMinimum: String { return L10n.tr("Localizable", "native_home.registries.helpers.counter_minimum") }
+        /// Restore the last known value when Home Assistant starts
+        public static var counterRestore: String { return L10n.tr("Localizable", "native_home.registries.helpers.counter_restore") }
+        /// Step size
+        public static var counterStep: String { return L10n.tr("Localizable", "native_home.registries.helpers.counter_step") }
+        /// Create
+        public static var create: String { return L10n.tr("Localizable", "native_home.registries.helpers.create") }
+        /// Create %@
+        public static func createPlatform(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.create_platform", String(describing: p1))
+        }
+        /// Date and time
+        public static var datetimeBoth: String { return L10n.tr("Localizable", "native_home.registries.helpers.datetime_both") }
+        /// Date
+        public static var datetimeDate: String { return L10n.tr("Localizable", "native_home.registries.helpers.datetime_date") }
+        /// What do you want to input
+        public static var datetimeMode: String { return L10n.tr("Localizable", "native_home.registries.helpers.datetime_mode") }
+        /// Time
+        public static var datetimeTime: String { return L10n.tr("Localizable", "native_home.registries.helpers.datetime_time") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.registries.helpers.delete") }
+        /// Are you sure you want to delete %@?
+        public static func deleteConfirmText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.delete_confirm_text", String(describing: p1))
+        }
+        /// Delete helper?
+        public static var deleteConfirmTitle: String { return L10n.tr("Localizable", "native_home.registries.helpers.delete_confirm_title") }
+        /// Failed to delete helper
+        public static var deleteFailed: String { return L10n.tr("Localizable", "native_home.registries.helpers.delete_failed") }
+        /// Entity not found
+        public static var entityNotFound: String { return L10n.tr("Localizable", "native_home.registries.helpers.entity_not_found") }
+        /// Error updating entity: %@
+        public static func errorSavingEntity(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.error_saving_entity", String(describing: p1))
+        }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.registries.helpers.icon") }
+        /// More options
+        public static var moreOptions: String { return L10n.tr("Localizable", "native_home.registries.helpers.more_options") }
+        /// Move down
+        public static var moveDown: String { return L10n.tr("Localizable", "native_home.registries.helpers.move_down") }
+        /// Move up
+        public static var moveUp: String { return L10n.tr("Localizable", "native_home.registries.helpers.move_up") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.registries.helpers.name") }
+        /// Input field
+        public static var numberBox: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_box") }
+        /// Device class
+        public static var numberDeviceClass: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_device_class") }
+        /// Maximum value
+        public static var numberMax: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_max") }
+        /// Minimum value
+        public static var numberMin: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_min") }
+        /// Display mode
+        public static var numberMode: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_mode") }
+        /// Slider
+        public static var numberSlider: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_slider") }
+        /// Step size
+        public static var numberStep: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_step") }
+        /// Unit of measurement
+        public static var numberUnit: String { return L10n.tr("Localizable", "native_home.registries.helpers.number_unit") }
+        /// The %1$@ integration is not loaded. Please add it to your configuration either by adding 'default_config:' or '%1$@:'.
+        public static func platformNotLoaded(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.platform_not_loaded", String(describing: p1))
+        }
+        /// This field is required
+        public static var requiredError: String { return L10n.tr("Localizable", "native_home.registries.helpers.required_error") }
+        /// Schedule
+        public static var schedule: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule") }
+        /// %1$@, %2$@ to %3$@
+        public static func scheduleBlockLabel(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.schedule_block_label", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// %1$@, %2$@ to %3$@, with additional data
+        public static func scheduleBlockLabelWithData(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.schedule_block_label_with_data", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// Clear day
+        public static var scheduleClearDay: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_clear_day") }
+        /// Copy to other days
+        public static var scheduleCopyDay: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_copy_day") }
+        /// Existing time blocks on the selected days will be replaced.
+        public static var scheduleCopyDayReplace: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_copy_day_replace") }
+        /// Copy %@
+        public static func scheduleCopyDayTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.schedule_copy_day_title", String(describing: p1))
+        }
+        /// Copy to
+        public static var scheduleCopyDayTo: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_copy_day_to") }
+        /// Additional data
+        public static var scheduleData: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_data") }
+        /// Shown as attributes of the schedule entity while this time block is active.
+        public static var scheduleDataDescription: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_data_description") }
+        /// Options for %@
+        public static func scheduleDayOptions(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.schedule_day_options", String(describing: p1))
+        }
+        /// Days
+        public static var scheduleDays: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_days") }
+        /// Edit time block
+        public static var scheduleEditBlock: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_edit_block") }
+        /// End
+        public static var scheduleEnd: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_end") }
+        /// Additional data must be valid YAML with text, numbers, or true and false as values.
+        public static var scheduleErrorData: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_error_data") }
+        /// The end time must be after the start time.
+        public static var scheduleErrorEndBeforeStart: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_error_end_before_start") }
+        /// Enter a valid start and end time.
+        public static var scheduleErrorInvalidTime: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_error_invalid_time") }
+        /// Select at least one day.
+        public static var scheduleErrorNoDays: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_error_no_days") }
+        /// This time block overlaps with another one on %@.
+        public static func scheduleErrorOverlap(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.registries.helpers.schedule_error_overlap", String(describing: p1))
+        }
+        /// New time block
+        public static var scheduleNewBlock: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_new_block") }
+        /// Start
+        public static var scheduleStart: String { return L10n.tr("Localizable", "native_home.registries.helpers.schedule_start") }
+        /// Add
+        public static var selectAdd: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_add") }
+        /// Add option
+        public static var selectAddOption: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_add_option") }
+        /// Do you want to delete this item?
+        public static var selectDeletePrompt: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_delete_prompt") }
+        /// Delete item
+        public static var selectDeleteTitle: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_delete_title") }
+        /// Options
+        public static var selectOptions: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_options") }
+        /// Remove option
+        public static var selectRemoveOption: String { return L10n.tr("Localizable", "native_home.registries.helpers.select_remove_option") }
+        /// Maximum length
+        public static var textMax: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_max") }
+        /// Minimum length
+        public static var textMin: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_min") }
+        /// Display mode
+        public static var textMode: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_mode") }
+        /// Password
+        public static var textPassword: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_password") }
+        /// Regex pattern
+        public static var textPattern: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_pattern") }
+        /// Used for client-side validation
+        public static var textPatternHelper: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_pattern_helper") }
+        /// Text
+        public static var textText: String { return L10n.tr("Localizable", "native_home.registries.helpers.text_text") }
+        /// Duration
+        public static var timerDuration: String { return L10n.tr("Localizable", "native_home.registries.helpers.timer_duration") }
+        /// Restore state and time when Home Assistant starts
+        public static var timerRestore: String { return L10n.tr("Localizable", "native_home.registries.helpers.timer_restore") }
+        /// Update
+        public static var update: String { return L10n.tr("Localizable", "native_home.registries.helpers.update") }
+        /// The settings of this entity cannot be edited from the UI. Only entities set up from the UI are configurable from the UI.
+        public static var yamlNotEditable: String { return L10n.tr("Localizable", "native_home.registries.helpers.yaml_not_editable") }
+        public enum TypeName {
+          /// Counter
+          public static var counter: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.counter") }
+          /// Toggle
+          public static var inputBoolean: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_boolean") }
+          /// Button
+          public static var inputButton: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_button") }
+          /// Date and/or time
+          public static var inputDatetime: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_datetime") }
+          /// Number
+          public static var inputNumber: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_number") }
+          /// Dropdown
+          public static var inputSelect: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_select") }
+          /// Text
+          public static var inputText: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.input_text") }
+          /// Schedule
+          public static var schedule: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.schedule") }
+          /// Timer
+          public static var timer: String { return L10n.tr("Localizable", "native_home.registries.helpers.type_name.timer") }
+        }
+      }
+      public enum UserGroup {
+        /// Administrators
+        public static var admin: String { return L10n.tr("Localizable", "native_home.registries.user_group.admin") }
+        /// Read-only users
+        public static var readOnly: String { return L10n.tr("Localizable", "native_home.registries.user_group.read_only") }
+        /// Users
+        public static var users: String { return L10n.tr("Localizable", "native_home.registries.user_group.users") }
+      }
     }
     public enum Repairs {
       /// This stops working in version %@. Please address before upgrading.
@@ -7332,6 +8688,76 @@ public enum L10n {
     public enum Starting {
       /// Home Assistant is starting, please wait…
       public static var message: String { return L10n.tr("Localizable", "native_home.starting.message") }
+    }
+    public enum Startup {
+      /// Setting up now
+      public static var active: String { return L10n.tr("Localizable", "native_home.startup.active") }
+      /// Startup details
+      public static var details: String { return L10n.tr("Localizable", "native_home.startup.details") }
+      /// Starting for %li s
+      public static func elapsed(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.elapsed", p1)
+      }
+      /// Failed to set up
+      public static var failed: String { return L10n.tr("Localizable", "native_home.startup.failed") }
+      /// %li of %li integrations set up
+      public static func integrations(_ p1: Int, _ p2: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.integrations", p1, p2)
+      }
+      /// Not everything is available until startup is finished
+      public static var integrationsUnknown: String { return L10n.tr("Localizable", "native_home.startup.integrations_unknown") }
+      /// Details
+      public static var noticeDetails: String { return L10n.tr("Localizable", "native_home.startup.notice_details") }
+      /// Home Assistant has started!
+      public static var noticeStarted: String { return L10n.tr("Localizable", "native_home.startup.notice_started") }
+      /// Open integrations
+      public static var openIntegrations: String { return L10n.tr("Localizable", "native_home.startup.open_integrations") }
+      /// %@ s
+      public static func seconds(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.startup.seconds", String(describing: p1))
+      }
+      /// Slowest integrations
+      public static var slowest: String { return L10n.tr("Localizable", "native_home.startup.slowest") }
+      /// Home Assistant started in %li s.
+      public static func started(_ p1: Int) -> String {
+        return L10n.tr("Localizable", "native_home.startup.started", p1)
+      }
+      /// Home Assistant is starting
+      public static var starting: String { return L10n.tr("Localizable", "native_home.startup.starting") }
+      /// Some features may not be available yet
+      public static var startingSecondary: String { return L10n.tr("Localizable", "native_home.startup.starting_secondary") }
+      public enum NoticeStartedWithIssues {
+        /// Home Assistant has started. %li integration needs attention.
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.notice_started_with_issues.one", p1)
+        }
+        /// Home Assistant has started. %li integrations need attention.
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.notice_started_with_issues.other", p1)
+        }
+      }
+      public enum Phase {
+        /// Preparing startup
+        public static var preparing: String { return L10n.tr("Localizable", "native_home.startup.phase.preparing") }
+        /// Home Assistant has started
+        public static var running: String { return L10n.tr("Localizable", "native_home.startup.phase.running") }
+        /// Setting up integrations
+        public static var setup: String { return L10n.tr("Localizable", "native_home.startup.phase.setup") }
+        /// Running final startup tasks
+        public static var starting: String { return L10n.tr("Localizable", "native_home.startup.phase.starting") }
+        /// Finishing integration setup
+        public static var wrapUp: String { return L10n.tr("Localizable", "native_home.startup.phase.wrap_up") }
+      }
+      public enum StartedWithIssues {
+        /// Home Assistant started in %li s. %li integration needs attention.
+        public static func one(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.started_with_issues.one", p1, p2)
+        }
+        /// Home Assistant started in %li s. %li integrations need attention.
+        public static func other(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.startup.started_with_issues.other", p1, p2)
+        }
+      }
     }
     public enum Status {
       public enum Alerts {
@@ -8246,16 +9672,8 @@ public enum L10n {
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
-      /// The page of a device
-      public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
       /// Editing a dashboard
       public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
-      /// Copying favorites to other entities
-      public static var favoritesCopy: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_copy") }
-      /// Editing favorites
-      public static var favoritesEdit: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_edit") }
-      /// Resetting favorites
-      public static var favoritesReset: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_reset") }
       /// Labels
       public static var labels: String { return L10n.tr("Localizable", "native_home.unavailable.labels") }
       /// The keypad of a lock

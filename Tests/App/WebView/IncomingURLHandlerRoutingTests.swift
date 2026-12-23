@@ -40,6 +40,8 @@ struct IncomingURLHandlerRoutingTests {
             server: Server,
             request: WebhookRequest
         ) -> Promise<Void> {
+            // The app under the tests updates its sensors when it likes, which no link asked for.
+            guard request.type != "update_sensor_states" else { return .value(()) }
             sentTypes.append(request.type)
             if let sendError {
                 return .init(error: sendError)

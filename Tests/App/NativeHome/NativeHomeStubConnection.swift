@@ -31,6 +31,8 @@ final class NativeHomeStubConnection: HAConnection {
     private var activeSubscriptions: [Subscription] = []
     private var cancelledCount = 0
     var respond: Responder
+    /// The commands of the subscriptions the server refuses.
+    var refusedSubscriptions: Set<String> = []
 
     init(respond: @escaping Responder) {
         self.respond = respond
@@ -134,6 +136,9 @@ final class NativeHomeStubConnection: HAConnection {
         lock.lock()
         activeSubscriptions.append(Subscription(request: request, token: token, handler: handler))
         lock.unlock()
+        if refusedSubscriptions.contains(request.type.command) {
+            initiated(.failure(.internal(debugDescription: "refused \(request.type.command)")))
+        }
         return token
     }
 

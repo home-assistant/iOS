@@ -25,6 +25,9 @@ final class LaunchSplashOverlayState: ObservableObject {
     /// Last frame reported by a destination logo, kept so previews can replay the transition.
     private(set) var latestDestinationLogoFrame: CGRect?
 
+    /// What waits for the hand-off to be over before it takes the main thread.
+    private var handOffWork: [(id: UUID, work: @MainActor () -> Void)] = []
+
     init() {
         // macOS has no system launch screen to bridge from, so the fake splash is disabled on Catalyst
         // by starting already `.finished`: the overlay renders nothing and every phase consumer
@@ -66,6 +69,36 @@ final class LaunchSplashOverlayState: ObservableObject {
     func finish() {
         guard case .fadingOut = phase else { return }
         phase = .finished
+        // One turn later, once the overlay's removal has been drawn.
+        Task { [weak self] in
+            self?.runHandOffWork()
+        }
+    }
+
+    /// Runs work that would hold the main thread once the launch screen has handed over, so that it
+    /// does not make the fade stutter: at once when the overlay is already gone, right after it
+    /// goes otherwise, and after `timeout` at the latest, since a launch that shows no window
+    /// (CarPlay alone, say) never ends the overlay.
+    func afterHandOff(timeout: Duration, _ work: @escaping @MainActor () -> Void) {
+        guard phase != .finished else {
+            work()
+            return
+        }
+        let id = UUID()
+        handOffWork.append((id, work))
+        Task { [weak self] in
+            try? await Task.sleep(for: timeout)
+            self?.runHandOffWork(id: id)
+        }
+    }
+
+    /// Runs the work that was waiting for the hand-off: all of it, or the one whose time is up.
+    private func runHandOffWork(id: UUID? = nil) {
+        let due = handOffWork.filter { id == nil || $0.id == id }
+        handOffWork.removeAll { id == nil || $0.id == id }
+        for waiting in due {
+            waiting.work()
+        }
     }
 
     /// Replays the whole splash → hero → fade sequence, holding on the splash briefly so the transition
