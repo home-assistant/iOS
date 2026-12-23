@@ -44,6 +44,109 @@ final class OfflineDashboardTests: XCTestCase {
         XCTAssertNil(store("https://user:pass@example.invalid/"))
     }
 
+    func testFailedUpdateRemovesThePreviousPreview() async throws {
+        let source = try XCTUnwrap(store())
+        defer { OfflineDashboard.Store.clear(serverID: id) }
+        source.save(payload, preview: Data([1]))
+        let original = await source.read()
+        XCTAssertNotNil(original?.preview)
+
+        // JSONEncoder rejects a non-finite timestamp after the payload has passed validation.
+        source.save(payload, now: Date(timeIntervalSinceReferenceDate: .infinity))
+        let afterFailure = await source.read()
+        XCTAssertNil(afterFailure)
+    }
+
+    func testResizingALoadedDashboardReplacesOnlyThePendingCapture() throws {
+        let prefs = Current.settingsStore.prefs
+        let previous = prefs.object(forKey: "offlineDashboardPreviewEnabled")
+        let controller = WebViewController(server: .fake())
+        defer {
+            controller.dashboardCaptureTask?.cancel()
+            prefs.set(previous, forKey: "offlineDashboardPreviewEnabled")
+        }
+        Current.settingsStore.offlineDashboardEnabled = true
+        let web = DashboardWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        controller.webView = web
+        controller.updateDashboardViewport()
+        controller.connectionState = .loaded
+        let first = try XCTUnwrap(controller.dashboardCaptureTask)
+        controller.updateDashboardViewport()
+        XCTAssertFalse(first.isCancelled)
+
+        web.frame.size = CGSize(width: 844, height: 390)
+        controller.updateDashboardViewport()
+        let replacement = try XCTUnwrap(controller.dashboardCaptureTask)
+        XCTAssertTrue(first.isCancelled)
+        XCTAssertFalse(replacement.isCancelled)
+    }
+
+    func testHTTPPreviewRequiresTheConfiguredHomeNetworkAndInternalAddress() throws {
+        let prefs = Current.settingsStore.prefs
+        let previous = prefs.object(forKey: "offlineDashboardPreviewEnabled")
+        let cached = Current.connectivity.lastKnownNetworkState
+        defer {
+            Current.connectivity.lastKnownNetworkState = cached
+            prefs.set(previous, forKey: "offlineDashboardPreviewEnabled")
+        }
+        Current.settingsStore.offlineDashboardEnabled = true
+        let local = try XCTUnwrap(URL(string: "http://homeassistant.local:8123/lovelace/home"))
+        let external = try XCTUnwrap(URL(string: address))
+        let server = Server.fake(identifier: .init(rawValue: id)) {
+            $0.connection.set(address: local, for: .internal)
+            $0.connection.set(address: external, for: .external)
+            $0.connection.internalSSIDs = ["Home"]
+        }
+        let controller = WebViewController(server: server)
+        Current.connectivity.lastKnownNetworkState = { .init(ssid: "Home") }
+        XCTAssertNotNil(controller.offlineStore(for: local))
+        let otherPort = try XCTUnwrap(URL(string: "http://homeassistant.local:8124/lovelace/home"))
+        XCTAssertNil(controller.offlineStore(for: otherPort))
+        Current.connectivity.lastKnownNetworkState = { .init(ssid: "Away") }
+        XCTAssertNil(controller.offlineStore(for: local))
+    }
+
+    func testSavedImageIsHiddenWhileTheWindowChangesShape() async throws {
+        let source = try XCTUnwrap(store())
+        defer { OfflineDashboard.Store.clear(serverID: id) }
+        source.save(payload)
+        let saved = await source.read()
+        let entry = try XCTUnwrap(saved)
+        let portrait = CGSize(width: 390, height: 844)
+        let landscape = CGSize(width: 844, height: 390)
+        func render(_ color: UIColor, in size: CGSize) throws -> Data {
+            let picture = UIGraphicsImageRenderer(size: portrait).image { context in
+                color.setFill()
+                context.fill(CGRect(origin: .zero, size: portrait))
+            }
+            let view = OfflineDashboardView(entry: entry, preview: picture, retry: nil, dismiss: {})
+                .frame(width: size.width, height: size.height)
+            return try XCTUnwrap(ImageRenderer(content: view).uiImage?.pngData())
+        }
+
+        // The dashboard pixels affect the matching view, but never leak into a resized window.
+        XCTAssertNotEqual(try render(.red, in: portrait), try render(.blue, in: portrait))
+        XCTAssertEqual(try render(.red, in: landscape), try render(.blue, in: landscape))
+    }
+
+    func testSummaryFromYesterdayIncludesTheDate() async throws {
+        let source = try XCTUnwrap(store())
+        defer { OfflineDashboard.Store.clear(serverID: id) }
+        let midnight = Calendar.current.startOfDay(for: Date())
+        let yesterday = midnight.addingTimeInterval(-60)
+        source.save(payload, now: yesterday)
+        let saved = await source.read(now: midnight)
+        let entry = try XCTUnwrap(saved)
+        let driver = await SwiftUIScreenDriver.show(
+            OfflineDashboardView(entry: entry, retry: nil, dismiss: {}),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let labels = await driver.accessibilityLabels()
+        let date = yesterday.formatted(.dateTime.day().month().hour().minute())
+        XCTAssertTrue(labels.contains { $0.contains(date) }, "\(labels)")
+    }
+
     func testReadIsScopedToLoginOriginVersionAndViewAndExpires() async throws {
         let source = try XCTUnwrap(store())
         defer { OfflineDashboard.Store.clear(serverID: id) }
