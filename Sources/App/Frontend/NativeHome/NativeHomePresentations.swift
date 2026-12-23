@@ -114,6 +114,14 @@ struct NativeHomePresentations: ViewModifier {
                 })
                 .nativeHomeEnvironment(viewModel)
             }
+            // What the bar's "+" adds to Home Assistant.
+            .sheet(item: Binding(
+                get: { isOnTop ? viewModel.router.addition : nil },
+                set: { viewModel.router.addition = $0 }
+            )) { addition in
+                NativeHomeAdditionSheet(viewModel: viewModel, addition: addition)
+                    .nativeHomeEnvironment(viewModel)
+            }
             // The editor of one of the user's dashboards, which its page's menu opens, over the
             // whole screen.
             .fullScreenCover(item: Binding(

@@ -3,8 +3,8 @@ import Shared
 import SwiftUI
 
 /// The bar's actions in one "⋮" menu, where the system cannot put away by itself what the bar has
-/// no room for (before iOS 27, and on the Mac): the search, Assist and the editor of the page on
-/// screen. While the server is being reached, a spinner stands in the menu's place.
+/// no room for (before iOS 27, and on the Mac): adding to Home Assistant, the search, Assist and
+/// the editor of the page on screen. While the server is being reached, a spinner stands in the menu's place.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// What the menu holds, in its order.
@@ -30,36 +30,12 @@ struct NativeHomeActionsMenu: View {
     private var menu: some View {
         Menu {
             ForEach(actions) { action in
-                switch action {
-                case .search:
-                    Button {
-                        viewModel.showSearch()
-                    } label: {
-                        Label {
-                            Text(L10n.NativeHome.Menu.search)
-                        } icon: {
-                            action.icon
-                        }
-                    }
-                case .assist:
-                    Button {
-                        viewModel.showAssist()
-                    } label: {
-                        Label {
-                            Text(L10n.NativeHome.Menu.assist)
-                        } icon: {
-                            action.icon
-                        }
-                    }
-                case .edit:
-                    Button(action: onEdit) {
-                        Label {
-                            Text(editTitle ?? L10n.editLabel)
-                        } icon: {
-                            action.icon
-                        }
-                    }
-                }
+                NativeHomeBarActionControl(
+                    viewModel: viewModel,
+                    action: action,
+                    editTitle: editTitle,
+                    onEdit: onEdit
+                )
             }
         } label: {
             Image(systemSymbol: .ellipsis)

@@ -76,7 +76,8 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                             viewModel: viewModel,
                             editTitle: isHomeRoot ? viewModel.editTitle(forViewPath: route) : nil,
                             onEdit: { viewModel.edit(viewPath: route) },
-                            notificationsSourceID: notificationsSourceID
+                            notificationsSourceID: notificationsSourceID,
+                            offersAdding: isHomeRoot
                         )
                     }
                 }

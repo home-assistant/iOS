@@ -68,7 +68,8 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                     viewModel: viewModel,
                     editTitle: viewModel.editTitle(forViewPath: NativeHomePath.overview),
                     onEdit: { viewModel.edit(viewPath: NativeHomePath.overview) },
-                    notificationsSourceID: notificationsSourceID
+                    notificationsSourceID: notificationsSourceID,
+                    offersAdding: true
                 )
             }
             .navigationDestination(for: String.self) { route in

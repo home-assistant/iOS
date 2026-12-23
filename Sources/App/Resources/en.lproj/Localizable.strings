@@ -4754,6 +4754,15 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.media_browser.play" = "Play";
 "native_home.media_browser.retry" = "Try again";
 "native_home.media_browser.this_device" = "This device";
+"native_home.menu.add" = "Add to Home Assistant";
+"native_home.menu.add.area" = "Create area";
+"native_home.menu.add.area_created" = "Area created";
+"native_home.menu.add.automation" = "Create automation";
+"native_home.menu.add.device" = "Add device or integration";
+"native_home.menu.add.person" = "Add person";
+"native_home.menu.add.person_added" = "Person added";
+"native_home.menu.add.view_area" = "View area";
+"native_home.menu.add.view_persons" = "View persons";
 "native_home.menu.assist" = "Assist";
 "native_home.menu.edit_area" = "Edit area";
 "native_home.menu.edit_dashboard" = "Edit dashboard";
