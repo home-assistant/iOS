@@ -16,6 +16,7 @@ struct NativeHomeWordsTests {
 
         #expect(first === second)
         #expect(first.panel === second.panel)
+        #expect(first.registries === second.registries)
         #expect(!first.showsTranslationKeys)
     }
 
@@ -37,6 +38,25 @@ struct NativeHomeWordsTests {
         let words = NativeHomeWords.words(showingTranslationKeys: false)
 
         #expect(words.panel.startup.details == DashboardPanelStrings.app.startup.details)
+        #expect(words.registries.save == RegistriesStrings.app.save)
+    }
+
+    /// The app has no words for the device classes: the server's translations do.
+    @Test func theDeviceClassesAreNamedAsTheServerDoes() {
+        let words = NativeHomeWords.words(showingTranslationKeys: false)
+        NativeHomeWords.nameDeviceClasses(in: ["component.cover.entity_component.garage.name": "Garagedeur"])
+
+        #expect(words.registries.entities.deviceClassName("cover", "garage") == "Garagedeur")
+        // What the server has no word for is said in English.
+        #expect(words.registries.entities.deviceClassName("sensor", "carbon_dioxide") == "Carbon dioxide")
+
+        // A server whose translations are not read yet takes no name away.
+        NativeHomeWords.nameDeviceClasses(in: [:])
+        #expect(words.registries.entities.deviceClassName("cover", "garage") == "Garagedeur")
+
+        // Words made anew have the names too.
+        let keys = NativeHomeWords.words(showingTranslationKeys: true)
+        #expect(keys.registries.entities.deviceClassName("cover", "garage") == "Garagedeur")
     }
 
     @Test func theCurrentWordsFollowTheDebugSwitch() {

@@ -1,8 +1,7 @@
 import Shared
 import SwiftUI
 
-/// One of the settings' pages the app draws, for the native home's stack, the app's settings and the
-/// rows of a page that lead to another.
+/// One of the settings' pages of the app's own table, as ``NativeSettingsPageView`` draws it.
 struct NativeConfigPageView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     let page: NativeConfigPage
@@ -19,20 +18,12 @@ struct NativeConfigPageView: View {
             AnyView(DashboardUpdatesPage(host: viewModel))
         case .repairs:
             AnyView(DashboardRepairsPage(host: viewModel))
-        case .areas:
-            AnyView(DashboardAreasPage(host: viewModel))
-        case let .area(areaId):
-            AnyView(DashboardAreaPage(host: viewModel, areaId: areaId))
         case .devices:
             AnyView(DashboardDevicesPage(host: viewModel))
-        case let .device(deviceId):
-            AnyView(DashboardDevicePage(host: viewModel, deviceId: deviceId))
         case .entities:
             AnyView(DashboardEntitiesPage(host: viewModel))
         case .integrations:
             AnyView(DashboardIntegrationsPage(host: viewModel))
-        case let .integration(domain):
-            AnyView(DashboardIntegrationPage(host: viewModel, domain: domain))
         case .automations:
             AnyView(DashboardAutomationsPage(host: viewModel, kind: .automation))
         case .scenes:
@@ -41,16 +32,6 @@ struct NativeConfigPageView: View {
             AnyView(DashboardAutomationsPage(host: viewModel, kind: .script))
         case .helpers:
             AnyView(DashboardHelpersPage(host: viewModel))
-        case .labels:
-            AnyView(DashboardLabelsPage(host: viewModel))
-        case .tags:
-            AnyView(DashboardTagsPage(host: viewModel))
-        case .people:
-            AnyView(DashboardPeoplePage(host: viewModel))
-        case .zones:
-            AnyView(DashboardZonesPage(host: viewModel))
-        case .users:
-            AnyView(DashboardUsersPage(host: viewModel))
         case .system:
             AnyView(DashboardSystemPage(host: viewModel))
         case .general:

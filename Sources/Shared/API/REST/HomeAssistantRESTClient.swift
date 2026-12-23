@@ -15,6 +15,7 @@ public enum HomeAssistantRESTClient {
     public enum Method: String {
         case get = "GET"
         case post = "POST"
+        case delete = "DELETE"
     }
 
     /// Bounded so a dead route fails visibly instead of leaving an App Intent hanging until the
@@ -31,12 +32,15 @@ public enum HomeAssistantRESTClient {
     ///
     /// `path` is passed as components rather than a joined string so values that need escaping
     /// (entity ids, action names) can't break out of the path.
+    /// A `file` is sent as a multipart form in place of a JSON `body`.
     public static func send(
         server: Server,
         method: Method = .get,
         path: [String],
         query: [URLQueryItem] = [],
         body: [String: Any]? = nil,
+        file: FormFile? = nil,
+        headers: [String: String] = [:],
         timeout: TimeInterval = defaultTimeout
     ) async throws -> Data {
         // Synchronous URL evaluation on purpose — see `MagicItem.executeViaREST`. Callers refresh
@@ -54,7 +58,15 @@ public enum HomeAssistantRESTClient {
         request.timeoutInterval = timeout
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(HomeAssistantAPI.userAgent, forHTTPHeaderField: "User-Agent")
-        if let body {
+        for (field, value) in headers {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+        if let file {
+            // A file is the `file` part of a multipart form, as the frontend uploads one.
+            let boundary = FormFile.newBoundary()
+            request.setValue(FormFile.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
+            request.httpBody = file.multipartBody(boundary: boundary)
+        } else if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
         }

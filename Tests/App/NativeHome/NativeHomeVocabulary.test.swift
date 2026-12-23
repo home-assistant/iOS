@@ -73,15 +73,120 @@ struct NativeHomeVocabularyTests {
         (.fireEvent, "fire_event"),
         (.debugConversation, "conversation/agent/homeassistant/debug"),
         (.updateCoreConfiguration, "config/core/update"),
+        (.integrationDescriptions, "integration/descriptions"),
         (.integrationSetupInfo, "integration/setup_info"),
     ])
     func aCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
         #expect(command.rawValue == name)
     }
 
+    /// The registries' editors and the device, entity, helper and integration pages.
+    private static let registriesCommandNames: [(DashboardServerCommand, String)] = [
+        (.createArea, "config/area_registry/create"),
+        (.updateArea, "config/area_registry/update"),
+        (.deleteArea, "config/area_registry/delete"),
+        (.reorderAreas, "config/area_registry/reorder"),
+        (.createFloor, "config/floor_registry/create"),
+        (.updateFloor, "config/floor_registry/update"),
+        (.deleteFloor, "config/floor_registry/delete"),
+        (.reorderFloors, "config/floor_registry/reorder"),
+        (.createLabel, "config/label_registry/create"),
+        (.updateLabel, "config/label_registry/update"),
+        (.deleteLabel, "config/label_registry/delete"),
+        (.createCategory, "config/category_registry/create"),
+        (.updateCategory, "config/category_registry/update"),
+        (.deleteCategory, "config/category_registry/delete"),
+        (.createTag, "tag/create"),
+        (.updateTag, "tag/update"),
+        (.deleteTag, "tag/delete"),
+        (.createPerson, "person/create"),
+        (.updatePerson, "person/update"),
+        (.deletePerson, "person/delete"),
+        (.createZone, "zone/create"),
+        (.updateZone, "zone/update"),
+        (.deleteZone, "zone/delete"),
+        (.createUser, "config/auth/create"),
+        (.updateUser, "config/auth/update"),
+        (.deleteUser, "config/auth/delete"),
+        (.createCredentials, "config/auth_provider/homeassistant/create"),
+        (.adminChangePassword, "config/auth_provider/homeassistant/admin_change_password"),
+        (.adminChangeUsername, "config/auth_provider/homeassistant/admin_change_username"),
+        (.updateDevice, "config/device_registry/update"),
+        (.removeDevice, "config/device_registry/remove"),
+        (.linkedDevices, "config/device_registry/list_linked_devices"),
+        (.deviceTriggers, "device_automation/trigger/list"),
+        (.deviceConditions, "device_automation/condition/list"),
+        (.deviceActions, "device_automation/action/list"),
+        (.exposeEntity, "homeassistant/expose_entity"),
+        (.configEntry, "config_entries/get_single"),
+        (.updateConfigEntry, "config_entries/update"),
+        (.disableConfigEntry, "config_entries/disable"),
+        (.subentries, "config_entries/subentries/list"),
+        (.updateSubentry, "config_entries/subentries/update"),
+        (.deleteSubentry, "config_entries/subentries/delete"),
+        (.diagnosticsHandlers, "diagnostics/list"),
+        (.diagnosticsHandler, "diagnostics/get"),
+        (.signPath, "auth/sign_path"),
+        (.manifest, "manifest/get"),
+        (.logInfo, "logger/log_info"),
+        (.setIntegrationLogLevel, "logger/integration_log_level"),
+        (.applicationCredentials, "application_credentials/list"),
+        (.applicationCredentialsConfig, "application_credentials/config"),
+        (.applicationCredentialsConfigEntry, "application_credentials/config_entry"),
+        (.createApplicationCredential, "application_credentials/create"),
+        (.deleteApplicationCredential, "application_credentials/delete"),
+        (.inputBooleans, "input_boolean/list"),
+        (.createInputBoolean, "input_boolean/create"),
+        (.updateInputBoolean, "input_boolean/update"),
+        (.deleteInputBoolean, "input_boolean/delete"),
+        (.inputButtons, "input_button/list"),
+        (.createInputButton, "input_button/create"),
+        (.updateInputButton, "input_button/update"),
+        (.deleteInputButton, "input_button/delete"),
+        (.inputTexts, "input_text/list"),
+        (.createInputText, "input_text/create"),
+        (.updateInputText, "input_text/update"),
+        (.deleteInputText, "input_text/delete"),
+        (.inputNumbers, "input_number/list"),
+        (.createInputNumber, "input_number/create"),
+        (.updateInputNumber, "input_number/update"),
+        (.deleteInputNumber, "input_number/delete"),
+        (.inputDatetimes, "input_datetime/list"),
+        (.createInputDatetime, "input_datetime/create"),
+        (.updateInputDatetime, "input_datetime/update"),
+        (.deleteInputDatetime, "input_datetime/delete"),
+        (.inputSelects, "input_select/list"),
+        (.createInputSelect, "input_select/create"),
+        (.updateInputSelect, "input_select/update"),
+        (.deleteInputSelect, "input_select/delete"),
+        (.counters, "counter/list"),
+        (.createCounter, "counter/create"),
+        (.updateCounter, "counter/update"),
+        (.deleteCounter, "counter/delete"),
+        (.timers, "timer/list"),
+        (.createTimer, "timer/create"),
+        (.updateTimer, "timer/update"),
+        (.deleteTimer, "timer/delete"),
+        (.schedules, "schedule/list"),
+        (.createSchedule, "schedule/create"),
+        (.updateSchedule, "schedule/update"),
+        (.deleteSchedule, "schedule/delete"),
+        (.deleteImage, "image/delete"),
+    ]
+
+    @Test(arguments: registriesCommandNames)
+    func aRegistriesCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
+    }
+
+    @Test func everyRegistriesCommandIsNamed() {
+        #expect(Self.registriesCommandNames.count == 90)
+        #expect(Set(Self.registriesCommandNames.map(\.0)).count == 90)
+    }
+
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 82)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 82)
+        #expect(DashboardServerCommand.allCases.count == 173)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 173)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -107,6 +212,19 @@ struct NativeHomeVocabularyTests {
             .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
             .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
             .updateCoreConfiguration, .updateOwnProfile,
+            // What the registries' pages change.
+            .createArea, .updateArea, .deleteArea, .reorderAreas, .createFloor, .updateFloor, .deleteFloor,
+            .reorderFloors, .createLabel, .updateLabel, .deleteLabel, .createCategory, .updateCategory,
+            .deleteCategory, .createTag, .updateTag, .deleteTag, .createPerson, .updatePerson, .deletePerson,
+            .createZone, .updateZone, .deleteZone, .createUser, .updateUser, .deleteUser, .createCredentials,
+            .adminChangePassword, .adminChangeUsername, .updateDevice, .removeDevice, .exposeEntity,
+            .updateConfigEntry, .disableConfigEntry, .updateSubentry, .deleteSubentry, .setIntegrationLogLevel,
+            .createApplicationCredential, .deleteApplicationCredential, .createInputBoolean, .updateInputBoolean,
+            .deleteInputBoolean, .createInputButton, .updateInputButton, .deleteInputButton, .createInputText,
+            .updateInputText, .deleteInputText, .createInputNumber, .updateInputNumber, .deleteInputNumber,
+            .createInputDatetime, .updateInputDatetime, .deleteInputDatetime, .createInputSelect, .updateInputSelect,
+            .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer, .updateTimer,
+            .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
         ])
     }
 
@@ -114,7 +232,7 @@ struct NativeHomeVocabularyTests {
         #expect(ConfigPanelAppIntent.commands == [
             .areaRegistry, .floorRegistry, .deviceRegistry, .fullEntityRegistry, .configEntries, .labelRegistry,
             .categoryRegistry, .tags, .persons, .zones, .users, .related, .automationConfiguration,
-            .scriptConfiguration,
+            .scriptConfiguration, .integrationDescriptions,
         ])
     }
 

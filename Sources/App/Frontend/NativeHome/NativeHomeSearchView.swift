@@ -171,10 +171,10 @@ struct NativeHomeSearchView: View {
             close { router.open(address: path) }
         case let .device(deviceId):
             // The device's page is one of the settings' the app draws, pushed like the others.
-            close { router.openPage(NativeConfigPage.device(deviceId).address) }
+            close { router.openPage(RegistriesRoute.device(deviceId: deviceId).address) }
         case let .setting(id):
             if let page = NativeHomeSearchSettings.homeAssistantPage(id) {
-                if NativeConfigPage(address: page.path) != nil {
+                if NativeSettingsPage(address: page.path) != nil {
                     // A page the app draws is pushed over the page the search was opened from.
                     close { router.openPage(page.path) }
                 } else {

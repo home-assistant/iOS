@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardKit
 import HAKit
 @testable import HomeAssistant
 @testable import Shared
@@ -32,6 +33,21 @@ struct NativeHomeViewModelConnectionTests {
             #expect(viewModel.connectingMessage == nil)
             #expect(viewModel.hasSomethingToShow)
             #expect(!viewModel.isOutOfReach)
+        }
+    }
+
+    /// The device classes' names come with the server's translations.
+    @Test func theServersTranslationsNameTheDeviceClasses() async throws {
+        try await withViewModel { _, viewModel in
+            viewModel.context.update(
+                hass: HomeAssistantSnapshot(),
+                wording: DashboardWording(translations: [
+                    "component.binary_sensor.entity_component.door.name": "Deur",
+                ])
+            )
+
+            let entities = NativeHomeWords.current.registries.entities
+            #expect(entities.deviceClassName("binary_sensor", "door") == "Deur")
         }
     }
 

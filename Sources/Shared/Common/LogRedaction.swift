@@ -23,9 +23,11 @@ public enum LogRedaction {
         "widgetAuthenticity",
     ]
 
-    /// Fields that carry a password, which are taken out of every log, debug builds' too: the
-    /// WebSocket logs each message it sends, and changing a password sends the old and the new one.
+    /// Fields that carry a password or a client secret, which are taken out of every log, debug
+    /// builds' too: the WebSocket logs each message it sends, and changing a password sends the old
+    /// and the new one, as adding an application's credentials sends its secret.
     static let credentialKeys: Set<String> = [
+        "client_secret",
         "current_password",
         "new_password",
         "password",
@@ -137,6 +139,50 @@ public enum LogRedaction {
             withTemplate: credentialRule.template
         )
         return result as String
+    }
+
+    /// What the server quotes of a value it refused (`expected str for dictionary value @
+    /// data['password']. Got 'hunter2'`), up to the end of the string it is said in.
+    private static let refusedValueExpression = try? NSRegularExpression(pattern: #"(Got )(?:[^"\\]|\\.)*"#)
+
+    /// The commands of which only the name is logged, as the WebSocket writes them in its messages.
+    private static let unloggedCommandTypes = DashboardServerCommand.unloggedCommands.map {
+        #""type":""# + $0.rawValue.replacingOccurrences(of: "/", with: #"\/"#) + #"""#
+    }
+
+    /// Takes what is secret out of a line the WebSocket logs, whether or not logs are redacted
+    /// otherwise: it logs every message it sends in full, and every refusal with the value the
+    /// server refused.
+    public static func redactWebSocket(_ text: String) -> String {
+        if text.hasPrefix(sendingPrefix + "{"), unloggedCommandTypes.contains(where: text.contains) {
+            return redactMessage(text)
+        }
+        guard text.hasPrefix("Received: result failure"), let refusedValueExpression else {
+            return redactCredentials(text)
+        }
+        let line = redactCredentials(text)
+        return refusedValueExpression.stringByReplacingMatches(
+            in: line,
+            range: NSRange(line.startIndex..., in: line),
+            withTemplate: "$1\(placeholder)"
+        )
+    }
+
+    private static let sendingPrefix = "Sending: "
+
+    /// Leaves only the number and the name of a message whose command is not to be logged.
+    private static func redactMessage(_ text: String) -> String {
+        let json = Data(text.dropFirst(sendingPrefix.count).utf8)
+        guard let message = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let type = message["type"] as? String else {
+            return sendingPrefix + placeholder
+        }
+        // Another command can hold such a name somewhere in what it sends.
+        guard DashboardServerCommand.unloggedCommands.contains(where: { $0.rawValue == type }) else {
+            return redactCredentials(text)
+        }
+        let identifier = message["id"].map { "\($0) " } ?? ""
+        return "\(sendingPrefix)\(identifier)\(type) \(placeholder)"
     }
 
     private static let matcherLock = NSLock()

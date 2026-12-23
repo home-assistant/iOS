@@ -1,0 +1,31 @@
+import Shared
+import SwiftUI
+
+/// One of the settings' pages the app draws, for the native home's stack, the app's settings and the
+/// rows of a page that lead to another: a registries' page as the kit draws its address, or one of
+/// the app's own table.
+struct NativeSettingsPageView: View {
+    @ObservedObject var viewModel: NativeHomeViewModel
+    let page: NativeSettingsPage
+    /// Whether the page is pushed on a stack. At the root of a sheet it is not, and a registries'
+    /// editor draws its own way out there.
+    var isPushed = true
+
+    var body: some View {
+        switch page {
+        case let .registries(route):
+            RegistriesRouteView(route: route, host: viewModel, isPushed: isPushed)
+        case let .config(page):
+            NativeConfigPageView(viewModel: viewModel, page: page)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        NativeSettingsPageView(
+            viewModel: NativeHomeViewModel(server: ServerFixture.standard),
+            page: .registries(.labels)
+        )
+    }
+}

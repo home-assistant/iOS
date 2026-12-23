@@ -249,6 +249,7 @@ extension DashboardStrings {
         strings.scriptCancelAll = L10n.NativeHome.MoreInfo.Script.cancelAll
         strings.scriptRun = L10n.NativeHome.MoreInfo.Script.run
         strings.scriptRunScript = L10n.NativeHome.MoreInfo.Script.runScript
+        strings.form = .app
         strings.toggleEntity = { L10n.NativeHome.MoreInfo.Toggle.toggle($0) }
         strings.turnEntityOn = { L10n.NativeHome.MoreInfo.Toggle.turnOn($0) }
         strings.turnEntityOff = { L10n.NativeHome.MoreInfo.Toggle.turnOff($0) }

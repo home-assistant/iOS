@@ -67,9 +67,10 @@ struct NativeHomeRouterTests {
         fixture.router.openPage("/config/integrations/integration/hue")
 
         #expect(fixture.router.path == [
-            NativeConfigPage.device("abc123").route,
-            NativeConfigPage.integration("hue").route,
+            "registries:/config/devices/device/abc123",
+            "registries:/config/integrations/integration/hue",
         ])
+        #expect(NativeSettingsPage(route: fixture.router.path[0]) == .registries(.device(deviceId: "abc123")))
         #expect(fixture.router.unsupportedAction == nil)
         #expect(fixture.moves().isEmpty)
     }
@@ -83,7 +84,7 @@ struct NativeHomeRouterTests {
 
         fixture.router.dashboardDidChange()
 
-        #expect(fixture.router.path == ["lights", NativeConfigPage.areas.route])
+        #expect(fixture.router.path == ["lights", NativeSettingsPage.registries(.areas).route])
     }
 
     @Test func aPageOfTheSettingsIsNotForSomeoneWhoIsNotAnAdministrator() {
@@ -160,7 +161,7 @@ struct NativeHomeRouterTests {
 
         // Inside the sheet, the next one is pushed there.
         fixture.router.openPage("/config/areas")
-        #expect(fixture.router.sheetPath == [NativeConfigPage.areas.route])
+        #expect(fixture.router.sheetPath == [NativeSettingsPage.registries(.areas).route])
     }
 
     /// A web page shows the router's stack, as a dashboard does: a settings page opened over it is
@@ -187,7 +188,7 @@ struct NativeHomeRouterTests {
         await settle()
 
         #expect(fixture.router.path.isEmpty)
-        #expect(fixture.router.areaSheet?.route == NativeConfigPage.areas.route)
+        #expect(fixture.router.areaSheet?.route == NativeSettingsPage.registries(.areas).route)
         #expect(fixture.router.areaSheet?.sourceID == nil)
         #expect(fixture.moves().isEmpty)
 
@@ -201,7 +202,7 @@ struct NativeHomeRouterTests {
         isOnScreen = true
         fixture.router.open(address: "/config/areas")
         await settle()
-        #expect(fixture.router.path == [NativeConfigPage.areas.route])
+        #expect(fixture.router.path == [NativeSettingsPage.registries(.areas).route])
         #expect(fixture.router.areaSheet == nil)
     }
 

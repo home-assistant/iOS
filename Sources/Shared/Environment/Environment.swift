@@ -123,7 +123,7 @@ public class AppEnvironment {
         }
 
         HAGlobal.log = { level, log in
-            let string = "WebSocket: \(LogRedaction.redactCredentials(log).replacingOccurrences(of: "\n", with: " "))"
+            let string = "WebSocket: \(LogRedaction.redactWebSocket(log).replacingOccurrences(of: "\n", with: " "))"
 
             switch level {
             case .info: Current.Log.info(string)
@@ -267,6 +267,14 @@ public class AppEnvironment {
             $0.sceneActivate = L10n.Component.Scene.activate
             $0.vacuumCleaning = L10n.Component.Vacuum.cleaning
             $0.vacuumByArea = L10n.Component.Vacuum.byArea
+            $0.showPassword = L10n.Component.Form.showPassword
+            $0.hidePassword = L10n.Component.Form.hidePassword
+            $0.add = L10n.Component.Form.add
+            $0.search = L10n.Component.Form.search
+            $0.noMatchingItems = L10n.Component.Form.noMatchingItems
+            // A format the component fills in with what was typed.
+            $0.useCustomValue = L10n.Component.Form.useCustomValue("%@")
+            $0.done = L10n.Component.Form.done
         }
         HADesignSystemEnvironment.current.reportIssueURL = AppConstants.WebURLs.issues
         #if os(iOS)

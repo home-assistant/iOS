@@ -235,6 +235,10 @@ final class NativeHomeViewModel: ObservableObject {
                 self?.objectWillChange.send()
             }
             .store(in: &observations)
+        // The server's translations name the device classes.
+        context.$presenter
+            .sink { NativeHomeWords.nameDeviceClasses(in: $0.wording.translations) }
+            .store(in: &observations)
         // Switched off, there is nothing left to keep in step with the server for.
         NativeHomeState.shared.$isEnabled
             .removeDuplicates()

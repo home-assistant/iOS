@@ -35,7 +35,11 @@ struct GetFrontendTranslationsAppIntent: AppIntent, DashboardServerAppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        try await .result(value: AppIntentServerAPI.reply(
+        // Only the categories the dashboards and settings read.
+        guard DashboardTranslationCategory(rawValue: category) != nil else {
+            throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
+        }
+        return try await .result(value: AppIntentServerAPI.reply(
             to: .translations,
             on: server(),
             data: integrations.flatMap { $0.isEmpty ? nil : $0 }.map {

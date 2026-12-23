@@ -101,7 +101,7 @@ struct NativeHomeSearchViewRenderTests {
         await driver.tapRow(IndexPath(item: 0, section: 0))
         // The device's page is one of the settings', which are an administrator's: whoever is
         // not one (nobody is known here yet) is told the page is not theirs to open.
-        let address = NativeConfigPage.device("hue").address
+        let address = RegistriesRoute.device(deviceId: "hue").address
         let device = await driver.waitUntil { viewModel.router.unsupportedAction != nil }
         #expect(device)
         #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page(address))

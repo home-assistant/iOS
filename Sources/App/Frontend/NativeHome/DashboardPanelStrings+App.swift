@@ -6,6 +6,7 @@ extension DashboardPanelStrings {
     static var app: DashboardPanelStrings {
         var strings = DashboardPanelStrings()
         strings.config = .app
+        strings.flow = .app
         strings.startup = .app
         strings.calendarAddEvent = L10n.NativeHome.Calendar.addEvent
         strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
