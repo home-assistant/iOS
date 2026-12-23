@@ -8,6 +8,7 @@ struct CarPlayTabsSelectionView: View {
 
     @State private var showAddTabSheet = false
     @State private var newTabName = ""
+    @State private var showDashboardPicker = false
 
     var body: some View {
         List {
@@ -21,6 +22,7 @@ struct CarPlayTabsSelectionView: View {
                 .onDelete { indexSet in
                     viewModel.deleteTab(at: indexSet)
                 }
+                addDashboardButton
                 addTabButton
             } header: {
                 Text(L10n.CarPlay.Tabs.Active.title)
@@ -81,6 +83,19 @@ struct CarPlayTabsSelectionView: View {
                 }
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private var addDashboardButton: some View {
+        Button {
+            showDashboardPicker = true
+        } label: {
+            Label(L10n.CarPlay.Config.Tabs.Dashboard.Add.title, systemSymbol: .plus)
+        }
+        .sheet(isPresented: $showDashboardPicker) {
+            CarPlayDashboardPickerView(excluded: viewModel.config.tabs.compactMap(\.dashboard)) { dashboard in
+                viewModel.updateTab(.dashboard(dashboard), active: true)
+            }
         }
     }
 

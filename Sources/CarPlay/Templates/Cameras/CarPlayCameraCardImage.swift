@@ -7,6 +7,8 @@ enum CarPlayCameraCardImage {
     private static let aspectRatio: CGFloat = 16 / 9
     /// For when CarPlay doesn't tell its own, which it only does while connected.
     private static let defaultHeight: CGFloat = 120
+    /// Stills are no wider than this, and CarPlay stops answering while it takes in larger images.
+    private static let maximumPixelWidth: CGFloat = 640
 
     /// The still cropped to fill the card, or a camera icon while there is none.
     @available(iOS 26.4, *)
@@ -21,7 +23,10 @@ enum CarPlayCameraCardImage {
             : max(size.width / image.size.width, size.height / image.size.height)
         let imageSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
 
-        return UIGraphicsImageRenderer(size: size).image { context in
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.opaque = true
+        format.scale = min(format.scale, maximumPixelWidth / size.width)
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
             UIColor.black.setFill()
             context.fill(CGRect(origin: .zero, size: size))
             image.draw(in: CGRect(

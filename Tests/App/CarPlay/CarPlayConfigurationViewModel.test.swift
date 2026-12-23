@@ -240,10 +240,10 @@ struct CarPlayConfigurationViewModelTests {
         #expect(viewModel.config.tabs.filter { $0 == .domains }.count == 1)
 
         viewModel.moveTab(from: IndexSet(integer: 0), to: viewModel.config.tabs.count)
-        #expect(viewModel.config.tabs.last == .quickAccess)
+        #expect(viewModel.config.tabs.last == .home)
 
-        viewModel.updateTab(.areas, active: false)
-        #expect(!viewModel.config.tabs.contains(.areas))
+        viewModel.updateTab(.quickAccess, active: false)
+        #expect(!viewModel.config.tabs.contains(.quickAccess))
         #expect(viewModel.config.tabFolders?.count == 1, "a folder with a tab stays")
 
         let folderIndex = viewModel.config.tabs.firstIndex { $0.folderId != nil }

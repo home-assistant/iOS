@@ -148,9 +148,29 @@ struct CarPlayConfigTests {
     }
 
     @Test func builtInTabsAreTheOnlyCasesAndEachHasAName() {
-        #expect(CarPlayTab.allCases == [.quickAccess, .areas, .domains, .cameras, .settings])
+        #expect(CarPlayTab.allCases == [.home, .quickAccess, .areas, .domains, .cameras, .settings])
         #expect(CarPlayTab.domains.name == L10n.CarPlay.Navigation.Tab.domains)
-        #expect(Set(CarPlayTab.allCases.map(\.name)).count == 5)
+        #expect(Set(CarPlayTab.allCases.map(\.name)).count == 6)
+    }
+
+    @Test func theHomeDashboardIsTheFirstTabUntilTheUserConfiguresThem() {
+        #expect(CarPlayConfig().tabs == [.home, .quickAccess, .settings])
+        #expect(CarPlayTab.home.name == L10n.CarPlay.Navigation.Tab.home)
+    }
+
+    @Test(arguments: [
+        (CarPlayTab.home, "dashboard:|home"),
+        (.dashboard(CarPlayDashboardTab(serverId: "server", path: "lovelace")), "dashboard:server|lovelace"),
+        (.dashboard(CarPlayDashboardTab(serverId: "server", path: "a|b")), "dashboard:server|a|b"),
+    ])
+    func dashboardTabsAreStoredWithTheirServerAndPath(tab: CarPlayTab, rawValue: String) {
+        #expect(tab.rawValue == rawValue)
+        #expect(CarPlayTab(rawValue: rawValue) == tab)
+    }
+
+    @Test(arguments: ["dashboard:", "dashboard:server", "dashboard:server|"])
+    func aDashboardTabWithoutAPathIsNotRead(rawValue: String) {
+        #expect(CarPlayTab(rawValue: rawValue) == nil)
     }
 
     @Test func decodingAnUnknownTabFails() {
