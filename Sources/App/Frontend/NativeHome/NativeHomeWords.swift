@@ -16,6 +16,7 @@ final class NativeHomeWords {
     let registries: RegistriesStrings
     let systemPages: DashboardSystemPagesStrings
     let dashboards: DashboardsStrings
+    let automations: AutomationsStrings
 
     /// Whether these were made while the translations' keys were shown in place of their text.
     let showsTranslationKeys: Bool
@@ -35,6 +36,7 @@ final class NativeHomeWords {
         self.registries = .app
         self.systemPages = .app
         self.dashboards = .app
+        self.automations = .app
     }
 
     /// The words as the app says them now.

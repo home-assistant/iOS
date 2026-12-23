@@ -38,4 +38,13 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case dhcpDiscovery = "dhcp/subscribe_discovery"
     case ssdpDiscovery = "ssdp/subscribe_discovery"
     case zeroconfDiscovery = "zeroconf/subscribe_discovery"
+    /// The triggers the integrations offer the automation editor, with their target and fields: what
+    /// there is, then the descriptions that change.
+    case triggerPlatforms = "trigger_platforms/subscribe"
+    /// The conditions the integrations offer the automation editor.
+    case conditionPlatforms = "condition_platforms/subscribe"
+    /// Each time a trigger fires, for as long as an editor shows it.
+    case trigger = "subscribe_trigger"
+    /// Whether a condition holds, each time that changes.
+    case condition = "subscribe_condition"
 }

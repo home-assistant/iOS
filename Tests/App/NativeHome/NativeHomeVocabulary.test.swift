@@ -184,9 +184,43 @@ struct NativeHomeVocabularyTests {
         #expect(Set(Self.registriesCommandNames.map(\.0)).count == 90)
     }
 
+    /// The automation, script and scene editors, the traces and the blueprints.
+    private static let automationsCommandNames: [(DashboardServerCommand, String)] = [
+        (.validateConfig, "validate_config"),
+        (.testCondition, "test_condition"),
+        (.deviceTriggerCapabilities, "device_automation/trigger/capabilities"),
+        (.deviceConditionCapabilities, "device_automation/condition/capabilities"),
+        (.deviceActionCapabilities, "device_automation/action/capabilities"),
+        (.traces, "trace/list"),
+        (.trace, "trace/get"),
+        (.traceContexts, "trace/contexts"),
+        (.blueprints, "blueprint/list"),
+        (.importBlueprint, "blueprint/import"),
+        (.saveBlueprint, "blueprint/save"),
+        (.deleteBlueprint, "blueprint/delete"),
+        (.substituteBlueprint, "blueprint/substitute"),
+        (.callService, "call_service"),
+    ]
+
+    @Test(arguments: automationsCommandNames)
+    func anAutomationsCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
+    }
+
+    @Test func everyAutomationsCommandIsNamed() {
+        #expect(Self.automationsCommandNames.count == 14)
+        #expect(Set(Self.automationsCommandNames.map(\.0)).count == 14)
+        // The editors also read with what the lists and a device's page already did, and run
+        // actions as the developer tools do.
+        #expect(AutomationsAppIntent.commands == Set(Self.automationsCommandNames.map(\.0)).union([
+            .automationConfiguration, .scriptConfiguration, .deviceTriggers, .deviceConditions, .deviceActions,
+            .executeScript,
+        ]))
+    }
+
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 215)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 215)
+        #expect(DashboardServerCommand.allCases.count == 228)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 228)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -234,6 +268,8 @@ struct NativeHomeVocabularyTests {
             .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
             .saveDashboardConfiguration, .updatePanel, .setFrontendSystemData, .createLovelaceResource,
             .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences,
+            // What the automations' editors and the blueprints change (and `callService`, above).
+            .saveBlueprint, .deleteBlueprint,
         ])
     }
 
@@ -316,6 +352,9 @@ struct NativeHomeVocabularyTests {
             "backup/subscribe_events", "system_log/subscribe_raw", "system_health/info",
             "hardware/subscribe_system_status", "dhcp/subscribe_discovery", "ssdp/subscribe_discovery",
             "zeroconf/subscribe_discovery",
+            // What the automations' editors follow.
+            "trigger_platforms/subscribe", "condition_platforms/subscribe", "subscribe_trigger",
+            "subscribe_condition",
         ])
     }
 }
