@@ -34,6 +34,8 @@ final class WatchHomeViewModel: ObservableObject {
     /// How the home screen presents the automatic area rows; recomputed on every cache load so it
     /// follows config edits and mirror syncs.
     @Published private(set) var areasMode: WatchHomeAreasMode = .hidden
+    /// The servers whose home dashboard the phone has sent, in the order of the servers.
+    @Published private(set) var homeDashboardServerIds: [String] = []
     /// Whether the database actually holds a config row. False until the first successful cache
     /// read of a synced config — used to auto-retry the sync when the database is truly empty,
     /// without re-syncing for a config that legitimately has no items.
@@ -693,6 +695,8 @@ final class WatchHomeViewModel: ObservableObject {
             return
         }
         refreshServerURLAttention()
+        let homeDashboards = WatchHomeDashboardStore.serverIds
+        homeDashboardServerIds = Current.servers.all.map(\.identifier.rawValue).filter(homeDashboards.contains)
         let fetchedConfig: WatchConfig?
         do {
             fetchedConfig = try Current.database().read { db in try WatchConfig.fetchOne(db) }

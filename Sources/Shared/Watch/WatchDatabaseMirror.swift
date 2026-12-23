@@ -85,6 +85,9 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// client-certificate bundles; those Keychain materials stay off the mirror on purpose).
     /// Same contract as the complication fields: `nil` means "not carried", retain what's local.
     public var servers: Data?
+    /// What each server's home dashboard is made of, by server (see `WatchHomeDashboardStore`). Same
+    /// contract as `servers`.
+    public var homeDashboards: [String: Data]?
 
     public init(
         entities: [HAAppEntity]?,
@@ -96,7 +99,8 @@ public struct WatchDatabaseMirror: WatchCodable {
         complicationConfigs: [WatchComplicationConfig]? = nil,
         registryEntities: [EntityRegistryListForDisplay.Entity] = [],
         notificationSnoozeActions: [NotificationSnoozeAction]? = nil,
-        servers: Data? = nil
+        servers: Data? = nil,
+        homeDashboards: [String: Data]? = nil
     ) {
         self.entities = entities
         self.areas = areas
@@ -108,11 +112,12 @@ public struct WatchDatabaseMirror: WatchCodable {
         self.registryEntities = registryEntities
         self.notificationSnoozeActions = notificationSnoozeActions
         self.servers = servers
+        self.homeDashboards = homeDashboards
     }
 
     private enum CodingKeys: String, CodingKey {
         case entities, areas, pipelines, registry, devices, complications, complicationConfigs, servers
-        case notificationSnoozeActions
+        case notificationSnoozeActions, homeDashboards
         case registryEntities = "complicationEntities"
     }
 
@@ -146,6 +151,8 @@ public struct WatchDatabaseMirror: WatchCodable {
             forKey: .notificationSnoozeActions
         )).flatMap { $0 }
         self.servers = (try? container.decodeIfPresent(Data.self, forKey: .servers)).flatMap { $0 }
+        self.homeDashboards = (try? container.decodeIfPresent([String: Data].self, forKey: .homeDashboards))
+            .flatMap { $0 }
     }
 
     /// Domains the legacy (v1) mirror carries (mirrors the iPhone watch picker), including the
@@ -186,6 +193,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         if complications != nil, complicationConfigs != nil { keys.insert("complications") }
         if notificationSnoozeActions != nil { keys.insert("notificationSnoozeActions") }
         if servers != nil { keys.insert("servers") }
+        if homeDashboards != nil { keys.insert("homeDashboards") }
         return keys
     }
 
@@ -201,7 +209,7 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// Dropping these keys before echoing the digests makes the phone send those tables again, so a
     /// watch already stuck in that state repairs itself on its next sync.
     public static func digestKeysForEmptyLocalTables() -> Set<String> {
-        (try? Current.database().read { db in
+        let tableKeys = (try? Current.database().read { db -> Set<String> in
             var keys: Set<String> = []
             if try HAAppEntity.fetchCount(db) == 0 { keys.insert("entities") }
             if try AppArea.fetchCount(db) == 0 { keys.insert("areas") }
@@ -210,6 +218,7 @@ public struct WatchDatabaseMirror: WatchCodable {
             if try AppDeviceRegistry.fetchCount(db) == 0 { keys.insert("devices") }
             return keys
         }) ?? []
+        return WatchHomeDashboardStore.serverIds.isEmpty ? tableKeys.union(["homeDashboards"]) : tableKeys
     }
 
     /// All `.entity` items the watch home screen renders, including those nested inside folders.
@@ -271,6 +280,8 @@ public struct WatchDatabaseMirror: WatchCodable {
         let snoozeActions = snoozeActionsSnapshot()
         // Resolved outside the GRDB read: servers live in their own store, not the database.
         let servers = Current.servers.restorableState()
+        // Only for a watch that knows what to do with them, and never as an authoritative "none".
+        let homeDashboards = version >= fullReferenceVersion ? WatchHomeDashboardStore.loadAll() : [:]
 
         return try Current.database().read { db in
             let entities: [HAAppEntity]
@@ -315,7 +326,8 @@ public struct WatchDatabaseMirror: WatchCodable {
                 complicationConfigs: configs,
                 registryEntities: registry,
                 notificationSnoozeActions: snoozeActions,
-                servers: servers
+                servers: servers,
+                homeDashboards: homeDashboards.isEmpty ? nil : homeDashboards
             )
         }
     }
@@ -348,7 +360,18 @@ public struct WatchDatabaseMirror: WatchCodable {
             // applied rows back.
             return (try? Self.mirroredRowCounts(in: db)) ?? [:]
         }
+        applyHomeDashboards()
         logApplyOutcome(counts: counts)
+    }
+
+    /// Kept as files rather than rows. A failure costs the home dashboard alone, not the sync.
+    private func applyHomeDashboards() {
+        guard let homeDashboards else { return }
+        do {
+            try WatchHomeDashboardStore.replaceAll(with: homeDashboards)
+        } catch {
+            Current.Log.error("Failed to keep the mirrored home dashboards: \(error)")
+        }
     }
 
     /// Counted inside the apply's own transaction: a second one costs the watch another database
@@ -495,6 +518,11 @@ public struct WatchDatabaseMirror: WatchCodable {
         if let servers {
             digests["servers"] = Self.digest(of: [servers])
         }
+        if let homeDashboards {
+            digests["homeDashboards"] = Self.digest(of: homeDashboards.sorted { $0.key < $1.key }.flatMap {
+                [Data($0.key.utf8), $0.value]
+            })
+        }
         return digests
     }
 
@@ -529,6 +557,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         }
         if matches("notificationSnoozeActions") { copy.notificationSnoozeActions = nil }
         if matches("servers") { copy.servers = nil }
+        if matches("homeDashboards") { copy.homeDashboards = nil }
         return copy
     }
 }

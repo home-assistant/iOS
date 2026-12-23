@@ -56,6 +56,11 @@ final class WatchCommunicatorService {
         HomeAssistantAPI.syncWatchContext()
     }
 
+    /// Reads the home dashboards again for the watch. Injectable so tests don't read any.
+    var refreshHomeDashboards: @MainActor () async -> Void = {
+        await WatchHomeDashboardFeed.refresh()
+    }
+
     private typealias UndeliveredAssistMessage = (sequence: Int, message: HAWatchConnectivity.ImmediateMessage)
     private var undeliveredAssistMessages: [UndeliveredAssistMessage] = []
     private var assistMessageSequence = 0
@@ -194,8 +199,9 @@ final class WatchCommunicatorService {
             forName: .appDatabaseUpdaterDidFinishRoutine,
             object: nil,
             queue: .main
-        ) { _ in
+        ) { [weak self] _ in
             WatchMirrorPushCoordinator.schedule(reason: .databaseUpdated)
+            Task { await self?.refreshHomeDashboards() }
         }
 
         // Present any client-certificate import the watch requested while the app was backgrounded.

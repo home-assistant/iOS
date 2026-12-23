@@ -89,4 +89,19 @@ struct WatchEntityStateFetcherTests {
             try WatchEntityStateFetcher.entity(from: Data("[]".utf8))
         }
     }
+
+    @Test func parsesEveryStateItCanRead() throws {
+        let light = String(decoding: responseData(entityId: "light.kitchen", state: "on"), as: UTF8.self)
+        let lock = String(decoding: responseData(entityId: "lock.front_door", state: "locked"), as: UTF8.self)
+
+        let entities = try WatchEntityStateFetcher.entities(from: Data("[\(light), {}, \(lock)]".utf8))
+
+        #expect(entities.map(\.entityId) == ["light.kitchen", "lock.front_door"])
+        #expect(entities.map(\.state) == ["on", "locked"])
+    }
+
+    @Test func statesThatAreNotAListAreNone() throws {
+        let entities = try WatchEntityStateFetcher.entities(from: Data("{}".utf8))
+        #expect(entities.isEmpty)
+    }
 }

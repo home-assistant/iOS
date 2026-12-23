@@ -150,7 +150,7 @@ struct WatchDatabaseMirrorFullReferenceTests {
     func emptyLocalTablesInvalidateTheirDigests() throws {
         try withDatabase { database in
             // Nothing stored yet: every mirrored table is empty, so no digest may be trusted.
-            let everyTable: Set<String> = ["entities", "areas", "pipelines", "registry", "devices"]
+            let everyTable: Set<String> = ["entities", "areas", "pipelines", "registry", "devices", "homeDashboards"]
             #expect(WatchDatabaseMirror.digestKeysForEmptyLocalTables() == everyTable)
 
             try database.write { db in
@@ -162,7 +162,7 @@ struct WatchDatabaseMirrorFullReferenceTests {
             let stale = WatchDatabaseMirror.digestKeysForEmptyLocalTables()
             #expect(!stale.contains("entities"))
             #expect(!stale.contains("areas"))
-            #expect(stale == ["pipelines", "registry", "devices"])
+            #expect(stale == ["pipelines", "registry", "devices", "homeDashboards"])
         }
     }
 
@@ -387,6 +387,10 @@ struct WatchDatabaseMirrorFullReferenceTests {
             Current.servers = previousServers
         }
 
-        try work(database)
+        // The home dashboards are files: a folder that isn't there keeps the simulator's own out.
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try WatchHomeDashboardStore.$directoryOverride.withValue(directory) {
+            try work(database)
+        }
     }
 }

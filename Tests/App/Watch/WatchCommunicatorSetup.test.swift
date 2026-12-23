@@ -50,6 +50,7 @@ struct WatchCommunicatorSetupTests {
     private final class Outgoing {
         var guaranteed: [HAWatchConnectivity.GuaranteedMessage] = []
         var contextSyncs = 0
+        var homeDashboardRefreshes = 0
     }
 
     @Test func registeredHandlersReactToWatchEvents() async throws {
@@ -89,6 +90,7 @@ struct WatchCommunicatorSetupTests {
         let service = WatchCommunicatorService()
         service.sendGuaranteed = { outgoing.guaranteed.append($0) }
         service.syncWatchContext = { outgoing.contextSyncs += 1 }
+        service.refreshHomeDashboards = { outgoing.homeDashboardRefreshes += 1 }
         service.setup()
         #expect(guaranteed.added.count == 1)
         #expect(blob.added.count == 1)
@@ -158,5 +160,12 @@ struct WatchCommunicatorSetupTests {
 
         context.fire(.init(content: [WatchContext.watchModel.rawValue: "Watch7,1"]))
         context.fire(.init(content: [:]))
+
+        // Fresh registries mean the home dashboards may have changed too.
+        NotificationCenter.default.post(name: .appDatabaseUpdaterDidFinishRoutine, object: nil)
+        for _ in 0 ..< 100 where outgoing.homeDashboardRefreshes == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(outgoing.homeDashboardRefreshes == 1)
     }
 }
