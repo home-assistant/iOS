@@ -26,6 +26,8 @@ struct CarPlayDashboardContentBuilder {
     private var current = CarPlayDashboardSection()
     /// Where the card being read is on the page, which tells apart two cards of the same entity.
     private var position = ""
+    /// How many items there are so far of each entity in each place.
+    private var placeCounts: [String: Int] = [:]
     private let conditions: HADashboardConditionContext
 
     init(
@@ -65,9 +67,9 @@ struct CarPlayDashboardContentBuilder {
     // MARK: - Walking the view
 
     private mutating func add(_ view: HADashboardView) {
-        for badge in view.badges {
+        for badge in view.badges where !badge.isDisabled && badge.visibility.areMet(in: conditions) {
+            position = "badge/\(badge.id)"
             guard case let .entity(badge) = badge.content else { continue }
-            position = "badge"
             addEntity(
                 badge.entity,
                 name: badge.label,
@@ -222,7 +224,7 @@ struct CarPlayDashboardContentBuilder {
             color: CarPlayDashboardColor.color(named: card.color) ?? .haPrimary,
             title: name,
             subtitle: readings.isEmpty ? nil : readings.joined(separator: DashboardEntityPresenter.separator),
-            selection: selection(for: card.tapAction, entityId: nil)
+            action: card.tapAction
         )
     }
 
@@ -239,21 +241,21 @@ struct CarPlayDashboardContentBuilder {
             color: CarPlayDashboardColor.color(named: card.summary.color) ?? .haPrimary,
             title: context.strings.home.label(for: card.summary),
             subtitle: context.strings.summaryText(status),
-            selection: selection(for: card.tapAction, entityId: nil)
+            action: card.tapAction
         )
     }
 
     private mutating func add(_ card: HADashboardShortcutCard) {
-        let selection = selection(for: card.tapAction, entityId: nil)
         // A link to somewhere the car can't go is no use in it, nor is one that doesn't say where.
-        guard selection != .none, let title = [card.label, card.description].compactMap({ $0 })
-            .first(where: { !$0.isEmpty }) else { return }
+        guard selection(for: card.tapAction, entityId: nil) != .none,
+              let title = [card.label, card.description].compactMap({ $0 })
+              .first(where: { !$0.isEmpty }) else { return }
         append(
             icon: icon(named: card.icon, fallback: .linkIcon),
             color: CarPlayDashboardColor.color(named: card.color) ?? .haPrimary,
             title: title,
             subtitle: card.description == title ? nil : card.description,
-            selection: selection
+            action: card.tapAction
         )
     }
 
@@ -269,15 +271,14 @@ struct CarPlayDashboardContentBuilder {
             )
             return
         }
-        let selection = selection(for: card.tapAction, entityId: nil)
-        guard selection != .none,
+        guard selection(for: card.tapAction, entityId: nil) != .none,
               let title = context.presenter.text(card.name, defaultParts: [], entityId: "", entity: nil) else { return }
         append(
             icon: icon(named: card.icon, fallback: .gestureTapButtonIcon),
             color: CarPlayDashboardColor.color(named: card.color) ?? .haPrimary,
             title: title,
             subtitle: nil,
-            selection: selection
+            action: card.tapAction
         )
     }
 
@@ -317,15 +318,15 @@ struct CarPlayDashboardContentBuilder {
     }
 
     private mutating func addButton(name: String?, icon: String?, entityId: String?, action: HADashboardAction?) {
-        let selection = selection(for: action, entityId: entityId)
-        guard selection != .none, let title = name ?? entityId.map(context.entityName) else { return }
+        guard selection(for: action, entityId: entityId) != .none,
+              let title = name ?? entityId.map(context.entityName) else { return }
         append(
             entityId: entityId,
             icon: self.icon(named: icon, fallback: .gestureTapButtonIcon),
             color: .haPrimary,
             title: title,
             subtitle: nil,
-            selection: selection
+            action: action
         )
     }
 
@@ -355,7 +356,7 @@ struct CarPlayDashboardContentBuilder {
                 entityId: entityId,
                 entity: entity
             ),
-            selection: selection(for: action ?? .moreInfo(entityId: nil), entityId: entityId)
+            action: action ?? .moreInfo(entityId: nil)
         )
     }
 
@@ -365,10 +366,15 @@ struct CarPlayDashboardContentBuilder {
         color: UIColor,
         title: String,
         subtitle: String?,
-        selection: CarPlayDashboardItem.Selection
+        action: HADashboardAction?
     ) {
+        // A card can list the same entity more than once, each with an action of its own.
+        let place = "\(position)#\(entityId ?? "")"
+        let count = placeCounts[place, default: 0]
+        placeCounts[place] = count + 1
+        let selection = selection(for: action, entityId: entityId)
         current.items.append(CarPlayDashboardItem(
-            id: "\(position)#\(entityId ?? "")",
+            id: "\(place)#\(count)",
             entityId: entityId,
             icon: icon,
             // A theme's colours are made anew each time and never equal one another. Rows are redrawn when
@@ -376,7 +382,19 @@ struct CarPlayDashboardContentBuilder {
             color: color.resolvedColor(with: .current),
             title: title,
             subtitle: subtitle,
-            selection: selection
+            selection: selection,
+            question: selection == .none ? nil : question(for: action, entityId: entityId)
+        ))
+    }
+
+    /// What the card says to ask before its action runs, except of the users it exempts.
+    private func question(for action: HADashboardAction?, entityId: String?) -> String? {
+        guard let action, let confirmation = action.confirmation,
+              !confirmation.exemptedUserIds.contains(where: { $0 == context.hass.user?.id }) else { return nil }
+        return context.confirmationText(for: DashboardConfirmationRequest(
+            action: action.unconfirmed,
+            entityId: entityId,
+            confirmation: confirmation
         ))
     }
 
@@ -403,9 +421,9 @@ struct CarPlayDashboardContentBuilder {
         case let .navigate(path, _):
             return page.destination(navigationPath: path, isDashboard: isDashboard).map { .page($0) } ?? .none
         case .toggle:
-            return action.confirmation == nil ? entitySelection(entityId) : .action(action)
-        case .performAction:
-            return .action(action)
+            return entitySelection(entityId)
+        case let .performAction(call):
+            return .perform(call)
         }
     }
 

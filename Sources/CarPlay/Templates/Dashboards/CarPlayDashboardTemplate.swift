@@ -36,11 +36,16 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
     private var sections: [CarPlayDashboardSection] = []
     private var rows: [CarPlayDashboardRow] = []
     private var viewButtonsSignature: [String] = []
+    /// How many of the dashboard's views have a button on top. The others are listed under the page.
+    private let maximumViewButtons: Int
+    /// The cameras whose still changed while the page wasn't on screen.
+    private var outdatedStills: Set<String> = []
     /// The items whose action is being carried out, which say so instead of their state.
     private var executingItemIds: Set<String> = []
     private var child: (any CarPlayTemplateProvider)?
     private var observation: AnyCancellable?
     private var stillObservation: AnyCancellable?
+    private var stateObservation: AnyCancellable?
     /// Whether another tab or a page over this one hides it. Nothing is sent to CarPlay meanwhile:
     /// each row takes its images along, and the page being opened waits behind them.
     private var isHidden = false
@@ -54,8 +59,15 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         template.tabImage = tab.icon.carPlayIcon()
     }
 
-    init(page: CarPlayDashboardPage, title: String?, session: CarPlayDashboardSession, isPushed: Bool) {
+    init(
+        page: CarPlayDashboardPage,
+        title: String?,
+        session: CarPlayDashboardSession,
+        isPushed: Bool,
+        maximumViewButtons: Int? = nil
+    ) {
         self.page = page
+        self.maximumViewButtons = maximumViewButtons ?? Self.availableViewButtons
         self.isWaitingToOpen = isPushed
         self.session = session
         self.template = CPListTemplate(title: title, sections: [])
@@ -66,7 +78,12 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
                 self?.refresh()
             }
         self.stillObservation = session.cameras.stillChanges.sink { [weak self] in
-            self?.redrawCameras($0)
+            self?.stillsDidChange($0)
+        }
+        // The controls opened from here may be of another server than the scene follows.
+        self.stateObservation = session.changes.sink { [weak self] in
+            guard let self else { return }
+            child?.entitiesStateChange(serverId: serverId, entities: session.context.states.snapshot)
         }
         refresh()
     }
@@ -94,10 +111,7 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
     }
 
     func entitiesStateChange(serverId: String, entities: HACachedStates) {
-        // The dashboards follow every entity of the server themselves; the controls pushed from
-        // here are fed by the scene.
-        guard serverId == self.serverId else { return }
-        child?.entitiesStateChange(serverId: serverId, entities: entities)
+        /* no-op: the dashboards follow every entity of their server themselves */
     }
 
     func update() {
@@ -127,7 +141,11 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         updateEmptyText()
         guard isOnScreen else { return }
         updateViewButtons()
-        let newSections = displayed(session.sections(of: page))
+        update(sections: displayed(session.sections(of: page) + otherViews))
+        redrawOutdatedStills()
+    }
+
+    private func update(sections newSections: [CarPlayDashboardSection]) {
         guard newSections != sections else { return }
         let hasSameLayout = newSections.map(\.title) == sections.map(\.title)
             && newSections.map { $0.items.map(\.layoutId) } == sections.map { $0.items.map(\.layoutId) }
@@ -194,8 +212,16 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         rows.forEach { row in row.update(row.items.map { items[$0.id] ?? $0 }) }
     }
 
-    private func redrawCameras(_ entityIds: Set<String>) {
+    private func stillsDidChange(_ entityIds: Set<String>) {
+        outdatedStills.formUnion(entityIds)
         guard isOnScreen else { return }
+        redrawOutdatedStills()
+    }
+
+    private func redrawOutdatedStills() {
+        guard !outdatedStills.isEmpty else { return }
+        let entityIds = outdatedStills
+        outdatedStills = []
         for row in rows {
             row.update(row.items) { item in item.camera.map { entityIds.contains($0.entityId) } ?? false }
         }
@@ -203,61 +229,96 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
 
     // MARK: - The dashboard's views
 
+    /// CarPlay had no buttons on top of a list before iOS 26.
+    private static var availableViewButtons: Int {
+        guard #available(iOS 26.0, *) else { return 0 }
+        return Int(CPListTemplate.maximumHeaderGridButtonCount)
+    }
+
+    private static func icon(of view: HADashboardView) -> MaterialDesignIcons {
+        view.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .viewDashboardIcon) }
+            ?? .viewDashboardIcon
+    }
+
+    /// The views there is no button for, as a last section of the page.
+    private var otherViews: [CarPlayDashboardSection] {
+        let selectedId = session.viewId(of: page)
+        let views = session.views(of: page).dropFirst(maximumViewButtons).filter { $0.id != selectedId }
+        guard !views.isEmpty else { return [] }
+        return [CarPlayDashboardSection(title: nil, items: views.map { view in
+            CarPlayDashboardItem(
+                id: "view:\(view.id)",
+                entityId: nil,
+                icon: Self.icon(of: view),
+                color: .haPrimary.resolvedColor(with: .current),
+                title: view.title ?? view.path ?? view.id,
+                subtitle: nil,
+                selection: .view(view.id)
+            )
+        })]
+    }
+
     private func updateViewButtons() {
         guard #available(iOS 26.0, *) else { return }
-        let views = Array(session.views(of: page).prefix(Int(CPListTemplate.maximumHeaderGridButtonCount)))
+        let views = Array(session.views(of: page).prefix(maximumViewButtons))
         let selectedId = session.viewId(of: page)
         let signature = views.map { "\($0.id)|\($0.title ?? "")|\($0.icon ?? "")|\($0.id == selectedId)" }
         guard signature != viewButtonsSignature else { return }
         viewButtonsSignature = signature
         template.headerGridButtons = views.isEmpty ? nil : views.map { view in
-            let icon = view.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: .viewDashboardIcon) }
-                ?? .viewDashboardIcon
-            return CPGridButton(
+            CPGridButton(
                 titleVariants: [view.title ?? view.path ?? view.id],
-                image: icon.carPlayGridIcon(color: view.id == selectedId ? .haPrimary : .secondaryLabel),
+                image: Self.icon(of: view).carPlayGridIcon(color: view.id == selectedId ? .haPrimary : .secondaryLabel),
                 handler: showHandler(for: view)
             )
         }
     }
 
-    /// Shows another view of the dashboard in place, as the tabs of a dashboard do on a phone.
-    ///
     /// Not private so tests can run it: a `CPGridButton` doesn't give its handler back.
     func showHandler(for view: HADashboardView) -> (CPGridButton) -> Void {
-        { [weak self] _ in
-            guard let self, case let .dashboard(urlPath, _) = page else { return }
-            page = .dashboard(urlPath: urlPath, viewPath: view.id)
-            refresh()
-        }
+        { [weak self] _ in self?.show(viewId: view.id) }
+    }
+
+    /// Shows another view of the dashboard in place, as the tabs of a dashboard do on a phone.
+    private func show(viewId: String) {
+        guard case let .dashboard(urlPath, _) = page else { return }
+        page = .dashboard(urlPath: urlPath, viewPath: viewId)
+        refresh()
     }
 
     // MARK: - Selecting an item
 
     private func select(_ item: CarPlayDashboardItem, completion: @escaping () -> Void) {
         guard !executingItemIds.contains(item.id) else { return completion() }
-        if case let .camera(camera) = item.selection {
+        guard let question = item.question else { return run(item, completion: completion) }
+        CarPlayConfirmation.present(question: question, on: alertPresenter) { [weak self] in
+            self?.run(item, completion: {})
+        }
+        completion()
+    }
+
+    private func run(_ item: CarPlayDashboardItem, completion: @escaping () -> Void) {
+        switch item.selection {
+        case .none:
+            break
+        case let .camera(camera):
             // The card shows that it is loading until the player opens.
             session.cameras.play(camera, onFailure: { [weak self] in
                 self?.presentOperationFailure($0)
             }, completion: completion)
             return
-        }
-        defer { completion() }
-        switch item.selection {
-        case .none, .camera:
-            break
         case let .page(page):
             open(page, title: item.title)
+        case let .view(viewId):
+            show(viewId: viewId)
         case .controls:
             openControls(of: item)
         case .mainAction:
             performMainAction(of: item)
-        case let .action(action):
-            confirmIfNeeded(action, entityId: item.entityId) { [weak self] in
-                self?.perform(action.unconfirmed, of: item)
-            }
+        case let .perform(call):
+            execute(item) { try await $0.perform(call) }
         }
+        completion()
     }
 
     private func open(_ page: CarPlayDashboardPage, title: String) {
@@ -295,8 +356,8 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
             guard let self else { return }
             execute(item) { try await $0.performMainAction(entityId: entityId) }
         }
-        // A lock always asks, like everywhere else in CarPlay.
-        if Domain(entityId: entityId) == .lock {
+        // A lock always asks, like everywhere else in CarPlay, unless its card just did.
+        if Domain(entityId: entityId) == .lock, item.question == nil {
             CarPlayLockConfirmation.show(
                 entityName: item.title,
                 currentState: session.context.states.state(entityId) ?? "",
@@ -306,33 +367,6 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         } else {
             run()
         }
-    }
-
-    private func perform(_ action: HADashboardAction, of item: CarPlayDashboardItem) {
-        if case let .performAction(call) = action {
-            execute(item) { try await $0.perform(call) }
-        } else {
-            performMainAction(of: item)
-        }
-    }
-
-    /// Asks what the card's configuration says to ask, except of the users it exempts.
-    private func confirmIfNeeded(_ action: HADashboardAction, entityId: String?, completion: @escaping () -> Void) {
-        let context = session.context
-        guard let confirmation = action.confirmation,
-              !confirmation.exemptedUserIds.contains(where: { $0 == context.hass.user?.id }) else {
-            completion()
-            return
-        }
-        CarPlayConfirmation.present(
-            question: context.confirmationText(for: DashboardConfirmationRequest(
-                action: action.unconfirmed,
-                entityId: entityId,
-                confirmation: confirmation
-            )),
-            on: alertPresenter,
-            onConfirm: completion
-        )
     }
 
     /// Carries out an action while its item says so, and tells the driver when it failed.

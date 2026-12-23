@@ -116,11 +116,8 @@ struct CarPlayDashboardContentBuilderTests {
               - {type: tile, entity: lock.door, tap_action: {action: navigate, navigation_path: garage}}
         """).flatMap(\.items)
         try #require(items.count == 3)
-        guard case let .action(action) = items[0].selection else {
-            Issue.record("Expected the configured action")
-            return
-        }
-        #expect(action.confirmation != nil)
+        #expect(items[0].selection == .perform(HADashboardServiceCall(domain: "script", service: "leave")))
+        #expect(items[0].question?.isEmpty == false)
         #expect(items[1].selection == .none)
         #expect(items[2].selection == .page(.dashboard(urlPath: "dashboard-car", viewPath: "garage")))
         #expect(items[2].opensScreen)
@@ -338,7 +335,8 @@ struct CarPlayDashboardContentBuilderTests {
         #expect(items.map(\.title) == ["Cuisine", "Door", "Ceiling"])
         #expect(items.map(\.subtitle).first == .some(nil))
         #expect(items[1].selection == .none)
-        #expect(items[2].selection != .mainAction)
+        #expect(items[2].selection == .mainAction)
+        #expect(items[2].question != nil)
     }
 
     @Test func coloursComeFromTheCardTheLightAndTheTheme() {
@@ -357,5 +355,51 @@ struct CarPlayDashboardContentBuilderTests {
         #expect(color("red", isActive: false) == inactive)
         #expect(color(rgb: [255, 0, 0]) == UIColor(red: 1, green: 0, blue: 0, alpha: 1))
         #expect(color(variables: ["--nothing", "--state-icon-color"]) != inactive)
+    }
+
+    /// What a card asks before its action is asked whatever the car makes of that action.
+    @Test func aConfirmationIsKeptForEveryKindOfAction() throws {
+        let items = try sections("""
+        views:
+          - cards:
+              - {type: tile, entity: light.ceiling, tap_action: {action: more-info, confirmation: {text: Sure?}}}
+              - {type: tile, entity: climate.home, tap_action: {action: more-info, confirmation: {text: Sure?}}}
+              - type: tile
+                entity: lock.door
+                tap_action: {action: navigate, navigation_path: garage, confirmation: {text: Sure?}}
+              - {type: tile, entity: lock.door, tap_action: {action: toggle, confirmation: {text: Sure?}}}
+              - {type: tile, entity: lock.door, tap_action: {action: url, url_path: /a, confirmation: {text: Sure?}}}
+        """).flatMap(\.items)
+        #expect(items.map(\.question) == ["Sure?", "Sure?", "Sure?", "Sure?", nil])
+        #expect(items.map(\.selection) == [
+            .mainAction,
+            .controls,
+            .page(.dashboard(urlPath: "dashboard-car", viewPath: "garage")),
+            .mainAction,
+            .none,
+        ])
+    }
+
+    @Test func hiddenBadgesAreLeftOutAndRepeatedEntitiesToldApart() throws {
+        let sections = try sections("""
+        views:
+          - badges:
+              - {type: entity, entity: sensor.temperature}
+              - {type: entity, entity: sensor.temperature}
+              - {type: entity, entity: lock.door, disabled: true}
+              - type: entity
+                entity: lock.door
+                visibility: [{condition: state, entity: light.ceiling, state: "off"}]
+            cards:
+              - type: glance
+                entities:
+                  - light.ceiling
+                  - {entity: light.ceiling, tap_action: {action: none}}
+        """)
+        #expect(sections.map { $0.items.map(\.entityId) } == [
+            ["sensor.temperature", "sensor.temperature"],
+            ["light.ceiling", "light.ceiling"],
+        ])
+        #expect(Set(sections.flatMap(\.items).map(\.id)).count == 4)
     }
 }

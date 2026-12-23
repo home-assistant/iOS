@@ -11,12 +11,22 @@ enum CarPlayConfirmation {
         on presenter: CarPlayAlertPresenting?,
         onConfirm: @escaping () -> Void
     ) {
-        let dismiss = { [weak presenter] in
-            guard let presenter else { return }
-            presenter.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
+        // What is confirmed can open a page or tell that it failed, which CarPlay refuses while the question
+        // is still there.
+        let dismiss = { [weak presenter] (completion: @escaping () -> Void) in
+            guard let presenter else { return completion() }
+            presenter.dismissTemplate(animated: true) { success, error in
+                CarPlayCompletion.logFailure(success, error)
+                completion()
+            }
         }
         presenter?.presentTemplate(
-            template(question: question, confirmStyle: confirmStyle, onConfirm: onConfirm, dismiss: dismiss),
+            template(
+                question: question,
+                confirmStyle: confirmStyle,
+                onCancel: { dismiss {} },
+                onConfirm: { dismiss(onConfirm) }
+            ),
             animated: true,
             completion: CarPlayCompletion.logFailure
         )
@@ -31,15 +41,14 @@ enum CarPlayConfirmation {
         question: String,
         confirmStyle: CPAlertAction.Style,
         maximumAlertActions: Int = Int(CPAlertTemplate.maximumActionCount),
-        onConfirm: @escaping () -> Void,
-        dismiss: @escaping () -> Void
+        onCancel: @escaping () -> Void,
+        onConfirm: @escaping () -> Void
     ) -> CPTemplate {
         let cancel = CPAlertAction(title: L10n.Alerts.Confirm.cancel, style: .default) { _ in
-            dismiss()
+            onCancel()
         }
         let confirm = CPAlertAction(title: L10n.Alerts.Confirm.confirm, style: confirmStyle) { _ in
             onConfirm()
-            dismiss()
         }
         guard maximumAlertActions >= choiceCount else {
             return CPActionSheetTemplate(title: question, message: nil, actions: [confirm, cancel])

@@ -12,14 +12,16 @@ struct CarPlayDashboardItem: Equatable {
         case none
         /// Opens another page.
         case page(CarPlayDashboardPage)
+        /// Shows another view of the dashboard in place, by its identifier.
+        case view(String)
         /// Opens the entity's own controls (a thermostat, a vacuum).
         case controls
         /// Plays the camera.
         case camera(CarPlayCamera)
         /// Does what the entity is for: toggles a light, opens a cover, runs a scene.
         case mainAction
-        /// Toggles the entity or performs an action, as the card is configured, asking first when it says so.
-        case action(HADashboardAction)
+        /// Performs an action the card is configured with.
+        case perform(HADashboardServiceCall)
     }
 
     /// Unique on its page, and the same after the page is generated again.
@@ -30,12 +32,14 @@ struct CarPlayDashboardItem: Equatable {
     let title: String
     let subtitle: String?
     let selection: Selection
+    /// What to ask before doing it, when the card's configuration says to.
+    var question: String?
 
     /// Whether selecting it opens another screen, which CarPlay hints at with a chevron.
     var opensScreen: Bool {
         switch selection {
         case .page, .controls: true
-        case .none, .camera, .mainAction, .action: false
+        case .none, .view, .camera, .mainAction, .perform: false
         }
     }
 
@@ -58,7 +62,8 @@ struct CarPlayDashboardItem: Equatable {
             color: color,
             title: title,
             subtitle: subtitle,
-            selection: selection
+            selection: selection,
+            question: question
         )
     }
 }

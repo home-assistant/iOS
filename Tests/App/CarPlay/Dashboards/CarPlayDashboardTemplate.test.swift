@@ -77,6 +77,10 @@ struct CarPlayDashboardTemplateTests {
             "name": "Ask first",
             "tap_action": ["action": "toggle", "confirmation": ["exemptions": [["user": "user-1"]]]],
         ],
+        [
+            "type": "tile", "entity": "lock.door", "name": "Ask once",
+            "tap_action": ["action": "toggle", "confirmation": ["text": "Open up?"]],
+        ],
         ["type": "tile", "entity": "camera.door"],
     ]
 
@@ -151,7 +155,7 @@ struct CarPlayDashboardTemplateTests {
         try await withPage { _, sut in
             #expect(sut.template.tabTitle == "rooms")
             #expect(titles(sut) == [
-                "Light", "Door", "Heating", "Temperature", "Next", "Script", "Ask first", "Porch",
+                "Light", "Door", "Heating", "Temperature", "Next", "Script", "Ask first", "Ask once", "Porch",
             ])
             // The tiles are one row, and the camera a card in another.
             #expect(rows(sut).count == 2)
@@ -301,9 +305,13 @@ struct CarPlayDashboardTemplateTests {
         try await withPage { fixture, sut in
             _ = await tap("Heating", in: sut)
             #expect(fixture.navigator.pushedTemplates.count == 1)
-            let entities = HACachedStates(entitiesDictionary: [:])
-            sut.entitiesStateChange(serverId: "another", entities: entities)
-            sut.entitiesStateChange(serverId: sut.serverId, entities: entities)
+            // Its states come from the dashboard's own server, whichever the scene follows.
+            sut.entitiesStateChange(serverId: "another", entities: HACachedStates(entitiesDictionary: [:]))
+            var states = Self.states
+            states["climate.home"] = Self.state("off", "Heating")
+            fixture.stub.sendStates(states)
+            let hasArrived = await carPlayEventually { fixture.session.context.states.state("climate.home") == "off" }
+            #expect(hasArrived)
         }
     }
 
@@ -366,6 +374,55 @@ struct CarPlayDashboardTemplateTests {
                 sut.template.emptyViewSubtitleVariants == [L10n.CarPlay.Dashboard.NotSupported.title]
             }
             #expect(isTold)
+        }
+    }
+
+    @available(iOS 26.0, *)
+    @Test func aLockWhoseCardAsksIsNotAskedAboutTwice() async throws {
+        try await withPage { fixture, sut in
+            _ = await tap("Ask once", in: sut)
+            let question = try #require(fixture.navigator.presentedTemplate as? CPAlertTemplate)
+            #expect(question.titleVariants == ["Open up?"])
+            CarPlayTestRows.run(CarPlayTestRows.action(question, L10n.Alerts.Confirm.confirm))
+            let isSent = await carPlayEventually { calls(fixture) == ["lock.unlock"] }
+            #expect(isSent)
+            #expect(fixture.navigator.presentedTemplates.count == 1)
+        }
+    }
+
+    @available(iOS 26.0, *)
+    @Test func viewsWithoutAButtonAreListedUnderThePage() async throws {
+        try await withPage { fixture, _ in
+            let sut = CarPlayDashboardTemplate(
+                page: .dashboard(urlPath: "rooms", viewPath: nil),
+                title: nil,
+                session: fixture.session,
+                isPushed: false,
+                maximumViewButtons: 0
+            )
+            #expect(sut.template.headerGridButtons?.isEmpty != false)
+            let views = try #require(sut.template.sections.last?.items.first as? CPListImageRowItem)
+            #expect(views.elements.compactMap { ($0 as? CPListImageRowItemCondensedElement)?.title } == ["second"])
+
+            views.listImageRowHandler?(views, 0) {}
+            #expect(titles(sut) == ["Temperature", "Main"])
+        }
+    }
+
+    @available(iOS 26.4, *)
+    @Test func aStillThatArrivedWhileThePageWasHiddenIsShownWhenItIsBack() async throws {
+        try await withPage { fixture, sut in
+            let row = try #require(rows(sut).last)
+            let hasLoaded = await carPlayEventually { fixture.stills == ["camera.door"] }
+            #expect(hasLoaded)
+            try await Task.sleep(for: .milliseconds(500))
+            sut.templateWillDisappear(template: sut.template)
+            let card = row.elements.first
+            fixture.session.cameras.stillChanges.send(["camera.door"])
+            #expect(row.elements.first === card)
+
+            sut.templateWillAppear(template: sut.template)
+            #expect(row.elements.first !== card)
         }
     }
 }

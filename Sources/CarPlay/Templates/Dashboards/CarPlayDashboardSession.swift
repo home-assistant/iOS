@@ -39,6 +39,9 @@ final class CarPlayDashboardSession {
     /// The dashboards the server has answered about, drawable or not.
     private var answeredDashboards: Set<String> = []
     private var requestedDashboards: Set<String> = []
+    private var dashboardTasks: [String: Task<Void, Never>] = [:]
+    /// Whether the dashboards may have changed since they were read: they aren't followed between drives.
+    private var hasOutdatedDashboards = true
     private var hasLoadedRegistries = false
     private var isShowingCachedData = false
     private var lastEntityCount = 0
@@ -94,6 +97,9 @@ final class CarPlayDashboardSession {
         reloadTask?.cancel()
         iconsTask?.cancel()
         regenerateTask?.cancel()
+        dashboardTasks.values.forEach { $0.cancel() }
+        dashboardTasks = [:]
+        hasOutdatedDashboards = true
         subscriptions.cancelAll()
         save()
     }
@@ -163,14 +169,15 @@ final class CarPlayDashboardSession {
         }
         responses = fresh
         data.applyRegistries(fresh)
-        let isFirstAnswer = !hasLoadedRegistries || isShowingCachedData
         hasLoadedRegistries = true
         isShowingCachedData = false
         refreshIcons()
         regenerate()
-        if isFirstAnswer {
-            requestedDashboards.forEach { readDashboard(urlPath: $0) }
+        // One that couldn't be read is tried again with everything else.
+        for urlPath in requestedDashboards where hasOutdatedDashboards || dashboardValues[urlPath] == nil {
+            readDashboard(urlPath: urlPath)
         }
+        hasOutdatedDashboards = false
         // A server still starting has only part of the home loaded.
         if !data.isRunning {
             scheduleReload(after: retryDelay)
@@ -288,15 +295,30 @@ final class CarPlayDashboardSession {
         guard case let .dashboard(urlPath, _) = page, !requestedDashboards.contains(urlPath) else { return }
         requestedDashboards.insert(urlPath)
         // Before the server has answered, it is read as soon as it does.
-        if hasLoadedRegistries, !isShowingCachedData {
+        if hasLoadedRegistries, !hasOutdatedDashboards {
             readDashboard(urlPath: urlPath)
         }
     }
 
+    private var isConnected: Bool {
+        guard case .ready = Current.api(for: server)?.connection.state else { return false }
+        return true
+    }
+
+    /// Reads a dashboard, in place of a read of it that is still under way: that one may have been
+    /// answered from before the change this one is for.
     private func readDashboard(urlPath: String) {
-        Task { [weak self] in
-            guard let self else { return }
-            let value = await loader.dashboardConfiguration(urlPath: urlPath)
+        dashboardTasks[urlPath]?.cancel()
+        dashboardTasks[urlPath] = Task { [weak self, loader, retryDelay] in
+            var value = await loader.dashboardConfiguration(urlPath: urlPath)
+            // No answer without a connection says nothing about the dashboard: what is shown of it stays,
+            // and it is asked for again.
+            while value == nil, self?.isConnected == false {
+                try? await Task.sleep(for: retryDelay)
+                guard !Task.isCancelled else { return }
+                value = await loader.dashboardConfiguration(urlPath: urlPath)
+            }
+            guard let self, !Task.isCancelled else { return }
             answeredDashboards.insert(urlPath)
             dashboardValues[urlPath] = value
             userDashboards[urlPath] = value.flatMap { self.generator.userDashboard(from: $0, context: self.context) }

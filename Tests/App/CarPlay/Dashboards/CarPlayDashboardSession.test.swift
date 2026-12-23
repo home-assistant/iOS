@@ -236,4 +236,59 @@ struct CarPlayDashboardSessionTests {
             #expect(isUsed)
         }
     }
+
+    @Test func aDashboardEditedBetweenDrivesIsReadAgain() async throws {
+        try await withSession { stub, session in
+            session.prepare(rooms)
+            try await start(stub, session)
+            let isReady = await carPlayEventually { session.status(of: rooms) == .ready }
+            #expect(isReady)
+
+            session.stop()
+            stub.dashboards["rooms"] = HAData(value: ["views": [["title": "New", "cards": []]]])
+            session.start()
+            let isRenamed = await carPlayEventually { session.title(of: rooms) == "New" }
+            #expect(isRenamed)
+        }
+    }
+
+    @Test func aDashboardThatCannotBeReadWithoutAConnectionStaysAndIsReadLater() async throws {
+        try await withSession { stub, session in
+            session.prepare(rooms)
+            try await start(stub, session)
+            let isReady = await carPlayEventually { session.status(of: rooms) == .ready }
+            #expect(isReady)
+
+            let reads = { stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count }
+            let before = reads()
+            stub.failing = ["lovelace/config"]
+            stub.connection.state = .disconnected(reason: .disconnected)
+            stub.connection.emit(event(.dashboardUpdated), to: "subscribe_events")
+            let isRetried = await carPlayEventually { reads() > before + 1 }
+            #expect(isRetried)
+            #expect(session.title(of: rooms) == "Main")
+
+            // Another change meanwhile replaces the read that is waiting.
+            stub.connection.emit(event(.dashboardUpdated), to: "subscribe_events")
+            stub.dashboards["rooms"] = HAData(value: ["views": [["title": "New", "cards": []]]])
+            stub.failing = []
+            let isRenamed = await carPlayEventually { session.title(of: rooms) == "New" }
+            #expect(isRenamed)
+        }
+    }
+
+    @Test func aDashboardTheServerCouldNotGiveIsAskedForWithTheNextReload() async throws {
+        try await withSession { stub, session in
+            session.prepare(.dashboard(urlPath: "files", viewPath: nil))
+            try await start(stub, session)
+            let files = CarPlayDashboardPage.dashboard(urlPath: "files", viewPath: nil)
+            let isAnswered = await carPlayEventually { session.status(of: files) == .notSupported }
+            #expect(isAnswered)
+
+            stub.dashboards["files"] = HAData(value: ["views": [["title": "Written", "cards": []]]])
+            stub.connection.emit(event(.panelsUpdated), to: "subscribe_events")
+            let isRead = await carPlayEventually { session.title(of: files) == "Written" }
+            #expect(isRead)
+        }
+    }
 }
