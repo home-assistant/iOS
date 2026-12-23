@@ -3,7 +3,6 @@ import Combine
 import Foundation
 import HAKit
 import MediaPlayer
-import PromiseKit
 import Shared
 import UIKit
 
@@ -33,9 +32,9 @@ final class CarPlayCameraPlayer {
 
     var onFailure: ((CarPlayOperationError) -> Void)?
 
-    /// Whether a camera was handed to CarPlay's player, playing or paused.
-    var isPlaying: Bool {
-        player != nil
+    /// Whether a camera is starting, playing or paused.
+    var isActive: Bool {
+        attempt != nil
     }
 
     /// Both are made anew for each camera. CarPlay opens its video player when it sees playback start,
@@ -52,6 +51,8 @@ final class CarPlayCameraPlayer {
     private var assetLoader: CameraHLSAssetLoader?
     private var itemObservation: AnyCancellable?
     private var holdsAudioSession = false
+    /// The camera being started or played. Whatever an earlier one still had to finish is ignored.
+    private var attempt: UUID?
 
     init(
         audioSession: CarPlayCameraAudioSession = .system,
@@ -74,34 +75,51 @@ final class CarPlayCameraPlayer {
             throw CarPlayOperationError.noConnection
         }
 
-        let request = Request(camera: camera, server: server, api: api, artwork: artwork)
-        let bridge = makeBridge(server, camera.entityId)
+        let attempt = UUID()
+        self.attempt = attempt
+        do {
+            try await start(
+                Request(camera: camera, server: server, api: api, artwork: artwork),
+                attempt: attempt
+            )
+        } catch {
+            if self.attempt == attempt {
+                stop()
+            }
+            throw error
+        }
+    }
+
+    @MainActor
+    private func start(_ request: Request, attempt: UUID) async throws {
+        let bridge = makeBridge(request.server, request.camera.entityId)
         self.bridge = bridge
         bridge.onFailure = { [weak self] in self?.fallBackToServerStream(request, after: $0) }
 
         // The player opens at once and waits for the video itself, so the driver isn't left with a card
         // that is loading.
         let bridgeURL = try? await bridge.start()
-        try Task.checkCancellation()
+        try check(attempt)
         await activateAudioSession()
-        // Stopped meanwhile, rather than replaced by another camera that needs the session too.
-        if self.bridge == nil, Task.isCancelled {
-            releaseAudioSession()
-        }
-        try Task.checkCancellation()
+        try check(attempt)
 
         if let bridgeURL, self.bridge === bridge {
             open(AVURLAsset(url: bridgeURL), for: request)
         } else {
             let (asset, loader) = try await serverAsset(for: request)
-            try Task.checkCancellation()
+            try check(attempt)
             assetLoader = loader
             open(asset, for: request)
         }
     }
 
+    private func check(_ attempt: UUID) throws {
+        guard self.attempt == attempt else { throw CancellationError() }
+    }
+
     /// Call on the main queue.
     func stop() {
+        attempt = nil
         fallbackTask?.cancel()
         fallbackTask = nil
         bridge?.stop()
@@ -143,6 +161,7 @@ final class CarPlayCameraPlayer {
         let player = AVPlayer(playerItem: item(with: asset, for: request))
         player.allowsExternalPlayback = true
         player.usesExternalPlaybackWhileExternalScreenIsActive = true
+        player.isMuted = bridge == nil
         let session = MPNowPlayingSession(players: [player])
         session.automaticallyPublishesNowPlayingInfo = true
         addCommands(to: session.remoteCommandCenter)
@@ -212,6 +231,10 @@ final class CarPlayCameraPlayer {
             }
         }.value
         holdsAudioSession = true
+        // Everything stopped meanwhile. Another camera that started instead needs the session too.
+        if attempt == nil {
+            releaseAudioSession()
+        }
     }
 
     private func releaseAudioSession() {
@@ -243,6 +266,8 @@ final class CarPlayCameraPlayer {
                 guard let (asset, loader) = try await self?.serverAsset(for: request) else { return }
                 guard let self, !Task.isCancelled else { return }
                 assetLoader = loader
+                // Like the stream from the phone, which has no sound.
+                player.isMuted = true
                 player.replaceCurrentItem(with: item(with: asset, for: request))
                 player.play()
             } catch {
@@ -270,14 +295,7 @@ final class CarPlayCameraPlayer {
         let command = HARequest(type: .webSocket("camera/stream"), data: ["entity_id": entityId, "format": "hls"])
         let response: HAData
         do {
-            response = try await Promise<HAData> { seal in
-                request.api.connection.send(command) { result in
-                    switch result {
-                    case let .success(data): seal.fulfill(data)
-                    case let .failure(error): seal.reject(error)
-                    }
-                }
-            }.asyncValue(timeout: Self.streamRequestTimeout)
+            response = try await request.api.connection.send(command, timeout: Self.streamRequestTimeout)
         } catch let HAError.external(error) {
             Current.Log.error("CarPlay camera \(entityId) has no HLS stream: \(error.message)")
             throw CarPlayOperationError.noStream(entityId: entityId)

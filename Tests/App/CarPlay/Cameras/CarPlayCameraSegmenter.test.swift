@@ -8,18 +8,18 @@ import WebRTC
 struct CarPlayCameraSegmenterTests {
     private final class Output {
         private let lock = NSLock()
-        private var _firstFrames = 0
+        private var _videoReports = 0
         private var _initialization: Data?
         private var _durations: [TimeInterval] = []
         private var _failures = 0
 
-        var firstFrames: Int { lock.withLock { _firstFrames } }
+        var videoReports: Int { lock.withLock { _videoReports } }
         var initialization: Data? { lock.withLock { _initialization } }
         var durations: [TimeInterval] { lock.withLock { _durations } }
         var failures: Int { lock.withLock { _failures } }
 
         init(of segmenter: CarPlayCameraSegmenter) {
-            segmenter.onFirstFrame = { [weak self] in self?.lock.withLock { self?._firstFrames += 1 } }
+            segmenter.onVideo = { [weak self] in self?.lock.withLock { self?._videoReports += 1 } }
             segmenter.onInitializationSegment = { [weak self] data in
                 self?.lock.withLock { self?._initialization = data }
             }
@@ -44,7 +44,7 @@ struct CarPlayCameraSegmenterTests {
         segmenter.stop()
 
         #expect(isSegmented)
-        #expect(output.firstFrames == 1)
+        #expect(output.videoReports >= 1)
         #expect(output.initialization?.isEmpty == false)
         #expect(output.durations.allSatisfy { $0 > 0 && $0 < 1 })
         #expect(output.failures == 0)
@@ -57,10 +57,23 @@ struct CarPlayCameraSegmenterTests {
         let output = Output(of: segmenter)
 
         let frame = try CameraFrames.decodedInHardware(width: 4000, height: 2)
-        let hasStarted = await frames.send(frame, to: segmenter) { output.firstFrames == 1 }
+        let hasStarted = await frames.send(frame, to: segmenter) { output.videoReports > 0 }
         segmenter.stop()
 
         #expect(hasStarted)
+    }
+
+    /// A camera that skips a moment would leave the player without anything to load.
+    @Test func theLastFrameStaysUpWhileTheCameraIsQuiet() async throws {
+        let segmenter = CarPlayCameraSegmenter()
+        let output = Output(of: segmenter)
+        defer { segmenter.stop() }
+
+        try segmenter.renderFrame(CameraFrames.decodedInHardware())
+
+        let goesOn = await LoadTolerantDeadline.waitUntil { output.durations.count >= 3 }
+        #expect(goesOn)
+        #expect(output.videoReports == 1, "a repeated frame says nothing about the camera")
     }
 
     @Test func nothingIsSegmentedAfterStopping() async throws {
@@ -75,7 +88,7 @@ struct CarPlayCameraSegmenterTests {
             return sent > 10
         }
 
-        #expect(output.firstFrames == 0)
+        #expect(output.videoReports == 0)
         #expect(output.failures == 0)
     }
 

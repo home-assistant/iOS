@@ -83,9 +83,10 @@ struct CarPlayCameraPlayerTests {
         try await sut.play(camera, artwork: UIImage(systemSymbol: .video))
 
         let player = try #require(sut.player)
-        #expect(sut.isPlaying)
+        #expect(sut.isActive)
         #expect(playedURL?.lastPathComponent == "live.m3u8")
         #expect(player.allowsExternalPlayback)
+        #expect(!player.isMuted, "there is no sound to begin with")
         #expect(player.currentItem?.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String == "Door")
         let artwork = try #require(
             player.currentItem?.nowPlayingInfo?[MPMediaItemPropertyArtwork] as? MPMediaItemArtwork
@@ -120,6 +121,7 @@ struct CarPlayCameraPlayerTests {
         try await playing
 
         #expect(playedURL?.absoluteString == "http://192.0.2.1:9/api/hls/token/master_playlist.m3u8")
+        #expect(sut.player?.isMuted == true, "the camera's microphone doesn't belong on the car's speakers")
     }
 
     @Test func aCameraWithoutAnyStreamSaysSo() async throws {
@@ -134,7 +136,8 @@ struct CarPlayCameraPlayerTests {
             Issue.record("Expected no stream, got \(result)")
             return
         }
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
+        #expect(audioSession.deactivations == 1, "music that was playing has to come back")
     }
 
     /// The player is already open by the time the camera turns out not to send anything.
@@ -148,6 +151,7 @@ struct CarPlayCameraPlayerTests {
         let hasMovedOn = await carPlayEventually { playedURL?.lastPathComponent == "master_playlist.m3u8" }
         #expect(hasMovedOn)
         #expect(sut.player === player)
+        #expect(player.isMuted)
         #expect(bridge.stopCount == 1)
     }
 
@@ -166,7 +170,7 @@ struct CarPlayCameraPlayerTests {
         let isTold = await LoadTolerantDeadline.waitUntil { !errors.isEmpty }
         #expect(isTold)
         #expect(errors.count == 1)
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
     }
 
     @Test(arguments: [
@@ -183,7 +187,7 @@ struct CarPlayCameraPlayerTests {
 
         let isTold = await carPlayEventually { !errors.isEmpty }
         #expect(isTold)
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
     }
 
     @Test func aServerWithoutAnAddressHasNoStream() async throws {
@@ -212,7 +216,7 @@ struct CarPlayCameraPlayerTests {
         #expect(sut.handle(.play) == .success)
         #expect(player.rate == 1)
         #expect(sut.handle(.stop) == .success)
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
     }
 
     /// The player takes the session itself when it starts, so being refused it isn't the end.
@@ -221,7 +225,7 @@ struct CarPlayCameraPlayerTests {
         audioSession.isRefused = true
         try await sut.play(camera, artwork: nil)
 
-        #expect(sut.isPlaying)
+        #expect(sut.isActive)
         sut.stop()
         #expect(audioSession.deactivations == 1)
     }
@@ -249,7 +253,41 @@ struct CarPlayCameraPlayerTests {
 
         let result = await playing.result
         #expect(throws: CancellationError.self) { try result.get() }
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
+        #expect(audioSession.deactivations == 1)
+    }
+
+    /// The first camera's session arrives late, when the second one already needs it.
+    @Test func aReplacedCameraLeavesTheAudioSessionAlone() async throws {
+        let activating = AsyncStream<Void>.makeStream()
+        let isReplaced = DispatchSemaphore(value: 0)
+        let isFirst = HAProtected<Bool>(value: true)
+        let session = CarPlayCameraAudioSession(
+            activate: {
+                let waits = isFirst.mutate { value -> Bool in
+                    defer { value = false }
+                    return value
+                }
+                guard waits else { return }
+                activating.continuation.yield()
+                isReplaced.wait()
+            },
+            deactivate: audioSession.session.deactivate
+        )
+        let sut = CarPlayCameraPlayer(audioSession: session, makeBridge: { [bridge] _, _ in bridge })
+        let replaced = Task { try await sut.play(camera, artwork: nil) }
+        for await _ in activating.stream {
+            break
+        }
+
+        try await sut.play(camera, artwork: nil)
+        isReplaced.signal()
+
+        let result = await replaced.result
+        #expect(throws: CancellationError.self) { try result.get() }
+        #expect(sut.isActive)
+        #expect(audioSession.deactivations == 0)
+        sut.stop()
         #expect(audioSession.deactivations == 1)
     }
 
@@ -261,7 +299,7 @@ struct CarPlayCameraPlayerTests {
         server.update { $0.connection.set(address: nil, for: .external) }
         Current.cachedApis = [:]
         await #expect(throws: CarPlayOperationError.self) { try await sut.play(camera, artwork: nil) }
-        #expect(!sut.isPlaying)
+        #expect(!sut.isActive)
     }
 
     /// Without a bridge of its own, the player asks the server for the camera over WebRTC.

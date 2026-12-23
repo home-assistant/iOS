@@ -236,6 +236,7 @@ class CarPlaySceneDelegate: UIResponder {
         entitiesSubscriptionToken?.cancel()
         latestStates = nil
         latestStatesServerId = nil
+        camerasTemplate?.selectServer(id: server.identifier.rawValue)
 
         var filter: [String: Any] = [:]
         if server.info.version > .canSubscribeEntitiesChangesWithFilter {

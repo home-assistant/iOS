@@ -39,11 +39,8 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         self.template = listTemplate
         template.tabTitle = L10n.CarPlay.Navigation.Tab.cameras
         template.tabImage = Domain.camera.icon().carPlayIcon()
-        template.emptyViewSubtitleVariants = [
-            Self.isAvailable ? L10n.CarPlay.State.Loading.title : L10n.CarPlay.Cameras.Requirement.subtitle,
-        ]
-
         viewModel.templateProvider = self
+        showLoading()
     }
 
     func templateWillDisappear(template: CPTemplate) {
@@ -63,8 +60,20 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         /* no-op */
     }
 
+    func selectServer(id: String) {
+        viewModel.selectServer(id: id)
+    }
+
     func stopPlayback() {
         viewModel.stopPlayback()
+    }
+
+    func showLoading() {
+        template.emptyViewSubtitleVariants = [
+            Self.isAvailable ? L10n.CarPlay.State.Loading.title : L10n.CarPlay.Cameras.Requirement.subtitle,
+        ]
+        rows = []
+        paginatedList.updateItems(items: [any CPListTemplateItem]())
     }
 
     func show(cameras: [CarPlayCamera]) {

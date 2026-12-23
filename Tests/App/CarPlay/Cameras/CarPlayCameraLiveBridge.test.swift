@@ -73,6 +73,25 @@ struct CarPlayCameraLiveBridgeTests {
         #expect(errors.first as? CarPlayCameraLiveBridge.BridgeError == .timedOut)
     }
 
+    /// WebRTC can stay connected to a camera that stopped sending.
+    @Test func aCameraThatStopsSendingIsReported() async throws {
+        let bridge = makeBridge(videoTimeout: 1)
+        defer { finish(bridge) }
+        var errors: [Error] = []
+        bridge.onFailure = { errors.append($0) }
+        _ = try await bridge.start()
+        var sent = 0
+        _ = try await frames.send(CameraFrames.decodedInHardware(), to: segmenter) {
+            sent += 1
+            return sent > 300
+        }
+        #expect(errors.isEmpty)
+
+        let isReported = await LoadTolerantDeadline.waitUntil { !errors.isEmpty }
+        #expect(isReported)
+        #expect(errors.first as? CarPlayCameraLiveBridge.BridgeError == .timedOut)
+    }
+
     @Test func aCameraWithoutWebRTCIsReported() async throws {
         let bridge = makeBridge()
         defer { finish(bridge) }

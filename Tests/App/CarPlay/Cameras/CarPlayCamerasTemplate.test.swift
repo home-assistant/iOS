@@ -211,15 +211,15 @@ struct CarPlayCamerasTemplateTests {
         let isShown = await carPlayEventually { cards(sut).map(\.title) == ["A", "B"] }
         try #require(isShown)
         CarPlayTestRows.tapImageRow(rows(sut)[0], index: 0)
-        let isPlaying = await carPlayEventually { player.isPlaying }
+        let isPlaying = await carPlayEventually { player.isActive }
         #expect(isPlaying)
 
         try save(area: "Garden", order: 0, entities: ["camera.b"])
         sut.templateWillAppear(template: CPListTemplate(title: nil, sections: []))
-        #expect(player.isPlaying, "another tab appearing says nothing about this one")
+        #expect(player.isActive, "another tab appearing says nothing about this one")
         sut.templateWillAppear(template: sut.template)
 
-        #expect(!player.isPlaying)
+        #expect(!player.isActive)
         let isRearranged = await carPlayEventually { cards(sut).map(\.title) == ["B", "A"] }
         #expect(isRearranged)
     }
@@ -261,11 +261,49 @@ struct CarPlayCamerasTemplateTests {
         row.listImageRowHandler?(row, 0) { completions += 1 }
         row.listImageRowHandler?(row, 1) { completions += 1 }
 
-        let isDone = await carPlayEventually { completions == 2 && player.isPlaying }
+        let isDone = await carPlayEventually { completions == 2 && player.isActive }
         #expect(isDone)
         #expect(presenter.presentedTemplates.isEmpty)
         sut.stopPlayback()
-        #expect(!player.isPlaying)
+        #expect(!player.isActive)
+    }
+
+    /// A camera that is still starting would open over whatever the driver went on to.
+    @Test func returningToTheListForgetsACameraThatIsStarting() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let sut = makeSut()
+        try show([("camera.a", "A", "idle")], in: sut)
+        let isShown = await carPlayEventually { cards(sut).count == 1 }
+        try #require(isShown)
+        bridge.whileStarting = { await MainActor.run { sut.templateWillAppear(template: sut.template) } }
+        var isDone = false
+        let row = rows(sut)[0]
+
+        row.listImageRowHandler?(row, 0) { isDone = true }
+
+        let isForgotten = await carPlayEventually { isDone }
+        #expect(isForgotten)
+        #expect(!player.isActive)
+        #expect(player.player == nil)
+        #expect(presenter.presentedTemplates.isEmpty)
+    }
+
+    /// The other server may never answer, and must not leave these cameras under its name.
+    @Test func selectingAnotherServerTakesTheCamerasAway() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let sut = makeSut()
+        try show([("camera.a", "A", "idle")], in: sut)
+        let isShown = await carPlayEventually { cards(sut).count == 1 }
+        try #require(isShown)
+
+        sut.selectServer(id: server.identifier.rawValue)
+        sut.selectServer(id: "other")
+
+        let isEmpty = await carPlayEventually { cards(sut).isEmpty }
+        #expect(isEmpty)
+        #expect(sut.template.emptyViewSubtitleVariants == [L10n.CarPlay.State.Loading.title])
     }
 
     /// Many cars can't show video, which has to be said instead of opening an empty Now Playing.
@@ -282,7 +320,7 @@ struct CarPlayCamerasTemplateTests {
 
         let alert = try #require(presenter.presentedTemplate as? CPAlertTemplate)
         #expect(alert.titleVariants.first == L10n.CarPlay.Cameras.VideoNotSupported.title)
-        #expect(!player.isPlaying)
+        #expect(!player.isActive)
     }
 
     /// There is no car here, so no video either.

@@ -74,12 +74,22 @@ final class CarPlayCamerasViewModel {
         refreshSnapshots()
     }
 
+    /// Lets go of the cameras of another server, as this one may never answer.
+    func selectServer(id: String) {
+        guard let serverId = knownCameras?.first?.serverId, serverId != id else { return }
+        stopPlayback()
+        snapshotTasks.forEach { $0.cancel() }
+        snapshotTasks = []
+        knownCameras = nil
+        cameras = []
+        templateProvider?.showLoading()
+    }
+
     /// The list is on screen again: picks up areas and hidden entities changed since it was built.
     func listWillAppear() {
-        // The list can't be on screen while CarPlay's video player covers it.
-        if player.isPlaying {
-            player.stop()
-        }
+        // The list can't be on screen while CarPlay's video player covers it, and a camera still starting
+        // would open over whatever the driver went on to.
+        stopPlayback()
         if let knownCameras, let serverId = knownCameras.first?.serverId {
             let arrangedCameras = arranged(knownCameras, serverId: serverId)
             if arrangedCameras != cameras {

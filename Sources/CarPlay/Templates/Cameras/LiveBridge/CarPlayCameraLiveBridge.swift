@@ -12,7 +12,7 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
         case timedOut
     }
 
-    /// After this, Home Assistant's HLS stream is the faster way to a picture.
+    /// After this long without video, Home Assistant's HLS stream is the faster way to a picture.
     static let videoTimeout: TimeInterval = 12
 
     var onFailure: ((Error) -> Void)?
@@ -22,7 +22,7 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
     private let server: CarPlayCameraHLSServer
     private let videoTimeout: TimeInterval
     private var continuation: CheckedContinuation<URL, Error>?
-    private var hasVideo = false
+    private var watchdog: DispatchWorkItem?
 
     init(
         haServer: Server,
@@ -49,10 +49,7 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
         connectParts()
         webRTC.attach(renderer: segmenter)
         webRTC.start()
-        DispatchQueue.main.asyncAfter(deadline: .now() + videoTimeout) { [weak self] in
-            guard let self, !hasVideo else { return }
-            fail(BridgeError.timedOut)
-        }
+        expectVideo()
         return try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             server.start()
@@ -61,6 +58,7 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
 
     func stop() {
         onFailure = nil
+        watchdog?.cancel()
         finishStart(with: .failure(CancellationError()))
         webRTC.onFailure = nil
         webRTC.stop()
@@ -70,8 +68,12 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
 
     private func connectParts() {
         webRTC.onFailure = { [weak self] in self?.fail(BridgeError.webRTCFailed) }
-        segmenter.onFirstFrame = { [weak self] in
-            DispatchQueue.main.async { self?.webRTC.handleVideoRendered() }
+        segmenter.onVideo = { [weak self] in
+            DispatchQueue.main.async {
+                // Also after WebRTC had to connect again, which makes it wait for a first frame once more.
+                self?.webRTC.handleVideoRendered()
+                self?.expectVideo()
+            }
         }
         segmenter.onInitializationSegment = { [server] in server.setInitializationSegment($0) }
         segmenter.onSegment = { [server] in server.add(segment: $0, duration: $1) }
@@ -79,10 +81,15 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
         server.onListening = { [weak self] url in
             DispatchQueue.main.async { self?.finishStart(with: .success(url)) }
         }
-        server.onReady = { [weak self] in
-            DispatchQueue.main.async { self?.hasVideo = true }
-        }
         server.onFailure = { [weak self] in self?.fail($0) }
+    }
+
+    /// Fails unless there is video, or more of it, in time.
+    private func expectVideo() {
+        watchdog?.cancel()
+        let watchdog = DispatchWorkItem { [weak self] in self?.fail(BridgeError.timedOut) }
+        self.watchdog = watchdog
+        DispatchQueue.main.asyncAfter(deadline: .now() + videoTimeout, execute: watchdog)
     }
 
     private func fail(_ error: Error) {

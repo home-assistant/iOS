@@ -9,16 +9,13 @@ struct CarPlayCameraHLSServerTests {
     private final class Events {
         private let lock = NSLock()
         private var _url: URL?
-        private var _isReady = false
         private var _errors: [Error] = []
 
         var url: URL? { lock.withLock { _url } }
-        var isReady: Bool { lock.withLock { _isReady } }
         var errors: [Error] { lock.withLock { _errors } }
 
         init(of server: CarPlayCameraHLSServer) {
             server.onListening = { [weak self] url in self?.lock.withLock { self?._url = url } }
-            server.onReady = { [weak self] in self?.lock.withLock { self?._isReady = true } }
             server.onFailure = { [weak self] error in self?.lock.withLock { self?._errors.append(error) } }
         }
     }
@@ -59,15 +56,18 @@ struct CarPlayCameraHLSServerTests {
         defer { server.stop() }
         let url = try await start(server, events)
 
-        async let early = response(url)
+        var isAnswered = false
+        let early = Task { @MainActor in
+            defer { isAnswered = true }
+            return try await response(url)
+        }
         try await Task.sleep(nanoseconds: 200_000_000)
-        #expect(!events.isReady)
+        #expect(!isAnswered)
         server.setInitializationSegment(Data("init".utf8))
         add(2, to: server)
 
-        let playlist = try await early
+        let playlist = try await early.value
         #expect(playlist.status == 200)
-        #expect(events.isReady)
         let text = String(decoding: playlist.body, as: UTF8.self)
         #expect(text.contains("#EXT-X-TARGETDURATION:1\n"))
         #expect(text.contains("#EXT-X-MEDIA-SEQUENCE:0\n"))
@@ -116,7 +116,6 @@ struct CarPlayCameraHLSServerTests {
         let url = try await start(server, events)
         server.setInitializationSegment(Data("init".utf8))
         add(2, to: server)
-        _ = await LoadTolerantDeadline.waitUntil { events.isReady }
 
         let root = url.deletingLastPathComponent().deletingLastPathComponent()
         let guessed = try await response(root.appendingPathComponent("guess/live.m3u8"))
@@ -184,33 +183,77 @@ struct CarPlayCameraHLSServerTests {
         #expect(errors.first is URLError)
     }
 
+    /// Sends the parts one by one over one connection and returns what comes back, until it holds `ending`.
+    private func exchange(_ parts: [String], port: Int, until ending: String) async throws -> String {
+        let port = try #require(NWEndpoint.Port(rawValue: UInt16(port)))
+        let connection = NWConnection(host: "127.0.0.1", port: port, using: .tcp)
+        defer { connection.cancel() }
+        connection.start(queue: .main)
+        for part in parts {
+            connection.send(content: Data(part.utf8), completion: .idempotent)
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        var answer = ""
+        func receive() {
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 4096) { data, _, _, error in
+                answer += String(decoding: data ?? Data(), as: UTF8.self)
+                if error == nil { receive() }
+            }
+        }
+        receive()
+        _ = await LoadTolerantDeadline.waitUntil { answer.contains(ending) }
+        return answer
+    }
+
     /// Nothing guarantees that a request arrives in one piece.
     @Test func aRequestMayArriveInParts() async throws {
         let server = CarPlayCameraHLSServer(findAddresses: { [loopback] in loopback })
         let events = Events(of: server)
         defer { server.stop() }
-        let port = try await UInt16(#require(start(server, events).port))
-        let connection = try NWConnection(
-            host: "127.0.0.1",
-            port: #require(NWEndpoint.Port(rawValue: port)),
-            using: .tcp
-        )
-        defer { connection.cancel() }
-        connection.start(queue: .main)
+        let port = try await #require(start(server, events).port)
 
-        for part in ["GET /guess/init.mp4 HT", "TP/1.1\r\n\r\n"] {
-            connection.send(content: Data(part.utf8), completion: .idempotent)
-            try await Task.sleep(nanoseconds: 100_000_000)
-        }
-        var answer: Data?
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 1024) { data, _, _, _ in answer = data }
+        let answer = try await exchange(["GET /guess/init.mp4 HT", "TP/1.1\r\n\r\n"], port: port, until: "\r\n\r\n")
 
-        let isAnswered = await LoadTolerantDeadline.waitUntil { answer != nil }
-        #expect(isAnswered)
-        #expect(String(decoding: answer ?? Data(), as: UTF8.self).hasPrefix("HTTP/1.1 404"))
+        #expect(answer.hasPrefix("HTTP/1.1 404"))
     }
 
-    @Test func loopbackIsNotAnAddressADisplayCanUse() {
-        #expect(!CarPlayCameraHLSServer.interfaceAddresses().values.contains("127.0.0.1"))
+    /// Nor that it arrives alone. The answers keep the order of the requests.
+    @Test func requestsMayArriveTogether() async throws {
+        let server = CarPlayCameraHLSServer(findAddresses: { [loopback] in loopback })
+        let events = Events(of: server)
+        defer { server.stop() }
+        let url = try await start(server, events)
+        let port = try #require(url.port)
+        let folder = url.deletingLastPathComponent().path
+        let requests = ["live.m3u8", "init.mp4", "1.m4s"].map { "GET \(folder)/\($0) HTTP/1.1\r\n\r\n" }
+
+        async let exchanged = exchange([requests.joined()], port: port, until: "segment 1")
+        try await Task.sleep(nanoseconds: 300_000_000)
+        server.setInitializationSegment(Data("init".utf8))
+        add(2, to: server)
+
+        let answer = try await exchanged
+        let playlist = try #require(answer.range(of: "#EXTM3U"))
+        let segment = try #require(answer.range(of: "segment 1"))
+        #expect(playlist.lowerBound < segment.lowerBound)
+        #expect(answer.components(separatedBy: "HTTP/1.1 200 OK").count == 4)
+    }
+
+    /// HLS announces how long segments are at most, and may not change it later.
+    @Test func aSegmentLongerThanAnnouncedIsReported() async {
+        let server = CarPlayCameraHLSServer(findAddresses: { [loopback] in loopback })
+        let events = Events(of: server)
+        defer { server.stop() }
+
+        server.add(segment: Data(), duration: 3)
+
+        let isReported = await LoadTolerantDeadline.waitUntil { !events.errors.isEmpty }
+        #expect(isReported)
+        #expect(events.errors.first is CarPlayCameraHLSServer.ServerError)
+    }
+
+    @Test func onlyAddressesOnLocalNetworksAreAnnounced() {
+        let interfaces = CarPlayCameraHLSServer.interfaceAddresses().keys
+        #expect(interfaces.allSatisfy { name in ["en", "ap", "bridge"].contains { name.hasPrefix($0) } })
     }
 }

@@ -7,6 +7,10 @@ import Shared
 ///
 /// The address holds a random token, so other devices on the network can't guess it.
 final class CarPlayCameraHLSServer {
+    enum ServerError: Error {
+        case segmentTooLong
+    }
+
     private struct Segment {
         let sequence: Int
         let duration: TimeInterval
@@ -16,12 +20,12 @@ final class CarPlayCameraHLSServer {
     private static let playlistSegments = 12
     private static let keptSegments = 30
     private static let segmentsBeforeReady = 2
+    /// In seconds. It may not change during a stream, and no segment may round to more.
+    private static let targetDuration = 1
 
     /// Called once on the server's queue, when requests are accepted. A player can open the address right
     /// away: the playlist request is answered as soon as there is video.
     var onListening: ((URL) -> Void)?
-    /// Called once on the server's queue, when there is enough video to start playing.
-    var onReady: (() -> Void)?
     var onFailure: ((Error) -> Void)?
 
     private let queue = DispatchQueue(label: "carplay-camera-hls-server")
@@ -34,8 +38,8 @@ final class CarPlayCameraHLSServer {
     private var segments: [Segment] = []
     private var nextSequence = 0
     private var isReady = false
-    /// Playlist requests that came before there was any video.
-    private var waitingRequests: [(connection: NWConnection, request: String)] = []
+    /// Connections whose next request is for the playlist, from before there was any video.
+    private var waitingConnections: [(connection: NWConnection, buffer: Data)] = []
 
     init(
         makeListener: @escaping () throws -> NWListener = localNetworkListener,
@@ -60,9 +64,8 @@ final class CarPlayCameraHLSServer {
     func stop() {
         queue.async { [self] in
             onListening = nil
-            onReady = nil
             onFailure = nil
-            waitingRequests.removeAll()
+            waitingConnections.removeAll()
             listener?.cancel()
             listener = nil
             connections.values.forEach { $0.cancel() }
@@ -79,6 +82,10 @@ final class CarPlayCameraHLSServer {
 
     func add(segment data: Data, duration: TimeInterval) {
         queue.async { [self] in
+            guard Int(duration.rounded()) <= Self.targetDuration else {
+                onFailure?(ServerError.segmentTooLong)
+                return
+            }
             segments.append(Segment(sequence: nextSequence, duration: duration, data: data))
             nextSequence += 1
             segments.removeFirst(max(0, segments.count - Self.keptSegments))
@@ -103,10 +110,9 @@ final class CarPlayCameraHLSServer {
     private func announceIfReady() {
         guard !isReady, segments.count >= Self.segmentsBeforeReady, initializationSegment != nil else { return }
         isReady = true
-        onReady?()
-        let requests = waitingRequests
-        waitingRequests = []
-        requests.forEach { respond(to: $0.request, on: $0.connection) }
+        let connections = waitingConnections
+        waitingConnections = []
+        connections.forEach { serve($0.connection, buffer: $0.buffer) }
     }
 
     // MARK: - Requests
@@ -118,34 +124,33 @@ final class CarPlayCameraHLSServer {
             if case .cancelled = state { self?.connections[id] = nil }
         }
         connection.start(queue: queue)
-        receive(on: connection, buffered: Data())
+        serve(connection, buffer: Data())
     }
 
-    private func receive(on connection: NWConnection, buffered: Data) {
+    /// Answers the requests in the buffer in order, then waits for more: players reuse a connection.
+    private func serve(_ connection: NWConnection, buffer: Data) {
+        var buffer = buffer
+        while let end = buffer.range(of: Data("\r\n\r\n".utf8)) {
+            let request = String(decoding: buffer[..<end.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
+            if !isReady, request[0].contains(".m3u8 ") {
+                waitingConnections.append((connection, buffer))
+                return
+            }
+            respond(to: request, on: connection)
+            buffer = Data(buffer[end.upperBound...])
+        }
         connection.receive(minimumIncompleteLength: 1, maximumLength: 16384) { [weak self] data, _, isComplete, error in
-            guard let self, error == nil, !isComplete, let data, buffered.count < 65536 else {
+            guard let self, error == nil, !isComplete, let data, buffer.count < 65536 else {
                 return connection.cancel()
             }
-            let buffer = buffered + data
-            guard let end = buffer.range(of: Data("\r\n\r\n".utf8)) else {
-                return receive(on: connection, buffered: buffer)
-            }
-            respond(to: String(decoding: buffer[..<end.lowerBound], as: UTF8.self), on: connection)
-            // Players reuse the connection for the next request.
-            receive(on: connection, buffered: Data(buffer[end.upperBound...]))
+            serve(connection, buffer: buffer + data)
         }
     }
 
-    private func respond(to request: String, on connection: NWConnection) {
-        let lines = request.components(separatedBy: "\r\n")
+    private func respond(to lines: [String], on connection: NWConnection) {
         let parts = lines[0].split(separator: " ")
         guard parts.count >= 2, ["GET", "HEAD"].contains(parts[0]) else {
             return send(status: "405 Method Not Allowed", on: connection)
-        }
-
-        if !isReady, parts[1].hasSuffix(".m3u8") {
-            waitingRequests.append((connection, request))
-            return
         }
 
         guard let content = content(forPath: String(parts[1])) else {
@@ -205,12 +210,10 @@ final class CarPlayCameraHLSServer {
 
     private func playlist() -> String {
         let listed = segments.suffix(Self.playlistSegments)
-        // The longest segment may not round to more than the target duration.
-        let targetDuration = max(1, Int((listed.map(\.duration).max() ?? 1).rounded()))
         var lines = [
             "#EXTM3U",
             "#EXT-X-VERSION:7",
-            "#EXT-X-TARGETDURATION:\(targetDuration)",
+            "#EXT-X-TARGETDURATION:\(Self.targetDuration)",
             "#EXT-X-MEDIA-SEQUENCE:\(listed.first?.sequence ?? 0)",
             "#EXT-X-INDEPENDENT-SEGMENTS",
             "#EXT-X-MAP:URI=\"init.mp4\"",
@@ -237,19 +240,22 @@ final class CarPlayCameraHLSServer {
         return try NWListener(using: parameters)
     }
 
-    /// The IPv4 address of each network interface, without loopback.
+    /// The IPv4 addresses on the local networks: Wi-Fi and cable (`en`), and those of the phone's own
+    /// (`ap`, `bridge`). Leaves out the mobile network and VPNs, which the listener isn't reached on.
     static func interfaceAddresses() -> [String: String] {
         var list: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&list) == 0, let first = list else { return [:] }
         defer { freeifaddrs(list) }
         return sequence(first: first, next: { $0.pointee.ifa_next }).reduce(into: [:]) { result, pointer in
             let interface = pointer.pointee
+            let name = String(cString: interface.ifa_name)
             guard let address = interface.ifa_addr, address.pointee.sa_family == UInt8(AF_INET),
-                  interface.ifa_flags & UInt32(IFF_LOOPBACK) == 0 else { return }
+                  interface.ifa_flags & UInt32(IFF_UP) != 0,
+                  ["en", "ap", "bridge"].contains(where: name.hasPrefix) else { return }
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             let length = socklen_t(address.pointee.sa_len)
             getnameinfo(address, length, &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST)
-            result[String(cString: interface.ifa_name)] = String(cString: host)
+            result[name] = String(cString: host)
         }
     }
 }

@@ -12,19 +12,28 @@ final class CarPlayCameraSegmenter: NSObject {
     /// Segments can't start before zero once the encoder shifts them, so leave some room.
     private static let timeOffset = CMTime(seconds: 10, preferredTimescale: 600)
 
-    /// Called on the segmenter's queue.
-    var onFirstFrame: (() -> Void)?
+    /// How long a frame stays up before it's sent again. HLS wants segments of about the same length, also
+    /// when the camera sends little or skips a moment.
+    private static let repeatInterval: TimeInterval = 0.2
+    private static let reportInterval = CMTime(seconds: 1, preferredTimescale: 600)
+
+    /// Called on the segmenter's queue, about once per second while the camera sends video.
+    var onVideo: (() -> Void)?
     var onInitializationSegment: ((Data) -> Void)?
     var onSegment: ((Data, TimeInterval) -> Void)?
     var onFailure: ((Error) -> Void)?
 
     private let queue = DispatchQueue(label: "carplay-camera-segmenter")
     private let currentTime: () -> CMTime
+    private let converter = CarPlayCameraFrameConverter()
     private var writer: AVAssetWriter?
     private var input: AVAssetWriterInput?
     private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
     private var baseTime: CMTime?
     private var lastTime = CMTime.invalid
+    private var lastImage: CVPixelBuffer?
+    private var lastReport: CMTime?
+    private var repeatTimer: DispatchSourceTimer?
     private var isStopped = false
 
     init(currentTime: @escaping () -> CMTime = { CMClockGetTime(CMClockGetHostTimeClock()) }) {
@@ -34,11 +43,35 @@ final class CarPlayCameraSegmenter: NSObject {
     func stop() {
         queue.async { [self] in
             isStopped = true
+            repeatTimer?.cancel()
+            repeatTimer = nil
+            lastImage = nil
             writer?.cancelWriting()
             writer = nil
             input = nil
             adaptor = nil
         }
+    }
+
+    private func receive(_ image: CVPixelBuffer, at time: CMTime) {
+        lastImage = image
+        append(image, at: time)
+        guard !isStopped, lastReport.map({ time - $0 >= Self.reportInterval }) ?? true else { return }
+        lastReport = time
+        onVideo?()
+    }
+
+    private func startRepeating() {
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + Self.repeatInterval, repeating: Self.repeatInterval)
+        timer.setEventHandler { [weak self] in
+            guard let self, let lastImage, let baseTime else { return }
+            let time = currentTime()
+            guard (time - baseTime + Self.timeOffset - lastTime).seconds >= Self.repeatInterval else { return }
+            append(lastImage, at: time)
+        }
+        timer.resume()
+        repeatTimer = timer
     }
 
     private func append(_ pixelBuffer: CVPixelBuffer, at hostTime: CMTime) {
@@ -50,7 +83,7 @@ final class CarPlayCameraSegmenter: NSObject {
                     height: CVPixelBufferGetHeight(pixelBuffer),
                     at: hostTime
                 )
-                onFirstFrame?()
+                startRepeating()
             }
             if let writer, writer.status == .failed { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         } catch {
@@ -106,46 +139,6 @@ final class CarPlayCameraSegmenter: NSObject {
         self.adaptor = adaptor
         baseTime = hostTime
     }
-
-    private static func pixelBuffer(from frame: RTCVideoFrame) -> CVPixelBuffer? {
-        if let buffer = frame.buffer as? RTCCVPixelBuffer {
-            return buffer.pixelBuffer
-        }
-        return pixelBuffer(from: frame.buffer.toI420())
-    }
-
-    /// Software decoders hand over separate U and V planes, while the encoder takes them interleaved.
-    private static func pixelBuffer(from source: RTCI420BufferProtocol) -> CVPixelBuffer? {
-        var created: CVPixelBuffer?
-        CVPixelBufferCreate(
-            nil,
-            Int(source.width),
-            Int(source.height),
-            kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
-            [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary,
-            &created
-        )
-        guard let pixelBuffer = created, CVPixelBufferLockBaseAddress(pixelBuffer, []) == kCVReturnSuccess,
-              let luma = CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 0),
-              let chroma = CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 1) else { return nil }
-        defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, []) }
-
-        let lumaStride = CVPixelBufferGetBytesPerRowOfPlane(pixelBuffer, 0)
-        for row in 0 ..< Int(source.height) {
-            memcpy(luma + row * lumaStride, source.dataY + row * Int(source.strideY), Int(source.width))
-        }
-        let chromaStride = CVPixelBufferGetBytesPerRowOfPlane(pixelBuffer, 1)
-        for row in 0 ..< Int(source.chromaHeight) {
-            let destination = (chroma + row * chromaStride).assumingMemoryBound(to: UInt8.self)
-            let sourceU = source.dataU + row * Int(source.strideU)
-            let sourceV = source.dataV + row * Int(source.strideV)
-            for column in 0 ..< Int(source.chromaWidth) {
-                destination[column * 2] = sourceU[column]
-                destination[column * 2 + 1] = sourceV[column]
-            }
-        }
-        return pixelBuffer
-    }
 }
 
 extension CarPlayCameraSegmenter: RTCVideoRenderer {
@@ -157,8 +150,8 @@ extension CarPlayCameraSegmenter: RTCVideoRenderer {
         guard let frame else { return }
         let time = currentTime()
         queue.async { [weak self] in
-            guard let self, let pixelBuffer = Self.pixelBuffer(from: frame) else { return }
-            append(pixelBuffer, at: time)
+            guard let self, !isStopped, let image = converter.pixelBuffer(from: frame) else { return }
+            receive(image, at: time)
         }
     }
 }
