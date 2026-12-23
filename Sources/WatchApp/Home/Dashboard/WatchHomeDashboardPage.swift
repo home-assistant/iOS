@@ -32,11 +32,18 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
     var body: some View {
         Group {
             if let view = model.view(atPath: viewPath), view.hasContentOnWatch {
-                WatchDashboardView(view: view, header: { header }, footer: { footer })
+                WatchDashboardView(view: view, header: {
+                    header
+                    if model.isStale {
+                        WatchHomeDashboardOfflineView(onRetry: model.retry)
+                    }
+                }, footer: { footer })
             } else {
                 ScrollView {
                     header
-                    if model.isReady {
+                    if model.isStale {
+                        WatchHomeDashboardOfflineView(onRetry: model.retry)
+                    } else if model.isReady {
                         Text(verbatim: L10n.Watch.Home.Dashboard.empty)
                             .font(.footnote)
                             .foregroundStyle(.secondary)

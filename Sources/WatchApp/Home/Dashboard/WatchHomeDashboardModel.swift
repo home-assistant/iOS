@@ -16,6 +16,8 @@ final class WatchHomeDashboardModel: ObservableObject {
     }
 
     private static let refreshInterval: TimeInterval = 15
+    /// How old the states can get before they are said to be.
+    private static let staleInterval: TimeInterval = 30
     /// How long after an action the states are read again, for the server to have carried it out.
     private static let actionDelay: TimeInterval = 1
     private static let defaultLanguage = "en"
@@ -36,6 +38,8 @@ final class WatchHomeDashboardModel: ObservableObject {
     /// Changes when the pages were generated again.
     @Published private(set) var version = 0
     @Published private(set) var isReady = false
+    /// Whether the server hasn't answered in a while, or not at all.
+    @Published private(set) var isStale = false
     @Published var confirmation: DashboardConfirmationRequest?
     @Published var message: String?
     /// Opens what a tap leads to. Set by the page on screen.
@@ -48,6 +52,9 @@ final class WatchHomeDashboardModel: ObservableObject {
     /// The entities the server has, `nil` until it answered.
     private var entityIds: Set<String>?
     private var latestLoad = 0
+    private var latestRefresh = 0
+    private var lastUpdate: Date?
+    private var startedAt = Current.date()
     private var pagesOnScreen = 0
     private var timer: Timer?
 
@@ -122,9 +129,12 @@ final class WatchHomeDashboardModel: ObservableObject {
         pagesOnScreen += 1
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refresh() }
+            Task { @MainActor in
+                self?.updateStaleness()
+                self?.refresh()
+            }
         }
-        refresh()
+        retry()
     }
 
     func pageDidDisappear() {
@@ -134,19 +144,45 @@ final class WatchHomeDashboardModel: ObservableObject {
         timer = nil
     }
 
+    /// Reads the states now, giving the server the time it had at first to answer.
+    func retry() {
+        startedAt = Current.date()
+        lastUpdate = nil
+        isStale = false
+        refresh()
+    }
+
     private func refresh() {
         guard let server else { return }
+        latestRefresh += 1
+        let refresh = latestRefresh
         WatchEntityStateFetcher.fetchStates(server: server) { [weak self] data in
-            guard let data else { return }
             Task { [weak self] in
                 // A large home has thousands of them.
                 let entities = await Task.detached(priority: .userInitiated) {
-                    try? WatchEntityStateFetcher.entities(from: data)
+                    data.flatMap { try? WatchEntityStateFetcher.entities(from: $0) }
                 }.value
-                guard let entities else { return }
-                self?.apply(entities)
+                // A later refresh has the newer states.
+                guard let self, refresh == latestRefresh else { return }
+                if let entities {
+                    lastUpdate = Current.date()
+                    isStale = false
+                    apply(entities)
+                } else if entityIds == nil {
+                    // There is nothing to show meanwhile.
+                    isStale = true
+                } else {
+                    updateStaleness()
+                }
             }
         }
+    }
+
+    /// Evaluated with every refresh too: an answer that never comes is no failure to go by.
+    private func updateStaleness() {
+        let isStale = Current.date().timeIntervalSince(lastUpdate ?? startedAt) >= Self.staleInterval
+        guard isStale != self.isStale else { return }
+        self.isStale = isStale
     }
 
     func apply(_ entities: [HAEntity]) {
@@ -164,7 +200,9 @@ final class WatchHomeDashboardModel: ObservableObject {
 
     private func refresh(after delay: TimeInterval) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            self?.refresh()
+            // The page may be gone by then, and the next one reads them anyway.
+            guard let self, pagesOnScreen > 0 else { return }
+            refresh()
         }
     }
 
