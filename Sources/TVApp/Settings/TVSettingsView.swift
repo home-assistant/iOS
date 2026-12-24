@@ -8,6 +8,7 @@ struct TVSettingsView: View {
     @ObservedObject var model: TVHomeModel
     @State private var isConfirming = false
     @AppStorage(Self.showsCustomCardsKey) private var showsCustomCards = false
+    @AppStorage(TVAppearance.key) private var appearance = TVAppearance.auto
 
     /// Whether a custom card, which the TV cannot draw, says so in its place on a dashboard.
     static let showsCustomCardsKey = "showsCustomCardPlaceholders"
@@ -40,13 +41,16 @@ struct TVSettingsView: View {
                 if let user = model.context.hass.user?.name {
                     TVSettingsRow(title: L10n.TvApp.Settings.user, value: user)
                 }
+                TVSettingsRow(title: L10n.TvApp.Settings.Appearance.title, value: appearance.title) {
+                    appearance = appearance.next
+                }
+                .padding(.top, 34)
                 TVSettingsRow(
                     title: L10n.TvApp.Settings.customCards,
                     value: showsCustomCards ? L10n.TvApp.Settings.on : L10n.TvApp.Settings.off
                 ) {
                     showsCustomCards.toggle()
                 }
-                .padding(.top, 34)
                 TVSettingsRow(title: L10n.Settings.StatusSection.VersionRow.title, value: Self.version)
                 TVSettingsRow(title: L10n.TvApp.Settings.signOut) {
                     isConfirming = true

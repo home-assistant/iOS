@@ -60,4 +60,13 @@ struct TVHomeModelConnectionTests {
         let model = try model(NativeHomeConnectionMonitor())
         #expect(model.connectionNotice == nil)
     }
+
+    @Test func theThemeIsAsLightOrDarkAsTheTVIsToBe() throws {
+        let model = try model(NativeHomeConnectionMonitor())
+        #expect(model.theme.isDark)
+        model.isDark = false
+        #expect(!model.theme.isDark)
+        model.isDark = true
+        #expect(model.theme.isDark)
+    }
 }

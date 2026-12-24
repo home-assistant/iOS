@@ -7,6 +7,8 @@ struct TVHomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var model: TVHomeModel
     @AppStorage(TVSettingsView.showsCustomCardsKey) private var showsCustomCards = false
+    @AppStorage(TVAppearance.key) private var appearance = TVAppearance.auto
+    @StateObject private var system = TVSystemAppearance()
 
     private static let tabIconSize = CGSize(width: 40, height: 40)
 
@@ -26,6 +28,10 @@ struct TVHomeView: View {
         .environment(\.tvDashboardStrings, .app)
         .environment(\.tvShowsCustomCards, showsCustomCards)
         .preferredColorScheme(model.theme.isDark ? .dark : .light)
+        .onAppear { system.follow() }
+        .onChange(of: appearance.isDark(isSystemDark: system.isDark), initial: true) { _, isDark in
+            model.isDark = isDark
+        }
         .task {
             await model.start()
         }
