@@ -1741,6 +1741,10 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.automations.editor.unsupported_action" = "No visual editor support for this action";
 "native_home.automations.editor.unsupported_condition" = "No visual editor support for condition: %@";
 "native_home.automations.editor.unsupported_trigger" = "No visual editor support for platform: %@";
+"native_home.automations.editor.use_native_editor" = "Use native editor";
+"native_home.automations.editor.use_web_editor" = "Use web editor";
+"native_home.automations.editor.web_unsaved_text" = "To keep your changes, save them in the web editor first.";
+"native_home.automations.editor.web_unsaved_title" = "Discard unsaved changes?";
 "native_home.automations.editor.yes" = "Yes";
 "native_home.automations.elements.action_types.choose" = "Choose";
 "native_home.automations.elements.action_types.condition" = "Condition";

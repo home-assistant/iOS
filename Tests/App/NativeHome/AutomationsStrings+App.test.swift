@@ -86,6 +86,7 @@ struct AutomationsStringsAppTests {
         same(app.unsavedAutomationText, kit.unsavedAutomationText, "unsavedAutomationText")
         same(app.unsavedScriptText, kit.unsavedScriptText, "unsavedScriptText")
         same(app.discard, kit.discard, "discard")
+        same(app.useWebEditor, kit.useWebEditor, "useWebEditor")
         same(app.alias, kit.alias, "alias")
         same(app.icon, kit.icon, "icon")
         same(app.descriptionLabel, kit.descriptionLabel, "descriptionLabel")

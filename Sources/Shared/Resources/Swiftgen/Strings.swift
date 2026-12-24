@@ -5460,6 +5460,14 @@ public enum L10n {
         public static func unsupportedTrigger(_ p1: Any) -> String {
           return L10n.tr("Localizable", "native_home.automations.editor.unsupported_trigger", String(describing: p1))
         }
+        /// Use native editor
+        public static var useNativeEditor: String { return L10n.tr("Localizable", "native_home.automations.editor.use_native_editor") }
+        /// Use web editor
+        public static var useWebEditor: String { return L10n.tr("Localizable", "native_home.automations.editor.use_web_editor") }
+        /// To keep your changes, save them in the web editor first.
+        public static var webUnsavedText: String { return L10n.tr("Localizable", "native_home.automations.editor.web_unsaved_text") }
+        /// Discard unsaved changes?
+        public static var webUnsavedTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.web_unsaved_title") }
         /// Yes
         public static var yes: String { return L10n.tr("Localizable", "native_home.automations.editor.yes") }
         public enum ModeDescriptions {

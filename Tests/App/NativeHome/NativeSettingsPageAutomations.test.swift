@@ -97,9 +97,11 @@ struct NativeSettingsPageAutomationsTests {
         #expect(page.hashValue == NativeSettingsPage.automations(route).hashValue)
     }
 
-    /// An editor asks before what was changed is lost: no close button beside it, at the root of a sheet.
+    /// An editor asks before what was changed is lost: at the root of a sheet it draws its own close
+    /// button. A blueprint's page has nothing to lose.
     @Test func onlyWhatIsNoEditorIsGivenTheSheetsWayOut() {
         #expect(NativeSettingsPage.automations(.blueprints).needsTheSheetsWayOut)
+        #expect(NativeSettingsPage.automations(.blueprintEditor(path: "a/b.yaml")).needsTheSheetsWayOut)
         #expect(NativeSettingsPage.automations(.automationTrace(id: "1", runId: nil)).needsTheSheetsWayOut)
         for address in ["/config/automation/edit/1", "/config/script/edit/a", "/config/scene/edit/1"] {
             #expect(NativeSettingsPage(address: address)?.needsTheSheetsWayOut == false, "\(address)")

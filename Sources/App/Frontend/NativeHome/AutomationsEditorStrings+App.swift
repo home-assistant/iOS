@@ -58,6 +58,7 @@ extension AutomationsEditorStrings {
         strings.migrateScriptTitle = Words.migrateScriptTitle
         strings.migrateScriptText = Words.migrateScriptText
         strings.unsavedTitle = Words.unsavedTitle
+        strings.useWebEditor = Words.useWebEditor
         strings.unsavedAutomationText = Words.unsavedAutomationText
         strings.unsavedScriptText = Words.unsavedScriptText
         strings.discard = Words.discard

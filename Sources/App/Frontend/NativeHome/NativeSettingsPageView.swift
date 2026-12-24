@@ -8,7 +8,7 @@ import SwiftUI
 struct NativeSettingsPageView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     let page: NativeSettingsPage
-    /// Whether the page is pushed on a stack. At the root of a sheet it is not, and a registries'
+    /// Whether the page is pushed on a stack. At the root of a sheet it is not, and an
     /// editor draws its own way out there.
     var isPushed = true
 
@@ -22,7 +22,7 @@ struct NativeSettingsPageView: View {
         case let .system(route):
             SystemPagesRouteView(route: route, host: viewModel)
         case let .automations(route):
-            AutomationsRouteView(route: route, host: viewModel)
+            AutomationsRouteView(route: route, host: viewModel, isPushed: isPushed)
         case let .voice(route):
             VoiceRouteView(route: route, host: viewModel)
         case let .config(page):

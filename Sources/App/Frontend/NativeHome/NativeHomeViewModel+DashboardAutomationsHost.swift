@@ -21,4 +21,21 @@ extension NativeHomeViewModel: DashboardAutomationsHost {
         }
         return serverClient.automationsUpdates(subscription)
     }
+
+    var offersWebAutomationEditor: Bool {
+        isAdmin
+    }
+
+    func webAutomationEditor(
+        address: String,
+        onMove: @escaping (String) -> Void,
+        onUseNativeEditor: @escaping () -> Void
+    ) -> some View {
+        NativeHomeWebAutomationEditor(
+            server: server,
+            address: address,
+            onMove: onMove,
+            model: NativeHomeWebAutomationEditorModel(onUseNativeEditor: onUseNativeEditor)
+        )
+    }
 }
