@@ -30,6 +30,17 @@ struct BarcodeScannerViewTests {
         assertLightDarkSnapshots(of: scanner(alternativeOptionLabel: "Enter code manually"))
     }
 
+    /// An iPhone Duo's outer display, with the bars down its right side.
+    @Test func rendersTheScannerBesideAVerticalBar() {
+        assertLightDarkSnapshots(
+            of: scanner().safeAreaInset(edge: .trailing, spacing: 0) {
+                Color.clear.frame(width: 84)
+            },
+            drawHierarchyInKeyWindow: false,
+            layout: .fixed(width: 466, height: 678)
+        )
+    }
+
     private func withScreen(
         alternativeOptionLabel: String?,
         _ body: (SwiftUIScreenDriver, MockWebViewExternalMessageHandler) async throws -> Void
@@ -61,8 +72,7 @@ struct BarcodeScannerViewTests {
         try await withScreen(alternativeOptionLabel: nil) { driver, handler in
             let labels = await driver.accessibilityLabels()
             #expect(!labels.contains("Enter code manually"))
-            let close = try #require(labels.first { $0.localizedCaseInsensitiveContains("close") })
-            await #expect(driver.tapButton(titled: close))
+            await driver.tapBarButton(0)
             await #expect(driver.waitUntil { handler.sendExternalBusMessage != nil })
             #expect(handler.sendExternalBusMessage?.Payload?["reason"] as? String == "canceled")
         }
