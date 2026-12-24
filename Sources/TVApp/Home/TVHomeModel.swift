@@ -134,16 +134,8 @@ final class TVHomeModel: ObservableObject {
             return try? await GetDashboardPictureAppIntent(serverId: serverId, cameraEntityId: camera, path: path)
                 .perform().value?.data
         }
-        // A picture picked from the media browser, or uploaded for behind a dashboard.
-        context.resolveMediaAddress = { contentId in
-            let data = (try? JSONEncoder().encode(["media_content_id": contentId])) ?? Data()
-            let reply = try? await BrowseMediaAppIntent(
-                serverId: serverId,
-                command: .resolveMediaSource,
-                dataJSON: String(decoding: data, as: UTF8.self)
-            ).perform().value
-            return HADashboardValue(jsonText: reply ?? nil).flatMap(ResolvedMedia.init(value:))?.url
-        }
+        let media = TVMediaAddress(serverId: serverId)
+        context.resolveMediaAddress = { await media.resolve($0) }
         let client = DashboardCardClient(serverId: serverId) { server.connection }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
