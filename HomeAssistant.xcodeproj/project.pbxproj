@@ -1255,7 +1255,6 @@
 			membershipExceptions = (
 				/Localized/Core.strings,
 				/Localized/Frontend.strings,
-				/Localized/Localizable.strings,
 			);
 			target = B67CE82322200D420034C1D0 /* Shared-watchOS */;
 		};
@@ -6984,15 +6983,15 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 44f31023a86315272de9af5dc83e17b810db87aa;
+				revision = 19aae52e982796ac7aa7b16aa03ec9b13888fb4a;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HAIconicKit.git";
 			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.0;
+				kind = revision;
+				revision = 3a820f98ac0d0cab37b1dd786334836e52422c06;
 			};
 		};
 		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
