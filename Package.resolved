@@ -304,6 +304,14 @@
         }
       },
       {
+        "package": "webrtc-xcframework",
+        "repositoryURL": "https://github.com/livekit/webrtc-xcframework.git",
+        "state": {
+          "revision": "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+          "version": "150.7871.10"
+        }
+      },
+      {
         "package": "xcglogger",
         "repositoryURL": "https://github.com/DaveWoodCom/XCGLogger",
         "state": {

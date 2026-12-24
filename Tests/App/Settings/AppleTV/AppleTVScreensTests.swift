@@ -1,0 +1,172 @@
+import CryptoKit
+import Foundation
+import HADevicePairing
+@testable import HomeAssistant
+@testable import Shared
+import SharedTesting
+import SwiftUI
+import Testing
+
+/// Signing an Apple TV in as a person does it: from the button in Settings, through the scanner, to the
+/// sheet that says how it went.
+@Suite(.sharedState)
+@MainActor
+struct AppleTVScreensTests {
+    private let offer = PairingOffer(
+        deviceName: "Living Room",
+        hosts: ["192.168.1.20"],
+        port: 5000,
+        publicKey: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation,
+        sessionID: Data(repeating: 2, count: 16)
+    )
+
+    /// Holds a login or a sending until the test has looked at the screen.
+    private final class Gate {
+        private(set) var isWaiting = false
+        private var continuation: CheckedContinuation<Void, Never>?
+
+        func wait() async {
+            await withCheckedContinuation {
+                continuation = $0
+                isWaiting = true
+            }
+        }
+
+        func open() {
+            continuation?.resume()
+            continuation = nil
+        }
+    }
+
+    private func settings() async -> SwiftUIScreenDriver {
+        await SwiftUIScreenDriver.show(AppleTVSettingsView { camera in
+            camera.authorizationStatus = { .denied }
+        })
+    }
+
+    private func scanner(on screen: SwiftUIScreenDriver) async -> BarcodeScannerHostingController? {
+        func find(in controller: UIViewController?) -> BarcodeScannerHostingController? {
+            guard let controller else { return nil }
+            return controller as? BarcodeScannerHostingController
+                ?? controller.children.lazy.compactMap { find(in: $0) }.first
+        }
+        var scanner: BarcodeScannerHostingController?
+        await screen.waitUntil {
+            scanner = find(in: screen.presented)
+            return scanner?.rootView.cameraDataModel.delegate != nil
+        }
+        return scanner
+    }
+
+    @Test func withoutAServerThereIsNothingToScanFor() async throws {
+        Current.servers = FakeServerManager(initial: 0)
+        let screen = await settings()
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+
+        await screen.waitUntil { screen.alert != nil }
+        #expect(screen.alert?.message == AppleTVSignInError.noServer.localizedDescription)
+        await screen.tapAlertButton(L10n.okLabel)
+        #expect(screen.alert == nil)
+    }
+
+    @Test func aScannedCodeAsksWhichServerToSignInTo() async throws {
+        Current.servers = FakeServerManager(initial: 1)
+        let screen = await settings()
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        let presented = await scanner(on: screen)
+        let scanner = try #require(presented)
+        let link = try #require(offer.url?.absoluteString)
+        // The camera goes on reporting it until the scanner is gone.
+        scanner.rootView.cameraDataModel.didDetectBarcode(link, format: "qr_code")
+        await screen.settle(1)
+        scanner.rootView.cameraDataModel.didDetectBarcode(link, format: "qr_code")
+
+        let title = L10n.Settings.AppleTv.signIn("Living Room")
+        var labels: [String] = []
+        for _ in 0 ..< 200 where !labels.contains(title) {
+            await screen.settle()
+            labels = await screen.accessibilityLabels()
+        }
+        #expect(labels.contains(title))
+    }
+
+    @Test func aCodeThatIsNotAnAppleTVsIsSaid() async throws {
+        Current.servers = FakeServerManager(initial: 1)
+        let screen = await settings()
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        let presented = await scanner(on: screen)
+        let scanner = try #require(presented)
+        scanner.rootView.cameraDataModel.didDetectBarcode("https://example.com", format: "qr_code")
+
+        await screen.waitUntil { screen.alert != nil }
+        #expect(screen.alert?.message == AppleTVSignInError.invalidCode.localizedDescription)
+    }
+
+    @Test func theSheetFollowsTheSignIn() async throws {
+        let login = Gate()
+        let sending = Gate()
+        let model = AppleTVSignInModel(offer: offer, waitForLogin: { _ in
+            await login.wait()
+            return "code"
+        }, send: { _, _ in
+            await sending.wait()
+            return .signedIn
+        })
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: [ServerFixture.withRemoteConnection]),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        await screen.waitUntil { login.isWaiting && screen.presented != nil }
+        #expect(model.state == .loggingIn)
+        login.open()
+
+        await screen.waitUntil { sending.isWaiting && screen.presented == nil }
+        #expect(model.state == .sending)
+        await screen.settle()
+        let whileSending = await screen.accessibilityLabels()
+        #expect(whileSending.contains(L10n.Settings.AppleTv.sending))
+        sending.open()
+
+        await screen.waitUntil { model.state == .signedIn }
+        await screen.settle()
+        let done = await screen.accessibilityLabels()
+        #expect(done.contains(L10n.Settings.AppleTv.success("Living Room")))
+    }
+
+    @Test func theSheetSaysWhatWentWrong() async throws {
+        let model = AppleTVSignInModel(
+            offer: offer,
+            waitForLogin: { _ in "code" },
+            send: { _, _ in .refused }
+        )
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: [ServerFixture.withRemoteConnection]),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+
+        await screen.waitUntil { screen.alert != nil }
+        #expect(screen.alert?.message == AppleTVSignInError.refused.localizedDescription)
+        await screen.tapAlertButton(L10n.okLabel)
+        await screen.waitUntil { model.error == nil }
+        #expect(model.error == nil)
+    }
+
+    @Test func aScanNobodyWaitsForIsGivenUpQuietly() {
+        var scanned: [String] = []
+        let model = BarcodeScannerViewModel(onScanned: { code, _ in scanned.append(code) })
+        model.aborted(.canceled)
+        #expect(scanned.isEmpty)
+    }
+}

@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [mac, ios]
+        kind: [mac, ios, tvos]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
@@ -135,6 +135,19 @@ jobs:
         with:
           name: ios.dSYM.zip
           path: build/ios/Home Assistant.app.dSYM.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload tvOS IPA"
+        if: success() && matrix.kind == 'tvos'
+        with:
+          name: tvos-app-store.ipa
+          path: build/tvos/Home Assistant TV.ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload tvOS dSYMs"
+        if: success() && matrix.kind == 'tvos'
+        with:
+          name: tvos.dSYM.zip
+          path: build/tvos/Home Assistant TV.app.dSYM.zip
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         name: "Upload Mac Developer ID App"

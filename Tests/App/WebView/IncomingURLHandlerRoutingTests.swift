@@ -270,6 +270,47 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    // MARK: - Apple TV
+
+    private static let appleTVPage = "https://www.home-assistant.io/get-mobile-app#pair-device"
+    private static let appleTVCode = appleTVPage + "?v=1&h=192.168.1.20&p=5000"
+        + "&k=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE&s=AgICAgICAgICAgICAgICAg&n=Bedroom"
+
+    @Test func theCodeOfAnAppleTVIsNotTurnedDown() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+        }
+    }
+
+    @Test func aBrokenCodeOfAnAppleTVIsSaid() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVPage + "?v=1")))
+            #expect(handled)
+            #expect(harness.alerts.first?.message == AppleTVSignInError.invalidCode.errorDescription)
+        }
+    }
+
+    /// The camera hands the link over as a user activity, the app's scanner as text.
+    @Test func theCodeOfAnAppleTVIsReadFromTheCameraToo() async throws {
+        try await withHarness { harness in
+            let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+            activity.webpageURL = URL(string: Self.appleTVPage + "?v=9")
+            #expect(harness.handler.handle(userActivity: activity))
+            #expect(harness.alerts.first?.message == AppleTVSignInError.updateRequired.errorDescription)
+        }
+    }
+
+    @Test func anAppleTVNeedsAServerToSignInTo() async throws {
+        try await withHarness { harness in
+            Current.servers = FakeServerManager(initial: 0)
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
+            #expect(handled)
+            #expect(harness.alerts.first?.message == AppleTVSignInError.noServer.errorDescription)
+        }
+    }
+
     @Test func anUnknownHostShowsAnError() async throws {
         try await withHarness { harness in
             let expectation2 = try harness.handler.handle(url: url("not_a_route"))

@@ -270,6 +270,31 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
             ~/Library/Logs/scan
 
+  test-tvos:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/prepare-xcode-tests
+        with:
+          developer-dir: ${{ env.DEVELOPER_DIR }}
+          scheme: TVApp
+          simulators: tvOS|Apple TV 4K (3rd generation)
+
+      - name: Run Apple TV tests
+        run: bundle exec fastlane test_tvos
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Apple TV Test Logs"
+        if: ${{ always() }}
+        with:
+          name: test-logs-tvos
+          path: |
+            ~/Library/Logs/DiagnosticReports
+            ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
+            ~/Library/Logs/scan
+
   # A pull request has to test the code it brings: at least 90% of the lines it adds
   # or changes, and that the unit tests are able to run at all, must actually be run
   # by them. This job measures the number and fails below the bar; the result is

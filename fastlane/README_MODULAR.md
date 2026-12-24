@@ -17,7 +17,8 @@ fastlane/
     ├── testing.rb             # Test execution and debugging utilities
     ├── build_utils.rb         # Build and deployment utility functions
     ├── ios.rb                 # iOS-specific build lanes
-    └── macos.rb               # macOS-specific build lanes
+    ├── macos.rb               # macOS-specific build lanes
+    └── tvos.rb                # tvOS-specific build lanes
 ```
 
 ## Module Descriptions
@@ -74,6 +75,10 @@ fastlane/
 - Code signing and notarization
 - Developer ID and App Store builds
 - macOS-specific deployment logic
+
+### tvos.rb
+- Apple TV app building and packaging
+- App Store build and upload
 
 ## Benefits of This Structure
 
