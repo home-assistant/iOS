@@ -15,21 +15,7 @@ struct TVSettingsView: View {
 
     var body: some View {
         HStack(spacing: 100) {
-            VStack(spacing: 36) {
-                Image("Logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 300, height: 300)
-                    .accessibilityHidden(true)
-                Text(verbatim: "Home Assistant")
-                    .font(.system(size: 48, weight: .bold))
-                Image("ohf-inline")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 56)
-                    .accessibilityLabel(Text(verbatim: "Open Home Foundation"))
-            }
-            .frame(maxWidth: .infinity)
+            TVSettingsBranding()
             VStack(alignment: .leading, spacing: 14) {
                 Text(L10n.TvApp.Settings.server)
                     .font(.system(size: 27, weight: .semibold))
@@ -70,6 +56,7 @@ struct TVSettingsView: View {
             .focusSection()
         }
         .padding(.horizontal, 80)
+        .padding(.vertical, 60)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
