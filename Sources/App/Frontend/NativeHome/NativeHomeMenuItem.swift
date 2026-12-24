@@ -31,6 +31,7 @@ struct NativeHomeMenuItem: ToolbarContent {
     /// Whether the tab bar under the page already has the search tab.
     @Environment(\.nativeHomeTabBarHasSearch) private var tabBarHasSearch
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.nativeHomeHasVerticalBar) private var hasVerticalBar
     /// Whether the bar starts with the button that closes the page.
     @Environment(\.dashboardBarHasLeadingItems) private var hasLeadingItems
 
@@ -134,6 +135,7 @@ struct NativeHomeMenuItem: ToolbarContent {
                 isCompact: isCompact,
                 hasCloseButton: hasLeadingItems
             ),
+            hasVerticalBar: hasVerticalBar,
             editTitle: editTitle,
             onEdit: onEdit
         )

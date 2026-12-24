@@ -2868,8 +2868,6 @@ public enum L10n {
     public enum Form {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "component.form.add") }
-      /// Done
-      public static var done: String { return L10n.tr("Localizable", "component.form.done") }
       /// Hide password
       public static var hidePassword: String { return L10n.tr("Localizable", "component.form.hide_password") }
       /// No matching items found

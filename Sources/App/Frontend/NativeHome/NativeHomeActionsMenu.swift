@@ -2,9 +2,9 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// The bar's actions in one "⋮" menu, where the system cannot put away by itself what the bar has
-/// no room for (before iOS 27, and on the Mac): adding to Home Assistant, the search, Assist and
-/// the editor of the page on screen. While the server is being reached, a spinner stands in the menu's place.
+/// The bar's actions in one "…" menu, where the system cannot put away by itself what the bar has
+/// no room for (before iOS 27, and on the Mac), or would do so in another bar (the iPhone Duo's, at the
+/// side): adding to Home Assistant, the search, Assist and the editor of the page on screen.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// What the menu holds, in its order.
@@ -12,6 +12,9 @@ struct NativeHomeActionsMenu: View {
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
     let editTitle: String?
     let onEdit: () -> Void
+    /// Whether a spinner stands in the menu's place while the server is being reached: not where the
+    /// bar has one elsewhere.
+    var showsConnecting = true
 
     var body: some View {
         Group {
@@ -23,8 +26,7 @@ struct NativeHomeActionsMenu: View {
                 menu
             }
         }
-        // While the server is being reached, a spinner stands in the menu's place.
-        .modifier(NativeHomeConnectingIndicator(message: viewModel.connectingMessage))
+        .modifier(NativeHomeConnectingIndicator(message: showsConnecting ? viewModel.connectingMessage : nil))
     }
 
     private var menu: some View {
