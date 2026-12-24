@@ -34,6 +34,15 @@ final class TVHomeModel: ObservableObject {
     @Published private(set) var home: HADashboard?
     @Published private(set) var userDashboards: [UserDashboard] = []
     @Published private(set) var theme: ResolvedTheme = .dark
+    /// Whether the TV is to be dark. A theme that is only light or only dark is so all the same.
+    var isDark = true {
+        didSet {
+            if isDark != oldValue {
+                updateTheme()
+            }
+        }
+    }
+
     /// The entity whose details are shown.
     @Published var details: DashboardEntityObservable?
     @Published var alert: TVHomeAlert?
@@ -337,14 +346,21 @@ final class TVHomeModel: ObservableObject {
     private func regenerate() {
         generator.regenerate(context: context, data: data, fallbackLanguage: fallbackLanguage)
         home = generator.home
-        // A television is watched in a dim room: dark unless the user's profile says light.
+        updateTheme()
+        makeUserDashboards()
+    }
+
+    /// The user's theme, light or dark as chosen on this TV rather than in their profile, which is about
+    /// their browser.
+    private func updateTheme() {
+        var settings = data.themeSettings ?? ThemeSettings()
+        settings.dark = isDark
         theme = ThemeEngine.appTheme(
             themes: data.themes,
-            settings: data.themeSettings,
-            prefersDark: true,
+            settings: settings,
+            prefersDark: isDark,
             isRecoveryMode: data.isRecoveryMode
         )
-        makeUserDashboards()
     }
 
     /// Reads every dashboard of the user's, which are the tabs.

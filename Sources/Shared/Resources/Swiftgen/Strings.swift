@@ -22849,6 +22849,16 @@ public enum L10n {
       }
       /// User
       public static var user: String { return L10n.tr("Localizable", "tv_app.settings.user") }
+      public enum Appearance {
+        /// Auto
+        public static var auto: String { return L10n.tr("Localizable", "tv_app.settings.appearance.auto") }
+        /// Dark
+        public static var dark: String { return L10n.tr("Localizable", "tv_app.settings.appearance.dark") }
+        /// Light
+        public static var light: String { return L10n.tr("Localizable", "tv_app.settings.appearance.light") }
+        /// Appearance
+        public static var title: String { return L10n.tr("Localizable", "tv_app.settings.appearance.title") }
+      }
     }
     public enum Tab {
       /// Home

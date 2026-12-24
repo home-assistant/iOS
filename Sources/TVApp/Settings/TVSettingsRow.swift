@@ -41,10 +41,11 @@ struct TVSettingsRow: View {
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, minHeight: 76)
         .background(
-            isFocused ? Color.white : .white.opacity(0.1),
+            isFocused ? Color.white : .primary.opacity(0.1),
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
         .scaleEffect(isFocused && !reduceMotion ? 1.03 : 1)
+        .compositingGroup()
         .shadow(color: .black.opacity(isFocused ? 0.4 : 0), radius: 20, y: 12)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isFocused)
     }
