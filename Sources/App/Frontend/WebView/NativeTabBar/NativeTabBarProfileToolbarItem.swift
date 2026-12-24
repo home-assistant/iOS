@@ -18,29 +18,29 @@ struct NativeTabBarProfileToolbarItem: ToolbarContent {
 
     var body: some ToolbarContent {
         #if targetEnvironment(macCatalyst)
-        leadingTheActions
+        leadingTheActions(item(placement: .topBarTrailing))
         #else
         // The picture stays in the bar for as long as anything does, where the bar puts away
         // what it has no room for.
         if #available(iOS 27.0, *) {
             if hasVerticalBar {
-                item(placement: .topBarTrailing)
-                    .visibilityPriority(.high)
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                leadingTheActions(item(placement: .topBarTrailing).visibilityPriority(.high))
             } else {
                 // Pinned to the edge, whatever the page adds after it.
                 item(placement: .topBarPinnedTrailing)
                     .visibilityPriority(.high)
             }
         } else {
-            leadingTheActions
+            leadingTheActions(item(placement: .topBarTrailing))
         }
         #endif
     }
 
-    /// The picture before the page's actions, where the system cannot pin it to the bar's edge.
-    @ToolbarContentBuilder private var leadingTheActions: some ToolbarContent {
-        item(placement: .topBarTrailing)
+    /// The picture before the page's actions: in a bar at the side, and where the system cannot pin
+    /// it to the bar's edge.
+    @ToolbarContentBuilder
+    private func leadingTheActions(_ picture: some ToolbarContent) -> some ToolbarContent {
+        picture
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
 

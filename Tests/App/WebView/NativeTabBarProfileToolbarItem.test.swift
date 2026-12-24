@@ -50,6 +50,9 @@ struct NativeTabBarProfileToolbarItemTests {
                 .environment(\.nativeHomeHasVerticalBar, hasVerticalBar),
             size: CGSize(width: 390, height: 844)
         )
+        // The picture has no title, only a label, which SwiftUI gives it once accessibility is on:
+        // reading the labels turns it on.
+        _ = await driver.accessibilityLabels()
         let title = viewModel.hasMultipleServers ? viewModel.sidebar.server.info.name : profile.title
         return (driver, title)
     }
