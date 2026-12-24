@@ -27,6 +27,12 @@ struct TVDashboardPage: View {
                 }
             }
         }
+        .onChange(of: views.map(\.id)) { _, ids in
+            // Another device removed the view that is shown.
+            if let selectedView, !ids.contains(selectedView) {
+                self.selectedView = nil
+            }
+        }
         .onChange(of: model.linkedRoute, initial: true) { _, route in
             guard let route, case .home = root else {
                 return
@@ -71,7 +77,7 @@ struct TVDashboardPage: View {
     }
 
     private var selectedRoot: TVRoute {
-        if case let .dashboard(urlPath, _) = root, let selectedView {
+        if case let .dashboard(urlPath, _) = root, let selectedView, views.contains(where: { $0.id == selectedView }) {
             return .dashboard(urlPath: urlPath, viewPath: selectedView)
         }
         return root

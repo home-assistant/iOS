@@ -43,6 +43,12 @@ struct TVHomeView: View {
         .onOpenURL { url in
             model.open(url)
         }
+        .onChange(of: model.sidebarDashboards.map(\.id)) { before, after in
+            // Another device removed the dashboard that is shown.
+            if before.contains(tab), !after.contains(tab) {
+                tab = Self.homeTab
+            }
+        }
         .onChange(of: model.linkedRoute) { _, route in
             if route != nil {
                 tab = Self.homeTab
@@ -51,7 +57,7 @@ struct TVHomeView: View {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: Task { await model.resume() }
-            case .background: model.save()
+            case .background: model.pause()
             default: break
             }
         }
@@ -126,7 +132,7 @@ struct TVHomeView: View {
             Tab(L10n.TvApp.Tab.home, systemImage: "house.fill", value: Self.homeTab) {
                 TVDashboardPage(model: model, root: .home(viewPath: NativeHomePath.overview))
             }
-            ForEach(model.userDashboards) { dashboard in
+            ForEach(model.sidebarDashboards) { dashboard in
                 Tab(value: dashboard.urlPath) {
                     TVDashboardPage(model: model, root: .dashboard(urlPath: dashboard.urlPath, viewPath: nil))
                 } label: {

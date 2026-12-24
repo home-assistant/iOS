@@ -22,6 +22,8 @@ final class TVHomeModel: ObservableObject {
         let title: String
         let icon: MaterialDesignIcons
         let dashboard: HADashboard
+        /// Whether it is a tab. One that is hidden from the sidebar is still gone to from a card.
+        let isInSidebar: Bool
 
         var id: String {
             urlPath
@@ -69,13 +71,17 @@ final class TVHomeModel: ObservableObject {
     private let topShelf: TVTopShelf
     private var responses: [String: HADashboardValue] = [:]
     private var dashboardValues: [String: HADashboardValue] = [:]
+    private var userData: [TVUserData: HADashboardValue] = [:]
     private var entityCount = 0
     private var hasStarted = false
+    /// Whether the app is in the background, where it has no connection.
+    private var isPaused = false
     private var hasRegistries = false
     /// Whether a new token was asked for since the TV was last connected.
     private var hasRenewedToken = false
     private var reloadTask: Task<Void, Never>?
     private var regenerateTask: Task<Void, Never>?
+    private var dashboardsTask: Task<Void, Never>?
     private var connectionObserver: AnyCancellable?
     private var reconnectionObserver: AnyCancellable?
     private let isConnected: () -> Bool
@@ -87,6 +93,7 @@ final class TVHomeModel: ObservableObject {
     private static let reloadDelay: Duration = .seconds(1)
     private static let retryDelay: Duration = .seconds(5)
     private static let regenerateDelay: Duration = .milliseconds(300)
+    private static let dashboardsDelay: Duration = .milliseconds(300)
     /// What the frontend calls the dashboard that has no address of its own.
     private static let defaultDashboard = "lovelace"
 
@@ -165,6 +172,11 @@ final class TVHomeModel: ObservableObject {
         status == .ready && connectionPhase == .lost
             ? L10n.NativeHome.Connection.disconnected(server.info.name)
             : nil
+    }
+
+    /// The user's dashboards that are tabs.
+    var sidebarDashboards: [UserDashboard] {
+        userDashboards.filter(\.isInSidebar)
     }
 
     // MARK: - The TV's own area
@@ -270,7 +282,7 @@ final class TVHomeModel: ObservableObject {
     /// found.
     private func connect() async {
         await server.findAddress()
-        guard hasStarted, !Task.isCancelled else {
+        guard hasStarted, !isPaused, !Task.isCancelled else {
             return
         }
         server.connection.connect()
@@ -280,6 +292,7 @@ final class TVHomeModel: ObservableObject {
         subscriptions.cancelAll()
         reloadTask?.cancel()
         regenerateTask?.cancel()
+        dashboardsTask?.cancel()
         connectionObserver = nil
         reconnectionObserver = nil
         monitor.stop()
@@ -287,8 +300,17 @@ final class TVHomeModel: ObservableObject {
         hasStarted = false
     }
 
-    /// The app came back to the front: the TV may have slept, or be on another network.
+    /// The app went to the background. It saves what is drawn and leaves the server: a TV that sleeps would
+    /// come back with a connection that looks open and is not, and miss what changed meanwhile.
+    func pause() {
+        save()
+        isPaused = true
+        server.connection.disconnect()
+    }
+
+    /// The app came back to the front. Everything is read again once the TV is connected.
     func resume() async {
+        isPaused = false
         guard hasStarted, case .disconnected = server.connection.state else {
             return
         }
@@ -301,7 +323,9 @@ final class TVHomeModel: ObservableObject {
             return
         }
         let contents = DashboardCacheContents(
-            responses: responses,
+            responses: responses.merging(
+                userData[.sidebar].map { [TVUserData.sidebar.rawValue: $0] } ?? [:]
+            ) { $1 },
             dashboards: dashboardValues,
             entities: Array(context.states.all)
         )
@@ -317,7 +341,15 @@ final class TVHomeModel: ObservableObject {
         let connection = DashboardServerConnection(connection: server.connection)
         for event in TVHomeEvent.allCases {
             subscriptions.add(connection.subscribe(to: .events, data: ["event_type": event.rawValue]) { [weak self] _ in
-                self?.scheduleReload()
+                self?.serverDidSend(event)
+            })
+        }
+        for key in TVUserData.allCases {
+            subscriptions.add(connection.subscribe(
+                to: .frontendUserData,
+                data: ["key": key.rawValue]
+            ) { [weak self] message in
+                self?.serverDidSend(message["value"], for: key)
             })
         }
         for key in FrontendSystemDataKey.allCases {
@@ -342,6 +374,31 @@ final class TVHomeModel: ObservableObject {
         // is the start's own.
         reconnectionObserver = monitor.opened.dropFirst().sink { [weak self] in
             self?.scheduleReload()
+        }
+    }
+
+    private func serverDidSend(_ event: TVHomeEvent) {
+        switch event.effect {
+        case .home: scheduleReload()
+        case .dashboards: scheduleDashboardsReload()
+        }
+    }
+
+    /// Takes what is kept for the user: as it is at first, then each time it changes.
+    func serverDidSend(_ value: HADashboardValue?, for key: TVUserData) {
+        let value = value ?? .null
+        let previous = userData.updateValue(value, forKey: key)
+        guard previous != value else {
+            return
+        }
+        switch key {
+        case .sidebar:
+            makeUserDashboards()
+        case .theme, .language:
+            // As it is at first, it is among what is read anyway.
+            if previous != nil {
+                scheduleReload()
+            }
         }
     }
 
@@ -412,6 +469,19 @@ final class TVHomeModel: ObservableObject {
         }
     }
 
+    /// Reads the user's dashboards again: one is saved several times in a row while it is edited.
+    private func scheduleDashboardsReload() {
+        dashboardsTask?.cancel()
+        dashboardsTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.dashboardsDelay)
+            guard !Task.isCancelled else {
+                return
+            }
+            await self?.loadUserDashboards()
+            self?.save()
+        }
+    }
+
     private func apply(_ states: HACachedStates) {
         context.states.update(states)
         // An entity appearing or going changes what the home lists. A state changing does not: the
@@ -439,6 +509,7 @@ final class TVHomeModel: ObservableObject {
             return
         }
         responses = saved.responses
+        userData[.sidebar] = saved.responses[TVUserData.sidebar.rawValue]
         dashboardValues = saved.dashboards
         data.applyServer(saved.responses)
         data.applyRegistries(saved.responses)
@@ -476,7 +547,7 @@ final class TVHomeModel: ObservableObject {
         )
     }
 
-    /// Reads every dashboard of the user's, which are the tabs.
+    /// Reads every dashboard of the user's.
     private func loadUserDashboards() async {
         var values: [String: HADashboardValue] = [:]
         let loader = loader
@@ -485,14 +556,19 @@ final class TVHomeModel: ObservableObject {
                 group.addTask { await (urlPath, loader.dashboardConfiguration(urlPath: urlPath)) }
             }
             for await (urlPath, value) in group {
-                values[urlPath] = value
+                // One that could not be asked for stays as it was.
+                values[urlPath] = value ?? (isConnected() ? nil : dashboardValues[urlPath])
             }
+        }
+        guard !Task.isCancelled else {
+            return
         }
         dashboardValues = values
         makeUserDashboards()
     }
 
     private func makeUserDashboards() {
+        let sidebar = Set(sidebarPaths)
         userDashboards = dashboardPaths.compactMap { urlPath in
             guard let value = dashboardValues[urlPath],
                   let dashboard = generator.userDashboard(from: value, context: context),
@@ -508,17 +584,27 @@ final class TVHomeModel: ObservableObject {
                     serversideValueNamed: data.dashboardIcons[urlPath] ?? "",
                     fallback: .viewDashboardIcon
                 ),
-                dashboard: dashboard
+                dashboard: dashboard,
+                isInSidebar: sidebar.contains(urlPath)
             )
         }
     }
 
-    /// The addresses of the user's dashboards: the one everyone has, then those in the sidebar.
+    /// The addresses of the user's dashboards: those in the sidebar, then the others.
     private var dashboardPaths: [String] {
-        let titles = data.dashboardTitles.filter { $0.key != Self.defaultDashboard }
-        return [Self.defaultDashboard] + titles.sorted {
-            $0.value.localizedStandardCompare($1.value) == .orderedAscending
-        }.map(\.key)
+        let sidebar = sidebarPaths
+        return sidebar + data.dashboardTitles.keys.filter { !sidebar.contains($0) }.sorted()
+    }
+
+    /// The addresses of the dashboards in the user's sidebar, in its order. The one everyone has comes first
+    /// unless the user moved it.
+    private var sidebarPaths: [String] {
+        let paths = SidebarEditor(
+            panels: responses[DashboardServerData.Key.panels],
+            userData: userData[.sidebar],
+            defaultPanel: Self.defaultDashboard
+        ).visible.filter { $0.componentName == "lovelace" }.map(\.urlPath)
+        return paths.contains(Self.defaultDashboard) ? paths : [Self.defaultDashboard] + paths
     }
 
     /// What a page draws, or `nil` when the server has no such view any more.
