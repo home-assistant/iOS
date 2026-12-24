@@ -9,11 +9,10 @@ struct NativeDashboardViewIcon: View {
 
     var body: some View {
         if let icon = view.icon, !icon.isEmpty {
-            Image(
-                uiImage: MaterialDesignIcons(serversideValueNamed: icon, fallback: .viewDashboardIcon)
-                    .image(ofSize: CGSize(width: size, height: size), color: .label)
+            MaterialDesignIconsImage.templateImage(
+                icon: MaterialDesignIcons(serversideValueNamed: icon, fallback: .viewDashboardIcon),
+                size: size
             )
-            .renderingMode(.template)
             .accessibilityHidden(true)
         }
     }

@@ -117,14 +117,14 @@
         "package": "hadashboardkit",
         "repositoryURL": "https://github.com/bgoncal/HADashboardKit.git",
         "state": {
-          "revision": "c0feeff4fe5b5308d65afe44076ef8005298edb9"
+          "revision": "c616a0af14f07710559466064fa037609b3af834"
         }
       },
       {
         "package": "hadesignsystemkit",
         "repositoryURL": "https://github.com/bgoncal/HADesignSystemKit.git",
         "state": {
-          "revision": "19aae52e982796ac7aa7b16aa03ec9b13888fb4a"
+          "revision": "85c1945ff1cd194c0c39dc65d2e37a056f15b64a"
         }
       },
       {

@@ -23039,6 +23039,16 @@ public enum L10n {
   }
 
   public enum TvApp {
+    public enum Area {
+      /// Its area comes first. You can change this in Settings.
+      public static var message: String { return L10n.tr("Localizable", "tv_app.area.message") }
+      /// No area
+      public static var `none`: String { return L10n.tr("Localizable", "tv_app.area.none") }
+      /// Other areas
+      public static var others: String { return L10n.tr("Localizable", "tv_app.area.others") }
+      /// Which area is this Apple TV in?
+      public static var title: String { return L10n.tr("Localizable", "tv_app.area.title") }
+    }
     public enum Color {
       /// Blue
       public static var blue: String { return L10n.tr("Localizable", "tv_app.color.blue") }
@@ -23164,6 +23174,8 @@ public enum L10n {
     public enum Settings {
       /// Address
       public static var address: String { return L10n.tr("Localizable", "tv_app.settings.address") }
+      /// Area
+      public static var area: String { return L10n.tr("Localizable", "tv_app.settings.area") }
       /// Show custom cards placeholder
       public static var customCards: String { return L10n.tr("Localizable", "tv_app.settings.custom_cards") }
       /// Name
@@ -23182,6 +23194,16 @@ public enum L10n {
       }
       /// User
       public static var user: String { return L10n.tr("Localizable", "tv_app.settings.user") }
+      public enum Appearance {
+        /// Auto
+        public static var auto: String { return L10n.tr("Localizable", "tv_app.settings.appearance.auto") }
+        /// Dark
+        public static var dark: String { return L10n.tr("Localizable", "tv_app.settings.appearance.dark") }
+        /// Light
+        public static var light: String { return L10n.tr("Localizable", "tv_app.settings.appearance.light") }
+        /// Appearance
+        public static var title: String { return L10n.tr("Localizable", "tv_app.settings.appearance.title") }
+      }
     }
     public enum Tab {
       /// Home
