@@ -30,8 +30,12 @@ struct DashboardServerAppIntentsTests {
             IgnoreConfigFlowAppIntent(), IgnoreRepairsIssueAppIntent(), MoveTodoItemAppIntent(),
             PerformDashboardActionAppIntent(), ProfileAppIntent(), RecorderStatisticsAppIntent(),
             RegistriesAppIntent(), RegistriesRESTAppIntent(), RemoveEntityRegistryEntryAppIntent(),
-            SystemAppIntent(), ToggleDashboardEntityAppIntent(),
+            SystemAppIntent(), SystemPagesAppIntent(), SystemPagesRESTAppIntent(), ToggleDashboardEntityAppIntent(),
             UpdateEntityRegistryEntryAppIntent(),
+            AutomationsAppIntent(), AutomationsRESTAppIntent(),
+            VoiceAppIntent(), VoiceRESTAppIntent(),
+            IntegrationsAppIntent(),
+            AppsAppIntent(), AppsRESTAppIntent(),
         ]
         for intent in intents {
             #expect(!type(of: intent).isDiscoverable, "\(type(of: intent)) is offered in Shortcuts")
@@ -102,6 +106,26 @@ struct DashboardServerAppIntentsTests {
             integrations: []
         ).perform()
         #expect(stub.sentData(.translations)?["integration"] == nil)
+    }
+
+    /// What the automation and script editors and the traces call the actions and the
+    /// integrations' own triggers and conditions.
+    @Test(arguments: ["services", "triggers", "conditions"])
+    func theAutomationEditorsTranslationsAreRead(category: String) async throws {
+        let stub = DashboardTestServer.install(respond: { _ in
+            .success(HAData(value: ["resources": ["component.light.\(category).turn_on.name": "Turn on"]]))
+        })
+        let reply = try await GetFrontendTranslationsAppIntent(
+            serverId: stub.server.identifier.rawValue,
+            language: "en",
+            category: category,
+            integrations: ["light"]
+        ).perform().value
+        let sent = try #require(stub.sentData(.translations))
+        #expect(sent["category"] as? String == category)
+        #expect(sent["language"] as? String == "en")
+        #expect(sent["integration"] as? [String] == ["light"])
+        #expect(reply?.contains("Turn on") == true)
     }
 
     @Test func translationsOfAnotherCategoryAreNotRead() async {
@@ -231,6 +255,123 @@ struct DashboardServerAppIntentsTests {
         }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await RegistriesRESTAppIntent(serverId: id, method: "POST", path: "image/upload").perform()
+        }
+        // The system's pages' intents send no other page's command, nothing to the Supervisor or
+        // as an action that the pages do not, no path signed that is not a download of theirs,
+        // and nothing over REST to a path that is not one of their own.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .changePassword, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .backupInfo, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(
+                serverId: id,
+                command: .supervisorAPI,
+                dataJSON: #"{"endpoint":"/core/restart","method":"post"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(
+                serverId: id,
+                command: .callService,
+                dataJSON: #"{"domain":"homeassistant","service":"stop"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .signPath, dataJSON: #"{"path":"/api/states"}"#)
+                .perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "/api/services/homeassistant/restart",
+                bodyJSON: "{}"
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "/api/states/sensor.outside",
+                bodyJSON: #"{"state":21}"#
+            ).perform()
+        }
+        // The automations' intent sends no other page's command, performs no action but an
+        // automation's, a script's or a scene's, and its REST intent sends nothing to another path
+        // nor a configuration that is not an object.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsAppIntent(serverId: id, command: .traces, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsAppIntent(
+                serverId: id,
+                command: .callService,
+                dataJSON: #"{"domain":"homeassistant","service":"restart","service_data":{}}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsRESTAppIntent(serverId: id, method: "POST", path: "config/core/check_config")
+                .perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "config/automation/config/1",
+                bodyJSON: "[]"
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await AutomationsRESTAppIntent(
+                serverId: id,
+                method: "GET",
+                path: "config/automation/config/1",
+                bodyJSON: "{}"
+            ).perform()
+        }
+        // The voice assistants' intent sends no other page's command, writes no pipeline that is
+        // not whole, and its REST intent sends nothing to another path, Cloud's least of all.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(serverId: id, command: .assistPipelines, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(
+                serverId: id,
+                command: .createAssistPipeline,
+                dataJSON: #"{"name":"Kitchen","language":"en"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(
+                serverId: id,
+                command: .deleteAssistPipeline,
+                dataJSON: #"{"pipeline_id":"01hz","force":true}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "cloud/login",
+                bodyJSON: #"{"email":"a@example.com","password":"s3cret"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "tts_get_url",
+                bodyJSON: #"{"platform":"tts.piper","message":"Hello","cache":false}"#
+            ).perform()
         }
         #expect(stub.sentCommands.isEmpty)
     }

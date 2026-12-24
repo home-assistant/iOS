@@ -237,6 +237,22 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.unsupportedAction == nil)
     }
 
+    /// A new dashboard has no views until its editor gives it one, which its page offers.
+    @Test func aDashboardWithNoViewsYetIsOpenedLikeAnyOther() async {
+        let fixture = makeFixture()
+        fixture.dataSource.dashboards["new"] = []
+        fixture.dataSource.emptyDashboards = ["new"]
+
+        fixture.router.openPage("/new")
+        await settle()
+        #expect(fixture.router.path == ["/new"])
+
+        fixture.router.open(address: "/new")
+        await settle()
+        #expect(fixture.moves() == ["/new"])
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
     @Test func aDashboardThatCannotBeDrawnIsSaid() async {
         let fixture = makeFixture()
 
@@ -340,6 +356,66 @@ struct NativeHomeRouterTests {
         #expect(!fixture.router.isShowingMapOverview)
     }
 
+    /// An editor left behind would come back over the page the screen is next opened on.
+    @Test(arguments: [true, false])
+    func somewhereElseTakesTheEditorsDown(byDismissing isDismissed: Bool) {
+        let fixture = makeFixture()
+        fixture.router.isEditingHome = true
+        fixture.router.isEditingSecurity = true
+        fixture.router.editedArea = NativeHomeEditedArea(id: "kitchen")
+        fixture.router.editedDashboard = NativeHomeEditedDashboard(
+            urlPath: "garden",
+            viewIndex: 0,
+            viewId: "0",
+            viewPath: "0"
+        )
+        fixture.router.addition = .area
+
+        if isDismissed {
+            fixture.router.dismissAll()
+        } else {
+            fixture.router.navigate(to: "lights")
+        }
+
+        #expect(!fixture.router.isEditingHome)
+        #expect(!fixture.router.isEditingSecurity)
+        #expect(fixture.router.editedArea == nil)
+        #expect(fixture.router.editedDashboard == nil)
+        #expect(fixture.router.addition == nil)
+    }
+
+    // MARK: - A view shown in the place of another
+
+    @Test func aPushedViewIsReplacedWhereItIs() {
+        let fixture = makeFixture()
+        fixture.router.path = ["areas-kitchen", "/garden/old", "/config/areas"]
+
+        fixture.router.replaceView("old", with: "new", ofDashboard: "garden")
+
+        #expect(fixture.router.path == ["areas-kitchen", "/garden/new", "/config/areas"])
+        #expect(fixture.moves().isEmpty)
+    }
+
+    @Test func aViewPushedInASheetIsReplacedThere() {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.sheetPath = ["/garden/old"]
+
+        fixture.router.replaceView("old", with: "new", ofDashboard: "garden")
+
+        #expect(fixture.router.sheetPath == ["/garden/new"])
+        #expect(fixture.moves().isEmpty)
+    }
+
+    @Test func aViewPushedByItsDashboardAloneIsReplaced() {
+        let fixture = makeFixture()
+        fixture.router.path = ["/garden", "/config/areas"]
+
+        fixture.router.replaceView(nil, with: "new", ofDashboard: "garden")
+
+        #expect(fixture.router.path == ["/garden/new", "/config/areas"])
+    }
+
     // MARK: - What has no native version
 
     @Test func whatHasNoNativeVersionIsSaidByName() {
@@ -351,14 +427,10 @@ struct NativeHomeRouterTests {
     }
 
     @Test func everyFeatureWithNoNativeVersionHasAName() {
-        #expect(NativeHomeUnavailableFeature.allCases.map(\.rawValue) == ["edit_dashboard"])
-        for feature in NativeHomeUnavailableFeature.allCases {
-            #expect(!feature.name.isEmpty)
-        }
         for feature in DashboardUnavailableFeature.allCases {
             #expect(!feature.name.isEmpty)
         }
-        let names = NativeHomeUnavailableFeature.allCases.map(\.name) + DashboardUnavailableFeature.allCases.map(\.name)
+        let names = DashboardUnavailableFeature.allCases.map(\.name)
         #expect(Set(names).count == names.count)
     }
 

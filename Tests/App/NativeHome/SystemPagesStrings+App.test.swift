@@ -1,0 +1,127 @@
+import Foundation
+import HADashboardKit
+import HADashboardPanelsKit
+@testable import HomeAssistant
+@testable import Shared
+import Testing
+
+/// The words the system's pages say in the app's language: every one is there, and the ones that
+/// name something, count something or are one of a fixed set say it.
+@MainActor
+struct SystemPagesStringsAppTests {
+    private let strings = DashboardSystemPagesStrings.app
+    private typealias Words = L10n.NativeHome.SystemPages
+
+    /// What a value of the words says as it stands: a sentence, a fixed set's words, the examples'.
+    /// `nil` for a sentence with something to name or count, which the tests below make.
+    private static func texts(of value: Any) -> [String]? {
+        switch value {
+        case let text as String: [text]
+        case let words as [String: String]: Array(words.values)
+        case let examples as [EntityIdExample]: examples.map(\.name) + examples.flatMap(\.parts.values)
+        default: nil
+        }
+    }
+
+    @Test func everyWordIsThere() {
+        let groups: [(String, Any, Int)] = [
+            ("backup", strings.backup, 173), ("core", strings.core, 109), ("machine", strings.machine, 151),
+            ("tools", strings.tools, 138),
+        ]
+        var sentences = 0
+        for (name, group, count) in groups {
+            let children = Array(Mirror(reflecting: group).children)
+            #expect(children.count == count, "\(name)")
+            for child in children {
+                guard let texts = Self.texts(of: child.value) else {
+                    continue
+                }
+                sentences += 1
+                #expect(!texts.isEmpty, "\(name).\(child.label ?? "") has no words")
+                #expect(texts.allSatisfy { !$0.isEmpty }, "\(name).\(child.label ?? "") is empty")
+                // A key that is not in the table comes back as the key itself.
+                #expect(texts.allSatisfy { !$0.hasPrefix("native_home.") }, "\(name).\(child.label ?? "")")
+            }
+        }
+        // The rest are the sentences that name or count something.
+        #expect(sentences == 511)
+    }
+
+    @Test func theWordsAreTheAppsOwnAndReadOnce() {
+        // Held by reference and built once: asked for again, they are the same words.
+        let again = DashboardSystemPagesStrings.app
+        #expect(strings === again)
+        #expect(strings.backup.title == Words.Backup.title)
+        #expect(strings.core.logsDownload == Words.Core.logsDownload)
+        #expect(strings.core.logsNoIssuesSearch("zha") == Words.Core.logsNoIssuesSearch("zha"))
+        #expect(strings.core.logsNoIssuesSearch("zha").contains("zha"))
+        #expect(strings.core.logsFailedGetLogs("Core", "timeout") == Words.Core.logsFailedGetLogs("Core", "timeout"))
+        #expect(strings.machine.dataDiskExtra("32 GB", "S123").contains("S123"))
+        #expect(strings.machine.dataDiskDescription("/dev/sda", 12).contains("12"))
+        #expect(strings.tools.statisticsFixUnitsText1("Energy", "sensor.energy", "kWh", "Wh").contains("sensor.energy"))
+        #expect(strings.tools.statisticsFixMeanTypeText1("Energy", "sensor.energy", "mean", "sum").contains("sum"))
+        #expect(strings.backup.locationsAll(3).contains("3"))
+        #expect(!strings.core.logsNoIssuesIntegration("ZHA").hasPrefix("native_home."))
+        #expect(!strings.core.logsProviderNotAvailable("Host").hasPrefix("native_home."))
+    }
+
+    @Test func whatIsCountedIsSaidForOneAndForMany() {
+        #expect(strings.backup.countAutomatic(1) == Words.Backup.CountAutomatic.one(1))
+        #expect(strings.backup.countAutomatic(4) == Words.Backup.CountAutomatic.other(4))
+        #expect(strings.backup.countManual(1) != strings.backup.countManual(2))
+        #expect(strings.backup.countAppUpdate(1) == Words.Backup.CountAppUpdate.one(1))
+        #expect(strings.backup.keepBackups(3) == Words.Backup.KeepBackups.other(3))
+        #expect(strings.backup.keepDays(1) == Words.Backup.KeepDays.one(1))
+        #expect(strings.backup.locationsMany(2) == Words.Backup.LocationsMany.other(2))
+        #expect(
+            strings.backup.summaryLastSuccessful("an hour ago", 1)
+                == Words.Backup.SummaryLastSuccessful.one("an hour ago", 1)
+        )
+        #expect(
+            strings.backup.summaryLastSuccessful("an hour ago", 2)
+                == Words.Backup.SummaryLastSuccessful.other("an hour ago", 2)
+        )
+        #expect(strings.tools.statisticsMultiDeleteText(1) == Words.Tools.StatisticsMultiDeleteText.one)
+        #expect(strings.tools.statisticsMultiDeleteText(5) == Words.Tools.StatisticsMultiDeleteText.other(5))
+    }
+
+    @Test func aScheduleIsSaidWithAndWithoutItsTime() {
+        #expect(strings.backup.scheduleDaily(nil) == Words.Backup.scheduleDaily)
+        #expect(strings.backup.scheduleDaily("04:45") == Words.Backup.scheduleDailyAt("04:45"))
+        #expect(strings.backup.scheduleDays("Mo, Tu", nil) == Words.Backup.scheduleDays("Mo, Tu"))
+        #expect(strings.backup.scheduleDays("Mo, Tu", "04:45") == Words.Backup.scheduleDaysAt("Mo, Tu", "04:45"))
+    }
+
+    @Test func everyRestartActionHasItsWords() {
+        #expect(RestartAction.allCases.map(strings.core.restartTitle) == [
+            Words.Core.RestartTitle.restart, Words.Core.RestartTitle.reboot, Words.Core.RestartTitle.shutdown,
+            Words.Core.RestartTitle.restartSafeMode,
+        ])
+        #expect(strings.core.restartConfirmAction(.restart, false) == Words.Core.RestartConfirmAction.restart)
+        #expect(
+            strings.core.restartConfirmAction(.restartSafeMode, true) == Words.Core.RestartConfirmAction
+                .restartWait
+        )
+        #expect(strings.core.restartConfirmAction(.reboot, false) == Words.Core.RestartConfirmAction.reboot)
+        #expect(strings.core.restartConfirmAction(.reboot, true) == Words.Core.RestartConfirmAction.rebootWait)
+        #expect(strings.core.restartConfirmAction(.shutdown, false) == Words.Core.RestartConfirmAction.shutdown)
+        #expect(strings.core.restartConfirmAction(.shutdown, true) == Words.Core.RestartConfirmAction.shutdownWait)
+        #expect(strings.core.restartFailed(.restartSafeMode) == strings.core.restartFailed(.restart))
+        #expect(strings.core.restartHostActionProgress(.shutdown) == Words.Core.RestartHostActionProgress.shutdown)
+        #expect(strings.core.restartHostActionProgress(.reboot) == Words.Core.RestartHostActionProgress.reboot)
+        for action in RestartAction.allCases {
+            #expect(!strings.core.restartDescription(action).isEmpty)
+            #expect(!strings.core.restartConfirmTitle(action).isEmpty)
+            #expect(!strings.core.restartConfirmDescription(action).isEmpty)
+        }
+    }
+
+    @Test func theFixedSetsKeepTheirKeys() {
+        #expect(Set(strings.backup.shortWeekdays.keys) == ["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
+        #expect(strings.backup.restoreStages.count == SystemPagesBackupStrings().restoreStages.count)
+        #expect(Set(strings.core.entityIdParts.keys) == Set(SystemPagesCoreStrings().entityIdParts.keys))
+        #expect(strings.core.entityIdExamples.map(\.parts.count) == [4, 5])
+        #expect(strings.machine.mountUsages.keys.sorted() == ["backup", "media", "share"])
+        #expect(strings.machine.mountTypes.keys.sorted() == ["cifs", "disk", "nfs"])
+    }
+}
