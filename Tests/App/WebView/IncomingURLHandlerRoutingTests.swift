@@ -270,6 +270,22 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    /// Whatever a confirmed widget item links to arrives here, a web address included.
+    @Test(arguments: ["\(AppConstants.deeplinkURL.absoluteString)navigate/config", "https://example.com"])
+    func aLinkClearsThePendingCustomWidgetConfirmations(link: String) async throws {
+        try await withHarness { harness in
+            try await Current.database().write { db in
+                try CustomWidget(id: "w", name: "W", items: [], itemsStates: ["x": .pendingConfirmation]).insert(db)
+            }
+            let incomingURL = try #require(URL(string: link))
+            #expect(harness.handler.handle(url: incomingURL))
+            let isCleared = await waitUntil {
+                (try? CustomWidget.widgets())?.first?.itemsStates.isEmpty == true
+            }
+            #expect(isCleared)
+        }
+    }
+
     @Test func anUnknownHostShowsAnError() async throws {
         try await withHarness { harness in
             let expectation2 = try harness.handler.handle(url: url("not_a_route"))

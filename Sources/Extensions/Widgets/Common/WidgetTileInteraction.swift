@@ -246,13 +246,23 @@ struct WidgetTileInteraction {
         }
     }
 
+    /// The intent confirming a tile runs, `nil` when it follows a link instead. An item that does
+    /// nothing has no action that would clear the confirmation, so confirming it does only that.
+    @available(iOS 17.0, *)
+    func confirmationIntent(for model: WidgetBasicViewModel) -> (any AppIntent)? {
+        if actionInteractionType(for: model) == .appIntent(.refresh) {
+            return ResetAllCustomWidgetConfirmationAppIntent()
+        }
+        return intent(for: model, isConfirmationDone: true)
+    }
+
     /// The confirmation a tile turns into once it has been asked to run something that requires one.
     @available(iOS 17.0, *)
     private func confirmationContent(
         model: WidgetBasicViewModel,
         sizeStyle: WidgetTileSizeStyle
     ) -> some View {
-        let confirmationIntent = intent(for: model, isConfirmationDone: true)
+        let confirmationIntent = confirmationIntent(for: model)
         let confirmationURL: URL? = {
             if case let .widgetURL(url) = actionInteractionType(for: model) {
                 return url

@@ -83,6 +83,30 @@ struct WidgetTileRenderingTests {
         render(WidgetRefreshButton(kind: .custom, date: Date()))
     }
 
+    /// An item that does nothing has no action that clears its confirmation, so confirming it has to.
+    @available(iOS 17, *)
+    @Test func confirmingAnItemThatDoesNothingClearsTheConfirmation() throws {
+        let interaction = WidgetTileInteraction(type: .custom, family: .systemMedium)
+        let toggle = WidgetInteractionType.appIntent(.toggle(entityId: "light.a", domain: "light", serverId: "s"))
+        let link = try WidgetInteractionType.widgetURL(#require(URL(string: "https://example.com/page")))
+
+        let nothing = Self.model(interaction: .appIntent(.refresh), showConfirmation: true)
+        #expect(interaction.confirmationIntent(for: nothing) is ResetAllCustomWidgetConfirmationAppIntent)
+
+        var split = Self.model(
+            interaction: .appIntent(.refresh),
+            icon: toggle,
+            showConfirmation: true,
+            confirmsTapAction: true
+        )
+        #expect(interaction.confirmationIntent(for: split) is ResetAllCustomWidgetConfirmationAppIntent)
+        split.confirmsTapAction = false
+        #expect(interaction.confirmationIntent(for: split) is CustomWidgetToggleAppIntent)
+
+        let linked = Self.model(interaction: link, showConfirmation: true)
+        #expect(interaction.confirmationIntent(for: linked) == nil)
+    }
+
     @available(iOS 17, *)
     @Test @MainActor func refreshControlsDrawWhileWaitingForTheirIntents() {
         let date = Date(timeIntervalSince1970: 0)
