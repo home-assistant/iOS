@@ -44,4 +44,9 @@ struct DashboardConfigStringsAppTests {
         #expect(all.contains("2"))
         #expect(several.contains("3"))
     }
+
+    @Test func anEmptyListOfAutomationsGivesAnExampleWithTheUsersName() {
+        #expect(strings.automationsEmptyExample("Kim") == L10n.NativeHome.Config.automationsEmptyExample("Kim"))
+        #expect(strings.automationsEmptyExample("Kim").contains("Kim"))
+    }
 }

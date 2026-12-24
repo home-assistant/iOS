@@ -284,11 +284,14 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case detectCoreConfiguration = "config/core/detect"
     /// What every integration says of itself.
     case manifests = "manifest/list"
-    /// The preview features the integrations offer, turning one on or off, and whether the
-    /// Supervisor backs up before it updates Home Assistant Core.
+    /// The integration each entity comes from.
+    case entitySources = "entity/source"
+    /// The preview features the integrations offer, turning one on or off, and what the Supervisor
+    /// backs up before an update, and changing that.
     case labFeatures = "labs/list"
     case updateLabFeature = "labs/update"
     case supervisorUpdateConfig = "hassio/update/config/info"
+    case setSupervisorUpdateConfig = "hassio/update/config/update"
     /// How the entity ids of new entities are made, changing it, and a text as an id would spell it.
     case entityRegistrySettings = "config/entity_registry/settings/get"
     case updateEntityRegistrySettings = "config/entity_registry/settings/update"
@@ -296,6 +299,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     /// Which AI task entities do what.
     case aiTaskPreferences = "ai_task/preferences/get"
     case setAITaskPreferences = "ai_task/preferences/set"
+    /// The language model APIs an AI app can be given.
+    case languageModelAPIs = "llm/api/list"
     /// Which network adapters the integrations use.
     case configureNetwork = "network/configure"
     /// Whether the user is logged in to Home Assistant Link and its remote connection is on.
@@ -530,7 +535,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .updateInputSelect, .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer,
              .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
              .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
-             .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
+             .updateLabFeature, .setSupervisorUpdateConfig, .updateEntityRegistrySettings, .setAITaskPreferences,
+             .configureNetwork,
              .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
              .clearStatistics, .adjustSumStatistics,
              .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
@@ -555,7 +561,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules,
              .backupDetails, .backupAgents, .backupConfig, .canDecryptBackupOnDownload, .detectCoreConfiguration,
              .manifests, .labFeatures, .supervisorUpdateConfig, .entityRegistrySettings, .slugify,
-             .aiTaskPreferences, .cloudStatus, .httpConfig,
+             .aiTaskPreferences, .languageModelAPIs, .entitySources, .cloudStatus, .httpConfig,
              .lovelaceInfo, .lovelaceResources, .validateEnergy:
             return false
         // The automation, script and scene editors, the traces and the blueprints.

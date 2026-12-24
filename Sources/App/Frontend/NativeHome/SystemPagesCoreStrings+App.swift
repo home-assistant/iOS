@@ -182,6 +182,23 @@ extension SystemPagesCoreStrings {
                 .entity: Words.EntityIdExamples.PowerStrip.entity,
             ]),
         ]
+        strings.mcpTitle = Words.mcpTitle
+        strings.mcpDescription = { Words.mcpDescription($0) }
+        strings.mcpDescriptionDisabled = { Words.mcpDescriptionDisabled($0) }
+        strings.mcpDocumentation = Words.mcpDocumentation
+        strings.mcpEnable = Words.mcpEnable
+        strings.mcpDisable = Words.mcpDisable
+        strings.mcpDisableTitle = Words.mcpDisableTitle
+        strings.mcpDisableText = Words.mcpDisableText
+        strings.mcpMainURL = Words.mcpMainUrl
+        strings.mcpIndividualURLs = Words.mcpIndividualUrLs
+        strings.mcpCopyURL = Words.mcpCopyUrl
+        strings.mcpConfigure = Words.mcpConfigure
+        strings.mcpLoadError = Words.mcpLoadError
+        strings.mcpEnableError = Words.mcpEnableError
+        strings.mcpDisableError = Words.mcpDisableError
+        strings.mcpEnableEntryError = Words.mcpEnableEntryError
+        strings.mcpEnableRestart = Words.mcpEnableRestart
         return strings
     }
 }

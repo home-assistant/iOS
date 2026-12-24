@@ -1,4 +1,5 @@
 import Combine
+import HADashboardPanelsKit
 import HAKit
 import PromiseKit
 import Shared
@@ -113,6 +114,9 @@ final class NativeHomeViewModel: ObservableObject {
         client
     }
 
+    /// The integrations' icons, as the server has them: kept here so each is read once.
+    let brandIcons: DashboardBrandIcons
+
     /// What the home dashboard is generated from, as last read from the server.
     private var data = DashboardServerData()
     /// The server's answers the dashboard was last generated from, as they came, by a name for
@@ -182,6 +186,7 @@ final class NativeHomeViewModel: ObservableObject {
         let client = DashboardServerClient(server: server)
         self.context = context
         self.client = client
+        self.brandIcons = DashboardBrandIcons { await client.imageData(for: $0) }
         self.router = NativeHomeRouter(context: context)
         router.dataSource = self
         context.perform = { [weak self] request in

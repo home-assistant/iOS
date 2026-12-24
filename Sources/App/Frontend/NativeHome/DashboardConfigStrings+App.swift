@@ -80,9 +80,6 @@ extension DashboardConfigStrings {
         strings.automationsTitle = Config.automationsTitle
         strings.scenesTitle = Config.scenesTitle
         strings.scriptsTitle = Config.scriptsTitle
-        strings.automationsNoneFound = Config.automationsNoneFound
-        strings.scenesNoneFound = Config.scenesNoneFound
-        strings.scriptsNoneFound = Config.scriptsNoneFound
         strings.lastTriggered = Config.lastTriggered
         strings.lastActivated = Config.lastActivated
         strings.never = Config.never
@@ -183,6 +180,14 @@ extension DashboardConfigStrings {
                 .DeviceDisabledBy.device(by)
         }
         strings.entriesAttention = attention(_:count:state:)
+        strings.automationsEmptyTitle = Config.automationsEmptyTitle
+        strings.automationsEmptyText = Config.automationsEmptyText
+        strings.automationsEmptyExample = { Config.automationsEmptyExample($0) }
+        strings.scenesEmptyTitle = Config.scenesEmptyTitle
+        strings.scenesEmptyText = Config.scenesEmptyText
+        strings.scriptsEmptyTitle = Config.scriptsEmptyTitle
+        strings.scriptsEmptyText = Config.scriptsEmptyText
+        strings.learnMore = Config.learnMore
         return strings
     }
 

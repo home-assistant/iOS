@@ -22,7 +22,6 @@ extension DashboardSystemStrings {
         strings.aboutTitle = L10n.NativeHome.System.aboutTitle
         strings.actionsAcceptsTarget = L10n.NativeHome.System.actionsAcceptsTarget
         strings.actionsAction = L10n.NativeHome.System.actionsAction
-        strings.actionsData = L10n.NativeHome.System.actionsData
         strings.actionsDescription = L10n.NativeHome.System.actionsDescription
         strings.actionsInvalidYAML = L10n.NativeHome.System.actionsInvalidYaml
         strings.actionsPerform = L10n.NativeHome.System.actionsPerform
@@ -274,7 +273,6 @@ extension DashboardSystemStrings {
         strings.storageLifetime = L10n.NativeHome.System.storageLifetime
         strings.storageLifetimeDescription = { L10n.NativeHome.System.storageLifetimeDescription($0) }
         strings.storageLifetimeInfo = L10n.NativeHome.System.storageLifetimeInfo
-        strings.storageNoSupervisor = L10n.NativeHome.System.storageNoSupervisor
         strings.storageTitle = L10n.NativeHome.System.storageTitle
         strings.storageUsed = L10n.NativeHome.System.storageUsed
         strings.storageUsedSpace = L10n.NativeHome.System.storageUsedSpace
@@ -370,6 +368,40 @@ extension DashboardSystemStrings {
         ]
         strings.yamlValid = L10n.NativeHome.System.yamlValid
         strings.yamlWarnings = L10n.NativeHome.System.yamlWarnings
+        strings.assistLanguage = L10n.NativeHome.System.assistLanguage
+        strings.assistDownload = L10n.NativeHome.System.assistDownload
+        strings.assistClear = L10n.NativeHome.System.assistClear
+        strings.eventsDocumentation = L10n.NativeHome.System.eventsDocumentation
+        strings.eventsActiveListeners = L10n.NativeHome.System.eventsActiveListeners
+        strings
+            .eventsListenerCount = {
+                $0 == 1 ? L10n.NativeHome.System.EventsListenerCount.one($0) : L10n.NativeHome.System
+                    .EventsListenerCount
+                    .other($0)
+            }
+        strings.eventsListeningTo = L10n.NativeHome.System.eventsListeningTo
+        strings.eventsFilter = L10n.NativeHome.System.eventsFilter
+        strings.eventsFilterHelper = L10n.NativeHome.System.eventsFilterHelper
+        strings.eventsFilterIgnored = { L10n.NativeHome.System.eventsFilterIgnored($0) }
+        strings.eventsWaiting = L10n.NativeHome.System.eventsWaiting
+        strings.eventsBufferDisclaimer = { L10n.NativeHome.System.eventsBufferDisclaimer($0) }
+        strings.actionsUIMode = L10n.NativeHome.System.actionsUiMode
+        strings.actionsYAMLMode = L10n.NativeHome.System.actionsYamlMode
+        strings.actionsNoTemplates = L10n.NativeHome.System.actionsNoTemplates
+        strings.actionsAllParameters = L10n.NativeHome.System.actionsAllParameters
+        strings.actionsYAMLParameters = L10n.NativeHome.System.actionsYamlParameters
+        strings.actionsFillExamples = L10n.NativeHome.System.actionsFillExamples
+        strings.actionsCopyTemplate = L10n.NativeHome.System.actionsCopyTemplate
+        strings.actionsIntegrationDocumentation = L10n.NativeHome.System.actionsIntegrationDocumentation
+        strings.actionsFailed = { L10n.NativeHome.System.actionsFailed($0) }
+        strings.actionsNoAction = L10n.NativeHome.System.actionsNoAction
+        strings.actionsInvalidAction = L10n.NativeHome.System.actionsInvalidAction
+        strings.actionsNoTarget = L10n.NativeHome.System.actionsNoTarget
+        strings.actionsMissingField = { L10n.NativeHome.System.actionsMissingField($0) }
+        strings.actionsYAMLNoAction = L10n.NativeHome.System.actionsYamlNoAction
+        strings.actionsYAMLInvalidAction = L10n.NativeHome.System.actionsYamlInvalidAction
+        strings.actionsYAMLNoTarget = L10n.NativeHome.System.actionsYamlNoTarget
+        strings.actionsYAMLMissingField = { L10n.NativeHome.System.actionsYamlMissingField($0) }
         return strings
     }
 }

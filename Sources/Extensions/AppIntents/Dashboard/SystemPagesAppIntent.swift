@@ -40,9 +40,10 @@ struct SystemPagesAppIntent: AppIntent, DashboardServerAppIntent {
         .generateChosenBackup, .deleteBackup, .restoreBackup, .canDecryptBackupOnDownload, .signPath,
         // The core's settings and the logs.
         .serverConfiguration, .systemLog, .callService, .supervisorAPI, .updateCoreConfiguration,
-        .detectCoreConfiguration, .translations, .integrationSetupInfo, .manifests, .labFeatures, .updateLabFeature,
-        .supervisorUpdateConfig, .entityRegistrySettings, .updateEntityRegistrySettings, .slugify,
-        .aiTaskPreferences, .setAITaskPreferences,
+        .detectCoreConfiguration, .translations, .integrationSetupInfo, .manifests, .entitySources, .labFeatures,
+        .updateLabFeature, .supervisorUpdateConfig, .setSupervisorUpdateConfig, .entityRegistrySettings,
+        .updateEntityRegistrySettings, .slugify, .aiTaskPreferences, .setAITaskPreferences, .languageModelAPIs,
+        .configEntries, .disableConfigEntry,
         // The machine: network, storage, hardware.
         .network, .configureNetwork, .networkURLs, .cloudStatus, .httpConfig, .configureHTTP, .promoteHTTPConfig,
         .hardwareInfo,
@@ -75,6 +76,11 @@ struct SystemPagesAppIntent: AppIntent, DashboardServerAppIntent {
             return SystemPagesAction.allows(fields: fields)
         case .translations:
             return SystemPagesTranslationCategory.allows(fields: fields)
+        case .configEntries:
+            return Set(fields.keys) == ["domain"]
+        case .disableConfigEntry:
+            // The pages enable an entry again, and disable none.
+            return Set(fields.keys) == ["entry_id", "disabled_by"] && fields["disabled_by"] is NSNull
         case .signPath:
             // Only a download the pages offer is signed: a backup, or a log.
             return Set(fields.keys).isSubset(of: signPathFields)

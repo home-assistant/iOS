@@ -16,6 +16,8 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }
+            // An integration's icon comes from the server, which has the custom ones too.
+            .environment(\.dashboardBrandIcons, viewModel.brandIcons)
             .environment(\.dashboardPanelStrings, words.panel)
             .environment(\.registriesStrings, words.registries)
             .environment(\.dashboardSystemPagesStrings, words.systemPages)
