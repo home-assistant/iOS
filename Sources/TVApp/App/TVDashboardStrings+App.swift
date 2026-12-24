@@ -7,6 +7,12 @@ extension TVDashboardStrings {
         var strings = TVDashboardStrings()
         strings.unsupportedCard = { L10n.TvApp.Unavailable.card($0) }
         strings.onlyCustomCards = L10n.TvApp.Unavailable.onlyCustomCards
+        strings.webPage = L10n.TvApp.WebPage.unavailable
+        strings.webPageWithCode = L10n.TvApp.WebPage.scan
+        strings.zoomIn = L10n.TvApp.Map.zoomIn
+        strings.zoomOut = L10n.TvApp.Map.zoomOut
+        strings.moveMap = L10n.TvApp.Map.move
+        strings.moveMapHint = L10n.TvApp.Map.moveHint
         strings.turnOn = Strings.turnOn
         strings.turnOff = Strings.turnOff
         strings.open = Strings.open
