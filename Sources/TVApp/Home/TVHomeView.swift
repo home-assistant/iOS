@@ -54,6 +54,13 @@ struct TVHomeView: View {
                     .environment(\.tvDashboardStrings, .app)
             }
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { model.asksForArea },
+            // Going back is an answer too: it is asked once, and can be said in the settings.
+            set: { if !$0, model.asksForArea { model.chooseArea(nil) } }
+        )) {
+            TVAreaPickerView(groups: model.areaGroups, selection: nil) { model.chooseArea($0) }
+        }
         .alert(
             model.alert?.title ?? "",
             isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }),

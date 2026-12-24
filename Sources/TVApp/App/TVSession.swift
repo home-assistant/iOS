@@ -52,6 +52,7 @@ final class TVSession: ObservableObject {
 
     private func forget(_ home: TVHomeModel) {
         home.stop()
+        home.forgetArea()
         TVHomeCache.remove(serverId: home.server.identifier.rawValue)
         self.home = nil
     }
