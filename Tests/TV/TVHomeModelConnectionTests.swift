@@ -6,7 +6,7 @@ import Testing
 /// What the TV does with a press while the server is away.
 @MainActor
 struct TVHomeModelConnectionTests {
-    private func model(_ monitor: NativeHomeConnectionMonitor) throws -> TVHomeModel {
+    private func model(_ monitor: NativeHomeConnectionMonitor, isConnected: Bool = false) throws -> TVHomeModel {
         let servers = try ServerManager(
             defaults: #require(UserDefaults(suiteName: "TVHomeModelConnectionTests-\(UUID().uuidString)")),
             makeTokenStore: { _ in HAInMemoryTokenStore() }
@@ -15,7 +15,7 @@ struct TVHomeModelConnectionTests {
             ServerInfo(name: "Demo", urls: [], clientID: "client"),
             token: HATokenInfo(accessToken: "", refreshToken: "", expiration: .distantFuture)
         )
-        return TVHomeModel(server: server, monitor: monitor)
+        return TVHomeModel(server: server, monitor: monitor, isConnected: { isConnected })
     }
 
     /// It is not kept for when the server is back, when nobody expects it any more.
@@ -27,6 +27,23 @@ struct TVHomeModelConnectionTests {
             return
         }
         #expect(reason == L10n.NativeHome.Connection.disconnected("Demo"))
+    }
+
+    /// The pages say nothing for a moment after the connection is lost. A press in that moment would be
+    /// kept, and carried out once the server is back.
+    @Test func aPressIsTurnedDownBeforeThePagesSayTheServerIsAway() throws {
+        let monitor = NativeHomeConnectionMonitor()
+        let model = try model(monitor)
+        monitor.update(isReady: true)
+        #expect(model.connectionPhase == .ready)
+        model.context.perform(.toggle(entityId: "light.kitchen"))
+        #expect(model.alert != nil)
+    }
+
+    @Test func aPressWhileTheServerIsThereIsCarriedOut() throws {
+        let model = try model(NativeHomeConnectionMonitor(), isConnected: true)
+        model.context.perform(.toggle(entityId: "light.kitchen"))
+        #expect(model.alert == nil)
     }
 
     @Test func whatIsDrawnIsOnlyCurrentWhileTheServerIsThere() throws {

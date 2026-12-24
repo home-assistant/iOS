@@ -9,7 +9,9 @@ import Shared
 final class TVCameraPeer: NSObject {
     enum Event {
         case localCandidate(LKRTCIceCandidate)
-        case connected
+        /// The camera's first picture is there. That the two ends are connected does not say so: a camera may
+        /// have nothing to send that the TV can show.
+        case started
         case failed
     }
 
@@ -34,6 +36,7 @@ final class TVCameraPeer: NSObject {
     private var dataChannel: LKRTCDataChannel?
     @MainActor private weak var renderer: (any LKRTCVideoRenderer)?
     @MainActor private var videoTrack: LKRTCVideoTrack?
+    private let firstFrame: TVCameraFirstFrame
 
     /// - Returns: `nil` when WebRTC cannot make a connection of the configuration.
     init?(configuration: TVCameraClientConfiguration) {
@@ -49,7 +52,10 @@ final class TVCameraPeer: NSObject {
             return nil
         }
         self.connection = connection
-        (self.events, self.sendEvent) = AsyncStream.makeStream()
+        let (events, sendEvent) = AsyncStream<Event>.makeStream()
+        self.events = events
+        self.sendEvent = sendEvent
+        self.firstFrame = TVCameraFirstFrame { sendEvent.yield(.started) }
         super.init()
         connection.delegate = self
         for kind in [LKRTCRtpMediaType.audio, .video] {
@@ -90,6 +96,8 @@ final class TVCameraPeer: NSObject {
         guard let track, track !== videoTrack else {
             return
         }
+        videoTrack?.remove(firstFrame)
+        track.add(firstFrame)
         if let renderer {
             videoTrack?.remove(renderer)
             track.add(renderer)
@@ -105,10 +113,8 @@ final class TVCameraPeer: NSObject {
 
 extension TVCameraPeer: LKRTCPeerConnectionDelegate {
     func peerConnection(_ peerConnection: LKRTCPeerConnection, didChange newState: LKRTCIceConnectionState) {
-        switch newState {
-        case .connected, .completed: sendEvent.yield(.connected)
-        case .failed: sendEvent.yield(.failed)
-        default: break
+        if newState == .failed {
+            sendEvent.yield(.failed)
         }
     }
 

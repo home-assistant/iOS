@@ -29,6 +29,10 @@ final class TVCameraModel: ObservableObject {
     /// How long WebRTC gets to come up before HLS is tried.
     private static let connectionTimeout: Duration = .seconds(12)
     private static let retryDelay: Duration = .seconds(2)
+    /// How long the server gets to answer a question about the camera.
+    private static let requestTimeout: Duration = .seconds(10)
+    /// A stream that failed is asked for once more: the server may have ended it for being unwatched.
+    private static let hlsAttempts = 2
 
     init(server: Server, entityId: String) {
         self.server = server
@@ -53,21 +57,29 @@ final class TVCameraModel: ObservableObject {
         guard !Task.isCancelled else {
             return
         }
-        guard types.contains(.hls), let url = await hlsURL() else {
-            state = .picturesOnly
-            return
+        for _ in 0 ..< Self.hlsAttempts where types.contains(.hls) {
+            guard let url = await hlsURL() else {
+                break
+            }
+            await playOverHLS(url)
+            guard !Task.isCancelled else {
+                return
+            }
+            state = .connecting
         }
+        state = .picturesOnly
+    }
+
+    /// Returns when the stream is over, which a live one only is when it failed.
+    private func playOverHLS(_ url: URL) async {
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)
         player.play()
         state = .hls(player)
-        // A stream that stalled goes on from where it was, and so behind: it is sent to what is live.
-        for await _ in NotificationCenter.default.notifications(
-            named: AVPlayerItem.playbackStalledNotification,
-            object: item
-        ) {
-            await player.seek(to: .positiveInfinity)
-            player.play()
+        await TVCameraPlayback.follow(item, of: player)
+        player.pause()
+        if !Task.isCancelled {
+            Current.Log.error("Camera \(entityId) does not play over HLS: \(String(describing: item.error))")
         }
     }
 
@@ -166,10 +178,8 @@ final class TVCameraModel: ObservableObject {
                     "sdpMid": candidate.sdpMid ?? "0",
                     "sdpMLineIndex": candidate.sdpMLineIndex,
                 ])
-            case .connected:
-                if !isPlaying {
-                    state = .webRTC(peer)
-                }
+            case .started:
+                state = .webRTC(peer)
             case .failed:
                 guard isPlaying else {
                     throw TVCameraError.noConnection
@@ -211,8 +221,6 @@ final class TVCameraModel: ObservableObject {
             type: .webSocket(command),
             data: data.merging(["entity_id": entityId]) { $1 }
         )
-        return try await withCheckedThrowingContinuation { continuation in
-            server.connection.send(request) { continuation.resume(with: $0) }
-        }
+        return try await PendingRequest(timeout: Self.requestTimeout).value(of: request, on: server.connection)
     }
 }

@@ -62,4 +62,29 @@ struct ServerManagerTests {
             #expect(next.all.isEmpty)
         }
     }
+
+    /// The server may not answer, and what is left to end there does not need what the TV kept.
+    @Test func aServerIsForgottenBeforeItsSessionIsEnded() throws {
+        try withDefaults { defaults in
+            let servers = ServerManager(defaults: defaults, makeTokenStore: stores.store)
+            let server = servers.add(info, token: token)
+            let session = server.session()
+            servers.remove(server)
+            #expect(server.tokens.currentToken == nil)
+            #expect(session.currentToken == token)
+            #expect(ServerManager(defaults: defaults, makeTokenStore: stores.store).all.isEmpty)
+        }
+    }
+
+    @Test func serversAreLookedUpWhileOthersComeAndGo() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "ServerManagerTests-\(UUID().uuidString)"))
+        let servers = ServerManager(defaults: defaults, makeTokenStore: { _ in HAInMemoryTokenStore() })
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0 ..< 50 {
+                group.addTask { [info, token] in servers.remove(servers.add(info, token: token)) }
+                group.addTask { _ = servers.all.first?.identifier }
+            }
+        }
+        #expect(servers.all.isEmpty)
+    }
 }

@@ -29,13 +29,12 @@ final class TVSession: ObservableObject {
         guard let home else {
             return
         }
-        let server = home.server
+        let session = home.server.session()
         forget(home)
-        Task {
-            // The tokens are gone from the TV whatever the server answers.
-            await server.tokens.revoke()
-            servers.remove(server)
-        }
+        // The tokens are gone from the TV before the server is asked: it may not answer, and the app may
+        // not be there for long.
+        servers.remove(home.server)
+        Task { await session.revoke() }
     }
 
     private func show(_ server: Server) {

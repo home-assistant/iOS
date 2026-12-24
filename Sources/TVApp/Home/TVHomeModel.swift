@@ -58,6 +58,8 @@ final class TVHomeModel: ObservableObject {
     private var reloadTask: Task<Void, Never>?
     private var regenerateTask: Task<Void, Never>?
     private var connectionObserver: AnyCancellable?
+    private var reconnectionObserver: AnyCancellable?
+    private let isConnected: () -> Bool
     /// How long the server has been away, which decides when to say so.
     private let monitor: NativeHomeConnectionMonitor
     private var monitorObserver: AnyCancellable?
@@ -73,9 +75,12 @@ final class TVHomeModel: ObservableObject {
         Bundle.main.preferredLocalizations.first ?? "en"
     }
 
-    init(server: Server, monitor: NativeHomeConnectionMonitor? = nil) {
+    init(server: Server, monitor: NativeHomeConnectionMonitor? = nil, isConnected: (() -> Bool)? = nil) {
         let monitor = monitor ?? NativeHomeConnectionMonitor()
         self.server = server
+        self.isConnected = isConnected ?? {
+            if case .ready = server.connection.state { true } else { false }
+        }
         self.monitor = monitor
         self.loader = DashboardLoader(server: AppIntentDashboardServer(serverId: server.identifier.rawValue))
         self.context = DashboardContext(strings: .app, describer: icons.describer)
@@ -133,8 +138,18 @@ final class TVHomeModel: ObservableObject {
         await restore()
         follow()
         monitor.follow(server.connection)
-        await server.connect()
+        await connect()
         await reload()
+    }
+
+    /// Finds where the server is, and connects to it there. The user may have signed out by the time it is
+    /// found.
+    private func connect() async {
+        await server.findAddress()
+        guard hasStarted, !Task.isCancelled else {
+            return
+        }
+        server.connection.connect()
     }
 
     func stop() {
@@ -142,6 +157,7 @@ final class TVHomeModel: ObservableObject {
         reloadTask?.cancel()
         regenerateTask?.cancel()
         connectionObserver = nil
+        reconnectionObserver = nil
         monitor.stop()
         server.connection.disconnect()
         hasStarted = false
@@ -152,12 +168,12 @@ final class TVHomeModel: ObservableObject {
         guard hasStarted, case .disconnected = server.connection.state else {
             return
         }
-        await server.connect()
+        await connect()
     }
 
     /// Saves what is drawn for the next launch.
     func save() {
-        guard hasRegistries, !isStale else {
+        guard hasStarted, hasRegistries, !isStale else {
             return
         }
         let contents = DashboardCacheContents(
@@ -165,10 +181,7 @@ final class TVHomeModel: ObservableObject {
             dashboards: dashboardValues,
             entities: Array(context.states.all)
         )
-        let serverId = server.identifier.rawValue
-        Task.detached(priority: .utility) {
-            TVHomeCache.save(contents, serverId: serverId)
-        }
+        TVHomeCache.save(contents, serverId: server.identifier.rawValue)
     }
 
     private func follow() {
@@ -201,6 +214,11 @@ final class TVHomeModel: ObservableObject {
             .sink { [weak self] _ in
                 self?.connectionDidChange()
             }
+        // What was changed while the TV was away is not told afterwards: it is read again. The first time
+        // is the start's own.
+        reconnectionObserver = monitor.opened.dropFirst().sink { [weak self] in
+            self?.scheduleReload()
+        }
     }
 
     private func connectionDidChange() {
@@ -215,7 +233,7 @@ final class TVHomeModel: ObservableObject {
             // turns the connection down would be asked for ever.
             hasRenewedToken = true
             Task {
-                if await server.renewRejectedToken() {
+                if await server.renewRejectedToken(), hasStarted {
                     server.connection.connect()
                 }
             }
@@ -286,8 +304,7 @@ final class TVHomeModel: ObservableObject {
     }
 
     private func restore() async {
-        let serverId = server.identifier.rawValue
-        let saved = await Task.detached { TVHomeCache.load(serverId: serverId) }.value
+        let saved = await TVHomeCache.load(serverId: server.identifier.rawValue)
         guard let saved, home == nil else {
             return
         }
@@ -421,7 +438,9 @@ final class TVHomeModel: ObservableObject {
     private func run(_ action: @escaping () async throws -> Void) {
         // Not kept for later: a light that turns on by itself when the server is back, long after the
         // press, is worse than one that did not.
-        guard connectionPhase == .ready else {
+        // What the pages show of the connection is behind it by a moment, so it is the connection that is
+        // asked.
+        guard isConnected() else {
             alert = .failed(reason: L10n.NativeHome.Connection.disconnected(server.info.name))
             return
         }

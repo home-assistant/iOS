@@ -6,17 +6,28 @@ import HAKit
 ///
 /// HAKit keeps a request until there is a connection to send it on, and says nothing about one that
 /// is cancelled, so waiting for it alone could wait forever.
-final class PendingRequest: @unchecked Sendable {
-    private static let timeout: Duration = .seconds(30)
+public final class PendingRequest: @unchecked Sendable {
+    private let timeout: Duration
 
     private let lock = NSLock()
     private var continuation: CheckedContinuation<HAData, Error>?
     private var token: HACancellable?
     private var isOver = false
 
-    func value(of request: HARequest, on connection: HAConnection) async throws -> HAData {
-        let deadline = Task { [weak self] in
-            try await Task.sleep(for: Self.timeout)
+    public init(timeout: Duration = .seconds(30)) {
+        self.timeout = timeout
+    }
+
+    public func value(of request: HARequest, on connection: HAConnection) async throws -> HAData {
+        try await value { connection.send(request, completion: $0) }
+    }
+
+    /// - Parameter send: Sends the request, and hands back what takes it back.
+    func value(
+        sending send: @escaping @MainActor (@escaping (Result<HAData, HAError>) -> Void) -> HACancellable
+    ) async throws -> HAData {
+        let deadline = Task { [weak self, timeout] in
+            try await Task.sleep(for: timeout)
             self?.finish(.failure(URLError(.timedOut)))
         }
         defer { deadline.cancel() }
@@ -33,10 +44,20 @@ final class PendingRequest: @unchecked Sendable {
                 // HAKit numbers its messages as they are sent, and the server drops one whose number
                 // is not higher than the last: sends are kept to one thread.
                 Task { @MainActor in
-                    let token = connection.send(request) { result in
+                    // Given up on before it was its turn: sent now, it would be carried out all the same.
+                    guard !self.lock.withLock({ self.isOver }) else {
+                        return
+                    }
+                    let token = send { result in
                         self.finish(result.mapError { $0 as Error })
                     }
-                    self.lock.withLock { self.token = token }
+                    let isOver = self.lock.withLock {
+                        self.token = token
+                        return self.isOver
+                    }
+                    if isOver {
+                        token.cancel()
+                    }
                 }
             }
         } onCancel: {

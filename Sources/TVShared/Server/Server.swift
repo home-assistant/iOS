@@ -15,10 +15,12 @@ public final class Server {
     public let identifier: Identifier
     public let info: ServerInfo
     public let tokens: HATokenManager
-    /// The connection everything is asked and followed over. It is opened by ``connect()``.
+    /// The connection everything is asked and followed over. Whoever shows the server opens it, once
+    /// ``findAddress()`` has found where the server is.
     public let connection: HAConnection
 
     private let address: ServerAddress
+    private let transport: HAAuthTransport
 
     init(
         identifier: Identifier,
@@ -38,6 +40,7 @@ public final class Server {
         self.identifier = identifier
         self.info = info
         self.address = address
+        self.transport = transport
         self.tokens = tokens
         self.connection = HAKit.connection(
             configuration: HAConnectionConfiguration(
@@ -62,12 +65,6 @@ public final class Server {
         address.current
     }
 
-    /// Finds the address the server answers at, and connects to it.
-    public func connect() async {
-        await findAddress()
-        await MainActor.run { connection.connect() }
-    }
-
     /// Finds the address the server answers at, which the connection's next attempt then uses.
     public func findAddress() async {
         await address.resolve()
@@ -85,6 +82,17 @@ public final class Server {
             tokens.handleAccessTokenRejected(token.accessToken)
         }
         return await (try? tokens.validToken()) != nil
+    }
+
+    /// The TV's session as it is now, apart from what the TV keeps of it: what is left to end on the
+    /// server once the TV has forgotten its tokens.
+    public func session() -> HATokenManager {
+        HATokenManager(
+            serverURL: { [address] in address.current },
+            client: HAAuthClient(clientID: info.clientID, redirectURI: ""),
+            store: HAInMemoryTokenStore(token: tokens.currentToken),
+            transport: transport
+        )
     }
 
     /// A request for something the server serves, signed in as the TV.

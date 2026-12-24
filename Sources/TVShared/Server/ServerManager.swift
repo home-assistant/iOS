@@ -17,7 +17,13 @@ public final class ServerManager {
 
     private let defaults: UserDefaults
     private let makeTokenStore: MakeTokenStore
-    public private(set) var all: [Server] = []
+    /// The servers are looked up by the dashboards' requests, from any thread, while the user signs out.
+    private let lock = NSLock()
+    private var servers: [Server] = []
+
+    public var all: [Server] {
+        lock.withLock { servers }
+    }
 
     public init(
         defaults: UserDefaults = .standard,
@@ -31,7 +37,7 @@ public final class ServerManager {
             .flatMap { try? JSONDecoder().decode([Record].self, from: $0) } ?? []
         // A server whose tokens are gone (the keychain does not come along in a transfer to another
         // Apple TV) is one to sign in to again.
-        self.all = records.compactMap { record in
+        self.servers = records.compactMap { record in
             let store = makeTokenStore(record.identifier)
             guard store.read()?.refreshToken.isEmpty == false else {
                 return nil
@@ -46,20 +52,22 @@ public final class ServerManager {
         let store = makeTokenStore(identifier)
         store.update { $0 = token }
         let server = Server(identifier: identifier, info: info, tokenStore: store)
-        all.append(server)
-        save()
+        update { $0.append(server) }
         return server
     }
 
-    /// Forgets a server and its tokens. Ending the session on the server is ``HATokenManager/revoke()``.
+    /// Forgets a server and its tokens. Ending the session on the server is
+    /// ``Server/session()``'s.
     public func remove(_ server: Server) {
         makeTokenStore(server.identifier).update { $0 = nil }
-        all.removeAll { $0.identifier == server.identifier }
-        save()
+        update { $0.removeAll { $0.identifier == server.identifier } }
     }
 
-    private func save() {
-        let records = all.map { Record(identifier: $0.identifier, info: $0.info) }
-        defaults.set(try? JSONEncoder().encode(records), forKey: Self.defaultsKey)
+    private func update(_ change: (inout [Server]) -> Void) {
+        lock.withLock {
+            change(&servers)
+            let records = servers.map { Record(identifier: $0.identifier, info: $0.info) }
+            defaults.set(try? JSONEncoder().encode(records), forKey: Self.defaultsKey)
+        }
     }
 }
