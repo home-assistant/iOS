@@ -22555,6 +22555,8 @@ public enum L10n {
       public enum DashboardsSection {
         /// The first four entries are the tabs, the rest are listed in More. Drag to reorder.
         public static var footerFourTabs: String { return L10n.tr("Localizable", "tab_bar.customize.dashboards_section.footer_four_tabs") }
+        /// The first four entries are the tabs, the rest are listed in More. Swipe left on a dashboard to hide it.
+        public static var footerSwipeToHide: String { return L10n.tr("Localizable", "tab_bar.customize.dashboards_section.footer_swipe_to_hide") }
         /// Dashboards
         public static var header: String { return L10n.tr("Localizable", "tab_bar.customize.dashboards_section.header") }
       }
