@@ -72,6 +72,9 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var themeColorScheme: ColorScheme?
     /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
     var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
+    /// The sidebar or the page that is opened on was changed from one of the app's pages: whoever
+    /// lists the sidebar's pages reads them again.
+    var onSidebarChanged: (() -> Void)?
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]

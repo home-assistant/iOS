@@ -5440,6 +5440,1200 @@ public enum L10n {
       /// Stop
       public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
     }
+    public enum Dashboards {
+      public enum Common {
+        /// Add
+        public static var add: String { return L10n.tr("Localizable", "native_home.dashboards.common.add") }
+        /// Back
+        public static var back: String { return L10n.tr("Localizable", "native_home.dashboards.common.back") }
+        /// Cancel
+        public static var cancel: String { return L10n.tr("Localizable", "native_home.dashboards.common.cancel") }
+        /// Close
+        public static var close: String { return L10n.tr("Localizable", "native_home.dashboards.common.close") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.dashboards.common.delete") }
+        /// Edit
+        public static var edit: String { return L10n.tr("Localizable", "native_home.dashboards.common.edit") }
+        /// Something went wrong while loading.
+        public static var failedToLoad: String { return L10n.tr("Localizable", "native_home.dashboards.common.failed_to_load") }
+        /// Menu
+        public static var menu: String { return L10n.tr("Localizable", "native_home.dashboards.common.menu") }
+        /// Next
+        public static var next: String { return L10n.tr("Localizable", "native_home.dashboards.common.next") }
+        /// OK
+        public static var ok: String { return L10n.tr("Localizable", "native_home.dashboards.common.ok") }
+        /// Remove
+        public static var remove: String { return L10n.tr("Localizable", "native_home.dashboards.common.remove") }
+        /// Reset
+        public static var reset: String { return L10n.tr("Localizable", "native_home.dashboards.common.reset") }
+        /// Save
+        public static var save: String { return L10n.tr("Localizable", "native_home.dashboards.common.save") }
+        /// Unknown error
+        public static var unknownError: String { return L10n.tr("Localizable", "native_home.dashboards.common.unknown_error") }
+      }
+      public enum Energy {
+        /// Learn more
+        public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.learn_more") }
+        /// Leave
+        public static var leave: String { return L10n.tr("Localizable", "native_home.dashboards.energy.leave") }
+        /// Back
+        public static var setupBack: String { return L10n.tr("Localizable", "native_home.dashboards.energy.setup_back") }
+        /// Show me my energy dashboard!
+        public static var setupDone: String { return L10n.tr("Localizable", "native_home.dashboards.energy.setup_done") }
+        /// Next
+        public static var setupNext: String { return L10n.tr("Localizable", "native_home.dashboards.energy.setup_next") }
+        /// You must select at least one statistic to finish setting up your Energy dashboard.
+        public static var setupNothingSelectedDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.setup_nothing_selected_description") }
+        /// No statistics selected
+        public static var setupNothingSelectedTitle: String { return L10n.tr("Localizable", "native_home.dashboards.energy.setup_nothing_selected_title") }
+        /// Step %1$li of %2$li
+        public static func setupStep(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.energy.setup_step", p1, p2)
+        }
+        /// Unsaved changes will be lost.
+        public static var unsavedConfirmText: String { return L10n.tr("Localizable", "native_home.dashboards.energy.unsaved_confirm_text") }
+        /// Leave editor?
+        public static var unsavedConfirmTitle: String { return L10n.tr("Localizable", "native_home.dashboards.energy.unsaved_confirm_title") }
+        public enum Issues {
+          public enum EntityGasPriceUnitMismatch {
+            /// Use a price per energy unit (such as kWh) for a gas sensor that measures energy, or a price per volume unit (such as m³) for a gas sensor that measures volume. Until then, the gas cost is not calculated. The following price entities do not match the unit of their gas sensor:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_gas_price_unit_mismatch.description") }
+            /// Gas price unit does not match the gas sensor
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_gas_price_unit_mismatch.title") }
+          }
+          public enum EntityNegativeState {
+            /// The following entities have a negative state while a positive state is expected:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_negative_state.description") }
+            /// Entity has a negative state
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_negative_state.title") }
+          }
+          public enum EntityNotDefined {
+            /// Check the integration or your configuration that provides:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_not_defined.description") }
+            /// Entity not defined
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_not_defined.title") }
+          }
+          public enum EntityStateClassMeasurementNoLastReset {
+            /// The following entities have state class 'measurement' but 'last_reset' is missing:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_state_class_measurement_no_last_reset.description") }
+            /// Last reset missing
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_state_class_measurement_no_last_reset.title") }
+          }
+          public enum EntityStateNonNumeric {
+            /// The following entities have a state that cannot be parsed as a number:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_state_non_numeric.description") }
+            /// Entity has non-numeric state
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_state_non_numeric.title") }
+          }
+          public enum EntityUnavailable {
+            /// The state of these configured entities are currently not available:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unavailable.description") }
+            /// Entity unavailable
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unavailable.title") }
+          }
+          public enum EntityUnexpectedDeviceClass {
+            /// The following entities do not have the expected device class:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_device_class.description") }
+            /// Unexpected device class
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_device_class.title") }
+          }
+          public enum EntityUnexpectedStateClass {
+            /// The following entities do not have the expected state class:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_state_class.description") }
+            /// Unexpected state class
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_state_class.title") }
+          }
+          public enum EntityUnexpectedUnitEnergy {
+            /// The following entities do not have an expected unit of measurement (either of {energy_units}):
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_energy.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_energy.title") }
+          }
+          public enum EntityUnexpectedUnitEnergyPrice {
+            /// The following entities do not have an expected unit of measurement {price_units}:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_energy_price.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_energy_price.title") }
+          }
+          public enum EntityUnexpectedUnitGas {
+            /// The following entities do not have an expected unit of measurement (either of {energy_units} for an energy sensor or either of {gas_units} for a gas sensor):
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_gas.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_gas.title") }
+          }
+          public enum EntityUnexpectedUnitGasPrice {
+            /// The following entities do not have an expected unit of measurement {price_units}:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_gas_price.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_gas_price.title") }
+          }
+          public enum EntityUnexpectedUnitVolumeFlowRate {
+            /// The following entities do not have an expected unit of measurement (either of {flow_rate_units}):
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_volume_flow_rate.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_volume_flow_rate.title") }
+          }
+          public enum EntityUnexpectedUnitWater {
+            /// The following entities do not have the expected unit of measurement (either of {water_units}):
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_water.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_water.title") }
+          }
+          public enum EntityUnexpectedUnitWaterPrice {
+            /// The following entities do not have an expected unit of measurement {price_units}:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_water_price.description") }
+            /// Unexpected unit of measurement
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.entity_unexpected_unit_water_price.title") }
+          }
+          public enum RecorderUntracked {
+            /// Home Assistant Recorder has been configured to exclude these configured entities:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.recorder_untracked.description") }
+            /// Entity not tracked
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.recorder_untracked.title") }
+          }
+          public enum StatisticsNotDefined {
+            /// Some entities currently have no statistics metadata. If these are newly created, it may take up to 5 minutes for this to be generated for the following entities:
+            public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.statistics_not_defined.description") }
+            /// Statistics not defined
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.issues.statistics_not_defined.title") }
+          }
+        }
+        public enum Units {
+          /// Wh, kWh, MWh, GWh, cal, kcal, Mcal, Gcal, J, kJ, MJ, GJ
+          public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.energy") }
+          /// mW, W, kW, MW, GW, TW, BTU/h
+          public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.power") }
+          /// L, mL, gal, fl. oz., m³, ft³, CCF, MCF
+          public static var volume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.volume") }
+          /// m³/h, m³/min, m³/s, ft³/min, L/h, L/min, L/s, gal/h, gal/min, gal/d, mL/s
+          public static var volumeFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.volume_flow_rate") }
+        }
+        public enum Words {
+          /// Energy
+          public static var caption: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.caption") }
+          /// Are you sure you want to remove this integration? It will remove the entities it provides
+          public static var deleteIntegration: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.delete_integration") }
+          /// Are you sure you want to remove this source?
+          public static var deleteSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.delete_source") }
+          /// Monitor your energy production and consumption
+          public static var description: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.description") }
+          /// After setting up a new device, it can take up to 2 hours for new data to arrive in your energy dashboard.
+          public static var newDeviceInfo: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.new_device_info") }
+          /// Failed to save config: {error}
+          public static var saveConfigFailed: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.save_config_failed") }
+          /// Unsaved changes will be lost.
+          public static var unsavedConfirmText: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.unsaved_confirm_text") }
+          /// Leave editor?
+          public static var unsavedConfirmTitle: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.unsaved_confirm_title") }
+          public enum Battery {
+            /// Add battery system
+            public static var addBatterySystem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.add_battery_system") }
+            /// Battery systems
+            public static var batterySystems: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.battery_systems") }
+            /// Remove battery system
+            public static var deleteBatterySystem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.delete_battery_system") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.learn_more") }
+            /// If you have a battery system, you can configure it to monitor how much energy was stored and used from your battery.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.sub") }
+            /// Home battery storage
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.title") }
+            public enum Dialog {
+              /// Battery capacity
+              public static var capacity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity") }
+              /// Usable battery capacity in kWh. Used to weight the combined state of charge when you have multiple batteries of different sizes.
+              public static var capacityHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity_helper") }
+              /// Enter manually
+              public static var capacityManual: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity_manual") }
+              /// Battery capacity sensor
+              public static var capacitySensor: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity_sensor") }
+              /// Sensor reporting usable battery capacity in Wh, kWh, or MWh. Use total capacity, not remaining energy or lifetime charged energy. Used to weight the combined state of charge.
+              public static var capacitySensorHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity_sensor_helper") }
+              /// Use a sensor
+              public static var capacityUseSensor: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.capacity_use_sensor") }
+              /// {name} charged energy
+              public static var chargedEnergyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.charged_energy_name") }
+              /// {name} charge power
+              public static var chargedPowerName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.charged_power_name") }
+              /// Pick an energy sensor for this power sensor.
+              public static var directionEnergyNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.direction_energy_needed") }
+              /// Leave empty if this never happens.
+              public static var directionHint: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.direction_hint") }
+              /// {name} discharged energy
+              public static var dischargedEnergyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.discharged_energy_name") }
+              /// {name} discharge power
+              public static var dischargedPowerName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.discharged_power_name") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.display_name") }
+              /// Pick a sensor that measures the electricity flowing into the battery in either of {unit}.
+              public static var energyHelperInto: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_helper_into") }
+              /// Pick a sensor that measures the electricity flowing out of the battery in either of {unit}.
+              public static var energyHelperOut: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_helper_out") }
+              /// Energy charged into the battery
+              public static var energyIntoBattery: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_into_battery") }
+              /// Energy discharged from the battery
+              public static var energyOutOfBattery: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_out_of_battery") }
+              /// To track your battery, you need sensors for the energy charged into and discharged from it.
+              public static var energySensorsNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_sensors_needed") }
+              /// To track your battery, you need an energy sensor for each direction with a power sensor.
+              public static var energySensorsNeededDirections: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.energy_sensors_needed_directions") }
+              /// Configure battery system
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.header") }
+              /// Currently using entity {entity}
+              public static var helperSensorInUse: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.helper_sensor_in_use") }
+              /// Home Assistant will create a derived sensor entity for this option.
+              public static var helperSensorNote: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.helper_sensor_note") }
+              /// What does your battery measure?
+              public static var measurement: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement") }
+              /// Separately for grid, solar, and home
+              public static var measurementDirections: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_directions") }
+              /// Separate sensors for charging from the grid and from solar, and for discharging to the home and to the grid.
+              public static var measurementDirectionsDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_directions_description") }
+              /// Pick at least one sensor for charging and one for discharging.
+              public static var measurementDirectionsHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_directions_helper") }
+              /// Some batteries only measure the electricity that goes in and comes out. Others also measure where it comes from (grid or solar) and where it goes (home or grid). Check your battery's sensors and pick what they measure.
+              public static var measurementIntro: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_intro") }
+              /// Only total in and out
+              public static var measurementTotal: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_total") }
+              /// One sensor for electricity going into the battery and one for electricity coming out.
+              public static var measurementTotalDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.measurement_total_description") }
+              /// Battery power
+              public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.power") }
+              /// Discharge power
+              public static var powerFrom: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.power_from") }
+              /// Pick a sensor which measures the electricity flowing into and out of the battery in either of {unit}. Positive values indicate discharging the battery, negative values indicate charging the battery.
+              public static var powerHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.power_helper") }
+              /// Charge power
+              public static var powerTo: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.power_to") }
+              /// Type of power measurement
+              public static var sensorType: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.sensor_type") }
+              /// Power sensors show the rate of energy flow (in watts), while energy sensors show total usage (in kWh). Adding a power sensor enables real-time monitoring.
+              public static var sensorTypePara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.sensor_type_para") }
+              /// Battery state of charge sensor
+              public static var stateOfCharge: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.state_of_charge") }
+              /// Sensor reporting battery state of charge as %%.
+              public static var stateOfChargeHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.state_of_charge_helper") }
+              /// Inverted
+              public static var typeInverted: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.type_inverted") }
+              /// Positive values indicate charging, negative values indicate discharging.
+              public static var typeInvertedDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.type_inverted_description") }
+              /// No power sensor
+              public static var typeNone: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.type_none") }
+              /// Standard
+              public static var typeStandard: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.type_standard") }
+              /// Two sensors
+              public static var typeTwoSensors: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.type_two_sensors") }
+              public enum Directions {
+                public enum FromGrid {
+                  /// Energy charged from the grid
+                  public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.energy") }
+                  /// {name} energy charged from grid
+                  public static var energyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.energy_name") }
+                  /// Pick a sensor that measures the electricity flowing from the grid into the battery in either of {unit}.
+                  public static var helper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.helper") }
+                  /// Your grid import isn't set up. Add it under Electricity grid, so the energy dashboard can show where this energy comes from.
+                  public static var missingSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.missing_source") }
+                  /// Charging power from the grid
+                  public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.power") }
+                  /// Charging from the grid
+                  public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_grid.title") }
+                }
+                public enum FromSolar {
+                  /// Energy charged from solar
+                  public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.energy") }
+                  /// {name} energy charged from solar
+                  public static var energyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.energy_name") }
+                  /// Pick a sensor that measures the electricity flowing from solar into the battery in either of {unit}.
+                  public static var helper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.helper") }
+                  /// Your solar panels aren't set up. Add them under Solar panels, so the energy dashboard can show where this energy comes from.
+                  public static var missingSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.missing_source") }
+                  /// Charging power from solar
+                  public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.power") }
+                  /// Charging from solar
+                  public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.from_solar.title") }
+                }
+                public enum ToGrid {
+                  /// Energy discharged to the grid
+                  public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.energy") }
+                  /// {name} energy discharged to grid
+                  public static var energyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.energy_name") }
+                  /// Pick a sensor that measures the electricity flowing out of the battery to the grid in either of {unit}.
+                  public static var helper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.helper") }
+                  /// Your grid export isn't set up. Add it under Electricity grid, so the energy dashboard can show where this energy goes.
+                  public static var missingSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.missing_source") }
+                  /// Discharging power to the grid
+                  public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.power") }
+                  /// Discharging to the grid
+                  public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_grid.title") }
+                }
+                public enum ToHome {
+                  /// Energy discharged to the home
+                  public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_home.energy") }
+                  /// {name} energy discharged to home
+                  public static var energyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_home.energy_name") }
+                  /// Pick a sensor that measures the electricity flowing out of the battery to the home in either of {unit}.
+                  public static var helper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_home.helper") }
+                  /// Discharging power to the home
+                  public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_home.power") }
+                  /// Discharging to the home
+                  public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.dialog.directions.to_home.title") }
+                }
+              }
+            }
+            public enum Summary {
+              /// Charges from grid
+              public static var chargesFromGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.charges_from_grid") }
+              /// Charges from grid and solar
+              public static var chargesFromGridAndSolar: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.charges_from_grid_and_solar") }
+              /// Charges from solar
+              public static var chargesFromSolar: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.charges_from_solar") }
+              /// {charge} · {discharge}
+              public static var directions: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.directions") }
+              /// Discharges to grid
+              public static var dischargesToGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.discharges_to_grid") }
+              /// Discharges to home
+              public static var dischargesToHome: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.discharges_to_home") }
+              /// Discharges to home and grid
+              public static var dischargesToHomeAndGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.battery.summary.discharges_to_home_and_grid") }
+            }
+          }
+          public enum DeviceConsumption {
+            /// Add device
+            public static var addDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.add_device") }
+            /// Pick entity to track energy of
+            public static var addStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.add_stat") }
+            /// Devices
+            public static var devices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.devices") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.learn_more") }
+            /// Tracking energy for
+            public static var selectedStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.selected_stat") }
+            /// Tracking the energy usage of individual devices allows Home Assistant to break down your energy usage by device.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.sub") }
+            /// Individual electrical devices
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.title") }
+            public enum Dialog {
+              /// Device energy consumption
+              public static var deviceConsumptionEnergy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.device_consumption_energy") }
+              /// Device power consumption
+              public static var deviceConsumptionPower: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.device_consumption_power") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.display_name") }
+              /// To track this device, you need an energy sensor.
+              public static var energySensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.energy_sensor_needed") }
+              /// Add a device
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.header") }
+              /// Upstream device
+              public static var includedInDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.included_in_device") }
+              /// If this device is already counted by another device (such as a smart switch measured by a smart breaker), selecting the upstream device prevents duplicate energy tracking.
+              public static var includedInDeviceHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.included_in_device_helper") }
+              /// No eligible upstream devices
+              public static var noUpstreamDevices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.no_upstream_devices") }
+              /// Select the sensor that measures the device's electricity usage in either of {unit}.
+              public static var selectedStatIntro: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption.dialog.selected_stat_intro") }
+            }
+          }
+          public enum DeviceConsumptionGas {
+            /// Add device
+            public static var addDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.add_device") }
+            /// Devices
+            public static var devices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.devices") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.learn_more") }
+            /// Tracking the gas usage of individual devices allows Home Assistant to break down your gas usage by device.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.sub") }
+            /// Individual gas devices
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.title") }
+            public enum Dialog {
+              /// Device gas consumption
+              public static var deviceConsumptionGas: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.device_consumption_gas") }
+              /// Device gas flow rate
+              public static var deviceConsumptionGasFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.device_consumption_gas_flow_rate") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.display_name") }
+              /// Your gas sources measure energy, which a flow rate cannot provide, so pick a gas sensor above.
+              public static var flowRateEnergySources: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.flow_rate_energy_sources") }
+              /// Home Assistant cannot calculate the gas volume from this flow rate, so pick a gas sensor above.
+              public static var flowRateNoVolume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.flow_rate_no_volume") }
+              /// To track this device, you need a gas sensor.
+              public static var gasSensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.gas_sensor_needed") }
+              /// Add a gas device
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.header") }
+              /// Upstream device
+              public static var includedInDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.included_in_device") }
+              /// If this device is already counted by another device (such as a gas meter measured by the main gas supply), selecting the upstream device prevents duplicate gas tracking.
+              public static var includedInDeviceHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.included_in_device_helper") }
+              /// No eligible upstream devices
+              public static var noUpstreamDevices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.no_upstream_devices") }
+              /// Select the gas sensor that measures the device's gas consumption in either of {unit}.
+              public static var selectedStatIntro: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_gas.dialog.selected_stat_intro") }
+            }
+          }
+          public enum DeviceConsumptionHeat {
+            /// Add device
+            public static var addDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.add_device") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.learn_more") }
+            /// Tracking the heat usage of individual devices allows Home Assistant to break down your heat usage by device.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.sub") }
+            /// Individual heat devices
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.title") }
+            public enum Dialog {
+              /// Device heat consumption
+              public static var deviceConsumptionEnergy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.device_consumption_energy") }
+              /// Device heat power
+              public static var deviceConsumptionPower: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.device_consumption_power") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.display_name") }
+              /// To track this device, you need an energy sensor.
+              public static var energySensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.energy_sensor_needed") }
+              /// Add a heat device
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.header") }
+              /// Upstream device
+              public static var includedInDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.included_in_device") }
+              /// If this device is already counted by another device (such as a radiator measured by a heat meter), selecting the upstream device prevents duplicate heat tracking.
+              public static var includedInDeviceHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.included_in_device_helper") }
+              /// No eligible upstream devices
+              public static var noUpstreamDevices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.no_upstream_devices") }
+              /// Select the sensor that measures the device's heat usage in either of {unit}.
+              public static var selectedStatIntro: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_heat.dialog.selected_stat_intro") }
+            }
+          }
+          public enum DeviceConsumptionWater {
+            /// Add device
+            public static var addDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.add_device") }
+            /// Devices
+            public static var devices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.devices") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.learn_more") }
+            /// Tracking the water usage of individual devices allows Home Assistant to break down your water usage by device.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.sub") }
+            /// Individual water devices
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.title") }
+            public enum Dialog {
+              /// Device water consumption
+              public static var deviceConsumptionWater: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.device_consumption_water") }
+              /// Device water flow rate
+              public static var deviceConsumptionWaterFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.device_consumption_water_flow_rate") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.display_name") }
+              /// Home Assistant cannot calculate the water volume from this flow rate, so pick a water sensor above.
+              public static var flowRateNoVolume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.flow_rate_no_volume") }
+              /// Add a water device
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.header") }
+              /// Upstream device
+              public static var includedInDevice: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.included_in_device") }
+              /// If this device is already counted by another device (such as a water meter measured by the main water supply), selecting the upstream device prevents duplicate water tracking.
+              public static var includedInDeviceHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.included_in_device_helper") }
+              /// No eligible upstream devices
+              public static var noUpstreamDevices: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.no_upstream_devices") }
+              /// Select the water sensor that measures the device's water consumption in either of {unit}.
+              public static var selectedStatIntro: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.selected_stat_intro") }
+              /// To track this device, you need a water sensor.
+              public static var waterSensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.device_consumption_water.dialog.water_sensor_needed") }
+            }
+          }
+          public enum FixedCosts {
+            /// Add fixed cost
+            public static var addFixedCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.add_fixed_cost") }
+            /// {name} will be permanently deleted.
+            public static var deleteConfirmText: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.delete_confirm_text") }
+            /// Delete fixed cost?
+            public static var deleteConfirmTitle: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.delete_confirm_title") }
+            /// Delete fixed cost
+            public static var deleteFixedCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.delete_fixed_cost") }
+            /// Track costs that don't depend on how much you use, like a standing charge. Each one is added at the start of its period.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.sub") }
+            /// Fixed costs
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.title") }
+            public enum AmountPerPeriod {
+              /// {amount} per day
+              public static var day: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.amount_per_period.day") }
+              /// {amount} per month
+              public static var month: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.amount_per_period.month") }
+              /// {amount} per year
+              public static var year: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.amount_per_period.year") }
+            }
+            public enum Dialog {
+              /// Use an entity with the current amount
+              public static var amountEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_entity") }
+              /// The state of this entity is the amount for each period. Its unit must be `{currency}` or `{currency}/{period}`.
+              public static var amountEntityHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_entity_helper") }
+              /// Entity with the current amount
+              public static var amountEntityLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_entity_label") }
+              /// Use a fixed amount
+              public static var amountNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_number") }
+              /// Use a negative amount for a rebate or credit.
+              public static var amountNumberHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_number_helper") }
+              /// Fixed amount
+              public static var amountNumberLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_number_label") }
+              /// Amount
+              public static var amountType: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.amount_type") }
+              /// Configure fixed cost
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.header") }
+              /// Name
+              public static var name: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.name") }
+              /// Period
+              public static var period: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.period") }
+              /// Every day
+              public static var periodDay: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.period_day") }
+              /// The amount is added at the start of each period, for example at midnight for a daily cost or on the first of the month for a monthly cost.
+              public static var periodHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.period_helper") }
+              /// Every month
+              public static var periodMonth: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.period_month") }
+              /// Every year
+              public static var periodYear: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.fixed_costs.dialog.period_year") }
+            }
+          }
+          public enum Gas {
+            /// Add gas source
+            public static var addGasSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.add_gas_source") }
+            /// Remove gas source
+            public static var deleteGasSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.delete_gas_source") }
+            /// Gas consumption
+            public static var gasConsumption: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.gas_consumption") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.learn_more") }
+            /// Let Home Assistant monitor your gas usage.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.sub") }
+            /// Gas consumption
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.title") }
+            public enum Dialog {
+              /// Use an entity with current price
+              public static var costEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_entity") }
+              /// Any entity with a unit of `{currency}/(valid {class} unit)` (like `{currency}/{unit1}` or `{currency}/{unit2}`) may be used and will be automatically converted.
+              public static var costEntityHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_entity_helper") }
+              /// energy
+              public static var costEntityHelperEnergy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_entity_helper_energy") }
+              /// volume
+              public static var costEntityHelperVolume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_entity_helper_volume") }
+              /// Entity with the current price
+              public static var costEntityInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_entity_input") }
+              /// Use a static price
+              public static var costNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_number") }
+              /// Use a static price
+              public static var costNumberInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_number_input") }
+              /// Select how Home Assistant should keep track of the costs of the consumed gas.
+              public static var costPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_para") }
+              /// Use an entity tracking the total costs
+              public static var costStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_stat") }
+              /// Entity with the total costs
+              public static var costStatInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_stat_input") }
+              /// Cost tracking
+              public static var costTracking: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.cost_tracking") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.display_name") }
+              /// Pick a sensor which measures gas consumption in either of {unit}.
+              public static var entityPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.entity_para") }
+              /// Your gas sources measure energy, which a flow rate cannot provide, so pick a gas sensor above.
+              public static var flowRateEnergySources: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.flow_rate_energy_sources") }
+              /// Home Assistant cannot calculate the gas volume from this flow rate, so pick a gas sensor above.
+              public static var flowRateNoVolume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.flow_rate_no_volume") }
+              /// Optionally pick a sensor which measures the gas flow rate in either of {unit}.
+              public static var flowRatePara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.flow_rate_para") }
+              /// Gas flow rate
+              public static var gasFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.gas_flow_rate") }
+              /// To track your gas consumption, you need a gas sensor.
+              public static var gasSensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.gas_sensor_needed") }
+              /// Gas consumption
+              public static var gasUsage: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.gas_usage") }
+              /// Configure gas consumption
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.header") }
+              /// Do not track costs
+              public static var noCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.no_cost") }
+              /// Note: It is not possible to add both sensors measuring a volume of gas and sensors measuring the amount of energy contained in the gas.
+              public static var notePara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.note_para") }
+              /// Gas consumption is measured either as the volume of gas that flows to your home or as the amount of energy contained in the gas.
+              public static var paragraph: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.gas.dialog.paragraph") }
+            }
+          }
+          public enum Grid {
+            /// Add Electricity Maps integration
+            public static var addCo2Signal: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.add_co2_signal") }
+            /// Add grid connection
+            public static var addConnection: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.add_connection") }
+            /// Delete grid connection
+            public static var deleteConnection: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.delete_connection") }
+            /// Grid carbon footprint
+            public static var gridCarbonFootprint: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.grid_carbon_footprint") }
+            /// Grid connections
+            public static var gridConnections: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.grid_connections") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.learn_more") }
+            /// Remove Electricity Maps integration
+            public static var removeCo2Signal: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.remove_co2_signal") }
+            /// Configure the amount of energy that you consume from the grid and, if you produce energy, give back to the grid. This allows Home Assistant to track your whole home energy usage.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.sub") }
+            /// Electricity grid
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.title") }
+            public enum Dialog {
+              /// Use an entity with current rate
+              public static var compensationEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_entity") }
+              /// Entity with the current rate
+              public static var compensationEntityLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_entity_label") }
+              /// Use a static rate
+              public static var compensationNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_number") }
+              /// Rate
+              public static var compensationNumberLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_number_label") }
+              /// Use an entity tracking the total compensation
+              public static var compensationStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_stat") }
+              /// Entity with the total compensation
+              public static var compensationStatLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.compensation_stat_label") }
+              /// Use an entity with current price
+              public static var costEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_entity") }
+              /// Entity with the current price
+              public static var costEntityLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_entity_label") }
+              /// Use a static price
+              public static var costNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_number") }
+              /// Price
+              public static var costNumberLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_number_label") }
+              /// Use an entity tracking the total costs
+              public static var costStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_stat") }
+              /// Entity with the total costs
+              public static var costStatLabel: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.cost_stat_label") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.display_name") }
+              /// Energy
+              public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy") }
+              /// Energy imported from grid
+              public static var energyFromGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy_from_grid") }
+              /// Pick a sensor which measures grid import in either of {unit}.
+              public static var energyFromHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy_from_helper") }
+              /// To track the energy you import and export, you need energy sensors.
+              public static var energySensorsNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy_sensors_needed") }
+              /// Energy exported to grid
+              public static var energyToGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy_to_grid") }
+              /// Pick a sensor which measures grid export in either of {unit}.
+              public static var energyToHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.energy_to_helper") }
+              /// Export compensation
+              public static var exportCompensation: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.export_compensation") }
+              /// Do you get money back when you export energy to the grid?
+              public static var exportCompensationPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.export_compensation_para") }
+              /// {name} exported energy
+              public static var exportedEnergyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.exported_energy_name") }
+              /// {name} export power
+              public static var exportedPowerName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.exported_power_name") }
+              /// Configure grid connection
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.header") }
+              /// Currently using entity {entity}
+              public static var helperSensorInUse: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.helper_sensor_in_use") }
+              /// Home Assistant will create a derived sensor entity for this option.
+              public static var helperSensorNote: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.helper_sensor_note") }
+              /// Cost tracking
+              public static var importCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.import_cost") }
+              /// Select how Home Assistant should keep track of the costs of the imported energy.
+              public static var importCostPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.import_cost_para") }
+              /// {name} imported energy
+              public static var importedEnergyName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.imported_energy_name") }
+              /// {name} import power
+              public static var importedPowerName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.imported_power_name") }
+              /// Do not track compensation
+              public static var noCompensationTracking: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.no_compensation_tracking") }
+              /// Do not track costs
+              public static var noCostTracking: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.no_cost_tracking") }
+              /// Power measurement
+              public static var power: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.power") }
+              /// Power imported from grid
+              public static var powerFrom: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.power_from") }
+              /// Pick a sensor which measures grid power in either of {unit}.
+              public static var powerHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.power_helper") }
+              /// Power sensor
+              public static var powerStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.power_stat") }
+              /// Power exported to grid
+              public static var powerTo: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.power_to") }
+              /// Type of power measurement
+              public static var sensorType: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.sensor_type") }
+              /// Power sensors show the rate of energy flow (in watts), while energy sensors show total usage (in kWh). Adding a power sensor enables real-time monitoring.
+              public static var sensorTypePara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.sensor_type_para") }
+              /// Inverted
+              public static var typeInverted: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.type_inverted") }
+              /// Positive values indicate exporting to the grid, negative values indicate importing from the grid.
+              public static var typeInvertedDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.type_inverted_description") }
+              /// No power sensor
+              public static var typeNone: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.type_none") }
+              /// Standard
+              public static var typeStandard: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.type_standard") }
+              /// Two sensors
+              public static var typeTwoSensors: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.dialog.type_two_sensors") }
+            }
+            public enum FlowDialog {
+              public enum From {
+                /// Use an entity with current price
+                public static var costEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_entity") }
+                /// Entity with the current price
+                public static var costEntityInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_entity_input") }
+                /// Use a static price
+                public static var costNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_number") }
+                /// Price
+                public static var costNumberInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_number_input") }
+                /// Use an entity tracking the total costs
+                public static var costStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_stat") }
+                /// Entity with the total costs
+                public static var costStatInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.cost_stat_input") }
+                /// Do not track costs
+                public static var noCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.grid.flow_dialog.from.no_cost") }
+              }
+            }
+          }
+          public enum Heat {
+            /// Add heat source
+            public static var addHeatSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.add_heat_source") }
+            /// Remove heat source
+            public static var deleteHeatSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.delete_heat_source") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.learn_more") }
+            /// Let Home Assistant monitor the heat supplied to your home, for example by a district heating network.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.sub") }
+            /// Heat consumption
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.title") }
+            public enum Dialog {
+              /// Use an entity with current price
+              public static var costEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_entity") }
+              /// Any entity with a unit of {currency}/(valid energy unit) (like {currency}/kWh or {currency}/GJ) may be used and will be automatically converted.
+              public static var costEntityHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_entity_helper") }
+              /// Entity with the current price
+              public static var costEntityInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_entity_input") }
+              /// Use a static price
+              public static var costNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_number") }
+              /// Use a static price
+              public static var costNumberInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_number_input") }
+              /// Select how Home Assistant should keep track of the costs of the consumed heat.
+              public static var costPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_para") }
+              /// Use an entity tracking the total costs
+              public static var costStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_stat") }
+              /// Entity with the total costs
+              public static var costStatInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_stat_input") }
+              /// Cost tracking
+              public static var costTracking: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.cost_tracking") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.display_name") }
+              /// Pick a sensor which measures heat consumption in either of {unit}.
+              public static var entityPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.entity_para") }
+              /// Configure heat consumption
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.header") }
+              /// Heat power
+              public static var heatPower: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.heat_power") }
+              /// Heat consumption
+              public static var heatUsage: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.heat_usage") }
+              /// Do not track costs
+              public static var noCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.no_cost") }
+              /// Track the heat supplied to your home using a sensor that measures thermal energy.
+              public static var paragraph: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.paragraph") }
+              /// Pick a sensor which measures the thermal power supplied to your home. This is optional.
+              public static var powerPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.heat.dialog.power_para") }
+            }
+          }
+          public enum Home {
+            /// Add home meter
+            public static var addHomeMeter: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.add_home_meter") }
+            /// Remove home meter
+            public static var removeHomeMeter: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.remove_home_meter") }
+            /// If you have a meter that measures your whole house consumption, you can configure it here.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.sub") }
+            /// Home consumption
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.title") }
+            public enum Dialog {
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.display_name") }
+              /// To track your home consumption, you need an energy sensor.
+              public static var energySensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.energy_sensor_needed") }
+              /// Pick a sensor which measures home consumption in either of {unit}.
+              public static var entityPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.entity_para") }
+              /// Configure home consumption
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.header") }
+              /// Home energy
+              public static var homeEnergy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.home_energy") }
+              /// Home power
+              public static var homePower: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.home.dialog.home_power") }
+            }
+          }
+          public enum Integral {
+            /// New sensors start counting now, so earlier values are not included.
+            public static var countingNote: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.counting_note") }
+            /// Failed to create the sensor.
+            public static var createFailed: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.create_failed") }
+            public enum Energy {
+              /// Home Assistant can create {name}, which calculates the energy from {rate}.
+              public static var createItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.energy.create_item") }
+              /// Home Assistant can create {first} and {second}, which calculate the energy from {rate}.
+              public static var createItems: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.energy.create_items") }
+              /// {name} energy
+              public static var sensorName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.energy.sensor_name") }
+              /// {total} already calculates the energy from {rate}.
+              public static var useItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.energy.use_item") }
+            }
+            public enum Gas {
+              /// Home Assistant can create {name}, which calculates the gas volume from {rate}.
+              public static var createItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.gas.create_item") }
+              /// {name} gas
+              public static var sensorName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.gas.sensor_name") }
+              /// {total} already calculates the gas volume from {rate}.
+              public static var useItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.gas.use_item") }
+            }
+            public enum Water {
+              /// Home Assistant can create {name}, which calculates the water volume from {rate}.
+              public static var createItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.water.create_item") }
+              /// {name} water
+              public static var sensorName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.water.sensor_name") }
+              /// {total} already calculates the water volume from {rate}.
+              public static var useItem: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.integral.water.use_item") }
+            }
+          }
+          public enum Solar {
+            /// Add solar production
+            public static var addSolarProduction: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.add_solar_production") }
+            /// Remove solar production
+            public static var deleteSolarProduction: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.delete_solar_production") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.learn_more") }
+            /// Solar production
+            public static var solarProduction: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.solar_production") }
+            /// Prediction of your solar energy production
+            public static var statPredictedProduction: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.stat_predicted_production") }
+            /// Your solar energy production
+            public static var statProduction: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.stat_production") }
+            /// Solar energy exported to the grid
+            public static var statReturnToGrid: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.stat_return_to_grid") }
+            /// Let Home Assistant monitor your solar panels and give you insight on their performance.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.sub") }
+            /// Solar panels
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.title") }
+            public enum Dialog {
+              /// Add forecast
+              public static var addForecast: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.add_forecast") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.display_name") }
+              /// To track your solar production, you need an energy sensor.
+              public static var energySensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.energy_sensor_needed") }
+              /// Pick a sensor which measures solar production in either of {unit}.
+              public static var entityPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.entity_para") }
+              /// Configure solar panels
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.header") }
+              /// Solar production energy
+              public static var solarProductionEnergy: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.solar_production_energy") }
+              /// Solar production forecast
+              public static var solarProductionForecast: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.solar_production_forecast") }
+              /// Adding solar production forecast information will allow you to quickly see your expected production for today.
+              public static var solarProductionForecastDescription: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.solar_production_forecast_description") }
+              /// Solar production power
+              public static var solarProductionPower: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.solar.dialog.solar_production_power") }
+            }
+          }
+          public enum Tabs {
+            /// Electricity
+            public static var electricity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.tabs.electricity") }
+            /// Gas
+            public static var gas: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.tabs.gas") }
+            /// Heat
+            public static var heat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.tabs.heat") }
+            /// Water
+            public static var water: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.tabs.water") }
+          }
+          public enum Water {
+            /// Add water source
+            public static var addWaterSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.add_water_source") }
+            /// Remove water source
+            public static var deleteWaterSource: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.delete_water_source") }
+            /// More information on how to get started
+            public static var learnMore: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.learn_more") }
+            /// Let Home Assistant monitor your water usage.
+            public static var sub: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.sub") }
+            /// Water consumption
+            public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.title") }
+            /// Water consumption
+            public static var waterConsumption: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.water_consumption") }
+            public enum Dialog {
+              /// Use an entity with current price
+              public static var costEntity: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_entity") }
+              /// Any entity with a unit of `{currency}/(valid water unit)` (like `{currency}/gal` or `{currency}/m³`) may be used and will be automatically converted.
+              public static var costEntityHelper: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_entity_helper") }
+              /// Entity with the current price
+              public static var costEntityInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_entity_input") }
+              /// Use a static price
+              public static var costNumber: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_number") }
+              /// Use a static price
+              public static var costNumberInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_number_input") }
+              /// Select how Home Assistant should keep track of the costs of the consumed water.
+              public static var costPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_para") }
+              /// Use an entity tracking the total costs
+              public static var costStat: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_stat") }
+              /// Entity with the total costs
+              public static var costStatInput: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_stat_input") }
+              /// Cost tracking
+              public static var costTracking: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.cost_tracking") }
+              /// Display name
+              public static var displayName: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.display_name") }
+              /// Pick a sensor which measures water consumption in either of {unit}.
+              public static var entityPara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.entity_para") }
+              /// Home Assistant cannot calculate the water volume from this flow rate, so pick a water sensor above.
+              public static var flowRateNoVolume: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.flow_rate_no_volume") }
+              /// Optionally pick a sensor which measures the water flow rate in either of {unit}.
+              public static var flowRatePara: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.flow_rate_para") }
+              /// Configure water consumption
+              public static var header: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.header") }
+              /// Do not track costs
+              public static var noCost: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.no_cost") }
+              /// Water consumption is the volume of water that flows to your home.
+              public static var paragraph: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.paragraph") }
+              /// Water flow rate
+              public static var waterFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.water_flow_rate") }
+              /// To track your water consumption, you need a water sensor.
+              public static var waterSensorNeeded: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.water_sensor_needed") }
+              /// Water consumption
+              public static var waterUsage: String { return L10n.tr("Localizable", "native_home.dashboards.energy.words.water.dialog.water_usage") }
+            }
+          }
+        }
+      }
+      public enum Management {
+        /// Add dashboard
+        public static var addDashboard: String { return L10n.tr("Localizable", "native_home.dashboards.management.add_dashboard") }
+        /// Add resource
+        public static var addResource: String { return L10n.tr("Localizable", "native_home.dashboards.management.add_resource") }
+        /// Admin-only
+        public static var adminOnly: String { return L10n.tr("Localizable", "native_home.dashboards.management.admin_only") }
+        /// Built-in
+        public static var builtIn: String { return L10n.tr("Localizable", "native_home.dashboards.management.built_in") }
+        /// Dashboards created in YAML cannot be edited from the UI. Change them in configuration.yaml.
+        public static var cantEditYaml: String { return L10n.tr("Localizable", "native_home.dashboards.management.cant_edit_yaml") }
+        /// Dashboards
+        public static var caption: String { return L10n.tr("Localizable", "native_home.dashboards.management.caption") }
+        /// This dashboard will be permanently deleted.
+        public static var confirmDeleteText: String { return L10n.tr("Localizable", "native_home.dashboards.management.confirm_delete_text") }
+        /// Delete %@?
+        public static func confirmDeleteTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.management.confirm_delete_title", String(describing: p1))
+        }
+        /// Create
+        public static var create: String { return L10n.tr("Localizable", "native_home.dashboards.management.create") }
+        /// New dashboard from scratch
+        public static var createEmpty: String { return L10n.tr("Localizable", "native_home.dashboards.management.create_empty") }
+        /// Start with an empty dashboard from scratch
+        public static var createEmptyDescription: String { return L10n.tr("Localizable", "native_home.dashboards.management.create_empty_description") }
+        /// Default
+        public static var defaultBadge: String { return L10n.tr("Localizable", "native_home.dashboards.management.default_badge") }
+        /// This is the default dashboard
+        public static var defaultDashboard: String { return L10n.tr("Localizable", "native_home.dashboards.management.default_dashboard") }
+        /// New section
+        public static var defaultSectionTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.default_section_title") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.dashboards.management.delete") }
+        /// Duplicate
+        public static var duplicate: String { return L10n.tr("Localizable", "native_home.dashboards.management.duplicate") }
+        /// This dashboard could not be duplicated.
+        public static var duplicateFailed: String { return L10n.tr("Localizable", "native_home.dashboards.management.duplicate_failed") }
+        /// %@ (copy)
+        public static func duplicateTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.management.duplicate_title", String(describing: p1))
+        }
+        /// Edit
+        public static var edit: String { return L10n.tr("Localizable", "native_home.dashboards.management.edit") }
+        /// Edit dashboard
+        public static var editDashboard: String { return L10n.tr("Localizable", "native_home.dashboards.management.edit_dashboard") }
+        /// Edit panel
+        public static var editPanel: String { return L10n.tr("Localizable", "native_home.dashboards.management.edit_panel") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.dashboards.management.icon") }
+        /// In sidebar
+        public static var inSidebar: String { return L10n.tr("Localizable", "native_home.dashboards.management.in_sidebar") }
+        /// An unknown error occurred while loading dashboards.
+        public static var loadFailed: String { return L10n.tr("Localizable", "native_home.dashboards.management.load_failed") }
+        /// Add new dashboard
+        public static var newDashboard: String { return L10n.tr("Localizable", "native_home.dashboards.management.new_dashboard") }
+        /// Add dashboard
+        public static var newHeader: String { return L10n.tr("Localizable", "native_home.dashboards.management.new_header") }
+        /// Dashboards
+        public static var newHeadingDefault: String { return L10n.tr("Localizable", "native_home.dashboards.management.new_heading_default") }
+        /// Add new resource
+        public static var newResource: String { return L10n.tr("Localizable", "native_home.dashboards.management.new_resource") }
+        /// No resources
+        public static var noResources: String { return L10n.tr("Localizable", "native_home.dashboards.management.no_resources") }
+        /// Open
+        public static var `open`: String { return L10n.tr("Localizable", "native_home.dashboards.management.open") }
+        /// Admin-only
+        public static var requireAdmin: String { return L10n.tr("Localizable", "native_home.dashboards.management.require_admin") }
+        /// Can't be enabled because this dashboard is set as default
+        public static var requireAdminHelper: String { return L10n.tr("Localizable", "native_home.dashboards.management.require_admin_helper") }
+        /// Reset to default
+        public static var resetToDefault: String { return L10n.tr("Localizable", "native_home.dashboards.management.reset_to_default") }
+        /// %@ will be permanently deleted.
+        public static func resourceConfirmDeleteText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.management.resource_confirm_delete_text", String(describing: p1))
+        }
+        /// Delete resource?
+        public static var resourceConfirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_confirm_delete_title") }
+        /// Resource type
+        public static var resourceType: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_type") }
+        /// URL
+        public static var resourceUrl: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_url") }
+        /// Be cautious!
+        public static var resourceWarningHeader: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_warning_header") }
+        /// Adding resources can be dangerous, make sure you know the source of the resource and trust them. Bad resources could seriously harm your system.
+        public static var resourceWarningText: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_warning_text") }
+        /// Your resources are in YAML mode, therefore you cannot manage them through the UI. Manage them in configuration.yaml.
+        public static var resourcesCantEditYaml: String { return L10n.tr("Localizable", "native_home.dashboards.management.resources_cant_edit_yaml") }
+        /// Resources
+        public static var resourcesCaption: String { return L10n.tr("Localizable", "native_home.dashboards.management.resources_caption") }
+        /// Resources unavailable
+        public static var resourcesUnavailable: String { return L10n.tr("Localizable", "native_home.dashboards.management.resources_unavailable") }
+        /// Resources are not available in safe mode
+        public static var resourcesUnavailableSafeMode: String { return L10n.tr("Localizable", "native_home.dashboards.management.resources_unavailable_safe_mode") }
+        /// Search dashboards
+        public static var searchDashboards: String { return L10n.tr("Localizable", "native_home.dashboards.management.search_dashboards") }
+        /// Set as default
+        public static var setAsDefault: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_as_default") }
+        /// This dashboard is set to admin-only. Disable this limitation before setting it as default.
+        public static var setDefaultAdminOnlyText: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_default_admin_only_text") }
+        /// Can't set as default
+        public static var setDefaultAdminOnlyTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_default_admin_only_title") }
+        /// Users who have chosen a specific dashboard in their profile will not be affected. They must set it back to "Auto (use system settings)" to use this dashboard.
+        public static var setDefaultConfirmNote: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_default_confirm_note") }
+        /// This dashboard will be shown to all users when opening Home Assistant.
+        public static var setDefaultConfirmText: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_default_confirm_text") }
+        /// Set as default dashboard?
+        public static var setDefaultConfirmTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.set_default_confirm_title") }
+        /// Add to sidebar
+        public static var showInSidebar: String { return L10n.tr("Localizable", "native_home.dashboards.management.show_in_sidebar") }
+        /// Display people and your devices on a map
+        public static var strategyMapDescription: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_map_description") }
+        /// Map
+        public static var strategyMapTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_map_title") }
+        /// Gives an overview of all your entities and areas they are in
+        public static var strategyOverviewLegacyDescription: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_overview_legacy_description") }
+        /// Overview (Legacy)
+        public static var strategyOverviewLegacyTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_overview_legacy_title") }
+        /// Integrate a webpage as a dashboard
+        public static var strategyWebpageDescription: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_webpage_description") }
+        /// Webpage
+        public static var strategyWebpageTitle: String { return L10n.tr("Localizable", "native_home.dashboards.management.strategy_webpage_title") }
+        /// Start with an empty dashboard
+        public static var takeControlEmpty: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_empty") }
+        /// Saving failed: %@
+        public static func takeControlFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.management.take_control_failed", String(describing: p1))
+        }
+        /// Take control of your dashboard
+        public static var takeControlHeader: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_header") }
+        /// This dashboard is currently being maintained by Home Assistant. It is automatically updated when new entities or dashboard components become available. If you take control, this dashboard will no longer be automatically updated. You can always create a new dashboard in settings to play around with.
+        public static var takeControlParagraph: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_paragraph") }
+        /// Take control
+        public static var takeControlSave: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_save") }
+        /// Are you sure you want to take control of your user interface?
+        public static var takeControlSure: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_sure") }
+        /// To take control in YAML mode, create a YAML file with the name you specified in your config for this dashboard, or the default 'ui-lovelace.yaml'.
+        public static var takeControlYamlControl: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_yaml_control") }
+        /// You are using YAML mode for this dashboard, which means you cannot change your dashboard config from the UI. If you want to manage this dashboard from the UI, remove 'mode: yaml' from your dashboard configuration in 'configuration.yaml.'.
+        public static var takeControlYamlMode: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_yaml_mode") }
+        /// Title
+        public static var title: String { return L10n.tr("Localizable", "native_home.dashboards.management.title") }
+        /// Update
+        public static var update: String { return L10n.tr("Localizable", "native_home.dashboards.management.update") }
+        /// URL
+        public static var url: String { return L10n.tr("Localizable", "native_home.dashboards.management.url") }
+        /// The URL should contain a - and cannot contain spaces or special characters, except for _ and -
+        public static var urlError: String { return L10n.tr("Localizable", "native_home.dashboards.management.url_error") }
+        /// User created
+        public static var userCreated: String { return L10n.tr("Localizable", "native_home.dashboards.management.user_created") }
+        /// URL
+        public static var webpageUrl: String { return L10n.tr("Localizable", "native_home.dashboards.management.webpage_url") }
+        /// YAML file
+        public static var yaml: String { return L10n.tr("Localizable", "native_home.dashboards.management.yaml") }
+        public enum PanelTitles {
+          /// Calendar
+          public static var calendar: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.calendar") }
+          /// Climate
+          public static var climate: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.climate") }
+          /// Settings
+          public static var config: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.config") }
+          /// Energy
+          public static var energy: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.energy") }
+          /// History
+          public static var history: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.history") }
+          /// Overview
+          public static var home: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.home") }
+          /// Lights
+          public static var light: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.light") }
+          /// Activity
+          public static var logbook: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.logbook") }
+          /// Overview
+          public static var lovelace: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.lovelace") }
+          /// Maintenance
+          public static var maintenance: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.maintenance") }
+          /// Map
+          public static var map: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.map") }
+          /// Media
+          public static var mediaBrowser: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.media_browser") }
+          /// Profile
+          public static var profile: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.profile") }
+          /// Security
+          public static var security: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.security") }
+          /// To-do lists
+          public static var todo: String { return L10n.tr("Localizable", "native_home.dashboards.management.panel_titles.todo") }
+        }
+        public enum ResourceTypes {
+          /// Stylesheet
+          public static var css: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_types.css") }
+          /// HTML (deprecated)
+          public static var html: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_types.html") }
+          /// JavaScript file (deprecated)
+          public static var js: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_types.js") }
+          /// JavaScript module
+          public static var module: String { return L10n.tr("Localizable", "native_home.dashboards.management.resource_types.module") }
+        }
+      }
+      public enum MyLinks {
+        /// This redirect is not supported by your Home Assistant instance. You need the integration %@ to use this redirect.
+        public static func componentNotLoaded(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.my_links.component_not_loaded", String(describing: p1))
+        }
+        /// An unknown error occurred
+        public static var error: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.error") }
+        /// My Home Assistant FAQ
+        public static var faqLink: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.faq_link") }
+        /// This redirect is not supported by your Home Assistant installation. It needs the Home Assistant OS installation method. For more information, see the documentation.
+        public static var noSupervisor: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.no_supervisor") }
+        /// This redirect only works from a mobile device that has the Home Assistant Companion app installed. Click here to download the app.
+        public static var notApp: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.not_app") }
+        /// This redirect is not supported by your Home Assistant instance. Check the My Home Assistant FAQ for the supported redirects and the version they where introduced.
+        public static var notSupported: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.not_supported") }
+        /// The provided URL is invalid.
+        public static var urlError: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.url_error") }
+      }
+      public enum Profile {
+        /// default
+        public static var defaultSuffix: String { return L10n.tr("Localizable", "native_home.dashboards.profile.default_suffix") }
+        /// Edit sidebar
+        public static var editSidebar: String { return L10n.tr("Localizable", "native_home.dashboards.profile.edit_sidebar") }
+        /// Synced on all devices
+        public static var editSubtitle: String { return L10n.tr("Localizable", "native_home.dashboards.profile.edit_subtitle") }
+        /// Hidden
+        public static var hidden: String { return L10n.tr("Localizable", "native_home.dashboards.profile.hidden") }
+        /// Hide %@
+        public static func hide(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.profile.hide", String(describing: p1))
+        }
+        /// Setup done for %@
+        public static func mfaStepDone(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_step_done", String(describing: p1))
+        }
+        /// Submit
+        public static var mfaSubmit: String { return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_submit") }
+        /// Aborted
+        public static var mfaTitleAborted: String { return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_title_aborted") }
+        /// Success!
+        public static var mfaTitleSuccess: String { return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_title_success") }
+        /// Unknown error occurred
+        public static var mfaUnknownError: String { return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_unknown_error") }
+        /// Are you sure you want to reset the sidebar to its default configuration? This will restore the original order and visibility of all panels.
+        public static var resetConfirmation: String { return L10n.tr("Localizable", "native_home.dashboards.profile.reset_confirmation") }
+        /// Reset to defaults
+        public static var resetToDefaults: String { return L10n.tr("Localizable", "native_home.dashboards.profile.reset_to_defaults") }
+        /// Show %@
+        public static func show(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboards.profile.show", String(describing: p1))
+        }
+      }
+    }
     public enum Debug {
       /// Native UI configuration
       public static var configuration: String { return L10n.tr("Localizable", "native_home.debug.configuration") }
@@ -6747,6 +7941,10 @@ public enum L10n {
         /// Target
         public static var target: String { return L10n.tr("Localizable", "native_home.more_info.water_heater.target") }
       }
+    }
+    public enum MyLink {
+      /// My Home Assistant
+      public static var title: String { return L10n.tr("Localizable", "native_home.my_link.title") }
     }
     public enum Notifications {
       /// Dismiss

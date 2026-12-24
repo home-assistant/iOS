@@ -22,6 +22,8 @@ struct NativeSettingsPageView: View {
             SystemPagesRouteView(route: route, host: viewModel)
         case let .config(page):
             NativeConfigPageView(viewModel: viewModel, page: page)
+        case let .dashboards(route):
+            DashboardsRouteView(route: route, host: viewModel)
         }
     }
 }

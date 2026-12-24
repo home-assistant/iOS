@@ -5,4 +5,7 @@ import Foundation
 struct NativeHomeUnsupportedAction: Identifiable, Equatable {
     let id = UUID()
     let message: String
+    /// What the alert is headed with when it is not that something has no native version: a link
+    /// that leads nowhere on this server.
+    var title: String?
 }

@@ -185,8 +185,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 201)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 201)
+        #expect(DashboardServerCommand.allCases.count == 215)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 215)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -230,7 +230,31 @@ struct NativeHomeVocabularyTests {
             .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
             .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
             .clearStatistics, .adjustSumStatistics,
+            // What the dashboards' pages change.
+            .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
+            .saveDashboardConfiguration, .updatePanel, .setFrontendSystemData, .createLovelaceResource,
+            .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences,
         ])
+    }
+
+    @Test(arguments: [
+        (DashboardServerCommand.createLovelaceDashboard, "lovelace/dashboards/create"),
+        (.updateLovelaceDashboard, "lovelace/dashboards/update"),
+        (.deleteLovelaceDashboard, "lovelace/dashboards/delete"),
+        (.saveDashboardConfiguration, "lovelace/config/save"),
+        (.updatePanel, "frontend/update_panel"),
+        (.setFrontendSystemData, "frontend/set_system_data"),
+        (.lovelaceInfo, "lovelace/info"),
+        (.lovelaceResources, "lovelace/resources"),
+        (.createLovelaceResource, "lovelace/resources/create"),
+        (.updateLovelaceResource, "lovelace/resources/update"),
+        (.deleteLovelaceResource, "lovelace/resources/delete"),
+        (.setupMFA, "auth/setup_mfa"),
+        (.saveEnergyPreferences, "energy/save_prefs"),
+        (.validateEnergy, "energy/validate"),
+    ])
+    func aDashboardsCommandIsSentByItsWebSocketName(command: DashboardServerCommand, name: String) {
+        #expect(command.rawValue == name)
     }
 
     @Test(arguments: [

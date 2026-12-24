@@ -78,6 +78,12 @@ final class NativeHomeRouter: ObservableObject {
     /// The addresses of the settings' first page.
     private static let settingsAddresses: Set<String> = ["/config", "/config/", "/config/dashboard"]
 
+    /// Whether an address is the settings' first page, or one the frontend sends there
+    /// (`/config/customize`, gone since 2021.12).
+    static func isSettingsFirstPage(_ address: String) -> Bool {
+        settingsAddresses.contains(address) || settingsAddresses.contains(FrontendAddressResolver.resolve(address))
+    }
+
     weak var dataSource: NativeHomeRouterDataSource?
 
     private let context: DashboardContext
@@ -245,13 +251,25 @@ final class NativeHomeRouter: ObservableObject {
             .first { $0.name == AppConstants.QueryItems.openMoreInfoDialog.rawValue }?.value
     }
 
-    private func go(to address: String, sayingWhatIsMissing: Bool) {
+    private func go(to asked: String, sayingWhatIsMissing: Bool) {
         // Before the server's pages are known, a page cannot be told from one with no native
         // version: it is gone to once they are.
         guard dataSource?.knowsThePages == true else {
-            pendingAddress = (address, sayingWhatIsMissing)
+            pendingAddress = (asked, sayingWhatIsMissing)
             return
         }
+        // A My Home Assistant link is somewhere else's address: it is gone to in its place.
+        if let link = MyLink(address: asked) {
+            open(myLink: link, sayingWhatIsMissing: sayingWhatIsMissing)
+            return
+        }
+        show(asked, sayingWhatIsMissing: sayingWhatIsMissing)
+    }
+
+    /// Goes to the page at an address, once the server's pages are known. A page of the server's
+    /// own (a dashboard, the profile) is gone to by the address as it came; a settings page is
+    /// found where the frontend would end on from it, by its redirects and older spellings.
+    private func show(_ address: String, sayingWhatIsMissing: Bool) {
         let page = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
         // A link can name an entity whose details to open over the page.
         let entityId = Self.entityId(inAddress: address)
@@ -280,7 +298,7 @@ final class NativeHomeRouter: ObservableObject {
                 moveClosingWhatIsPresented(to: page)
             case nil:
                 // The settings' first page is the app's settings.
-                if Self.settingsAddresses.contains(page), dataSource.isAdmin, sayingWhatIsMissing {
+                if Self.isSettingsFirstPage(page), dataSource.isAdmin, sayingWhatIsMissing {
                     dismissAll()
                     pendingSettingsDetails = entityId
                     onOpenSettings?()
@@ -289,7 +307,10 @@ final class NativeHomeRouter: ObservableObject {
                 // One of the settings' pages the app draws (a link to the logs, the developer
                 // tools, a device): pushed over the page the app is on, with the entity the link
                 // names over it. The address is read in full: a registries' page reads its query.
-                if let settingsPage = NativeSettingsPage(address: address), dataSource.isAdmin {
+                if let settingsPage = NativeSettingsPage(
+                    address: address,
+                    loadedComponents: context.hass.components
+                ), dataSource.isAdmin {
                     dismissAll()
                     push(route: settingsPage.route)
                     if let entityId {
@@ -304,6 +325,37 @@ final class NativeHomeRouter: ObservableObject {
             }
             if let entityId {
                 context.perform(.moreInfo(entityId: entityId))
+            }
+        }
+    }
+
+    // MARK: - My Home Assistant links
+
+    /// Goes where a My Home Assistant link leads on this server, as the frontend's own redirect
+    /// page would: to the page it names when the server runs what the page needs and the user may
+    /// see it, to the app's settings for the link to the app's own. A link that leads nowhere is
+    /// said to, in the frontend's words.
+    func open(myLink link: MyLink, sayingWhatIsMissing: Bool = true) {
+        switch MyLinkResolver.resolve(link, loadedComponents: context.hass.components) {
+        case let .destination(destination):
+            // The settings are an administrator's, and what leaves the frontend (the end of an
+            // integration's sign-in) is not a page.
+            guard !destination.leavesFrontend, !destination.requiresAdmin || dataSource?.isAdmin == true else {
+                if sayingWhatIsMissing {
+                    present(unsupported: L10n.NativeHome.Unsupported.page(destination.address))
+                }
+                return
+            }
+            go(to: destination.address, sayingWhatIsMissing: sayingWhatIsMissing)
+        case .appConfiguration:
+            dismissAll()
+            onOpenSettings?()
+        case let .failure(failure):
+            if sayingWhatIsMissing {
+                unsupportedAction = NativeHomeUnsupportedAction(
+                    message: NativeHomeWords.current.dashboards.myLinks.message(for: failure),
+                    title: L10n.NativeHome.MyLink.title
+                )
             }
         }
     }
@@ -382,17 +434,30 @@ final class NativeHomeRouter: ObservableObject {
     /// Goes to a page of the server's. A view of one of the user's dashboards is pushed over the
     /// screen the tap came from. Any other page (settings, repairs, energy) has no native version
     /// yet, which is said: nothing stands in for it.
-    func openPage(_ path: String) {
+    func openPage(_ asked: String) {
+        // A My Home Assistant link is somewhere else's address: it is gone to in its place.
+        if let link = MyLink(address: asked) {
+            open(myLink: link, sayingWhatIsMissing: true)
+            return
+        }
+        openServerPage(asked)
+    }
+
+    /// Goes to a page of the server's that is not a My Home Assistant link. A settings page is
+    /// found where the frontend would end on from the address, by its redirects and older
+    /// spellings; any other page is gone to by the address as it came.
+    private func openServerPage(_ path: String) {
         let address = path.split(separator: "?", maxSplits: 1).first.map(String.init) ?? path
         // The settings' first page is the app's settings.
-        if Self.settingsAddresses.contains(address), dataSource?.isAdmin == true, let onOpenSettings {
+        if Self.isSettingsFirstPage(address), dataSource?.isAdmin == true, let onOpenSettings {
             dismissAll()
             onOpenSettings()
             return
         }
         // One of the settings' pages the app draws: pushed over the screen it was opened from. The
         // address is read in full: a registries' page reads its query (`?domain=`).
-        if let page = NativeSettingsPage(address: path), dataSource?.isAdmin == true {
+        if let page = NativeSettingsPage(address: path, loadedComponents: context.hass.components),
+           dataSource?.isAdmin == true {
             push(route: page.route)
             return
         }

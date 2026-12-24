@@ -107,6 +107,14 @@ final class MacSidebarViewModel: ObservableObject {
         cancelSubscriptions()
     }
 
+    /// Reads the panels, the sidebar's order and the page that is opened on again, after a change
+    /// made from the app itself.
+    func refresh() {
+        guard isStarted else { return }
+        cancelSubscriptions()
+        subscribeIfNeeded()
+    }
+
     private func cancelSubscriptions() {
         tokens.forEach { $0.cancel() }
         tokens = []

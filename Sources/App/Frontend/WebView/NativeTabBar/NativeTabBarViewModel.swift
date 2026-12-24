@@ -63,6 +63,10 @@ final class NativeTabBarViewModel: ObservableObject {
         nativeHome.onLogOut = { [weak self] in
             self?.showServerSettings()
         }
+        // A change to the sidebar made from the app's own pages is read back into the bar.
+        nativeHome.onSidebarChanged = { [weak self] in
+            self?.sidebar.refresh()
+        }
         // Home Assistant's settings are listed in the app's own.
         nativeHome.router.onOpenSettings = { [weak self] in
             self?.appCoordinator().done { $0.showSettings() }
