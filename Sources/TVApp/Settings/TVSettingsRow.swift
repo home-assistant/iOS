@@ -7,7 +7,6 @@ import SwiftUI
 /// something when it is selected.
 struct TVSettingsRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isFocused: Bool
 
     let title: String
@@ -33,30 +32,22 @@ struct TVSettingsRow: View {
             Spacer(minLength: 0)
             if let value {
                 Text(value)
-                    .foregroundStyle(isFocused ? focusedText.opacity(0.6) : .secondary)
+                    .foregroundStyle(isFocused ? Color.black.opacity(0.6) : .secondary)
             }
         }
         .font(.system(size: 31, weight: .medium))
         .lineLimit(1)
-        .foregroundStyle(isFocused ? focusedText : .primary)
+        .foregroundStyle(isFocused ? Color.black : .primary)
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, minHeight: 76)
         .background(
-            isFocused ? focusedFill : .primary.opacity(0.1),
+            isFocused ? Color.white : .primary.opacity(0.1),
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
         .scaleEffect(isFocused && !reduceMotion ? 1.03 : 1)
+        .compositingGroup()
         .shadow(color: .black.opacity(isFocused ? 0.4 : 0), radius: 20, y: 12)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isFocused)
-    }
-
-    /// The opposite of the page, as on the dashboards.
-    private var focusedFill: Color {
-        colorScheme == .dark ? .white : Color(white: 0.11)
-    }
-
-    private var focusedText: Color {
-        colorScheme == .dark ? .black : .white
     }
 }
 
