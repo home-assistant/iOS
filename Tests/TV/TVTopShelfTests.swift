@@ -105,6 +105,59 @@ struct TVTopShelfTests {
         folder.remove()
     }
 
+    /// tvOS clears the caches when it needs the room.
+    @Test func isWrittenAgainWhenItWasCleared() async throws {
+        let log = Log()
+        let shelf = shelf(log)
+        shelf.show([groups[1]], first: nil) { _ in nil }
+        await shelf.finish()
+        let image = try #require(folder.read()?.items.first?.image)
+
+        try FileManager.default.removeItem(at: folder.imageURL(image))
+        shelf.show([groups[1]], first: nil) { _ in nil }
+        await shelf.finish()
+        #expect(folder.hasImage(image))
+
+        folder.remove()
+        shelf.show([groups[1]], first: nil) { _ in nil }
+        await shelf.finish()
+        #expect(folder.read()?.items.count == 1)
+        #expect(folder.hasImage(image))
+        folder.remove()
+    }
+
+    @Test func isWrittenAgainWhenItFailed() async throws {
+        let shelf = shelf(Log())
+        // A file where the folder should be.
+        try Data().write(to: folder.url)
+        shelf.show([groups[1]], first: nil) { _ in nil }
+        await shelf.finish()
+        #expect(folder.read() == nil)
+
+        try FileManager.default.removeItem(at: folder.url)
+        shelf.show([groups[1]], first: nil) { _ in nil }
+        await shelf.finish()
+        #expect(folder.read()?.items.count == 1)
+        folder.remove()
+    }
+
+    /// Signing out stops the home while it may still be reading the server.
+    @Test func aStoppedHomeIsNotShown() async throws {
+        let defaults = try #require(UserDefaults(suiteName: "TVTopShelfTests-\(UUID().uuidString)"))
+        let servers = ServerManager(defaults: defaults, makeTokenStore: { _ in HAInMemoryTokenStore() })
+        let server = servers.add(
+            ServerInfo(name: "Demo", urls: [], clientID: "client"),
+            token: HATokenInfo(accessToken: "", refreshToken: "", expiration: .distantFuture)
+        )
+        let shelf = shelf(Log())
+        let model = TVHomeModel(server: server, defaults: defaults, topShelf: shelf)
+        model.showCurrent()
+        model.updateAreas(floors: [], areas: groups.flatMap(\.areas))
+        model.chooseArea("garden")
+        await shelf.finish()
+        #expect(folder.read() == nil)
+    }
+
     @Test func isEmptyOnceSignedOutOrWithoutAreas() async {
         let log = Log()
         let shelf = shelf(log)

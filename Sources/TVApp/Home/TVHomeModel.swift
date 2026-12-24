@@ -227,9 +227,10 @@ final class TVHomeModel: ObservableObject {
         updateTopShelf()
     }
 
-    /// What is drawn from last time is on the Top Shelf already, and its pictures are the server's.
+    /// What is drawn from last time is on the Top Shelf already, and its pictures are the server's. Once
+    /// stopped, what was still being read must not put the areas back after the user signed out.
     private func updateTopShelf() {
-        guard !isStale, hasRegistries else {
+        guard hasStarted, !isStale, hasRegistries else {
             return
         }
         topShelf.show(areaGroups, first: area?.areaId) { [context] path in

@@ -18,6 +18,7 @@ final class TVTopShelf {
     private let didChange: @MainActor () -> Void
     private var shown: Request?
     private var task: Task<Void, Never>?
+    private var isWriting = false
 
     init(
         folder: TVTopShelfFolder? = .shared,
@@ -27,20 +28,26 @@ final class TVTopShelf {
         self.didChange = didChange
     }
 
-    /// Shows the areas, unless they are what it shows already.
+    /// Shows the areas, unless they are what it shows already. tvOS may have cleared the folder since,
+    /// which is in the caches.
     ///
     /// - Parameter first: the area the TV is in.
     func show(_ groups: [TVAreaGroup], first: String?, loadPicture: @escaping LoadPicture) {
         let request = Request(areas: Self.ordered(groups, first: first), first: first)
-        guard let folder, request != shown else {
+        guard let folder, request != shown || !(isWriting || areas(request.areas, areIn: folder)) else {
             return
         }
         shown = request
+        isWriting = true
         task?.cancel()
         task = Task { [weak self] in
             let isComplete = await self?.write(request.areas, to: folder, loadPicture: loadPicture) ?? true
-            // A picture that could not be read is asked for again the next time the home is read.
-            if !isComplete, !Task.isCancelled {
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.isWriting = false
+            // What could not be read or written is tried again the next time the home is read.
+            if !isComplete {
                 self?.shown = nil
             }
         }
@@ -49,6 +56,7 @@ final class TVTopShelf {
     /// Goes back to the app's own image, as before the TV was signed in.
     func clear() {
         task?.cancel()
+        isWriting = false
         shown = nil
         folder?.remove()
         didChange()
@@ -64,7 +72,14 @@ final class TVTopShelf {
         return areas.filter { $0.areaId == first } + areas.filter { $0.areaId != first }
     }
 
-    /// - Returns: whether every area has the image it should.
+    private func areas(_ areas: [DashboardArea], areIn folder: TVTopShelfFolder) -> Bool {
+        guard !areas.isEmpty else {
+            return true
+        }
+        return folder.read()?.items.allSatisfy { folder.hasImage($0.image) } ?? false
+    }
+
+    /// - Returns: whether every area is written, with the image it should have.
     private func write(
         _ areas: [DashboardArea],
         to folder: TVTopShelfFolder,
@@ -111,6 +126,7 @@ final class TVTopShelf {
             didChange()
         } catch {
             Current.Log.error("The Top Shelf could not be written: \(error)")
+            return false
         }
         return isComplete
     }

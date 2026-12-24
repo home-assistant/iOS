@@ -20,7 +20,9 @@ final class TopShelfProvider: TVTopShelfContentProvider {
         let result = TVTopShelfSectionedItem(identifier: item.id)
         result.title = item.title
         result.imageShape = .square
-        result.setImageURL(folder.imageURL(item.image), for: [.screenScale1x, .screenScale2x])
+        let image = folder.imageURL(item.image)
+        result.setImageURL(image, for: .screenScale1x)
+        result.setImageURL(image, for: .screenScale2x)
         result.displayAction = TVTopShelfAction(url: item.url)
         return result
     }
