@@ -34,6 +34,8 @@ final class WatchHomeViewModel: ObservableObject {
     /// How the home screen presents the automatic area rows; recomputed on every cache load so it
     /// follows config edits and mirror syncs.
     @Published private(set) var areasMode: WatchHomeAreasMode = .hidden
+    /// The servers whose home dashboard the phone has sent, in the order of the servers.
+    @Published private(set) var homeDashboardServerIds: [String] = []
     /// Whether the database actually holds a config row. False until the first successful cache
     /// read of a synced config — used to auto-retry the sync when the database is truly empty,
     /// without re-syncing for a config that legitimately has no items.
@@ -459,6 +461,7 @@ final class WatchHomeViewModel: ObservableObject {
                 }
                 WatchUserDefaults.shared.databaseMirrorDigests = digests
             }
+            digests[WatchDatabaseMirror.homeDashboardsDigestKey] = WatchDatabaseMirror.localHomeDashboardsDigest()
             if !digests.isEmpty {
                 content[WatchDatabaseMirror.digestsKey] = digests
             }
@@ -681,6 +684,15 @@ final class WatchHomeViewModel: ObservableObject {
         showError = false
     }
 
+    /// Reads which servers there is a home dashboard for.
+    @MainActor
+    func loadHomeDashboards() {
+        let homeDashboards = WatchHomeDashboardStore.serverIds
+        let serverIds = Current.servers.all.map(\.identifier.rawValue).filter(homeDashboards.contains)
+        guard homeDashboardServerIds != serverIds else { return }
+        homeDashboardServerIds = serverIds
+    }
+
     /// Render the home screen straight from the local GRDB — the config table plus names/icons/context
     /// resolved live by `MagicItemProvider` against the mirrored reference tables. No JSON cache: this
     /// mirrors how the iPhone watch-configuration editor resolves item info.
@@ -693,6 +705,7 @@ final class WatchHomeViewModel: ObservableObject {
             return
         }
         refreshServerURLAttention()
+        loadHomeDashboards()
         let fetchedConfig: WatchConfig?
         do {
             fetchedConfig = try Current.database().read { db in try WatchConfig.fetchOne(db) }
