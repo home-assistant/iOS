@@ -1,8 +1,12 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
+import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
+@Suite(.isolatedEnvironment)
 struct NotificationAttachmentParserTests {
     private static let info = NotificationAttachmentInfo(
         url: URL(string: "https://example.com/a.png")!,
@@ -62,5 +66,92 @@ struct NotificationAttachmentParserTests {
             NotificationAttachmentParserCamera.CameraError.invalidEntity.errorDescription
                 == L10n.NotificationService.Parser.Camera.invalidEntity
         )
+    }
+
+    @Test(arguments: [
+        ("https://example.com/event_2.jpg", true),
+        ("https://example.com/event_2.jpeg", true),
+        ("https://example.com/event_2.png", true),
+        ("https://example.com/event_2.gif", true),
+        ("https://example.com/event_2.heic", true),
+        ("https://example.com/clip.mp4", false),
+        ("https://example.com/clip.mov", false),
+        ("https://example.com/sound.mp3", false),
+        ("https://example.com/sound.wav", false),
+        ("https://example.com/stream.m3u8", false),
+        ("https://example.com/attachment", false),
+    ])
+    func imageAttachmentDetectedFromURLExtension(urlString: String, isImage: Bool) throws {
+        let content = UNMutableNotificationContent()
+        let url = try #require(URL(string: urlString))
+        #expect(content.isImageAttachment(at: url) == isImage)
+    }
+
+    @Test(arguments: [
+        ("jpeg", true),
+        ("png", true),
+        ("gif", true),
+        ("public.heic", true),
+        ("mpeg4", false),
+        ("mp3", false),
+        ("waveformaudio", false),
+    ])
+    func imageAttachmentDetectedFromPayloadContentType(contentType: String, isImage: Bool) throws {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["attachment": ["url": "/local/images/event", "content-type": contentType]]
+        let url = try #require(URL(string: "file:///tmp/extensionless-attachment"))
+        #expect(content.isImageAttachment(at: url) == isImage)
+    }
+
+    @Test func imageAttachmentDetectedFromUNNotificationAttachmentType() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ha-image-test-\(UUID().uuidString).dat")
+        let jpegData = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10))
+            .jpegData(withCompressionQuality: 0.8) { context in
+                UIColor.blue.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+            }
+        try jpegData.write(to: tempURL)
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let attachment = try UNNotificationAttachment(
+            identifier: "test-jpeg",
+            url: tempURL,
+            options: [UNNotificationAttachmentOptionsTypeHintKey: UTType.jpeg.identifier]
+        )
+        let content = UNMutableNotificationContent()
+        content.attachments = [attachment]
+
+        #expect(content.isImageAttachment(at: attachment.url))
+    }
+
+    @Test func nonImageUNNotificationAttachmentTypeTakesPrecedenceOverURLAndPayloadHints() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ha-video-test-\(UUID().uuidString).png")
+        let pngData = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10)).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        }
+        try pngData.write(to: tempURL)
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let attachment = try UNNotificationAttachment(
+            identifier: "test-video",
+            url: tempURL,
+            options: [UNNotificationAttachmentOptionsTypeHintKey: UTType.mpeg4Movie.identifier]
+        )
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["attachment": ["url": "/local/clip.png", "content-type": "jpeg"]]
+        content.attachments = [attachment]
+
+        #expect(!content.isImageAttachment(at: attachment.url))
+    }
+
+    @Test func scriptURLFallsBackToPayloadContentTypeHint() throws {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["attachment": ["url": "/local/snapshot.php", "content-type": "jpeg"]]
+        let url = try #require(URL(string: "https://example.com/snapshot.php"))
+
+        #expect(content.isImageAttachment(at: url))
     }
 }
