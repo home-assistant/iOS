@@ -67,8 +67,10 @@ struct CarPlayCamerasTemplateTests {
     private func makeSut(isVideoSupported: Bool = true) -> CarPlayCamerasTemplate {
         let viewModel = CarPlayCamerasViewModel(
             player: player,
-            stillCache: CarPlayCameraStillCache(directory: cacheDirectory),
-            loadSnapshot: { [stills] in try await stills.still(of: $1) }
+            stills: CarPlayCameraStillLoader(
+                cache: CarPlayCameraStillCache(directory: cacheDirectory),
+                load: { [stills] in try await stills.still(of: $1) }
+            )
         )
         let sut = CarPlayCamerasTemplate(viewModel: viewModel, isVideoSupported: { isVideoSupported })
         sut.alertPresenterOverride = presenter
@@ -370,7 +372,7 @@ struct CarPlayCamerasTemplateTests {
         server.update { $0.connection.set(address: address, for: .external) }
         let viewModel = CarPlayCamerasViewModel(
             player: player,
-            stillCache: CarPlayCameraStillCache(directory: cacheDirectory)
+            stills: CarPlayCameraStillLoader(cache: CarPlayCameraStillCache(directory: cacheDirectory))
         )
 
         try viewModel.update(serverId: server.identifier.rawValue, entities: states([("camera.a", "A", "idle")]))

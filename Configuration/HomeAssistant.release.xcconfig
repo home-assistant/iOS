@@ -3,9 +3,11 @@
 CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
 CODE_SIGN_IDENTITY[sdk=watchos*] = Apple Distribution
+CODE_SIGN_IDENTITY[sdk=appletvos*] = Apple Distribution
 CODE_SIGN_IDENTITY[sdk=macosx*] = Developer ID Application
 PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*] = iOS App Store - $(TARGET_NAME)
 PROVISIONING_PROFILE_SPECIFIER[sdk=watchos*] = iOS App Store - $(TARGET_NAME)
+PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*] = tvOS App Store - $(TARGET_NAME)
 PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*] = Mac Dev ID - $(TARGET_NAME)
 
 VALIDATE_PRODUCT = YES

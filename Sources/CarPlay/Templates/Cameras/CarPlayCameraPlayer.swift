@@ -30,6 +30,9 @@ final class CarPlayCameraPlayer {
     private static let streamRequestTimeout: TimeInterval = 20
     private static let liveOffset: TimeInterval = 2
 
+    /// The player of the last camera that was selected, on whichever tab: CarPlay shows one at a time.
+    private weak static var current: CarPlayCameraPlayer?
+
     var onFailure: ((CarPlayOperationError) -> Void)?
 
     /// Whether a camera is starting, playing or paused.
@@ -67,6 +70,10 @@ final class CarPlayCameraPlayer {
     @MainActor
     func play(_ camera: CarPlayCamera, artwork: UIImage?) async throws {
         stop()
+        if Self.current !== self {
+            Self.current?.stop()
+            Self.current = self
+        }
 
         guard let server = Current.servers.server(forServerIdentifier: camera.serverId) else {
             throw CarPlayOperationError.missingServer(id: camera.serverId)

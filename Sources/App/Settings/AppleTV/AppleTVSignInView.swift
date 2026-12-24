@@ -1,0 +1,107 @@
+import HADevicePairing
+import SFSafeSymbols
+import Shared
+import SwiftUI
+
+/// Signs in the Apple TV whose code was scanned: names it, asks which server when there are several,
+/// shows the server's login page and says how it went.
+struct AppleTVSignInView: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var model: AppleTVSignInModel
+
+    private let servers: [Server]
+
+    init(offer: PairingOffer, servers: [Server] = Current.servers.all) {
+        self.init(model: AppleTVSignInModel(offer: offer), servers: servers)
+    }
+
+    init(model: AppleTVSignInModel, servers: [Server]) {
+        self._model = StateObject(wrappedValue: model)
+        self.servers = servers
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(spacing: DesignSystem.Spaces.two) {
+                        MaterialDesignIconsImage(
+                            icon: model.state == .signedIn ? .checkCircleIcon : .televisionIcon,
+                            size: 64
+                        )
+                        .foregroundStyle(Color.haPrimary)
+                        .accessibilityHidden(true)
+                        Text(
+                            model.state == .signedIn
+                                ? L10n.Settings.AppleTv.success(model.offer.displayName)
+                                : L10n.Settings.AppleTv.signIn(model.offer.displayName)
+                        )
+                        .font(.title2.bold())
+                        if model.state != .signedIn {
+                            Text(L10n.Settings.AppleTv.signInDescription)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+                switch model.state {
+                case .ready, .loggingIn:
+                    Section(L10n.Settings.AppleTv.chooseServer) {
+                        ForEach(servers, id: \.identifier) { server in
+                            Button {
+                                Task { await model.signIn(to: server) }
+                            } label: {
+                                Text(server.info.name)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .disabled(model.state != .ready)
+                        }
+                    }
+                case .sending:
+                    Section {
+                        HStack(spacing: DesignSystem.Spaces.two) {
+                            ProgressView()
+                            Text(L10n.Settings.AppleTv.sending)
+                        }
+                    }
+                case .signedIn:
+                    EmptyView()
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    CloseButton { dismiss() }
+                }
+            }
+        }
+        .interactiveDismissDisabled(model.state == .sending)
+        .sheet(item: $model.login) { login in
+            OnboardingAuthLoginView(viewModel: login, style: .modal)
+        }
+        .alert(
+            L10n.Settings.AppleTv.Error.title,
+            isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } }),
+            presenting: model.error
+        ) { _ in
+            Button(L10n.okLabel, role: .cancel) {}
+        } message: { error in
+            Text(error.localizedDescription)
+        }
+    }
+}
+
+#Preview {
+    AppleTVSignInView(
+        offer: PairingOffer(
+            deviceName: "Living Room",
+            hosts: ["192.168.1.20"],
+            port: 1,
+            publicKey: Data(),
+            sessionID: Data()
+        ),
+        servers: [ServerFixture.standard]
+    )
+}

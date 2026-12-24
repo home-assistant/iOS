@@ -52,14 +52,21 @@ public extension MaterialDesignIcons {
 }
 
 public extension UIImage {
+    /// The icon as a condensed element shows it.
+    ///
+    /// - Parameter hasBackground: whether the icon is on a tinted background of its own, which says
+    ///   that selecting the element does something.
     @available(iOS 26.0, *)
     func carPlayCondensedElementImage(
-        iconColor: UIColor? = nil
+        iconColor: UIColor? = nil,
+        hasBackground: Bool = true
     ) -> UIImage {
         let resolvedIconColor = iconColor ?? representativeVisibleColor() ?? .haPrimary
         let size = CPListImageRowItemCondensedElement.maximumImageSize
         let bounds = CGRect(origin: .zero, size: size)
-        let padding = DesignSystem.Spaces.one
+        // In proportion to the image, whose size depends on the display: a fixed padding leaves the
+        // icon touching its circle on a HomeView, where the image is larger than in a car.
+        let padding = size.width * (hasBackground ? 0.26 : 0.14)
         let imageRect = bounds.insetBy(dx: padding, dy: padding)
 
         return UIGraphicsImageRenderer(
@@ -68,11 +75,13 @@ public extension UIImage {
                 $0.opaque = false
             }
         ).image { _ in
-            resolvedIconColor.withAlphaComponent(0.2).setFill()
-            UIBezierPath(
-                roundedRect: bounds,
-                cornerRadius: DesignSystem.CornerRadius.oneAndHalf
-            ).fill()
+            if hasBackground {
+                resolvedIconColor.withAlphaComponent(0.2).setFill()
+                UIBezierPath(
+                    roundedRect: bounds,
+                    cornerRadius: DesignSystem.CornerRadius.oneAndHalf
+                ).fill()
+            }
             draw(in: imageRect)
         }
     }

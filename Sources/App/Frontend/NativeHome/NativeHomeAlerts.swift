@@ -37,7 +37,7 @@ struct NativeHomeAlerts: ViewModifier {
             // What was asked for and has no native version yet is said, not swapped for
             // something else.
             .alert(
-                L10n.NativeHome.Unsupported.title,
+                router.unsupportedAction?.title ?? L10n.NativeHome.Unsupported.title,
                 isPresented: Binding(
                     get: { isActive && router.unsupportedAction != nil },
                     set: { isPresented in

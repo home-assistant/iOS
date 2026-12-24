@@ -423,6 +423,8 @@ struct NativeHomeViewModelTests {
 
     @Test func whatIsReadIsSavedWhileTheNativeHomeIsOn() async throws {
         let wasEnabled = NativeHomeState.shared.isEnabled
+        // The flag is kept in the tests' database, so a run that leaves it on breaks the next one.
+        defer { Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue) }
         Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHome.rawValue)
         let enabled = await waitUntil { NativeHomeState.shared.isEnabled }
         try #require(enabled)
@@ -461,11 +463,8 @@ struct NativeHomeViewModelTests {
             #expect(viewModel.editTitle(forViewPath: "areas-kitchen") == L10n.NativeHome.Menu.editArea)
             #expect(viewModel.editTitle(forViewPath: "light") == nil)
 
-            viewModel.edit()
-            #expect(
-                viewModel.router.unsupportedAction?.message
-                    == L10n.NativeHome.Unsupported.feature(NativeHomeUnavailableFeature.editDashboard.name)
-            )
+            viewModel.edit(viewPath: NativeHomePath.overview)
+            #expect(viewModel.router.isEditingHome)
 
             #expect(viewModel.hasView(atPath: first))
             #expect(viewModel.view(atPath: first) != nil)
@@ -580,17 +579,30 @@ struct NativeHomeViewModelTests {
             await viewModel.start()
             let perform = viewModel.context.perform
 
+            // The integrations to add are a page the app draws: it opens over the page the app is on.
             perform(.homePanel(["home_panel": ["type": "add_integration"]]))
             #expect(
-                viewModel.router.unsupportedAction?.message
-                    == L10n.NativeHome.Unsupported.page("/config/integrations/dashboard/add")
+                (viewModel.router.areaSheet?.route ?? viewModel.router.path.last)
+                    == NativeSettingsPage.registries(.addIntegration(domain: nil, brand: nil)).route
             )
+            #expect(viewModel.router.unsupportedAction == nil)
+            viewModel.router.dismissAll()
 
-            // The device's page is one the app draws: it opens over the page the app is on.
-            viewModel.router.unsupportedAction = nil
+            // So is the device's page.
             perform(.homePanel(["home_panel": ["type": "assign_area", "device_id": "device-1"]]))
-            let page = try #require(NativeConfigPage(address: "/config/devices/device/device-1"))
+            let page = try #require(NativeSettingsPage(address: "/config/devices/device/device-1"))
+            #expect(page == .registries(.device(deviceId: "device-1")))
             #expect((viewModel.router.areaSheet?.route ?? viewModel.router.path.last) == page.route)
+            #expect(viewModel.router.unsupportedAction == nil)
+            viewModel.router.dismissAll()
+
+            // A zone made from where a person is: the details navigate to the zone editor's own
+            // address, which opens the new zone's editor at that place.
+            perform(.navigate(path: "/config/zone/new?latitude=52.1&longitude=4.3"))
+            #expect(
+                (viewModel.router.areaSheet?.route ?? viewModel.router.sheetPath.last ?? viewModel.router.path.last)
+                    == NativeSettingsPage.registries(.newZoneAt(latitude: 52.1, longitude: 4.3)).route
+            )
             #expect(viewModel.router.unsupportedAction == nil)
             viewModel.router.dismissAll()
             viewModel.stop()

@@ -29,12 +29,15 @@ struct SettingsSectionLayoutTests {
         #expect(macGroups == SettingsSection.allCases.filter { $0 != .alerts })
     }
 
-    @Test("The Alerts and App Labs sections have no header, since their only row names them")
+    @Test("The Apple TV, Alerts and App Labs sections have no header, since their only row names them")
     func standaloneSectionsHaveNoHeader() {
         #expect(SettingsSection.alerts.header == nil)
         #expect(SettingsSection.alerts.allItems == [.alerts])
         #expect(SettingsSection.appLabs.header == nil)
-        for section in SettingsSection.allCases where ![.alerts, .appLabs].contains(section) {
+        // Not under the heading for the Apple Watch and CarPlay, which it is neither of.
+        #expect(SettingsSection.appleTV.header == nil)
+        #expect(SettingsSection.appleTV.allItems == [.appleTV])
+        for section in SettingsSection.allCases where ![.appleTV, .alerts, .appLabs].contains(section) {
             #expect(section.header?.isEmpty == false, "\(section.rawValue) has no header")
         }
     }

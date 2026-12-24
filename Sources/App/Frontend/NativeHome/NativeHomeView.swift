@@ -1,3 +1,4 @@
+import HADashboardPanelsKit
 import SFSafeSymbols
 import Shared
 import SwiftUI
@@ -37,19 +38,25 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                         .refreshable {
                             await viewModel.reload()
                         }
-                } else if viewModel.hasFailed {
-                    HAEmptyStateView(icon: .homeAssistantIcon, heading: L10n.NativeHome.Error.title) {
-                        Button(L10n.NativeHome.Error.retry) {
-                            Task {
-                                await viewModel.reload()
+                        // The frontend's banner about the new overview, over the home for as long
+                        // as its notice was not read.
+                        .safeAreaInset(edge: .top, spacing: .zero) {
+                            DashboardNewOverviewBanner(host: viewModel) {
+                                viewModel.router.openPage("/config/lovelace/dashboards")
                             }
                         }
-                        .buttonStyle(.primaryButton)
+                } else if viewModel.connectionStatus == .disconnected {
+                    // Nothing of the home, saved or fresh, and a server out of reach: the one
+                    // case with nothing to draw, so it is said where the home would be.
+                    NativeHomeUnreachableView {
+                        Task {
+                            await viewModel.reconnect()
+                        }
                     }
                 } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
+                    // Nothing of the home yet, and the bar says the server is being reached.
+                    FrontendColors.primaryBackgroundColor.color
+                        .ignoresSafeArea()
                 }
             }
             .navigationTitle(L10n.NativeHome.title)
@@ -60,8 +67,9 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 NativeHomeMenuItem(
                     viewModel: viewModel,
                     editTitle: viewModel.editTitle(forViewPath: NativeHomePath.overview),
-                    onEdit: { viewModel.edit() },
-                    notificationsSourceID: notificationsSourceID
+                    onEdit: { viewModel.edit(viewPath: NativeHomePath.overview) },
+                    notificationsSourceID: notificationsSourceID,
+                    offersAdding: true
                 )
             }
             .navigationDestination(for: String.self) { route in

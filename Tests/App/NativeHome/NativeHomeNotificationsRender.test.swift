@@ -54,13 +54,22 @@ struct NativeHomeNotificationsRenderTests {
         #expect(dismissedAll)
     }
 
-    @Test func theBellOpensTheNotificationsAndTheMenuTheSearch() async throws {
+    /// On a wide screen each action is a button of the bar's own, called by its name.
+    @Test(arguments: [true, false])
+    func theBellOpensTheNotificationsAndTheBarsButtonsTheirScreens(usesLegacyItems: Bool) async throws {
         let (_, viewModel) = try await notifiedViewModel()
         defer { viewModel.stop() }
         let sourceID = NativeHomeMenuItem.newNotificationsSourceID()
+        var edits = 0
         let driver = await SwiftUIScreenDriver.show(
-            BarHost(viewModel: viewModel, sourceID: sourceID),
-            size: CGSize(width: 390, height: 844),
+            BarHost(
+                viewModel: viewModel,
+                sourceID: sourceID,
+                usesLegacyItems: usesLegacyItems,
+                isWide: true,
+                onEdit: { edits += 1 }
+            ),
+            size: CGSize(width: 1024, height: 768),
             inNavigationStack: false
         )
         defer { driver.close() }
@@ -69,12 +78,172 @@ struct NativeHomeNotificationsRenderTests {
         #expect(viewModel.router.isShowingNotifications)
         #expect(viewModel.router.notificationsSourceID == sourceID)
 
+        await #expect(driver.tapBarButton(titled: "Edit overview"))
+        #expect(edits == 1)
+        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+        #expect(viewModel.router.isShowingSearch)
+        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Menu.assist))
+        #expect(viewModel.router.assist != nil)
+        #expect(driver.menuButtonsInViewOrder.isEmpty)
+    }
+
+    /// On a narrow screen Assist and the editor are in the bar's own overflow menu, and the rest
+    /// stay buttons.
+    @available(iOS 27.0, *)
+    @Test func onANarrowScreenAssistAndTheEditorAreInTheOverflowMenu() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        var edits = 0
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", onEdit: { edits += 1 }),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let titles = driver.barButtons.compactMap { $0.title ?? $0.accessibilityLabel }
+        #expect(titles.contains(L10n.NativeHome.Menu.search))
+        #expect(!titles.contains(L10n.NativeHome.Menu.assist))
+        #expect(!titles.contains("Edit overview"))
+
+        let rows = await driver.overflowMenuActions().map(\.title)
+        #expect(rows == [L10n.NativeHome.Menu.assist, "Edit overview"])
+        await #expect(driver.chooseOverflowMenuItem("Edit overview"))
+        #expect(edits == 1)
+        await #expect(driver.chooseOverflowMenuItem(L10n.NativeHome.Menu.assist))
+        #expect(viewModel.router.assist != nil)
+    }
+
+    /// A bar that starts with a close button has less room, and the search is in the menu as well.
+    @available(iOS 27.0, *)
+    @Test func onANarrowScreenWithACloseButtonTheSearchIsInTheOverflowMenuToo() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", onEdit: {})
+                .environment(\.dashboardBarHasLeadingItems, true),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let titles = driver.barButtons.compactMap { $0.title ?? $0.accessibilityLabel }
+        #expect(!titles.contains(L10n.NativeHome.Menu.search))
+        let rows = await driver.overflowMenuActions().map(\.title)
+        #expect(rows == [L10n.NativeHome.Menu.search, L10n.NativeHome.Menu.assist, "Edit overview"])
+        await #expect(driver.chooseOverflowMenuItem(L10n.NativeHome.Menu.search))
+        #expect(viewModel.router.isShowingSearch)
+    }
+
+    /// Over a tab bar that has the search tab, the bar above does not offer the search again.
+    @Test func overATabBarWithTheSearchTabTheBarHasNoSearch() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", tabBarHasSearch: true, isWide: true),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        await #expect(!driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+        await #expect(driver.tapBarButton(titled: "Edit overview"))
+        #expect(!viewModel.router.isShowingSearch)
+    }
+
+    /// Where the bar has no overflow of its own, a narrow screen has the actions in one menu beside the
+    /// bell.
+    @Test func theActionsAreInOneMenuWhereTheBarHasNoOverflow() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        var edits = 0
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", usesLegacyItems: true, onEdit: { edits += 1 }),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
         let menu = try #require(driver.menuButtonsInViewOrder.first)
         let titles = await driver.menuItemTitles(of: menu)
-        #expect(titles.contains(L10n.NativeHome.Menu.assist))
-        #expect(titles.contains("Edit overview"))
+        #expect(titles == [L10n.NativeHome.Menu.search, L10n.NativeHome.Menu.assist, "Edit overview"])
+        await #expect(driver.chooseMenuItem("Edit overview", in: menu))
+        #expect(edits == 1)
         await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.search, in: menu))
         #expect(viewModel.router.isShowingSearch)
+        await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.assist, in: menu))
+        #expect(viewModel.router.assist != nil)
+
+        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Notifications.title))
+        #expect(viewModel.router.isShowingNotifications)
+    }
+
+    /// On a page that offers it, the bar has a menu of what can be added.
+    @Test(arguments: [true, false])
+    func theBarAddsToHomeAssistant(usesLegacyItems: Bool) async throws {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(
+                viewModel: viewModel,
+                sourceID: "bell",
+                usesLegacyItems: usesLegacyItems,
+                offersAdding: true
+            ),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        if #available(iOS 27.0, *), !usesLegacyItems {
+            // A bar button of its own, whose menu the system fills as it opens.
+            let button = driver.barButtons.first {
+                $0.title == L10n.NativeHome.Menu.add || $0.accessibilityLabel == L10n.NativeHome.Menu.add
+            }
+            #expect(button?.menu != nil)
+        } else {
+            let menu = try #require(driver.menuButtonsInViewOrder.first)
+            let titles = await driver.menuItemTitles(of: menu)
+            #expect(titles.starts(with: NativeHomeAddition.allCases.map(\.title)))
+            await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.Add.area, in: menu))
+            #expect(viewModel.router.addition == .area)
+        }
+    }
+
+    @Test(arguments: NativeHomeAddition.allCases)
+    func whatIsAddedIsPresentedOverThePage(addition: NativeHomeAddition) async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            PresentationsHost(viewModel: viewModel),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer {
+            driver.host.dismiss(animated: false)
+            driver.close()
+        }
+
+        viewModel.router.addition = addition
+        let presented = await driver.waitUntil { driver.presented != nil }
+        #expect(presented)
+        driver.host.dismiss(animated: false)
+        let closed = await driver.waitUntil { viewModel.router.addition == nil }
+        #expect(closed)
+    }
+
+    /// With nothing to offer there is no menu: its place is the spinner's.
+    @Test func withNoActionsThereIsNoMenu() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            NativeHomeActionsMenu(viewModel: viewModel, actions: [], editTitle: nil, onEdit: {}),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        #expect(driver.menuButtonsInViewOrder.isEmpty)
     }
 
     @Test func theSearchAndTheNotificationsArePresentedOverThePage() async throws {
@@ -218,6 +387,11 @@ struct NativeHomeNotificationsRenderTests {
         @Namespace private var namespace
         let viewModel: NativeHomeViewModel
         let sourceID: String
+        var tabBarHasSearch = false
+        var usesLegacyItems = false
+        var isWide = false
+        var offersAdding = false
+        var onEdit: () -> Void = {}
 
         var body: some View {
             NavigationStack {
@@ -226,12 +400,16 @@ struct NativeHomeNotificationsRenderTests {
                         NativeHomeMenuItem(
                             viewModel: viewModel,
                             editTitle: "Edit overview",
-                            onEdit: {},
-                            notificationsSourceID: sourceID
+                            onEdit: onEdit,
+                            notificationsSourceID: sourceID,
+                            offersAdding: offersAdding,
+                            usesLegacyItems: usesLegacyItems
                         )
                     }
+                    .environment(\.horizontalSizeClass, isWide ? .regular : .compact)
             }
             .environment(\.dashboardTransitionNamespace, namespace)
+            .environment(\.nativeHomeTabBarHasSearch, tabBarHasSearch)
         }
     }
 

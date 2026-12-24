@@ -10,44 +10,44 @@ struct NativeTabBarAvatarLoader<Content: View>: View {
     let isActive: Bool
     @ViewBuilder let content: (UIImage) -> Content
 
+    /// Read for the initial to be drawn again in the colours of a theme, or a mode, that is new.
+    // periphery:ignore - reading it is what draws the view again when the palette changes
+    @Environment(\.haThemePalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
+
+    @StateObject private var model = NativeTabBarAvatarModel()
     @State private var avatar: UIImage?
 
     var body: some View {
-        content(avatar ?? placeholder)
-            .onAppear { loadProfilePicture() }
-            .onChange(of: isActive) { loadProfilePicture() }
-            .onChange(of: viewModel.sidebar.user?.id) { loadProfilePicture() }
-            // The picture can change in the frontend's profile page; coming back to a tab picks that up.
-            .onChange(of: viewModel.selection) { loadProfilePicture() }
-    }
-
-    private var placeholder: UIImage {
-        NativeTabBarAvatarImage.circular(nil, initial: initial, size: NativeTabBarAvatarImage.barButtonSize)
-    }
-
-    private var initial: String {
-        viewModel.profileItem?.title ?? ""
-    }
-
-    private func loadProfilePicture() {
-        guard isActive, let api = Current.api(for: viewModel.sidebar.server) else { return }
-        api.cachedProfilePicture { picture in
-            if avatar == nil {
-                updateAvatar(with: picture)
+        content(avatar ?? image(of: nil))
+            .onAppear { follow() }
+            .onChange(of: isActive) { follow() }
+            .onChange(of: ObjectIdentifier(viewModel.sidebar)) { follow() }
+            .onChange(of: viewModel.selection) { model.retryIfMissing() }
+            .onReceive(model.$picture) { picture in
+                avatar = picture.map { image(of: $0) }
             }
-        }
-        guard let user = viewModel.sidebar.user else { return }
-        api.profilePicture(for: user) { picture in
-            updateAvatar(with: picture)
-        }
     }
 
-    private func updateAvatar(with picture: UIImage?) {
-        avatar = NativeTabBarAvatarImage.circular(
+    private func image(of picture: UIImage?) -> UIImage {
+        NativeTabBarAvatarImage.circular(
             picture,
-            initial: initial,
-            size: NativeTabBarAvatarImage.barButtonSize
+            initial: viewModel.profileItem?.title ?? "",
+            size: NativeTabBarAvatarImage.barButtonSize,
+            tint: drawn(viewModel.pageTint),
+            initialColor: drawn(FrontendColors.textPrimaryColor.color)
         )
+    }
+
+    /// A colour as it is in the mode the bar is in, for a picture that is drawn once.
+    private func drawn(_ color: Color) -> UIColor {
+        UIColor(color).resolvedColor(with: UITraitCollection(
+            userInterfaceStyle: colorScheme == .dark ? .dark : .light
+        ))
+    }
+
+    private func follow() {
+        model.follow(viewModel.sidebar, isActive: isActive)
     }
 }
 

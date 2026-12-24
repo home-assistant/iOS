@@ -1,0 +1,115 @@
+import Shared
+import SwiftUI
+
+/// The signed-in app: the home, the user's dashboards and the settings as tabs, with an entity's
+/// details over them.
+struct TVHomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject var model: TVHomeModel
+    @AppStorage(TVSettingsView.showsCustomCardsKey) private var showsCustomCards = false
+
+    private static let tabIconSize = CGSize(width: 40, height: 40)
+
+    var body: some View {
+        Group {
+            switch model.status {
+            case .loading:
+                ProgressView(L10n.TvApp.Home.connecting(model.server.info.name))
+            case .unreachable:
+                TVUnreachableView(serverName: model.server.info.name)
+            case .ready:
+                tabs
+            }
+        }
+        .tvNotices(for: model)
+        .environmentObject(model.context)
+        .environment(\.tvDashboardStrings, .app)
+        .environment(\.tvShowsCustomCards, showsCustomCards)
+        .preferredColorScheme(model.theme.isDark ? .dark : .light)
+        .task {
+            await model.start()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active: Task { await model.resume() }
+            case .background: model.save()
+            default: break
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { model.details != nil },
+            set: { if !$0 { model.details = nil } }
+        )) {
+            if let entity = model.details {
+                details(of: entity)
+                    .saturation(model.isCurrent ? 1 : 0)
+                    .tvNotices(for: model)
+                    .environmentObject(model.context)
+                    .environment(\.tvDashboardStrings, .app)
+            }
+        }
+        .alert(
+            model.alert?.title ?? "",
+            isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }),
+            presenting: model.alert
+        ) { alert in
+            if case let .confirm(request, _) = alert {
+                Button(L10n.yesLabel) {
+                    model.context.confirm(request)
+                }
+                Button(L10n.cancelLabel, role: .cancel) {}
+            } else {
+                // The role is what lets the remote's Menu button close it.
+                Button(L10n.okLabel, role: .cancel) {}
+            }
+        } message: { alert in
+            if let message = alert.message {
+                Text(message)
+            }
+        }
+    }
+
+    /// A camera plays; anything else shows what it is doing and what can be done to it.
+    @ViewBuilder private func details(of entity: DashboardEntityObservable) -> some View {
+        if DashboardEntityState.domain(of: entity.entityId) == Domain.camera.rawValue {
+            TVCameraView(
+                entity: entity,
+                name: model.context.presenter.name(entityId: entity.entityId, entity: entity.entity),
+                server: model.server,
+                theme: model.theme
+            )
+        } else {
+            TVEntityDetailsView(entity: entity, theme: model.theme)
+        }
+    }
+
+    private var tabs: some View {
+        TabView {
+            Tab(L10n.TvApp.Tab.home, systemImage: "house.fill") {
+                TVDashboardPage(model: model, root: .home(viewPath: NativeHomePath.overview))
+            }
+            ForEach(model.userDashboards) { dashboard in
+                Tab {
+                    TVDashboardPage(model: model, root: .dashboard(urlPath: dashboard.urlPath, viewPath: nil))
+                } label: {
+                    Label {
+                        Text(dashboard.title)
+                    } icon: {
+                        Image(uiImage: dashboard.icon.image(ofSize: Self.tabIconSize, color: .white))
+                            .renderingMode(.template)
+                    }
+                }
+            }
+            Tab(L10n.TvApp.Tab.settings, systemImage: "gear") {
+                TVSettingsView(model: model)
+            }
+        }
+        // A pill at the top left that opens into a sidebar, which has room for any number of dashboards.
+        .tabViewStyle(.sidebarAdaptable)
+    }
+}
+
+#Preview {
+    TVHomeView(model: .preview)
+        .environmentObject(TVSession())
+}

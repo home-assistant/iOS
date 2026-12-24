@@ -33,12 +33,13 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
     }
 
     /// The menu at the end of a built-in page's bar: notifications, settings and the rest.
-    private var menuItem: NativeHomeMenuItem {
+    private func menuItem(offersAdding: Bool = false) -> NativeHomeMenuItem {
         NativeHomeMenuItem(
             viewModel: viewModel,
             editTitle: nil,
             onEdit: {},
-            notificationsSourceID: notificationsSourceID
+            notificationsSourceID: notificationsSourceID,
+            offersAdding: offersAdding
         )
     }
 
@@ -58,7 +59,8 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                     barItems
                 }
             case let .dashboard(urlPath, viewPath):
-                if viewModel.userView(urlPath: urlPath, viewPath: viewPath) != nil {
+                if viewModel.shownView(urlPath: urlPath, viewPath: viewPath) != nil
+                    || viewModel.hasNoViews(urlPath: urlPath) {
                     NativeDashboardView(viewModel: viewModel, urlPath: urlPath, viewPath: viewPath) {
                         barItems
                     }
@@ -72,7 +74,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 DashboardHistoryPage(host: viewModel, address: address, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
                 // Another address is another question, which starts afresh.
                 .id(address)
@@ -80,41 +82,47 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 DashboardLogbookPage(host: viewModel, address: address, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
                 .id(address)
             case .todo:
                 DashboardTodoPage(host: viewModel, address: address, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
                 .id(address)
             case .calendar:
                 DashboardCalendarPage(host: viewModel, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
             case .map:
                 DashboardMapPage(host: viewModel, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
             case .mediaBrowser:
                 DashboardMediaBrowserPage(host: viewModel, address: address, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
                 // Another player's address opens on that player.
                 .id(address)
             case .profile:
-                DashboardProfilePage(host: viewModel, address: address, title: title) {
+                // The frontend's own names for the profile's pages, each on the tab that holds it.
+                // It is called by the user's name, which they may change on it.
+                DashboardProfilePage(
+                    host: viewModel,
+                    address: ProfileSection.tabAddress(for: address),
+                    title: viewModel.context.hass.user?.name ?? title
+                ) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem()
                 }
                 // Another tab's address opens on that tab.
                 .id(address)
@@ -122,7 +130,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 DashboardEnergyPage(host: viewModel, title: title) {
                     barItems
                 } menuItems: {
-                    menuItem
+                    menuItem(offersAdding: true)
                 }
             case let .web(panel):
                 NativeHomeWebPage(viewModel: viewModel, panel: panel, title: title) {
@@ -138,7 +146,7 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
             }
         }
         // The built-in pages read their words where they start, above what each puts around itself.
-        .environment(\.dashboardPanelStrings, .app)
+        .environment(\.dashboardPanelStrings, NativeHomeWords.current.panel)
         .task(id: userDashboardPath) {
             if let userDashboardPath {
                 await viewModel.loadDashboard(urlPath: userDashboardPath)

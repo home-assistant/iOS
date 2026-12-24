@@ -1,5 +1,5 @@
 {
-  "originHash" : "b20cc832657ebe267886621785781bdf8ed7fc48387e2a059233cd026cf89f0a",
+  "originHash" : "cebcee98a72e2dd26f0b4ba503594f3f4de88fb62cb1974ef9579fb429408587",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,8 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "855a82dd0c4c6266e7d917dc78c63bb5f1a47f32",
-        "version" : "0.7.6"
+        "revision" : "07f52128480edc129c70f0f326bfd1249701fdfa"
       }
     },
     {
@@ -141,8 +140,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "ba04774ef7e2f8d92c614d670586cb0a3708a724",
-        "version" : "0.2.7"
+        "revision" : "44f31023a86315272de9af5dc83e17b810db87aa"
       }
     },
     {
@@ -341,6 +339,15 @@
       "state" : {
         "revision" : "bd2581ba9b7303ce058fc29bf8b387736991a930",
         "version" : "159.0.0"
+      }
+    },
+    {
+      "identity" : "webrtc-xcframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/livekit/webrtc-xcframework.git",
+      "state" : {
+        "revision" : "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+        "version" : "150.7871.10"
       }
     },
     {

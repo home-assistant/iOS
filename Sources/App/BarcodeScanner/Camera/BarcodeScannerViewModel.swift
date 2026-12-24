@@ -7,16 +7,37 @@ final class BarcodeScannerViewModel: ObservableObject {
         case alternativeOptions = "alternative_options"
     }
 
-    private let incomingMessageId: Int
+    private let onScanned: (_ code: String, _ format: String) -> Void
+    private let onAborted: (AbortReason) -> Void
 
-    init(incomingMessageId: Int) {
-        self.incomingMessageId = incomingMessageId
+    /// A scan the app itself asked for.
+    init(
+        onScanned: @escaping (_ code: String, _ format: String) -> Void,
+        onAborted: @escaping (AbortReason) -> Void = { _ in }
+    ) {
+        self.onScanned = onScanned
+        self.onAborted = onAborted
+    }
+
+    /// A scan the frontend asked for, which is told what came of it in reply to its message.
+    convenience init(incomingMessageId: Int) {
+        self.init(
+            onScanned: { Self.sendToFrontend(code: $0, format: $1, incomingMessageId: incomingMessageId) },
+            onAborted: { Self.sendToFrontend(reason: $0, incomingMessageId: incomingMessageId) }
+        )
     }
 
     func scannedCode(_ code: String, format: String) {
+        onScanned(code, format)
+    }
+
+    func aborted(_ reason: AbortReason) {
+        onAborted(reason)
+    }
+
+    private static func sendToFrontend(code: String, format: String, incomingMessageId: Int) {
         Current.sceneManager.webViewControllerPromise
-            .done { [weak self] controller in
-                guard let incomingMessageId = self?.incomingMessageId else { return }
+            .done { controller in
                 controller.webViewExternalMessageHandler
                     .sendExternalBus(message: .init(
                         id: incomingMessageId,
@@ -30,10 +51,9 @@ final class BarcodeScannerViewModel: ObservableObject {
             }
     }
 
-    func aborted(_ reason: AbortReason) {
+    private static func sendToFrontend(reason: AbortReason, incomingMessageId: Int) {
         Current.sceneManager.webViewControllerPromise
-            .done { [weak self] controller in
-                guard let incomingMessageId = self?.incomingMessageId else { return }
+            .done { controller in
                 controller.webViewExternalMessageHandler.sendExternalBus(message: .init(
                     id: incomingMessageId,
                     command: WebViewExternalBusOutgoingMessage.barCodeScanAborted.rawValue,

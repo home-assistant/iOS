@@ -336,10 +336,12 @@ public struct ToastView: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(.white)
 
-                    Text(toast.message)
-                        .font(.caption)
-                        .foregroundStyle(.white.secondary)
-                        .lineLimit(toast.hasActionLink ? 2 : 1)
+                    if !toast.message.isEmpty {
+                        Text(toast.message)
+                            .font(.caption)
+                            .foregroundStyle(.white.secondary)
+                            .lineLimit(toast.hasActionLink ? 2 : 1)
+                    }
 
                     if toast.hasActionLink, let actionTitle = toast.actionTitle {
                         Text(actionTitle)
