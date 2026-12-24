@@ -8,6 +8,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
     case shareFromDevice
     case quickAccess
     case otherDevices
+    case appleTV
     case privacySecurity
     case helpSupport
     case alerts
@@ -23,7 +24,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .otherDevices: return L10n.Settings.Sections.OtherDevices.header
         case .privacySecurity: return L10n.Settings.Sections.PrivacySecurity.header
         case .helpSupport: return L10n.Settings.Sections.HelpSupport.header
-        case .alerts, .appLabs: return nil
+        case .appleTV, .alerts, .appLabs: return nil
         }
     }
 
@@ -35,6 +36,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .shareFromDevice: return [.location, .sensors, .remindersSync, .voiceToolsServer]
         case .quickAccess: return [.widgets, .appIconShortcuts, .siri, .nfc]
         case .otherDevices: return [.watch, .complications, .carPlay]
+        case .appleTV: return [.appleTV]
         case .privacySecurity: return [.permissions, .privacy]
         case .helpSupport: return [.help, .debugging]
         case .alerts: return [.alerts]

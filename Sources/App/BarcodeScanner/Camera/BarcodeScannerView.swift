@@ -22,12 +22,26 @@ struct BarcodeScannerView: View {
         title: String,
         description: String,
         alternativeOptionLabel: String? = nil,
-        incomingMessageId: Int
+        viewModel: @escaping @autoclosure () -> BarcodeScannerViewModel
     ) {
         self.title = title
         self.description = description
         self.alternativeOptionLabel = alternativeOptionLabel
-        self._viewModel = .init(wrappedValue: .init(incomingMessageId: incomingMessageId))
+        self._viewModel = .init(wrappedValue: viewModel())
+    }
+
+    init(
+        title: String,
+        description: String,
+        alternativeOptionLabel: String? = nil,
+        incomingMessageId: Int
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            alternativeOptionLabel: alternativeOptionLabel,
+            viewModel: BarcodeScannerViewModel(incomingMessageId: incomingMessageId)
+        )
     }
 
     var body: some View {
