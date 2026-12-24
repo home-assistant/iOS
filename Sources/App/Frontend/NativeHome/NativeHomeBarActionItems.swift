@@ -5,7 +5,8 @@ import SwiftUI
 /// The bar's actions: those the page keeps in the bar are items of their own, as many as there is
 /// room for, and the system puts the rest away in its overflow menu, the least needed first
 /// (``NativeHomeBarAction/visibilityPriority``). The gathered ones are in that same menu from the
-/// start, so that the bar never has two.
+/// start, so that the bar never has two. Where the bars are in a column at the side, the system puts
+/// its menu there, away from the other actions: the gathered ones are then in a menu of the page's own.
 @available(iOS 27.0, *)
 struct NativeHomeBarActionItems: ToolbarContent {
     let viewModel: NativeHomeViewModel
@@ -13,6 +14,8 @@ struct NativeHomeBarActionItems: ToolbarContent {
     let actions: [NativeHomeBarAction]
     /// Which of the actions are in the menu whatever room the bar has.
     let gathered: [NativeHomeBarAction]
+    /// Whether the system lays the bars out in a column at the side.
+    let hasVerticalBar: Bool
     /// What the editor of the page on screen is called, when there is one.
     let editTitle: String?
     let onEdit: () -> Void
@@ -29,7 +32,17 @@ struct NativeHomeBarActionItems: ToolbarContent {
             }
             .visibilityPriority(action.visibilityPriority)
         }
-        if !gathered.isEmpty {
+        if !gathered.isEmpty, hasVerticalBar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NativeHomeActionsMenu(
+                    viewModel: viewModel,
+                    actions: gathered,
+                    editTitle: editTitle,
+                    onEdit: onEdit,
+                    showsConnecting: false
+                )
+            }
+        } else if !gathered.isEmpty {
             ToolbarOverflowMenu {
                 ForEach(gathered) { action in
                     NativeHomeBarActionControl(
@@ -54,6 +67,7 @@ struct NativeHomeBarActionItems: ToolbarContent {
                     viewModel: NativeHomeViewModel(server: ServerFixture.standard),
                     actions: NativeHomeBarAction.allCases,
                     gathered: [.assist, .edit],
+                    hasVerticalBar: false,
                     editTitle: "Edit overview",
                     onEdit: {}
                 )

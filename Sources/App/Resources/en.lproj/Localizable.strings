@@ -704,7 +704,6 @@
 "component.energy_period.next" = "Next period";
 "component.energy_period.previous" = "Previous period";
 "component.form.add" = "Add";
-"component.form.done" = "Done";
 "component.form.hide_password" = "Hide password";
 "component.form.no_matching_items" = "No matching items found";
 "component.form.search" = "Search";
