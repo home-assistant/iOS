@@ -308,6 +308,7 @@
 		7E0A0000000000000000001B /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
 		7E0A0000000000000000001C /* Shared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		7E0A0000000000000000002F /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
+		7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000052 /* TVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -521,6 +522,13 @@
 			remoteGlobalIDString = 7E0A00000000000000000002;
 			remoteInfo = TVApp;
 		};
+		7E0A00000000000000000050 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B657A8DE1CA646EB00121384 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E0A00000000000000000051;
+			remoteInfo = TVTopShelf;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -629,6 +637,17 @@
 				7E0A0000000000000000001C /* Shared.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E0A00000000000000000054 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -788,6 +807,7 @@
 		FA11C0DE0000000000000100 /* BackgroundRefreshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshManager.swift; sourceTree = "<group>"; };
 		FD3BC66629BA003B00B19FBE /* HAEntity+CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HAEntity+CarPlay.swift"; sourceTree = "<group>"; };
 		7E0A00000000000000000003 /* Shared.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Shared.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E0A00000000000000000052 /* TVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A00000000000000000004 /* TVApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TVApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A0000000000000000002D /* Tests-TV.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests-TV.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -2788,6 +2808,21 @@
 			);
 			target = 7E0A00000000000000000002 /* TVApp */;
 		};
+		7E0A00000000000000000055 /* Exceptions for "TVApp" folder in "TVTopShelf" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TopShelf/TVTopShelfContents.swift,
+				TopShelf/TVTopShelfFolder.swift,
+			);
+			target = 7E0A00000000000000000051 /* TVTopShelf */;
+		};
+		7E0A00000000000000000056 /* Exceptions for "TVTopShelf" folder in "TVTopShelf" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7E0A00000000000000000051 /* TVTopShelf */;
+		};
 		7E0A00000000000000000014 /* Exceptions for "Resources" folder in "Shared-tvOS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -3016,12 +3051,25 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				7E0A00000000000000000007 /* Exceptions for "TVApp" folder in "TVApp" target */,
+				7E0A00000000000000000055 /* Exceptions for "TVApp" folder in "TVTopShelf" target */,
 			);
 			explicitFileTypes = {
 			};
 			explicitFolders = (
 			);
 			path = TVApp;
+			sourceTree = "<group>";
+		};
+		7E0A00000000000000000057 /* TVTopShelf */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7E0A00000000000000000056 /* Exceptions for "TVTopShelf" folder in "TVTopShelf" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = TVTopShelf;
 			sourceTree = "<group>";
 		};
 		7E0A0000000000000000002E /* TV */ = {
@@ -3353,6 +3401,7 @@
 				423FB76F2FFFDFDE000CB8FD /* WatchWidgets */,
 				7E0A00000000000000000005 /* TVShared */,
 				7E0A00000000000000000006 /* TVApp */,
+				7E0A00000000000000000057 /* TVTopShelf */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -3482,6 +3531,7 @@
 				42D14C6D301BB6330058088E /* HomeAssistant-WatchAppTests.xctest */,
 				7E0A00000000000000000003 /* Shared.framework */,
 				7E0A00000000000000000004 /* TVApp.app */,
+				7E0A00000000000000000052 /* TVTopShelf.appex */,
 				7E0A0000000000000000002D /* Tests-TV.xctest */,
 			);
 			name = Products;
@@ -4393,11 +4443,13 @@
 				7E0A00000000000000000029 /* Frameworks */,
 				7E0A0000000000000000002A /* Resources */,
 				7E0A0000000000000000002B /* Embed Frameworks */,
+				7E0A00000000000000000054 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				7E0A00000000000000000023 /* PBXTargetDependency */,
+				7E0A00000000000000000058 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				7E0A00000000000000000006 /* TVApp */,
@@ -4409,6 +4461,24 @@
 			productName = TVApp;
 			productReference = 7E0A00000000000000000004 /* TVApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7E0A00000000000000000051 /* TVTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E0A00000000000000000059 /* Build configuration list for PBXNativeTarget "TVTopShelf" */;
+			buildPhases = (
+				7E0A0000000000000000005A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E0A00000000000000000057 /* TVTopShelf */,
+			);
+			name = TVTopShelf;
+			productName = TVTopShelf;
+			productReference = 7E0A00000000000000000052 /* TVTopShelf.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		7E0A0000000000000000002C /* Tests-TV */ = {
 			isa = PBXNativeTarget;
@@ -4712,6 +4782,7 @@
 				42D14C6C301BB6330058088E /* HomeAssistant-WatchAppTests */,
 				7E0A00000000000000000001 /* Shared-tvOS */,
 				7E0A00000000000000000002 /* TVApp */,
+				7E0A00000000000000000051 /* TVTopShelf */,
 				7E0A0000000000000000002C /* Tests-TV */,
 			);
 		};
@@ -5313,6 +5384,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E0A0000000000000000005A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -5470,6 +5548,11 @@
 			isa = PBXTargetDependency;
 			target = 7E0A00000000000000000002 /* TVApp */;
 			targetProxy = 7E0A00000000000000000031 /* PBXContainerItemProxy */;
+		};
+		7E0A00000000000000000058 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E0A00000000000000000051 /* TVTopShelf */;
+			targetProxy = 7E0A00000000000000000050 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -6599,6 +6682,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Entitlements/TVApp.entitlements;
+				ENV_URL_HANDLER = "homeassistant-dev";
 				INFOPLIST_FILE = Sources/TVApp/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -6617,6 +6702,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Entitlements/TVApp.entitlements;
+				ENV_URL_HANDLER = homeassistant;
 				INFOPLIST_FILE = Sources/TVApp/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -6665,6 +6752,44 @@
 				SDKROOT = appletvos;
 				TARGETED_DEVICE_FAMILY = 3;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Home Assistant.app/Home Assistant";
+				TVOS_DEPLOYMENT_TARGET = 18.0;
+			};
+			name = Release;
+		};
+		7E0A0000000000000000005B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Entitlements/TVApp.entitlements;
+				INFOPLIST_FILE = Sources/TVTopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_SUFFIX = .TopShelf;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 18.0;
+			};
+			name = Debug;
+		};
+		7E0A0000000000000000005C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Entitlements/TVApp.entitlements;
+				INFOPLIST_FILE = Sources/TVTopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_SUFFIX = .TopShelf;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
 				TVOS_DEPLOYMENT_TARGET = 18.0;
 			};
 			name = Release;
@@ -6884,6 +7009,15 @@
 			buildConfigurations = (
 				7E0A00000000000000000032 /* Debug */,
 				7E0A00000000000000000033 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E0A00000000000000000059 /* Build configuration list for PBXNativeTarget "TVTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E0A0000000000000000005B /* Debug */,
+				7E0A0000000000000000005C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
