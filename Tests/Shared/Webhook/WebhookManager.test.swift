@@ -779,6 +779,52 @@ class WebhookManagerTests: XCTestCase {
         XCTAssertEqual((result as? [String: Any])?["result"] as? Int, 2)
     }
 
+    func testCancelPendingCancelsMatchingRequestOnly() throws {
+        Current.isBackgroundRequestsImmediate = { false }
+
+        let matching = WebhookRequest(type: "live_activity_token", data: ["tag": "cancel-me", "push_token": "old"])
+        let unrelated = WebhookRequest(type: "live_activity_token", data: ["tag": "keep-me", "push_token": "keep"])
+
+        let matchingStarted = expectation(description: "matching-started")
+        let matchingBlocking = expectation(description: "matching-blocking")
+        var unrelatedPromise: Promise<Void>?
+
+        stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { [api1] request in
+            XCTAssertEqualWebhookRequest(request.ohhttpStubs_httpBody, unrelated, server: api1!.server)
+            return HTTPStubsResponse(jsonObject: ["result": "ok"], statusCode: 200, headers: nil)
+        })
+
+        var stub1: HTTPStubsDescriptor?
+        stub1 = stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { [manager, api1] request in
+            XCTAssertEqualWebhookRequest(request.ohhttpStubs_httpBody, matching, server: api1!.server)
+            HTTPStubs.removeStub(stub1!)
+
+            unrelatedPromise = manager!.send(identifier: .liveActivity, server: api1!.server, request: unrelated)
+            manager!.cancelPending(identifier: .liveActivity) {
+                ($0.data as? [String: Any])?["tag"] as? String == "cancel-me"
+            }
+            matchingStarted.fulfill()
+
+            self.wait(for: [matchingBlocking], timeout: 100.0)
+            return HTTPStubsResponse(jsonObject: ["result": "cancelled"], statusCode: 200, headers: nil)
+        })
+
+        let matchingPromise = manager.send(identifier: .liveActivity, server: api1.server, request: matching)
+
+        wait(for: [matchingStarted], timeout: 10.0)
+
+        guard let unrelatedPromise else {
+            XCTFail("expected unrelated promise")
+            return
+        }
+
+        XCTAssertThrowsError(try hang(matchingPromise)) { error in
+            XCTAssertEqual(error as? WebhookError, .replaced)
+        }
+        matchingBlocking.fulfill()
+        XCTAssertNoThrow(try hang(unrelatedPromise))
+    }
+
     func testSendingPersistentOnRegularSessionWithExistingDoesntCancelEphemeral() throws {
         Current.isBackgroundRequestsImmediate = { false }
 
