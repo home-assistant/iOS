@@ -7243,6 +7243,16 @@ public enum L10n {
       }
     }
     public enum Configuration {
+      public enum AutomationEditor {
+        /// How the native editor of automations, scripts and scenes looks.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.automation_editor.footer") }
+        /// Automation editor
+        public static var header: String { return L10n.tr("Localizable", "native_home.configuration.automation_editor.header") }
+        /// Home Assistant style
+        public static var homeAssistant: String { return L10n.tr("Localizable", "native_home.configuration.automation_editor.home_assistant") }
+        /// Apple style
+        public static var platform: String { return L10n.tr("Localizable", "native_home.configuration.automation_editor.platform") }
+      }
       public enum Disconnected {
         /// Strip above the page
         public static var banner: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.banner") }

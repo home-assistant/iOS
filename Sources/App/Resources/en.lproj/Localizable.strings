@@ -2391,6 +2391,10 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.config.zones_home" = "Home Assistant location";
 "native_home.config.zones_none" = "Looks like you have not created any zones yet.";
 "native_home.config.zones_title" = "Zones";
+"native_home.configuration.automation_editor.footer" = "How the native editor of automations, scripts and scenes looks.";
+"native_home.configuration.automation_editor.header" = "Automation editor";
+"native_home.configuration.automation_editor.home_assistant" = "Home Assistant style";
+"native_home.configuration.automation_editor.platform" = "Apple style";
 "native_home.configuration.disconnected.banner" = "Strip above the page";
 "native_home.configuration.disconnected.bar_button" = "Icon in the navigation bar";
 "native_home.configuration.disconnected.bottom_accessory" = "Bar over the tab bar";
