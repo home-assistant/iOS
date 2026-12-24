@@ -59,8 +59,8 @@ class IncomingURLHandler {
     // swiftlint:disable cyclomatic_complexity
     @discardableResult
     func handle(url: URL) -> Bool {
-        Current.Log
-            .verbose("Received URL: \(PairingOffer.isOffer(url) ? "the code of an Apple TV" : LogRedaction.redact(url))")
+        let loggedURL = PairingOffer.isOffer(url) ? "the code of an Apple TV" : LogRedaction.redact(url)
+        Current.Log.verbose("Received URL: \(loggedURL)")
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
             serviceData = queryItems
