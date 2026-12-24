@@ -25,6 +25,7 @@ struct RejectedTokenTests {
             identifier: .init(rawValue: "tv"),
             info: ServerInfo(name: "Demo", urls: [URL(string: "http://192.168.1.2:8123")!], clientID: "client"),
             tokenStore: store,
+            address: ServerAddress(urls: [URL(string: "http://192.168.1.2:8123")!], probe: { _ in true }),
             transport: Transport(status: status, body: body)
         )
     }
