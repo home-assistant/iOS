@@ -114,6 +114,26 @@ struct NativeHomePresentations: ViewModifier {
                 })
                 .nativeHomeEnvironment(viewModel)
             }
+            // The editor of one of the user's dashboards, which its page's menu opens, over the
+            // whole screen.
+            .fullScreenCover(item: Binding(
+                get: { isOnTop ? viewModel.router.editedDashboard : nil },
+                set: { viewModel.router.editedDashboard = $0 }
+            )) { edited in
+                DashboardEditorScreen(
+                    host: viewModel,
+                    urlPath: DashboardEditorAddress.urlPath(of: edited.urlPath),
+                    viewIndex: edited.viewIndex,
+                    strings: NativeHomeWords.current.dashboardEditor,
+                    generator: viewModel.generator,
+                    onDone: { index in
+                        Task {
+                            await viewModel.finishEditing(edited, onViewAt: index)
+                        }
+                    }
+                )
+                .nativeHomeEnvironment(viewModel)
+            }
             // The server's notifications, where the frontend has a panel beside its sidebar.
             .sheet(isPresented: Binding(
                 get: { isOnTop && viewModel.router.isShowingNotifications },

@@ -30,6 +30,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isEditingSecurity = false
     /// The area whose editor is up, which its page's "Edit area" opens.
     @Published var editedArea: NativeHomeEditedArea?
+    /// The dashboard whose editor is up, which its page's "Edit dashboard" opens.
+    @Published var editedDashboard: NativeHomeEditedDashboard?
     /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
     /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
     @Published var isShowingMapOverview = false
@@ -199,6 +201,25 @@ final class NativeHomeRouter: ObservableObject {
         }
     }
 
+    /// Shows another view of one of the user's dashboards in the place of one, wherever that one is
+    /// up: pushed on a stack, or as the page the app is on.
+    ///
+    /// - Parameter viewPath: the view to replace, as the address it was opened by has it: `nil` when
+    ///   that names the dashboard alone.
+    func replaceView(_ viewPath: String?, with newViewId: String, ofDashboard urlPath: String) {
+        let route = NativeHomePath.route(urlPath: urlPath, viewId: viewPath)
+        let newRoute = NativeHomePath.route(urlPath: urlPath, viewId: newViewId)
+        if sheetPath.contains(route) {
+            sheetPath = sheetPath.map { $0 == route ? newRoute : $0 }
+        } else if path.contains(route) {
+            path = path.map { $0 == route ? newRoute : $0 }
+        } else if path.isEmpty, case .dashboard(urlPath, _) = dataSource?.location(forAddress: address) {
+            // Moving takes what is pushed over the page away, so it is left alone under a page
+            // that was opened from the editor.
+            move(to: newRoute)
+        }
+    }
+
     private func isOverview(_ viewPath: String) -> Bool {
         viewPath == NativeHomePath.overview || viewPath == dataSource?.overviewViewId
     }
@@ -302,7 +323,8 @@ final class NativeHomeRouter: ObservableObject {
                     await dataSource.loadDashboard(urlPath: urlPath)
                 }
                 // Read, it may turn out to be the map.
-                guard dataSource.userView(urlPath: urlPath, viewPath: viewPath) != nil
+                guard dataSource.shownView(urlPath: urlPath, viewPath: viewPath) != nil
+                    || dataSource.hasNoViews(urlPath: urlPath)
                     || dataSource.location(forAddress: page) == .map else {
                     if sayingWhatIsMissing {
                         present(unsupported: L10n.NativeHome.Unsupported.page(page))
@@ -406,6 +428,7 @@ final class NativeHomeRouter: ObservableObject {
         isEditingHome = false
         isEditingSecurity = false
         editedArea = nil
+        editedDashboard = nil
     }
 
     // MARK: - Where a tap leads
@@ -514,8 +537,9 @@ final class NativeHomeRouter: ObservableObject {
                 moveClosingWhatIsPresented(to: address)
                 return
             }
-            if let view = dataSource.userView(urlPath: urlPath, viewPath: viewPath) {
-                let route = NativeHomePath.route(urlPath: urlPath, viewId: view.id)
+            let view = dataSource.shownView(urlPath: urlPath, viewPath: viewPath)
+            if view != nil || dataSource.hasNoViews(urlPath: urlPath) {
+                let route = NativeHomePath.route(urlPath: urlPath, viewId: view?.id)
                 closeWhatCoversThePage()
                 if areaSheet != nil {
                     if sheetPath.last != route {

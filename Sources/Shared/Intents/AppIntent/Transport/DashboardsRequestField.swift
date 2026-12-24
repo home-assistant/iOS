@@ -54,6 +54,9 @@ public enum DashboardsRequestField: String, CaseIterable, Sendable {
             ([.urlPath, .force], [])
         case .saveDashboardConfiguration:
             ([.urlPath, .config], [.config])
+        case .deleteDashboardConfiguration:
+            // What is deleted is always said: the overview is a null.
+            ([.urlPath], [.urlPath])
         case .updatePanel:
             ([.urlPath, .title, .icon, .requireAdmin, .showInSidebar], [.urlPath])
         case .frontendSystemData, .frontendUserData:

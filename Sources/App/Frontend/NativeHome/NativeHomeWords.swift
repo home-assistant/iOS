@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import HADashboardRuntimeKit
 import Shared
 
 /// The words of the pages the native home draws, in the user's language, made once and handed to
@@ -21,6 +22,7 @@ final class NativeHomeWords {
     let integrations: DashboardIntegrationsStrings
     let apps: DashboardAppsStrings
     let homeEditing: HomeEditingStrings
+    let dashboardEditor: DashboardEditorStrings
 
     /// Whether these were made while the translations' keys were shown in place of their text.
     let showsTranslationKeys: Bool
@@ -45,6 +47,7 @@ final class NativeHomeWords {
         self.integrations = .app
         self.apps = .app
         self.homeEditing = .app(colorName: registries.colorName)
+        self.dashboardEditor = .app
     }
 
     /// The words as the app says them now.

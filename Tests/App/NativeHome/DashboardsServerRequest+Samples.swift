@@ -14,6 +14,7 @@ extension DashboardsServerRequest {
             .dashboardConfig(urlPath: "dashboard-garden", force: true),
             .saveDashboardConfig(urlPath: "dashboard-garden", config: ["views": [["title": "Home"]]]),
             .saveDashboardConfig(urlPath: nil, config: ["views": []]),
+            .deleteDashboardConfig(urlPath: "dashboard-garden"), .deleteDashboardConfig(urlPath: nil),
             .updatePanel(urlPath: "energy", PanelUpdates(title: .some("Power"), showsInSidebar: .some(false))),
             .updatePanel(urlPath: "energy", .reset),
             .systemData(.core), .systemData(.energy), .saveSystemData(.core, ["default_panel": "dashboard-garden"]),

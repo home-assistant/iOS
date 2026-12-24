@@ -6444,8 +6444,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.10.1;
+				kind = revision;
+				revision = 44f31023a86315272de9af5dc83e17b810db87aa;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -6468,8 +6468,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.34.1;
+				kind = revision;
+				revision = 96eac8b651020caf72c73f938730ceb9547a0d1b;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

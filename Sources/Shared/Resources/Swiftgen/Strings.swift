@@ -7252,6 +7252,295 @@ public enum L10n {
       /// Stop
       public static var stop: String { return L10n.tr("Localizable", "native_home.cover.stop") }
     }
+    public enum DashboardEditor {
+      /// Add badge
+      public static var addBadge: String { return L10n.tr("Localizable", "native_home.dashboard_editor.add_badge") }
+      /// Add card
+      public static var addCard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.add_card") }
+      /// Add footer
+      public static var addFooter: String { return L10n.tr("Localizable", "native_home.dashboard_editor.add_footer") }
+      /// Add title
+      public static var addTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.add_title") }
+      /// Add view
+      public static var addView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.add_view") }
+      /// Automatic section
+      public static var automaticSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.automatic_section") }
+      /// Badge copied to clipboard
+      public static var badgeCopied: String { return L10n.tr("Localizable", "native_home.dashboard_editor.badge_copied") }
+      /// Badge cut to clipboard
+      public static var badgeCut: String { return L10n.tr("Localizable", "native_home.dashboard_editor.badge_cut") }
+      /// Error while pasting badge
+      public static var badgePasteError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.badge_paste_error") }
+      /// Card copied to clipboard
+      public static var cardCopied: String { return L10n.tr("Localizable", "native_home.dashboard_editor.card_copied") }
+      /// Card cut to clipboard
+      public static var cardCut: String { return L10n.tr("Localizable", "native_home.dashboard_editor.card_cut") }
+      /// Error while pasting card
+      public static var cardPasteError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.card_paste_error") }
+      /// Card replaced
+      public static var cardReplaced: String { return L10n.tr("Localizable", "native_home.dashboard_editor.card_replaced") }
+      /// Change card position
+      public static var changePosition: String { return L10n.tr("Localizable", "native_home.dashboard_editor.change_position") }
+      /// What position do you want to move your card to?
+      public static var changePositionText: String { return L10n.tr("Localizable", "native_home.dashboard_editor.change_position_text") }
+      /// Dashboard updated in another session. Refreshing will discard your unsaved changes.
+      public static var changedElsewhere: String { return L10n.tr("Localizable", "native_home.dashboard_editor.changed_elsewhere") }
+      /// Choose a dashboard
+      public static var chooseDashboard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.choose_dashboard") }
+      /// YAML
+      public static var configuration: String { return L10n.tr("Localizable", "native_home.dashboard_editor.configuration") }
+      /// Are you sure you want to cancel?
+      public static var confirmCancel: String { return L10n.tr("Localizable", "native_home.dashboard_editor.confirm_cancel") }
+      /// Convert to manual section
+      public static var convertToManual: String { return L10n.tr("Localizable", "native_home.dashboard_editor.convert_to_manual") }
+      /// Convert
+      public static var convertToManualConfirm: String { return L10n.tr("Localizable", "native_home.dashboard_editor.convert_to_manual_confirm") }
+      /// Error while converting section
+      public static var convertToManualError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.convert_to_manual_error") }
+      /// The section will no longer update on its own. In return, you get full control over it: you can edit each card, reorder them, remove the ones you don't need, and add your own.
+      public static var convertToManualText: String { return L10n.tr("Localizable", "native_home.dashboard_editor.convert_to_manual_text") }
+      /// Create section
+      public static var createSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.create_section") }
+      /// Cut
+      public static var cut: String { return L10n.tr("Localizable", "native_home.dashboard_editor.cut") }
+      /// Dashboard
+      public static var dashboard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.dashboard") }
+      /// Failed to load selected dashboard config.
+      public static var dashboardConfigFailed: String { return L10n.tr("Localizable", "native_home.dashboard_editor.dashboard_config_failed") }
+      /// # Hello {{ user }}
+      /// Add your text here, template variables are supported ✨
+      public static var defaultTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.default_title") }
+      /// Delete section
+      public static var deleteSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_section") }
+      /// This section and all its content will be deleted.
+      public static var deleteSectionText: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_section_text") }
+      /// Delete view
+      public static var deleteView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_view") }
+      /// Deleting failed
+      public static var deletingFailed: String { return L10n.tr("Localizable", "native_home.dashboard_editor.deleting_failed") }
+      /// Dense section placement
+      public static var densePlacement: String { return L10n.tr("Localizable", "native_home.dashboard_editor.dense_placement") }
+      /// Will try to fill gaps with sections that fit the gap. This may make section placement less predictable.
+      public static var densePlacementHelper: String { return L10n.tr("Localizable", "native_home.dashboard_editor.dense_placement_helper") }
+      /// Duplicate
+      public static var duplicate: String { return L10n.tr("Localizable", "native_home.dashboard_editor.duplicate") }
+      /// Edit automatic section
+      public static var editAutomaticSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.edit_automatic_section") }
+      /// Edit badge
+      public static var editBadge: String { return L10n.tr("Localizable", "native_home.dashboard_editor.edit_badge") }
+      /// Edit card
+      public static var editCard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.edit_card") }
+      /// Edit title
+      public static var editTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.edit_title") }
+      /// Edit view
+      public static var editView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.edit_view") }
+      /// Unable to apply changes: %@
+      public static func failedToApply(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.dashboard_editor.failed_to_apply", String(describing: p1))
+      }
+      /// Icon
+      public static var icon: String { return L10n.tr("Localizable", "native_home.dashboard_editor.icon") }
+      /// Imported cards
+      public static var importedCards: String { return L10n.tr("Localizable", "native_home.dashboard_editor.imported_cards") }
+      /// These cards are imported from another view. They will only be displayed in edit mode. Move them into sections to display them in your view.
+      public static var importedCardsDescription: String { return L10n.tr("Localizable", "native_home.dashboard_editor.imported_cards_description") }
+      /// URL contains invalid/reserved characters. Please enter a simple string only for the path of this view.
+      public static var invalidUrl: String { return L10n.tr("Localizable", "native_home.dashboard_editor.invalid_url") }
+      /// This is not valid YAML.
+      public static var invalidYaml: String { return L10n.tr("Localizable", "native_home.dashboard_editor.invalid_yaml") }
+      /// Save mine instead
+      public static var keepMine: String { return L10n.tr("Localizable", "native_home.dashboard_editor.keep_mine") }
+      /// Layout
+      public static var layout: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layout") }
+      /// You cannot change your section view to an other type. Start from scratch with a new view if you want to use another view type.
+      public static var layoutCannotChange: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layout_cannot_change") }
+      /// Leave
+      public static var leave: String { return L10n.tr("Localizable", "native_home.dashboard_editor.leave") }
+      /// Home Assistant does not have your last changes. Leaving will discard them.
+      public static var leaveExplanation: String { return L10n.tr("Localizable", "native_home.dashboard_editor.leave_explanation") }
+      /// Manage dashboards
+      public static var manageDashboards: String { return L10n.tr("Localizable", "native_home.dashboard_editor.manage_dashboards") }
+      /// Manage resources
+      public static var manageResources: String { return L10n.tr("Localizable", "native_home.dashboard_editor.manage_resources") }
+      /// Manual section
+      public static var manualSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.manual_section") }
+      /// Max sections side by side
+      public static var maxColumns: String { return L10n.tr("Localizable", "native_home.dashboard_editor.max_columns") }
+      /// More options
+      public static var moreOptions: String { return L10n.tr("Localizable", "native_home.dashboard_editor.more_options") }
+      /// Decrease card position
+      public static var moveBack: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_back") }
+      /// Error while moving card
+      public static var moveCardError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_card_error") }
+      /// Choose a view to move the card to
+      public static var moveCardHeader: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_card_header") }
+      /// Moving a card to an auto-generated view is not supported.
+      public static var moveCardStrategyText: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_card_strategy_text") }
+      /// Impossible to move the card
+      public static var moveCardStrategyTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_card_strategy_title") }
+      /// Card moved successfully
+      public static var moveCardSuccess: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_card_success") }
+      /// Move down
+      public static var moveDown: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_down") }
+      /// Increase card position
+      public static var moveForward: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_forward") }
+      /// Move left
+      public static var moveLeft: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_left") }
+      /// Move right
+      public static var moveRight: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_right") }
+      /// Error while moving section
+      public static var moveSectionError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_section_error") }
+      /// Moving a section to a non-sections view is not supported.
+      public static var moveSectionErrorText: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_section_error_text") }
+      /// Impossible to move the section
+      public static var moveSectionErrorTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_section_error_title") }
+      /// Choose a view to move the section to
+      public static var moveSectionHeader: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_section_header") }
+      /// Section moved successfully
+      public static var moveSectionSuccess: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_section_success") }
+      /// Move to dashboard
+      public static var moveToDashboard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_to_dashboard") }
+      /// Move to main column
+      public static var moveToMainColumn: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_to_main_column") }
+      /// Move to sidebar
+      public static var moveToSidebar: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_to_sidebar") }
+      /// Move to view
+      public static var moveToView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_to_view") }
+      /// Move up
+      public static var moveUp: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_up") }
+      /// Failed to move the view to the new dashboard, please try again.
+      public static var moveViewError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_view_error") }
+      /// Move view left
+      public static var moveViewLeft: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_view_left") }
+      /// Move view right
+      public static var moveViewRight: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_view_right") }
+      /// View moved successfully
+      public static var moveViewSuccess: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_view_success") }
+      /// The view cannot be moved because the selected dashboard is auto-generated.
+      public static var moveViewToStrategy: String { return L10n.tr("Localizable", "native_home.dashboard_editor.move_view_to_strategy") }
+      /// %@ view configuration
+      public static func namedViewConfiguration(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.dashboard_editor.named_view_configuration", String(describing: p1))
+      }
+      /// No config found.
+      public static var noConfig: String { return L10n.tr("Localizable", "native_home.dashboard_editor.no_config") }
+      /// No views in this dashboard.
+      public static var noViews: String { return L10n.tr("Localizable", "native_home.dashboard_editor.no_views") }
+      /// URL may not be a number.
+      public static var numberUrl: String { return L10n.tr("Localizable", "native_home.dashboard_editor.number_url") }
+      /// This view contains more than one card, but a panel view can only show 1 card.
+      public static var panelShowsOneCard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.panel_shows_one_card") }
+      /// Paste
+      public static var paste: String { return L10n.tr("Localizable", "native_home.dashboard_editor.paste") }
+      /// Paste from clipboard
+      public static var pasteFromClipboard: String { return L10n.tr("Localizable", "native_home.dashboard_editor.paste_from_clipboard") }
+      /// Paste section
+      public static var pasteSection: String { return L10n.tr("Localizable", "native_home.dashboard_editor.paste_section") }
+      /// Preview
+      public static var preview: String { return L10n.tr("Localizable", "native_home.dashboard_editor.preview") }
+      /// Redo
+      public static var redo: String { return L10n.tr("Localizable", "native_home.dashboard_editor.redo") }
+      /// Refresh
+      public static var refresh: String { return L10n.tr("Localizable", "native_home.dashboard_editor.refresh") }
+      /// You cannot save a view with the same URL as a different existing view.
+      public static var sameUrl: String { return L10n.tr("Localizable", "native_home.dashboard_editor.same_url") }
+      /// Saving failed
+      public static var savingFailed: String { return L10n.tr("Localizable", "native_home.dashboard_editor.saving_failed") }
+      /// Your changes are kept here, but Home Assistant does not have them yet.
+      public static var savingFailedExplanation: String { return L10n.tr("Localizable", "native_home.dashboard_editor.saving_failed_explanation") }
+      /// Section copied to clipboard
+      public static var sectionCopied: String { return L10n.tr("Localizable", "native_home.dashboard_editor.section_copied") }
+      /// Section cut to clipboard
+      public static var sectionCut: String { return L10n.tr("Localizable", "native_home.dashboard_editor.section_cut") }
+      /// Error while pasting section
+      public static var sectionPasteError: String { return L10n.tr("Localizable", "native_home.dashboard_editor.section_paste_error") }
+      /// Section configuration
+      public static var sectionSettings: String { return L10n.tr("Localizable", "native_home.dashboard_editor.section_settings") }
+      /// Sections view specific settings
+      public static var sectionsSettings: String { return L10n.tr("Localizable", "native_home.dashboard_editor.sections_settings") }
+      /// Show icon and title
+      public static var showIconAndTitle: String { return L10n.tr("Localizable", "native_home.dashboard_editor.show_icon_and_title") }
+      /// Show both icon and text title.
+      public static var showIconAndTitleHelper: String { return L10n.tr("Localizable", "native_home.dashboard_editor.show_icon_and_title_helper") }
+      /// Stay
+      public static var stay: String { return L10n.tr("Localizable", "native_home.dashboard_editor.stay") }
+      /// strategy
+      public static var strategyView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.strategy_view") }
+      /// This view is generated automatically. Its cards cannot be edited.
+      public static var strategyViewNote: String { return L10n.tr("Localizable", "native_home.dashboard_editor.strategy_view_note") }
+      /// Subview
+      public static var subview: String { return L10n.tr("Localizable", "native_home.dashboard_editor.subview") }
+      /// Subviews don't appear in tabs and have a back button.
+      public static var subviewHelper: String { return L10n.tr("Localizable", "native_home.dashboard_editor.subview_helper") }
+      /// Successfully deleted
+      public static var successfullyDeleted: String { return L10n.tr("Localizable", "native_home.dashboard_editor.successfully_deleted") }
+      /// What this dashboard shows cannot be copied from the app. Take control in a browser to start from it.
+      public static var takeControlOnlyEmpty: String { return L10n.tr("Localizable", "native_home.dashboard_editor.take_control_only_empty") }
+      /// Theme
+      public static var theme: String { return L10n.tr("Localizable", "native_home.dashboard_editor.theme") }
+      /// Title
+      public static var title: String { return L10n.tr("Localizable", "native_home.dashboard_editor.title") }
+      /// This title is shown above all your views in the dashboard.
+      public static var titleExplanation: String { return L10n.tr("Localizable", "native_home.dashboard_editor.title_explanation") }
+      /// Title of your dashboard
+      public static var titleHeader: String { return L10n.tr("Localizable", "native_home.dashboard_editor.title_header") }
+      /// Add additional space above
+      public static var topMargin: String { return L10n.tr("Localizable", "native_home.dashboard_editor.top_margin") }
+      /// Helps reveal more of the background
+      public static var topMarginHelper: String { return L10n.tr("Localizable", "native_home.dashboard_editor.top_margin_helper") }
+      /// A type is required.
+      public static var typeRequired: String { return L10n.tr("Localizable", "native_home.dashboard_editor.type_required") }
+      /// Undo
+      public static var undo: String { return L10n.tr("Localizable", "native_home.dashboard_editor.undo") }
+      /// Unnamed view
+      public static var unnamedView: String { return L10n.tr("Localizable", "native_home.dashboard_editor.unnamed_view") }
+      /// You have unsaved changes
+      public static var unsavedChanges: String { return L10n.tr("Localizable", "native_home.dashboard_editor.unsaved_changes") }
+      /// URL
+      public static var url: String { return L10n.tr("Localizable", "native_home.dashboard_editor.url") }
+      /// This value will become part of the URL path to open this view.
+      public static var urlHelper: String { return L10n.tr("Localizable", "native_home.dashboard_editor.url_helper") }
+      /// View configuration
+      public static var viewConfiguration: String { return L10n.tr("Localizable", "native_home.dashboard_editor.view_configuration") }
+      /// Views of %@
+      public static func viewsHeading(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.dashboard_editor.views_heading", String(describing: p1))
+      }
+      /// The edit UI is not available when in YAML mode.
+      public static var yamlUnsupported: String { return L10n.tr("Localizable", "native_home.dashboard_editor.yaml_unsupported") }
+      public enum DeleteNamedView {
+        /// '%@' view and all its cards will be deleted.
+        public static func cards(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboard_editor.delete_named_view.cards", String(describing: p1))
+        }
+        /// '%@' view will be deleted.
+        public static func only(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboard_editor.delete_named_view.only", String(describing: p1))
+        }
+        /// '%@' view and all its sections will be deleted.
+        public static func sections(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.dashboard_editor.delete_named_view.sections", String(describing: p1))
+        }
+      }
+      public enum DeleteUnnamedView {
+        /// This view and all its cards will be deleted.
+        public static var cards: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_unnamed_view.cards") }
+        /// This view will be deleted.
+        public static var only: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_unnamed_view.only") }
+        /// This view and all its sections will be deleted.
+        public static var sections: String { return L10n.tr("Localizable", "native_home.dashboard_editor.delete_unnamed_view.sections") }
+      }
+      public enum Layouts {
+        /// Masonry
+        public static var masonry: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layouts.masonry") }
+        /// Panel (single card)
+        public static var panel: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layouts.panel") }
+        /// Sections (default)
+        public static var sections: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layouts.sections") }
+        /// Sidebar
+        public static var sidebar: String { return L10n.tr("Localizable", "native_home.dashboard_editor.layouts.sidebar") }
+      }
+    }
     public enum Dashboards {
       public enum Common {
         /// Add
@@ -17089,8 +17378,6 @@ public enum L10n {
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
-      /// Editing a dashboard
-      public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
       /// Labels
       public static var labels: String { return L10n.tr("Localizable", "native_home.unavailable.labels") }
       /// The keypad of a lock

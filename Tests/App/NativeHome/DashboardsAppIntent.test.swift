@@ -20,7 +20,7 @@ struct DashboardsAppIntentTests {
         }
         // And nothing is allowed that no page sends.
         #expect(commands == DashboardsAppIntent.commands)
-        #expect(DashboardsAppIntent.commands.count == 24)
+        #expect(DashboardsAppIntent.commands.count == 25)
     }
 
     @Test func whatNoPageSendsYetIsRefused() throws {
@@ -78,6 +78,14 @@ struct DashboardsAppIntentTests {
         // Its body is in no log.
         #expect(DashboardsAppIntent.unloggedCommands == [.saveDashboardConfiguration, .setupMFA])
         #expect(DashboardsAppIntent.unloggedCommands.isSubset(of: DashboardServerCommand.unloggedCommands))
+    }
+
+    @Test func aStoredConfigurationIsDeletedByItsAddressAlone() {
+        let allows = { DashboardsAppIntent.allows(.deleteDashboardConfiguration, fields: $0) }
+        #expect(allows(["url_path": "a-b"]))
+        #expect(allows(["url_path": NSNull()]))
+        #expect(!allows([:]))
+        #expect(!allows(["url_path": "a-b", "force": true]))
     }
 
     @Test func onlyWhatThePagesKeepIsReadAndSaved() {

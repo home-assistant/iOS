@@ -121,7 +121,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// The configuration of each of the user's dashboards read so far, as it came.
     private var dashboardValues: [String: HADashboardValue] = [:]
     /// What generates the dashboards from the server's answers.
-    private let generator = DashboardGenerator(strings: .app)
+    let generator = DashboardGenerator(strings: .app)
     /// The dashboards being read, which a second caller waits for rather than reading again.
     private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
@@ -359,7 +359,7 @@ final class NativeHomeViewModel: ObservableObject {
             // The map among them: it may have become a dashboard written card by card.
             for urlPath in Set(userDashboards.keys).union(mapDashboards) {
                 Task { [weak self] in
-                    await self?.loadDashboard(urlPath: urlPath)
+                    await self?.rereadDashboard(urlPath: urlPath)
                 }
             }
         case .repairs:
@@ -953,10 +953,18 @@ final class NativeHomeViewModel: ObservableObject {
                 return
             }
             await readDashboard(urlPath: urlPath, loader: loader)
+            // Before whoever waits for this read goes on, so that none takes it for a newer one.
+            dashboardLoads[urlPath] = nil
         }
         dashboardLoads[urlPath] = load
         await load.value
-        dashboardLoads[urlPath] = nil
+    }
+
+    /// Reads one of the user's dashboards after a change to it. A read already under way may have
+    /// been answered from before the change: it is waited for, and the dashboard read once more.
+    func rereadDashboard(urlPath: String) async {
+        await dashboardLoads[urlPath]?.value
+        await loadDashboard(urlPath: urlPath)
     }
 
     private func readDashboard(urlPath: String, loader: DashboardLoader) async {
@@ -1100,11 +1108,6 @@ final class NativeHomeViewModel: ObservableObject {
                 duration: 3
             )
         }
-    }
-
-    /// Editing a dashboard of the user's has no native version yet, which is said.
-    func edit() {
-        router.present(unavailable: NativeHomeUnavailableFeature.editDashboard.name)
     }
 
     // MARK: - Adding an entity to what the app offers
@@ -1326,6 +1329,24 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         }
         let view = viewPath.map(dashboard.view(atPath:)) ?? dashboard.views.first
         return view.flatMap { $0.isNativelyDrawable ? $0 : nil }
+    }
+
+    /// The view a page of one of the user's dashboards shows: the one at its address or, when the
+    /// dashboard no longer has it (it was renamed or deleted), the first, as the frontend does.
+    func shownView(urlPath: String, viewPath: String?) -> HADashboardView? {
+        if let view = userView(urlPath: urlPath, viewPath: viewPath) {
+            return view
+        }
+        guard let viewPath, let dashboard = userDashboards[urlPath], dashboard.view(atPath: viewPath) == nil else {
+            return nil
+        }
+        return dashboard.views.first(where: \.isNativelyDrawable)
+    }
+
+    /// Whether one of the user's dashboards has been read and has no views: a new one, or one whose
+    /// last view was deleted.
+    func hasNoViews(urlPath: String) -> Bool {
+        userDashboards[urlPath]?.views.isEmpty == true
     }
 
     func isDashboardLoaded(urlPath: String) -> Bool {

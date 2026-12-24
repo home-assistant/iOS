@@ -38,8 +38,8 @@ struct DashboardsAppIntent: AppIntent, DashboardServerAppIntent {
     static let commands: Set<DashboardServerCommand> = [
         // The dashboards and the panels.
         .lovelaceDashboards, .panels, .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
-        .dashboardConfiguration, .saveDashboardConfiguration, .updatePanel, .frontendSystemData,
-        .setFrontendSystemData,
+        .dashboardConfiguration, .saveDashboardConfiguration, .deleteDashboardConfiguration, .updatePanel,
+        .frontendSystemData, .setFrontendSystemData,
         // Their resources.
         .lovelaceInfo, .lovelaceResources, .createLovelaceResource, .updateLovelaceResource,
         .deleteLovelaceResource,

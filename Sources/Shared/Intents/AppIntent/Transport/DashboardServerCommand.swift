@@ -319,6 +319,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case deleteLovelaceDashboard = "lovelace/dashboards/delete"
     /// A whole configuration stored for a dashboard, in place of the one it had.
     case saveDashboardConfiguration = "lovelace/config/save"
+    /// What is stored for a dashboard, forgotten: it goes back to being generated.
+    case deleteDashboardConfiguration = "lovelace/config/delete"
     /// How a built-in panel is listed.
     case updatePanel = "frontend/update_panel"
     /// What the frontend keeps for everyone under a key, saved.
@@ -532,7 +534,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
              .clearStatistics, .adjustSumStatistics,
              .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
-             .saveDashboardConfiguration, .updatePanel, .setFrontendSystemData, .createLovelaceResource,
+             .saveDashboardConfiguration, .deleteDashboardConfiguration, .updatePanel, .setFrontendSystemData,
+             .createLovelaceResource,
              .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
