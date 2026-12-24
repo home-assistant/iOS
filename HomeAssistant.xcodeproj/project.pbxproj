@@ -6474,8 +6474,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bgoncal/HAIconicKit.git";
 			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.0;
+				kind = revision;
+				revision = 3a820f98ac0d0cab37b1dd786334836e52422c06;
 			};
 		};
 		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
