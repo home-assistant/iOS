@@ -13,6 +13,22 @@ struct NativeTabBarProfileToolbarItem: ToolbarContent {
     var isInNativeHome = false
 
     var body: some ToolbarContent {
+        // The picture stays in the bar for as long as anything does, where the bar puts away
+        // what it has no room for.
+        #if targetEnvironment(macCatalyst)
+        item
+        #else
+        if #available(iOS 27.0, *) {
+            item
+                .visibilityPriority(.high)
+        } else {
+            item
+        }
+        #endif
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+    }
+
+    private var item: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             // A round picture in a round container, not the capsule a wider label is given.
             if viewModel.hasMultipleServers || isInNativeHome {
@@ -31,7 +47,6 @@ struct NativeTabBarProfileToolbarItem: ToolbarContent {
                 .buttonBorderShape(.circle)
             }
         }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
 
     /// The picture as the button's label.

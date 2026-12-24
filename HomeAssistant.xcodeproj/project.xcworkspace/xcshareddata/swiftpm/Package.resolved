@@ -1,5 +1,5 @@
 {
-  "originHash" : "bdfe16676813f1561458b455c809e5e3a5470f7826f56ff7eee30056e2a88a91",
+  "originHash" : "da4349ae8174b4e8d204363c337cb485de38f6b940d825c77399c85377b4aa95",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,7 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "b20b3b4b08c735619e76465e6c30f5a785c121c2"
+        "revision" : "07f52128480edc129c70f0f326bfd1249701fdfa"
       }
     },
     {

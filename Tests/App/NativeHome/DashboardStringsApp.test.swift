@@ -48,6 +48,19 @@ struct DashboardStringsAppTests {
         #expect(strings.home == .app)
     }
 
+    /// A shortcut without a name of its own is called what the page it leads to is, and the picker
+    /// of pages names every group and every page the app adds to the server's.
+    @Test func thePagesAShortcutCanLeadToAreNamed() {
+        let words = strings.navigation
+        #expect(words.panelTitles == DashboardsManagementStrings.app.panelTitles)
+        #expect(words.panelTitles["light"] == L10n.NativeHome.Dashboards.Management.PanelTitles.light)
+        #expect(Set(words.routeTitles.keys) == Set(NavigationConfigRoute.allCases))
+        #expect(words.routeTitles[.devices] == L10n.NativeHome.Config.devicesTitle)
+        #expect(words.groupTitles[.otherRoutes] == L10n.NativeHome.Navigation.otherRoutes)
+        #expect(words.groupTitles[.views] == L10n.NativeHome.views)
+        #expect(words.assist == L10n.NativeHome.Menu.assist)
+    }
+
     @Test func aStatisticTypeIsCalledWhatTheAppCallsIt() {
         typealias StatType = L10n.NativeHome.Cards.Statistics.StatType
         #expect(strings.statisticType(.change) == StatType.change)

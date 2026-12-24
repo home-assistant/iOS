@@ -792,6 +792,7 @@
 				Dashboard/DashboardWindDirectionText.swift,
 				"Dashboard/HADashboardValue+JSONText.swift",
 				"Dashboard/HomeDashboardStrings+App.swift",
+				"Dashboard/NavigationPageStrings+App.swift",
 				NativeHome/NativeHomePath.swift,
 			);
 			target = B6CC5D812159D10D00833E5D /* WatchApp */;
@@ -829,6 +830,7 @@
 				AppIntents/Dashboard/ConfigPanelAppIntent.swift,
 				AppIntents/Dashboard/DataEntryFlowAppIntent.swift,
 				AppIntents/Dashboard/DashboardServerAppIntent.swift,
+				AppIntents/Dashboard/DashboardsAppIntent.swift,
 				AppIntents/Dashboard/GetAddonIngressAppIntent.swift,
 				AppIntents/Dashboard/GetAreaRegistryAppIntent.swift,
 				AppIntents/Dashboard/GetAutomaticEntityIdsAppIntent.swift,
@@ -861,6 +863,7 @@
 				AppIntents/Dashboard/GetStatisticsAppIntent.swift,
 				AppIntents/Dashboard/GetStatisticsMetadataAppIntent.swift,
 				AppIntents/Dashboard/GetThemesAppIntent.swift,
+				AppIntents/Dashboard/HomeEditingAppIntent.swift,
 				AppIntents/Dashboard/IgnoreConfigFlowAppIntent.swift,
 				AppIntents/Dashboard/IgnoreRepairsIssueAppIntent.swift,
 				AppIntents/Dashboard/MoveTodoItemAppIntent.swift,
@@ -870,8 +873,17 @@
 				AppIntents/Dashboard/RegistriesAppIntent.swift,
 				AppIntents/Dashboard/RegistriesRESTAppIntent.swift,
 				AppIntents/Dashboard/RegistriesRESTRefusal.swift,
+				AppIntents/Dashboard/AutomationsAppIntent.swift,
+				AppIntents/Dashboard/AutomationsRESTAppIntent.swift,
+				AppIntents/Dashboard/VoiceAppIntent.swift,
+				AppIntents/Dashboard/VoiceRESTAppIntent.swift,
+				AppIntents/Dashboard/AppsAppIntent.swift,
+				AppIntents/Dashboard/AppsRESTAppIntent.swift,
+				AppIntents/Dashboard/IntegrationsAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
+				AppIntents/Dashboard/SystemPagesAppIntent.swift,
+				AppIntents/Dashboard/SystemPagesRESTAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,
 				AppIntents/EntityState/EntityStateSnippetView.swift,
@@ -6479,7 +6491,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = b20b3b4b08c735619e76465e6c30f5a785c121c2;
+				revision = 07f52128480edc129c70f0f326bfd1249701fdfa;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

@@ -117,6 +117,7 @@ final class NativeHomeServerStub {
             "strategic": ["component_name": "lovelace", "url_path": "strategic", "title": "Strategic",
                           "config": ["mode": "storage"]],
             "energy": ["component_name": "energy", "url_path": "energy", "title": "Energy"],
+            "history": ["component_name": "history", "url_path": "history", "title": "History"],
         ]),
         "frontend/get_icons": HAData(value: ["resources": [String: Any]()]),
         "frontend/get_themes": HAData(value: ["themes": [String: Any](), "default_theme": "default"]),
