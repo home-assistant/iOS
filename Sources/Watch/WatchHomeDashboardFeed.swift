@@ -84,7 +84,12 @@ enum WatchHomeDashboardFeed {
             components: data.components,
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? defaultLanguage
         )
-        return responses.flatMap { encoded(WatchHomeDashboardIcons.adding(componentIcons, to: $0)) }
+        guard var responses else { return nil }
+        // Every server has these: one that is missing is an answer that didn't come, not one that is gone.
+        for key in [DashboardServerData.Key.devices, DashboardServerData.Key.floors, DashboardServerData.Key.panels] {
+            responses[key] = responses[key] ?? known[key]
+        }
+        return encoded(WatchHomeDashboardIcons.adding(componentIcons, to: responses))
     }
 
     /// The icons the app already has for a server, or else what it answers.

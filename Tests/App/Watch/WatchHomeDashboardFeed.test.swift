@@ -59,6 +59,7 @@ struct WatchHomeDashboardFeedTests {
         try await withDirectory {
             var answers = Self.registries
             answers[.themes] = ["themes": ["Night": ["primary-color": "blue"]]]
+            answers[.devices] = [["id": "lamp", "area_id": "kitchen"]]
             let complete = await WatchHomeDashboardFeed.contents(
                 from: FakeServer(answers: answers),
                 serverId: "s1",
@@ -71,6 +72,7 @@ struct WatchHomeDashboardFeedTests {
             let read = try #require(contents.flatMap(DashboardCacheContents.init(data:)))
 
             #expect(read.responses[DashboardServerData.Key.themes] == answers[.themes])
+            #expect(read.responses[DashboardServerData.Key.devices] == answers[.devices])
         }
     }
 
