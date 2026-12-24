@@ -23,7 +23,9 @@ final class TVHomeModel: ObservableObject {
         let icon: MaterialDesignIcons
         let dashboard: HADashboard
 
-        var id: String { urlPath }
+        var id: String {
+            urlPath
+        }
     }
 
     @Published private(set) var status: Status = .loading
@@ -50,6 +52,8 @@ final class TVHomeModel: ObservableObject {
     /// The entity whose details are shown.
     @Published var details: DashboardEntityObservable?
     @Published var alert: TVHomeAlert?
+    /// The page a link asks for, until the home shows it.
+    @Published var linkedRoute: TVRoute?
 
     let server: Server
     let context: DashboardContext
@@ -62,6 +66,7 @@ final class TVHomeModel: ObservableObject {
     private let subscriptions = DashboardSubscriptions()
     private var data = DashboardServerData()
     private let areaStore: TVAreaStore
+    private let topShelf: TVTopShelf
     private var responses: [String: HADashboardValue] = [:]
     private var dashboardValues: [String: HADashboardValue] = [:]
     private var entityCount = 0
@@ -93,16 +98,22 @@ final class TVHomeModel: ObservableObject {
         server: Server,
         monitor: NativeHomeConnectionMonitor? = nil,
         defaults: UserDefaults = .standard,
+        topShelf: TVTopShelf? = nil,
         isConnected: (() -> Bool)? = nil
     ) {
         let monitor = monitor ?? NativeHomeConnectionMonitor()
         self.server = server
         self.isConnected = isConnected ?? {
-            if case .ready = server.connection.state { true } else { false }
+            if case .ready = server.connection.state {
+                true
+            } else {
+                false
+            }
         }
         self.monitor = monitor
         self.areaStore = TVAreaStore(serverId: server.identifier.rawValue, defaults: defaults)
         self.areaChoice = areaStore.choice
+        self.topShelf = topShelf ?? TVTopShelf()
         self.loader = DashboardLoader(server: AppIntentDashboardServer(serverId: server.identifier.rawValue))
         self.context = DashboardContext(strings: .app, describer: icons.describer)
         context.perform = { [weak self] in self?.handle($0) }
@@ -187,11 +198,13 @@ final class TVHomeModel: ObservableObject {
         let choice = areaId.map { TVAreaStore.Choice.area(id: $0) } ?? TVAreaStore.Choice.none
         areaStore.save(choice)
         areaChoice = choice
+        updateTopShelf()
     }
 
-    /// Forgets the choice, for whoever signs in next.
+    /// Forgets the choice, for whoever signs in next, and takes the areas off the Top Shelf.
     func forgetArea() {
         areaStore.remove()
+        topShelf.clear()
     }
 
     func updateAreas(floors: [DashboardFloor], areas: [DashboardArea]) {
@@ -203,6 +216,29 @@ final class TVHomeModel: ObservableObject {
 
     private func updateAreas() {
         updateAreas(floors: data.floors, areas: data.areas)
+        updateTopShelf()
+    }
+
+    /// What is drawn from last time is on the Top Shelf already, and its pictures are the server's.
+    private func updateTopShelf() {
+        guard !isStale, hasRegistries else {
+            return
+        }
+        topShelf.show(areaGroups, first: area?.areaId) { [context] path in
+            await context.loadImageData(.serverPath(path))
+        }
+    }
+
+    // MARK: - Links
+
+    /// Goes to the page a link leads to, over whatever is shown.
+    func open(_ url: URL) {
+        guard let route = TVLink.route(for: url) else {
+            return
+        }
+        details = nil
+        alert = nil
+        linkedRoute = route
     }
 
     // MARK: - Following the server

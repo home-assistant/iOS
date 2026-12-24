@@ -27,6 +27,13 @@ struct TVDashboardPage: View {
                 }
             }
         }
+        .onChange(of: model.linkedRoute, initial: true) { _, route in
+            guard let route, case .home = root else {
+                return
+            }
+            path = route == root ? [] : [route]
+            model.linkedRoute = nil
+        }
     }
 
     @ViewBuilder private func page(_ route: TVRoute) -> some View {
