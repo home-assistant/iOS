@@ -1255,7 +1255,6 @@
 			membershipExceptions = (
 				/Localized/Core.strings,
 				/Localized/Frontend.strings,
-				/Localized/Localizable.strings,
 			);
 			target = B67CE82322200D420034C1D0 /* Shared-watchOS */;
 		};
