@@ -8626,6 +8626,7 @@ The server only answers while the app is open, and stops when you leave it.";
 "tab_bar.customize.add" = "Add";
 "tab_bar.customize.available_section.header" = "Available";
 "tab_bar.customize.dashboards_section.footer_four_tabs" = "The first four entries are the tabs, the rest are listed in More. Drag to reorder.";
+"tab_bar.customize.dashboards_section.footer_swipe_to_hide" = "The first four entries are the tabs, the rest are listed in More. Swipe left on a dashboard to hide it.";
 "tab_bar.customize.dashboards_section.header" = "Dashboards";
 "tab_bar.customize.hidden_section.footer" = "Hidden dashboards do not appear in the tab bar or in More.";
 "tab_bar.customize.hidden_section.header" = "Hidden";
