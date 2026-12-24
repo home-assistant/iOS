@@ -111,9 +111,14 @@ struct TVTopShelfTests {
         let shelf = shelf(log)
         shelf.show([groups[1]], first: nil) { _ in nil }
         await shelf.finish()
-        let image = try #require(folder.read()?.items.first?.image)
+        let contents = try #require(folder.read())
+        let item = try #require(contents.items.first)
+        let image = item.image
 
-        try FileManager.default.removeItem(at: folder.imageURL(image))
+        // Writing contents removes the images that are not theirs, which leaves these without one.
+        let missing = TVTopShelfContents.Item(id: item.id, title: item.title, image: "missing.jpg", url: item.url)
+        try folder.write(TVTopShelfContents(title: contents.title, items: [missing]))
+        #expect(!folder.hasImage(image))
         shelf.show([groups[1]], first: nil) { _ in nil }
         await shelf.finish()
         #expect(folder.hasImage(image))
@@ -134,7 +139,7 @@ struct TVTopShelfTests {
         await shelf.finish()
         #expect(folder.read() == nil)
 
-        try FileManager.default.removeItem(at: folder.url)
+        folder.remove()
         shelf.show([groups[1]], first: nil) { _ in nil }
         await shelf.finish()
         #expect(folder.read()?.items.count == 1)
