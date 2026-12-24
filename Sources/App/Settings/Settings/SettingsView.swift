@@ -425,7 +425,29 @@ struct SettingsView: View {
 
     /// Whether a search finds one of Home Assistant's pages.
     static func homeAssistantPagesMatch(_ groups: [[ConfigDashboardPage]], searchQuery: String) -> Bool {
-        groups.joined().contains { $0.matches(searchQuery: searchQuery) }
+        !homeAssistantPages(groups, matching: searchQuery).isEmpty
+    }
+
+    /// The groups of Home Assistant's pages with something to show: every one, or in a search the
+    /// ones it finds. The automations' page stays for the blueprints' row that comes after it, which
+    /// can be found when the page itself is not.
+    static func homeAssistantPages(
+        _ groups: [[ConfigDashboardPage]],
+        matching searchQuery: String?,
+        blueprintsTitle: String = L10n.NativeHome.Automations.Blueprints.title
+    ) -> [[ConfigDashboardPage]] {
+        groups.map { pages in
+            pages.filter { page in
+                isShown(page, searchQuery: searchQuery)
+                    || (page == .automations && blueprintsMatch(searchQuery: searchQuery, title: blueprintsTitle))
+            }
+        }
+        .filter { !$0.isEmpty }
+    }
+
+    /// Whether a page's own row is shown: always in the list, and in a search when it finds it.
+    static func isShown(_ page: ConfigDashboardPage, searchQuery: String?) -> Bool {
+        searchQuery.map { page.matches(searchQuery: $0) } ?? true
     }
 
     private var serverConnectionContentMatches: [SettingsSearchEntry] {
@@ -519,14 +541,16 @@ struct SettingsView: View {
         matching searchQuery: String?,
         @ViewBuilder after: @escaping (Int) -> some View = { _ in EmptyView() }
     ) -> some View {
-        let groups = homeAssistantPageGroups.map { pages in
-            searchQuery.map { query in pages.filter { $0.matches(searchQuery: query) } } ?? pages
-        }
-        .filter { !$0.isEmpty }
+        let groups = Self.homeAssistantPages(homeAssistantPageGroups, matching: searchQuery)
         ForEach(Array(groups.enumerated()), id: \.offset) { index, pages in
             Section {
                 ForEach(pages, id: \.self) { page in
-                    homeAssistantPageRow(page, searchQuery: searchQuery)
+                    if Self.isShown(page, searchQuery: searchQuery) {
+                        homeAssistantPageRow(page, searchQuery: searchQuery)
+                    }
+                    if page == .automations {
+                        blueprintsRow(searchQuery: searchQuery)
+                    }
                 }
             } header: {
                 // In a search the pages sit among the app's own, and say whose they are.
@@ -560,6 +584,37 @@ struct SettingsView: View {
                     Image(systemSymbol: .chevronRight)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    /// Whether the blueprints' row is shown: always in the list, and in a search when their name
+    /// is what was searched for.
+    static func blueprintsMatch(
+        searchQuery: String?,
+        title: String = L10n.NativeHome.Automations.Blueprints.title
+    ) -> Bool {
+        searchQuery.map { title.localizedStandardContains($0) } ?? true
+    }
+
+    /// The blueprints' page, after the automations': the frontend reaches it from a tab of theirs
+    /// and lists it nowhere in its settings. A search shows it when it is what was searched for.
+    @ViewBuilder
+    private func blueprintsRow(searchQuery: String?) -> some View {
+        let title = L10n.NativeHome.Automations.Blueprints.title
+        if let viewModel = nativeHomeViewModel,
+           let page = NativeSettingsPage(address: AutomationsRoute.blueprints.address),
+           Self.blueprintsMatch(searchQuery: searchQuery) {
+            NavigationLink {
+                NativeSettingsPageView(viewModel: viewModel, page: page)
+                    .nativeHomeEnvironment(viewModel)
+            } label: {
+                Label {
+                    Text(title)
+                        .foregroundStyle(Color.primary)
+                } icon: {
+                    MaterialDesignIconsImage(icon: NativeHomeSearchSettings.blueprintsIcon, size: SettingsItem.iconSize)
                 }
             }
         }

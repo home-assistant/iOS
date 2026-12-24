@@ -115,6 +115,53 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
     }
 
+    /// The blueprints are a tab of the automations' in the frontend, with no entry in its
+    /// settings: the app lists their page after the automations', and a search finds it by name.
+    @Test func theBlueprintsAreListedAndPushedAndFoundByTheirName() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let title = L10n.NativeHome.Automations.Blueprints.title
+
+        let labels = await driver.accessibilityLabels()
+        let automations = try #require(labels.firstIndex { $0.contains(ConfigDashboardPage.automations.title) })
+        let blueprints = try #require(labels.firstIndex { $0 == title })
+        #expect(blueprints > automations)
+
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+        await driver.popToRoot()
+
+        await driver.search(title)
+        let found = await driver.accessibilityLabels()
+        #expect(found.contains { $0 == title })
+    }
+
+    /// Searched for by something else, the automations' page comes without the blueprints' row.
+    @Test func theBlueprintsRowIsShownInASearchForItsNameOnly() {
+        #expect(SettingsView.blueprintsMatch(searchQuery: nil))
+        #expect(SettingsView.blueprintsMatch(searchQuery: "blueprint"))
+        #expect(SettingsView.blueprintsMatch(searchQuery: L10n.NativeHome.Automations.Blueprints.title))
+        #expect(!SettingsView.blueprintsMatch(searchQuery: ConfigDashboardPage.automations.title))
+        #expect(!SettingsView.blueprintsMatch(searchQuery: "zones"))
+    }
+
+    /// A language can name the blueprints in the list by a word the automations' own row lacks.
+    @Test func theBlueprintsAreFoundWhenTheAutomationsAreNot() {
+        let groups: [[ConfigDashboardPage]] = [[.automations, .areas], [.people]]
+        let pages = { SettingsView.homeAssistantPages(groups, matching: $0, blueprintsTitle: "Projetos") }
+
+        #expect(!SettingsView.isShown(.automations, searchQuery: "projeto"))
+        #expect(pages("projeto") == [[.automations]])
+        #expect(pages(ConfigDashboardPage.people.title) == [[.people]])
+        #expect(pages("no such page").isEmpty)
+        #expect(pages(nil) == groups)
+        #expect(SettingsView.homeAssistantPagesMatch(groups, searchQuery: L10n.NativeHome.Automations.Blueprints.title))
+        #expect(!SettingsView.homeAssistantPagesMatch(groups, searchQuery: "no such page"))
+    }
+
     @Test func theSettingsStandTheNativeHomeDownWhileTheyAreUp() async throws {
         let (driver, viewModel, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }

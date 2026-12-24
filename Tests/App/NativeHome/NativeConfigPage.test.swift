@@ -61,6 +61,10 @@ struct NativeConfigPageTests {
         "/config/tools/template",
         "/config/tools/event",
         "/config/tools/statistics",
+        // So are the automation, script and scene editors, the traces and the blueprints.
+        "/config/automation/edit/1700000000001",
+        "/config/script/trace/good_night",
+        "/config/blueprint/dashboard",
     ])
     func anyOtherAddressIsNoneOfThem(address: String) {
         #expect(NativeConfigPage(address: address) == nil)

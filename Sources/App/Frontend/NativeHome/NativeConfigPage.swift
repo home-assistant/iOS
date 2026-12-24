@@ -68,11 +68,16 @@ enum NativeConfigPage: Hashable {
 
     private static let routePrefix = "config:"
 
-    /// The page an address is, whatever its query says, with or without a slash at its end.
+    /// The page an address is, whatever its query says, with or without a slash at its end. The
+    /// automations or scripts that use a blueprint are no page yet: the list would show them all.
     init?(address: String) {
         let path = address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? address
         let page = path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
         guard let match = Self.fixedPages.first(where: { $0.addresses.contains(page) }) else {
+            return nil
+        }
+        let query = URLComponents(string: address)?.queryItems ?? []
+        if [.automations, .scripts].contains(match.page), query.contains(where: { $0.name == "blueprint" }) {
             return nil
         }
         self = match.page

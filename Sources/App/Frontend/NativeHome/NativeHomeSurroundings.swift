@@ -20,6 +20,7 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.registriesStrings, words.registries)
             .environment(\.dashboardSystemPagesStrings, words.systemPages)
             .environment(\.dashboardsStrings, words.dashboards)
+            .environment(\.dashboardAutomationsStrings, words.automations)
             // A dashboard's energy cards draw as the energy page does, from what it reads.
             .dashboardEnergyCards(host: viewModel)
             // A to-do item's editor and a calendar event's details and editor, as the pages draw them.

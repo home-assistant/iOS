@@ -7,9 +7,14 @@ import Shared
 /// the discovery browsers) or of the dashboards' (the dashboards, their resources, the energy
 /// configuration), which the kit reads from the address in full, its ids and its query, or one of
 /// the app's own table.
+///
+/// The automation, script and scene editors, the traces and the blueprints are pages of the kit's
+/// too, read from the address in full: a new automation's query says what it starts with, and a
+/// blueprint's path has slashes of its own.
 enum NativeSettingsPage: Hashable {
     case registries(RegistriesRoute)
     case system(SystemPagesRoute)
+    case automations(AutomationsRoute)
     case config(NativeConfigPage)
     /// The dashboards and their resources, and the energy configuration with its editors.
     case dashboards(DashboardsRoute)
@@ -21,6 +26,10 @@ enum NativeSettingsPage: Hashable {
     static let systemRoutePrefix = "system:"
     /// What a page of the dashboards' settings starts with as an element of a native stack's path.
     static let dashboardsRoutePrefix = "dashboards:"
+
+    /// What an editor's, a trace's or the blueprints' page starts with as an element of a native
+    /// stack's path.
+    static let automationsRoutePrefix = "automations:"
 
     /// Addresses the frontend also opens a kit's page at, by the one the kit reads: the
     /// integrations to add, and performing an action from when it was calling a service.
@@ -56,6 +65,8 @@ enum NativeSettingsPage: Hashable {
         } else if let route = DashboardsRoute(address: canonical), route.requiresAdmin {
             // The profile's pages and a My link are not settings: the router opens those.
             return .dashboards(route)
+        } else if let route = AutomationsRoute(address: address) {
+            return .automations(route)
         } else if let page = NativeConfigPage(address: address) {
             return .config(page)
         }
@@ -84,7 +95,7 @@ enum NativeSettingsPage: Hashable {
     }
 
     private static let kitRoutePrefixes = [
-        registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix,
+        registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix, automationsRoutePrefix,
     ]
 
     /// The page of a route without its prefix, which is empty for a route of the app's own table.
@@ -96,6 +107,8 @@ enum NativeSettingsPage: Hashable {
             SystemPagesRoute(address: address).map(NativeSettingsPage.system)
         case dashboardsRoutePrefix:
             DashboardsRoute(address: address).flatMap { $0.requiresAdmin ? .dashboards($0) : nil }
+        case automationsRoutePrefix:
+            AutomationsRoute(address: address).map(NativeSettingsPage.automations)
         default:
             NativeConfigPage(route: address).map(NativeSettingsPage.config)
         }
@@ -107,6 +120,7 @@ enum NativeSettingsPage: Hashable {
         switch self {
         case let .registries(route): route.address
         case let .system(route): route.address
+        case let .automations(route): route.address
         case let .config(page): page.address
         case let .dashboards(route): route.address
         }
@@ -118,22 +132,26 @@ enum NativeSettingsPage: Hashable {
         switch self {
         case let .registries(route): Self.registriesRoutePrefix + route.address
         case let .system(route): Self.systemRoutePrefix + route.address
+        case let .automations(route): Self.automationsRoutePrefix + route.address
         case let .config(page): page.route
         case let .dashboards(route): Self.dashboardsRoutePrefix + route.address
         }
     }
 
     /// Whether the page, at the root of a sheet, is given the sheet's close button: the pages draw
-    /// no way out of their own there, but for a registries' editor, which draws its "Cancel".
+    /// no way out of their own there, but for a registries' editor, which draws its "Cancel", and an
+    /// automation's, script's, scene's or blueprint's, which asks before what was changed is lost.
     var needsTheSheetsWayOut: Bool {
         switch self {
         case let .registries(route): !route.isEditor
+        case .automations(.automationEditor), .automations(.scriptEditor), .automations(.sceneEditor),
+             .automations(.blueprintEditor): false
         default: true
         }
     }
 
     /// A page is told from another by what it is in a stack's path: a system's route is told apart
-    /// by its address.
+    /// by its address, and the kit's routes of the editors compare, and are not hashed.
     func hash(into hasher: inout Hasher) {
         hasher.combine(route)
     }

@@ -852,6 +852,8 @@
 				AppIntents/Dashboard/RegistriesAppIntent.swift,
 				AppIntents/Dashboard/RegistriesRESTAppIntent.swift,
 				AppIntents/Dashboard/RegistriesRESTRefusal.swift,
+				AppIntents/Dashboard/AutomationsAppIntent.swift,
+				AppIntents/Dashboard/AutomationsRESTAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
 				AppIntents/Dashboard/SystemPagesAppIntent.swift,

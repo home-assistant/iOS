@@ -4624,6 +4624,1374 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "native_home.area.no_devices.title") }
       }
     }
+    public enum Automations {
+      public enum Blueprints {
+        /// Blueprint address
+        public static var address: String { return L10n.tr("Localizable", "native_home.automations.blueprints.address") }
+        /// Cancel
+        public static var cancel: String { return L10n.tr("Localizable", "native_home.automations.blueprints.cancel") }
+        /// Close
+        public static var close: String { return L10n.tr("Localizable", "native_home.automations.blueprints.close") }
+        /// View blueprints on the community forums
+        public static var communityForums: String { return L10n.tr("Localizable", "native_home.automations.blueprints.community_forums") }
+        /// %@ will be permanently deleted.
+        public static func confirmDeleteText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.confirm_delete_text", String(describing: p1))
+        }
+        /// Delete blueprint?
+        public static var confirmDeleteTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.confirm_delete_title") }
+        /// %@ could not be loaded
+        public static func couldNotBeLoaded(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.could_not_be_loaded", String(describing: p1))
+        }
+        /// Create automation
+        public static var createAutomation: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_automation") }
+        /// Create script
+        public static var createScript: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_script") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.automations.blueprints.delete") }
+        /// Delete blueprint
+        public static var deleteBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.delete_blueprint") }
+        /// The usage of some selected blueprints could not be verified. Check system logs for more information.
+        public static var deleteCheckFailed: String { return L10n.tr("Localizable", "native_home.automations.blueprints.delete_check_failed") }
+        /// Unable to check blueprints
+        public static var deleteCheckFailedTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.delete_check_failed_title") }
+        /// Delete failed
+        public static var deleteFailedTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.delete_failed_title") }
+        /// Discover more blueprints
+        public static var discoverMore: String { return L10n.tr("Localizable", "native_home.automations.blueprints.discover_more") }
+        /// There is an error in this Blueprint: %@
+        public static func errorInBlueprint(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.error_in_blueprint", String(describing: p1))
+        }
+        /// Please enter the blueprint address.
+        public static var errorNoUrl: String { return L10n.tr("Localizable", "native_home.automations.blueprints.error_no_url") }
+        /// Something went wrong. Try again.
+        public static var failed: String { return L10n.tr("Localizable", "native_home.automations.blueprints.failed") }
+        /// Blueprint path
+        public static var fileName: String { return L10n.tr("Localizable", "native_home.automations.blueprints.file_name") }
+        /// File name
+        public static var fileNameHeader: String { return L10n.tr("Localizable", "native_home.automations.blueprints.file_name_header") }
+        /// Help
+        public static var help: String { return L10n.tr("Localizable", "native_home.automations.blueprints.help") }
+        /// Import blueprint
+        public static var importBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.import_blueprint") }
+        /// Import a blueprint
+        public static var importHeader: String { return L10n.tr("Localizable", "native_home.automations.blueprints.import_header") }
+        /// Import blueprints of other users from GitHub and the community forums by pasting the address below.
+        public static var importIntroduction: String { return L10n.tr("Localizable", "native_home.automations.blueprints.import_introduction") }
+        /// Blueprint '%@'
+        public static func importName(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.import_name", String(describing: p1))
+        }
+        /// Please remove all below %@ that use this blueprint before deleting it.
+        public static func inUseText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.in_use_text", String(describing: p1))
+        }
+        /// This blueprint is in use and cannot be deleted
+        public static var inUseTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.in_use_title") }
+        /// View automations
+        public static var inUseViewAutomations: String { return L10n.tr("Localizable", "native_home.automations.blueprints.in_use_view_automations") }
+        /// View scripts
+        public static var inUseViewScripts: String { return L10n.tr("Localizable", "native_home.automations.blueprints.in_use_view_scripts") }
+        /// Inputs
+        public static var inputs: String { return L10n.tr("Localizable", "native_home.automations.blueprints.inputs") }
+        /// The blueprint configuration allows you to import and manage your blueprints.
+        public static var introduction: String { return L10n.tr("Localizable", "native_home.automations.blueprints.introduction") }
+        /// Learn more about using blueprints
+        public static var learnMore: String { return L10n.tr("Localizable", "native_home.automations.blueprints.learn_more") }
+        /// The blueprints could not be loaded.
+        public static var loadFailed: String { return L10n.tr("Localizable", "native_home.automations.blueprints.load_failed") }
+        /// You don't have any blueprints
+        public static var noBlueprints: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_blueprints") }
+        /// This blueprint doesn't have any inputs.
+        public static var noInputs: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_inputs") }
+        /// No results
+        public static var noResults: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_results") }
+        /// This blueprint could not be found.
+        public static var notFound: String { return L10n.tr("Localizable", "native_home.automations.blueprints.not_found") }
+        /// OK
+        public static var ok: String { return L10n.tr("Localizable", "native_home.automations.blueprints.ok") }
+        /// Importing it will override the existing blueprint. If the updated blueprint is not compatible, it can break your automations. Automations will have to be adjusted manually.
+        public static var overrideDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.override_description") }
+        /// This blueprint already exists
+        public static var overrideTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.override_title") }
+        /// Preview
+        public static var preview: String { return L10n.tr("Localizable", "native_home.automations.blueprints.preview") }
+        /// Blueprint content
+        public static var rawBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.raw_blueprint") }
+        /// Check the code before you import it.
+        public static var rawBlueprintDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.raw_blueprint_description") }
+        /// Re-import blueprint
+        public static var reImportBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_blueprint") }
+        /// Unable to re-import blueprint: no source URL
+        public static var reImportBlueprintNoUrl: String { return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_blueprint_no_url") }
+        /// Re-import
+        public static var reImportConfirmAction: String { return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_confirm_action") }
+        /// Re-import blueprint
+        public static var reImportConfirmTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_confirm_title") }
+        /// Unable to re-import the blueprint: %@.
+        public static func reImportSaveError(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_save_error", String(describing: p1))
+        }
+        /// Unable to re-import the blueprint: source not found.
+        public static var reImportSourceNotFound: String { return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_source_not_found") }
+        /// %@ has been successfully re-imported.
+        public static func reImportSuccess(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.re_import_success", String(describing: p1))
+        }
+        /// Import blueprint
+        public static var save: String { return L10n.tr("Localizable", "native_home.automations.blueprints.save") }
+        /// Override blueprint
+        public static var saveOverride: String { return L10n.tr("Localizable", "native_home.automations.blueprints.save_override") }
+        /// Search
+        public static var search: String { return L10n.tr("Localizable", "native_home.automations.blueprints.search") }
+        /// Share blueprint
+        public static var shareBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.share_blueprint") }
+        /// Unable to share blueprint: no source URL
+        public static var shareBlueprintNoUrl: String { return L10n.tr("Localizable", "native_home.automations.blueprints.share_blueprint_no_url") }
+        /// By %@
+        public static func sourceAuthor(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.blueprints.source_author", String(describing: p1))
+        }
+        /// By the community
+        public static var sourceCommunity: String { return L10n.tr("Localizable", "native_home.automations.blueprints.source_community") }
+        /// By Home Assistant
+        public static var sourceHomeAssistant: String { return L10n.tr("Localizable", "native_home.automations.blueprints.source_home_assistant") }
+        /// By you
+        public static var sourceLocal: String { return L10n.tr("Localizable", "native_home.automations.blueprints.source_local") }
+        /// This blueprint is not imported from GitHub or an official Home Assistant website. Only continue if you trust this source.
+        public static var sourceWarningDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.source_warning_description") }
+        /// Review this blueprint source
+        public static var sourceWarningTitle: String { return L10n.tr("Localizable", "native_home.automations.blueprints.source_warning_title") }
+        /// Blueprints
+        public static var title: String { return L10n.tr("Localizable", "native_home.automations.blueprints.title") }
+        /// Automation
+        public static var typeAutomation: String { return L10n.tr("Localizable", "native_home.automations.blueprints.type_automation") }
+        /// automations
+        public static var typeAutomationPlural: String { return L10n.tr("Localizable", "native_home.automations.blueprints.type_automation_plural") }
+        /// Script
+        public static var typeScript: String { return L10n.tr("Localizable", "native_home.automations.blueprints.type_script") }
+        /// scripts
+        public static var typeScriptPlural: String { return L10n.tr("Localizable", "native_home.automations.blueprints.type_script_plural") }
+        /// This blueprint is not supported
+        public static var unsupportedBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.unsupported_blueprint") }
+        /// Show automations using this blueprint
+        public static var viewAutomations: String { return L10n.tr("Localizable", "native_home.automations.blueprints.view_automations") }
+        /// View
+        public static var viewRawBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.view_raw_blueprint") }
+        /// View blueprint content
+        public static var viewRawBlueprintLabel: String { return L10n.tr("Localizable", "native_home.automations.blueprints.view_raw_blueprint_label") }
+        /// Show scripts using this blueprint
+        public static var viewScripts: String { return L10n.tr("Localizable", "native_home.automations.blueprints.view_scripts") }
+        public enum UsedCount {
+          /// Used once
+          public static var one: String { return L10n.tr("Localizable", "native_home.automations.blueprints.used_count.one") }
+          /// Used %li times
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.blueprints.used_count.other", p1)
+          }
+          /// Not in use
+          public static var zero: String { return L10n.tr("Localizable", "native_home.automations.blueprints.used_count.zero") }
+        }
+      }
+      public enum Editor {
+        /// Then do
+        public static var actionsHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.actions_header") }
+        /// Add
+        public static var add: String { return L10n.tr("Localizable", "native_home.automations.editor.add") }
+        /// Add action
+        public static var addAction: String { return L10n.tr("Localizable", "native_home.automations.editor.add_action") }
+        /// Add condition
+        public static var addCondition: String { return L10n.tr("Localizable", "native_home.automations.editor.add_condition") }
+        /// Add field
+        public static var addField: String { return L10n.tr("Localizable", "native_home.automations.editor.add_field") }
+        /// Add trigger
+        public static var addTrigger: String { return L10n.tr("Localizable", "native_home.automations.editor.add_trigger") }
+        /// Name
+        public static var alias: String { return L10n.tr("Localizable", "native_home.automations.editor.alias") }
+        /// You are viewing a preview of the automation config, do you want to take control?
+        public static var automationConfirmTakeControl: String { return L10n.tr("Localizable", "native_home.automations.editor.automation_confirm_take_control") }
+        /// Automation is disabled
+        public static var automationDisabled: String { return L10n.tr("Localizable", "native_home.automations.editor.automation_disabled") }
+        /// Only automations in automations.yaml are editable.
+        public static var automationNotEditable: String { return L10n.tr("Localizable", "native_home.automations.editor.automation_not_editable") }
+        /// This automation cannot be edited from the UI, because it is not stored in the automations.yaml file, or doesn't have an ID.
+        public static var automationReadOnly: String { return L10n.tr("Localizable", "native_home.automations.editor.automation_read_only") }
+        /// Automation is unavailable
+        public static var automationUnavailable: String { return L10n.tr("Localizable", "native_home.automations.editor.automation_unavailable") }
+        /// Blueprint
+        public static var blueprintHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.blueprint_header") }
+        /// Blueprint to use
+        public static var blueprintToUse: String { return L10n.tr("Localizable", "native_home.automations.editor.blueprint_to_use") }
+        /// Cancel
+        public static var cancel: String { return L10n.tr("Localizable", "native_home.automations.editor.cancel") }
+        /// Change mode
+        public static var changeMode: String { return L10n.tr("Localizable", "native_home.automations.editor.change_mode") }
+        /// Condition did not pass
+        public static var conditionFails: String { return L10n.tr("Localizable", "native_home.automations.editor.condition_fails") }
+        /// Condition passes
+        public static var conditionPasses: String { return L10n.tr("Localizable", "native_home.automations.editor.condition_passes") }
+        /// And if
+        public static var conditionsHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.conditions_header") }
+        /// Continue on error
+        public static var continueOnError: String { return L10n.tr("Localizable", "native_home.automations.editor.continue_on_error") }
+        /// If this action fails, the next action will still run.
+        public static var continueOnErrorDescription: String { return L10n.tr("Localizable", "native_home.automations.editor.continue_on_error_description") }
+        /// Create automation
+        public static var createAutomation: String { return L10n.tr("Localizable", "native_home.automations.editor.create_automation") }
+        /// Create scene
+        public static var createScene: String { return L10n.tr("Localizable", "native_home.automations.editor.create_scene") }
+        /// Create script
+        public static var createScript: String { return L10n.tr("Localizable", "native_home.automations.editor.create_script") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.automations.editor.delete") }
+        /// Delete automation?
+        public static var deleteAutomationTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.delete_automation_title") }
+        /// Delete script?
+        public static var deleteScriptTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.delete_script_title") }
+        /// %@ will be permanently deleted.
+        public static func deleteText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.editor.delete_text", String(describing: p1))
+        }
+        /// This automation used deprecated options that have been automatically updated to their new equivalents. Save the automation to apply the changes.
+        public static var deprecatedDescription: String { return L10n.tr("Localizable", "native_home.automations.editor.deprecated_description") }
+        /// Deprecated options updated
+        public static var deprecatedTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.deprecated_title") }
+        /// Description
+        public static var descriptionLabel: String { return L10n.tr("Localizable", "native_home.automations.editor.description_label") }
+        /// Optional description
+        public static var descriptionPlaceholder: String { return L10n.tr("Localizable", "native_home.automations.editor.description_placeholder") }
+        /// Disable
+        public static var disable: String { return L10n.tr("Localizable", "native_home.automations.editor.disable") }
+        /// Disabled
+        public static var disabled: String { return L10n.tr("Localizable", "native_home.automations.editor.disabled") }
+        /// Discard changes
+        public static var discard: String { return L10n.tr("Localizable", "native_home.automations.editor.discard") }
+        /// Duplicate
+        public static var duplicate: String { return L10n.tr("Localizable", "native_home.automations.editor.duplicate") }
+        /// Edit
+        public static var edit: String { return L10n.tr("Localizable", "native_home.automations.editor.edit") }
+        /// Edit in visual editor
+        public static var editUi: String { return L10n.tr("Localizable", "native_home.automations.editor.edit_ui") }
+        /// Edit in YAML
+        public static var editYaml: String { return L10n.tr("Localizable", "native_home.automations.editor.edit_yaml") }
+        /// Enable
+        public static var enable: String { return L10n.tr("Localizable", "native_home.automations.editor.enable") }
+        /// Something went wrong. Try again.
+        public static var failed: String { return L10n.tr("Localizable", "native_home.automations.editor.failed") }
+        /// Description
+        public static var fieldDescription: String { return L10n.tr("Localizable", "native_home.automations.editor.field_description") }
+        /// Field key
+        public static var fieldKey: String { return L10n.tr("Localizable", "native_home.automations.editor.field_key") }
+        /// Name
+        public static var fieldName: String { return L10n.tr("Localizable", "native_home.automations.editor.field_name") }
+        /// Required
+        public static var fieldRequired: String { return L10n.tr("Localizable", "native_home.automations.editor.field_required") }
+        /// Selector
+        public static var fieldSelector: String { return L10n.tr("Localizable", "native_home.automations.editor.field_selector") }
+        /// Fields
+        public static var fieldsHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.fields_header") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.automations.editor.icon") }
+        /// Invalid action
+        public static var invalidAction: String { return L10n.tr("Localizable", "native_home.automations.editor.invalid_action") }
+        /// Invalid condition configuration
+        public static var invalidCondition: String { return L10n.tr("Localizable", "native_home.automations.editor.invalid_condition") }
+        /// This is not valid YAML.
+        public static var invalidYaml: String { return L10n.tr("Localizable", "native_home.automations.editor.invalid_yaml") }
+        /// Leave
+        public static var leave: String { return L10n.tr("Localizable", "native_home.automations.editor.leave") }
+        /// Max number of parallel runs
+        public static var maxParallel: String { return L10n.tr("Localizable", "native_home.automations.editor.max_parallel") }
+        /// Queue length
+        public static var maxQueued: String { return L10n.tr("Localizable", "native_home.automations.editor.max_queued") }
+        /// Migrate
+        public static var migrate: String { return L10n.tr("Localizable", "native_home.automations.editor.migrate") }
+        /// You can migrate this automation, so it can be edited from the UI. After it is migrated and you have saved it, you will have to manually delete your old automation from your configuration. Do you want to migrate this automation?
+        public static var migrateAutomationText: String { return L10n.tr("Localizable", "native_home.automations.editor.migrate_automation_text") }
+        /// Migrate automation?
+        public static var migrateAutomationTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.migrate_automation_title") }
+        /// You can migrate this script, so it can be edited from the UI. After it is migrated and you have saved it, you will have to manually delete your old script from your configuration. Do you want to migrate this script?
+        public static var migrateScriptText: String { return L10n.tr("Localizable", "native_home.automations.editor.migrate_script_text") }
+        /// Migrate script?
+        public static var migrateScriptTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.migrate_script_title") }
+        /// Cannot save automation without a name
+        public static var missingName: String { return L10n.tr("Localizable", "native_home.automations.editor.missing_name") }
+        /// Mode
+        public static var modeLabel: String { return L10n.tr("Localizable", "native_home.automations.editor.mode_label") }
+        /// Move down
+        public static var moveDown: String { return L10n.tr("Localizable", "native_home.automations.editor.move_down") }
+        /// Move up
+        public static var moveUp: String { return L10n.tr("Localizable", "native_home.automations.editor.move_up") }
+        /// New automation
+        public static var newAutomation: String { return L10n.tr("Localizable", "native_home.automations.editor.new_automation") }
+        /// New script
+        public static var newScript: String { return L10n.tr("Localizable", "native_home.automations.editor.new_script") }
+        /// No
+        public static var no: String { return L10n.tr("Localizable", "native_home.automations.editor.no") }
+        /// You don't have any blueprints
+        public static var noBlueprints: String { return L10n.tr("Localizable", "native_home.automations.editor.no_blueprints") }
+        /// This blueprint doesn't have any inputs.
+        public static var noInputs: String { return L10n.tr("Localizable", "native_home.automations.editor.no_inputs") }
+        /// OK
+        public static var ok: String { return L10n.tr("Localizable", "native_home.automations.editor.ok") }
+        /// Rename
+        public static var rename: String { return L10n.tr("Localizable", "native_home.automations.editor.rename") }
+        /// Run action
+        public static var runAction: String { return L10n.tr("Localizable", "native_home.automations.editor.run_action") }
+        /// Error running action
+        public static var runActionError: String { return L10n.tr("Localizable", "native_home.automations.editor.run_action_error") }
+        /// Action ran successfully
+        public static var runActionSuccess: String { return L10n.tr("Localizable", "native_home.automations.editor.run_action_success") }
+        /// Run actions
+        public static var runActions: String { return L10n.tr("Localizable", "native_home.automations.editor.run_actions") }
+        /// Run script
+        public static var runScript: String { return L10n.tr("Localizable", "native_home.automations.editor.run_script") }
+        /// Save
+        public static var save: String { return L10n.tr("Localizable", "native_home.automations.editor.save") }
+        /// Saving failed: %@
+        public static func saveFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.editor.save_failed", String(describing: p1))
+        }
+        /// You are viewing a preview of the script config, do you want to take control?
+        public static var scriptConfirmTakeControl: String { return L10n.tr("Localizable", "native_home.automations.editor.script_confirm_take_control") }
+        /// Only scripts inside scripts.yaml are editable.
+        public static var scriptNotEditable: String { return L10n.tr("Localizable", "native_home.automations.editor.script_not_editable") }
+        /// This script cannot be edited from the UI, because it is not stored in the 'scripts.yaml' file.
+        public static var scriptReadOnly: String { return L10n.tr("Localizable", "native_home.automations.editor.script_read_only") }
+        /// Script is unavailable
+        public static var scriptUnavailable: String { return L10n.tr("Localizable", "native_home.automations.editor.script_unavailable") }
+        /// Sequence
+        public static var sequenceHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.sequence_header") }
+        /// More info
+        public static var showInfo: String { return L10n.tr("Localizable", "native_home.automations.editor.show_info") }
+        /// Traces
+        public static var showTrace: String { return L10n.tr("Localizable", "native_home.automations.editor.show_trace") }
+        /// Stay
+        public static var stay: String { return L10n.tr("Localizable", "native_home.automations.editor.stay") }
+        /// Take control
+        public static var takeControl: String { return L10n.tr("Localizable", "native_home.automations.editor.take_control") }
+        /// Test
+        public static var testCondition: String { return L10n.tr("Localizable", "native_home.automations.editor.test_condition") }
+        /// Trigger ID
+        public static var triggerId: String { return L10n.tr("Localizable", "native_home.automations.editor.trigger_id") }
+        /// When
+        public static var triggersHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.triggers_header") }
+        /// You have made some changes in this automation. You can save these changes, or discard them and leave. You can't undo this action.
+        public static var unsavedAutomationText: String { return L10n.tr("Localizable", "native_home.automations.editor.unsaved_automation_text") }
+        /// You have made some changes in this script. You can save these changes, or discard them and leave. You can't undo this action.
+        public static var unsavedScriptText: String { return L10n.tr("Localizable", "native_home.automations.editor.unsaved_script_text") }
+        /// Save changes?
+        public static var unsavedTitle: String { return L10n.tr("Localizable", "native_home.automations.editor.unsaved_title") }
+        /// No visual editor support for this action
+        public static var unsupportedAction: String { return L10n.tr("Localizable", "native_home.automations.editor.unsupported_action") }
+        /// No visual editor support for condition: %@
+        public static func unsupportedCondition(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.editor.unsupported_condition", String(describing: p1))
+        }
+        /// No visual editor support for platform: %@
+        public static func unsupportedTrigger(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.editor.unsupported_trigger", String(describing: p1))
+        }
+        /// Yes
+        public static var yes: String { return L10n.tr("Localizable", "native_home.automations.editor.yes") }
+        public enum ModeDescriptions {
+          /// Start a new, independent run in parallel with previous runs.
+          public static var parallel: String { return L10n.tr("Localizable", "native_home.automations.editor.mode_descriptions.parallel") }
+          /// Start a new run after all previous runs complete.
+          public static var queued: String { return L10n.tr("Localizable", "native_home.automations.editor.mode_descriptions.queued") }
+          /// Start a new run after first stopping the previous run.
+          public static var restart: String { return L10n.tr("Localizable", "native_home.automations.editor.mode_descriptions.restart") }
+          /// Do not start a new run. Issue a warning.
+          public static var single: String { return L10n.tr("Localizable", "native_home.automations.editor.mode_descriptions.single") }
+        }
+        public enum Modes {
+          /// Parallel
+          public static var parallel: String { return L10n.tr("Localizable", "native_home.automations.editor.modes.parallel") }
+          /// Queued
+          public static var queued: String { return L10n.tr("Localizable", "native_home.automations.editor.modes.queued") }
+          /// Restart
+          public static var restart: String { return L10n.tr("Localizable", "native_home.automations.editor.modes.restart") }
+          /// Single
+          public static var single: String { return L10n.tr("Localizable", "native_home.automations.editor.modes.single") }
+        }
+        public enum ProblemsFound {
+          /// %li problem found
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.editor.problems_found.one", p1)
+          }
+          /// %li problems found
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.editor.problems_found.other", p1)
+          }
+        }
+      }
+      public enum Elements {
+        /// Actions
+        public static var actions: String { return L10n.tr("Localizable", "native_home.automations.elements.actions") }
+        /// Add option
+        public static var addOption: String { return L10n.tr("Localizable", "native_home.automations.elements.add_option") }
+        /// Conditions
+        public static var chooseConditions: String { return L10n.tr("Localizable", "native_home.automations.elements.choose_conditions") }
+        /// Default actions
+        public static var chooseDefault: String { return L10n.tr("Localizable", "native_home.automations.elements.choose_default") }
+        /// Option %li
+        public static func chooseOption(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.choose_option", p1)
+        }
+        /// Actions
+        public static var chooseSequence: String { return L10n.tr("Localizable", "native_home.automations.elements.choose_sequence") }
+        /// Conditions
+        public static var conditions: String { return L10n.tr("Localizable", "native_home.automations.elements.conditions") }
+        /// Define variables %@
+        public static func defineVariables(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.define_variables", String(describing: p1))
+        }
+        /// Delay %@
+        public static func delayFor(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.delay_for", String(describing: p1))
+        }
+        /// Action
+        public static var deviceAction: String { return L10n.tr("Localizable", "native_home.automations.elements.device_action") }
+        /// Condition
+        public static var deviceCondition: String { return L10n.tr("Localizable", "native_home.automations.elements.device_condition") }
+        /// %1$@ %2$@
+        public static func deviceElement(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.device_element", String(describing: p1), String(describing: p2))
+        }
+        /// This device has nothing of this kind.
+        public static var deviceOffersNone: String { return L10n.tr("Localizable", "native_home.automations.elements.device_offers_none") }
+        /// Choose a device.
+        public static var deviceRequired: String { return L10n.tr("Localizable", "native_home.automations.elements.device_required") }
+        /// Trigger
+        public static var deviceTrigger: String { return L10n.tr("Localizable", "native_home.automations.elements.device_trigger") }
+        /// Else
+        public static var elseHeader: String { return L10n.tr("Localizable", "native_home.automations.elements.else_header") }
+        /// When %@ event is fired
+        public static func eventFired(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.event_fired", String(describing: p1))
+        }
+        /// every entity
+        public static var everyEntity: String { return L10n.tr("Localizable", "native_home.automations.elements.every_entity") }
+        /// Manually fire event %@
+        public static func fireEvent(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.fire_event", String(describing: p1))
+        }
+        /// From an integration…
+        public static var fromIntegrations: String { return L10n.tr("Localizable", "native_home.automations.elements.from_integrations") }
+        /// When Home Assistant is shut down
+        public static var homeAssistantShutDown: String { return L10n.tr("Localizable", "native_home.automations.elements.home_assistant_shut_down") }
+        /// When Home Assistant is started
+        public static var homeAssistantStarted: String { return L10n.tr("Localizable", "native_home.automations.elements.home_assistant_started") }
+        /// If
+        public static var ifHeader: String { return L10n.tr("Localizable", "native_home.automations.elements.if_header") }
+        /// Conditionally execute an action
+        public static var ifThen: String { return L10n.tr("Localizable", "native_home.automations.elements.if_then") }
+        /// Conditionally execute an action and default to another action
+        public static var ifThenElse: String { return L10n.tr("Localizable", "native_home.automations.elements.if_then_else") }
+        /// If %1$@ is in %2$@ zone
+        public static func inZone(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.in_zone", String(describing: p1), String(describing: p2))
+        }
+        /// When an MQTT message has been received
+        public static var mqttReceived: String { return L10n.tr("Localizable", "native_home.automations.elements.mqtt_received") }
+        /// When a persistent notification is updated
+        public static var notificationUpdated: String { return L10n.tr("Localizable", "native_home.automations.elements.notification_updated") }
+        /// On complete
+        public static var onComplete: String { return L10n.tr("Localizable", "native_home.automations.elements.on_complete") }
+        /// On timeout
+        public static var onTimeout: String { return L10n.tr("Localizable", "native_home.automations.elements.on_timeout") }
+        /// Perform an action
+        public static var performAction: String { return L10n.tr("Localizable", "native_home.automations.elements.perform_action") }
+        /// %1$@ on %2$@
+        public static func performNamed(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.perform_named", String(describing: p1), String(describing: p2))
+        }
+        /// Targets
+        public static var platformTarget: String { return L10n.tr("Localizable", "native_home.automations.elements.platform_target") }
+        /// Remove option
+        public static var removeOption: String { return L10n.tr("Localizable", "native_home.automations.elements.remove_option") }
+        /// Conditions
+        public static var repeatConditions: String { return L10n.tr("Localizable", "native_home.automations.elements.repeat_conditions") }
+        /// Repeat an action %@ times
+        public static func repeatCount(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.repeat_count", String(describing: p1))
+        }
+        /// Repeat an action for every item
+        public static var repeatForEach: String { return L10n.tr("Localizable", "native_home.automations.elements.repeat_for_each") }
+        /// Actions
+        public static var repeatSequence: String { return L10n.tr("Localizable", "native_home.automations.elements.repeat_sequence") }
+        /// Repeat an action until a condition matches
+        public static var repeatUntil: String { return L10n.tr("Localizable", "native_home.automations.elements.repeat_until") }
+        /// Repeat an action while a condition matches
+        public static var repeatWhile: String { return L10n.tr("Localizable", "native_home.automations.elements.repeat_while") }
+        /// This action can return a response, if you want to use the response, enter the name of a variable the response will be saved in
+        public static var responseVariableHelp: String { return L10n.tr("Localizable", "native_home.automations.elements.response_variable_help") }
+        /// Set response of conversation to '%@'
+        public static func setResponse(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.set_response", String(describing: p1))
+        }
+        /// When a tag is scanned
+        public static var tagScanned: String { return L10n.tr("Localizable", "native_home.automations.elements.tag_scanned") }
+        /// If template renders a value equal to true
+        public static var templateRendersTrue: String { return L10n.tr("Localizable", "native_home.automations.elements.template_renders_true") }
+        /// When a template changes from false to true
+        public static var templateTrue: String { return L10n.tr("Localizable", "native_home.automations.elements.template_true") }
+        /// Test: %@
+        public static func test(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.test", String(describing: p1))
+        }
+        /// Then
+        public static var thenHeader: String { return L10n.tr("Localizable", "native_home.automations.elements.then_header") }
+        /// When a time pattern matches
+        public static var timePattern: String { return L10n.tr("Localizable", "native_home.automations.elements.time_pattern") }
+        /// Prefix the value with "/" to match whenever the value is divisible by that number. Use "*" to match any value.
+        public static var timePatternHelp: String { return L10n.tr("Localizable", "native_home.automations.elements.time_pattern_help") }
+        /// If triggered by %@
+        public static func triggeredBy(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.triggered_by", String(describing: p1))
+        }
+        /// Triggers
+        public static var triggers: String { return L10n.tr("Localizable", "native_home.automations.elements.triggers") }
+        /// Wait for a template to evaluate to true
+        public static var waitForTemplate: String { return L10n.tr("Localizable", "native_home.automations.elements.wait_for_template") }
+        /// Treat this ID like a password: keep it secret and make it hard to guess.
+        public static var webhookIdHelp: String { return L10n.tr("Localizable", "native_home.automations.elements.webhook_id_help") }
+        /// When a Webhook payload has been received
+        public static var webhookReceived: String { return L10n.tr("Localizable", "native_home.automations.elements.webhook_received") }
+        /// When %1$@ enters %2$@ zone
+        public static func zoneEntered(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.zone_entered", String(describing: p1), String(describing: p2))
+        }
+        /// When %1$@ leaves %2$@ zone
+        public static func zoneLeft(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.zone_left", String(describing: p1), String(describing: p2))
+        }
+        public enum ActionTypes {
+          /// Choose
+          public static var choose: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.choose") }
+          /// Condition
+          public static var condition: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.condition") }
+          /// Wait for time to pass (delay)
+          public static var delay: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.delay") }
+          /// Device
+          public static var deviceId: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.device_id") }
+          /// Fire manual event
+          public static var event: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.event") }
+          /// If-then
+          public static var `if`: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.if") }
+          /// Run in parallel
+          public static var parallel: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.parallel") }
+          /// Repeat
+          public static var `repeat`: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.repeat") }
+          /// Run in sequence
+          public static var sequence: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.sequence") }
+          /// Perform action
+          public static var service: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.service") }
+          /// Set conversation response
+          public static var setConversationResponse: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.set_conversation_response") }
+          /// Stop
+          public static var stop: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.stop") }
+          /// Unknown
+          public static var unknown: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.unknown") }
+          /// Define variables
+          public static var variables: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.variables") }
+          /// Wait for a trigger
+          public static var waitForTrigger: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.wait_for_trigger") }
+          /// Wait for a template
+          public static var waitTemplate: String { return L10n.tr("Localizable", "native_home.automations.elements.action_types.wait_template") }
+        }
+        public enum AllMatch {
+          /// If %li condition matches
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.all_match.one", p1)
+          }
+          /// If %li conditions match
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.all_match.other", p1)
+          }
+          /// If multiple conditions match
+          public static var zero: String { return L10n.tr("Localizable", "native_home.automations.elements.all_match.zero") }
+        }
+        public enum AnyMatch {
+          /// If any of %li condition matches
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.any_match.one", p1)
+          }
+          /// If any of %li conditions matches
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.any_match.other", p1)
+          }
+          /// If any condition matches
+          public static var zero: String { return L10n.tr("Localizable", "native_home.automations.elements.any_match.zero") }
+        }
+        public enum AnyTrigger {
+          /// When any of %li trigger triggers
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.any_trigger.one", p1)
+          }
+          /// When any of %li triggers triggers
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.any_trigger.other", p1)
+          }
+          /// When any trigger matches
+          public static var zero: String { return L10n.tr("Localizable", "native_home.automations.elements.any_trigger.zero") }
+        }
+        public enum CalendarEvent {
+          /// When a calendar event ends
+          public static var ends: String { return L10n.tr("Localizable", "native_home.automations.elements.calendar_event.ends") }
+          /// When a calendar event starts
+          public static var starts: String { return L10n.tr("Localizable", "native_home.automations.elements.calendar_event.starts") }
+        }
+        public enum ChooseBetween {
+          /// Choose an option
+          public static var one: String { return L10n.tr("Localizable", "native_home.automations.elements.choose_between.one") }
+          /// Choose between %li options
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.choose_between.other", p1)
+          }
+        }
+        public enum ConditionTypes {
+          /// And
+          public static var and: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.and") }
+          /// Device
+          public static var device: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.device") }
+          /// Not
+          public static var not: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.not") }
+          /// Numeric state
+          public static var numericState: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.numeric_state") }
+          /// Or
+          public static var or: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.or") }
+          /// State
+          public static var state: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.state") }
+          /// Sun
+          public static var sun: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.sun") }
+          /// Template
+          public static var template: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.template") }
+          /// Time
+          public static var time: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.time") }
+          /// Triggered by
+          public static var trigger: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.trigger") }
+          /// Zone
+          public static var zone: String { return L10n.tr("Localizable", "native_home.automations.elements.condition_types.zone") }
+        }
+        public enum FieldLabels {
+          /// Duration
+          public static var actionDelayDelay: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_delay_delay") }
+          /// Event
+          public static var actionEventEvent: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_event_event") }
+          /// Event data
+          public static var actionEventEventData: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_event_event_data") }
+          /// Count
+          public static var actionRepeatCount: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_repeat_count") }
+          /// For each
+          public static var actionRepeatForEach: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_repeat_for_each") }
+          /// Repeat type
+          public static var actionRepeatType: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_repeat_type") }
+          /// Action
+          public static var actionServiceAction: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_service_action") }
+          /// Action data
+          public static var actionServiceData: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_service_data") }
+          /// Response variable
+          public static var actionServiceResponseVariable: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_service_response_variable") }
+          /// Targets
+          public static var actionServiceTarget: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_service_target") }
+          /// Response
+          public static var actionSetConversationResponseSetConversationResponse: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_set_conversation_response_set_conversation_response") }
+          /// Stop to indicate an error
+          public static var actionStopError: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_stop_error") }
+          /// Response variable
+          public static var actionStopResponseVariable: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_stop_response_variable") }
+          /// Reason for stopping
+          public static var actionStopStop: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_stop_stop") }
+          /// Variables
+          public static var actionVariablesVariables: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_variables_variables") }
+          /// Wait template
+          public static var actionWaitTemplateWaitTemplate: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.action_wait_template_wait_template") }
+          /// Above
+          public static var commonAbove: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_above") }
+          /// Attribute (optional)
+          public static var commonAttribute: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_attribute") }
+          /// Below
+          public static var commonBelow: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_below") }
+          /// Continue on timeout
+          public static var commonContinueOnTimeout: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_continue_on_timeout") }
+          /// Device
+          public static var commonDeviceId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_device_id") }
+          /// Entity
+          public static var commonEntityId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_entity_id") }
+          /// Event
+          public static var commonEvent: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_event") }
+          /// For at least
+          public static var commonFor: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_for") }
+          /// Offset
+          public static var commonOffset: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_offset") }
+          /// Timeout (optional)
+          public static var commonTimeout: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_timeout") }
+          /// Value template
+          public static var commonValueTemplate: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_value_template") }
+          /// Days of the week
+          public static var commonWeekday: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_weekday") }
+          /// Zone
+          public static var commonZone: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.common_zone") }
+          /// Duration
+          public static var conditionStateFor: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_state_for") }
+          /// State
+          public static var conditionStateState: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_state_state") }
+          /// After
+          public static var conditionSunAfter: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_sun_after") }
+          /// After offset (optional)
+          public static var conditionSunAfterOffset: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_sun_after_offset") }
+          /// Before
+          public static var conditionSunBefore: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_sun_before") }
+          /// Before offset (optional)
+          public static var conditionSunBeforeOffset: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_sun_before_offset") }
+          /// After
+          public static var conditionTimeAfter: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_time_after") }
+          /// Before
+          public static var conditionTimeBefore: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_time_before") }
+          /// Trigger
+          public static var conditionTriggerId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_trigger_id") }
+          /// Entity with location
+          public static var conditionZoneEntityId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.condition_zone_entity_id") }
+          /// Calendar
+          public static var triggerCalendarEntityId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_calendar_entity_id") }
+          /// Sentence
+          public static var triggerConversationCommand: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_conversation_command") }
+          /// Event data
+          public static var triggerEventEventData: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_event_event_data") }
+          /// Event type
+          public static var triggerEventEventType: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_event_event_type") }
+          /// Source
+          public static var triggerGeoLocationSource: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_geo_location_source") }
+          /// Payload (optional)
+          public static var triggerMqttPayload: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_mqtt_payload") }
+          /// Topic
+          public static var triggerMqttTopic: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_mqtt_topic") }
+          /// Notification ID
+          public static var triggerPersistentNotificationNotificationId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_persistent_notification_notification_id") }
+          /// Update type
+          public static var triggerPersistentNotificationUpdateType: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_persistent_notification_update_type") }
+          /// From (optional)
+          public static var triggerStateFrom: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_state_from") }
+          /// To (optional)
+          public static var triggerStateTo: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_state_to") }
+          /// Tag
+          public static var triggerTagTagId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_tag_tag_id") }
+          /// At time
+          public static var triggerTimeAt: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_time_at") }
+          /// Hours
+          public static var triggerTimePatternHours: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_time_pattern_hours") }
+          /// Minutes
+          public static var triggerTimePatternMinutes: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_time_pattern_minutes") }
+          /// Seconds
+          public static var triggerTimePatternSeconds: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_time_pattern_seconds") }
+          /// Allowed methods
+          public static var triggerWebhookAllowedMethods: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_webhook_allowed_methods") }
+          /// Only accessible from the local network
+          public static var triggerWebhookLocalOnly: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_webhook_local_only") }
+          /// Webhook ID
+          public static var triggerWebhookWebhookId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_webhook_webhook_id") }
+          /// Entity with location
+          public static var triggerZoneEntityId: String { return L10n.tr("Localizable", "native_home.automations.elements.field_labels.trigger_zone_entity_id") }
+        }
+        public enum GeoLocation {
+          /// When %1$@ enters %2$@ zone
+          public static func enters(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.geo_location.enters", String(describing: p1), String(describing: p2))
+          }
+          /// When %1$@ leaves %2$@ zone
+          public static func leaves(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.geo_location.leaves", String(describing: p1), String(describing: p2))
+          }
+        }
+        public enum NoneMatch {
+          /// If %li condition does not match
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.none_match.one", p1)
+          }
+          /// If none of %li conditions match
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.none_match.other", p1)
+          }
+          /// If no condition matches
+          public static var zero: String { return L10n.tr("Localizable", "native_home.automations.elements.none_match.zero") }
+        }
+        public enum NumericStateCrossed {
+          /// When %1$@ is above %2$@
+          public static func above(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_crossed.above", String(describing: p1), String(describing: p2))
+          }
+          /// When %1$@ is above %2$@ and below %3$@
+          public static func aboveBelow(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_crossed.above_below", String(describing: p1), String(describing: p2), String(describing: p3))
+          }
+          /// When %1$@ is below %2$@
+          public static func below(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_crossed.below", String(describing: p1), String(describing: p2))
+          }
+          /// When the numeric state of %@ changes
+          public static func neither(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_crossed.neither", String(describing: p1))
+          }
+        }
+        public enum NumericStateIs {
+          /// If %1$@ is above %2$@
+          public static func above(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_is.above", String(describing: p1), String(describing: p2))
+          }
+          /// If %1$@ is above %2$@ and below %3$@
+          public static func aboveBelow(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_is.above_below", String(describing: p1), String(describing: p2), String(describing: p3))
+          }
+          /// If %1$@ is below %2$@
+          public static func below(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_is.below", String(describing: p1), String(describing: p2))
+          }
+          /// If the numeric state of %@ matches
+          public static func neither(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.numeric_state_is.neither", String(describing: p1))
+          }
+        }
+        public enum OptionLabels {
+          /// All
+          public static var behaviorConditionAll: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.behavior_condition_all") }
+          /// Any
+          public static var behaviorConditionAny: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.behavior_condition_any") }
+          /// All
+          public static var behaviorTriggerAll: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.behavior_trigger_all") }
+          /// Each
+          public static var behaviorTriggerEach: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.behavior_trigger_each") }
+          /// First
+          public static var behaviorTriggerFirst: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.behavior_trigger_first") }
+          /// Event end
+          public static var calendarEventEnd: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.calendar_event_end") }
+          /// Event start
+          public static var calendarEventStart: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.calendar_event_start") }
+          /// Shutdown
+          public static var homeassistantEventShutdown: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.homeassistant_event_shutdown") }
+          /// Start
+          public static var homeassistantEventStart: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.homeassistant_event_start") }
+          /// Repeat multiple times
+          public static var repeatCount: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.repeat_count") }
+          /// Repeat for each
+          public static var repeatForEach: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.repeat_for_each") }
+          /// Repeat until
+          public static var repeatUntil: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.repeat_until") }
+          /// Repeat while
+          public static var repeatWhile: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.repeat_while") }
+          /// Sunrise
+          public static var sunEventSunrise: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.sun_event_sunrise") }
+          /// Sunset
+          public static var sunEventSunset: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.sun_event_sunset") }
+          /// added
+          public static var updateTypeAdded: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.update_type_added") }
+          /// current
+          public static var updateTypeCurrent: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.update_type_current") }
+          /// removed
+          public static var updateTypeRemoved: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.update_type_removed") }
+          /// updated
+          public static var updateTypeUpdated: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.update_type_updated") }
+          /// Friday
+          public static var weekdayFri: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_fri") }
+          /// Monday
+          public static var weekdayMon: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_mon") }
+          /// Saturday
+          public static var weekdaySat: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_sat") }
+          /// Sunday
+          public static var weekdaySun: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_sun") }
+          /// Thursday
+          public static var weekdayThu: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_thu") }
+          /// Tuesday
+          public static var weekdayTue: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_tue") }
+          /// Wednesday
+          public static var weekdayWed: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.weekday_wed") }
+          /// Enter
+          public static var zoneEventEnter: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.zone_event_enter") }
+          /// Leave
+          public static var zoneEventLeave: String { return L10n.tr("Localizable", "native_home.automations.elements.option_labels.zone_event_leave") }
+        }
+        public enum RunInParallel {
+          /// Run %li action in parallel
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.run_in_parallel.one", p1)
+          }
+          /// Run %li actions in parallel
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.run_in_parallel.other", p1)
+          }
+        }
+        public enum RunInSequence {
+          /// Run %li action in sequence
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.run_in_sequence.one", p1)
+          }
+          /// Run %li actions in sequence
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.run_in_sequence.other", p1)
+          }
+        }
+        public enum SentenceSaid {
+          /// When a sentence is said
+          public static var any: String { return L10n.tr("Localizable", "native_home.automations.elements.sentence_said.any") }
+          /// When the sentence '%@' is said
+          public static func single(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.sentence_said.single", String(describing: p1))
+          }
+        }
+        public enum StateChanged {
+          /// When %@ changes
+          public static func base(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_changed.base", String(describing: p1))
+          }
+          /// %1$@ from %2$@
+          public static func from(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_changed.from", String(describing: p1), String(describing: p2))
+          }
+          /// %1$@ for %2$@
+          public static func period(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_changed.period", String(describing: p1), String(describing: p2))
+          }
+          /// %1$@ to %2$@
+          public static func to(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_changed.to", String(describing: p1), String(describing: p2))
+          }
+        }
+        public enum StateIs {
+          /// If %1$@ is %2$@
+          public static func base(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_is.base", String(describing: p1), String(describing: p2))
+          }
+          /// %1$@ for %2$@
+          public static func period(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.state_is.period", String(describing: p1), String(describing: p2))
+          }
+        }
+        public enum Stop {
+          /// Stop
+          public static var base: String { return L10n.tr("Localizable", "native_home.automations.elements.stop.base") }
+          /// Stop because: %@
+          public static func reason(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.stop.reason", String(describing: p1))
+          }
+        }
+        public enum SunBetween {
+          /// %1$@ after %2$@
+          public static func after(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.sun_between.after", String(describing: p1), String(describing: p2))
+          }
+          /// If
+          public static var base: String { return L10n.tr("Localizable", "native_home.automations.elements.sun_between.base") }
+          /// %1$@ before %2$@
+          public static func before(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.sun_between.before", String(describing: p1), String(describing: p2))
+          }
+        }
+        public enum SunRises {
+          /// When the sun rises
+          public static var base: String { return L10n.tr("Localizable", "native_home.automations.elements.sun_rises.base") }
+          /// When the sun rises offset by %@
+          public static func offset(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.sun_rises.offset", String(describing: p1))
+          }
+        }
+        public enum SunSets {
+          /// When the sun sets
+          public static var base: String { return L10n.tr("Localizable", "native_home.automations.elements.sun_sets.base") }
+          /// When the sun sets offset by %@
+          public static func offset(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.sun_sets.offset", String(describing: p1))
+          }
+        }
+        public enum TimeBetween {
+          /// the time is after %@
+          public static func after(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.after", String(describing: p1))
+          }
+          /// the time is after %1$@ and before %2$@
+          public static func afterBefore(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.after_before", String(describing: p1), String(describing: p2))
+          }
+          /// the time is before %@
+          public static func before(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.before", String(describing: p1))
+          }
+          /// %1$@ and %2$@
+          public static func both(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.both", String(describing: p1), String(describing: p2))
+          }
+          /// If %@
+          public static func condition(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.condition", String(describing: p1))
+          }
+          /// the day is %@
+          public static func day(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.day", String(describing: p1))
+          }
+        }
+        public enum TimeIs {
+          /// When the time is equal to %@
+          public static func base(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_is.base", String(describing: p1))
+          }
+          /// %1$@ on %2$@
+          public static func weekdays(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_is.weekdays", String(describing: p1), String(describing: p2))
+          }
+        }
+        public enum TriggerTypes {
+          /// Calendar
+          public static var calendar: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.calendar") }
+          /// Sentence
+          public static var conversation: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.conversation") }
+          /// Device
+          public static var device: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.device") }
+          /// Manual event received
+          public static var event: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.event") }
+          /// Geolocation
+          public static var geoLocation: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.geo_location") }
+          /// Home Assistant
+          public static var homeassistant: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.homeassistant") }
+          /// List
+          public static var list: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.list") }
+          /// MQTT
+          public static var mqtt: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.mqtt") }
+          /// Numeric state crossed threshold
+          public static var numericState: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.numeric_state") }
+          /// Persistent notification
+          public static var persistentNotification: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.persistent_notification") }
+          /// State changed
+          public static var state: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.state") }
+          /// Sun
+          public static var sun: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.sun") }
+          /// Tag
+          public static var tag: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.tag") }
+          /// Template
+          public static var template: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.template") }
+          /// Time
+          public static var time: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.time") }
+          /// Time pattern
+          public static var timePattern: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.time_pattern") }
+          /// Webhook
+          public static var webhook: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.webhook") }
+          /// Zone
+          public static var zone: String { return L10n.tr("Localizable", "native_home.automations.elements.trigger_types.zone") }
+        }
+        public enum WaitForTriggers {
+          /// Wait for a trigger
+          public static var one: String { return L10n.tr("Localizable", "native_home.automations.elements.wait_for_triggers.one") }
+          /// Wait for multiple triggers
+          public static var other: String { return L10n.tr("Localizable", "native_home.automations.elements.wait_for_triggers.other") }
+        }
+      }
+      public enum Scenes {
+        /// Add a device
+        public static var addDevice: String { return L10n.tr("Localizable", "native_home.automations.scenes.add_device") }
+        /// Add an entity
+        public static var addEntity: String { return L10n.tr("Localizable", "native_home.automations.scenes.add_entity") }
+        /// Apply
+        public static var apply: String { return L10n.tr("Localizable", "native_home.automations.scenes.apply") }
+        /// Delete scene
+        public static var deleteScene: String { return L10n.tr("Localizable", "native_home.automations.scenes.delete_scene") }
+        /// Delete scene?
+        public static var deleteTitle: String { return L10n.tr("Localizable", "native_home.automations.scenes.delete_title") }
+        /// Devices
+        public static var devicesHeader: String { return L10n.tr("Localizable", "native_home.automations.scenes.devices_header") }
+        /// Add the devices that you want to be included in your scene. Set all entities in each device to the state you want for this scene.
+        public static var devicesIntroduction: String { return L10n.tr("Localizable", "native_home.automations.scenes.devices_introduction") }
+        /// To add the devices that you want to be included in your scene switch to the Live Edit mode.
+        public static var devicesIntroductionReview: String { return L10n.tr("Localizable", "native_home.automations.scenes.devices_introduction_review") }
+        /// Duplicate scene
+        public static var duplicateScene: String { return L10n.tr("Localizable", "native_home.automations.scenes.duplicate_scene") }
+        /// Duplicate
+        public static var duplicateSuffix: String { return L10n.tr("Localizable", "native_home.automations.scenes.duplicate_suffix") }
+        /// Before proceeding to Live Edit, please save your current changes.
+        public static var enterLiveUnsaved: String { return L10n.tr("Localizable", "native_home.automations.scenes.enter_live_unsaved") }
+        /// Entities
+        public static var entitiesHeader: String { return L10n.tr("Localizable", "native_home.automations.scenes.entities_header") }
+        /// Individual entities can be added here.
+        public static var entitiesIntroduction: String { return L10n.tr("Localizable", "native_home.automations.scenes.entities_introduction") }
+        /// To add individual entities to your scene switch to the Live Edit mode.
+        public static var entitiesIntroductionReview: String { return L10n.tr("Localizable", "native_home.automations.scenes.entities_introduction_review") }
+        /// Entities
+        public static var entitiesWithoutDevice: String { return L10n.tr("Localizable", "native_home.automations.scenes.entities_without_device") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.automations.scenes.icon") }
+        /// Live Edit
+        public static var liveEdit: String { return L10n.tr("Localizable", "native_home.automations.scenes.live_edit") }
+        /// In Live Edit, all changes to this scene are applied in real-time to your devices and entities.
+        public static var liveEditDetail: String { return L10n.tr("Localizable", "native_home.automations.scenes.live_edit_detail") }
+        /// Name is required
+        public static var missingName: String { return L10n.tr("Localizable", "native_home.automations.scenes.missing_name") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.automations.scenes.name") }
+        /// New scene
+        public static var newScene: String { return L10n.tr("Localizable", "native_home.automations.scenes.new_scene") }
+        /// Only scenes in scenes.yaml are editable.
+        public static var notEditable: String { return L10n.tr("Localizable", "native_home.automations.scenes.not_editable") }
+        /// Remove device
+        public static var removeDevice: String { return L10n.tr("Localizable", "native_home.automations.scenes.remove_device") }
+        /// Remove entity
+        public static var removeEntity: String { return L10n.tr("Localizable", "native_home.automations.scenes.remove_entity") }
+        /// Review Mode
+        public static var reviewMode: String { return L10n.tr("Localizable", "native_home.automations.scenes.review_mode") }
+        /// You can adjust the scene's details and remove devices or entities. To fully edit, switch to Live Edit, which will apply the scene.
+        public static var reviewModeDetail: String { return L10n.tr("Localizable", "native_home.automations.scenes.review_mode_detail") }
+        /// Save and Live Edit
+        public static var saveBeforeLive: String { return L10n.tr("Localizable", "native_home.automations.scenes.save_before_live") }
+        /// Switch to review mode
+        public static var switchToReview: String { return L10n.tr("Localizable", "native_home.automations.scenes.switch_to_review") }
+        /// Unsaved changes will be lost.
+        public static var unsavedText: String { return L10n.tr("Localizable", "native_home.automations.scenes.unsaved_text") }
+        /// Leave editor?
+        public static var unsavedTitle: String { return L10n.tr("Localizable", "native_home.automations.scenes.unsaved_title") }
+      }
+      public enum Traces {
+        /// Aborted at %1$@ (runtime: %2$@ seconds)
+        public static func aborted(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.aborted", String(describing: p1), String(describing: p2))
+        }
+        /// %@ action executed
+        public static func actionExecuted(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.action_executed", String(describing: p1))
+        }
+        /// Cancelled at %1$@ (runtime: %2$@ seconds)
+        public static func cancelled(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.cancelled", String(describing: p1), String(describing: p2))
+        }
+        /// Option %@
+        public static func chooseOption(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.choose_option", String(describing: p1))
+        }
+        /// Debugged
+        public static var debugged: String { return L10n.tr("Localizable", "native_home.automations.traces.debugged") }
+        /// %@: Default action executed
+        public static func defaultActionExecuted(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.default_action_executed", String(describing: p1))
+        }
+        /// (disabled)
+        public static var disabled: String { return L10n.tr("Localizable", "native_home.automations.traces.disabled") }
+        /// Edit automation
+        public static var editAutomation: String { return L10n.tr("Localizable", "native_home.automations.traces.edit_automation") }
+        /// Edit script
+        public static var editScript: String { return L10n.tr("Localizable", "native_home.automations.traces.edit_script") }
+        /// Evaluated a change at %@
+        public static func evaluatedNotTriggered(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.evaluated_not_triggered", String(describing: p1))
+        }
+        /// Execute in parallel
+        public static var executeInParallel: String { return L10n.tr("Localizable", "native_home.automations.traces.execute_in_parallel") }
+        /// Finished at %1$@ (runtime: %2$@ seconds)
+        public static func finished(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.finished", String(describing: p1), String(describing: p2))
+        }
+        /// %@ later
+        public static func later(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.later", String(describing: p1))
+        }
+        /// The traces could not be loaded.
+        public static var loadFailed: String { return L10n.tr("Localizable", "native_home.automations.traces.load_failed") }
+        /// Loading
+        public static var loading: String { return L10n.tr("Localizable", "native_home.automations.traces.loading") }
+        /// Menu
+        public static var menu: String { return L10n.tr("Localizable", "native_home.automations.traces.menu") }
+        /// Choose
+        public static var messageChoose: String { return L10n.tr("Localizable", "native_home.automations.traces.message_choose") }
+        /// Error: %@
+        public static func messageError(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.message_error", String(describing: p1))
+        }
+        /// If
+        public static var messageIf: String { return L10n.tr("Localizable", "native_home.automations.traces.message_if") }
+        /// Newer trace
+        public static var newerTrace: String { return L10n.tr("Localizable", "native_home.automations.traces.newer_trace") }
+        /// %@: No action executed
+        public static func noActionExecuted(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.no_action_executed", String(describing: p1))
+        }
+        /// No traces found
+        public static var noTracesFound: String { return L10n.tr("Localizable", "native_home.automations.traces.no_traces_found") }
+        /// Not all shown activity might be related to this automation.
+        public static var notAllEntriesRelatedAutomation: String { return L10n.tr("Localizable", "native_home.automations.traces.not_all_entries_related_automation") }
+        /// Not all shown activity might be related to this script.
+        public static var notAllEntriesRelatedScript: String { return L10n.tr("Localizable", "native_home.automations.traces.not_all_entries_related_script") }
+        /// Did not trigger at %@. Select the trigger step details to see why.
+        public static func notTriggered(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.not_triggered", String(describing: p1))
+        }
+        /// Older trace
+        public static var olderTrace: String { return L10n.tr("Localizable", "native_home.automations.traces.older_trace") }
+        /// Option %li executed
+        public static func optionExecuted(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.option_executed", p1)
+        }
+        /// Select a step for more information.
+        public static var pathChoose: String { return L10n.tr("Localizable", "native_home.automations.traces.path_choose") }
+        /// The default action was executed because no options matched.
+        public static var pathDefaultActionExecuted: String { return L10n.tr("Localizable", "native_home.automations.traces.path_default_action_executed") }
+        /// This step was disabled and skipped during execution so no further trace information is available.
+        public static var pathDisabledStep: String { return L10n.tr("Localizable", "native_home.automations.traces.path_disabled_step") }
+        /// entity: %@
+        public static func pathEntity(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_entity", String(describing: p1))
+        }
+        /// Error: %@
+        public static func pathError(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_error", String(describing: p1))
+        }
+        /// Unable to extract path %@. Download trace and report as bug.
+        public static func pathErrorMessage(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_error_message", String(describing: p1))
+        }
+        /// Executed: %@
+        public static func pathExecuted(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_executed", String(describing: p1))
+        }
+        /// Iteration %li
+        public static func pathIteration(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_iteration", p1)
+        }
+        /// This step was not executed and so no further trace information is available.
+        public static var pathNoFurtherExecution: String { return L10n.tr("Localizable", "native_home.automations.traces.path_no_further_execution") }
+        /// No activity found for this step.
+        public static var pathNoLogbookEntries: String { return L10n.tr("Localizable", "native_home.automations.traces.path_no_logbook_entries") }
+        /// No variables changed
+        public static var pathNoVariablesChanged: String { return L10n.tr("Localizable", "native_home.automations.traces.path_no_variables_changed") }
+        /// This trigger evaluated a relevant change but did not trigger the automation. The reason is shown in the result below.
+        public static var pathNotTriggered: String { return L10n.tr("Localizable", "native_home.automations.traces.path_not_triggered") }
+        /// Result:
+        public static var pathResult: String { return L10n.tr("Localizable", "native_home.automations.traces.path_result") }
+        /// This step was not executed.
+        public static var pathStepNotExecuted: String { return L10n.tr("Localizable", "native_home.automations.traces.path_step_not_executed") }
+        /// Template errors:
+        public static var pathTemplateErrors: String { return L10n.tr("Localizable", "native_home.automations.traces.path_template_errors") }
+        /// Unable to find config
+        public static var pathUnableToFindConfig: String { return L10n.tr("Localizable", "native_home.automations.traces.path_unable_to_find_config") }
+        /// View trace of %@
+        public static func pathViewChildTrace(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.path_view_child_trace", String(describing: p1))
+        }
+        /// View trace
+        public static var pathViewChildTraceUnnamed: String { return L10n.tr("Localizable", "native_home.automations.traces.path_view_child_trace_unnamed") }
+        /// Aborted (runtime: %@s)
+        public static func pickerAborted(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.picker_aborted", String(describing: p1))
+        }
+        /// Cancelled (runtime: %@s)
+        public static func pickerCancelled(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.picker_cancelled", String(describing: p1))
+        }
+        /// Debugged
+        public static var pickerDebugged: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_debugged") }
+        /// Finished (runtime: %@s)
+        public static func pickerFinished(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.picker_finished", String(describing: p1))
+        }
+        /// Did not trigger
+        public static var pickerNotTriggered: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_not_triggered") }
+        /// Still running
+        public static var pickerStillRunning: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_still_running") }
+        /// Stopped on error: %1$@ (runtime: %2$@s)
+        public static func pickerStoppedError(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.picker_stopped_error", String(describing: p1), String(describing: p2))
+        }
+        /// Stopped because a condition failed
+        public static var pickerStoppedFailedConditions: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_stopped_failed_conditions") }
+        /// Stopped because maximum number of parallel runs reached
+        public static var pickerStoppedFailedMaxRuns: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_stopped_failed_max_runs") }
+        /// Stopped because only a single execution is allowed
+        public static var pickerStoppedFailedSingle: String { return L10n.tr("Localizable", "native_home.automations.traces.picker_stopped_failed_single") }
+        /// Stopped for an unknown reason (runtime: %@s)
+        public static func pickerStoppedUnknownReason(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.picker_stopped_unknown_reason", String(describing: p1))
+        }
+        /// Refresh
+        public static var refresh: String { return L10n.tr("Localizable", "native_home.automations.traces.refresh") }
+        /// Select trace
+        public static var selectTrace: String { return L10n.tr("Localizable", "native_home.automations.traces.select_trace") }
+        /// More info
+        public static var showInfo: String { return L10n.tr("Localizable", "native_home.automations.traces.show_info") }
+        /// Step
+        public static var step: String { return L10n.tr("Localizable", "native_home.automations.traces.step") }
+        /// Still running
+        public static var stillRunning: String { return L10n.tr("Localizable", "native_home.automations.traces.still_running") }
+        /// Stopped because an error was encountered at %1$@ (runtime: %2$@ seconds)
+        public static func stoppedError(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.stopped_error", String(describing: p1), String(describing: p2))
+        }
+        /// Stopped because a condition failed at %1$@ (runtime: %2$@ seconds)
+        public static func stoppedFailedConditions(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.stopped_failed_conditions", String(describing: p1), String(describing: p2))
+        }
+        /// Stopped because maximum number of parallel runs reached at %1$@ (runtime: %2$@ seconds)
+        public static func stoppedFailedMaxRuns(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.stopped_failed_max_runs", String(describing: p1), String(describing: p2))
+        }
+        /// Stopped because only a single execution is allowed at %1$@ (runtime: %2$@ seconds)
+        public static func stoppedFailedSingle(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.stopped_failed_single", String(describing: p1), String(describing: p2))
+        }
+        /// Stopped because of unknown reason %1$@ at %2$@ (runtime: %3$@ seconds)
+        public static func stoppedUnknownReason(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.stopped_unknown_reason", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// Automation config
+        public static var tabAutomationConfig: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_automation_config") }
+        /// Blueprint config
+        public static var tabBlueprintConfig: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_blueprint_config") }
+        /// Changed variables
+        public static var tabChangedVariables: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_changed_variables") }
+        /// Step details
+        public static var tabDetails: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_details") }
+        /// Related activity
+        public static var tabLogbook: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_logbook") }
+        /// Script config
+        public static var tabScriptConfig: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_script_config") }
+        /// Step config
+        public static var tabStepConfig: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_step_config") }
+        /// Trace timeline
+        public static var tabTimeline: String { return L10n.tr("Localizable", "native_home.automations.traces.tab_timeline") }
+        /// Chosen trace is no longer available
+        public static var traceNoLongerAvailable: String { return L10n.tr("Localizable", "native_home.automations.traces.trace_no_longer_available") }
+        /// turned %@
+        public static func turned(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.traces.turned", String(describing: p1))
+        }
+        /// On complete
+        public static var waitOnComplete: String { return L10n.tr("Localizable", "native_home.automations.traces.wait_on_complete") }
+        /// On timeout
+        public static var waitOnTimeout: String { return L10n.tr("Localizable", "native_home.automations.traces.wait_on_timeout") }
+        public enum ShowMoreItems {
+          /// Show %li more item
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.show_more_items.one", p1)
+          }
+          /// Show %li more items
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.show_more_items.other", p1)
+          }
+        }
+        public enum TriggeredBy {
+          /// %1$@ triggered manually at %2$@
+          public static func aliasManually(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.triggered_by.alias_manually", String(describing: p1), String(describing: p2))
+          }
+          /// %1$@ triggered by the %2$@ at %3$@
+          public static func aliasTrigger(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.triggered_by.alias_trigger", String(describing: p1), String(describing: p2), String(describing: p3))
+          }
+          /// Triggered manually at %@
+          public static func manually(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.triggered_by.manually", String(describing: p1))
+          }
+          /// Triggered by the %1$@ at %2$@
+          public static func trigger(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.traces.triggered_by.trigger", String(describing: p1), String(describing: p2))
+          }
+        }
+      }
+    }
     public enum Cache {
       /// Showing saved data. Connecting…
       public static var connecting: String { return L10n.tr("Localizable", "native_home.cache.connecting") }

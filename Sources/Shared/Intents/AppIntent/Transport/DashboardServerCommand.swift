@@ -336,6 +336,21 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case saveEnergyPreferences = "energy/save_prefs"
     /// What is wrong with the energy configuration.
     case validateEnergy = "energy/validate"
+    /// The automation, script and scene editors: what they check before saving, what a device offers them
+    /// in full, the runs the server remembers, the blueprints, and the actions they perform themselves.
+    case validateConfig = "validate_config"
+    case testCondition = "test_condition"
+    case deviceTriggerCapabilities = "device_automation/trigger/capabilities"
+    case deviceConditionCapabilities = "device_automation/condition/capabilities"
+    case deviceActionCapabilities = "device_automation/action/capabilities"
+    case traces = "trace/list"
+    case trace = "trace/get"
+    case traceContexts = "trace/contexts"
+    case blueprints = "blueprint/list"
+    case importBlueprint = "blueprint/import"
+    case saveBlueprint = "blueprint/save"
+    case deleteBlueprint = "blueprint/delete"
+    case substituteBlueprint = "blueprint/substitute"
 
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
@@ -397,6 +412,13 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .manifests, .labFeatures, .supervisorUpdateConfig, .entityRegistrySettings, .slugify,
              .aiTaskPreferences, .cloudStatus, .httpConfig,
              .lovelaceInfo, .lovelaceResources, .validateEnergy:
+            return false
+        // The automation, script and scene editors, the traces and the blueprints.
+        case .saveBlueprint, .deleteBlueprint:
+            return true
+        case .validateConfig, .testCondition, .deviceTriggerCapabilities, .deviceConditionCapabilities,
+             .deviceActionCapabilities, .traces, .trace, .traceContexts, .blueprints, .importBlueprint,
+             .substituteBlueprint:
             return false
         }
     }
