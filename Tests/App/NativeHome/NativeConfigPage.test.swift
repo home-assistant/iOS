@@ -11,26 +11,19 @@ struct NativeConfigPageTests {
     @Test(arguments: [
         ("/config/updates", NativeConfigPage.updates),
         ("/config/repairs", .repairs),
-        ("/config/areas", .areas),
-        ("/config/areas/dashboard", .areas),
-        ("/config/areas/area/living_room", .area("living_room")),
         ("/config/devices", .devices),
         ("/config/devices/dashboard?historyBack=1", .devices),
-        ("/config/devices/device/abc123", .device("abc123")),
         ("/config/entities", .entities),
         ("/config/integrations", .integrations),
         ("/config/integrations/dashboard", .integrations),
-        ("/config/integrations/integration/hue#entry", .integration("hue")),
         ("/config/automation", .automations),
         ("/config/automation/dashboard", .automations),
         ("/config/scene/dashboard", .scenes),
         ("/config/script", .scripts),
         ("/config/helpers", .helpers),
-        ("/config/labels", .labels),
-        ("/config/tags", .tags),
-        ("/config/person", .people),
-        ("/config/zone", .zones),
-        ("/config/users", .users),
+        ("/config/helpers?historyBack=1", .helpers),
+        ("/config/system#top", .system),
+        ("/config/tools", .tools),
     ])
     func anAddressIsThePageTheFrontendShowsThere(address: String, page: NativeConfigPage) {
         #expect(NativeConfigPage(address: address) == page)
@@ -38,20 +31,51 @@ struct NativeConfigPageTests {
 
     @Test(arguments: [
         "/config",
-        "/config/integrations/dashboard/add",
-        "/config/automation/edit/1700000000001",
+        "/config/integrations/dashboard/remove",
+        "/hacs",
         "/config/areas/area/",
         "/config/devices/device/abc/extra",
         "/home",
+        // The registries' pages are the kit's, read from the address in full.
+        "/config/areas",
+        "/config/areas/area/living_room",
+        "/config/devices/device/abc123",
+        "/config/integrations/integration/hue",
+        "/config/integrations/dashboard/add",
+        "/config/helpers/add",
+        "/config/labels",
+        "/config/tags",
+        "/config/person",
+        "/config/zone",
+        "/config/users",
+        // The system's pages, the developer tools' tabs and the discovery browsers are the kit's too.
+        "/config/general",
+        "/config/logs",
+        "/config/network",
+        "/config/storage",
+        "/config/hardware",
+        "/config/backup",
+        "/config/backup/backups",
+        "/config/tools/state",
+        "/developer-tools/service",
+        "/config/tools/template",
+        "/config/tools/event",
+        "/config/tools/statistics",
+        // So are the automation, script and scene editors, the traces and the blueprints.
+        "/config/automation/edit/1700000000001",
+        "/config/script/trace/good_night",
+        "/config/blueprint/dashboard",
+        // So are the voice assistants' pages.
+        "/config/voice-assistants",
+        "/config/voice-assistants/expose",
     ])
     func anyOtherAddressIsNoneOfThem(address: String) {
         #expect(NativeConfigPage(address: address) == nil)
     }
 
     @Test(arguments: [
-        NativeConfigPage.updates, .repairs, .areas, .area("living room"), .devices, .device("abc123"), .entities,
-        .integrations, .integration("hue"), .automations, .scenes, .scripts, .helpers, .labels, .tags, .people,
-        .zones, .users,
+        NativeConfigPage.updates, .repairs, .devices, .entities, .integrations, .automations, .scenes, .scripts,
+        .helpers, .system, .tools, .toolsYAML, .toolsAssist,
     ])
     func aPageComesBackFromItsRouteAndItsAddress(page: NativeConfigPage) {
         #expect(NativeConfigPage(route: page.route) == page)
@@ -59,7 +83,8 @@ struct NativeConfigPageTests {
     }
 
     @Test func aRouteIsToldApartFromTheDashboardsViews() {
-        #expect(NativeConfigPage.area("kitchen").route == "config:/config/areas/area/kitchen")
+        #expect(NativeConfigPage.updates.route == "config:/config/updates")
+        #expect(NativeConfigPage(route: "registries:/config/labels") == nil)
         #expect(NativeConfigPage(route: "/lovelace/rooms") == nil)
         #expect(NativeConfigPage(route: "areas-kitchen") == nil)
     }
@@ -73,13 +98,9 @@ struct NativeConfigPageTests {
     }
 
     @Test func aPageIsFoundByTheFrontendsOtherAddressesForIt() {
-        #expect(NativeConfigPage(address: "/config/logs?filter=hue") == .logs)
+        #expect(NativeConfigPage(address: "/config/updates?filter=hue") == .updates)
         #expect(NativeConfigPage(address: "/config/system/") == .system)
-        #expect(NativeConfigPage(address: "/config/backup/overview") == .backups)
-        #expect(NativeConfigPage(address: "/config/voice-assistants/expose") == .voiceAssistants)
-        #expect(NativeConfigPage(address: "/developer-tools/state") == .toolsStates)
-        #expect(NativeConfigPage(address: "/developer-tools/service") == .toolsActions)
-        #expect(NativeConfigPage(address: "/config/tools/template") == .toolsTemplate)
+        #expect(NativeConfigPage(address: "/developer-tools") == .tools)
         #expect(NativeConfigPage(address: "/developer-tools/yaml") == .toolsYAML)
         #expect(NativeConfigPage(address: "/config/tools/assist") == .toolsAssist)
         #expect(NativeConfigPage(address: "/config/tools/action-history") == nil)
@@ -97,7 +118,7 @@ struct NativeConfigPageTests {
             try? await Task.sleep(for: .milliseconds(5))
         }
 
-        #expect(router.path == [NativeConfigPage.toolsTemplate.route])
+        #expect(router.path == [NativeSettingsPage.system(.toolsTemplate).route])
         #expect(router.unsupportedAction == nil)
         withExtendedLifetime(dataSource) {}
     }
@@ -118,7 +139,7 @@ struct NativeConfigPageTests {
         #expect(router.moreInfo == nil)
         #expect(!router.isShowingNotifications)
         #expect(!router.isShowingSearch)
-        #expect(router.path == [NativeConfigPage.device("abc").route])
+        #expect(router.path == [NativeSettingsPage.registries(.device(deviceId: "abc")).route])
         withExtendedLifetime(dataSource) {}
     }
 

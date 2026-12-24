@@ -8,6 +8,9 @@ struct ContainerView: View {
     @StateObject private var viewModel = ContainerViewModel()
     /// This scene's Settings presenter, owned by `ConditionalContainerView`.
     @ObservedObject var appSettings: AppSettingsPresenter
+    /// Reports this window's camera overlay source so `KioskView` can scope screensaver suppression to
+    /// its own window on multi-window platforms.
+    var onCameraOverlaySourceChange: ((ObjectIdentifier) -> Void)?
     @State private var coordinator = AppContainerCoordinator()
 
     var body: some View {
@@ -96,6 +99,7 @@ struct ContainerView: View {
 
     private func bindCoordinator() {
         coordinator.bind(state: state, viewModel: viewModel, appSettings: appSettings)
+        onCameraOverlaySourceChange?(ObjectIdentifier(coordinator.windowCameraOverlayPresenter))
         Current.sceneManager.registerAppCoordinator(coordinator)
     }
 

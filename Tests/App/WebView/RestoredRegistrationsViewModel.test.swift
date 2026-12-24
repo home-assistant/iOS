@@ -170,7 +170,7 @@ struct RestoredRegistrationsViewModelTests {
     @Test func theLoginPageIsShownWhileSigningInAndTakenDownAfter() async throws {
         try await withRestoredDevice { servers in
             let server = addServer(named: "Home", to: servers)
-            let authDetails = try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.local:8123")!)
+            let authDetails = try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.invalid:8123")!)
             let login = OnboardingAuthLoginViewModel(authDetails: authDetails)
             var shownWhileSigningIn: RestoredRegistrationsViewModel.Login?
             var stateWhileSigningIn: RestoredRegistrationsViewModel.SetupState?
@@ -332,7 +332,7 @@ struct RestoredRegistrationsViewModelTests {
                 ownership: RegistrationOwnership(register: { _ in }),
                 signIn: { server, present in
                     let authDetails =
-                        try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.local:8123")!)
+                        try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.invalid:8123")!)
                     present(OnboardingAuthLoginViewModel(authDetails: authDetails))
                     if let login = viewModel.login {
                         logins.append("\(login.server.info.name) \(login.position)/\(login.count)")

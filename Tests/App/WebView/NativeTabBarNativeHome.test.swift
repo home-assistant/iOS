@@ -1,3 +1,4 @@
+import HADesignSystemKit
 @testable import HomeAssistant
 @testable import Shared
 import SharedTesting
@@ -55,6 +56,53 @@ struct NativeTabBarNativeHomeTests {
         }
     }
 
+    /// Holding the bar opens its customization, and without the native home the theme the server
+    /// has no longer reaches the app.
+    @available(iOS 26, *)
+    @Test func holdingTheBarCustomizesItAndSwitchingTheNativeHomeOffTakesItsThemeAway() async throws {
+        try await withNativeHome {
+            let viewModel = NativeTabBarViewModel.preview(suiteName: "NativeTabBarNativeHomeTests.customize")
+            let previousTheme = HAThemeStore.current
+            defer {
+                viewModel.nativeHome.stop()
+                viewModel.nativeHome.draw(in: previousTheme)
+            }
+            let driver = await SwiftUIScreenDriver.show(
+                NativeTabBarContainerView(
+                    viewModel: viewModel,
+                    webViewController: nil,
+                    frontendOpacity: 1,
+                    frontendIgnoredSafeAreaEdges: .all,
+                    onNeedsWebViewController: {}
+                ),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer {
+                driver.host.dismiss(animated: false)
+                driver.close()
+            }
+            let installed = await driver.waitUntil {
+                !driver.views(of: NativeTabBarLongPressInstaller.InstallerView.self).isEmpty
+            }
+            try #require(installed)
+            driver.views(of: NativeTabBarLongPressInstaller.InstallerView.self).first?.handle(state: .began)
+            #expect(viewModel.showsCustomize)
+            viewModel.showsCustomize = false
+
+            viewModel.nativeHome.draw(in: HAThemePalette(
+                id: "red",
+                light: ["primary-color": HAThemeRGBA(red: 1, green: 0, blue: 0)],
+                dark: [:]
+            ))
+            #expect(HAThemeStore.current?.id == "red")
+
+            Current.appLabs.setEnabled(false, featureId: AppLabsFeature.nativeHome.rawValue)
+            let off = await driver.waitUntil { !viewModel.isNativeHome && HAThemeStore.current == nil }
+            #expect(off)
+        }
+    }
+
     @Test func theMoreTabsPageIsWhereTheAppIs() {
         let overlayState = WebFrontendOverlayState()
         let viewModel = NativeTabBarViewModel.preview(
@@ -71,6 +119,28 @@ struct NativeTabBarNativeHomeTests {
 
         overlayState.currentPath = "/nowhere"
         #expect(viewModel.morePage.title == "/nowhere")
+    }
+
+    /// The router asks the bar whether a page is on screen: one is on a tab and when one was opened
+    /// from the More tab's list, none while the list itself is up, where nothing would show what
+    /// the router pushed over the page.
+    @Test func theRouterIsToldWhetherAPageIsOnScreen() throws {
+        let viewModel = NativeTabBarViewModel.preview(suiteName: "NativeTabBarNativeHomeTests.onScreen")
+        defer { viewModel.nativeHome.stop() }
+        let isPageOnScreen = try #require(viewModel.nativeHome.router.isPageOnScreen)
+        let entry = try #require(viewModel.moreItems.compactMap(\.sidebarItem).first)
+
+        viewModel.open(entry)
+        #expect(viewModel.isShowingMorePage)
+        #expect(isPageOnScreen())
+
+        viewModel.closeMorePage()
+        #expect(!viewModel.showsFrontend)
+        #expect(!isPageOnScreen())
+
+        let tab = try #require(viewModel.tabItems.first { $0.sidebarItem != nil })
+        viewModel.didSelect(tab.tab)
+        #expect(isPageOnScreen())
     }
 
     @Test func switchingTheNativeHomeOnAndOffSwapsTheFrontend() async throws {
@@ -121,6 +191,32 @@ struct NativeTabBarNativeHomeTests {
         }
     }
 
+    /// The hinge sensors read a view on screen, and there is no web view's to read.
+    @available(iOS 26, *)
+    @Test func theHingeIsReadWithoutAWebView() async throws {
+        try await withNativeHome {
+            var frontends: [NativeHomeFrontend] = []
+            let driver = await SwiftUIScreenDriver.show(
+                HomeAssistantView(
+                    server: loopbackServer,
+                    initialPath: nil,
+                    onWebViewController: { _ in },
+                    onNativeFrontend: { frontends.append($0) }
+                ),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer {
+                frontends.first?.viewModel.stop()
+                driver.close()
+            }
+            let hasReader = await driver.waitUntil {
+                driver.views(of: UIView.self).contains { String(describing: type(of: $0)).contains("HingeReader") }
+            }
+            #expect(hasReader)
+        }
+    }
+
     @Test func theNativeHomesConfigurationIsOfferedWhileItIsOn() async throws {
         try await withNativeHome {
             let driver = await SwiftUIScreenDriver.show(AppLabsView(features: [.nativeHome]))
@@ -142,19 +238,18 @@ struct NativeTabBarNativeHomeTests {
     private func withNativeHome(_ body: () async throws -> Void) async throws {
         let previousIsTestFlight = Current.isTestFlight
         let wasEnabled = Current.appLabs.isEnabled(featureId: AppLabsFeature.nativeHome.rawValue)
+        // The flag is kept in the tests' database, so a run that leaves it on breaks the next one.
+        defer {
+            Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
+            Current.isTestFlight = previousIsTestFlight
+        }
         Current.isTestFlight = true
         Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHome.rawValue)
         let enabled = await waitUntil { NativeHomeState.shared.isEnabled }
         try #require(enabled)
-        do {
-            try await body()
-        } catch {
-            Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
-            throw error
-        }
+        try await body()
         Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
         _ = await waitUntil { NativeHomeState.shared.isEnabled == wasEnabled }
-        Current.isTestFlight = previousIsTestFlight
     }
 
     private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) async -> Bool {

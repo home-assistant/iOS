@@ -14,7 +14,25 @@ class IncomingURLHandler {
     /// frontend to present on.
     lazy var presentCamera: (_ entityId: String, _ serverId: String?) -> Void = { [weak self] entityId, serverId in
         self?.presentOverFrontend { frontend in
-            CameraOverlayPresenter.shared.show(entityId: entityId, serverId: serverId, on: frontend)
+            frontend.cameraOverlayPresenter.show(entityId: entityId, serverId: serverId, on: frontend)
+        }
+    }
+
+    /// Whether the App Labs native pages stand where the web frontend would. Replaced by tests.
+    lazy var isNativeHomeEnabled: () -> Bool = { NativeHomeState.shared.isEnabled }
+    /// Follows a My Home Assistant link in the native pages, once they are there to show where it
+    /// leads; in Safari, as ever, should the frontend turn out to be the web one. Replaced by tests.
+    lazy var openMyLinkNatively: (_ url: URL) -> Void = { [weak self] url in
+        guard let self else { return }
+        // The handler is held until there is a frontend: it is a throwaway made for this one link.
+        presentOverFrontend { frontend in
+            if let nativeFrontend = frontend as? NativeHomeFrontend {
+                Task { @MainActor in
+                    nativeFrontend.open(myLink: url)
+                }
+            } else {
+                self.showMyInSafari(for: url)
+            }
         }
     }
 
@@ -747,6 +765,18 @@ class IncomingURLHandler {
     }
 
     private func showMy(for url: URL) -> Bool {
+        // With the App Labs native pages on, the link is followed in them: there is no frontend
+        // for the website to send the app back to.
+        if isNativeHomeEnabled(), MyLink(url: url) != nil {
+            openMyLinkNatively(url)
+            return true
+        }
+
+        return showMyInSafari(for: url)
+    }
+
+    @discardableResult
+    private func showMyInSafari(for url: URL) -> Bool {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             Current.Log.info("couldn't create url components out of \(url)")
             return false

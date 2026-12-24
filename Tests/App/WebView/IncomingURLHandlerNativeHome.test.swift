@@ -52,6 +52,23 @@ struct IncomingURLHandlerNativeHomeTests {
         }
     }
 
+    @Test func aMyLinkIsFollowedInTheAppsOwnPages() async throws {
+        try await withNativeFrontend { _, frontend, coordinator in
+            await frontend.viewModel.start()
+            let handler = IncomingURLHandler(coordinator: coordinator)
+            handler.isNativeHomeEnabled = { true }
+
+            // A link the website knows and this version of the app does not: the pages say so.
+            let url = try #require(URL(string: "https://my.home-assistant.io/redirect/nope/"))
+            #expect(handler.handle(url: url))
+
+            let followed = await waitUntil { frontend.viewModel.router.unsupportedAction != nil }
+            #expect(followed)
+            #expect(frontend.viewModel.router.unsupportedAction?.title == L10n.NativeHome.MyLink.title)
+            #expect(coordinator.presentedViewControllers.isEmpty)
+        }
+    }
+
     // MARK: - Helpers
 
     private func withNativeFrontend(

@@ -3,8 +3,12 @@ import GRDB
 
 public struct CarPlayConfig: Codable, FetchableRecord, PersistableRecord, Equatable {
     public static var carPlayConfigId = "carplay-config"
+    /// What the car shows until the user configures it. The home dashboard lists the areas, so they
+    /// have no tab of their own.
+    public static let defaultTabs: [CarPlayTab] = [.home, .quickAccess, .settings]
+
     public var id = CarPlayConfig.carPlayConfigId
-    public var tabs: [CarPlayTab] = [.quickAccess, .areas, .settings]
+    public var tabs: [CarPlayTab] = CarPlayConfig.defaultTabs
     public var quickAccessItems: [MagicItem] = []
     public var quickAccessLayout: CarPlayQuickAccessLayout?
     public var showAddEditButtons: Bool?
@@ -14,7 +18,7 @@ public struct CarPlayConfig: Codable, FetchableRecord, PersistableRecord, Equata
 
     public init(
         id: String = CarPlayConfig.carPlayConfigId,
-        tabs: [CarPlayTab] = [.quickAccess, .areas, .settings],
+        tabs: [CarPlayTab] = CarPlayConfig.defaultTabs,
         quickAccessItems: [MagicItem] = [],
         quickAccessLayout: CarPlayQuickAccessLayout? = nil,
         showAddEditButtons: Bool? = nil,
@@ -103,17 +107,27 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
     /// Prefix used to persist folder tabs as plain strings, keeping the stored format compatible
     /// with the original String raw-value encoding used before folder tabs existed.
     private static let folderRawValuePrefix = "folder:"
+    /// Prefix used to persist dashboard tabs, for the same reason.
+    private static let dashboardRawValuePrefix = "dashboard:"
 
     case quickAccess
     case areas
     case domains
+    case cameras
     case settings
     /// A Quick Access folder promoted to its own tab; references the folder `MagicItem.id`.
     case folder(folderId: String)
+    /// One of a server's dashboards.
+    case dashboard(CarPlayDashboardTab)
+
+    /// The home dashboard of the server selected in the CarPlay settings.
+    public static let home = CarPlayTab.dashboard(
+        CarPlayDashboardTab(serverId: nil, path: CarPlayDashboardTab.homePath)
+    )
 
     /// The fixed, built-in tabs. Folder tabs are user-created and are enumerated from the
-    /// configuration's Quick Access folders instead.
-    public static var allCases: [CarPlayTab] { [.quickAccess, .areas, .domains, .settings] }
+    /// configuration's Quick Access folders instead, and dashboards from what each server has.
+    public static var allCases: [CarPlayTab] { [.home, .quickAccess, .areas, .domains, .cameras, .settings] }
 
     public init?(rawValue: String) {
         switch rawValue {
@@ -123,9 +137,17 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             self = .areas
         case "domains":
             self = .domains
+        case "cameras":
+            self = .cameras
         case "settings":
             self = .settings
         default:
+            if rawValue.hasPrefix(Self.dashboardRawValuePrefix) {
+                let stored = String(rawValue.dropFirst(Self.dashboardRawValuePrefix.count))
+                guard let dashboard = CarPlayDashboardTab(storedValue: stored) else { return nil }
+                self = .dashboard(dashboard)
+                return
+            }
             guard rawValue.hasPrefix(Self.folderRawValuePrefix) else { return nil }
             self = .folder(folderId: String(rawValue.dropFirst(Self.folderRawValuePrefix.count)))
         }
@@ -139,10 +161,14 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             return "areas"
         case .domains:
             return "domains"
+        case .cameras:
+            return "cameras"
         case .settings:
             return "settings"
         case let .folder(folderId):
             return Self.folderRawValuePrefix + folderId
+        case let .dashboard(dashboard):
+            return Self.dashboardRawValuePrefix + dashboard.storedValue
         }
     }
 
@@ -170,6 +196,11 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
         return folderId
     }
 
+    public var dashboard: CarPlayDashboardTab? {
+        guard case let .dashboard(dashboard) = self else { return nil }
+        return dashboard
+    }
+
     public var name: String {
         switch self {
         case .quickAccess:
@@ -178,10 +209,14 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
             return L10n.CarPlay.Navigation.Tab.areas
         case .domains:
             return L10n.CarPlay.Navigation.Tab.domains
+        case .cameras:
+            return L10n.CarPlay.Navigation.Tab.cameras
         case .settings:
             return L10n.CarPlay.Navigation.Tab.settings
         case .folder:
             return L10n.Watch.Configuration.Folder.defaultName
+        case let .dashboard(dashboard):
+            return dashboard.detailedName
         }
     }
 

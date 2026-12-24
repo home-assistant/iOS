@@ -19,9 +19,12 @@ struct NativeHomeNotificationsButton: View {
     var body: some View {
         let count = viewModel.notifications.count
         if #available(iOS 26.0, *) {
-            // The bar badges its own items, at the side of the screen as well as across the top.
+            // The bar badges its own items, at the side of the screen as well as across the top. The
+            // count is handed over already written: a number left for the bar to format is written
+            // through an attributed string, whose first use took the main thread for tens of
+            // milliseconds right as the home came on screen.
             button(count: count)
-                .badge(count)
+                .badge(count > 0 ? Text(verbatim: count.formatted()) : nil)
         } else {
             button(count: count)
         }

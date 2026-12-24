@@ -7,6 +7,7 @@ class LifecycleManager {
     private let periodicUpdateManager = PeriodicUpdateManager(
         applicationStateGetter: { UIApplication.shared.applicationState }
     )
+    private let widgetsReloader = BackgroundWidgetsReloader()
     private var underlyingActive: UInt32 = 0
     private(set) var isActive: Bool {
         get {
@@ -58,6 +59,7 @@ class LifecycleManager {
             name: UIApplication.didEnterBackgroundNotification,
             object: nil
         )
+        widgetsReloader.startObserving()
     }
 
     func didFinishLaunching() {
@@ -133,7 +135,6 @@ class LifecycleManager {
         }.cauterize()
 
         periodicUpdateManager.invalidatePeriodicUpdateTimer(forBackground: true)
-        DataWidgetsUpdater.update()
         BackgroundRefreshManager.scheduleAppRefresh()
     }
 
@@ -169,6 +170,20 @@ class LifecycleManager {
         guard needsAppOpenLocationUpdate else { return }
         needsAppOpenLocationUpdate = false
 
+        // Collecting every sensor takes the main thread for a moment. On a cold launch that moment
+        // is the launch screen fading into the first screen, which it made stutter: the update
+        // waits for the fade. Coming back from the background there is no launch screen to wait for.
+        MainActor.assumeIsolated {
+            LaunchSplashOverlayState.shared.afterHandOff(timeout: Self.appOpenUpdateWait) { [weak self] in
+                self?.sendLocationUpdateForAppOpen()
+            }
+        }
+    }
+
+    /// How long the update on opening the app waits for the launch screen at most.
+    private static let appOpenUpdateWait: Duration = .seconds(3)
+
+    private func sendLocationUpdateForAppOpen() {
         HomeAssistantAPI.manuallyUpdate(
             applicationState: UIApplication.shared.applicationState,
             type: .appOpened

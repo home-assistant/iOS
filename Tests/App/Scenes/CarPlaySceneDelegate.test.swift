@@ -116,11 +116,12 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         ])
     }
 
-    func testWithoutAConfigurationQuickAccessAndSettingsAreShown() {
+    func testWithoutAConfigurationTheHomeDashboardQuickAccessAndSettingsAreShown() {
         sut = CarPlaySceneDelegate()
         sut.setup()
 
-        spinUntil { self.sut.allTemplates.count == 2 }
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
         XCTAssertFalse(entitySubscriptions().isEmpty, "the selected server's states are subscribed to")
@@ -199,6 +200,77 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         try save(CarPlayConfig(tabs: [.settings], quickAccessItems: []))
         spinUntil { self.sut.allTemplates.count == 1 }
         XCTAssertTrue(sut.allTemplates.first is CarPlayServersListTemplate)
+    }
+
+    /// Opening CarPlay drops the selected server's connection to get fresh states, and nothing else would
+    /// bring it back: the tabs kept loading forever.
+    func testTheSelectedServerIsReconnectedForFreshStates() {
+        connection.setState(.ready(version: "1.0-mock"), waitForQueue: false)
+        sut = CarPlaySceneDelegate()
+
+        sut.setup()
+
+        if case .disconnected = connection.state {
+            XCTFail("Expected the connection to be opened again")
+        }
+        XCTAssertFalse(entitySubscriptions().isEmpty)
+    }
+
+    func testAServerThatCannotBeReachedIsNotSubscribedTo() {
+        server.update { $0.connection.set(address: nil, for: .external) }
+        Current.cachedApis = [:]
+        sut = CarPlaySceneDelegate()
+
+        sut.setup()
+
+        XCTAssertTrue(entitySubscriptions().isEmpty)
+    }
+
+    /// The Cameras tab gets the selected server's cameras, and goes with its configuration.
+    func testTheCamerasTabListsTheSelectedServersCameras() throws {
+        guard #available(iOS 26.4, *) else { return }
+        try save(CarPlayConfig(tabs: [.cameras, .settings], quickAccessItems: []))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
+        let subscription = try XCTUnwrap(entitySubscriptions().first)
+        subscription.initiated(.success(.empty))
+        subscription.handler(subscription.cancellable, states(["camera.door": "idle"]))
+
+        let cameras = try XCTUnwrap(sut.allTemplates.compactMap { $0 as? CarPlayCamerasTemplate }.first)
+        spinUntil { !cameras.template.sections.flatMap(\.items).isEmpty }
+        if let scene = UIApplication.shared.connectedScenes.first {
+            sut.sceneDidEnterBackground(scene)
+            sut.sceneDidDisconnect(scene)
+        }
+
+        try database.write { db in _ = try CarPlayConfig.deleteAll(db) }
+        spinUntil { !self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
+    }
+
+    /// A dashboard tab is of the server it names or of the selected one, which it follows, and goes with
+    /// its configuration.
+    func testDashboardTabsFollowTheSelectedServer() throws {
+        let other = servers.addFake()
+        let named = CarPlayDashboardTab(serverId: server.identifier.rawValue, path: "lovelace")
+        let missing = CarPlayDashboardTab(serverId: "gone", path: "lovelace")
+        try save(CarPlayConfig(tabs: [.home, .dashboard(named), .dashboard(missing), .settings]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        let dashboards = { self.sut.allTemplates.compactMap { $0 as? CarPlayDashboardTemplate } }
+        spinUntil { dashboards().count == 2 }
+        XCTAssertEqual(Set(dashboards().map(\.serverId)), [server.identifier.rawValue])
+
+        CarPlayPreferredServer.select(other)
+        sut.setup()
+        spinUntil { Set(dashboards().map(\.serverId)) == [self.server.identifier.rawValue, other.identifier.rawValue] }
+        if let scene = UIApplication.shared.connectedScenes.first {
+            sut.sceneDidEnterBackground(scene)
+            sut.sceneDidDisconnect(scene)
+        }
+
+        try save(CarPlayConfig(tabs: [.settings]))
+        spinUntil { dashboards().isEmpty }
     }
 
     func testMoreTabsThanCarPlayShowsAreTruncated() throws {

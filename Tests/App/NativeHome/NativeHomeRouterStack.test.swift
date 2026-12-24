@@ -123,6 +123,21 @@ struct NativeHomeRouterStackTests {
         #expect(fixture.router.areaSheet == nil)
     }
 
+    @Test func theScreensOfADeletedAreaAreLeft() {
+        let fixture = makeFixture()
+        fixture.router.path = ["lights", "areas-kitchen"]
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-garage", sourceID: nil)
+        fixture.router.sheetPath = ["areas-kitchen"]
+
+        fixture.router.leaveArea("kitchen")
+        #expect(fixture.router.path == ["lights"])
+        #expect(fixture.router.sheetPath.isEmpty)
+        #expect(fixture.router.areaSheet?.route == "areas-garage")
+
+        fixture.router.leaveArea("garage")
+        #expect(fixture.router.areaSheet == nil)
+    }
+
     @Test func onTheHomeTheOverviewEmptiesTheStack() {
         let fixture = makeFixture()
         fixture.router.path = ["lights"]

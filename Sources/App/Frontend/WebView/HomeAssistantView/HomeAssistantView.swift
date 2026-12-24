@@ -11,6 +11,9 @@ struct HomeAssistantView: View, WebFrontendView {
     @StateObject private var launchMessages = LaunchMessagesState()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var nativeTabBar = NativeTabBarState.shared
+    @State private var hidesMacTitleBar = Current.isCatalyst
+        && Current.kioskSettings.enabled
+        && Current.kioskSettings.removeHeaderAndSidebar
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Owned by `ConditionalContainerView`, which presents the picker the stand-by view zooms into.
@@ -71,18 +74,19 @@ struct HomeAssistantView: View, WebFrontendView {
         .background(WindowReader { [weak viewModel] window in
             viewModel?.nativeFrontend?.window = window
         })
-        .onAppear {
-            // The app's own pages have no logo for the launch splash to turn into.
-            if viewModel.isNativeHome {
-                LaunchSplashOverlayState.shared.fadeOut()
-            }
-        }
+        .background(HingeReader())
         .onChange(of: nativeTabBar.isEnabled) { _ in
             // The frontend reads the `hasSidebar` external config once per page load, so a fresh web
             // view is what applies the new value. Reloading in place keeps the fade/loader state
             // consistent, unlike swapping the frontend's structural identity.
             viewModel.resetWebFrontend()
         }
+        .onReceive(
+            Current.kiosk.settingsPublisher
+                .map { Current.isCatalyst && $0.enabled && $0.removeHeaderAndSidebar }
+                .removeDuplicates()
+                .receive(on: DispatchQueue.main)
+        ) { hidesMacTitleBar = $0 }
     }
 
     /// With the tab bar on, the web view is hosted by the selected tab instead of `frontendContent`.
@@ -189,7 +193,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     @ViewBuilder
     private var macTitleBar: some View {
-        if Current.isCatalyst {
+        if Current.isCatalyst, !hidesMacTitleBar {
             MacWebViewTitleBar(
                 server: viewModel.server,
                 webViewController: viewModel.webViewController

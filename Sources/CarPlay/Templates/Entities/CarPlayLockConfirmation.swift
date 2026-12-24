@@ -41,17 +41,12 @@ enum CarPlayLockConfirmation {
             title = L10n.CarPlay.Lock.Confirmation.title(entityName)
         }
 
-        let alert = CPAlertTemplate(titleVariants: [title], actions: [
-            .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { _ in
-                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-            .init(title: L10n.Alerts.Confirm.confirm, style: .destructive, handler: { _ in
-                completion()
-                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-        ])
-
-        interfaceController?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
+        CarPlayConfirmation.present(
+            question: title,
+            confirmStyle: .destructive,
+            on: interfaceController,
+            onConfirm: completion
+        )
     }
 
     /// Execute a lock entity using entity.onPress approach
@@ -100,17 +95,11 @@ enum CarPlayLockConfirmation {
         completion: @escaping () -> Void
     ) {
         let title = L10n.CarPlay.Lock.Confirmation.title(entityName)
-
-        let alert = CPAlertTemplate(titleVariants: [title], actions: [
-            .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { _ in
-                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-            .init(title: L10n.Alerts.Confirm.confirm, style: .destructive, handler: { _ in
-                completion()
-                interfaceController?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-        ])
-
-        interfaceController?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
+        CarPlayConfirmation.present(
+            question: title,
+            confirmStyle: .destructive,
+            on: interfaceController,
+            onConfirm: completion
+        )
     }
 }

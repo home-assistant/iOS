@@ -76,7 +76,11 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
     /// `folder` is provided when this template renders a folder promoted to its own tab
     /// (`CarPlayQuickAccessViewModel.Source.folder`); it supplies the tab's title and icon.
-    init(viewModel: CarPlayQuickAccessViewModel, folder: MagicItem? = nil) {
+    init(
+        viewModel: CarPlayQuickAccessViewModel,
+        folder: MagicItem? = nil,
+        minimumUpdateInterval: TimeInterval = 0.5
+    ) {
         self.viewModel = viewModel
 
         let title: String
@@ -95,7 +99,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         self.paginatedList = CarPlayPaginatedListTemplate(
             title: title,
             items: [],
-            paginationStyle: .inline
+            paginationStyle: .inline,
+            minimumUpdateInterval: minimumUpdateInterval
         )
 
         guard let template = paginatedList.listTemplate else {
@@ -342,7 +347,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         if #available(iOS 26.0, *), currentLayout == .grid {
             paginatedList.updateItems(items: rowItems(displayItems: actionDisplayItems(includeEdit: false)))
         } else {
-            template.trailingNavigationBarButtons = []
+            paginatedList.prepareForPlaceholder()
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         }
     }
@@ -352,14 +357,14 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             text: L10n.CarPlay.QuickAccess.Empty.title,
             detailText: L10n.CarPlay.QuickAccess.Empty.body
         )
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         template.updateSections([.init(items: [item])])
     }
 
     /// Empty state of a folder tab: offer to add items into the folder from the car, matching the
     /// Quick Access tab's empty state; an info row when the add/edit affordances are hidden.
     private func presentEmptyFolderState() {
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         if currentShowAddEditButtons {
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         } else {
@@ -866,19 +871,11 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         info: MagicItem.Info,
         completion: @escaping () -> Void
     ) {
-        let alert = CPAlertTemplate(titleVariants: [
-            L10n.Watch.Home.Run.Confirmation.title(item.name(info: info)),
-        ], actions: [
-            .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { [weak self] _ in
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-            .init(title: L10n.Alerts.Confirm.confirm, style: .default, handler: { [weak self] _ in
-                completion()
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-        ])
-
-        alertPresenter?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
+        CarPlayConfirmation.present(
+            question: L10n.Watch.Home.Run.Confirmation.title(item.name(info: info)),
+            on: alertPresenter,
+            onConfirm: completion
+        )
     }
 
     private func showLockConfirmation(

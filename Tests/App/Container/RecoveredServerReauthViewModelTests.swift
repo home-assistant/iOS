@@ -39,7 +39,7 @@ final class RecoveredServerReauthViewModelTests: XCTestCase {
     }
 
     private func authDetails() throws -> OnboardingAuthDetails {
-        try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.local:8123")!)
+        try OnboardingAuthDetails(baseURL: URL(string: "http://homeassistant.invalid:8123")!)
     }
 
     func testAvailableURLTypesComeFromTheServer() {

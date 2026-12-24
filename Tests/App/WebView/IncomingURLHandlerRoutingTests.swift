@@ -40,6 +40,8 @@ struct IncomingURLHandlerRoutingTests {
             server: Server,
             request: WebhookRequest
         ) -> Promise<Void> {
+            // The app under the tests updates its sensors when it likes, which no link asked for.
+            guard request.type != "update_sensor_states" else { return .value(()) }
             sentTypes.append(request.type)
             if let sendError {
                 return .init(error: sendError)
@@ -478,7 +480,7 @@ struct IncomingURLHandlerRoutingTests {
 
     @Test func anInvitationWithAFragmentIsAccepted() async throws {
         try await withHarness { harness in
-            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.local%3A8123")
+            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.invalid%3A8123")
             #expect(harness.handler.handle(url: link))
         }
     }
@@ -688,6 +690,24 @@ struct IncomingURLHandlerRoutingTests {
             harness.tags.result = try .open(url("settings"))
             #expect(harness.handler.handle(userActivity: NSUserActivity(activityType: "tag")))
             #expect(harness.coordinator.showSettingsCalled)
+        }
+    }
+
+    /// The handler is made for one link and let go of: it still opens Safari once there is a frontend.
+    @Test func aMyLinkOpensTheWebsiteWhenTheFrontendTurnsOutToBeTheWebOne() async throws {
+        try await withHarness { harness in
+            let url = try #require(URL(string: "https://my.home-assistant.io/redirect/config_energy/"))
+            do {
+                let handler = IncomingURLHandler(coordinator: harness.coordinator)
+                handler.isNativeHomeEnabled = { true }
+                #expect(handler.handle(url: url))
+            }
+            #expect(harness.coordinator.presentedViewControllers.isEmpty)
+
+            let opened = await waitUntil {
+                harness.coordinator.presentedViewControllers.contains { $0 is SFSafariViewController }
+            }
+            #expect(opened)
         }
     }
 

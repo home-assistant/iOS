@@ -93,7 +93,7 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
     }
 
     func testAsksAboutBothServersAndKeepsTheSeparateAnswer() throws {
-        addExistingServer(internalURL: URL(string: "http://homeassistant.local:8123"))
+        addExistingServer(internalURL: URL(string: "http://homeassistant.invalid:8123"))
         var asked: OnboardingServerIdentityRequest?
         let answered = onRequest { request in
             asked = request
@@ -110,14 +110,14 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
         )
         XCTAssertEqual(
             request.existingServer,
-            ServerIdentityConflictingServer(name: "Home", address: "http://homeassistant.local:8123")
+            ServerIdentityConflictingServer(name: "Home", address: "http://homeassistant.invalid:8123")
         )
         XCTAssertEqual(presenter.resolvedServerIdentifier, "onboarding-server")
         XCTAssertNil(presenter.serverIdentityRequest)
     }
 
     func testKeepsTheReplaceAnswer() throws {
-        addExistingServer(internalURL: URL(string: "http://homeassistant.local:8123"))
+        addExistingServer(internalURL: URL(string: "http://homeassistant.invalid:8123"))
         let answered = onRequest { $0.replaceExistingServer() }
 
         try hang(step.perform(point: .afterRegister))
@@ -127,7 +127,7 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
     }
 
     func testCancellingRejectsTheStep() {
-        addExistingServer(internalURL: URL(string: "http://homeassistant.local:8123"))
+        addExistingServer(internalURL: URL(string: "http://homeassistant.invalid:8123"))
         let answered = onRequest { $0.cancel() }
 
         XCTAssertThrowsError(try hang(step.perform(point: .afterRegister))) { error in
@@ -145,7 +145,7 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
     func testOnMacTheQuestionIsPushedAndPoppedOnceAnswered() throws {
         Current.isCatalyst = true
         presenter.path = [.serversList]
-        addExistingServer(internalURL: URL(string: "http://homeassistant.local:8123"))
+        addExistingServer(internalURL: URL(string: "http://homeassistant.invalid:8123"))
         let pushed = expectation(description: "pushed")
         presenter.$path
             .compactMap { path -> OnboardingServerIdentityRequest? in

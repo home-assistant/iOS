@@ -8,6 +8,7 @@ final class NativeHomeConfiguration: ObservableObject {
 
     private enum Key {
         static let viewPickerStyle = "nativeHome.viewPickerStyle"
+        static let disconnectedStyle = "nativeHome.disconnectedStyle"
     }
 
     private let defaults: UserDefaults
@@ -19,6 +20,13 @@ final class NativeHomeConfiguration: ObservableObject {
         }
     }
 
+    /// Where the pages say the server is out of reach.
+    @Published var disconnectedStyle: NativeHomeDisconnectedStyle {
+        didSet {
+            defaults.set(disconnectedStyle.rawValue, forKey: Key.disconnectedStyle)
+        }
+    }
+
     /// Whether the configuration is asked for over the dashboard, from the debug menu.
     @Published var isPresented = false
 
@@ -27,5 +35,7 @@ final class NativeHomeConfiguration: ObservableObject {
         // A value this build does not know (one a later build saved) reads as the default.
         self.viewPickerStyle = defaults.string(forKey: Key.viewPickerStyle)
             .flatMap(NativeHomeViewPickerStyle.init(rawValue:)) ?? .titleMenu
+        self.disconnectedStyle = defaults.string(forKey: Key.disconnectedStyle)
+            .flatMap(NativeHomeDisconnectedStyle.init(rawValue:)) ?? .bottomAccessory
     }
 }

@@ -117,6 +117,11 @@ final class SwiftUIScreenDriver {
         navigationController?.topViewController?.view ?? host.view
     }
 
+    /// The title of the screen currently on top of the navigation stack.
+    var topTitle: String? {
+        navigationController?.topViewController?.navigationItem.title
+    }
+
     func pop() async {
         let before = depth
         navigationController?.popViewController(animated: false)
@@ -449,6 +454,37 @@ final class SwiftUIScreenDriver {
         return plain + grouped.filter { candidate in !plain.contains { $0 === candidate } }
     }
 
+    /// What the system's overflow menu of the navigation bar holds from the start
+    /// (`ToolbarOverflowMenu`). SwiftUI hands it over each time the menu opens and UIKit keeps no copy,
+    /// so this asks SwiftUI the way the opening menu does.
+    func overflowMenuActions() async -> [UIAction] {
+        typealias Provider = @convention(block) (@escaping @convention(block) (NSArray) -> Void) -> Void
+        guard let element = navigationController?.topViewController?.navigationItem.additionalOverflowItems else {
+            return []
+        }
+        let getter = NSSelectorFromString("_providerBlock")
+        guard class_getInstanceVariable(UIDeferredMenuElement.self, "_elementProvider") != nil,
+              let provider = element.value(forKey: "elementProvider") as? NSObject,
+              provider.responds(to: getter),
+              let block = provider.perform(getter)?.takeUnretainedValue() else {
+            print("SwiftUIScreenDriver: the overflow menu cannot be read")
+            return []
+        }
+        var elements: [UIMenuElement] = []
+        unsafeBitCast(block, to: Provider.self)({ elements = $0 as? [UIMenuElement] ?? [] })
+        await settle()
+        return Self.actions(in: UIMenu(children: elements))
+    }
+
+    /// Picks the item titled `title` from the navigation bar's overflow menu. Returns whether there
+    /// was one.
+    func chooseOverflowMenuItem(_ title: String) async -> Bool {
+        guard let action = await overflowMenuActions().first(where: { $0.title == title }) else { return false }
+        action.perform(NSSelectorFromString("performWithSender:target:"), with: host.view, with: nil)
+        await settle()
+        return true
+    }
+
     /// Taps a navigation bar button of the screen on top.
     func tapBarButton(_ index: Int = 0) async {
         let buttons = barButtons
@@ -518,7 +554,8 @@ final class SwiftUIScreenDriver {
         }
         // Waits for this alert to go, not for nothing to be presented: what the button did may
         // present something new (another alert, a sheet).
-        host.dismiss(animated: false)
+        // Only the alert closes, as after a tap: a sheet under it stays, and SwiftUI knows about it.
+        alert.presentingViewController?.dismiss(animated: false)
         await waitUntil { presented !== alert }
     }
 

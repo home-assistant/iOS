@@ -3,6 +3,14 @@ import Shared
 import SwiftUI
 
 struct SettingsView: View {
+    /// A screen of the settings the path holds. The app's own settings are one of them because their
+    /// rows push by value: pushed by view, they would stay over every screen opened from them.
+    private enum PushedScreen: Hashable {
+        /// The app's own settings, behind their row in Home Assistant's.
+        case companion
+        case item(SettingsItem)
+    }
+
     private enum Constants {
         static let macSidebarRowHeight: CGFloat = 32
         static let macSidebarBottomPadding: CGFloat = DesignSystem.Spaces.three
@@ -23,7 +31,7 @@ struct SettingsView: View {
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
-    @State private var path: [SettingsItem] = []
+    @State private var path: [PushedScreen] = []
     /// What Home Assistant's pages present grows out of, inside the settings.
     @Namespace private var settingsNamespace
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
@@ -171,8 +179,13 @@ struct SettingsView: View {
                     homeAssistantSettingsContent
                 }
             }
-            .navigationDestination(for: SettingsItem.self) { item in
-                item.destinationView
+            .navigationDestination(for: PushedScreen.self) { screen in
+                switch screen {
+                case .companion:
+                    iOSListContent(isRoot: false)
+                case let .item(item):
+                    item.destinationView
+                }
             }
         }
         // What Home Assistant's pages present (an entity's details, the alert for what has no native
@@ -192,7 +205,7 @@ struct SettingsView: View {
             guard let item else {
                 return
             }
-            path = [item]
+            path = [.item(item)]
             appSettingsPresenter?.requestedItem = nil
         }
     }
@@ -209,7 +222,7 @@ struct SettingsView: View {
     /// own settings behind one row where the frontend lists the app it runs in. A search here finds
     /// both.
     private var homeAssistantSettingsContent: some View {
-        List {
+        HAInsetList {
             if isSearching {
                 searchResultsContent(includesHomeAssistantPages: true)
             } else {
@@ -222,9 +235,7 @@ struct SettingsView: View {
                     // `dashboard_external_settings`: after the first group, as the frontend has it.
                     if index == 0 {
                         Section {
-                            NavigationLink {
-                                iOSListContent(isRoot: false)
-                            } label: {
+                            NavigationLink(value: PushedScreen.companion) {
                                 Label {
                                     VStack(alignment: .leading) {
                                         Text(L10n.NativeHome.Settings.Companion.title)
@@ -250,7 +261,7 @@ struct SettingsView: View {
     }
 
     private func iOSListContent(isRoot: Bool) -> some View {
-        List {
+        HAInsetList {
             if isSearching {
                 searchResultsContent(includesHomeAssistantPages: false)
             } else {
@@ -414,7 +425,29 @@ struct SettingsView: View {
 
     /// Whether a search finds one of Home Assistant's pages.
     static func homeAssistantPagesMatch(_ groups: [[ConfigDashboardPage]], searchQuery: String) -> Bool {
-        groups.joined().contains { $0.matches(searchQuery: searchQuery) }
+        !homeAssistantPages(groups, matching: searchQuery).isEmpty
+    }
+
+    /// The groups of Home Assistant's pages with something to show: every one, or in a search the
+    /// ones it finds. The automations' page stays for the blueprints' row that comes after it, which
+    /// can be found when the page itself is not.
+    static func homeAssistantPages(
+        _ groups: [[ConfigDashboardPage]],
+        matching searchQuery: String?,
+        blueprintsTitle: String = L10n.NativeHome.Automations.Blueprints.title
+    ) -> [[ConfigDashboardPage]] {
+        groups.map { pages in
+            pages.filter { page in
+                isShown(page, searchQuery: searchQuery)
+                    || (page == .automations && blueprintsMatch(searchQuery: searchQuery, title: blueprintsTitle))
+            }
+        }
+        .filter { !$0.isEmpty }
+    }
+
+    /// Whether a page's own row is shown: always in the list, and in a search when it finds it.
+    static func isShown(_ page: ConfigDashboardPage, searchQuery: String?) -> Bool {
+        searchQuery.map { page.matches(searchQuery: $0) } ?? true
     }
 
     private var serverConnectionContentMatches: [SettingsSearchEntry] {
@@ -490,7 +523,7 @@ struct SettingsView: View {
         guard let hass else {
             return []
         }
-        return ConfigDashboardPage.groups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
+        return NativeSettingsPage.listedGroups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
     }
 
     /// What the native home on screen says of its server and user, as it changes.
@@ -508,14 +541,16 @@ struct SettingsView: View {
         matching searchQuery: String?,
         @ViewBuilder after: @escaping (Int) -> some View = { _ in EmptyView() }
     ) -> some View {
-        let groups = homeAssistantPageGroups.map { pages in
-            searchQuery.map { query in pages.filter { $0.matches(searchQuery: query) } } ?? pages
-        }
-        .filter { !$0.isEmpty }
+        let groups = Self.homeAssistantPages(homeAssistantPageGroups, matching: searchQuery)
         ForEach(Array(groups.enumerated()), id: \.offset) { index, pages in
             Section {
                 ForEach(pages, id: \.self) { page in
-                    homeAssistantPageRow(page, searchQuery: searchQuery)
+                    if Self.isShown(page, searchQuery: searchQuery) {
+                        homeAssistantPageRow(page, searchQuery: searchQuery)
+                    }
+                    if page == .automations {
+                        blueprintsRow(searchQuery: searchQuery)
+                    }
                 }
             } header: {
                 // In a search the pages sit among the app's own, and say whose they are.
@@ -531,9 +566,9 @@ struct SettingsView: View {
     /// native version yet.
     @ViewBuilder
     private func homeAssistantPageRow(_ page: ConfigDashboardPage, searchQuery: String?) -> some View {
-        if let viewModel = nativeHomeViewModel, let nativePage = NativeConfigPage(address: page.path) {
+        if let viewModel = nativeHomeViewModel, let nativePage = NativeSettingsPage(address: page.path) {
             NavigationLink {
-                NativeConfigPageView(viewModel: viewModel, page: nativePage)
+                NativeSettingsPageView(viewModel: viewModel, page: nativePage)
                     .nativeHomeEnvironment(viewModel)
             } label: {
                 homeAssistantPageLabel(page, searchQuery: searchQuery)
@@ -554,16 +589,47 @@ struct SettingsView: View {
         }
     }
 
+    /// Whether the blueprints' row is shown: always in the list, and in a search when their name
+    /// is what was searched for.
+    static func blueprintsMatch(
+        searchQuery: String?,
+        title: String = L10n.NativeHome.Automations.Blueprints.title
+    ) -> Bool {
+        searchQuery.map { title.localizedStandardContains($0) } ?? true
+    }
+
+    /// The blueprints' page, after the automations': the frontend reaches it from a tab of theirs
+    /// and lists it nowhere in its settings. A search shows it when it is what was searched for.
+    @ViewBuilder
+    private func blueprintsRow(searchQuery: String?) -> some View {
+        let title = L10n.NativeHome.Automations.Blueprints.title
+        if let viewModel = nativeHomeViewModel,
+           let page = NativeSettingsPage(address: AutomationsRoute.blueprints.address),
+           Self.blueprintsMatch(searchQuery: searchQuery) {
+            NavigationLink {
+                NativeSettingsPageView(viewModel: viewModel, page: page)
+                    .nativeHomeEnvironment(viewModel)
+            } label: {
+                Label {
+                    Text(title)
+                        .haTextStyle(.primary)
+                } icon: {
+                    MaterialDesignIconsImage(icon: NativeHomeSearchSettings.blueprintsIcon, size: SettingsItem.iconSize)
+                }
+            }
+        }
+    }
+
     private func homeAssistantPageLabel(_ page: ConfigDashboardPage, searchQuery: String?) -> some View {
         Label {
             VStack(alignment: .leading) {
                 Text(page.title)
-                    .foregroundStyle(Color.primary)
+                    .haTextStyle(.primary)
                 // Found by what the page is about, it says so.
                 if let searchQuery, !page.title.localizedStandardContains(searchQuery) {
                     Text(page.summary)
                         .font(.footnote)
-                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .haTextStyle(.secondary)
                 }
             }
         } icon: {
@@ -670,7 +736,7 @@ struct SettingsView: View {
             // Value-based, resolved by `navigationDestination(for:)` in `iOSView`, so
             // `item.destinationView` — and every destination's stored properties with it — is only
             // constructed on navigation instead of for every row on every list evaluation.
-            NavigationLink(value: item) {
+            NavigationLink(value: PushedScreen.item(item)) {
                 settingsItemLabel(item, subtitle: subtitle)
             }
             .accessibilityIdentifier(item.accessibilityIdentifier)
@@ -711,7 +777,7 @@ struct SettingsView: View {
                 }
                 if let subtitle {
                     Text(subtitle)
-                        .font(.footnote)
+                        .haFont(.footnote)
                         .foregroundColor(.secondary)
                 }
             }
@@ -722,6 +788,7 @@ struct SettingsView: View {
                 item.icon
             }
         }
+        .haThemedFont()
     }
 
     private var aboutViewContent: some View {

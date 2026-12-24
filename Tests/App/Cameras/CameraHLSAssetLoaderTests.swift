@@ -21,13 +21,13 @@ final class CameraHLSAssetLoaderTests: XCTestCase {
     }
 
     func testAPlainServerLetsAVFoundationDoItsOwnLoading() throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/api/hls/index.m3u8"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/api/hls/index.m3u8"))
 
         XCTAssertFalse(CameraHLSAssetLoader.needsCustomLoading(url: url, connection: connection))
     }
 
     func testAServerWithAClientCertificateNeedsItsRequestsRoutedThroughTheApp() throws {
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/api/hls/index.m3u8"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/api/hls/index.m3u8"))
         connection.clientCertificate = ClientCertificate(
             keychainIdentifier: "identifier",
             displayName: "A Certificate"
@@ -53,7 +53,7 @@ final class CameraHLSAssetLoaderTests: XCTestCase {
     func testAPlainServerIsGivenAnAssetWithNoLoaderToHold() throws {
         let (api, cleanUp) = makeAPI()
         defer { cleanUp() }
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/api/hls/index.m3u8"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/api/hls/index.m3u8"))
 
         let (asset, loader) = CameraHLSAssetLoader.asset(for: url, api: api)
 
@@ -72,7 +72,7 @@ final class CameraHLSAssetLoaderTests: XCTestCase {
             )
         }
         defer { cleanUp() }
-        let url = try XCTUnwrap(URL(string: "https://homeassistant.local:8123/api/hls/index.m3u8"))
+        let url = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123/api/hls/index.m3u8"))
 
         let (asset, loader) = CameraHLSAssetLoader.asset(for: url, api: api)
 

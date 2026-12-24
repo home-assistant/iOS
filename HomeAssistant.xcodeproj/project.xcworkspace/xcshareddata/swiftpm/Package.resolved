@@ -1,5 +1,5 @@
 {
-  "originHash" : "b20cc832657ebe267886621785781bdf8ed7fc48387e2a059233cd026cf89f0a",
+  "originHash" : "da4349ae8174b4e8d204363c337cb485de38f6b940d825c77399c85377b4aa95",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,8 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "855a82dd0c4c6266e7d917dc78c63bb5f1a47f32",
-        "version" : "0.7.6"
+        "revision" : "bb29b87113540e3e6fd514db5cf4f447dfd57536"
       }
     },
     {
@@ -141,8 +140,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "ba04774ef7e2f8d92c614d670586cb0a3708a724",
-        "version" : "0.2.7"
+        "revision" : "44f31023a86315272de9af5dc83e17b810db87aa"
       }
     },
     {

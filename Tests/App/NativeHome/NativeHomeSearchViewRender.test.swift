@@ -90,28 +90,28 @@ struct NativeHomeSearchViewRenderTests {
 
     @Test func aDeviceAndAPageOfTheSettingsTheAppDoesNotDrawAreSaid() async throws {
         let viewModel = NativeHomeViewModel(server: ServerFixture.standard)
-        let cloud = try #require(Self.setting(.cloud))
+        let marketplace = try #require(Self.setting(.marketplace))
         viewModel.sidebarSearchItems = {
-            [DashboardSearchItem(kind: .device, target: .device("hue"), title: "Hue bridge"), cloud]
+            [DashboardSearchItem(kind: .device, target: .device("hue"), title: "Hue bridge"), marketplace]
         }
         let driver = await show(viewModel, leaveTab: {})
         defer { driver.close() }
 
         await driver.search("Hue bridge")
         await driver.tapRow(IndexPath(item: 0, section: 0))
-        let device = await driver.waitUntil { driver.alert != nil }
+        // The device's page is one of the settings', which are an administrator's: whoever is
+        // not one (nobody is known here yet) is told the page is not theirs to open.
+        let address = RegistriesRoute.device(deviceId: "hue").address
+        let device = await driver.waitUntil { viewModel.router.unsupportedAction != nil }
         #expect(device)
-        #expect(
-            driver.alert?.message == L10n.NativeHome.Unsupported
-                .feature(NativeHomeUnavailableFeature.devicePage.name)
-        )
-        await driver.tapAlertButton(L10n.okLabel)
+        #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page(address))
+        viewModel.router.unsupportedAction = nil
 
-        await driver.search(cloud.title)
+        await driver.search(marketplace.title)
         await driver.tapRow(IndexPath(item: 0, section: 0))
         let page = await driver.waitUntil { driver.alert != nil }
         #expect(page)
-        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.cloud.title))
+        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.marketplace.title))
         await driver.tapAlertButton(L10n.okLabel)
     }
 
@@ -146,7 +146,7 @@ struct NativeHomeSearchViewRenderTests {
     /// The search's result for a page of Home Assistant's settings.
     static func setting(_ page: ConfigDashboardPage) -> DashboardSearchItem? {
         NativeHomeSearchSettings.items(hass: HomeAssistantSnapshot(
-            components: ["cloud", "zone"],
+            components: ["cloud", "marketplace", "zone"],
             user: DashboardUser(id: "u", isAdmin: true)
         ))
         .first { $0.title == page.title }

@@ -14,10 +14,16 @@ struct NativeTabBarBarItems: ToolbarContent {
     let isShown: Bool
     /// Whether they are in the native home's bar. It has no gear, so the picture's menu has
     /// Settings then, and it has a bell of its own, which counts the notifications its own screen lists.
+    /// The spinner that says its server is being reached comes before the picture.
     var isInNativeHome = false
 
     var body: some ToolbarContent {
         if isShown {
+            #if !targetEnvironment(macCatalyst)
+            if isInNativeHome, #available(iOS 27.0, *) {
+                NativeHomeConnectingItem(viewModel: viewModel.nativeHome)
+            }
+            #endif
             if let profile = viewModel.profileItem {
                 NativeTabBarProfileToolbarItem(
                     viewModel: viewModel,

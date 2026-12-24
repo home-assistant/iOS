@@ -116,9 +116,11 @@ final class CarPlayServerListViewModel {
         return tabs.map { $0.name(folders: folders) }.joined(separator: ", ")
     }
 
-    /// All tabs selectable from the car: the built-in ones plus one per existing folder.
+    /// All tabs selectable from the car: the built-in ones, one per existing folder and one per
+    /// dashboard.
     var selectableTabs: [CarPlayTab] {
-        CarPlayTab.allCases + tabFolderItems.map { .folder(folderId: $0.id) }
+        let dashboards = Current.servers.all.flatMap(CarPlayDashboardTab.available).map(CarPlayTab.dashboard)
+        return CarPlayTab.allCases + tabFolderItems.map { .folder(folderId: $0.id) } + dashboards
     }
 
     /// Every folder a tab can reference, fetched once so callers can resolve names in-memory
