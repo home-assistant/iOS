@@ -56,6 +56,12 @@ final class WatchCommunicatorService {
         HomeAssistantAPI.syncWatchContext()
     }
 
+    /// Reads the home dashboards for the watch, all of them again or only the missing ones. Injectable so
+    /// tests don't read any.
+    var refreshHomeDashboards: @MainActor (_ onlyMissing: Bool) async -> Void = {
+        await WatchHomeDashboardFeed.refresh(onlyMissing: $0)
+    }
+
     private typealias UndeliveredAssistMessage = (sequence: Int, message: HAWatchConnectivity.ImmediateMessage)
     private var undeliveredAssistMessages: [UndeliveredAssistMessage] = []
     private var assistMessageSequence = 0
@@ -146,9 +152,13 @@ final class WatchCommunicatorService {
             syncWatchContext()
         }
 
-        Communicator.shared.watchState.observations.store[.init(queue: .main)] = { watchState in
+        Communicator.shared.watchState.observations.store[.init(queue: .main)] = { [weak self] watchState in
             Current.Log.verbose("Watch state changed: \(watchState)")
             syncWatchContext()
+            // None are read for a watch without the app, so one it was just installed on needs its first.
+            if case .paired(.installed) = watchState {
+                Task { await self?.refreshHomeDashboards(true) }
+            }
         }
 
         Communicator.shared.reachability.observations.store[.init(queue: .main)] = { reachability in
@@ -194,8 +204,9 @@ final class WatchCommunicatorService {
             forName: .appDatabaseUpdaterDidFinishRoutine,
             object: nil,
             queue: .main
-        ) { _ in
+        ) { [weak self] _ in
             WatchMirrorPushCoordinator.schedule(reason: .databaseUpdated)
+            Task { await self?.refreshHomeDashboards(false) }
         }
 
         // Present any client-certificate import the watch requested while the app was backgrounded.

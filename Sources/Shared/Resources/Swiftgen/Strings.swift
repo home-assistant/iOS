@@ -23714,6 +23714,16 @@ public enum L10n {
         /// Cancel and use cache
         public static var title: String { return L10n.tr("Localizable", "watch.home.cancel_and_use_cache.title") }
       }
+      public enum Dashboard {
+        /// The action could not be performed
+        public static var actionFailed: String { return L10n.tr("Localizable", "watch.home.dashboard.action_failed") }
+        /// Nothing here can be shown on your watch
+        public static var empty: String { return L10n.tr("Localizable", "watch.home.dashboard.empty") }
+        /// Home
+        public static var title: String { return L10n.tr("Localizable", "watch.home.dashboard.title") }
+        /// This is not available on your watch
+        public static var unavailable: String { return L10n.tr("Localizable", "watch.home.dashboard.unavailable") }
+      }
       public enum Device {
         /// There are no compatible entities for this device.
         public static var empty: String { return L10n.tr("Localizable", "watch.home.device.empty") }
@@ -25031,6 +25041,10 @@ public enum L10n {
             public static var server: String { return L10n.tr("Localizable", "widgets.controls.open_experimental_dashboard.configuration.parameter.server") }
           }
         }
+      }
+      public enum OpenHomeAssistant {
+        /// Home Assistant
+        public static var title: String { return L10n.tr("Localizable", "widgets.controls.open_home_assistant.title") }
       }
       public enum OpenInputBoolean {
         /// Opens the selected input boolean entity inside the app
