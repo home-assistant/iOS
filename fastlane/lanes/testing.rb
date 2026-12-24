@@ -201,6 +201,28 @@ lane :test_watch do
   end
 end
 
+desc 'Run the tvOS tests, and those of the package an Apple TV is signed in with'
+lane :test_tvos do
+  sh('cd ../Sources/HADevicePairing && swift test')
+
+  ensure_simulator_runtime('tvOS')
+  # Which Apple TVs an image ships changes, and nothing in these tests depends on the model.
+  newest_tv = available_simulators('tvOS').max_by { |runtime, _| runtime.scan(/\d+/).map(&:to_i) }
+  UI.user_error!('There is no Apple TV simulator') unless newest_tv
+  run_tests(
+    project: 'HomeAssistant.xcodeproj',
+    scheme: 'TVApp',
+    parallel_testing: false,
+    result_bundle: false,
+    skip_package_dependencies_resolution: true,
+    skip_detect_devices: true,
+    skip_build: true,
+    xcargs: ci_build_xcargs,
+    number_of_retries: 1,
+    destination: "platform=tvOS Simulator,id=#{newest_tv.last['udid']}"
+  )
+end
+
 desc 'Run an end-to-end test against a running Home Assistant'
 lane :e2e do |options|
   url = options[:url] || 'http://localhost:8123'

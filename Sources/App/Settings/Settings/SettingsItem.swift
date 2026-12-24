@@ -22,6 +22,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
     case watch
     case carPlay
     case complications
+    case appleTV
     case help
     case permissions
     case privacy
@@ -52,6 +53,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .watch: return L10n.Settings.DetailsSection.WatchRowConfiguration.title
         case .carPlay: return "CarPlay"
         case .complications: return L10n.Settings.DetailsSection.WatchRowComplications.title
+        case .appleTV: return L10n.Settings.AppleTv.title
         case .help: return L10n.helpLabel
         case .permissions: return L10n.SettingsSensors.Permissions.header
         case .privacy: return L10n.SettingsDetails.Privacy.title
@@ -100,6 +102,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .watch: return .watchVariantIcon
         case .carPlay: return .carBackIcon
         case .complications: return .chartDonutIcon
+        case .appleTV: return .televisionIcon
         case .help: return .helpCircleOutlineIcon
         case .permissions: return .shieldKeyOutlineIcon
         case .privacy: return .lockOutlineIcon
@@ -183,6 +186,8 @@ enum SettingsItem: String, Hashable, CaseIterable {
             CarPlayConfigurationView()
         case .complications:
             SettingsComplicationsView()
+        case .appleTV:
+            AppleTVSettingsView()
         case .help:
             EmptyView()
         case .permissions:
@@ -210,6 +215,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
             .carPlay,
             .appIconShortcuts,
             .complications,
+            .appleTV,
             .nfc,
             .help,
             .whatsNew,
@@ -232,6 +238,9 @@ enum SettingsItem: String, Hashable, CaseIterable {
             return Self.isWatchAvailable
         case .carPlay:
             return UIDevice.current.userInterfaceIdiom == .phone
+        case .appleTV:
+            // The Apple TV app is only on TestFlight while it matures.
+            return Current.isTestFlight
         case .appLabs:
             // App Labs is limited to TestFlight builds while its features mature.
             return AppLabsFeature.isLabsAvailable
@@ -270,6 +279,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .watch: return L10n.Settings.SearchKeywords.watch
         case .carPlay: return L10n.Settings.SearchKeywords.carPlay
         case .complications: return L10n.Settings.SearchKeywords.complications
+        case .appleTV: return L10n.Settings.SearchKeywords.appleTv
         case .help: return L10n.Settings.SearchKeywords.help
         case .permissions: return L10n.Settings.SearchKeywords.permissions
         case .privacy: return L10n.Settings.SearchKeywords.privacy
@@ -311,6 +321,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .watch: return WatchConfigurationView.settingsSearchEntries
         case .carPlay: return CarPlayConfigurationView.settingsSearchEntries
         case .complications: return ComplicationsRootView.settingsSearchEntries
+        case .appleTV: return AppleTVSettingsView.settingsSearchEntries
         case .permissions: return SensorPermissionsView.settingsSearchEntries
         case .privacy: return PrivacyView.settingsSearchEntries
         case .debugging: return DebugView.settingsSearchEntries

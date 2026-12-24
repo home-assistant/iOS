@@ -21,6 +21,7 @@ ENABLE_CARPLAY_GUYFAK8DC6 = 1
 // Release (App Store / Developer ID) profiles, named "<prefix> - <target>"
 APP_STORE_PROFILE_PREFIX = Home Assistant App Store
 MAC_DEV_ID_PROFILE_PREFIX = Home Assistant Mac Dev ID
+TVOS_APP_STORE_PROFILE_PREFIX = Home Assistant tvOS App Store
 
 // Debug profiles for targets that need manual signing on device
 CODE_SIGN_STYLE_GUYFAK8DC6_App = Manual

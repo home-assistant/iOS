@@ -1,5 +1,5 @@
 {
-  "originHash" : "da4349ae8174b4e8d204363c337cb485de38f6b940d825c77399c85377b4aa95",
+  "originHash" : "cebcee98a72e2dd26f0b4ba503594f3f4de88fb62cb1974ef9579fb429408587",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -339,6 +339,15 @@
       "state" : {
         "revision" : "bd2581ba9b7303ce058fc29bf8b387736991a930",
         "version" : "159.0.0"
+      }
+    },
+    {
+      "identity" : "webrtc-xcframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/livekit/webrtc-xcframework.git",
+      "state" : {
+        "revision" : "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+        "version" : "150.7871.10"
       }
     },
     {
