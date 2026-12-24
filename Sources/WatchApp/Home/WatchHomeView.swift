@@ -13,7 +13,9 @@ struct WatchHomeView: View {
     @State private var assistPresentation: WatchAssistPresentation?
     @State private var showSettings = false
     @State private var isEditing = false
-    /// The vertical tab on screen, `nil` for the first.
+    /// The vertical tab on screen, `nil` for the first. Kept here so that a config change, which gives the
+    /// tabs a new identity, leaves the user on theirs.
+    // periphery:ignore - only used through its binding
     @State private var selectedTab: WatchHomeTab?
     /// The stack's path. Rows push by appending through the `watchNavigate` environment action —
     /// see `WatchNavigateAction` for why links aren't used.
