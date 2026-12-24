@@ -2,7 +2,7 @@ import Foundation
 
 /// Keeps which area of a home this Apple TV is in.
 struct TVAreaStore {
-    enum Choice: Equatable {
+    enum Choice: Hashable {
         /// In none of them, or the user would rather not say.
         case none
         case area(id: String)

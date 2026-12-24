@@ -166,6 +166,14 @@ final class TVHomeModel: ObservableObject {
         return areaGroups.lazy.flatMap(\.areas).first { $0.areaId == id }
     }
 
+    /// What was chosen, for the home as it is now: an area that is gone is none.
+    var currentAreaChoice: TVAreaStore.Choice? {
+        guard areaChoice != nil else {
+            return nil
+        }
+        return area.map { TVAreaStore.Choice.area(id: $0.areaId) } ?? TVAreaStore.Choice.none
+    }
+
     /// The TV's area as the home shows it.
     var featuredArea: TVFeaturedArea? {
         guard let area else {
@@ -343,12 +351,17 @@ final class TVHomeModel: ObservableObject {
         responses = fresh
         data.applyRegistries(fresh)
         await icons.load(serverId: server.identifier.rawValue)
+        showCurrent()
+        await loadUserDashboards()
+        save()
+    }
+
+    /// Draws what was read of the server, which is the home as it is now.
+    func showCurrent() {
         hasRegistries = true
         isStale = false
         regenerate()
         status = .ready
-        await loadUserDashboards()
-        save()
     }
 
     private func scheduleReload(after delay: Duration? = nil) {
@@ -382,7 +395,8 @@ final class TVHomeModel: ObservableObject {
         }
     }
 
-    private func restore() async {
+    /// Draws the home as it was the last time.
+    func restore() async {
         let saved = await TVHomeCache.load(serverId: server.identifier.rawValue)
         guard let saved, home == nil else {
             return

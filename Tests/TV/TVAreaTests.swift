@@ -85,12 +85,57 @@ struct TVAreaTests {
         model.chooseArea("garden")
         model.updateAreas(floors: floors, areas: areas.filter { $0.areaId != "garden" })
         #expect(model.area == nil)
+        #expect(model.currentAreaChoice == TVAreaStore.Choice.none)
     }
 
+    // MARK: - The question
+
     /// Not over the connecting screen, nor over a home from the last launch.
-    @Test func isNotAskedBeforeTheHomeIsThere() throws {
+    @Test func isAskedOnceTheHomeIsThere() async throws {
         let model = try model(defaults())
         model.updateAreas(floors: floors, areas: areas)
         #expect(!model.asksForArea)
+
+        let serverId = model.server.identifier.rawValue
+        TVHomeCache.save(home, serverId: serverId)
+        await model.restore()
+        #expect(model.isStale)
+        #expect(model.areaGroups.flatMap(\.areas).map(\.areaId) == ["kitchen"])
+        #expect(!model.asksForArea)
+
+        model.showCurrent()
+        #expect(model.asksForArea)
+        #expect(model.currentAreaChoice == nil)
+        TVHomeCache.remove(serverId: serverId)
+    }
+
+    @Test(arguments: ["kitchen", nil]) func isNotAskedAgain(areaId: String?) async throws {
+        let defaults = try defaults()
+        let first = try model(defaults)
+        let serverId = first.server.identifier.rawValue
+        first.chooseArea(areaId)
+
+        TVHomeCache.save(home, serverId: serverId)
+        let second = TVHomeModel(server: first.server, defaults: defaults)
+        await second.restore()
+        second.showCurrent()
+        #expect(second.status == .ready)
+        #expect(!second.asksForArea)
+        #expect(second.area?.areaId == areaId)
+        #expect(second.currentAreaChoice == areaId.map { .area(id: $0) } ?? TVAreaStore.Choice.none)
+        TVHomeCache.remove(serverId: serverId)
+    }
+
+    private var home: DashboardCacheContents {
+        DashboardCacheContents(
+            responses: [
+                DashboardServerData.Key.areas: .array([.object([
+                    "area_id": .string("kitchen"),
+                    "name": .string("Kitchen"),
+                ])]),
+            ],
+            dashboards: [:],
+            entities: []
+        )
     }
 }

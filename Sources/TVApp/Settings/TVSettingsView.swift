@@ -33,7 +33,7 @@ struct TVSettingsView: View {
                 }
                 .padding(.top, 34)
                 .fullScreenCover(isPresented: $isChoosingArea) {
-                    TVAreaPickerView(groups: model.areaGroups, selection: model.area?.areaId) { areaId in
+                    TVAreaPickerView(groups: model.areaGroups, selection: model.currentAreaChoice) { areaId in
                         model.chooseArea(areaId)
                         isChoosingArea = false
                     }

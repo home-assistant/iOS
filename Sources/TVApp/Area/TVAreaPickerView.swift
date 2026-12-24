@@ -4,11 +4,11 @@ import SwiftUI
 /// Asks which area this Apple TV is in: once after signing in, and again from the settings.
 struct TVAreaPickerView: View {
     @Environment(\.colorScheme) private var colorScheme
-    @FocusState private var focusedArea: String?
+    @FocusState private var focusedRow: TVAreaStore.Choice?
 
     let groups: [TVAreaGroup]
-    /// The area it is in now, which the remote starts on.
-    let selection: String?
+    /// What was chosen, which the remote starts on. `nil` when the user has not been asked.
+    let selection: TVAreaStore.Choice?
     /// - Parameter areaId: `nil` for none of them.
     let choose: (_ areaId: String?) -> Void
 
@@ -45,16 +45,20 @@ struct TVAreaPickerView: View {
                             TVSettingsRow(
                                 title: area.name,
                                 icon: icon(of: area),
-                                isSelected: area.areaId == selection
+                                isSelected: selection == .area(id: area.areaId)
                             ) {
                                 choose(area.areaId)
                             }
-                            .focused($focusedArea, equals: area.areaId)
+                            .focused($focusedRow, equals: .area(id: area.areaId))
                         }
                     }
-                    TVSettingsRow(title: L10n.TvApp.Area.none) {
+                    TVSettingsRow(
+                        title: L10n.TvApp.Area.none,
+                        isSelected: selection == TVAreaStore.Choice.none
+                    ) {
                         choose(nil)
                     }
+                    .focused($focusedRow, equals: TVAreaStore.Choice.none)
                     .padding(.top, 34)
                 }
                 // Room for the row in focus to grow.
@@ -72,7 +76,7 @@ struct TVAreaPickerView: View {
             Color(white: colorScheme == .dark ? 0.07 : 0.98)
                 .ignoresSafeArea()
         }
-        .defaultFocus($focusedArea, selection ?? groups.first?.areas.first?.areaId)
+        .defaultFocus($focusedRow, selection ?? groups.first?.areas.first.map { .area(id: $0.areaId) })
     }
 
     private func icon(of area: DashboardArea) -> UIImage {
@@ -90,6 +94,6 @@ struct TVAreaPickerView: View {
                 DashboardArea(areaId: "garden", name: "Garden"),
             ]
         ),
-        selection: "living"
+        selection: .area(id: "living")
     ) { _ in }
 }
