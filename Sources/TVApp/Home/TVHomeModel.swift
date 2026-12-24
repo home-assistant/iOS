@@ -94,6 +94,15 @@ final class TVHomeModel: ObservableObject {
             return try? await GetDashboardPictureAppIntent(serverId: serverId, cameraEntityId: camera, path: path)
                 .perform().value?.data
         }
+        let client = DashboardCardClient(serverId: serverId) { server.connection }
+        context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
+        context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
+        context.loadStatisticDuringPeriod = { await client.statisticDuringPeriod($0) }
+        context.loadStatisticsMetadata = { await client.statisticsMetadata($0) }
+        context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
+        context.todoItems = { client.todoItems(of: $0) }
+        context.timerListTimers = { client.timerListTimers(of: $0) }
+        context.calendarEvents = { client.calendarEvents(of: $0, from: $1, to: $2) }
         self.monitorObserver = monitor.$phase.removeDuplicates().sink { [weak self] in self?.connectionPhase = $0 }
         let connection = DashboardServerConnection(connection: server.connection)
         context.renderTemplate = { request in

@@ -22790,6 +22790,16 @@ public enum L10n {
       /// Views
       public static var views: String { return L10n.tr("Localizable", "tv_app.home.views") }
     }
+    public enum Map {
+      /// Move the map
+      public static var move: String { return L10n.tr("Localizable", "tv_app.map.move") }
+      /// Press the arrows to move the map, and Select when done
+      public static var moveHint: String { return L10n.tr("Localizable", "tv_app.map.move_hint") }
+      /// Zoom in
+      public static var zoomIn: String { return L10n.tr("Localizable", "tv_app.map.zoom_in") }
+      /// Zoom out
+      public static var zoomOut: String { return L10n.tr("Localizable", "tv_app.map.zoom_out") }
+    }
     public enum Pairing {
       /// QR code to sign in with
       public static var code: String { return L10n.tr("Localizable", "tv_app.pairing.code") }
@@ -22859,6 +22869,12 @@ public enum L10n {
       public static var onlyCustomCards: String { return L10n.tr("Localizable", "tv_app.unavailable.only_custom_cards") }
       /// Not available yet
       public static var title: String { return L10n.tr("Localizable", "tv_app.unavailable.title") }
+    }
+    public enum WebPage {
+      /// tvOS does not support web browsers. Scan the code to open this page on your phone.
+      public static var scan: String { return L10n.tr("Localizable", "tv_app.web_page.scan") }
+      /// tvOS does not support web browsers, so this page cannot be shown.
+      public static var unavailable: String { return L10n.tr("Localizable", "tv_app.web_page.unavailable") }
     }
   }
 
