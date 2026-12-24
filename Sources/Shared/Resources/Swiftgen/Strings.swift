@@ -8744,6 +8744,8 @@ public enum L10n {
     public enum Discovered {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
+      /// Adding a device
+      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
       /// Ignore
       public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
       /// No devices were discovered
@@ -13153,6 +13155,8 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
+        /// This script asks for values before it runs. Filling them in has no native version yet.
+        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run

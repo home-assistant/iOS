@@ -3050,6 +3050,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.debug.title" = "Debug";
 "native_home.devices" = "Devices";
 "native_home.discovered.add" = "Add";
+"native_home.discovered.add_device" = "Adding a device";
 "native_home.discovered.ignore" = "Ignore";
 "native_home.discovered.none" = "No devices were discovered";
 "native_home.discovered.open_configuration_url" = "Open device page";
@@ -4904,6 +4905,7 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.more_info.run" = "Run";
 "native_home.more_info.script.cancel" = "Cancel";
 "native_home.more_info.script.cancel_all" = "Cancel all";
+"native_home.more_info.script.fields_unavailable" = "This script asks for values before it runs. Filling them in has no native version yet.";
 "native_home.more_info.script.idle" = "Idle";
 "native_home.more_info.script.run" = "Run";
 "native_home.more_info.script.run_script" = "Run script";
