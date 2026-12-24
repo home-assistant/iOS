@@ -387,6 +387,10 @@ struct WatchDatabaseMirrorFullReferenceTests {
             Current.servers = previousServers
         }
 
-        try work(database)
+        // The home dashboards are files: a folder that isn't there keeps the simulator's own out.
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try WatchHomeDashboardStore.$directoryOverride.withValue(directory) {
+            try work(database)
+        }
     }
 }

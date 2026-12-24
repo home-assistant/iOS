@@ -8893,6 +8893,10 @@ The server only answers while the app is open, and stops when you leave it.";
 "watch.home.areas.section.sensors.title" = "Sensors";
 "watch.home.areas.title" = "Areas";
 "watch.home.cancel_and_use_cache.title" = "Cancel and use cache";
+"watch.home.dashboard.action_failed" = "The action could not be performed";
+"watch.home.dashboard.empty" = "Nothing here can be shown on your watch";
+"watch.home.dashboard.title" = "Home";
+"watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "There are no compatible entities for this device.";
 "watch.home.device.part_of" = "Part of %@";
 "watch.home.loading.skip.title" = "Skip";
@@ -9331,6 +9335,7 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.controls.open_experimental_dashboard.configuration.parameter.server" = "Server";
 "widgets.controls.open_experimental_dashboard.configuration.title" = "Open Experimental Dashboard";
 "widgets.controls.open_experimental_dashboard.description" = "Opens the experimental dashboard for the selected server";
+"widgets.controls.open_home_assistant.title" = "Home Assistant";
 "widgets.controls.open_input_boolean.configuration.parameter.entity" = "Input Boolean";
 "widgets.controls.open_input_boolean.configuration.title" = "Open Input Boolean";
 "widgets.controls.open_input_boolean.description" = "Opens the selected input boolean entity inside the app";
