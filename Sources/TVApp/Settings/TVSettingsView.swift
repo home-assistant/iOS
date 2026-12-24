@@ -7,6 +7,7 @@ struct TVSettingsView: View {
     @EnvironmentObject private var session: TVSession
     @ObservedObject var model: TVHomeModel
     @State private var isConfirming = false
+    @State private var isChoosingArea = false
     @AppStorage(Self.showsCustomCardsKey) private var showsCustomCards = false
     @AppStorage(TVAppearance.key) private var appearance = TVAppearance.auto
 
@@ -27,10 +28,19 @@ struct TVSettingsView: View {
                 if let user = model.context.hass.user?.name {
                     TVSettingsRow(title: L10n.TvApp.Settings.user, value: user)
                 }
+                TVSettingsRow(title: L10n.TvApp.Settings.area, value: model.area?.name ?? L10n.TvApp.Area.none) {
+                    isChoosingArea = true
+                }
+                .padding(.top, 34)
+                .fullScreenCover(isPresented: $isChoosingArea) {
+                    TVAreaPickerView(groups: model.areaGroups, selection: model.currentAreaChoice) { areaId in
+                        model.chooseArea(areaId)
+                        isChoosingArea = false
+                    }
+                }
                 TVSettingsRow(title: L10n.TvApp.Settings.Appearance.title, value: appearance.title) {
                     appearance = appearance.next
                 }
-                .padding(.top, 34)
                 TVSettingsRow(
                     title: L10n.TvApp.Settings.customCards,
                     value: showsCustomCards ? L10n.TvApp.Settings.on : L10n.TvApp.Settings.off

@@ -1,3 +1,4 @@
+import Shared
 import SwiftUI
 
 /// A row of the TV's settings, as in the system's own: what it is about, and what it says at the other
@@ -9,8 +10,14 @@ struct TVSettingsRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isFocused: Bool
 
+    private static let checkmarkSize = CGSize(width: 36, height: 36)
+
     let title: String
     var value: String?
+    /// Drawn in the colour of the text.
+    var icon: UIImage?
+    /// Whether it is the one chosen of several.
+    var isSelected = false
     var action: (() -> Void)?
 
     var body: some View {
@@ -18,6 +25,7 @@ struct TVSettingsRow: View {
             Button(action: action) { row }
                 .buttonStyle(TVSettingsRowButtonStyle())
                 .focused($isFocused)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
         } else {
             row
                 .focusable()
@@ -28,8 +36,18 @@ struct TVSettingsRow: View {
 
     private var row: some View {
         HStack(spacing: 24) {
+            if let icon {
+                Image(uiImage: icon)
+                    .renderingMode(.template)
+                    .accessibilityHidden(true)
+            }
             Text(title)
             Spacer(minLength: 0)
+            if isSelected {
+                Image(uiImage: MaterialDesignIcons.checkIcon.image(ofSize: Self.checkmarkSize, color: .white))
+                    .renderingMode(.template)
+                    .accessibilityHidden(true)
+            }
             if let value {
                 Text(value)
                     .foregroundStyle(isFocused ? Color.black.opacity(0.6) : .secondary)

@@ -31,7 +31,12 @@ struct TVDashboardPage: View {
 
     @ViewBuilder private func page(_ route: TVRoute) -> some View {
         if let view = model.view(for: route) {
-            TVDashboardView(view: view, title: title(of: view, at: route), theme: model.theme) {
+            TVDashboardView(
+                view: view,
+                title: title(of: view, at: route),
+                theme: model.theme,
+                featuredArea: route == .home(viewPath: NativeHomePath.overview) ? model.featuredArea : nil
+            ) {
                 if route == selectedRoot, views.count > 1 {
                     TVViewPicker(views: views, selection: $selectedView)
                 }
