@@ -1,6 +1,7 @@
 import CallbackURLKit
 import CoreSpotlight
 import Foundation
+import HADevicePairing
 import HAKit
 import HAKit_PromiseKit
 import PromiseKit
@@ -58,7 +59,8 @@ class IncomingURLHandler {
     // swiftlint:disable cyclomatic_complexity
     @discardableResult
     func handle(url: URL) -> Bool {
-        Current.Log.verbose("Received URL: \(LogRedaction.redact(url))")
+        Current.Log
+            .verbose("Received URL: \(PairingOffer.isOffer(url) ? "the code of an Apple TV" : LogRedaction.redact(url))")
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
             serviceData = queryItems
@@ -290,6 +292,12 @@ class IncomingURLHandler {
 
     @discardableResult
     func handle(userActivity: NSUserActivity) -> Bool {
+        // Before anything is logged: the link holds the address of a device at home.
+        if let url = userActivity.webpageURL, PairingOffer.isOffer(url) {
+            signInAppleTV(link: url)
+            return true
+        }
+
         Current.Log.info(userActivity)
 
         if userActivity.activityType == CSSearchableItemActionType,
@@ -639,6 +647,31 @@ class IncomingURLHandler {
             return [:]
         }
         return object
+    }
+
+    /// Signs in the Apple TV whose QR code was opened with the system's camera.
+    private func signInAppleTV(link: URL) {
+        do {
+            guard !Current.servers.all.isEmpty else {
+                throw AppleTVSignInError.noServer
+            }
+            let offer = try PairingOffer(link: link.absoluteString)
+            presentOverFrontend { frontend in
+                frontend.presentOverlayController(
+                    controller: UIHostingController(rootView: AppleTVSignInView(offer: offer)),
+                    animated: true
+                )
+            }
+        } catch {
+            let alert = UIAlertController(
+                title: L10n.Settings.AppleTv.Error.title,
+                message: error.localizedDescription,
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default))
+            // Not over the frontend: an app that is still being set up has none.
+            coordinator?.present(alert, animated: true, completion: nil)
+        }
     }
 
     /// Clears whatever is on screen — SwiftUI sheets included — before handing the frontend to `present`.

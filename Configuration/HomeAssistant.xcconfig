@@ -36,10 +36,12 @@ ENABLE_MATTER_SHARE[sdk=iphoneos*] = $(ENABLE_MATTER_SHARE_$(DEVELOPMENT_TEAM))
 
 // We mutate the entitlements at build time to support other development teams
 CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES
-// Mutate certain targets' default signing style because we need manual on ios sdk
+// Mutate certain targets' default signing style because we need manual on ios and tvos sdks
 CODE_SIGN_STYLE = $(CODE_SIGN_STYLE_DEFAULT)
 CODE_SIGN_STYLE[sdk=iphoneos*] = $(CODE_SIGN_STYLE_$(DEVELOPMENT_TEAM)_$(TARGET_NAME:c99extidentifier):default=$CODE_SIGN_STYLE_DEFAULT)
+CODE_SIGN_STYLE[sdk=appletvos*] = $(CODE_SIGN_STYLE_$(DEVELOPMENT_TEAM)_$(TARGET_NAME:c99extidentifier):default=$CODE_SIGN_STYLE_DEFAULT)
 PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*] = $(PROVISIONING_PROFILE_SPECIFIER_$(DEVELOPMENT_TEAM)_$(TARGET_NAME:c99extidentifier))
+PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*] = $(PROVISIONING_PROFILE_SPECIFIER_$(DEVELOPMENT_TEAM)_$(TARGET_NAME:c99extidentifier))
 
 // Baseline information
 SDKROOT = iphoneos

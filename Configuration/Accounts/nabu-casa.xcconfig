@@ -21,12 +21,15 @@ ENABLE_CARPLAY_QMQYCKL255 = 1
 // Release (App Store / Developer ID) profiles, named "<prefix> - <target>"
 APP_STORE_PROFILE_PREFIX = iOS App Store
 MAC_DEV_ID_PROFILE_PREFIX = Mac Dev ID
+TVOS_APP_STORE_PROFILE_PREFIX = tvOS App Store
 
 // Debug profiles for targets that need manual signing on device
 CODE_SIGN_STYLE_QMQYCKL255_App = Manual
 CODE_SIGN_STYLE_QMQYCKL255_Extensions_PushProvider = Manual
 PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_App = Local Developer: Main App
 PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_Extensions_PushProvider = Local Developer: Push Provider
+CODE_SIGN_STYLE_QMQYCKL255_TVApp = Manual
+PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_TVApp = Local Developer: TV App
 
 // Account-specific files, relative to the repository root
 PROVISIONING_PROFILES_DIR = Configuration/Provisioning/nabu-casa
