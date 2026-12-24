@@ -20,14 +20,16 @@ struct NativeHomeSheetView: View {
                 showsMenu: false,
                 isSheetRoot: true
             ) {
-                closeButton
+                barItems(for: sheet.route)
             }
             .navigationDestination(for: String.self) { route in
                 NativeHomeDestinationView(viewModel: viewModel, route: route, isHomeRoot: false, showsMenu: false) {
-                    closeButton
+                    barItems(for: route)
                 }
             }
         }
+        .environment(\.dashboardBarHasLeadingItems, true)
+        .nativeHomeThemeRebuild(viewModel)
         .nativeHomeEnvironment(viewModel)
         .environment(\.dashboardTransitionNamespace, transitionNamespace)
         .environment(\.dashboardStatusMessage, viewModel.statusMessage)
@@ -46,11 +48,20 @@ struct NativeHomeSheetView: View {
         }
     }
 
+    /// The way out of the sheet, first in the bar, and at its other end the editor of the area a
+    /// screen of it shows.
     @ToolbarContentBuilder
-    private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+    private func barItems(for route: String) -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
             CloseButton(alternativeAction: { viewModel.router.areaSheet = nil })
                 .tint(.primary)
+        }
+        if NativeHomePath.areaId(forViewPath: route) != nil, let title = viewModel.editTitle(forViewPath: route) {
+            ToolbarItem(placement: .topBarTrailing) {
+                NativeHomeBarActionButton(action: .edit, title: title) {
+                    viewModel.edit(viewPath: route)
+                }
+            }
         }
     }
 }

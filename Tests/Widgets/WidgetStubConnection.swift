@@ -28,6 +28,8 @@ final class WidgetStubConnection: HAConnection {
     private let lock = NSLock()
     private var sentRequests: [HARequest] = []
     private var subscribedRequests: [HARequest] = []
+    private var heldCommands: Set<String> = []
+    private var heldAnswers: [() -> Void] = []
     private let respond: Responder
     private let subscriptionResponder: SubscriptionResponder
     private let subscriptionQueue: DispatchQueue?
@@ -64,6 +66,25 @@ final class WidgetStubConnection: HAConnection {
         sent.map(\.type.command)
     }
 
+    /// Keeps the answers to a command back until ``release()``, as a slow server does.
+    func hold(_ command: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        heldCommands.insert(command)
+    }
+
+    /// Gives the answers that were kept back, and answers at once again.
+    func release() {
+        lock.lock()
+        let answers = heldAnswers
+        heldAnswers = []
+        heldCommands = []
+        lock.unlock()
+        for answer in answers {
+            answer()
+        }
+    }
+
     func connect() {}
 
     func disconnect() {}
@@ -72,8 +93,14 @@ final class WidgetStubConnection: HAConnection {
     func send(_ request: HARequest, completion: @escaping RequestCompletion) -> HACancellable {
         lock.lock()
         sentRequests.append(request)
+        let isHeld = heldCommands.contains(request.type.command)
+        if isHeld {
+            heldAnswers.append { [respond] in completion(respond(request)) }
+        }
         lock.unlock()
-        completion(respond(request))
+        if !isHeld {
+            completion(respond(request))
+        }
         return HAMockCancellable {}
     }
 

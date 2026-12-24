@@ -42,6 +42,13 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
             if let page = NativeSettingsPage(route: route) {
                 // One of the settings' pages, drawn the way the app's settings are.
                 NativeSettingsPageView(viewModel: viewModel, page: page, isPushed: !isSheetRoot)
+                    .toolbar {
+                        // At the root of a sheet, a page that draws no way out of its own is
+                        // given the sheet's.
+                        if isSheetRoot, page.needsTheSheetsWayOut {
+                            barItems
+                        }
+                    }
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
                     viewModel: viewModel,
@@ -68,8 +75,9 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                         NativeHomeMenuItem(
                             viewModel: viewModel,
                             editTitle: isHomeRoot ? viewModel.editTitle(forViewPath: route) : nil,
-                            onEdit: { viewModel.edit() },
-                            notificationsSourceID: notificationsSourceID
+                            onEdit: { viewModel.edit(viewPath: route) },
+                            notificationsSourceID: notificationsSourceID,
+                            offersAdding: isHomeRoot
                         )
                     }
                 }

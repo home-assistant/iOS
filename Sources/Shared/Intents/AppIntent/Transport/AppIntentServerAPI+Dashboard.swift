@@ -17,16 +17,20 @@ public extension AppIntentServerAPI {
 
     /// Sends one command and hands back the server's reply as JSON text.
     ///
-    /// - Parameter data: the command's own fields, beside its type.
+    /// - Parameters:
+    ///   - data: the command's own fields, beside its type.
+    ///   - timeout: how long the reply is waited for, when the command can take longer than the
+    ///     others (the Supervisor installing an app).
     static func reply(
         to command: DashboardServerCommand,
         on server: Server,
-        data: [String: Any] = [:]
+        data: [String: Any] = [:],
+        timeout: TimeInterval? = nil
     ) async throws -> String {
         #if os(watchOS)
         throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
         #else
-        try await jsonText(from: send(command, on: server, data: data))
+        try await jsonText(from: send(command, on: server, data: data, timeout: timeout))
         #endif
     }
 
@@ -51,13 +55,14 @@ public extension AppIntentServerAPI {
     /// The request a command is sent as. A change is not sent again after a reconnection, which
     /// could make it twice (see ``DashboardServerCommand/changesServer``).
     static func request(for command: DashboardServerCommand, data: [String: Any]) -> HARequest {
-        HARequest(type: .webSocket(command.rawValue), data: data, shouldRetry: !command.changesServer)
+        HARequest(type: .webSocket(command.rawValue), data: data, shouldRetry: !command.changesServer(fields: data))
     }
 
     static func send(
         _ command: DashboardServerCommand,
         on server: Server,
-        data: [String: Any]
+        data: [String: Any],
+        timeout: TimeInterval? = nil
     ) async throws -> HAData {
         guard let connection = Current.api(for: server)?.connection else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.noServer)
@@ -68,7 +73,7 @@ public extension AppIntentServerAPI {
             connection.send(Self.request(for: command, data: data))
         }
         do {
-            return try await request.promise.asyncValue(timeout: dashboardRequestTimeout)
+            return try await request.promise.asyncValue(timeout: timeout ?? dashboardRequestTimeout)
         } catch {
             request.cancel()
             throw error
