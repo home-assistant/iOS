@@ -134,6 +134,16 @@ final class TVHomeModel: ObservableObject {
             return try? await GetDashboardPictureAppIntent(serverId: serverId, cameraEntityId: camera, path: path)
                 .perform().value?.data
         }
+        // A picture picked from the media browser, or uploaded for behind a dashboard.
+        context.resolveMediaAddress = { contentId in
+            let data = (try? JSONEncoder().encode(["media_content_id": contentId])) ?? Data()
+            let reply = try? await BrowseMediaAppIntent(
+                serverId: serverId,
+                command: .resolveMediaSource,
+                dataJSON: String(decoding: data, as: UTF8.self)
+            ).perform().value
+            return HADashboardValue(jsonText: reply ?? nil).flatMap(ResolvedMedia.init(value:))?.url
+        }
         let client = DashboardCardClient(serverId: serverId) { server.connection }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
@@ -635,6 +645,14 @@ final class TVHomeModel: ObservableObject {
             lastViews[route] = view
         }
         return view
+    }
+
+    /// What is behind every view of a page's dashboard that has nothing of its own.
+    func background(for route: TVRoute) -> HADashboardBackground? {
+        switch route {
+        case .home: home?.background
+        case let .dashboard(urlPath, _): userDashboards.first { $0.urlPath == urlPath }?.dashboard.background
+        }
     }
 
     private func currentView(for route: TVRoute) -> HADashboardView? {
