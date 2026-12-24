@@ -22,7 +22,8 @@ struct NativeConfigPageTests {
         ("/config/script", .scripts),
         ("/config/helpers", .helpers),
         ("/config/helpers?historyBack=1", .helpers),
-        ("/config/logs#latest", .logs),
+        ("/config/system#top", .system),
+        ("/config/tools", .tools),
     ])
     func anAddressIsThePageTheFrontendShowsThere(address: String, page: NativeConfigPage) {
         #expect(NativeConfigPage(address: address) == page)
@@ -47,6 +48,26 @@ struct NativeConfigPageTests {
         "/config/person",
         "/config/zone",
         "/config/users",
+        // The system's pages, the developer tools' tabs and the discovery browsers are the kit's too.
+        "/config/general",
+        "/config/logs",
+        "/config/network",
+        "/config/storage",
+        "/config/hardware",
+        "/config/backup",
+        "/config/backup/backups",
+        "/config/tools/state",
+        "/developer-tools/service",
+        "/config/tools/template",
+        "/config/tools/event",
+        "/config/tools/statistics",
+        // So are the automation, script and scene editors, the traces and the blueprints.
+        "/config/automation/edit/1700000000001",
+        "/config/script/trace/good_night",
+        "/config/blueprint/dashboard",
+        // So are the voice assistants' pages.
+        "/config/voice-assistants",
+        "/config/voice-assistants/expose",
     ])
     func anyOtherAddressIsNoneOfThem(address: String) {
         #expect(NativeConfigPage(address: address) == nil)
@@ -54,7 +75,7 @@ struct NativeConfigPageTests {
 
     @Test(arguments: [
         NativeConfigPage.updates, .repairs, .devices, .entities, .integrations, .automations, .scenes, .scripts,
-        .helpers, .system, .voiceAssistants, .toolsStates,
+        .helpers, .system, .tools, .toolsYAML, .toolsAssist,
     ])
     func aPageComesBackFromItsRouteAndItsAddress(page: NativeConfigPage) {
         #expect(NativeConfigPage(route: page.route) == page)
@@ -77,13 +98,9 @@ struct NativeConfigPageTests {
     }
 
     @Test func aPageIsFoundByTheFrontendsOtherAddressesForIt() {
-        #expect(NativeConfigPage(address: "/config/logs?filter=hue") == .logs)
+        #expect(NativeConfigPage(address: "/config/updates?filter=hue") == .updates)
         #expect(NativeConfigPage(address: "/config/system/") == .system)
-        #expect(NativeConfigPage(address: "/config/backup/overview") == .backups)
-        #expect(NativeConfigPage(address: "/config/voice-assistants/expose") == .voiceAssistants)
-        #expect(NativeConfigPage(address: "/developer-tools/state") == .toolsStates)
-        #expect(NativeConfigPage(address: "/developer-tools/service") == .toolsActions)
-        #expect(NativeConfigPage(address: "/config/tools/template") == .toolsTemplate)
+        #expect(NativeConfigPage(address: "/developer-tools") == .tools)
         #expect(NativeConfigPage(address: "/developer-tools/yaml") == .toolsYAML)
         #expect(NativeConfigPage(address: "/config/tools/assist") == .toolsAssist)
         #expect(NativeConfigPage(address: "/config/tools/action-history") == nil)
@@ -101,7 +118,7 @@ struct NativeConfigPageTests {
             try? await Task.sleep(for: .milliseconds(5))
         }
 
-        #expect(router.path == [NativeConfigPage.toolsTemplate.route])
+        #expect(router.path == [NativeSettingsPage.system(.toolsTemplate).route])
         #expect(router.unsupportedAction == nil)
         withExtendedLifetime(dataSource) {}
     }

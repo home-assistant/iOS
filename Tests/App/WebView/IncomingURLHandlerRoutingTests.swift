@@ -734,6 +734,24 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    /// The handler is made for one link and let go of: it still opens Safari once there is a frontend.
+    @Test func aMyLinkOpensTheWebsiteWhenTheFrontendTurnsOutToBeTheWebOne() async throws {
+        try await withHarness { harness in
+            let url = try #require(URL(string: "https://my.home-assistant.io/redirect/config_energy/"))
+            do {
+                let handler = IncomingURLHandler(coordinator: harness.coordinator)
+                handler.isNativeHomeEnabled = { true }
+                #expect(handler.handle(url: url))
+            }
+            #expect(harness.coordinator.presentedViewControllers.isEmpty)
+
+            let opened = await waitUntil {
+                harness.coordinator.presentedViewControllers.contains { $0 is SFSafariViewController }
+            }
+            #expect(opened)
+        }
+    }
+
     @Test func anUnhandledActivityOpensAMyLinkAndIgnoresAnythingElse() async throws {
         try await withHarness { harness in
             let other = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)

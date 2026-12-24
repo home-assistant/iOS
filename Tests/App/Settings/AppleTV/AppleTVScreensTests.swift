@@ -159,6 +159,7 @@ struct AppleTVScreensTests {
         await screen.waitUntil { screen.alert != nil }
         #expect(screen.alert?.message == AppleTVSignInError.refused.localizedDescription)
         await screen.tapAlertButton(L10n.okLabel)
+        await screen.waitUntil { model.error == nil }
         #expect(model.error == nil)
     }
 

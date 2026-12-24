@@ -4,6 +4,7 @@ extension DashboardStrings {
     /// The dashboards' own words in the user's language, from the app's translations.
     static var app: DashboardStrings {
         var strings = DashboardStrings()
+        strings.navigation = .app
         strings.ok = L10n.okLabel
         strings.cancel = L10n.cancelLabel
         strings.confirmAction = { L10n.NativeHome.Confirmation.action($0) }

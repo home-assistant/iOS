@@ -17,6 +17,13 @@ struct NativeHomeWordsTests {
         #expect(first === second)
         #expect(first.panel === second.panel)
         #expect(first.registries === second.registries)
+        #expect(first.systemPages === second.systemPages)
+        #expect(first.dashboards === second.dashboards)
+        #expect(first.automations === second.automations)
+        #expect(first.voice === second.voice)
+        #expect(first.integrations === second.integrations)
+        #expect(first.apps === second.apps)
+        #expect(first.homeEditing === second.homeEditing)
         #expect(!first.showsTranslationKeys)
     }
 
@@ -39,6 +46,9 @@ struct NativeHomeWordsTests {
 
         #expect(words.panel.startup.details == DashboardPanelStrings.app.startup.details)
         #expect(words.registries.save == RegistriesStrings.app.save)
+        #expect(words.voice.title == DashboardVoiceStrings.app.title)
+        #expect(words.systemPages === DashboardSystemPagesStrings.app)
+        #expect(words.apps === DashboardAppsStrings.app)
     }
 
     /// The app has no words for the device classes: the server's translations do.
