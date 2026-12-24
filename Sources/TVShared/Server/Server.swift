@@ -30,12 +30,25 @@ public final class Server {
         transport: HAAuthTransport = HAURLSessionAuthTransport()
     ) {
         let address = address ?? ServerAddress(urls: info.urls)
+        // The redirect URI only matters to a login, which is the phone's.
+        let api = HAAuthAPI(client: HAAuthClient(clientID: info.clientID, redirectURI: ""), transport: transport)
         let tokens = HATokenManager(
-            serverURL: { address.current },
-            // The redirect URI only matters to a login, which is the phone's.
-            client: HAAuthClient(clientID: info.clientID, redirectURI: ""),
             store: tokenStore,
-            transport: transport
+            refresh: { token in
+                // Everyone waits for the same renewal, so one sent to an address that is of no use from
+                // here would hold all of them up until it times out.
+                await address.resolve()
+                guard let url = address.current else {
+                    throw HATokenError.serverURLUnavailable
+                }
+                return try await api.refresh(token, serverURL: url)
+            },
+            revoke: { token in
+                guard let url = address.current else {
+                    return
+                }
+                await api.revoke(refreshToken: token.refreshToken, serverURL: url)
+            }
         )
         self.identifier = identifier
         self.info = info
@@ -46,7 +59,8 @@ public final class Server {
             configuration: HAConnectionConfiguration(
                 connectionInfo: { address.current.flatMap { try? HAConnectionInfo(url: $0) } },
                 fetchAuthToken: { completion in
-                    Task {
+                    // The connection takes the answer on the main thread only, and stops the app otherwise.
+                    Task { @MainActor in
                         do {
                             let token = try await tokens.validToken()
                             completion(.success(token.accessToken))
