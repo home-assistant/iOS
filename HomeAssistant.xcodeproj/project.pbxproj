@@ -853,6 +853,8 @@
 				AppIntents/Dashboard/RegistriesRESTRefusal.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
+				AppIntents/Dashboard/SystemPagesAppIntent.swift,
+				AppIntents/Dashboard/SystemPagesRESTAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 				AppIntents/Dashboard/UpdateEntityRegistryEntryAppIntent.swift,
 				AppIntents/EntityState/EntityStateSnippetView.swift,

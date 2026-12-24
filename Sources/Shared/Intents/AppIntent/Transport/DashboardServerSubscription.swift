@@ -26,4 +26,16 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     /// How far the server's startup has come: the step it is in, the integrations set up and the
     /// ones being set up, again whenever that changes. A server from before 2026.12 refuses it.
     case bootstrapProgress = "subscribe_bootstrap_progress"
+    /// What the backup manager does, step by step.
+    case backupEvents = "backup/subscribe_events"
+    /// The log lines an integration writes, as they come.
+    case integrationLog = "system_log/subscribe_raw"
+    /// What each integration says of its health: what is known at once, then each check as it ends.
+    case systemHealth = "system_health/info"
+    /// How busy the processor and the memory are, every few seconds.
+    case systemStatus = "hardware/subscribe_system_status"
+    /// What DHCP, SSDP and Zeroconf saw on the network, as it is seen.
+    case dhcpDiscovery = "dhcp/subscribe_discovery"
+    case ssdpDiscovery = "ssdp/subscribe_discovery"
+    case zeroconfDiscovery = "zeroconf/subscribe_discovery"
 }

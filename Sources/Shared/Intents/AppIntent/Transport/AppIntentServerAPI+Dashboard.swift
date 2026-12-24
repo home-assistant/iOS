@@ -51,7 +51,7 @@ public extension AppIntentServerAPI {
     /// The request a command is sent as. A change is not sent again after a reconnection, which
     /// could make it twice (see ``DashboardServerCommand/changesServer``).
     static func request(for command: DashboardServerCommand, data: [String: Any]) -> HARequest {
-        HARequest(type: .webSocket(command.rawValue), data: data, shouldRetry: !command.changesServer)
+        HARequest(type: .webSocket(command.rawValue), data: data, shouldRetry: !command.changesServer(fields: data))
     }
 
     static func send(

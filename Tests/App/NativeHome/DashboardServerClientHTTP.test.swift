@@ -34,6 +34,81 @@ struct DashboardServerClientHTTPTests {
         try await body()
     }
 
+    // MARK: - The system's pages
+
+    @Test func theSystemPagesLogFileIsItsText() async throws {
+        let stub = install()
+        try await withStub("/api/error_log", { _ in
+            HTTPStubsResponse(data: Data("2026-12-22 ERROR boom".utf8), statusCode: 200, headers: nil)
+        }) {
+            let log = try await stub.client.systemPages(.errorLog).get()
+            #expect(log == .string("2026-12-22 ERROR boom"))
+        }
+    }
+
+    @Test func aSupervisorsLogIsAskedForItsLastLines() async throws {
+        let stub = install()
+        var query: String?
+        try await withStub("/api/hassio/addons/core_ssh/logs/boots/-1", { request in
+            query = request.url?.query
+            return HTTPStubsResponse(data: Data("line".utf8), statusCode: 200, headers: nil)
+        }) {
+            let log = try await stub.client.systemPages(.supervisorLog(provider: "core_ssh", lines: 500, boot: -1))
+                .get()
+            #expect(log == .string("line"))
+        }
+        #expect(query == "lines=500")
+    }
+
+    @Test func aStateIsSetByPostingItWithItsAttributes() async throws {
+        let stub = install()
+        var method: String?
+        var body: [String: Any]?
+        try await withStub("/api/states/sensor.outside", { request in
+            method = request.httpMethod
+            body = (request.httpBody ?? request.ohhttpStubs_httpBody)
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            return HTTPStubsResponse(
+                jsonObject: ["entity_id": "sensor.outside", "state": "21"],
+                statusCode: 200,
+                headers: nil
+            )
+        }) {
+            let reply = try await stub.client.systemPages(
+                .setState(entityId: "sensor.outside", state: "21", attributes: ["unit_of_measurement": "°C"])
+            ).get()
+            #expect(reply["state"] == "21")
+        }
+        #expect(method == "POST")
+        #expect(body?["state"] as? String == "21")
+        #expect((body?["attributes"] as? [String: Any])?["unit_of_measurement"] as? String == "°C")
+    }
+
+    @Test func aRefusedRESTRequestComesBackWithItsStatusAndTheServersWords() async {
+        let stub = install()
+        await withStub("/api/states/sensor.outside", { _ in
+            HTTPStubsResponse(jsonObject: ["message": "Invalid state specified."], statusCode: 400, headers: nil)
+        }) {
+            let result = await stub.client.systemPages(.setState(
+                entityId: "sensor.outside",
+                state: "21",
+                attributes: [:]
+            ))
+            #expect(result == .failure(SystemPagesServerError(code: "400", message: "Invalid state specified.")))
+        }
+    }
+
+    /// A path the pages do not write is not sent at all: the intent refuses it.
+    @Test func aStateOfSomethingThatIsNoEntityIsNotSent() async {
+        let stub = install()
+        let result = await stub.client.systemPages(.setState(entityId: "../config", state: "x", attributes: [:]))
+        guard case let .failure(error) = result else {
+            Issue.record("Expected a refusal, got \(result)")
+            return
+        }
+        #expect(error.code == nil)
+    }
+
     // MARK: - System
 
     @Test func theLogFileIsItsText() async throws {

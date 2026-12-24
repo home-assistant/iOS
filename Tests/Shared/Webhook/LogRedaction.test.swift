@@ -207,6 +207,37 @@ struct LogRedactionTests {
         )
         let created = #"Sending: {"id":9,"password":"hunter2","type":"config\/auth_provider\/homeassistant\/create"}"#
         #expect(!LogRedaction.redactCredentials(created).contains("hunter2"))
+        let network = #"{"wifi":{"auth":"wpa-psk","psk":"hunter2","ssid":"Home"}}"#
+        #expect(
+            LogRedaction.redactCredentials(network)
+                == #"{"wifi":{"auth":"wpa-psk","psk":"<redacted>","ssid":"Home"}}"#
+        )
+    }
+
+    /// A backup's download carries the key that decrypts it in its path, which never reaches a
+    /// log: neither when the path is sent to be signed nor when it comes back signed.
+    @Test func aPasswordInAPathsQueryIsAlwaysRedacted() {
+        let sent = #"Sending: {"id":7,"path":"\/api\/backup\/download\/abc?agent_id=backup.local&password=KEY-12&34","#
+            + #""type":"auth\/sign_path"}"#
+        #expect(
+            LogRedaction.redactCredentials(sent) ==
+                #"Sending: {"id":7,"path":"\/api\/backup\/download\/abc?agent_id=backup.local&password=<redacted>","#
+                + #""type":"auth\/sign_path"}"#
+        )
+        let signed =
+            #"Received: {"path":"/api/backup/download/abc?agent_id=backup.local&password=KEY-1234&authSig=ey.J"}"#
+        #expect(
+            LogRedaction.redactCredentials(signed) ==
+                #"Received: {"path":"/api/backup/download/abc?agent_id=backup.local&password=<redacted>"}"#
+        )
+        // The key can hold what the signature starts with.
+        let odd = #"Sending: {"path":"\/api\/backup\/download\/abc?password=KEY&authSig=12","type":"auth\/sign_path"}"#
+        #expect(
+            LogRedaction.redactCredentials(odd) ==
+                #"Sending: {"path":"\/api\/backup\/download\/abc?password=<redacted>","type":"auth\/sign_path"}"#
+        )
+        #expect(!LogRedaction.redactCredentials("GET /x?password=KEY-1234").contains("KEY-1234"))
+        #expect(LogRedaction.redactCredentials("GET /x?password=KEY-1234") == "GET /x?password=<redacted>")
     }
 
     @Test func linesWithoutPasswordsAreLeftAlone() {
@@ -222,6 +253,15 @@ struct LogRedactionTests {
         let line = #"Sending: {"id":9,"type":""# + type + #"","value":"hunter2"}"#
 
         #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(command.rawValue) <redacted>")
+    }
+
+    /// The Supervisor's settings hold passwords under names of their own: what is asked of it is
+    /// logged, what it is given is not.
+    @Test func ofARequestToTheSupervisorOnlyTheEndpointIsLogged() {
+        let line = #"Sending: {"data":{"options":{"pin":"hunter2"}},"endpoint":"\/addons\/core_ssh\/options","id":5,"#
+            + #""method":"post","type":"supervisor\/api"}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 5 supervisor/api /addons/core_ssh/options <redacted>")
     }
 
     @Test func aMessageThatOnlyNamesSuchACommandIsLogged() {

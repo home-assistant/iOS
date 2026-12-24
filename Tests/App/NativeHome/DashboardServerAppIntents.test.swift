@@ -30,7 +30,7 @@ struct DashboardServerAppIntentsTests {
             IgnoreConfigFlowAppIntent(), IgnoreRepairsIssueAppIntent(), MoveTodoItemAppIntent(),
             PerformDashboardActionAppIntent(), ProfileAppIntent(), RecorderStatisticsAppIntent(),
             RegistriesAppIntent(), RegistriesRESTAppIntent(), RemoveEntityRegistryEntryAppIntent(),
-            SystemAppIntent(), ToggleDashboardEntityAppIntent(),
+            SystemAppIntent(), SystemPagesAppIntent(), SystemPagesRESTAppIntent(), ToggleDashboardEntityAppIntent(),
             UpdateEntityRegistryEntryAppIntent(),
         ]
         for intent in intents {
@@ -231,6 +231,49 @@ struct DashboardServerAppIntentsTests {
         }
         await #expect(throws: ShortcutAppIntentError.self) {
             try await RegistriesRESTAppIntent(serverId: id, method: "POST", path: "image/upload").perform()
+        }
+        // The system's pages' intents send no other page's command, nothing to the Supervisor or
+        // as an action that the pages do not, no path signed that is not a download of theirs,
+        // and nothing over REST to a path that is not one of their own.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .changePassword, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .backupInfo, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(
+                serverId: id,
+                command: .supervisorAPI,
+                dataJSON: #"{"endpoint":"/core/restart","method":"post"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(
+                serverId: id,
+                command: .callService,
+                dataJSON: #"{"domain":"homeassistant","service":"stop"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesAppIntent(serverId: id, command: .signPath, dataJSON: #"{"path":"/api/states"}"#)
+                .perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "/api/services/homeassistant/restart",
+                bodyJSON: "{}"
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "/api/states/sensor.outside",
+                bodyJSON: #"{"state":21}"#
+            ).perform()
         }
         #expect(stub.sentCommands.isEmpty)
     }
