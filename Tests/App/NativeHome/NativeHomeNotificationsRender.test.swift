@@ -114,6 +114,29 @@ struct NativeHomeNotificationsRenderTests {
         #expect(viewModel.router.assist != nil)
     }
 
+    /// Where the bars are in a column at the side, the system's menu would be there: Assist and the
+    /// editor are in one of the page's own, beside the "+".
+    @available(iOS 27.0, *)
+    @Test func overAVerticalBarAssistAndTheEditorAreInAMenuOfThePage() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        var edits = 0
+        let driver = await SwiftUIScreenDriver.show(
+            BarHost(viewModel: viewModel, sourceID: "bell", tabBarHasSearch: true, onEdit: { edits += 1 })
+                .environment(\.nativeHomeHasVerticalBar, true),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let menu = try #require(driver.menuButtonsInViewOrder.first)
+        let titles = await driver.menuItemTitles(of: menu)
+        #expect(titles == [L10n.NativeHome.Menu.assist, "Edit overview"])
+        await #expect(driver.chooseMenuItem("Edit overview", in: menu))
+        #expect(edits == 1)
+        await #expect(driver.overflowMenuActions().isEmpty)
+    }
+
     /// A bar that starts with a close button has less room, and the search is in the menu as well.
     @available(iOS 27.0, *)
     @Test func onANarrowScreenWithACloseButtonTheSearchIsInTheOverflowMenuToo() async throws {
