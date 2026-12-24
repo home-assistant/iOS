@@ -12,20 +12,26 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         let pushToken: String?
     }
 
+    struct Cancellation {
+        let identifier: WebhookResponseIdentifier
+        let predicate: (WebhookRequest) -> Bool
+    }
+
     private let lock = NSLock()
     private var recorded: [Sent] = []
-    private var _ephemeralError: (any Error)?
+    private var cancellations: [Cancellation] = []
+    private var _sendError: (any Error)?
 
-    var ephemeralError: (any Error)? {
+    var sendError: (any Error)? {
         get {
             lock.lock()
             defer { lock.unlock() }
-            return _ephemeralError
+            return _sendError
         }
         set {
             lock.lock()
             defer { lock.unlock() }
-            _ephemeralError = newValue
+            _sendError = newValue
         }
     }
 
@@ -33,6 +39,35 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return recorded
+    }
+
+    func didCancel(identifier: WebhookResponseIdentifier, forTag tag: String) -> Bool {
+        let probe = WebhookRequest(type: "live_activity_token", data: ["tag": tag])
+        lock.lock()
+        let copy = cancellations
+        lock.unlock()
+        return copy.contains { $0.identifier == identifier && $0.predicate(probe) }
+    }
+
+    override func send(
+        identifier: WebhookResponseIdentifier = .unhandled,
+        server: Server,
+        request: WebhookRequest
+    ) -> Promise<Void> {
+        record(passive: false, server: server, request: request)
+        if let error = sendError {
+            return .init(error: error)
+        }
+        return .value(())
+    }
+
+    override func cancelPending(
+        identifier: WebhookResponseIdentifier,
+        matching predicate: @escaping (WebhookRequest) -> Bool
+    ) {
+        lock.lock()
+        cancellations.append(Cancellation(identifier: identifier, predicate: predicate))
+        lock.unlock()
     }
 
     override func sendPassive(
@@ -46,9 +81,6 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
 
     override func sendEphemeral(server: Server, request: WebhookRequest) -> Promise<Void> {
         record(passive: false, server: server, request: request)
-        if let error = ephemeralError {
-            return .init(error: error)
-        }
         return .value(())
     }
 
@@ -58,9 +90,6 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         overrideURL: URL? = nil
     ) -> Promise<ResponseType> {
         record(passive: false, server: server, request: request)
-        if let error = ephemeralError {
-            return .init(error: error)
-        }
         guard let value = () as? ResponseType else { return .init(error: PMKError.badInput) }
         return .value(value)
     }

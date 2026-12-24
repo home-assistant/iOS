@@ -386,5 +386,26 @@ final class LiveActivityContractTests: XCTestCase {
         ]
         XCTAssertNoThrow(try hang(manager.handle(payload)))
     }
+
+    func testWebhookResponseLiveActivityReplacesMatchingTagOnly() {
+        let tokenA1 = WebhookRequest(
+            type: "live_activity_token",
+            data: ["tag": "timer", "push_token": "old"]
+        )
+        let tokenA2 = WebhookRequest(
+            type: "live_activity_token",
+            data: ["tag": "timer", "push_token": "new"]
+        )
+        let tokenB = WebhookRequest(
+            type: "live_activity_token",
+            data: ["tag": "other", "push_token": "other"]
+        )
+        let noTag = WebhookRequest(type: "live_activity_token", data: [:])
+
+        XCTAssertTrue(WebhookResponseLiveActivity.shouldReplace(request: tokenA2, with: tokenA1))
+        XCTAssertFalse(WebhookResponseLiveActivity.shouldReplace(request: tokenB, with: tokenA1))
+        XCTAssertFalse(WebhookResponseLiveActivity.shouldReplace(request: noTag, with: tokenA1))
+        XCTAssertEqual(WebhookResponseIdentifier.liveActivity.rawValue, "liveActivity")
+    }
 }
 #endif

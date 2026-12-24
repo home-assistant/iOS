@@ -117,6 +117,7 @@ public class WebhookManager: NSObject {
         }
 
         register(responseHandler: WebhookResponseUnhandled.self, for: .unhandled)
+        register(responseHandler: WebhookResponseLiveActivity.self, for: .liveActivity)
     }
 
     func register(
@@ -497,6 +498,40 @@ public class WebhookManager: NSObject {
         }
 
         return promise
+    }
+
+    /// Cancels any in-flight or queued requests for `identifier` whose persisted request satisfies
+    /// `predicate`, across both the regular and background sessions.
+    public func cancelPending(
+        identifier: WebhookResponseIdentifier,
+        matching predicate: @escaping (WebhookRequest) -> Bool
+    ) {
+        let cancelMatching = { [self] (session: WebhookSessionInfo, tasks: [URLSessionTask]) in
+            for task in tasks {
+                guard let persisted = task.webhookPersisted,
+                      persisted.identifier == identifier,
+                      predicate(persisted.request) else {
+                    continue
+                }
+                let taskKey = TaskKey(sessionInfo: session, task: task)
+                resolverForTask.removeValue(forKey: taskKey)?.reject(WebhookError.replaced)
+                task.cancel()
+            }
+        }
+        dataQueue.async { [self] in
+            let regular = currentRegularSessionInfo
+            let background = currentBackgroundSessionInfo
+            regular.session.getAllTasks { [self] tasks in
+                dataQueue.async {
+                    cancelMatching(regular, tasks)
+                }
+            }
+            background.session.getAllTasks { [self] tasks in
+                dataQueue.async {
+                    cancelMatching(background, tasks)
+                }
+            }
+        }
     }
 
     private func heldBack(_ request: WebhookRequest, to server: Server) -> Promise<Void>? {

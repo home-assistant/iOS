@@ -81,10 +81,6 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// are given a 12-hour TTL to match the Dynamic Island cap.
     static let pushTokenTimeToLive: TimeInterval = 12 * 60 * 60
 
-    /// Maximum time to wait for an immediate `sendEphemeral` token upload before falling back to
-    /// `sendPassive`, leaving enough background execution budget to hand off the retry task.
-    static let immediateTokenTimeout: TimeInterval = 10
-
     /// Webhook type for reporting that a Live Activity was dismissed.
     static let webhookTypeDismissed = "live_activity_dismissed"
     /// Keys in the dismissed webhook request data dictionary.
@@ -112,10 +108,22 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// Persistent home of the push-to-start token; Keychain in the app, in-memory in tests.
     private let pushToStartTokenStore: LiveActivityPushToStartTokenStore
 
+    /// Persistent store for tags Core currently holds a per-activity token for.
+    private let reportedTokenDefaults: UserDefaults?
+
+    /// Reads an activity's current push token; injectable so tests can drive adoption/reattach paths.
+    private let currentPushToken: @Sendable (Activity<HALiveActivityAttributes>) -> Data?
+
     // MARK: - Init
 
-    public init(pushToStartTokenStore: LiveActivityPushToStartTokenStore = .keychain) {
+    public init(
+        pushToStartTokenStore: LiveActivityPushToStartTokenStore = .keychain,
+        reportedTokenDefaults: UserDefaults? = UserDefaults(suiteName: AppConstants.AppGroupID),
+        currentPushToken: @escaping @Sendable (Activity<HALiveActivityAttributes>) -> Data? = { $0.pushToken }
+    ) {
         self.pushToStartTokenStore = pushToStartTokenStore
+        self.reportedTokenDefaults = reportedTokenDefaults
+        self.currentPushToken = currentPushToken
     }
 
     // MARK: - Reservation (internal — called within actor context)
@@ -154,6 +162,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         let entry = entries.removeValue(forKey: id)
         entry?.observationTask.cancel()
         unreachableWarnedTags.remove(id)
+        Self.cancelPendingTokenUploads(forTag: id)
         return entry
     }
 
@@ -265,6 +274,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         }
 
         // Fallback: check system list in case we lost track
+        Self.cancelPendingTokenUploads(forTag: tag)
         if let live = Activity<HALiveActivityAttributes>.activities
             .first(where: { $0.attributes.tag == tag }) {
             await live.end(nil, dismissalPolicy: dismissalPolicy)
@@ -299,7 +309,10 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
         for (tag, winner) in winners {
             if let existing = entries[tag] {
-                guard existing.activity.id != winner.id else { continue } // already tracking the winner
+                guard existing.activity.id != winner.id else {
+                    retryUnreportedTokenIfNeeded(for: winner, tag: tag)
+                    continue
+                }
                 existing.observationTask.cancel()
                 await existing.activity.end(nil, dismissalPolicy: .immediate)
             }
@@ -308,6 +321,18 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         }
         await releaseStaleTokens(runningTags: runningTags)
         syncPushToStartToken()
+    }
+
+    /// Retry reporting the current push token in a separate task when an earlier report failed
+    /// (e.g. server was unreachable) so `reattach()` never blocks on a slow or offline upload.
+    private func retryUnreportedTokenIfNeeded(for activity: Activity<HALiveActivityAttributes>, tag: String) {
+        guard !hasReportedToken(forTag: tag),
+              let tokenData = currentPushToken(activity),
+              !tokenData.isEmpty else { return }
+        let tokenHex = Self.hexString(tokenData)
+        Task {
+            await self.reportPushToken(tokenHex, for: activity)
+        }
     }
 
     /// End a duplicate Live Activity. If we are already tracking it, cancel its observation and drop
@@ -486,12 +511,13 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     // MARK: - Private — Observation
 
     private func makeObservationTask(for activity: Activity<HALiveActivityAttributes>) -> Task<Void, Never> {
-        Task {
+        let initialToken = currentPushToken(activity)
+        return Task {
             await withTaskGroup(of: Void.self) { group in
                 // Observe push token updates — report any current token first, then subsequent rotations.
                 group.addTask {
                     await self.observePushTokens(
-                        initialToken: activity.pushToken,
+                        initialToken: initialToken,
                         updates: activity.pushTokenUpdates,
                         for: activity
                     )
@@ -521,32 +547,39 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
     /// Reports `initialToken` (if ActivityKit already issued one before observation attached — e.g.
     /// a push-to-start activity created while the app was closed) and then consumes `updates`.
-    /// Deduplicates consecutive identical tokens so an OS replay on `pushTokenUpdates` does not
-    /// double-send. Internal for tests.
+    /// Each report runs in a replaceable child task so a slow or queued background upload never
+    /// blocks consuming a rotated token, while consecutive identical tokens are deduplicated.
+    /// Internal for tests.
     func observePushTokens<S: AsyncSequence>(
         initialToken: Data?,
         updates: S,
         for activity: Activity<HALiveActivityAttributes>
     ) async where S.Element == Data {
-        var lastReportedTokenHex: String?
+        var lastSubmittedHex: String?
+        var reportTask: Task<Void, Never>?
+        defer { reportTask?.cancel() }
+
+        func submit(_ tokenData: Data) {
+            guard !tokenData.isEmpty else { return }
+            let tokenHex = Self.hexString(tokenData)
+            guard tokenHex != lastSubmittedHex else { return }
+            lastSubmittedHex = tokenHex
+            reportTask?.cancel()
+            Current.Log.verbose("LiveActivityRegistry: reporting push token for tag \(activity.attributes.tag)")
+            reportTask = Task {
+                await self.reportPushToken(tokenHex, for: activity)
+            }
+        }
 
         if let initialToken {
-            lastReportedTokenHex = await reportTokenIfNew(
-                initialToken,
-                lastReported: lastReportedTokenHex,
-                for: activity
-            )
+            submit(initialToken)
         }
 
         guard !Task.isCancelled else { return }
 
         do {
             for try await tokenData in updates {
-                lastReportedTokenHex = await reportTokenIfNew(
-                    tokenData,
-                    lastReported: lastReportedTokenHex,
-                    for: activity
-                )
+                submit(tokenData)
             }
         } catch where !(error is CancellationError) && !Task.isCancelled {
             Current.Log.error(
@@ -555,18 +588,10 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         } catch {
             // Cancellation is expected when the activity is ended or superseded.
         }
-    }
 
-    private func reportTokenIfNew(
-        _ tokenData: Data,
-        lastReported: String?,
-        for activity: Activity<HALiveActivityAttributes>
-    ) async -> String? {
-        guard !tokenData.isEmpty else { return lastReported }
-        let tokenHex = Self.hexString(tokenData)
-        guard tokenHex != lastReported else { return lastReported }
-        Current.Log.verbose("LiveActivityRegistry: reporting push token for tag \(activity.attributes.tag)")
-        return await reportPushToken(tokenHex, for: activity) ? tokenHex : lastReported
+        if !Task.isCancelled {
+            await reportTask?.value
+        }
     }
 
     // MARK: - Private — Webhook Reporting
@@ -635,11 +660,10 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         return true
     }
 
-    /// Deliver a time-critical token report immediately via `sendEphemeral` (which holds a
-    /// background task assertion so background launches can complete the upload). Background
-    /// `URLSession` (`sendPassive`) is always treated as discretionary by iOS when started in the
-    /// background and can defer delivery until Wi-Fi and power are available, so it is used only
-    /// as a retry fallback if the immediate send fails or times out.
+    /// Deliver a time-critical token report via `WebhookManager.send(identifier: .liveActivity, ...)`,
+    /// which sends immediately on the regular session (10 s timeout + background assertion + remote
+    /// URL fallback) when in the background, falls back to the background session only after the
+    /// immediate attempt finishes, and supersedes any older queued upload for the same `(server, tag)`.
     private static func deliverTokenRequest(
         _ request: WebhookRequest,
         to server: Server,
@@ -647,16 +671,22 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     ) async -> Bool {
         guard !Task.isCancelled else { return false }
         do {
-            let promise: Promise<Void> = Current.webhooks.sendEphemeral(server: server, request: request)
-            try await promise.asyncValue(timeout: immediateTokenTimeout)
+            try await Current.webhooks.send(
+                identifier: .liveActivity,
+                server: server,
+                request: request
+            ).asyncValue()
             return true
         } catch {
             guard !Task.isCancelled, !(error is CancellationError), !error.isCancelled else { return false }
-            Current.Log.warning(
-                "LiveActivityRegistry: immediate token report failed for tag \(tag), falling back to passive: \(error)"
-            )
-            Current.webhooks.sendPassive(server: server, request: request).cauterize()
-            return true
+            Current.Log.warning("LiveActivityRegistry: token report failed for tag \(tag): \(error)")
+            return false
+        }
+    }
+
+    private static func cancelPendingTokenUploads(forTag tag: String) {
+        Current.webhooks.cancelPending(identifier: .liveActivity) { request in
+            (request.data as? [String: Any])?["tag"] as? String == tag
         }
     }
 
@@ -705,6 +735,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// Notify HA servers that the Live Activity was dismissed or ended externally.
     /// This allows HA to stop sending APNs updates for this activity.
     private func reportActivityDismissed(tag: String) async {
+        Self.cancelPendingTokenUploads(forTag: tag)
         let request = WebhookRequest(
             type: Self.webhookTypeDismissed,
             data: [
@@ -745,20 +776,24 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         return defaults?.stringArray(forKey: reportedTokenTagsKey)?.contains(tag) == true
     }
 
+    private func hasReportedToken(forTag tag: String) -> Bool {
+        reportedTokenDefaults?.stringArray(forKey: Self.reportedTokenTagsKey)?.contains(tag) == true
+    }
+
     private func reportedTokenTags() -> Set<String> {
-        guard let defaults = UserDefaults(suiteName: AppConstants.AppGroupID) else { return [] }
+        guard let defaults = reportedTokenDefaults else { return [] }
         return Set(defaults.stringArray(forKey: Self.reportedTokenTagsKey) ?? [])
     }
 
     private func rememberReportedTokenTag(_ tag: String) {
-        guard let defaults = UserDefaults(suiteName: AppConstants.AppGroupID) else { return }
+        guard let defaults = reportedTokenDefaults else { return }
         var tags = Set(defaults.stringArray(forKey: Self.reportedTokenTagsKey) ?? [])
         guard tags.insert(tag).inserted else { return }
         defaults.set(Array(tags), forKey: Self.reportedTokenTagsKey)
     }
 
     private func forgetReportedTokenTag(_ tag: String) {
-        guard let defaults = UserDefaults(suiteName: AppConstants.AppGroupID) else { return }
+        guard let defaults = reportedTokenDefaults else { return }
         var tags = Set(defaults.stringArray(forKey: Self.reportedTokenTagsKey) ?? [])
         guard tags.remove(tag) != nil else { return }
         defaults.set(Array(tags), forKey: Self.reportedTokenTagsKey)
