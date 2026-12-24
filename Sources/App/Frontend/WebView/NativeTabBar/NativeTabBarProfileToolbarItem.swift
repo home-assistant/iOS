@@ -4,6 +4,9 @@ import SwiftUI
 
 /// The user's avatar in a tab's bar: the server picker when there are several servers, otherwise Profile.
 /// Where it is also the way to Settings, it is a menu whatever the number of servers.
+///
+/// It is the last thing in a bar across the top, after the page's own actions. In a bar at the side
+/// (iPhone Duo) it is the first of the app's buttons.
 @available(iOS 26, *)
 struct NativeTabBarProfileToolbarItem: ToolbarContent {
     let viewModel: NativeTabBarViewModel
@@ -11,25 +14,38 @@ struct NativeTabBarProfileToolbarItem: ToolbarContent {
     let avatar: UIImage
     /// Whether it is in the native home's bar, which has no gear of its own: its menu has Settings then.
     var isInNativeHome = false
+    @Environment(\.nativeHomeHasVerticalBar) private var hasVerticalBar
 
     var body: some ToolbarContent {
+        #if targetEnvironment(macCatalyst)
+        leadingTheActions(item(placement: .topBarTrailing))
+        #else
         // The picture stays in the bar for as long as anything does, where the bar puts away
         // what it has no room for.
-        #if targetEnvironment(macCatalyst)
-        item
-        #else
         if #available(iOS 27.0, *) {
-            item
-                .visibilityPriority(.high)
+            if hasVerticalBar {
+                leadingTheActions(item(placement: .topBarTrailing).visibilityPriority(.high))
+            } else {
+                // Pinned to the edge, whatever the page adds after it.
+                item(placement: .topBarPinnedTrailing)
+                    .visibilityPriority(.high)
+            }
         } else {
-            item
+            leadingTheActions(item(placement: .topBarTrailing))
         }
         #endif
+    }
+
+    /// The picture before the page's actions: in a bar at the side, and where the system cannot pin
+    /// it to the bar's edge.
+    @ToolbarContentBuilder
+    private func leadingTheActions(_ picture: some ToolbarContent) -> some ToolbarContent {
+        picture
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
 
-    private var item: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+    private func item(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        ToolbarItem(placement: placement) {
             // A round picture in a round container, not the capsule a wider label is given.
             if viewModel.hasMultipleServers || isInNativeHome {
                 Menu {

@@ -35,8 +35,11 @@ struct NativeTabBarSettingsToolbarItem: ToolbarContent {
                 Label {
                     Text(L10n.Mac.Sidebar.settings)
                 } icon: {
-                    Image(uiImage: settingsIcon.image(ofSize: Constants.iconSize, color: .label))
-                        .renderingMode(.template)
+                    // The bitmap itself is a template: a menu the bar folds into ignores SwiftUI's mode.
+                    Image(
+                        uiImage: settingsIcon.image(ofSize: Constants.iconSize, color: .label)
+                            .withRenderingMode(.alwaysTemplate)
+                    )
                 }
             }
         }

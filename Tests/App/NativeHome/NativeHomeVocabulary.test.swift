@@ -416,7 +416,8 @@ struct NativeHomeVocabularyTests {
 
     @Test func subscriptionsAreNamedAsTheServerNamesThem() {
         #expect(Set(DashboardServerSubscription.allCases.map(\.rawValue)) == [
-            "frontend/subscribe_system_data", "config_entries/flow/subscribe", "weather/subscribe_forecast",
+            "frontend/subscribe_system_data", "frontend/subscribe_user_data", "config_entries/flow/subscribe",
+            "weather/subscribe_forecast",
             "persistent_notification/subscribe", "todo/item/subscribe", "calendar/event/subscribe",
             "render_template", "timer_list/item/subscribe", "subscribe_events", "subscribe_bootstrap_progress",
             // What the system's pages follow.

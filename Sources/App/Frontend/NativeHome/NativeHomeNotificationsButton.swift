@@ -7,7 +7,7 @@ import SwiftUI
 /// The count is the native home's own, the one the screen it opens lists.
 struct NativeHomeNotificationsButton: View {
     private enum Constants {
-        static let iconSize = CGSize(width: 24, height: 24)
+        static let iconSize: CGFloat = 24
         /// `--text-accent-color`, what the frontend writes in over its accent colour.
         static let textAccentColorName = "--text-accent-color"
     }
@@ -38,14 +38,12 @@ struct NativeHomeNotificationsButton: View {
                 Label {
                     Text(L10n.NativeHome.Notifications.title)
                 } icon: {
-                    Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
-                        .renderingMode(.template)
+                    MaterialDesignIconsImage.templateImage(icon: .bellIcon, size: Constants.iconSize)
                 }
             } else {
                 // Before iOS 26 a bar's item has no badge: the count is laid over the bell, and the
                 // bell is the image itself, as the bar draws a label's icon without what is over it.
-                Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
-                    .renderingMode(.template)
+                MaterialDesignIconsImage.templateImage(icon: .bellIcon, size: Constants.iconSize)
                     .overlay(alignment: .topTrailing) {
                         legacyBadge(count: count)
                     }

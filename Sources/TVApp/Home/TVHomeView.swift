@@ -7,7 +7,14 @@ struct TVHomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var model: TVHomeModel
     @AppStorage(TVSettingsView.showsCustomCardsKey) private var showsCustomCards = false
+    @AppStorage(TVAppearance.key) private var appearance = TVAppearance.auto
+    @StateObject private var system = TVSystemAppearance()
+    @State private var tab = Self.homeTab
 
+    /// What the tabs of the home and the settings are told apart by from the dashboards', which are their
+    /// addresses: those have no slash.
+    private static let homeTab = "/home"
+    private static let settingsTab = "/settings"
     private static let tabIconSize = CGSize(width: 40, height: 40)
 
     var body: some View {
@@ -26,19 +33,41 @@ struct TVHomeView: View {
         .environment(\.tvDashboardStrings, .app)
         .environment(\.tvShowsCustomCards, showsCustomCards)
         .preferredColorScheme(model.theme.isDark ? .dark : .light)
+        .onAppear { system.follow() }
+        .onChange(of: appearance.isDark(isSystemDark: system.isDark), initial: true) { _, isDark in
+            model.isDark = isDark
+        }
         .task {
             await model.start()
+        }
+        .onOpenURL { url in
+            model.open(url)
+        }
+        .onChange(of: model.sidebarDashboards.map(\.id)) { before, after in
+            // Another device removed the dashboard that is shown.
+            if before.contains(tab), !after.contains(tab) {
+                tab = Self.homeTab
+            }
+        }
+        .onChange(of: model.linkedRoute) { _, route in
+            if route != nil {
+                tab = Self.homeTab
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: Task { await model.resume() }
-            case .background: model.save()
+            case .background: model.pause()
             default: break
             }
         }
         .fullScreenCover(isPresented: Binding(
             get: { model.details != nil },
-            set: { if !$0 { model.details = nil } }
+            set: {
+                if !$0 {
+                    model.details = nil
+                }
+            }
         )) {
             if let entity = model.details {
                 details(of: entity)
@@ -48,9 +77,24 @@ struct TVHomeView: View {
                     .environment(\.tvDashboardStrings, .app)
             }
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { model.asksForArea },
+            // Going back is an answer too: it is asked once, and can be said in the settings.
+            set: {
+                if !$0, model.asksForArea {
+                    model.chooseArea(nil)
+                }
+            }
+        )) {
+            TVAreaPickerView(groups: model.areaGroups, selection: nil) { model.chooseArea($0) }
+        }
         .alert(
             model.alert?.title ?? "",
-            isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }),
+            isPresented: Binding(get: { model.alert != nil }, set: {
+                if !$0 {
+                    model.alert = nil
+                }
+            }),
             presenting: model.alert
         ) { alert in
             if case let .confirm(request, _) = alert {
@@ -84,12 +128,12 @@ struct TVHomeView: View {
     }
 
     private var tabs: some View {
-        TabView {
-            Tab(L10n.TvApp.Tab.home, systemImage: "house.fill") {
+        TabView(selection: $tab) {
+            Tab(L10n.TvApp.Tab.home, systemImage: "house.fill", value: Self.homeTab) {
                 TVDashboardPage(model: model, root: .home(viewPath: NativeHomePath.overview))
             }
-            ForEach(model.userDashboards) { dashboard in
-                Tab {
+            ForEach(model.sidebarDashboards) { dashboard in
+                Tab(value: dashboard.urlPath) {
                     TVDashboardPage(model: model, root: .dashboard(urlPath: dashboard.urlPath, viewPath: nil))
                 } label: {
                     Label {
@@ -100,7 +144,7 @@ struct TVHomeView: View {
                     }
                 }
             }
-            Tab(L10n.TvApp.Tab.settings, systemImage: "gear") {
+            Tab(L10n.TvApp.Tab.settings, systemImage: "gear", value: Self.settingsTab) {
                 TVSettingsView(model: model)
             }
         }
