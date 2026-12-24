@@ -94,6 +94,7 @@ struct DashboardServerClientPanelsTests {
         (ProfileServerRequest.currentUser, DashboardServerCommand.currentUser),
         (.userData(.language), .frontendUserData),
         (.saveUserData(.language, ["language": "nl"]), .setFrontendUserData),
+        (.saveUserData(.core, ["apps_info_dismissed": true]), .setFrontendUserData),
         (.themes, .themes),
         (.panels, .panels),
         (.dashboards, .lovelaceDashboards),

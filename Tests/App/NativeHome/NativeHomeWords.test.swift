@@ -22,6 +22,7 @@ struct NativeHomeWordsTests {
         #expect(first.automations === second.automations)
         #expect(first.voice === second.voice)
         #expect(first.integrations === second.integrations)
+        #expect(first.apps === second.apps)
         #expect(first.homeEditing === second.homeEditing)
         #expect(!first.showsTranslationKeys)
     }
@@ -47,6 +48,7 @@ struct NativeHomeWordsTests {
         #expect(words.registries.save == RegistriesStrings.app.save)
         #expect(words.voice.title == DashboardVoiceStrings.app.title)
         #expect(words.systemPages === DashboardSystemPagesStrings.app)
+        #expect(words.apps === DashboardAppsStrings.app)
     }
 
     /// The app has no words for the device classes: the server's translations do.

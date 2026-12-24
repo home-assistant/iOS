@@ -4613,6 +4613,446 @@ public enum L10n {
     public enum Apps {
       /// Apps
       public static var caption: String { return L10n.tr("Localizable", "native_home.apps.caption") }
+      /// Default
+      public static var configurationAudioDefault: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_default") }
+      /// Failed to fetch audio hardware
+      public static var configurationAudioFailedToLoadHardware: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_failed_to_load_hardware") }
+      /// Failed to set audio device
+      public static var configurationAudioFailedToSave: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_failed_to_save") }
+      /// Audio
+      public static var configurationAudioHeader: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_header") }
+      /// Audio input
+      public static var configurationAudioInput: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_input") }
+      /// Audio output
+      public static var configurationAudioOutput: String { return L10n.tr("Localizable", "native_home.apps.configuration_audio_output") }
+      /// Are you sure you want to reset all options to their default values?
+      public static var configurationConfirmResetOptionsText: String { return L10n.tr("Localizable", "native_home.apps.configuration_confirm_reset_options_text") }
+      /// Reset options?
+      public static var configurationConfirmResetOptionsTitle: String { return L10n.tr("Localizable", "native_home.apps.configuration_confirm_reset_options_title") }
+      /// Network
+      public static var configurationNetworkHeader: String { return L10n.tr("Localizable", "native_home.apps.configuration_network_header") }
+      /// Configure the network ports that this app uses.
+      public static var configurationNetworkIntroduction: String { return L10n.tr("Localizable", "native_home.apps.configuration_network_introduction") }
+      /// Reset to defaults
+      public static var configurationNetworkResetDefaults: String { return L10n.tr("Localizable", "native_home.apps.configuration_network_reset_defaults") }
+      /// Show disabled ports
+      public static var configurationNetworkShowDisabled: String { return L10n.tr("Localizable", "native_home.apps.configuration_network_show_disabled") }
+      /// This app has no configuration options.
+      public static var configurationNoConfiguration: String { return L10n.tr("Localizable", "native_home.apps.configuration_no_configuration") }
+      /// Edit in UI
+      public static var configurationOptionsEditInUi: String { return L10n.tr("Localizable", "native_home.apps.configuration_options_edit_in_ui") }
+      /// Edit in YAML
+      public static var configurationOptionsEditInYaml: String { return L10n.tr("Localizable", "native_home.apps.configuration_options_edit_in_yaml") }
+      /// Options
+      public static var configurationOptionsHeader: String { return L10n.tr("Localizable", "native_home.apps.configuration_options_header") }
+      /// Invalid YAML
+      public static var configurationOptionsInvalidYaml: String { return L10n.tr("Localizable", "native_home.apps.configuration_options_invalid_yaml") }
+      /// Show unused optional configuration options
+      public static var configurationOptionsShowUnusedOptional: String { return L10n.tr("Localizable", "native_home.apps.configuration_options_show_unused_optional") }
+      /// Reset to defaults
+      public static var configurationResetDefaults: String { return L10n.tr("Localizable", "native_home.apps.configuration_reset_defaults") }
+      /// Failed to get changelog
+      public static var dashboardActionErrorGetChangelog: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_get_changelog") }
+      /// Go to configuration
+      public static var dashboardActionErrorGoToConfig: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_go_to_config") }
+      /// Failed to install app
+      public static var dashboardActionErrorInstall: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_install") }
+      /// Failed to rebuild app
+      public static var dashboardActionErrorRebuild: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_rebuild") }
+      /// Failed to restart app
+      public static var dashboardActionErrorRestart: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_restart") }
+      /// Failed to start app
+      public static var dashboardActionErrorStart: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_start") }
+      /// Invalid configuration
+      public static var dashboardActionErrorStartInvalidConfig: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_start_invalid_config") }
+      /// Failed to stop app
+      public static var dashboardActionErrorStop: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_stop") }
+      /// Failed to uninstall app
+      public static var dashboardActionErrorUninstall: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_uninstall") }
+      /// Failed to validate app configuration
+      public static var dashboardActionErrorValidateConfig: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_validate_config") }
+      /// View supervisor logs
+      public static var dashboardActionErrorViewSupervisorLogs: String { return L10n.tr("Localizable", "native_home.apps.dashboard_action_error_view_supervisor_logs") }
+      /// App is running
+      public static var dashboardAppRunning: String { return L10n.tr("Localizable", "native_home.apps.dashboard_app_running") }
+      /// App is stopped
+      public static var dashboardAppStopped: String { return L10n.tr("Localizable", "native_home.apps.dashboard_app_stopped") }
+      /// This shows the AppArmor status of the app.
+      public static var dashboardCapabilityApparmorDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_apparmor_description") }
+      /// AppArmor
+      public static var dashboardCapabilityApparmorTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_apparmor_title") }
+      /// This app has access to the Auth API.
+      public static var dashboardCapabilityAuthApiDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_auth_api_description") }
+      /// Auth API
+      public static var dashboardCapabilityAuthApiTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_auth_api_title") }
+      /// This app has access to the Docker API.
+      public static var dashboardCapabilityDockerApiDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_docker_api_description") }
+      /// Docker API
+      public static var dashboardCapabilityDockerApiTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_docker_api_title") }
+      /// This app has full access to the hardware.
+      public static var dashboardCapabilityFullAccessDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_full_access_description") }
+      /// Full hardware access
+      public static var dashboardCapabilityFullAccessTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_full_access_title") }
+      /// This app has access to the Supervisor API.
+      public static var dashboardCapabilityHassioApiDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_hassio_api_description") }
+      /// Supervisor API
+      public static var dashboardCapabilityHassioApiTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_hassio_api_title") }
+      /// This app has access to the Home Assistant API.
+      public static var dashboardCapabilityHomeassistantApiDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_homeassistant_api_description") }
+      /// Home Assistant API
+      public static var dashboardCapabilityHomeassistantApiTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_homeassistant_api_title") }
+      /// This app uses the host network stack.
+      public static var dashboardCapabilityHostNetworkDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_host_network_description") }
+      /// Host network
+      public static var dashboardCapabilityHostNetworkTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_host_network_title") }
+      /// This app has access to the host PID namespace.
+      public static var dashboardCapabilityHostPidDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_host_pid_description") }
+      /// Host PID namespace
+      public static var dashboardCapabilityHostPidTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_host_pid_title") }
+      /// This app supports ingress for secure access.
+      public static var dashboardCapabilityIngressDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_ingress_description") }
+      /// Ingress
+      public static var dashboardCapabilityIngressTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_ingress_title") }
+      /// AppArmor
+      public static var dashboardCapabilityLabelApparmor: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_apparmor") }
+      /// Auth API
+      public static var dashboardCapabilityLabelAuth: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_auth") }
+      /// Home Assistant
+      public static var dashboardCapabilityLabelCore: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_core") }
+      /// Docker
+      public static var dashboardCapabilityLabelDocker: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_docker") }
+      /// Hardware access
+      public static var dashboardCapabilityLabelHardware: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_hardware") }
+      /// Host
+      public static var dashboardCapabilityLabelHost: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_host") }
+      /// Host PID
+      public static var dashboardCapabilityLabelHostPid: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_host_pid") }
+      /// Ingress
+      public static var dashboardCapabilityLabelIngress: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_ingress") }
+      /// Rating
+      public static var dashboardCapabilityLabelRating: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_rating") }
+      /// Signed
+      public static var dashboardCapabilityLabelSigned: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_label_signed") }
+      /// This shows the security rating of the app on a scale from 1 to %@. Higher is better.
+      public static func dashboardCapabilityRatingDescription(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_capability_rating_description", String(describing: p1))
+      }
+      /// Security rating
+      public static var dashboardCapabilityRatingTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_rating_title") }
+      /// admin
+      public static var dashboardCapabilityRoleAdmin: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_role_admin") }
+      /// backup
+      public static var dashboardCapabilityRoleBackup: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_role_backup") }
+      /// default
+      public static var dashboardCapabilityRoleDefault: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_role_default") }
+      /// homeassistant
+      public static var dashboardCapabilityRoleHomeassistant: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_role_homeassistant") }
+      /// manager
+      public static var dashboardCapabilityRoleManager: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_role_manager") }
+      /// This app is cryptographically signed.
+      public static var dashboardCapabilitySignedDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_signed_description") }
+      /// Signed
+      public static var dashboardCapabilitySignedTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_signed_title") }
+      /// This app has a specific stage classification.
+      public static var dashboardCapabilityStageDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_stage_description") }
+      /// App stage
+      public static var dashboardCapabilityStageTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_stage_title") }
+      /// Deprecated
+      public static var dashboardCapabilityStagesDeprecated: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_stages_deprecated") }
+      /// Experimental
+      public static var dashboardCapabilityStagesExperimental: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_stages_experimental") }
+      /// Error
+      public static var dashboardCapabilityStateError: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_state_error") }
+      /// Running
+      public static var dashboardCapabilityStateStarted: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_state_started") }
+      /// Starting
+      public static var dashboardCapabilityStateStartup: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_state_startup") }
+      /// Stopped
+      public static var dashboardCapabilityStateStopped: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_state_stopped") }
+      /// Unknown
+      public static var dashboardCapabilityStateUnknown: String { return L10n.tr("Localizable", "native_home.apps.dashboard_capability_state_unknown") }
+      /// Changelog
+      public static var dashboardChangelog: String { return L10n.tr("Localizable", "native_home.apps.dashboard_changelog") }
+      /// Controls
+      public static var dashboardControls: String { return L10n.tr("Localizable", "native_home.apps.dashboard_controls") }
+      /// CPU usage
+      public static var dashboardCpuUsage: String { return L10n.tr("Localizable", "native_home.apps.dashboard_cpu_usage") }
+      /// Current version: %@
+      public static func dashboardCurrentVersion(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_current_version", String(describing: p1))
+      }
+      /// Failed to reset: %@
+      public static func dashboardFailedToReset(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_failed_to_reset", String(describing: p1))
+      }
+      /// Failed to restart %@
+      public static func dashboardFailedToRestart(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_failed_to_restart", String(describing: p1))
+      }
+      /// Failed to save: %@
+      public static func dashboardFailedToSave(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_failed_to_save", String(describing: p1))
+      }
+      /// Hostname
+      public static var dashboardHostname: String { return L10n.tr("Localizable", "native_home.apps.dashboard_hostname") }
+      /// Install
+      public static var dashboardInstall: String { return L10n.tr("Localizable", "native_home.apps.dashboard_install") }
+      /// Open Web UI
+      public static var dashboardOpenWebUi: String { return L10n.tr("Localizable", "native_home.apps.dashboard_open_web_ui") }
+      /// Automatically update this app when a new version is available.
+      public static var dashboardOptionAutoUpdateDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_auto_update_description") }
+      /// Auto update
+      public static var dashboardOptionAutoUpdateTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_auto_update_title") }
+      /// Automatically start this app when Home Assistant starts.
+      public static var dashboardOptionBootDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_boot_description") }
+      /// Start on boot
+      public static var dashboardOptionBootTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_boot_title") }
+      /// Show a shortcut to this app in the sidebar.
+      public static var dashboardOptionIngressPanelDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_ingress_panel_description") }
+      /// Show in sidebar
+      public static var dashboardOptionIngressPanelTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_ingress_panel_title") }
+      /// Prevent the app from getting full access to the system.
+      public static var dashboardOptionProtectedDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_protected_description") }
+      /// Protection mode
+      public static var dashboardOptionProtectedTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_protected_title") }
+      /// Automatically restart this app when it crashes.
+      public static var dashboardOptionWatchdogDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_watchdog_description") }
+      /// Watchdog
+      public static var dashboardOptionWatchdogTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_option_watchdog_title") }
+      /// Protection mode on this app is disabled! This gives the app full access to the entire system, which is more risky for your system if the app is compromised. Only disable protection mode if you know what you are doing.
+      public static var dashboardProtectionModeContent: String { return L10n.tr("Localizable", "native_home.apps.dashboard_protection_mode_content") }
+      /// Enable
+      public static var dashboardProtectionModeEnable: String { return L10n.tr("Localizable", "native_home.apps.dashboard_protection_mode_enable") }
+      /// Protection mode disabled!
+      public static var dashboardProtectionModeTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_protection_mode_title") }
+      /// RAM usage
+      public static var dashboardRamUsage: String { return L10n.tr("Localizable", "native_home.apps.dashboard_ram_usage") }
+      /// Rebuild
+      public static var dashboardRebuild: String { return L10n.tr("Localizable", "native_home.apps.dashboard_rebuild") }
+      /// Restart
+      public static var dashboardRestart: String { return L10n.tr("Localizable", "native_home.apps.dashboard_restart") }
+      /// Restart
+      public static var dashboardRestartDialogRestart: String { return L10n.tr("Localizable", "native_home.apps.dashboard_restart_dialog_restart") }
+      /// The app needs to be restarted for the changes to take effect.
+      public static var dashboardRestartDialogText: String { return L10n.tr("Localizable", "native_home.apps.dashboard_restart_dialog_text") }
+      /// Restart %@?
+      public static func dashboardRestartDialogTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_restart_dialog_title", String(describing: p1))
+      }
+      /// Start
+      public static var dashboardStart: String { return L10n.tr("Localizable", "native_home.apps.dashboard_start") }
+      /// Stop
+      public static var dashboardStop: String { return L10n.tr("Localizable", "native_home.apps.dashboard_stop") }
+      /// System managed
+      public static var dashboardSystemManagedBadge: String { return L10n.tr("Localizable", "native_home.apps.dashboard_system_managed_badge") }
+      /// This app is managed by the system. Settings are automatically configured and changes may be overwritten.
+      public static var dashboardSystemManagedDescription: String { return L10n.tr("Localizable", "native_home.apps.dashboard_system_managed_description") }
+      /// Take control
+      public static var dashboardSystemManagedTakeControl: String { return L10n.tr("Localizable", "native_home.apps.dashboard_system_managed_take_control") }
+      /// System managed
+      public static var dashboardSystemManagedTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_system_managed_title") }
+      /// Uninstall
+      public static var dashboardUninstall: String { return L10n.tr("Localizable", "native_home.apps.dashboard_uninstall") }
+      /// Also delete the app's configuration folder (if used)
+      public static var dashboardUninstallDialogRemoveConfig: String { return L10n.tr("Localizable", "native_home.apps.dashboard_uninstall_dialog_remove_config") }
+      /// %@ and everything in its private data folder will be permanently deleted, including any databases, credentials, and other internal state it kept there.
+      public static func dashboardUninstallDialogText(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_uninstall_dialog_text", String(describing: p1))
+      }
+      /// Uninstall app
+      public static var dashboardUninstallDialogTitle: String { return L10n.tr("Localizable", "native_home.apps.dashboard_uninstall_dialog_title") }
+      /// Uninstall
+      public static var dashboardUninstallDialogUninstall: String { return L10n.tr("Localizable", "native_home.apps.dashboard_uninstall_dialog_uninstall") }
+      /// Uninstalling...
+      public static var dashboardUninstalling: String { return L10n.tr("Localizable", "native_home.apps.dashboard_uninstalling") }
+      /// Create backup before updating
+      public static var dashboardUpdateAvailableCreateBackupApp: String { return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_create_backup_app") }
+      /// Creates a backup of %@ before updating.
+      public static func dashboardUpdateAvailableCreateBackupAppDescription(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_create_backup_app_description", String(describing: p1))
+      }
+      /// Create backup
+      public static var dashboardUpdateAvailableCreateBackupGeneric: String { return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_create_backup_generic") }
+      /// %1$@ %2$@ is available. You are running %3$@.
+      public static func dashboardUpdateAvailableDescription(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_description", String(describing: p1), String(describing: p2), String(describing: p3))
+      }
+      /// %@ is up to date.
+      public static func dashboardUpdateAvailableNoUpdate(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_no_update", String(describing: p1))
+      }
+      /// Update %@
+      public static func dashboardUpdateAvailableUpdateName(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_update_name", String(describing: p1))
+      }
+      /// Updating %1$@ to %2$@...
+      public static func dashboardUpdateAvailableUpdating(_ p1: Any, _ p2: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_update_available_updating", String(describing: p1), String(describing: p2))
+      }
+      /// Visit %@ page for more details.
+      public static func dashboardVisitAppPage(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.dashboard_visit_app_page", String(describing: p1))
+      }
+      /// Install and manage apps
+      public static var description: String { return L10n.tr("Localizable", "native_home.apps.description") }
+      /// Failed to get documentation: %@
+      public static func documentationGetDocumentation(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.documentation_get_documentation", String(describing: p1))
+      }
+      /// Error loading apps
+      public static var errorLoading: String { return L10n.tr("Localizable", "native_home.apps.error_loading") }
+      /// Failed to load
+      public static var failedToLoad: String { return L10n.tr("Localizable", "native_home.apps.failed_to_load") }
+      /// Don't show again
+      public static var infoDismiss: String { return L10n.tr("Localizable", "native_home.apps.info_dismiss") }
+      /// Apps require the Home Assistant Operating System. Learn more about installation methods in the documentation.
+      public static var infoInstallationHint: String { return L10n.tr("Localizable", "native_home.apps.info_installation_hint") }
+      /// Learn more
+      public static var infoLearnMore: String { return L10n.tr("Localizable", "native_home.apps.info_learn_more") }
+      /// What is an app?
+      public static var infoWhatIsAnApp: String { return L10n.tr("Localizable", "native_home.apps.info_what_is_an_app") }
+      /// Apps run alongside Home Assistant and provide extra features like network monitoring, code editors, database management, and more.
+      public static var infoWhatIsAnAppDescription: String { return L10n.tr("Localizable", "native_home.apps.info_what_is_an_app_description") }
+      /// Why you see this page instead of an app store
+      public static var infoWhyNotAvailable: String { return L10n.tr("Localizable", "native_home.apps.info_why_not_available") }
+      /// Install app
+      public static var installedAddApp: String { return L10n.tr("Localizable", "native_home.apps.installed_add_app") }
+      /// App is running
+      public static var installedAppRunning: String { return L10n.tr("Localizable", "native_home.apps.installed_app_running") }
+      /// App is stopped
+      public static var installedAppStopped: String { return L10n.tr("Localizable", "native_home.apps.installed_app_stopped") }
+      /// Update available
+      public static var installedAppUpdateAvailable: String { return L10n.tr("Localizable", "native_home.apps.installed_app_update_available") }
+      /// Install your first app
+      public static var installedEmptyHeader: String { return L10n.tr("Localizable", "native_home.apps.installed_empty_header") }
+      /// Apps run extra software alongside Home Assistant, like a file editor, an MQTT broker, or a media server. Find the ones that fit your home in the app store.
+      public static var installedEmptyText: String { return L10n.tr("Localizable", "native_home.apps.installed_empty_text") }
+      /// No apps match your search
+      public static var installedNoResults: String { return L10n.tr("Localizable", "native_home.apps.installed_no_results") }
+      /// Learn more
+      public static var learnMore: String { return L10n.tr("Localizable", "native_home.apps.learn_more") }
+      /// Menu
+      public static var menu: String { return L10n.tr("Localizable", "native_home.apps.menu") }
+      /// This app requires a repository that is currently not known. Do you want to add the repository %@?
+      public static func myAddRepositoryDescription(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.my_add_repository_description", String(describing: p1))
+      }
+      /// Do you want to add the app repository %@?
+      public static func myAddRepositoryStoreDescription(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.my_add_repository_store_description", String(describing: p1))
+      }
+      /// Add app repository?
+      public static var myAddRepositoryTitle: String { return L10n.tr("Localizable", "native_home.apps.my_add_repository_title") }
+      /// The repository for this app was not found
+      public static var myErrorRepositoryNotFound: String { return L10n.tr("Localizable", "native_home.apps.my_error_repository_not_found") }
+      /// Configuration
+      public static var panelConfiguration: String { return L10n.tr("Localizable", "native_home.apps.panel_configuration") }
+      /// Documentation
+      public static var panelDocumentation: String { return L10n.tr("Localizable", "native_home.apps.panel_documentation") }
+      /// Info
+      public static var panelInfo: String { return L10n.tr("Localizable", "native_home.apps.panel_info") }
+      /// Log
+      public static var panelLog: String { return L10n.tr("Localizable", "native_home.apps.panel_log") }
+      /// Add
+      public static var registriesAdd: String { return L10n.tr("Localizable", "native_home.apps.registries_add") }
+      /// Add registry
+      public static var registriesAddTitle: String { return L10n.tr("Localizable", "native_home.apps.registries_add_title") }
+      /// Are you sure you want to remove %@?
+      public static func registriesConfirmRemove(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.registries_confirm_remove", String(describing: p1))
+      }
+      /// Failed to add registry
+      public static var registriesFailedToAdd: String { return L10n.tr("Localizable", "native_home.apps.registries_failed_to_add") }
+      /// Failed to remove registry
+      public static var registriesFailedToRemove: String { return L10n.tr("Localizable", "native_home.apps.registries_failed_to_remove") }
+      /// You don't have any registries configured
+      public static var registriesNoRegistries: String { return L10n.tr("Localizable", "native_home.apps.registries_no_registries") }
+      /// Password
+      public static var registriesPassword: String { return L10n.tr("Localizable", "native_home.apps.registries_password") }
+      /// Registry
+      public static var registriesRegistry: String { return L10n.tr("Localizable", "native_home.apps.registries_registry") }
+      /// Remove
+      public static var registriesRemove: String { return L10n.tr("Localizable", "native_home.apps.registries_remove") }
+      /// Username
+      public static var registriesUsername: String { return L10n.tr("Localizable", "native_home.apps.registries_username") }
+      /// Add
+      public static var repositoriesAdd: String { return L10n.tr("Localizable", "native_home.apps.repositories_add") }
+      /// Add repository
+      public static var repositoriesAddTitle: String { return L10n.tr("Localizable", "native_home.apps.repositories_add_title") }
+      /// Are you sure you want to remove %@?
+      public static func repositoriesConfirmRemove(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.repositories_confirm_remove", String(describing: p1))
+      }
+      /// Maintainer
+      public static var repositoriesMaintainer: String { return L10n.tr("Localizable", "native_home.apps.repositories_maintainer") }
+      /// You don't have any app repositories configured
+      public static var repositoriesNoRepositories: String { return L10n.tr("Localizable", "native_home.apps.repositories_no_repositories") }
+      /// Remove
+      public static var repositoriesRemove: String { return L10n.tr("Localizable", "native_home.apps.repositories_remove") }
+      /// URL
+      public static var repositoriesUrl: String { return L10n.tr("Localizable", "native_home.apps.repositories_url") }
+      /// In use by installed apps
+      public static var repositoriesUsed: String { return L10n.tr("Localizable", "native_home.apps.repositories_used") }
+      /// Reset
+      public static var reset: String { return L10n.tr("Localizable", "native_home.apps.reset") }
+      /// Save
+      public static var save: String { return L10n.tr("Localizable", "native_home.apps.save") }
+      /// Run extra applications next to Home Assistant
+      public static var settingsDescription: String { return L10n.tr("Localizable", "native_home.apps.settings_description") }
+      /// Installed
+      public static var stateInstalled: String { return L10n.tr("Localizable", "native_home.apps.state_installed") }
+      /// Installing...
+      public static var stateInstalling: String { return L10n.tr("Localizable", "native_home.apps.state_installing") }
+      /// Not available
+      public static var stateNotAvailable: String { return L10n.tr("Localizable", "native_home.apps.state_not_available") }
+      /// Not installed
+      public static var stateNotInstalled: String { return L10n.tr("Localizable", "native_home.apps.state_not_installed") }
+      /// Uninstalling...
+      public static var stateUninstalling: String { return L10n.tr("Localizable", "native_home.apps.state_uninstalling") }
+      /// Update available
+      public static var stateUpdateAvailable: String { return L10n.tr("Localizable", "native_home.apps.state_update_available") }
+      /// Updating...
+      public static var stateUpdating: String { return L10n.tr("Localizable", "native_home.apps.state_updating") }
+      /// Check for updates
+      public static var storeCheckUpdates: String { return L10n.tr("Localizable", "native_home.apps.store_check_updates") }
+      /// Checking for app updates...
+      public static var storeCheckingUpdates: String { return L10n.tr("Localizable", "native_home.apps.store_checking_updates") }
+      /// No results found in %@
+      public static func storeNoResultsFound(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.apps.store_no_results_found", String(describing: p1))
+      }
+      /// No app updates available
+      public static var storeNoUpdates: String { return L10n.tr("Localizable", "native_home.apps.store_no_updates") }
+      /// Registry credentials
+      public static var storeRegistries: String { return L10n.tr("Localizable", "native_home.apps.store_registries") }
+      /// Repositories
+      public static var storeRepositories: String { return L10n.tr("Localizable", "native_home.apps.store_repositories") }
+      /// App store
+      public static var storeTitle: String { return L10n.tr("Localizable", "native_home.apps.store_title") }
+      /// Supervisor logs
+      public static var supervisorLogs: String { return L10n.tr("Localizable", "native_home.apps.supervisor_logs") }
+      /// Update
+      public static var update: String { return L10n.tr("Localizable", "native_home.apps.update") }
+      public enum InstalledSearch {
+        /// Search %li app
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.apps.installed_search.one", p1)
+        }
+        /// Search %li apps
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.apps.installed_search.other", p1)
+        }
+      }
+      public enum StoreUpdatesAvailable {
+        /// %li app update available
+        public static func one(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.apps.store_updates_available.one", p1)
+        }
+        /// %li app updates available
+        public static func other(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.apps.store_updates_available.other", p1)
+        }
+      }
     }
     public enum Area {
       /// Area not found

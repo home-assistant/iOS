@@ -857,6 +857,8 @@
 				AppIntents/Dashboard/AutomationsRESTAppIntent.swift,
 				AppIntents/Dashboard/VoiceAppIntent.swift,
 				AppIntents/Dashboard/VoiceRESTAppIntent.swift,
+				AppIntents/Dashboard/AppsAppIntent.swift,
+				AppIntents/Dashboard/AppsRESTAppIntent.swift,
 				AppIntents/Dashboard/IntegrationsAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,

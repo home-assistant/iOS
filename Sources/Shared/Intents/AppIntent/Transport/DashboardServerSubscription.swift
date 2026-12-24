@@ -87,6 +87,8 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case bluetoothScannerState = "bluetooth/subscribe_scanner_state"
     /// The packets of an MQTT topic, as the panel listens to it.
     case mqttTopic = "mqtt/subscribe"
+    /// The Supervisor's events: an app that starts or stops, a job of the app manager, a store reload.
+    case supervisorEvents = "supervisor/subscribe"
 
     /// The subscriptions that carry a key or a code (the codes a Z-Wave device is added with, the
     /// adapter's memory with the network's keys in it): of what they send, only the name is ever
