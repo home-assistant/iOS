@@ -1,7 +1,8 @@
 import Shared
 import SwiftUI
 
-/// What a page of the native home has at the end of its bar, after the tab's own buttons: the
+/// What a page of the native home has at the end of its bar, next to the tab's own buttons (the
+/// profile picture is pinned to the edge after them, or comes first in a bar at the side): the
 /// notifications bell, then the page's actions (adding to Home Assistant, the search, Assist, its
 /// editor). Where the screen is wide each is a button of its own; where it is narrow, Assist and the
 /// editor are in the system's overflow menu, with whatever else the bar has no room for, and with the
@@ -60,8 +61,8 @@ struct NativeHomeMenuItem: ToolbarContent {
         legacyItems
         #else
         if #available(iOS 27.0, *), !usesLegacyItems {
-            // The bell comes after the profile picture and stays in the bar with it for as long
-            // as anything does. It is there only while there are notifications.
+            // The bell stays in the bar with the profile picture for as long as anything does. It is there only while
+            // there are notifications.
             if !viewModel.notifications.isEmpty {
                 sourcedBell
                     .visibilityPriority(.high)
