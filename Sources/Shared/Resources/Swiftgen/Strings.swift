@@ -22786,6 +22786,30 @@ public enum L10n {
       /// Volume
       public static var volume: String { return L10n.tr("Localizable", "tv_app.control.volume") }
     }
+    public enum Energy {
+      /// Compare
+      public static var compare: String { return L10n.tr("Localizable", "tv_app.energy.compare") }
+      /// Day
+      public static var day: String { return L10n.tr("Localizable", "tv_app.energy.day") }
+      /// Moving dots show which way the energy goes
+      public static var distributionHint: String { return L10n.tr("Localizable", "tv_app.energy.distribution_hint") }
+      /// Month
+      public static var month: String { return L10n.tr("Localizable", "tv_app.energy.month") }
+      /// The energy dashboard has not been set up yet. Set it up in Home Assistant on your phone or computer.
+      public static var notSetUp: String { return L10n.tr("Localizable", "tv_app.energy.not_set_up") }
+      /// Nothing is being used right now.
+      public static var nothingNow: String { return L10n.tr("Localizable", "tv_app.energy.nothing_now") }
+      /// Other
+      public static var other: String { return L10n.tr("Localizable", "tv_app.energy.other") }
+      /// Returned
+      public static var returned: String { return L10n.tr("Localizable", "tv_app.energy.returned") }
+      /// Used
+      public static var used: String { return L10n.tr("Localizable", "tv_app.energy.used") }
+      /// Week
+      public static var week: String { return L10n.tr("Localizable", "tv_app.energy.week") }
+      /// Year
+      public static var year: String { return L10n.tr("Localizable", "tv_app.energy.year") }
+    }
     public enum Home {
       /// Connecting to %@…
       public static func connecting(_ p1: Any) -> String {
