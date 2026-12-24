@@ -132,7 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "07f52128480edc129c70f0f326bfd1249701fdfa"
+        "revision" : "c0feeff4fe5b5308d65afe44076ef8005298edb9"
       }
     },
     {
