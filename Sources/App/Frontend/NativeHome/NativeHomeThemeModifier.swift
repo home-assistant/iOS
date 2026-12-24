@@ -2,9 +2,7 @@ import HADashboardUIKit
 import SwiftUI
 
 /// Puts the native home's theme in the environment of what it wraps, following it as it changes.
-///
-/// At the root it also rebuilds what it wraps when the theme changes: colours resolve through
-/// the theme when they are drawn, and what is not drawn again keeps the old one.
+/// At the root it also decides whether that is drawn light or dark.
 struct NativeHomeThemeModifier: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
     var isRoot = false
@@ -13,14 +11,11 @@ struct NativeHomeThemeModifier: ViewModifier {
         if isRoot {
             content
                 .environment(\.haThemePalette, viewModel.themePalette)
-                .id(viewModel.themePalette?.id ?? Self.defaultID)
                 .preferredColorScheme(viewModel.themeColorScheme)
         } else {
             content.environment(\.haThemePalette, viewModel.themePalette)
         }
     }
-
-    private static let defaultID = "default"
 }
 
 extension View {

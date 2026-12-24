@@ -230,6 +230,47 @@ struct MacSidebarViewModelConnectionTests {
         #expect(connection.pendingRequests.count == requestCount)
     }
 
+    /// A cold launch with no web frontend, whose API connect failed because a newer sensor update replaced
+    /// its own: neither the frontend nor the API says anything, only the connection does.
+    @Test("The connection coming up alone is enough to subscribe a sidebar that started without an API")
+    func subscribesWhenOnlyTheConnectionComesUp() async throws {
+        let suiteName = "MacSidebarViewModelConnectionTests.connectionOnly"
+        let previousCachedApis = Current.cachedApis
+        defer { Current.cachedApis = previousCachedApis }
+        let userDefaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { userDefaults.removePersistentDomain(forName: suiteName) }
+
+        let server = Server.fake { info in
+            info.connection.set(address: nil, for: .internal)
+            info.connection.set(address: nil, for: .external)
+            info.connection.set(address: nil, for: .remoteUI)
+        }
+        let viewModel = MacSidebarViewModel(
+            server: server,
+            overlayState: WebFrontendOverlayState(),
+            snapshotStore: MacSidebarSnapshotStore(userDefaults: userDefaults)
+        )
+        let connection = HAMockConnection()
+        defer {
+            viewModel.stop()
+            connection.pendingRequests.removeAll()
+            connection.pendingSubscriptions.removeAll()
+        }
+        viewModel.start()
+        #expect(Current.api(for: server) == nil)
+
+        let api = HomeAssistantAPI(server: server)
+        api.connection = connection
+        server.update { info in
+            info.connection.set(address: URL(string: "https://example.com"), for: .external)
+        }
+        Current.setCachedApi(api, for: server.identifier)
+        NotificationCenter.default.post(name: HAConnectionState.didTransitionToStateNotification, object: connection)
+
+        let subscribed = await waitUntil { !connection.pendingRequests.isEmpty }
+        #expect(subscribed)
+    }
+
     @Test("Notification changes apply in delivery order, so a dismissal is never outlived by its addition")
     func notificationChangesApplyInOrder() async throws {
         try await withViewModel { context in

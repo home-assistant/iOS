@@ -101,6 +101,47 @@ struct HomeAssistantRESTClientSendTests {
         }
     }
 
+    /// A 401 with a `code` is an endpoint's own refusal (a wrong password of Home Assistant Cloud's) where the
+    /// caller says so: the token is kept, and the next request is sent with it. Any other 401 invalidates it.
+    @Test(arguments: [
+        (#"{"code":"notauthorized"}"#, true, true), (#"{"code":"notauthorized"}"#, false, false),
+        ("401: Unauthorized", true, false), (#"{"message":"no"}"#, true, false),
+    ])
+    func aRefusalWithACodeKeepsTheTokenWhenAsked(answer: String, keeps: Bool, isKept: Bool) async {
+        let server = server
+        var refreshes = 0
+        var requests = 0
+        await withStub("/auth/token", { _ in
+            refreshes += 1
+            return HTTPStubsResponse(jsonObject: ["error": "invalid_grant"], statusCode: 400, headers: nil)
+        }) {
+            await withStub("/api/cloud/login", { _ in
+                requests += 1
+                return HTTPStubsResponse(data: Data(answer.utf8), statusCode: 401, headers: nil)
+            }) {
+                for _ in 0 ..< 2 {
+                    await #expect(throws: (any Error).self) {
+                        try await HomeAssistantRESTClient.send(
+                            server: server,
+                            method: .post,
+                            path: ["cloud", "login"],
+                            keepsTokenWhenRefusedWithCode: keeps
+                        )
+                    }
+                }
+            }
+        }
+        #expect(requests == (isKept ? 2 : 1))
+        #expect((refreshes == 0) == isKept)
+    }
+
+    @Test func aRefusalsCodeIsReadFromItsJSONOnly() {
+        #expect(HomeAssistantRESTClient.refusalCode(in: Data(#"{"code":"mfarequired"}"#.utf8)) == "mfarequired")
+        for body in ["", "401: Unauthorized", "[]", #"{"code":1}"#, #"{"message":"no"}"#] {
+            #expect(HomeAssistantRESTClient.refusalCode(in: Data(body.utf8)) == nil, "\(body)")
+        }
+    }
+
     @Test func aServerWithoutAnyURLFailsUpFront() async {
         let unreachable = Server.fake { info in
             info.connection.set(address: nil, for: .external)

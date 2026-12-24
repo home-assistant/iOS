@@ -1,3 +1,4 @@
+import HADesignSystemKit
 @testable import HomeAssistant
 @testable import Shared
 import SharedTesting
@@ -52,6 +53,53 @@ struct NativeTabBarNativeHomeTests {
                     && driver.views(of: UINavigationBar.self).contains { $0.topItem?.title == entry.title }
             }
             #expect(page, "\(viewModel.morePage)")
+        }
+    }
+
+    /// Holding the bar opens its customization, and without the native home the theme the server
+    /// has no longer reaches the app.
+    @available(iOS 26, *)
+    @Test func holdingTheBarCustomizesItAndSwitchingTheNativeHomeOffTakesItsThemeAway() async throws {
+        try await withNativeHome {
+            let viewModel = NativeTabBarViewModel.preview(suiteName: "NativeTabBarNativeHomeTests.customize")
+            let previousTheme = HAThemeStore.current
+            defer {
+                viewModel.nativeHome.stop()
+                viewModel.nativeHome.draw(in: previousTheme)
+            }
+            let driver = await SwiftUIScreenDriver.show(
+                NativeTabBarContainerView(
+                    viewModel: viewModel,
+                    webViewController: nil,
+                    frontendOpacity: 1,
+                    frontendIgnoredSafeAreaEdges: .all,
+                    onNeedsWebViewController: {}
+                ),
+                size: CGSize(width: 390, height: 844),
+                inNavigationStack: false
+            )
+            defer {
+                driver.host.dismiss(animated: false)
+                driver.close()
+            }
+            let installed = await driver.waitUntil {
+                !driver.views(of: NativeTabBarLongPressInstaller.InstallerView.self).isEmpty
+            }
+            try #require(installed)
+            driver.views(of: NativeTabBarLongPressInstaller.InstallerView.self).first?.handle(state: .began)
+            #expect(viewModel.showsCustomize)
+            viewModel.showsCustomize = false
+
+            viewModel.nativeHome.draw(in: HAThemePalette(
+                id: "red",
+                light: ["primary-color": HAThemeRGBA(red: 1, green: 0, blue: 0)],
+                dark: [:]
+            ))
+            #expect(HAThemeStore.current?.id == "red")
+
+            Current.appLabs.setEnabled(false, featureId: AppLabsFeature.nativeHome.rawValue)
+            let off = await driver.waitUntil { !viewModel.isNativeHome && HAThemeStore.current == nil }
+            #expect(off)
         }
     }
 
