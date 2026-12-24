@@ -267,8 +267,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 256)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 256)
+        #expect(DashboardServerCommand.allCases.count == 344)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 344)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -325,6 +325,20 @@ struct NativeHomeVocabularyTests {
             .updateCloudPreferences, .connectCloudRemote, .disconnectCloudRemote, .createCloudhook,
             .deleteCloudhook, .removeCloudData, .attemptCloudAutoLogin, .resendCloudAutoLoginConfirmation,
             .cancelCloudAutoLogin,
+            // What the integrations' panels change: Zigbee, Z-Wave, Matter, Thread and its border routers.
+            .zhaBindDevices, .zhaUnbindDevices, .zhaBindGroup, .zhaUnbindGroup, .zhaAddGroup, .zhaRemoveGroups,
+            .zhaAddGroupMembers, .zhaRemoveGroupMembers, .zhaUpdateConfiguration, .zhaRestoreNetworkBackup,
+            .zhaChangeChannel, .zhaRefreshTopology,
+            .zwaveNetworkNeighbors, .zwaveUpdateDataCollectionPreference, .zwaveStopInclusion, .zwaveStopExclusion,
+            .zwaveGrantSecurityClasses, .zwaveValidateDSKAndEnterPIN, .zwaveProvisionSmartStartNode,
+            .zwaveUnprovisionSmartStartNode, .zwaveSetConfigParameter, .zwaveSetRawConfigParameter,
+            .zwaveInvokeCCApi, .zwaveRefreshNodeValues, .zwaveRefreshNodeCCValues, .zwaveRebuildNodeRoutes,
+            .zwaveBeginRebuildingRoutes, .zwaveStopRebuildingRoutes, .zwaveAbortFirmwareUpdate,
+            .zwaveHardResetController, .zwaveUpdateLogConfig, .zwaveCancelSecureBootstrapS2,
+            .matterCommission, .matterCommissionOnNetwork, .matterSetWifiCredentials, .matterSetThread,
+            .matterOpenCommissioningWindow, .matterRemoveFabric, .matterInterviewNode,
+            .threadAddDatasetTLV, .threadDeleteDataset, .threadSetPreferredDataset, .threadSetPreferredBorderAgent,
+            .otbrCreateNetwork, .otbrSetNetwork, .otbrSetChannel,
         ])
     }
 
@@ -414,6 +428,16 @@ struct NativeHomeVocabularyTests {
             "assist_pipeline/run",
             // What Home Assistant Cloud's pages follow.
             "cloud/subscribe_events",
+            // What the integrations' panels start and follow.
+            "zha/devices/permit", "zha/devices/reconfigure", "zwave_js/add_node", "zwave_js/remove_node",
+            "zwave_js/remove_failed_node", "zwave_js/refresh_node_info", "zwave_js/backup_nvm",
+            "zwave_js/restore_nvm", "zwave_js/subscribe_new_devices", "zwave_js/subscribe_node_status",
+            "zwave_js/subscribe_config_parameter_updates", "zwave_js/subscribe_rebuild_routes_progress",
+            "zwave_js/subscribe_controller_statistics", "zwave_js/subscribe_node_statistics",
+            "zwave_js/subscribe_s2_inclusion", "zwave_js/subscribe_firmware_update_status",
+            "zwave_js/subscribe_log_updates", "matter/subscribe_network_topology", "thread/discover_routers",
+            "bluetooth/subscribe_advertisements", "bluetooth/subscribe_scanner_details",
+            "bluetooth/subscribe_connection_allocations", "bluetooth/subscribe_scanner_state", "mqtt/subscribe",
         ])
     }
 }

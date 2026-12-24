@@ -8714,6 +8714,3156 @@ public enum L10n {
         public static var path: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.path") }
       }
     }
+    public enum Integrations {
+      public enum Bluetooth {
+        /// connections
+        public static var activeConnections: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.active_connections") }
+        /// Bluetooth adapters
+        public static var adapterInfoTitle: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.adapter_info_title") }
+        /// Address
+        public static var address: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.address") }
+        /// Advertisement data
+        public static var advertisementData: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.advertisement_data") }
+        /// Advertisements
+        public static var advertisements: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.advertisements") }
+        /// Area
+        public static var area: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.area") }
+        /// Connections
+        public static var connections: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.connections") }
+        /// %1$li/%2$li connections active
+        public static func connectionsSummary(_ p1: Int, _ p2: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.bluetooth.connections_summary", p1, p2)
+        }
+        /// Copy to clipboard
+        public static var copyToClipboard: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.copy_to_clipboard") }
+        /// Home Assistant
+        public static var core: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.core") }
+        /// Device
+        public static var device: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.device") }
+        /// Device information
+        public static var deviceInformation: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.device_information") }
+        /// Disabled by user
+        public static var disabledByUser: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.disabled_by_user") }
+        /// Enable
+        public static var enable: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.enable") }
+        /// Enabling or disabling of the integration failed
+        public static var enableError: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.enable_error") }
+        /// Restart Home Assistant to finish enabling this integration
+        public static var enableRestartConfirm: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.enable_restart_confirm") }
+        /// Known devices
+        public static var knownDevices: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.known_devices") }
+        /// Manage integration
+        public static var manageIntegration: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.manage_integration") }
+        /// Manufacturer data
+        public static var manufacturerData: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.manufacturer_data") }
+        /// My network
+        public static var myNetwork: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.my_network") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.name") }
+        /// No matching Bluetooth advertisements found
+        public static var noAdvertisementsFound: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.no_advertisements_found") }
+        /// Can listen for Bluetooth broadcasts but cannot connect to devices
+        public static var noConnectionSlotAllocations: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.no_connection_slot_allocations") }
+        /// No connection slots
+        public static var noConnectionSlots: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.no_connection_slots") }
+        /// No active connections
+        public static var noConnections: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.no_connections") }
+        /// No scanner state available
+        public static var noScannerStateAvailable: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.no_scanner_state_available") }
+        /// Open device
+        public static var openDevice: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.open_device") }
+        /// Configure Bluetooth options
+        public static var optionFlow: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.option_flow") }
+        /// Raw advertisement
+        public static var rawAdvertisement: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.raw_advertisement") }
+        /// Retry
+        public static var retry: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.retry") }
+        /// RSSI
+        public static var rssi: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.rssi") }
+        /// %1$@ requested %2$@ mode but is operating in %3$@ mode. The scanner is in a bad state and needs to be power cycled.
+        public static func scannerModeMismatch(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// For proxies: reboot the device
+        public static var scannerModeMismatchRemote: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_remote") }
+        /// For UART/onboard adapters: power down the system completely and power it back up
+        public static var scannerModeMismatchUart: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_uart") }
+        /// For USB adapters: unplug and plug back in
+        public static var scannerModeMismatchUsb: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_usb") }
+        /// State unknown
+        public static var scannerStateUnknown: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_state_unknown") }
+        /// Scanners
+        public static var scanners: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanners") }
+        /// active
+        public static var scanningModeActive: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_active") }
+        /// Active scanning
+        public static var scanningModeActiveLabel: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_active_label") }
+        /// Auto (%@)
+        public static func scanningModeAutoWithCurrent(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_auto_with_current", String(describing: p1))
+        }
+        /// none
+        public static var scanningModeNone: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_none") }
+        /// No scanning
+        public static var scanningModeNoneLabel: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_none_label") }
+        /// passive
+        public static var scanningModePassive: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_passive") }
+        /// Passive scanning
+        public static var scanningModePassiveLabel: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_passive_label") }
+        /// Service data
+        public static var serviceData: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.service_data") }
+        /// Service UUIDs
+        public static var serviceUuiDs: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.service_uui_ds") }
+        /// Show map
+        public static var showMap: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.show_map") }
+        /// Source
+        public static var source: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.source") }
+        /// Source address
+        public static var sourceAddress: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.source_address") }
+        /// Configure %@ options
+        public static func sourceOptionFlow(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.bluetooth.source_option_flow", String(describing: p1))
+        }
+        /// Offline
+        public static var statusOffline: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.status_offline") }
+        /// Online
+        public static var statusOnline: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.status_online") }
+        /// Warning
+        public static var statusWarning: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.status_warning") }
+        /// Bluetooth
+        public static var title: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.title") }
+        /// Unknown devices
+        public static var unknownDevices: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.unknown_devices") }
+        /// Unknown error
+        public static var unknownError: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.unknown_error") }
+        /// Updated
+        public static var updated: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.updated") }
+        /// Visualization
+        public static var visualization: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.visualization") }
+        public enum AdaptersCount {
+          /// %li adapter
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.adapters_count.one", p1)
+          }
+          /// %li adapters
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.adapters_count.other", p1)
+          }
+        }
+        public enum AdvertisementsCount {
+          /// %li advertisement
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.advertisements_count.one", p1)
+          }
+          /// %li advertisements
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.advertisements_count.other", p1)
+          }
+        }
+        public enum ConnectionsCount {
+          /// %li connection
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.connections_count.one", p1)
+          }
+          /// %li connections
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.bluetooth.connections_count.other", p1)
+          }
+        }
+      }
+      public enum Common {
+        /// and
+        public static var and: String { return L10n.tr("Localizable", "native_home.integrations.common.and") }
+        /// Back
+        public static var back: String { return L10n.tr("Localizable", "native_home.integrations.common.back") }
+        /// To add a %1$@ device, you first need the %2$@ integration and %3$@. Do you want to proceed with the setup of %2$@?
+        public static func configFlowMissingMatter(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.common.config_flow_missing_matter", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// %@ is not set up
+        public static func configFlowMissingTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.common.config_flow_missing_title", String(describing: p1))
+        }
+        /// To add a %1$@ device, you first need %2$@ and the %3$@ integration set up. If you already have the hardware then you can proceed with the setup of %3$@.
+        public static func configFlowMissingZwaveZigbee(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.common.config_flow_missing_zwave_zigbee", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// Proceed
+        public static var configFlowProceed: String { return L10n.tr("Localizable", "native_home.integrations.common.config_flow_proceed") }
+        /// supported hardware
+        public static var configFlowSupportedHardware: String { return L10n.tr("Localizable", "native_home.integrations.common.config_flow_supported_hardware") }
+        /// Communication protocols and radios for your devices
+        public static var connectivityDescription: String { return L10n.tr("Localizable", "native_home.integrations.common.connectivity_description") }
+        /// Connectivity
+        public static var connectivityTitle: String { return L10n.tr("Localizable", "native_home.integrations.common.connectivity_title") }
+        /// Continue
+        public static var continueLabel: String { return L10n.tr("Localizable", "native_home.integrations.common.continue_label") }
+        /// Copy
+        public static var copy: String { return L10n.tr("Localizable", "native_home.integrations.common.copy") }
+        /// Delete
+        public static var delete: String { return L10n.tr("Localizable", "native_home.integrations.common.delete") }
+        /// Done
+        public static var done: String { return L10n.tr("Localizable", "native_home.integrations.common.done") }
+        /// Failed to load
+        public static var failedToLoad: String { return L10n.tr("Localizable", "native_home.integrations.common.failed_to_load") }
+        /// Add device
+        public static var integrationPageAddDevice: String { return L10n.tr("Localizable", "native_home.integrations.common.integration_page_add_device") }
+        /// %@ settings
+        public static func integrationPageOpenConfigPanel(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.common.integration_page_open_config_panel", String(describing: p1))
+        }
+        /// Menu
+        public static var menu: String { return L10n.tr("Localizable", "native_home.integrations.common.menu") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.integrations.common.name") }
+        /// Next
+        public static var next: String { return L10n.tr("Localizable", "native_home.integrations.common.next") }
+        /// No
+        public static var no: String { return L10n.tr("Localizable", "native_home.integrations.common.no") }
+        /// Refresh
+        public static var refresh: String { return L10n.tr("Localizable", "native_home.integrations.common.refresh") }
+        /// Remove
+        public static var remove: String { return L10n.tr("Localizable", "native_home.integrations.common.remove") }
+        /// Save
+        public static var save: String { return L10n.tr("Localizable", "native_home.integrations.common.save") }
+        /// Search
+        public static var search: String { return L10n.tr("Localizable", "native_home.integrations.common.search") }
+        /// Submit
+        public static var submit: String { return L10n.tr("Localizable", "native_home.integrations.common.submit") }
+        /// Unknown
+        public static var unknown: String { return L10n.tr("Localizable", "native_home.integrations.common.unknown") }
+        /// Yes
+        public static var yes: String { return L10n.tr("Localizable", "native_home.integrations.common.yes") }
+        public enum PageDescription {
+          /// Local adapters or network proxies for BLE devices
+          public static var bluetooth: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.bluetooth") }
+          /// Control anything with a remote.
+          public static var infrared: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.infrared") }
+          /// Dual-mesh home automation
+          public static var insteon: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.insteon") }
+          /// Building automation standard
+          public static var knx: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.knx") }
+          /// Long-range wireless devices and connections
+          public static var lorawan: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.lorawan") }
+          /// Cross-vendor smart home standard
+          public static var matter: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.matter") }
+          /// Industrial devices sharing a serial or network link
+          public static var modbus: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.modbus") }
+          /// Lightweight network protocol designed for IoT devices
+          public static var mqtt: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.mqtt") }
+          /// Control radio-based devices.
+          public static var radioFrequency: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.radio_frequency") }
+          /// Serial ports and the integrations and apps using them
+          public static var serial: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.serial") }
+          /// Set up NFC tags and QR codes
+          public static var tags: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.tags") }
+          /// Mesh network for Matter, ESPHome, and other IoT devices
+          public static var thread: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.thread") }
+          /// Low-power mesh network
+          public static var zha: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.zha") }
+          /// Sub-GHz mesh protocol
+          public static var zwaveJs: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.zwave_js") }
+        }
+        public enum PageTitle {
+          /// Bluetooth
+          public static var bluetooth: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.bluetooth") }
+          /// Infrared
+          public static var infrared: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.infrared") }
+          /// Insteon
+          public static var insteon: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.insteon") }
+          /// KNX
+          public static var knx: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.knx") }
+          /// LoRaWAN
+          public static var lorawan: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.lorawan") }
+          /// Matter
+          public static var matter: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.matter") }
+          /// Modbus
+          public static var modbus: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.modbus") }
+          /// MQTT
+          public static var mqtt: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.mqtt") }
+          /// Radio frequency
+          public static var radioFrequency: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.radio_frequency") }
+          /// Serial
+          public static var serial: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.serial") }
+          /// Tags
+          public static var tags: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.tags") }
+          /// Thread
+          public static var thread: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.thread") }
+          /// Zigbee
+          public static var zha: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.zha") }
+          /// Z-Wave
+          public static var zwaveJs: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.zwave_js") }
+        }
+      }
+      public enum Infrared {
+        /// Devices
+        public static var devicesNavigation: String { return L10n.tr("Localizable", "native_home.integrations.infrared.devices_navigation") }
+        /// %1$@/%2$@ devices online
+        public static func devicesOnlineSummary(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.infrared.devices_online_summary", String(describing: p1), String(describing: p2))
+        }
+        /// Last used
+        public static var lastUsed: String { return L10n.tr("Localizable", "native_home.integrations.infrared.last_used") }
+        /// My devices
+        public static var myDevices: String { return L10n.tr("Localizable", "native_home.integrations.infrared.my_devices") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.integrations.infrared.name") }
+        /// No infrared proxies found
+        public static var noDevices: String { return L10n.tr("Localizable", "native_home.integrations.infrared.no_devices") }
+        /// Offline
+        public static var statusOffline: String { return L10n.tr("Localizable", "native_home.integrations.infrared.status_offline") }
+        /// Online
+        public static var statusOnline: String { return L10n.tr("Localizable", "native_home.integrations.infrared.status_online") }
+        /// Warning
+        public static var statusWarning: String { return L10n.tr("Localizable", "native_home.integrations.infrared.status_warning") }
+        /// Infrared
+        public static var title: String { return L10n.tr("Localizable", "native_home.integrations.infrared.title") }
+        /// Type
+        public static var type: String { return L10n.tr("Localizable", "native_home.integrations.infrared.type") }
+        public enum DevicesCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.infrared.devices_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.infrared.devices_count.other", p1)
+          }
+        }
+      }
+      public enum Matter {
+        /// Add device
+        public static var addDeviceAddDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_add_device") }
+        /// Failed to add the device
+        public static var addDeviceAddDeviceFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_add_device_failed") }
+        /// Accessory Settings
+        public static var addDeviceAppleHomeAccessorySettings: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_accessory_settings") }
+        /// Paste the code you just received from the other controller.
+        public static var addDeviceAppleHomeCodeInstructions: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_code_instructions") }
+        /// Copy setup code
+        public static var addDeviceAppleHomeHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_header") }
+        /// Setup code
+        public static var addDeviceAppleHomeSetupCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_setup_code") }
+        /// Find your device in Apple Home and open %@.
+        public static func addDeviceAppleHomeStep1(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_step1", String(describing: p1))
+        }
+        /// Scroll all the way down and tap %@.
+        public static func addDeviceAppleHomeStep2(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_step2", String(describing: p1))
+        }
+        /// You now see the setup code.
+        public static var addDeviceAppleHomeStep3: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_step3") }
+        /// Turn On Pairing Mode
+        public static var addDeviceAppleHomeTurnOnPairingMode: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_apple_home_turn_on_pairing_mode") }
+        /// Add Matter device
+        public static var addDeviceCommissioningHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_commissioning_header") }
+        /// Adding the device, this may take a minute or two.
+        public static var addDeviceCommissioningNote: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_commissioning_note") }
+        /// Finish
+        public static var addDeviceDeviceAddedFinish: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_device_added_finish") }
+        /// Device added
+        public static var addDeviceDeviceAddedHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_device_added_header") }
+        /// Skip and finish
+        public static var addDeviceDeviceAddedSkip: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_device_added_skip") }
+        /// Apple Home
+        public static var addDeviceExistingAnswerAppleHome: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_existing_answer_apple_home") }
+        /// Other controllers
+        public static var addDeviceExistingAnswerGeneric: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_existing_answer_generic") }
+        /// Google Home
+        public static var addDeviceExistingAnswerGoogleHome: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_existing_answer_google_home") }
+        /// Add Matter device
+        public static var addDeviceExistingHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_existing_header") }
+        /// Which controller is it connected to?
+        public static var addDeviceExistingQuestion: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_existing_question") }
+        /// Search for the sharing mode in the app of your controller, and activate it. You will get a setup code, enter that below.
+        public static var addDeviceGenericCodeInstructions: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_generic_code_instructions") }
+        /// Enter setup code
+        public static var addDeviceGenericHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_generic_header") }
+        /// Setup code
+        public static var addDeviceGenericSetupCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_generic_setup_code") }
+        /// Paste the code you just received from the other controller.
+        public static var addDeviceGoogleHomeFallbackCodeInstructions: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_code_instructions") }
+        /// Copy pairing code
+        public static var addDeviceGoogleHomeFallbackHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_header") }
+        /// Link apps and services
+        public static var addDeviceGoogleHomeFallbackLinkAppsServices: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_link_apps_services") }
+        /// Linked Matter apps and services
+        public static var addDeviceGoogleHomeFallbackLinkedMatterAppsServices: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_linked_matter_apps_services") }
+        /// Pairing code
+        public static var addDeviceGoogleHomeFallbackPairingCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_pairing_code") }
+        /// Find your device in the Google Home app. Tap the gear icon to open the device settings, then tap on Device information.
+        public static var addDeviceGoogleHomeFallbackStep1: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_step1") }
+        /// Tap %@.
+        public static func addDeviceGoogleHomeFallbackStep2(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_step2", String(describing: p1))
+        }
+        /// Tap %1$@ and choose %2$@ from the list
+        public static func addDeviceGoogleHomeFallbackStep3(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_step3", String(describing: p1), String(describing: p2))
+        }
+        /// Use Pairing Code
+        public static var addDeviceGoogleHomeFallbackUsePairingCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_fallback_use_pairing_code") }
+        /// Share from Google Home
+        public static var addDeviceGoogleHomeHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_header") }
+        /// Link apps and services
+        public static var addDeviceGoogleHomeLinkAppsServices: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_link_apps_services") }
+        /// Linked Matter apps and services
+        public static var addDeviceGoogleHomeLinkedMatterAppsServices: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_linked_matter_apps_services") }
+        /// I can't find Home Assistant on the list
+        public static var addDeviceGoogleHomeNoHomeAssistant: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_no_home_assistant") }
+        /// You are redirected to the Home Assistant app. Please follow the instructions.
+        public static var addDeviceGoogleHomeRedirect: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_redirect") }
+        /// Find your device in the Google Home app. Tap the gear icon to open the device settings, then tap on Device information.
+        public static var addDeviceGoogleHomeStep1: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_step1") }
+        /// Tap %@.
+        public static func addDeviceGoogleHomeStep2(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_step2", String(describing: p1))
+        }
+        /// Tap %1$@ and choose %2$@ from the list.
+        public static func addDeviceGoogleHomeStep3(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.add_device_google_home_step3", String(describing: p1), String(describing: p2))
+        }
+        /// Yes. It’s already in use.
+        public static var addDeviceMainAnswerExisting: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_answer_existing") }
+        /// My device is connected to another controller.
+        public static var addDeviceMainAnswerExistingDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_answer_existing_description") }
+        /// No. It’s new.
+        public static var addDeviceMainAnswerNew: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_answer_new") }
+        /// My device is brand new or factory reset.
+        public static var addDeviceMainAnswerNewDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_answer_new_description") }
+        /// Add Matter device
+        public static var addDeviceMainHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_header") }
+        /// Is your device already added to another Matter controller?
+        public static var addDeviceMainQuestion: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_main_question") }
+        /// Download on the App Store
+        public static var addDeviceNewAppstore: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_new_appstore") }
+        /// Install it from the Google Play Store or the App Store if you don't have it. If you're already using the iOS app, make sure your iPhone or iPad is running iOS 16 or newer.
+        public static var addDeviceNewDownloadApp: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_new_download_app") }
+        /// Add Matter device
+        public static var addDeviceNewHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_new_header") }
+        /// You need to use the Home Assistant Companion app on your mobile phone to add Matter devices.
+        public static var addDeviceNewNote: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_new_note") }
+        /// Get it on Google Play
+        public static var addDeviceNewPlaystore: String { return L10n.tr("Localizable", "native_home.integrations.matter.add_device_new_playstore") }
+        /// Manage fabrics
+        public static var deviceActionsManageFabrics: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_manage_fabrics") }
+        /// Manage access
+        public static var deviceActionsManageLock: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_manage_lock") }
+        /// Share device
+        public static var deviceActionsOpenCommissioningWindow: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_open_commissioning_window") }
+        /// Ping device
+        public static var deviceActionsPingDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_ping_device") }
+        /// Re-interview device
+        public static var deviceActionsReinterviewDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_reinterview_device") }
+        /// View Thread network
+        public static var deviceActionsViewThreadNetwork: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_actions_view_thread_network") }
+        /// Available?
+        public static var deviceInfoAvailable: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_available") }
+        /// IP address(es)
+        public static var deviceInfoIpAdresses: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_ip_adresses") }
+        /// MAC address
+        public static var deviceInfoMacAddress: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_mac_address") }
+        /// Matter info
+        public static var deviceInfoMatterInfo: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_matter_info") }
+        /// Network name
+        public static var deviceInfoNetworkName: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_network_name") }
+        /// Network type
+        public static var deviceInfoNetworkType: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_network_type") }
+        /// Node ID
+        public static var deviceInfoNodeId: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_node_id") }
+        /// Device type
+        public static var deviceInfoNodeType: String { return L10n.tr("Localizable", "native_home.integrations.matter.device_info_node_type") }
+        /// Are you sure you want to delete this credential?
+        public static var lockConfirmDeleteCredential: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_confirm_delete_credential") }
+        /// Are you sure you want to delete user %@? All credentials for this user will also be deleted.
+        public static func lockConfirmDeleteUser(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.lock_confirm_delete_user", String(describing: p1))
+        }
+        /// Add credential
+        public static var lockCredentialsAdd: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_add") }
+        /// PIN code
+        public static var lockCredentialsData: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_data") }
+        /// Delete credential
+        public static var lockCredentialsDelete: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_delete") }
+        /// Edit credential
+        public static var lockCredentialsEdit: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_edit") }
+        /// PIN
+        public static var lockCredentialsPin: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_pin") }
+        /// Type
+        public static var lockCredentialsType: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_type") }
+        /// Aliro credential
+        public static var lockCredentialsTypesAliroCredential: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_aliro_credential") }
+        /// Aliro evictable
+        public static var lockCredentialsTypesAliroEvictable: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_aliro_evictable") }
+        /// Aliro non-evictable
+        public static var lockCredentialsTypesAliroNonEvictable: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_aliro_non_evictable") }
+        /// Face
+        public static var lockCredentialsTypesFace: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_face") }
+        /// Finger vein
+        public static var lockCredentialsTypesFingerVein: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_finger_vein") }
+        /// Fingerprint
+        public static var lockCredentialsTypesFingerprint: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_fingerprint") }
+        /// PIN code
+        public static var lockCredentialsTypesPin: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_pin") }
+        /// RFID
+        public static var lockCredentialsTypesRfid: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_credentials_types_rfid") }
+        /// Manage access
+        public static var lockDialogTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_dialog_title") }
+        /// Learn more about lock management
+        public static var lockErrorsLearnMore: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_learn_more") }
+        /// Failed to load lock information
+        public static var lockErrorsLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_load_failed") }
+        /// Please enter a name for this user.
+        public static var lockErrorsNameRequired: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_name_required") }
+        /// This lock does not support any credential types that can be managed here. You can still view existing users.
+        public static var lockErrorsNoCredentialTypesSupported: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_no_credential_types_supported") }
+        /// This lock does not support user management. Users and credentials cannot be managed here.
+        public static var lockErrorsNoUserManagement: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_no_user_management") }
+        /// This feature is not supported by your lock
+        public static var lockErrorsNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_not_supported") }
+        /// PIN code must contain only numbers.
+        public static var lockErrorsPinDigitsOnly: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_pin_digits_only") }
+        /// PIN code must be %1$@-%2$@ digits.
+        public static func lockErrorsPinLength(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_pin_length", String(describing: p1), String(describing: p2))
+        }
+        /// This lock does not support PIN codes. You can still view and manage existing users.
+        public static var lockErrorsPinNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_pin_not_supported") }
+        /// %1$@-%2$@ digits
+        public static func lockErrorsPinPlaceholder(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_pin_placeholder", String(describing: p1), String(describing: p2))
+        }
+        /// Please enter a PIN code.
+        public static var lockErrorsPinRequired: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_pin_required") }
+        /// Failed to save changes
+        public static var lockErrorsSaveFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_save_failed") }
+        /// User not found
+        public static var lockErrorsUserNotFound: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_errors_user_not_found") }
+        /// No recent events
+        public static var lockEventsNoEvents: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_no_events") }
+        /// Auto
+        public static var lockEventsSourcesAuto: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_sources_auto") }
+        /// Manual
+        public static var lockEventsSourcesManual: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_sources_manual") }
+        /// PIN
+        public static var lockEventsSourcesPin: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_sources_pin") }
+        /// Remote
+        public static var lockEventsSourcesRemote: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_sources_remote") }
+        /// Recent lock events
+        public static var lockEventsTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_title") }
+        /// Invalid PIN
+        public static var lockEventsTypesInvalidPin: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_types_invalid_pin") }
+        /// Locked
+        public static var lockEventsTypesLock: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_types_lock") }
+        /// Lock failure
+        public static var lockEventsTypesLockFailure: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_types_lock_failure") }
+        /// Lock jammed
+        public static var lockEventsTypesLockJammed: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_types_lock_jammed") }
+        /// Unlocked
+        public static var lockEventsTypesUnlock: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_events_types_unlock") }
+        /// Manage access
+        public static var lockManage: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_manage") }
+        /// Add user
+        public static var lockUsersAdd: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_add") }
+        /// Credential rule
+        public static var lockUsersCredentialRule: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_credential_rule") }
+        /// Dual credentials
+        public static var lockUsersCredentialRulesDual: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_credential_rules_dual") }
+        /// Single credential
+        public static var lockUsersCredentialRulesSingle: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_credential_rules_single") }
+        /// Triple credentials
+        public static var lockUsersCredentialRulesTri: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_credential_rules_tri") }
+        /// Credentials
+        public static var lockUsersCredentials: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_credentials") }
+        /// Delete user
+        public static var lockUsersDelete: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_delete") }
+        /// Edit user
+        public static var lockUsersEdit: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_edit") }
+        /// Name
+        public static var lockUsersName: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_name") }
+        /// No users configured
+        public static var lockUsersNoUsers: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_no_users") }
+        /// Status
+        public static var lockUsersStatus: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_status") }
+        /// Users
+        public static var lockUsersTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_title") }
+        /// Type
+        public static var lockUsersType: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_type") }
+        /// Available
+        public static var lockUsersUserStatusAvailable: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_status_available") }
+        /// Disabled
+        public static var lockUsersUserStatusOccupiedDisabled: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_status_occupied_disabled") }
+        /// Enabled
+        public static var lockUsersUserStatusOccupiedEnabled: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_status_occupied_enabled") }
+        /// Disposable
+        public static var lockUsersUserTypeDisposableUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_disposable_user") }
+        /// Expiring
+        public static var lockUsersUserTypeExpiringUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_expiring_user") }
+        /// Forced
+        public static var lockUsersUserTypeForcedUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_forced_user") }
+        /// Non-access
+        public static var lockUsersUserTypeNonAccessUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_non_access_user") }
+        /// Programming
+        public static var lockUsersUserTypeProgrammingUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_programming_user") }
+        /// Remote-only
+        public static var lockUsersUserTypeRemoteOnlyUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_remote_only_user") }
+        /// Schedule-restricted
+        public static var lockUsersUserTypeScheduleRestrictedUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_schedule_restricted_user") }
+        /// Unrestricted
+        public static var lockUsersUserTypeUnrestrictedUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_unrestricted_user") }
+        /// Day-of-the-week schedule
+        public static var lockUsersUserTypeWeekDayScheduleUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_week_day_schedule_user") }
+        /// Day-of-the-year schedule
+        public static var lockUsersUserTypeYearDayScheduleUser: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_type_year_day_schedule_user") }
+        /// Code works once, then is deleted
+        public static var lockUsersUserTypesDisposableUserDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_types_disposable_user_description") }
+        /// One-time access
+        public static var lockUsersUserTypesDisposableUserLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_types_disposable_user_label") }
+        /// Can lock/unlock anytime, 24/7
+        public static var lockUsersUserTypesUnrestrictedUserDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_types_unrestricted_user_description") }
+        /// Full access
+        public static var lockUsersUserTypesUnrestrictedUserLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.lock_users_user_types_unrestricted_user_label") }
+        /// Manage the fabrics that have access to this device.
+        public static var manageFabricsFabrics: String { return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_fabrics") }
+        /// Remove %@ fabric from device?
+        public static func manageFabricsRemoveFabricConfirmHeader(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_remove_fabric_confirm_header", String(describing: p1))
+        }
+        /// Are you sure you want to remove %@ from the device? You will not be able to control/access the device from that ecosystem/fabric after this action!
+        public static func manageFabricsRemoveFabricConfirmText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_remove_fabric_confirm_text", String(describing: p1))
+        }
+        /// Remove %@ fabric failed
+        public static func manageFabricsRemoveFabricFailedHeader(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_remove_fabric_failed_header", String(describing: p1))
+        }
+        /// The action did not succeed, check the logs for more information.
+        public static var manageFabricsRemoveFabricFailedText: String { return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_remove_fabric_failed_text") }
+        /// Connected fabrics
+        public static var manageFabricsTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.manage_fabrics_title") }
+        /// Ethernet
+        public static var networkTypeEthernet: String { return L10n.tr("Localizable", "native_home.integrations.matter.network_type_ethernet") }
+        /// Thread
+        public static var networkTypeThread: String { return L10n.tr("Localizable", "native_home.integrations.matter.network_type_thread") }
+        /// Unknown
+        public static var networkTypeUnknown: String { return L10n.tr("Localizable", "native_home.integrations.matter.network_type_unknown") }
+        /// Wi-Fi
+        public static var networkTypeWifi: String { return L10n.tr("Localizable", "native_home.integrations.matter.network_type_wifi") }
+        /// Bridge
+        public static var nodeTypeBridge: String { return L10n.tr("Localizable", "native_home.integrations.matter.node_type_bridge") }
+        /// End device
+        public static var nodeTypeEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.node_type_end_device") }
+        /// Routing end device
+        public static var nodeTypeRoutingEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.node_type_routing_end_device") }
+        /// Sleepy end device
+        public static var nodeTypeSleepyEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.node_type_sleepy_end_device") }
+        /// Unknown
+        public static var nodeTypeUnknown: String { return L10n.tr("Localizable", "native_home.integrations.matter.node_type_unknown") }
+        /// Add to Apple Home
+        public static var openCommissioningWindowAddToAppleHome: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_add_to_apple_home") }
+        /// Copy code
+        public static var openCommissioningWindowCopyCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_copy_code") }
+        /// To continue, select %@. Home Assistant will then put your device in commissioning mode, allowing it to pair with another Matter controller.
+        public static func openCommissioningWindowDescription(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_description", String(describing: p1))
+        }
+        /// The command failed. Additional information may be available in the logs.
+        public static var openCommissioningWindowFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_failed") }
+        /// We're communicating with the device. This may take some time.
+        public static var openCommissioningWindowInProgress: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_in_progress") }
+        /// Get new code
+        public static var openCommissioningWindowNewCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_new_code") }
+        /// Note: Do not press the physical setup button on the device as this will reset it.
+        public static var openCommissioningWindowPreventMisuseDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_prevent_misuse_description") }
+        /// With their app, scan the QR code or enter the sharing code below to finish setup.
+        public static var openCommissioningWindowScanCode: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_scan_code") }
+        /// If you use Apple Home on this device, select "%@". Otherwise, scan the QR code or enter the sharing code below in the other app to finish setup.
+        public static func openCommissioningWindowScanCodeAddToAppleHome(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_scan_code_add_to_apple_home", String(describing: p1))
+        }
+        /// If the other app, such as Google Home, is on this device, select "%@". Otherwise, scan the QR code or enter the sharing code below in that app to finish setup.
+        public static func openCommissioningWindowScanCodeShareWithApp(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_scan_code_share_with_app", String(describing: p1))
+        }
+        /// This code has expired.
+        public static var openCommissioningWindowShareExpired: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_share_expired") }
+        /// Couldn't share the device. Try again, or close this dialog to get a new code.
+        public static var openCommissioningWindowShareFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_share_failed") }
+        /// Share with app
+        public static var openCommissioningWindowShareWithApp: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_share_with_app") }
+        /// Share device
+        public static var openCommissioningWindowStartCommissioning: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_start_commissioning") }
+        /// Your device is ready to be added to another Matter platform.
+        public static var openCommissioningWindowSuccess: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_success") }
+        /// Share device
+        public static var openCommissioningWindowTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.open_commissioning_window_title") }
+        /// Add device
+        public static var panelAddDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_add_device") }
+        /// Add shared device
+        public static var panelAddSharedDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_add_shared_device") }
+        /// Add
+        public static var panelAddSharedDeviceAction: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_add_shared_device_action") }
+        /// Accept a device shared from another controller
+        public static var panelAddSharedDeviceDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_add_shared_device_description") }
+        /// Add manually
+        public static var panelCommissionDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_commission_device") }
+        /// Add
+        public static var panelCommissionDeviceAction: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_commission_device_action") }
+        /// Add a device by entering its setup code
+        public static var panelCommissionDeviceDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_commission_device_description") }
+        /// %li offline
+        public static func panelDevicesOffline(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.panel_devices_offline", p1)
+        }
+        /// Add with Companion app
+        public static var panelMobileAppCommisioning: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_mobile_app_commisioning") }
+        /// Start
+        public static var panelMobileAppCommisioningAction: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_mobile_app_commisioning_action") }
+        /// Add a device by scanning its setup code
+        public static var panelMobileAppCommisioningDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_mobile_app_commisioning_description") }
+        /// My network
+        public static var panelMyNetworkTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_my_network_title") }
+        /// Adding devices and network settings
+        public static var panelOptionsDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_options_description") }
+        /// Options
+        public static var panelOptionsTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_options_title") }
+        /// Accept device
+        public static var panelPromptsAddSharedDeviceConfirm: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_add_shared_device_confirm") }
+        /// PIN
+        public static var panelPromptsAddSharedDeviceInputLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_add_shared_device_input_label") }
+        /// Add shared device
+        public static var panelPromptsAddSharedDeviceTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_add_shared_device_title") }
+        /// Add
+        public static var panelPromptsCommissionDeviceConfirm: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_commission_device_confirm") }
+        /// Code
+        public static var panelPromptsCommissionDeviceInputLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_commission_device_input_label") }
+        /// Add device
+        public static var panelPromptsCommissionDeviceTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_commission_device_title") }
+        /// Continue
+        public static var panelPromptsNetworkNameConfirm: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_network_name_confirm") }
+        /// Network name
+        public static var panelPromptsNetworkNameInputLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_network_name_input_label") }
+        /// Network name
+        public static var panelPromptsNetworkNameTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_network_name_title") }
+        /// Set Wi-Fi
+        public static var panelPromptsPasscodeConfirm: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_passcode_confirm") }
+        /// Code
+        public static var panelPromptsPasscodeInputLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_passcode_input_label") }
+        /// Passcode
+        public static var panelPromptsPasscodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_passcode_title") }
+        /// Set Thread
+        public static var panelPromptsSetThreadConfirm: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_set_thread_confirm") }
+        /// Active Operational Dataset (TLV)
+        public static var panelPromptsSetThreadInputLabel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_set_thread_input_label") }
+        /// Set Thread credentials
+        public static var panelPromptsSetThreadTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_prompts_set_thread_title") }
+        /// Set Thread credentials
+        public static var panelSetThreadCredentials: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_thread_credentials") }
+        /// Set
+        public static var panelSetThreadCredentialsAction: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_thread_credentials_action") }
+        /// Set the Active Operational Dataset for Matter devices
+        public static var panelSetThreadCredentialsDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_thread_credentials_description") }
+        /// Set Wi-Fi credentials
+        public static var panelSetWifiCredentials: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_wifi_credentials") }
+        /// Set
+        public static var panelSetWifiCredentialsAction: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_wifi_credentials_action") }
+        /// Set the Wi-Fi credentials for Matter devices
+        public static var panelSetWifiCredentialsDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_set_wifi_credentials_description") }
+        /// Show map
+        public static var panelShowMap: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_show_map") }
+        /// Offline
+        public static var panelStatusOffline: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_status_offline") }
+        /// Online
+        public static var panelStatusOnline: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_status_online") }
+        /// Thread settings
+        public static var panelThreadPanel: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_thread_panel") }
+        /// Manage Thread network settings
+        public static var panelThreadPanelDescription: String { return L10n.tr("Localizable", "native_home.integrations.matter.panel_thread_panel_description") }
+        /// Note that especially for battery-powered devices this can take a while. You may need to wake up battery-powered devices before starting the pinging to speed up the process. Refer to your device's manual for instructions on how to wake the device.
+        public static var pingNodeBatteryDeviceWarning: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_battery_device_warning") }
+        /// The device is being pinged. This may take some time.
+        public static var pingNodeInProgress: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_in_progress") }
+        /// This performs a (server-side) ping of your Matter device on all its (known) IP addresses.
+        public static var pingNodeIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_introduction") }
+        /// The device ping failed. No IP addresses found for this device.
+        public static var pingNodeNoIpFound: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_no_ip_found") }
+        /// Ping device complete.
+        public static var pingNodePingComplete: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_ping_complete") }
+        /// The device ping failed. Additional information may be available in the logs.
+        public static var pingNodePingFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_ping_failed") }
+        /// Start ping
+        public static var pingNodeStartPing: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_start_ping") }
+        /// Ping a Matter device
+        public static var pingNodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.ping_node_title") }
+        /// You will need to wake battery-powered devices before starting the re-interview. Refer to your device's manual for instructions on how to wake the device.
+        public static var reinterviewNodeBatteryDeviceWarning: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_battery_device_warning") }
+        /// The device is being interviewed. This may take some time.
+        public static var reinterviewNodeInProgress: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_in_progress") }
+        /// Device interview complete.
+        public static var reinterviewNodeInterviewComplete: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_interview_complete") }
+        /// The device interview failed. Additional information may be available in the logs.
+        public static var reinterviewNodeInterviewFailed: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_interview_failed") }
+        /// Perform a full re-interview of a Matter device. Use this feature only if your device has missing or incorrect functionality.
+        public static var reinterviewNodeIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_introduction") }
+        /// You can close this dialog and the interview will continue in the background.
+        public static var reinterviewNodeRunInBackground: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_run_in_background") }
+        /// Start re-interview
+        public static var reinterviewNodeStartReinterview: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_start_reinterview") }
+        /// Re-interview a Matter device
+        public static var reinterviewNodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.matter.reinterview_node_title") }
+        /// Area
+        public static var visualizationArea: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_area") }
+        /// Border router
+        public static var visualizationBorderRouter: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_border_router") }
+        /// Bridged
+        public static var visualizationBridged: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_bridged") }
+        /// Connected via
+        public static var visualizationBridgedBy: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_bridged_by") }
+        /// Bridged device
+        public static var visualizationBridgedDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_bridged_device") }
+        /// Bridged devices
+        public static var visualizationBridgedDevices: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_bridged_devices") }
+        /// No network topology data is available yet.
+        public static var visualizationEmpty: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_empty") }
+        /// End device
+        public static var visualizationEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_end_device") }
+        /// Failed to load the network topology: %@
+        public static func visualizationErrorLoading(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.visualization_error_loading", String(describing: p1))
+        }
+        /// Network visualization
+        public static var visualizationHeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_header") }
+        /// Select to hide the bridged devices
+        public static var visualizationHideBridgedDevices: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_hide_bridged_devices") }
+        /// Last seen
+        public static var visualizationLastSeen: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_last_seen") }
+        /// Manufacturer
+        public static var visualizationManufacturer: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_manufacturer") }
+        /// Model
+        public static var visualizationModel: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_model") }
+        /// Network
+        public static var visualizationNetwork: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_network") }
+        /// Node %@
+        public static func visualizationNode(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.matter.visualization_node", String(describing: p1))
+        }
+        /// Node ID
+        public static var visualizationNodeId: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_node_id") }
+        /// The connected Matter server does not support network topology. Update your Matter server to use this feature.
+        public static var visualizationNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_not_supported") }
+        /// Offline
+        public static var visualizationOffline: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_offline") }
+        /// Online
+        public static var visualizationOnline: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_online") }
+        /// Refresh topology
+        public static var visualizationRefreshTopology: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_refresh_topology") }
+        /// Role
+        public static var visualizationRole: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_role") }
+        /// Access point
+        public static var visualizationRolesAp: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_ap") }
+        /// End device
+        public static var visualizationRolesEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_end_device") }
+        /// Leader
+        public static var visualizationRolesLeader: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_leader") }
+        /// Router-eligible end device
+        public static var visualizationRolesReed: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_reed") }
+        /// Router
+        public static var visualizationRolesRouter: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_router") }
+        /// Sleepy end device
+        public static var visualizationRolesSleepyEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_sleepy_end_device") }
+        /// Station
+        public static var visualizationRolesStation: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_station") }
+        /// Unassigned
+        public static var visualizationRolesUnassigned: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_roles_unassigned") }
+        /// Router
+        public static var visualizationRouter: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_router") }
+        /// Select to show the bridged devices
+        public static var visualizationShowBridgedDevices: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_show_bridged_devices") }
+        /// Status
+        public static var visualizationStatus: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_status") }
+        /// Medium
+        public static var visualizationStrengthMedium: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_strength_medium") }
+        /// None
+        public static var visualizationStrengthNone: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_strength_none") }
+        /// Strong
+        public static var visualizationStrengthStrong: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_strength_strong") }
+        /// Unknown
+        public static var visualizationStrengthUnknown: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_strength_unknown") }
+        /// Weak
+        public static var visualizationStrengthWeak: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_strength_weak") }
+        /// Unknown device
+        public static var visualizationUnknownDevice: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_unknown_device") }
+        /// Unknown devices
+        public static var visualizationUnknownDevices: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_unknown_devices") }
+        /// Learned from routing table
+        public static var visualizationViaRouteTable: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_via_route_table") }
+        /// Wi-Fi access point
+        public static var visualizationWifiAp: String { return L10n.tr("Localizable", "native_home.integrations.matter.visualization_wifi_ap") }
+        public enum PanelDeviceCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_device_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_device_count.other", p1)
+          }
+        }
+        public enum PanelDevices {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_devices.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_devices.other", p1)
+          }
+        }
+        public enum PanelEntityCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_entity_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.matter.panel_entity_count.other", p1)
+          }
+        }
+      }
+      public enum Modbus {
+        /// Configured in YAML
+        public static var configuredInYaml: String { return L10n.tr("Localizable", "native_home.integrations.modbus.configured_in_yaml") }
+        /// Connections
+        public static var connections: String { return L10n.tr("Localizable", "native_home.integrations.modbus.connections") }
+        /// Every integration talking to a Modbus device shares one connection to it. A hub configured in YAML keeps a connection of its own.
+        public static var connectionsDescription: String { return L10n.tr("Localizable", "native_home.integrations.modbus.connections_description") }
+        /// Failed to load Modbus connections
+        public static var loadingError: String { return L10n.tr("Localizable", "native_home.integrations.modbus.loading_error") }
+        /// No Modbus connections
+        public static var noConnections: String { return L10n.tr("Localizable", "native_home.integrations.modbus.no_connections") }
+        /// A connection opens as soon as an integration starts talking to a Modbus device.
+        public static var noConnectionsDescription: String { return L10n.tr("Localizable", "native_home.integrations.modbus.no_connections_description") }
+        /// Closed
+        public static var stateClosed: String { return L10n.tr("Localizable", "native_home.integrations.modbus.state_closed") }
+        /// Connected
+        public static var stateConnected: String { return L10n.tr("Localizable", "native_home.integrations.modbus.state_connected") }
+        /// Not connected
+        public static var stateNotConnected: String { return L10n.tr("Localizable", "native_home.integrations.modbus.state_not_connected") }
+        /// Open
+        public static var stateOpen: String { return L10n.tr("Localizable", "native_home.integrations.modbus.state_open") }
+        /// Modbus
+        public static var title: String { return L10n.tr("Localizable", "native_home.integrations.modbus.title") }
+        /// Serial
+        public static var transportSerial: String { return L10n.tr("Localizable", "native_home.integrations.modbus.transport_serial") }
+        /// TCP
+        public static var transportTcp: String { return L10n.tr("Localizable", "native_home.integrations.modbus.transport_tcp") }
+        /// UDP
+        public static var transportUdp: String { return L10n.tr("Localizable", "native_home.integrations.modbus.transport_udp") }
+        /// View this port under Serial
+        public static var viewSerialPort: String { return L10n.tr("Localizable", "native_home.integrations.modbus.view_serial_port") }
+        public enum StatusSummary {
+          /// %1$li unit on %2$li connection
+          public static func oneOne(_ p1: Int, _ p2: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.status_summary.one_one", p1, p2)
+          }
+          /// %1$li unit on %2$li connections
+          public static func oneOther(_ p1: Int, _ p2: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.status_summary.one_other", p1, p2)
+          }
+          /// %1$li units on %2$li connection
+          public static func otherOne(_ p1: Int, _ p2: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.status_summary.other_one", p1, p2)
+          }
+          /// %1$li units on %2$li connections
+          public static func otherOther(_ p1: Int, _ p2: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.status_summary.other_other", p1, p2)
+          }
+        }
+        public enum Units {
+          /// Unit %@
+          public static func one(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.units.one", String(describing: p1))
+          }
+          /// Units %@
+          public static func other(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.modbus.units.other", String(describing: p1))
+          }
+        }
+      }
+      public enum Mqtt {
+        /// Connection
+        public static var configFlow: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.config_flow") }
+        /// Broker connection settings
+        public static var configFlowDescription: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.config_flow_description") }
+        /// Attempt to parse MQTT messages as JSON
+        public static var debugInfoDeserialize: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_deserialize") }
+        /// Entities
+        public static var debugInfoEntities: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_entities") }
+        /// No entity debug info
+        public static var debugInfoNoEntityDebugInfo: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_no_entity_debug_info") }
+        /// No trigger debug info
+        public static var debugInfoNoTriggerDebugInfo: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_no_trigger_debug_info") }
+        /// Payload display
+        public static var debugInfoPayloadDisplay: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_payload_display") }
+        /// Show as YAML
+        public static var debugInfoShowAsYaml: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_show_as_yaml") }
+        /// %@ debug info
+        public static func debugInfoTitle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_title", String(describing: p1))
+        }
+        /// Triggers
+        public static var debugInfoTriggers: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_triggers") }
+        /// Listen to a topic
+        public static var descriptionListen: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.description_listen") }
+        /// Publish a packet
+        public static var descriptionPublish: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.description_publish") }
+        /// Format JSON content
+        public static var jsonFormatting: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.json_formatting") }
+        /// Listening to
+        public static var listeningTo: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.listening_to") }
+        /// Message %1$@ received on %2$@ at %3$@:
+        public static func messageReceived(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.mqtt.message_received", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// My network
+        public static var myNetworkTitle: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.my_network_title") }
+        /// Connect Home Assistant to an MQTT broker to publish and listen to messages.
+        public static var notConfiguredDescription: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.not_configured_description") }
+        /// MQTT is not set up
+        public static var notConfiguredTitle: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.not_configured_title") }
+        /// MQTT options
+        public static var optionFlow: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.option_flow") }
+        /// Set discovery options
+        public static var optionFlowDescription: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.option_flow_description") }
+        /// Payload (template allowed)
+        public static var payload: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.payload") }
+        /// Publish
+        public static var publish: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.publish") }
+        /// QoS
+        public static var qos: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.qos") }
+        /// Retain
+        public static var retain: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.retain") }
+        /// Set up MQTT
+        public static var setUp: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.set_up") }
+        /// Show map
+        public static var showMap: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.show_map") }
+        /// Start listening
+        public static var startListening: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.start_listening") }
+        /// Offline
+        public static var statusOffline: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.status_offline") }
+        /// Online
+        public static var statusOnline: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.status_online") }
+        /// Stop listening
+        public static var stopListening: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.stop_listening") }
+        /// Topic to subscribe to
+        public static var subscribeTo: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.subscribe_to") }
+        /// MQTT
+        public static var title: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.title") }
+        /// Topic
+        public static var topic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.topic") }
+        /// Device trigger
+        public static var visualizationArtifactDeviceTrigger: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_artifact_device_trigger") }
+        /// Tag
+        public static var visualizationArtifactTag: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_artifact_tag") }
+        /// Broker
+        public static var visualizationBroker: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_broker") }
+        /// Child device
+        public static var visualizationChildDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_child_device") }
+        /// Copy configuration
+        public static var visualizationConfigViewCopyConfig: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_copy_config") }
+        /// Copy discovery topic
+        public static var visualizationConfigViewCopyDiscoveryTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_copy_discovery_topic") }
+        /// Device configuration
+        public static var visualizationConfigViewDeviceConfig: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_device_config") }
+        /// Device discovery payload
+        public static var visualizationConfigViewDeviceDiscoveryPayload: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_device_discovery_payload") }
+        /// Device discovery topic
+        public static var visualizationConfigViewDeviceDiscoveryTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_device_discovery_topic") }
+        /// Discovery payload
+        public static var visualizationConfigViewDiscoveryPayload: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_discovery_payload") }
+        /// Discovery topic
+        public static var visualizationConfigViewDiscoveryTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_discovery_topic") }
+        /// Entity configuration
+        public static var visualizationConfigViewEntityConfig: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_entity_config") }
+        /// The configuration could not be loaded.
+        public static var visualizationConfigViewLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_load_failed") }
+        /// There is no known configuration for this item.
+        public static var visualizationConfigViewNoConfig: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_no_config") }
+        /// The configuration cannot be shown, because this entity has no unique_id in YAML.
+        public static var visualizationConfigViewNoUniqueId: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_no_unique_id") }
+        /// Origin
+        public static var visualizationConfigViewOrigin: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_origin") }
+        /// Reconfigure device
+        public static var visualizationConfigViewReconfigureSubentry: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_reconfigure_subentry") }
+        /// Show as YAML
+        public static var visualizationConfigViewShowAsYaml: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_show_as_yaml") }
+        /// This device was added in the UI.
+        public static var visualizationConfigViewSubentryDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_subentry_device") }
+        /// Support
+        public static var visualizationConfigViewSupport: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_support") }
+        /// This device is set up in the YAML configuration of its entities.
+        public static var visualizationConfigViewYamlDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_config_view_yaml_device") }
+        /// Connected
+        public static var visualizationConnected: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_connected") }
+        /// Device
+        public static var visualizationDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_device") }
+        /// Disconnected
+        public static var visualizationDisconnected: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_disconnected") }
+        /// Entity
+        public static var visualizationEntity: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_entity") }
+        /// Go to device
+        public static var visualizationGoToDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_go_to_device") }
+        /// MQTT map
+        public static var visualizationHeader: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_header") }
+        /// Last received
+        public static var visualizationLastReceived: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_last_received") }
+        /// Last sent
+        public static var visualizationLastSent: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_last_sent") }
+        /// No linked device
+        public static var visualizationNoLinkedDevice: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_no_linked_device") }
+        /// Node ID
+        public static var visualizationNodeId: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_node_id") }
+        /// MQTT is not loaded.
+        public static var visualizationNotLoaded: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_not_loaded") }
+        /// This version of Home Assistant does not support the MQTT map yet.
+        public static var visualizationNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_not_supported") }
+        /// Published topic
+        public static var visualizationPublishTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_publish_topic") }
+        /// Select to show live messages
+        public static var visualizationSelectTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_select_topic") }
+        /// Show configuration
+        public static var visualizationShowConfig: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_show_config") }
+        /// Show more info
+        public static var visualizationShowMoreInfo: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_show_more_info") }
+        /// Source
+        public static var visualizationSource: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_source") }
+        /// Other discovered
+        public static var visualizationSourceDiscovery: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_source_discovery") }
+        /// Added in the UI
+        public static var visualizationSourceSubentries: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_source_subentries") }
+        /// YAML
+        public static var visualizationSourceYaml: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_source_yaml") }
+        /// State
+        public static var visualizationState: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_state") }
+        /// Subscribed topic
+        public static var visualizationSubscribeTopic: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_subscribe_topic") }
+        /// Tree view
+        public static var visualizationToggleTreeLayout: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_toggle_tree_layout") }
+        /// Added
+        public static var visualizationTopicViewChangeAdded: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_change_added") }
+        /// Changed
+        public static var visualizationTopicViewChangeChanged: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_change_changed") }
+        /// Current
+        public static var visualizationTopicViewChangeCurrent: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_change_current") }
+        /// Previous
+        public static var visualizationTopicViewChangePrevious: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_change_previous") }
+        /// Removed
+        public static var visualizationTopicViewChangeRemoved: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_change_removed") }
+        /// Changes from the previous message
+        public static var visualizationTopicViewChanges: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_changes") }
+        /// Copy payload
+        public static var visualizationTopicViewCopyPayload: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_copy_payload") }
+        /// Listening at QoS %@
+        public static func visualizationTopicViewListening(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_listening", String(describing: p1))
+        }
+        /// Live
+        public static var visualizationTopicViewLive: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_live") }
+        /// No messages received yet. New messages show up here live.
+        public static var visualizationTopicViewNoMessages: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_no_messages") }
+        /// No messages sent yet. New messages show up here live.
+        public static var visualizationTopicViewNoMessagesSent: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_no_messages_sent") }
+        /// There is no previous message to compare with.
+        public static var visualizationTopicViewNoPrevious: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_no_previous") }
+        /// Not listening
+        public static var visualizationTopicViewNotListening: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_not_listening") }
+        /// Payload
+        public static var visualizationTopicViewPayload: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_payload") }
+        /// Format JSON
+        public static var visualizationTopicViewPrettyPrint: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_pretty_print") }
+        /// QoS %@
+        public static func visualizationTopicViewQos(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_qos", String(describing: p1))
+        }
+        /// Retained
+        public static var visualizationTopicViewRetained: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_retained") }
+        /// The payload did not change.
+        public static var visualizationTopicViewUnchanged: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_unchanged") }
+        /// Unavailable
+        public static var visualizationUnavailable: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_unavailable") }
+        /// Version
+        public static var visualizationVersion: String { return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_version") }
+        public enum DebugInfoRecentMessages {
+          /// %li most recently received message
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_recent_messages.one", p1)
+          }
+          /// %li most recently received messages
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_recent_messages.other", p1)
+          }
+        }
+        public enum DebugInfoRecentTxMessages {
+          /// %li most recently transmitted message
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_recent_tx_messages.one", p1)
+          }
+          /// %li most recently transmitted messages
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.debug_info_recent_tx_messages.other", p1)
+          }
+        }
+        public enum DeviceCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.device_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.device_count.other", p1)
+          }
+        }
+        public enum Devices {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.devices.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.devices.other", p1)
+          }
+        }
+        public enum EntityCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.entity_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.entity_count.other", p1)
+          }
+        }
+        public enum VisualizationTopicCount {
+          /// %li topic
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_count.one", p1)
+          }
+          /// %li topics
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_count.other", p1)
+          }
+        }
+        public enum VisualizationTopicViewMessages {
+          /// %li message
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_messages.one", p1)
+          }
+          /// %li messages
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.mqtt.visualization_topic_view_messages.other", p1)
+          }
+        }
+      }
+      public enum RadioFrequency {
+        /// Devices
+        public static var devicesNavigation: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.devices_navigation") }
+        /// %1$@/%2$@ devices online
+        public static func devicesOnlineSummary(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.radio_frequency.devices_online_summary", String(describing: p1), String(describing: p2))
+        }
+        /// Frequencies
+        public static var frequencies: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.frequencies") }
+        /// Last used
+        public static var lastUsed: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.last_used") }
+        /// Failed to load radio frequency devices
+        public static var loadingError: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.loading_error") }
+        /// Name
+        public static var name: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.name") }
+        /// No radio frequency devices found
+        public static var noDevices: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.no_devices") }
+        /// Offline
+        public static var statusOffline: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.status_offline") }
+        /// Online
+        public static var statusOnline: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.status_online") }
+        /// Radio frequency
+        public static var title: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.title") }
+        /// Type
+        public static var type: String { return L10n.tr("Localizable", "native_home.integrations.radio_frequency.type") }
+        public enum DevicesCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.radio_frequency.devices_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.radio_frequency.devices_count.other", p1)
+          }
+        }
+      }
+      public enum Thread {
+        /// Add Thread dataset
+        public static var addDataset: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_dataset") }
+        /// Add dataset
+        public static var addDatasetButton: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_dataset_button") }
+        /// Add dataset from TLV
+        public static var addDatasetFromTlv: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_dataset_from_tlv") }
+        /// Operational dataset TLV
+        public static var addDatasetLabel: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_dataset_label") }
+        /// Add an OpenThread border router
+        public static var addOpenThreadBorderRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_open_thread_border_router") }
+        /// Add to preferred network
+        public static var addToMyNetwork: String { return L10n.tr("Localizable", "native_home.integrations.thread.add_to_my_network") }
+        /// Change channel
+        public static var changeChannel: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel") }
+        /// Channel change in progress
+        public static var changeChannelInitiatedTitle: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_initiated_title") }
+        /// Invalid channel
+        public static var changeChannelInvalid: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_invalid") }
+        /// Channel
+        public static var changeChannelLabel: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_label") }
+        /// To change channel when the Thread adapter has multiprotocol enabled, please use the hardware settings menu.
+        public static var changeChannelMultiprotocolEnabledText: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_multiprotocol_enabled_text") }
+        /// The Thread adapter has multiprotocol enabled
+        public static var changeChannelMultiprotocolEnabledTitle: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_multiprotocol_enabled_title") }
+        /// Channel must be in the range 11 to 26
+        public static var changeChannelRange: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_range") }
+        /// Initiating a channel change for your Home Assistant Thread network should be performed with caution. Some Thread devices may not migrate to the new channel automatically and, if the new channel is congested, your Thread devices may become intermittently unavailable. Some devices may need to be manually re-joined to your Thread network before they show in Home Assistant again. This action cannot be reversed (without performing another channel change).
+        public static var changeChannelText: String { return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_text") }
+        /// Delete %@ dataset?
+        public static func confirmDeleteDataset(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.thread.confirm_delete_dataset", String(describing: p1))
+        }
+        /// This network will be removed from Home Assistant.
+        public static var confirmDeleteDatasetText: String { return L10n.tr("Localizable", "native_home.integrations.thread.confirm_delete_dataset_text") }
+        /// Reset border router?
+        public static var confirmResetBorderRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.confirm_reset_border_router") }
+        /// Home Assistant will create a new Thread network. Any devices that are currently joined on this Home Assistant Thread network will need to be re-joined.
+        public static var confirmResetBorderRouterText: String { return L10n.tr("Localizable", "native_home.integrations.thread.confirm_reset_border_router_text") }
+        /// Reconfigure border router?
+        public static var confirmSetDatasetBorderRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.confirm_set_dataset_border_router") }
+        /// Home Assistant will join an existing Thread network. Any devices that are currently joined on this Home Assistant Thread network will need to be re-joined.
+        public static var confirmSetDatasetBorderRouterText: String { return L10n.tr("Localizable", "native_home.integrations.thread.confirm_set_dataset_border_router_text") }
+        /// Used for Android + iOS credentials
+        public static var defaultRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.default_router") }
+        /// The border router used for Android + iOS credentials for this network could not be found.
+        public static var defaultRouterNotFound: String { return L10n.tr("Localizable", "native_home.integrations.thread.default_router_not_found") }
+        /// Managed by Home Assistant
+        public static var managedByHomeAssistant: String { return L10n.tr("Localizable", "native_home.integrations.thread.managed_by_home_assistant") }
+        /// More information
+        public static var moreInfo: String { return L10n.tr("Localizable", "native_home.integrations.thread.more_info") }
+        /// Preferred network
+        public static var myNetwork: String { return L10n.tr("Localizable", "native_home.integrations.thread.my_network") }
+        /// Active dataset TLVs
+        public static var networkInfoActiveDatasetTlvs: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_active_dataset_tlvs") }
+        /// Channel
+        public static var networkInfoChannel: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_channel") }
+        /// Dataset ID
+        public static var networkInfoDatasetId: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_dataset_id") }
+        /// View channel and dataset details
+        public static var networkInfoDescription: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_description") }
+        /// Extended PAN ID
+        public static var networkInfoExtendedPanId: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_extended_pan_id") }
+        /// Loading border router details…
+        public static var networkInfoLoadingOtbr: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_loading_otbr") }
+        /// Network information for %@
+        public static func networkInfoNavLabel(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.thread.network_info_nav_label", String(describing: p1))
+        }
+        /// Network name
+        public static var networkInfoNetworkName: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_network_name") }
+        /// Network not found
+        public static var networkInfoNotFound: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_not_found") }
+        /// OpenThread border router URL
+        public static var networkInfoOtbrUrl: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_otbr_url") }
+        /// PAN ID
+        public static var networkInfoPanId: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_pan_id") }
+        /// Network information
+        public static var networkInfoTitle: String { return L10n.tr("Localizable", "native_home.integrations.thread.network_info_title") }
+        /// No border routers found
+        public static var noBorderRouters: String { return L10n.tr("Localizable", "native_home.integrations.thread.no_border_routers") }
+        /// You don't have a preferred network yet.
+        public static var noPreferredNetwork: String { return L10n.tr("Localizable", "native_home.integrations.thread.no_preferred_network") }
+        /// No preferred border router defined
+        public static var noPreferredRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.no_preferred_router") }
+        /// No border routers were found. Check your border router is configured correctly or reset it to factory settings.
+        public static var noRoutersOtbrNetwork: String { return L10n.tr("Localizable", "native_home.integrations.thread.no_routers_otbr_network") }
+        /// Operational dataset
+        public static var operationalDataset: String { return L10n.tr("Localizable", "native_home.integrations.thread.operational_dataset") }
+        /// Failed to configure the border router
+        public static var otbrConfigFailed: String { return L10n.tr("Localizable", "native_home.integrations.thread.otbr_config_failed") }
+        /// Other networks
+        public static var otherNetworks: String { return L10n.tr("Localizable", "native_home.integrations.thread.other_networks") }
+        /// Reset border router
+        public static var resetBorderRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.reset_border_router") }
+        /// Use router for Android + iOS credentials
+        public static var setDefaultRouter: String { return L10n.tr("Localizable", "native_home.integrations.thread.set_default_router") }
+        /// Delete Thread network credentials
+        public static var threadNetworkDeleteCredentials: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_delete_credentials") }
+        /// Make preferred network
+        public static var threadNetworkMakePreferred: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_make_preferred") }
+        /// Send credentials to Home Assistant
+        public static var threadNetworkSendCredentialsHa: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_send_credentials_ha") }
+        /// Import Thread network credentials from your phone to Home Assistant. Use this if you already have a Thread network set up through another platform, like Apple Home or Google Home.
+        public static var threadNetworkSendCredentialsHaDescription: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_send_credentials_ha_description") }
+        /// Send credentials to phone
+        public static var threadNetworkSendCredentialsPhone: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_send_credentials_phone") }
+        /// Share your Thread network credentials with your phone, allowing it to directly commission new Thread devices onto your network.
+        public static var threadNetworkSendCredentialsPhoneDescription: String { return L10n.tr("Localizable", "native_home.integrations.thread.thread_network_send_credentials_phone_description") }
+        public enum BorderRouters {
+          /// %li border router
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.thread.border_routers.one", p1)
+          }
+          /// %li border routers
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.thread.border_routers.other", p1)
+          }
+        }
+        public enum ChangeChannelInitiatedText {
+          /// The channel change has been initiated and will complete in %li minute.
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_initiated_text.one", p1)
+          }
+          /// The channel change has been initiated and will complete in %li minutes.
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.thread.change_channel_initiated_text.other", p1)
+          }
+        }
+      }
+      public enum Zha {
+        /// Add device
+        public static var addDevice: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device") }
+        /// Devices will show up here once they join.
+        public static var addDevicePageDiscoveredText: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_discovered_text") }
+        /// No devices joined. Make sure they are in pairing mode and keep them awake while the network is open for joining.
+        public static var addDevicePageNoDevicesFound: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_no_devices_found") }
+        /// Make sure your devices are in pairing mode. Check the instructions of your device or %@ on how to do this.
+        public static func addDevicePagePairingMode(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_pairing_mode", String(describing: p1))
+        }
+        /// the documentation
+        public static var addDevicePagePairingModeLink: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_pairing_mode_link") }
+        /// Try again
+        public static var addDevicePageSearchAgain: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_search_again") }
+        /// Waiting for Zigbee devices to join…
+        public static var addDevicePageSpinner: String { return L10n.tr("Localizable", "native_home.integrations.zha.add_device_page_spinner") }
+        /// Change channel
+        public static var changeChannelDialogChangeChannel: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_change_channel") }
+        /// Smart
+        public static var changeChannelDialogChannelAuto: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_channel_auto") }
+        /// Network channel has been changed
+        public static var changeChannelDialogChannelHasBeenChanged: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_channel_has_been_changed") }
+        /// Only change your Zigbee channel after reducing other 2.4 GHz interference, for example by using a USB extension cable and keeping the coordinator away from USB 3.0 devices, SSDs, and nearby Wi-Fi.
+        public static var changeChannelDialogDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_description") }
+        /// Devices will re-join the network over time. This may take a few minutes.
+        public static var changeChannelDialogDevicesWillRejoin: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_devices_will_rejoin") }
+        /// Zigbee channel migration is experimental and depends on device support. Some devices may not migrate. It can take up to an hour for all supported devices to update.
+        public static var changeChannelDialogMigrationWarning: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_migration_warning") }
+        /// Experimental feature
+        public static var changeChannelDialogMigrationWarningTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_migration_warning_title") }
+        /// New channel
+        public static var changeChannelDialogNewChannel: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_new_channel") }
+        /// Once your setup is optimized, the Smart option is recommended. It scans all Zigbee channels and selects the best one, but it only changes the channel once and does not switch automatically later.
+        public static var changeChannelDialogSmartExplanation: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_smart_explanation") }
+        /// Change Zigbee channel
+        public static var changeChannelDialogTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.change_channel_dialog_title") }
+        /// Attributes of the selected cluster
+        public static var clusterAttributesAttributesOfCluster: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_attributes_attributes_of_cluster") }
+        /// Cluster attributes
+        public static var clusterAttributesHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_attributes_header") }
+        /// View and edit cluster attributes.
+        public static var clusterAttributesIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_attributes_introduction") }
+        /// Read attribute
+        public static var clusterAttributesReadZigbeeAttribute: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_attributes_read_zigbee_attribute") }
+        /// Write attribute
+        public static var clusterAttributesWriteZigbeeAttribute: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_attributes_write_zigbee_attribute") }
+        /// Commands of the selected cluster
+        public static var clusterCommandsCommandsOfCluster: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_commands_commands_of_cluster") }
+        /// Cluster commands
+        public static var clusterCommandsHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_commands_header") }
+        /// Select a command to interact with.
+        public static var clusterCommandsHelpCommandDropdown: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_commands_help_command_dropdown") }
+        /// View and issue cluster commands.
+        public static var clusterCommandsIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_commands_introduction") }
+        /// Issue Zigbee command
+        public static var clusterCommandsIssueZigbeeCommand: String { return L10n.tr("Localizable", "native_home.integrations.zha.cluster_commands_issue_zigbee_command") }
+        /// Change cluster
+        public static var clustersChangeCluster: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_change_cluster") }
+        /// Endpoint ID: %1$@ · ID: %2$@ · Type: %3$@
+        public static func clustersClusterDescription(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.clusters_cluster_description", String(describing: p1), String(describing: p2), String(describing: p3))
+        }
+        /// Clusters
+        public static var clustersHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_header") }
+        /// Failed to load clusters
+        public static var clustersLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_load_failed") }
+        /// No clusters found
+        public static var clustersNoClusters: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_no_clusters") }
+        /// Attributes
+        public static var clustersTabsAttributes: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_tabs_attributes") }
+        /// Commands
+        public static var clustersTabsCommands: String { return L10n.tr("Localizable", "native_home.integrations.zha.clusters_tabs_commands") }
+        /// Clusters
+        public static var commonClusters: String { return L10n.tr("Localizable", "native_home.integrations.zha.common_clusters") }
+        /// Manufacturer code override
+        public static var commonManufacturerCodeOverride: String { return L10n.tr("Localizable", "native_home.integrations.zha.common_manufacturer_code_override") }
+        /// Value
+        public static var commonValue: String { return L10n.tr("Localizable", "native_home.integrations.zha.common_value") }
+        /// Failed to create backup
+        public static var configurationPageBackupFailed: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_failed") }
+        /// A backup has been created but it is incomplete and cannot be restored. This is a limitation of your adapter's firmware.
+        public static var configurationPageBackupIncompleteText: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_incomplete_text") }
+        /// Backup is incomplete
+        public static var configurationPageBackupIncompleteTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_incomplete_title") }
+        /// Back up or restore your Zigbee adapter. The backup only contains your network information.
+        public static var configurationPageBackupRestoreDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_restore_description") }
+        /// Download or migrate your Zigbee network backup
+        public static var configurationPageBackupRestoreDescriptionShort: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_restore_description_short") }
+        /// Backup and restore
+        public static var configurationPageBackupRestoreTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_backup_restore_title") }
+        /// Baudrate
+        public static var configurationPageBaudrate: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_baudrate") }
+        /// Change channel
+        public static var configurationPageChangeChannel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_change_channel") }
+        /// The Zigbee channel used by the network
+        public static var configurationPageChannelDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_channel_description") }
+        /// Zigbee and Thread share the same adapter and must use the same channel. Change the channel of both networks by reconfiguring multiprotocol from the hardware menu.
+        public static var configurationPageChannelDialogText: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_channel_dialog_text") }
+        /// Multiprotocol app in use
+        public static var configurationPageChannelDialogTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_channel_dialog_title") }
+        /// Channel
+        public static var configurationPageChannelLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_channel_label") }
+        /// How long to wait before showing a battery-powered device as unavailable when it stops responding
+        public static var configurationPageConsiderUnavailableBatteryDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_consider_unavailable_battery_description") }
+        /// Consider battery-powered devices unavailable after
+        public static var configurationPageConsiderUnavailableBatteryLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_consider_unavailable_battery_label") }
+        /// How long to wait before showing a mains-powered device as unavailable when it stops responding
+        public static var configurationPageConsiderUnavailableMainsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_consider_unavailable_mains_description") }
+        /// Consider mains-powered devices unavailable after
+        public static var configurationPageConsiderUnavailableMainsLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_consider_unavailable_mains_label") }
+        /// Custom
+        public static var configurationPageCustomSeconds: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_custom_seconds") }
+        /// Default transition time for light changes in seconds
+        public static var configurationPageDefaultLightTransitionDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_default_light_transition_description") }
+        /// Light transition time
+        public static var configurationPageDefaultLightTransitionLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_default_light_transition_label") }
+        /// %li offline
+        public static func configurationPageDevicesOffline(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_devices_offline", p1)
+        }
+        /// Download backup
+        public static var configurationPageDownloadBackup: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_download_backup") }
+        /// Download
+        public static var configurationPageDownloadBackupAction: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_download_backup_action") }
+        /// Save your Zigbee network configuration to a file
+        public static var configurationPageDownloadBackupDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_download_backup_description") }
+        /// Show an identify effect on devices when they join the network
+        public static var configurationPageEnableIdentifyOnJoinDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enable_identify_on_join_description") }
+        /// Identify on join
+        public static var configurationPageEnableIdentifyOnJoinLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enable_identify_on_join_label") }
+        /// Get the current state of mains-powered devices when Home Assistant starts
+        public static var configurationPageEnableMainsStartupPollingDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enable_mains_startup_polling_description") }
+        /// Refresh mains-powered devices state on startup
+        public static var configurationPageEnableMainsStartupPollingLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enable_mains_startup_polling_label") }
+        /// Lights fade in directly to the chosen color or warmth, without briefly flashing the old setting
+        public static var configurationPageEnhancedLightTransitionDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enhanced_light_transition_description") }
+        /// Smooth transition power-on
+        public static var configurationPageEnhancedLightTransitionLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_enhanced_light_transition_label") }
+        /// The group entity state is optimistically based on the states of its members
+        public static var configurationPageGroupMembersAssumeStateDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_group_members_assume_state_description") }
+        /// Assume state of group
+        public static var configurationPageGroupMembersAssumeStateLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_group_members_assume_state_label") }
+        /// Keeps the brightness slider at the chosen level during light fades so it does not jump around
+        public static var configurationPageLightTransitioningFlagDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_light_transitioning_flag_description") }
+        /// Prevent slider jumping during transitions
+        public static var configurationPageLightTransitioningFlagLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_light_transitioning_flag_label") }
+        /// Migrate adapter
+        public static var configurationPageMigrateRadio: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_migrate_radio") }
+        /// Migrate
+        public static var configurationPageMigrateRadioAction: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_migrate_radio_action") }
+        /// Move your Zigbee network to a different adapter
+        public static var configurationPageMigrateRadioDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_migrate_radio_description") }
+        /// My network
+        public static var configurationPageMyNetworkTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_my_network_title") }
+        /// Check signal strength and reachability of your devices
+        public static var configurationPageNetworkHealthDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_health_description") }
+        /// Network health
+        public static var configurationPageNetworkHealthTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_health_title") }
+        /// View channel and coordinator details
+        public static var configurationPageNetworkInfoDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_info_description") }
+        /// Network information
+        public static var configurationPageNetworkInfoTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_info_title") }
+        /// Configure device behavior and network timeouts
+        public static var configurationPageOptionsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_options_description") }
+        /// Options
+        public static var configurationPageOptionsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_options_title") }
+        /// Radio type
+        public static var configurationPageRadioType: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_radio_type") }
+        /// Serial port
+        public static var configurationPageSerialPort: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_serial_port") }
+        /// Show map
+        public static var configurationPageShowMap: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_show_map") }
+        /// Offline
+        public static var configurationPageStatusOffline: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_status_offline") }
+        /// Online
+        public static var configurationPageStatusOnline: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_status_online") }
+        /// status
+        public static var configurationPageStatusTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_status_title") }
+        /// 12 hours%@
+        public static func configurationPageTimeout12Hours(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout12_hours", String(describing: p1))
+        }
+        /// 1 hour%@
+        public static func configurationPageTimeout1Hour(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout1_hour", String(describing: p1))
+        }
+        /// 24 hours%@
+        public static func configurationPageTimeout24Hours(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout24_hours", String(describing: p1))
+        }
+        /// 2 hours%@
+        public static func configurationPageTimeout2Hours(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout2_hours", String(describing: p1))
+        }
+        /// 30 minutes%@
+        public static func configurationPageTimeout30Min(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout30_min", String(describing: p1))
+        }
+        /// 6 hours%@
+        public static func configurationPageTimeout6Hours(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout6_hours", String(describing: p1))
+        }
+        /// Custom
+        public static var configurationPageTimeoutCustom: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout_custom") }
+        /// default
+        public static var configurationPageTimeoutDefault: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_timeout_default") }
+        /// Update configuration
+        public static var configurationPageUpdateButton: String { return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_update_button") }
+        /// Bind
+        public static var deviceBindingBind: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_binding_bind") }
+        /// Device binding
+        public static var deviceBindingHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_binding_header") }
+        /// Bind this device to another Zigbee device or unbind it.
+        public static var deviceBindingIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_binding_introduction") }
+        /// Bindable devices
+        public static var deviceBindingPickerLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_binding_picker_label") }
+        /// Unbind
+        public static var deviceBindingUnbind: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_binding_unbind") }
+        /// Add devices via this device
+        public static var deviceInfoButtonsAdd: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_buttons_add") }
+        /// Manage Zigbee device
+        public static var deviceInfoButtonsManage: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_buttons_manage") }
+        /// Reconfigure
+        public static var deviceInfoButtonsReconfigure: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_buttons_reconfigure") }
+        /// Remove
+        public static var deviceInfoButtonsRemove: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_buttons_remove") }
+        /// View network
+        public static var deviceInfoButtonsViewNetwork: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_buttons_view_network") }
+        /// This device will be permanently removed from the Zigbee network.
+        public static var deviceInfoConfirmationsRemoveText: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_confirmations_remove_text") }
+        /// Remove device
+        public static var deviceInfoConfirmationsRemoveTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_confirmations_remove_title") }
+        /// Zigbee device children
+        public static var deviceInfoDeviceChildren: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_device_children") }
+        /// Zigbee device signature
+        public static var deviceInfoDeviceSignature: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_device_signature") }
+        /// Last seen
+        public static var deviceInfoLastSeen: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_last_seen") }
+        /// by %@
+        public static func deviceInfoManuf(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.device_info_manuf", String(describing: p1))
+        }
+        /// No area
+        public static var deviceInfoNoArea: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_no_area") }
+        /// Power source
+        public static var deviceInfoPowerSource: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_power_source") }
+        /// Quirk
+        public static var deviceInfoQuirk: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_quirk") }
+        /// Reconfigure ZHA device (heal device). Use this if you are having issues with the device. If the device in question is a battery-powered device please ensure it is awake and accepting commands when you use this action.
+        public static var deviceInfoServicesReconfigure: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_services_reconfigure") }
+        /// Remove a device from the Zigbee network.
+        public static var deviceInfoServicesRemove: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_services_remove") }
+        /// Set a custom name for this device in the device registry.
+        public static var deviceInfoServicesUpdateDeviceName: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_services_update_device_name") }
+        /// View the Zigbee information for the device.
+        public static var deviceInfoServicesZigbeeInformation: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_services_zigbee_information") }
+        /// Unknown
+        public static var deviceInfoUnknown: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_unknown") }
+        /// Change device name
+        public static var deviceInfoZhaDeviceCardDeviceNamePlaceholder: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_info_zha_device_card_device_name_placeholder") }
+        /// Failed to load binding options
+        public static var devicePageBindingsError: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_bindings_error") }
+        /// Manage Zigbee device
+        public static var devicePageHeading: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_heading") }
+        /// IEEE
+        public static var devicePageIeee: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_ieee") }
+        /// Device information
+        public static var devicePageInformation: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_information") }
+        /// No bindable devices or groups were found
+        public static var devicePageNoBindings: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_no_bindings") }
+        /// Zigbee device not found
+        public static var devicePageNotFound: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_not_found") }
+        /// NWK
+        public static var devicePageNwk: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_nwk") }
+        /// Source ID
+        public static var devicePageSrcId: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_src_id") }
+        /// View neighboring Zigbee devices reported by this device.
+        public static var devicePageTabDescriptionsNeighbors: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tab_descriptions_neighbors") }
+        /// View the raw Zigbee signature for this device.
+        public static var devicePageTabDescriptionsSignature: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tab_descriptions_signature") }
+        /// Bindings
+        public static var devicePageTabsBindings: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tabs_bindings") }
+        /// Clusters
+        public static var devicePageTabsClusters: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tabs_clusters") }
+        /// Neighbors
+        public static var devicePageTabsNeighbors: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tabs_neighbors") }
+        /// Signature
+        public static var devicePageTabsSignature: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_page_tabs_signature") }
+        /// Configuration complete
+        public static var devicePairingCardConfigured: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_configured") }
+        /// Initializing
+        public static var devicePairingCardConfiguredStatusText: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_configured_status_text") }
+        /// Initialization complete
+        public static var devicePairingCardInitialized: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_initialized") }
+        /// The device is ready to use
+        public static var devicePairingCardInitializedStatusText: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_initialized_status_text") }
+        /// Interview complete
+        public static var devicePairingCardInterviewComplete: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_interview_complete") }
+        /// Configuring
+        public static var devicePairingCardInterviewCompleteStatusText: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_interview_complete_status_text") }
+        /// Device found
+        public static var devicePairingCardPaired: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_paired") }
+        /// Starting interview
+        public static var devicePairingCardPairedStatusText: String { return L10n.tr("Localizable", "native_home.integrations.zha.device_pairing_card_paired_status_text") }
+        /// Failed to unload
+        public static var entryStateFailedUnload: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_failed_unload") }
+        /// Loaded
+        public static var entryStateLoaded: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_loaded") }
+        /// Migration error
+        public static var entryStateMigrationError: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_migration_error") }
+        /// Not loaded
+        public static var entryStateNotLoaded: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_not_loaded") }
+        /// Failed to set up
+        public static var entryStateSetupError: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_setup_error") }
+        /// Initializing
+        public static var entryStateSetupInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_setup_in_progress") }
+        /// Failed setup, will retry
+        public static var entryStateSetupRetry: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_setup_retry") }
+        /// Unloading
+        public static var entryStateUnloadInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zha.entry_state_unload_in_progress") }
+        /// Bind the selected group to the selected device clusters.
+        public static var groupBindingBindButtonHelp: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_bind_button_help") }
+        /// Bind group
+        public static var groupBindingBindButtonLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_bind_button_label") }
+        /// Select clusters to bind to the selected group.
+        public static var groupBindingClusterSelectionHelp: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_cluster_selection_help") }
+        /// Select a group to issue a bind command.
+        public static var groupBindingGroupPickerHelp: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_group_picker_help") }
+        /// Bindable groups
+        public static var groupBindingGroupPickerLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_group_picker_label") }
+        /// Group binding
+        public static var groupBindingHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_header") }
+        /// Bind and unbind groups.
+        public static var groupBindingIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_introduction") }
+        /// Unbind the selected group from the selected device clusters.
+        public static var groupBindingUnbindButtonHelp: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_unbind_button_help") }
+        /// Unbind group
+        public static var groupBindingUnbindButtonLabel: String { return L10n.tr("Localizable", "native_home.integrations.zha.group_binding_unbind_button_label") }
+        /// Create group
+        public static var groupsAddGroup: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_add_group") }
+        /// Add devices
+        public static var groupsAddMembers: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_add_members") }
+        /// Associated entities
+        public static var groupsAssociatedEntities: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_associated_entities") }
+        /// Groups
+        public static var groupsCaption: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_caption") }
+        /// Create group
+        public static var groupsCreate: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_create") }
+        /// Create group
+        public static var groupsCreateGroup: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_create_group") }
+        /// Enter the required details to create a new Zigbee group
+        public static var groupsCreateGroupDetails: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_create_group_details") }
+        /// Creating group
+        public static var groupsCreatingGroup: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_creating_group") }
+        /// Delete group
+        public static var groupsDelete: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_delete") }
+        /// Endpoint
+        public static var groupsEndpoint: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_endpoint") }
+        /// %li entity
+        public static func groupsEntityCount(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.groups_entity_count", p1)
+        }
+        /// %li entities
+        public static func groupsEntityCountPlural(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.groups_entity_count_plural", p1)
+        }
+        /// Here are all the details for the selected Zigbee group.
+        public static var groupsGroupDetails: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_details") }
+        /// Group ID
+        public static var groupsGroupId: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_id") }
+        /// Group ID (optional)
+        public static var groupsGroupIdPlaceholder: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_id_placeholder") }
+        /// Group information
+        public static var groupsGroupInfo: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_info") }
+        /// Group name
+        public static var groupsGroupNamePlaceholder: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_name_placeholder") }
+        /// Group not found!
+        public static var groupsGroupNotFound: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_group_not_found") }
+        /// Groups
+        public static var groupsGroups: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_groups") }
+        /// An unknown error occurred while loading groups.
+        public static var groupsLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_load_failed") }
+        /// Devices
+        public static var groupsMembers: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_members") }
+        /// This endpoint has no associated entities
+        public static var groupsNoAssociatedEntities: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_no_associated_entities") }
+        /// No devices found
+        public static var groupsNoDevicesFound: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_no_devices_found") }
+        /// No devices to add
+        public static var groupsNoDevicesToAdd: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_no_devices_to_add") }
+        /// No entities
+        public static var groupsNoEntities: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_no_entities") }
+        /// This group has no devices
+        public static var groupsNoMembers: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_no_members") }
+        /// Open device
+        public static var groupsOpenDevice: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_open_device") }
+        /// Remove devices
+        public static var groupsRemoveMembers: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_remove_members") }
+        /// Removing devices
+        public static var groupsRemovingMembers: String { return L10n.tr("Localizable", "native_home.integrations.zha.groups_removing_members") }
+        /// Depth
+        public static var neighborsDepth: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_depth") }
+        /// Failed to load neighbors
+        public static var neighborsLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_load_failed") }
+        /// LQI
+        public static var neighborsLqi: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_lqi") }
+        /// Name
+        public static var neighborsName: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_name") }
+        /// No neighbors found
+        public static var neighborsNoNeighbors: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_no_neighbors") }
+        /// Relationship
+        public static var neighborsRelationship: String { return L10n.tr("Localizable", "native_home.integrations.zha.neighbors_relationship") }
+        /// Zigbee
+        public static var networkCaption: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_caption") }
+        /// joined %@
+        public static func networkHealthJoined(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_joined", String(describing: p1))
+        }
+        /// last seen %@
+        public static func networkHealthLastSeen(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_last_seen", String(describing: p1))
+        }
+        /// Failed to load the device list
+        public static var networkHealthLoadingError: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_loading_error") }
+        /// Low battery
+        public static var networkHealthLowBattery: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_low_battery") }
+        /// Replace the battery before the device goes offline.
+        public static var networkHealthLowBatteryAdvice: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_low_battery_advice") }
+        /// Battery levels can drop suddenly. A weak signal drains them faster.
+        public static var networkHealthLowBatteryTip: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_low_battery_tip") }
+        /// LQI %@
+        public static func networkHealthLqiValue(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_lqi_value", String(describing: p1))
+        }
+        /// Your Zigbee network
+        public static var networkHealthNetworkTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_network_title") }
+        /// No devices
+        public static var networkHealthNoDevices: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_no_devices") }
+        /// Offline
+        public static var networkHealthOffline: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_offline") }
+        /// battery
+        public static var networkHealthPowerBattery: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_power_battery") }
+        /// mains
+        public static var networkHealthPowerMains: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_power_mains") }
+        /// Setup not finished
+        public static var networkHealthSetupUnfinished: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_setup_unfinished") }
+        /// Show map
+        public static var networkHealthShowMap: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_show_map") }
+        /// %li fair
+        public static func networkHealthSignalFair(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_signal_fair", p1)
+        }
+        /// %li offline
+        public static func networkHealthSignalOffline(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_signal_offline", p1)
+        }
+        /// %li strong
+        public static func networkHealthSignalStrong(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_signal_strong", p1)
+        }
+        /// %li weak
+        public static func networkHealthSignalWeak(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_signal_weak", p1)
+        }
+        /// Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.
+        public static var networkHealthSnapshot: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_snapshot") }
+        /// Network health
+        public static var networkHealthTitle: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_title") }
+        /// Updated %@
+        public static func networkHealthUpdated(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_updated", String(describing: p1))
+        }
+        /// via %@
+        public static func networkHealthViaRouter(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zha.network_health_via_router", String(describing: p1))
+        }
+        /// Weak signal
+        public static var networkHealthWeakSignal: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_weak_signal") }
+        /// Usually harmless. A mains-powered device in between helps.
+        public static var networkHealthWeakSignalAdvice: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_weak_signal_advice") }
+        /// Usually harmless. A mains-powered device between a weak device and its router steadies the link.
+        public static var networkHealthWeakSignalTip: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_weak_signal_tip") }
+        /// Worth a look
+        public static var networkHealthWorthALook: String { return L10n.tr("Localizable", "native_home.integrations.zha.network_health_worth_a_look") }
+        /// Attribute
+        public static var reconfigureAttribute: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_attribute") }
+        /// You will need to wake battery-powered devices before starting the reconfiguration process. Refer to your device's manual for instructions on how to wake the device.
+        public static var reconfigureBatteryDeviceWarning: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_battery_device_warning") }
+        /// Binding
+        public static var reconfigureBindHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_bind_header") }
+        /// Hide details
+        public static var reconfigureButtonHide: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_button_hide") }
+        /// Show details
+        public static var reconfigureButtonShow: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_button_show") }
+        /// Cluster
+        public static var reconfigureClusterHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_cluster_header") }
+        /// Device reconfiguration complete.
+        public static var reconfigureConfigurationComplete: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_configuration_complete") }
+        /// The device reconfiguration failed. Additional information may be available in the logs.
+        public static var reconfigureConfigurationFailed: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_configuration_failed") }
+        /// Configuring
+        public static var reconfigureConfiguringAlt: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_configuring_alt") }
+        /// Reconfiguring device
+        public static var reconfigureHeading: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_heading") }
+        /// The device is being reconfigured. This may take some time.
+        public static var reconfigureInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_in_progress") }
+        /// Reconfigure a device on your Zigbee network. Use this feature if your device is not functioning correctly.
+        public static var reconfigureIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_introduction") }
+        /// min/max/change
+        public static var reconfigureMinMaxChange: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_min_max_change") }
+        /// Reporting
+        public static var reconfigureReportingHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_reporting_header") }
+        /// You can close this dialog and the reconfiguration will continue in the background.
+        public static var reconfigureRunInBackground: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_run_in_background") }
+        /// Start reconfiguration
+        public static var reconfigureStartReconfiguration: String { return L10n.tr("Localizable", "native_home.integrations.zha.reconfigure_start_reconfiguration") }
+        /// Area
+        public static var visualizationArea: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_area") }
+        /// Visualization
+        public static var visualizationCaption: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_caption") }
+        /// Coordinator
+        public static var visualizationCoordinator: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_coordinator") }
+        /// Device
+        public static var visualizationDevice: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_device") }
+        /// Device is not in 'zigbee.db'
+        public static var visualizationDeviceNotInDb: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_device_not_in_db") }
+        /// Device type
+        public static var visualizationDeviceType: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_device_type") }
+        /// End device
+        public static var visualizationEndDevice: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_end_device") }
+        /// Green Power
+        public static var visualizationGreenPower: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_green_power") }
+        /// Zigbee visualization
+        public static var visualizationHeader: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_header") }
+        /// Offline
+        public static var visualizationOffline: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_offline") }
+        /// Refresh topology
+        public static var visualizationRefreshTopology: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_refresh_topology") }
+        /// Router
+        public static var visualizationRouter: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_router") }
+        /// Unknown parent
+        public static var visualizationUnknownParent: String { return L10n.tr("Localizable", "native_home.integrations.zha.visualization_unknown_parent") }
+        public enum ConfigurationPageDeviceCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_device_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_device_count.other", p1)
+          }
+        }
+        public enum ConfigurationPageDevices {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_devices.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_devices.other", p1)
+          }
+        }
+        public enum ConfigurationPageEntityCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_entity_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_entity_count.other", p1)
+          }
+        }
+        public enum ConfigurationPageGroupCount {
+          /// %li group
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_group_count.one", p1)
+          }
+          /// %li groups
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_group_count.other", p1)
+          }
+        }
+        public enum ConfigurationPageNetworkHealthAttention {
+          /// %li device needs attention
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_health_attention.one", p1)
+          }
+          /// %li devices need attention
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.configuration_page_network_health_attention.other", p1)
+          }
+        }
+        public enum NetworkHealthAttentionTitle {
+          /// %li device needs attention
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_attention_title.one", p1)
+          }
+          /// %li devices need attention
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_attention_title.other", p1)
+          }
+        }
+        public enum NetworkHealthLowBatteryCount {
+          /// %li device with a low battery
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_low_battery_count.one", p1)
+          }
+          /// %li devices with a low battery
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_low_battery_count.other", p1)
+          }
+        }
+        public enum NetworkHealthWeakSignalCount {
+          /// %li device with a weak signal
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_weak_signal_count.one", p1)
+          }
+          /// %li devices with a weak signal
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zha.network_health_weak_signal_count.other", p1)
+          }
+        }
+      }
+      public enum ZwaveJs {
+        /// Add device failed
+        public static var addNodeAddDeviceFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_add_device_failed") }
+        /// %@ has been added without secure inclusion. You can still use your device.
+        public static func addNodeAddedInsecureAddedInsecurelyText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_added_insecurely_text", String(describing: p1))
+        }
+        /// Security bootstrapping was canceled by the user.
+        public static var addNodeAddedInsecureLowSecurityReason0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason0") }
+        /// The required security keys were not configured in the driver.
+        public static var addNodeAddedInsecureLowSecurityReason1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason1") }
+        /// No Security S2 user callbacks (or provisioning info) were provided to grant security classes and/or validate the DSK.
+        public static var addNodeAddedInsecureLowSecurityReason2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason2") }
+        /// An expected message was not received within the corresponding timeout.
+        public static var addNodeAddedInsecureLowSecurityReason3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason3") }
+        /// There was no possible match in encryption parameters between the controller and the node.
+        public static var addNodeAddedInsecureLowSecurityReason4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason4") }
+        /// Security bootstrapping was canceled by the included node.
+        public static var addNodeAddedInsecureLowSecurityReason5: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason5") }
+        /// The PIN was incorrect, so the included node could not decode the key exchange commands.
+        public static var addNodeAddedInsecureLowSecurityReason6: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason6") }
+        /// There was a mismatch in security keys between the controller and the node.
+        public static var addNodeAddedInsecureLowSecurityReason7: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason7") }
+        /// The device was added with the older S0 security instead of S2, even though your network supports S2.
+        public static var addNodeAddedInsecureLowSecurityReason8: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason8") }
+        /// Unknown error occurred.
+        public static var addNodeAddedInsecureLowSecurityReason9: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason9") }
+        /// The device %@ has been added to your Z-Wave network.
+        public static func addNodeAddedInsecureText(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_text", String(describing: p1))
+        }
+        /// Device added insecurely
+        public static var addNodeAddedInsecureTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_title") }
+        /// You can try again by removing the device and adding it again.
+        public static var addNodeAddedInsecureTryAgainText: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_try_again_text") }
+        /// View device
+        public static var addNodeAddedInsecureViewDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_view_device") }
+        /// Please check the logs for more information.
+        public static var addNodeCheckLogs: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_check_logs") }
+        /// How do you want to add your device
+        public static var addNodeChooseInclusionStrategy: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_choose_inclusion_strategy") }
+        /// Add device
+        public static var addNodeConfigureDeviceAddDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_add_device") }
+        /// Choose network type
+        public static var addNodeConfigureDeviceChooseNetworkType: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_choose_network_type") }
+        /// Area
+        public static var addNodeConfigureDeviceDeviceArea: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_device_area") }
+        /// Name
+        public static var addNodeConfigureDeviceDeviceName: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_device_name") }
+        /// Direct connection to Home Assistant for extended coverage, without a mesh network.
+        public static var addNodeConfigureDeviceLongRangeDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_long_range_description") }
+        /// Devices relay signals to each other, enhancing coverage and reliability.
+        public static var addNodeConfigureDeviceMeshDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_mesh_description") }
+        /// Mesh network
+        public static var addNodeConfigureDeviceMeshLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_mesh_label") }
+        /// Saving new device info failed
+        public static var addNodeConfigureDeviceSaveDeviceFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_save_device_failed") }
+        /// Add device
+        public static var addNodeConfigureDeviceTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_configure_device_title") }
+        /// Follow the directions provided with your device to put it into pairing mode (sometimes called "inclusion mode")
+        public static var addNodeFollowDeviceInstructions: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_follow_device_instructions") }
+        /// Getting device information
+        public static var addNodeGettingDeviceInformation: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_getting_device_information") }
+        /// The device has requested the following security classes
+        public static var addNodeGrantSecurityClassesDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_grant_security_classes_description") }
+        /// Security classes
+        public static var addNodeGrantSecurityClassesTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_grant_security_classes_title") }
+        /// The device could not be added.
+        public static var addNodeInclusionFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_inclusion_failed") }
+        /// Invalid QR code (%@)
+        public static func addNodeQrInvalidCode(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_invalid_code", String(describing: p1))
+        }
+        /// Code
+        public static var addNodeQrManualPlaceholder: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_manual_placeholder") }
+        /// You can scan the QR code with another QR scanner and paste the code here.
+        public static var addNodeQrManualText: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_manual_text") }
+        /// Enter QR code manually
+        public static var addNodeQrManualTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_manual_title") }
+        /// Other add options
+        public static var addNodeQrOtherAddOptions: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_other_add_options") }
+        /// Scan QR code
+        public static var addNodeQrScanCode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_scan_code") }
+        /// This QR code is not supported "%@"
+        public static func addNodeQrUnsupportedCode(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_qr_unsupported_code", String(describing: p1))
+        }
+        /// Saving device
+        public static var addNodeSavingDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_saving_device") }
+        /// Searching for devices
+        public static var addNodeSearchingDevices: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_searching_devices") }
+        /// Security options
+        public static var addNodeSecurityOptions: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_security_options") }
+        /// Enter QR code manually
+        public static var addNodeSelectMethodQrCodeManual: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_qr_code_manual") }
+        /// You can scan the QR code with another QR scanner and paste the code.
+        public static var addNodeSelectMethodQrCodeManualDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_qr_code_manual_description") }
+        /// Scan QR code using webcam
+        public static var addNodeSelectMethodQrCodeWebcam: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_qr_code_webcam") }
+        /// Find and scan the code on your device.
+        public static var addNodeSelectMethodQrCodeWebcamDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_qr_code_webcam_description") }
+        /// Search for device
+        public static var addNodeSelectMethodSearchDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_search_device") }
+        /// Use this option to manually include a device that does not have a SmartStart QR code.
+        public static var addNodeSelectMethodSearchDeviceDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_method_search_device_description") }
+        /// Requires user interaction during inclusion. Fast and secure with S2 when supported. Allows manually selecting which security keys to grant. Fallback to legacy S0 or no encryption when necessary.
+        public static var addNodeSelectStrategyDefaultDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_default_description") }
+        /// Secure if possible
+        public static var addNodeSelectStrategyDefaultLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_default_label") }
+        /// Inclusion strategy: %@
+        public static func addNodeSelectStrategyInclusionStrategy(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_inclusion_strategy", String(describing: p1))
+        }
+        /// Do not use encryption.
+        public static var addNodeSelectStrategyInsecureDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_insecure_description") }
+        /// Insecure
+        public static var addNodeSelectStrategyInsecureLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_insecure_label") }
+        /// Uses the older S0 security that is secure, but slow due to a lot of overhead. Allows securely including S2 capable devices which fail to be included with S2.
+        public static var addNodeSelectStrategyS0Description: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_s0_description") }
+        /// Legacy Secure
+        public static var addNodeSelectStrategyS0Label: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_s0_label") }
+        /// Choose security strategy
+        public static var addNodeSelectStrategyTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_select_strategy_title") }
+        /// Add another Z-Wave device
+        public static var addNodeSpecificDeviceAddAnotherZWaveDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_specific_device_add_another_z_wave_device") }
+        /// Feel free to close this screen, as this process will continue in the background.
+        public static var addNodeSpecificDeviceCloseDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_specific_device_close_description") }
+        /// Searching for device
+        public static var addNodeSpecificDeviceTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_specific_device_title") }
+        /// Turn on the device
+        public static var addNodeSpecificDeviceTurnOnDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_specific_device_turn_on_device") }
+        /// If your device is already turned on, you might need to turn it off and on again. Consult your device manual if you are unsure.
+        public static var addNodeSpecificDeviceTurnOnDeviceDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_specific_device_turn_on_device_description") }
+        /// No device found after %@ minutes. Please check the device and try again.
+        public static func addNodeTimeoutError(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_timeout_error", String(describing: p1))
+        }
+        /// Add a Z-Wave device
+        public static var addNodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_title") }
+        /// PIN
+        public static var addNodeValidateDskPinPlaceholder: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_validate_dsk_pin_placeholder") }
+        /// Find the key on your device or manual and enter the 5-digit PIN.
+        public static var addNodeValidateDskPinText: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_validate_dsk_pin_text") }
+        /// Verify key
+        public static var addNodeValidateDskPinTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_validate_dsk_pin_title") }
+        /// Add device
+        public static var commonAddNode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_add_node") }
+        /// Back
+        public static var commonBack: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_back") }
+        /// Stop searching
+        public static var commonCancelInclusionExclusion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_cancel_inclusion_exclusion") }
+        /// Home ID
+        public static var commonHomeId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_home_id") }
+        /// Z-Wave is searching for devices
+        public static var commonInProgressInclusionExclusion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_in_progress_inclusion_exclusion") }
+        /// Network
+        public static var commonNetwork: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_network") }
+        /// Device ID
+        public static var commonNodeId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_node_id") }
+        /// Discover and assign new routes
+        public static var commonRebuildNetworkRoutes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_rebuild_network_routes") }
+        /// Remove a device
+        public static var commonRemoveANode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_remove_a_node") }
+        /// Remove foreign device
+        public static var commonRemoveNode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_remove_node") }
+        /// Source
+        public static var commonSource: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.common_source") }
+        /// Are you sure you want to delete all users? All credentials will also be deleted. This cannot be undone.
+        public static var credentialsConfirmDeleteAllUsers: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_confirm_delete_all_users") }
+        /// Are you sure you want to delete user %@? All credentials for this user will also be deleted.
+        public static func credentialsConfirmDeleteUser(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_confirm_delete_user", String(describing: p1))
+        }
+        /// Password
+        public static var credentialsCredentialDataPassword: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_data_password") }
+        /// PIN code
+        public static var credentialsCredentialDataPinCode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_data_pin_code") }
+        /// %1$@-%2$@ characters
+        public static func credentialsCredentialDataPlaceholder(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_data_placeholder", String(describing: p1), String(describing: p2))
+        }
+        /// %1$@-%2$@ digits
+        public static func credentialsCredentialDataPlaceholderPin(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_data_placeholder_pin", String(describing: p1), String(describing: p2))
+        }
+        /// Credential type
+        public static var credentialsCredentialDataType: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_data_type") }
+        /// Password
+        public static var credentialsCredentialTypesPassword: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_types_password") }
+        /// PIN code
+        public static var credentialsCredentialTypesPinCode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_credential_types_pin_code") }
+        /// Manage access
+        public static var credentialsDialogTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_dialog_title") }
+        /// Could not add user. %@.
+        public static func credentialsErrorsAddUserFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_add_user_failed", String(describing: p1))
+        }
+        /// Credential must be %1$@-%2$@ characters.
+        public static func credentialsErrorsCredentialLength(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_credential_length", String(describing: p1), String(describing: p2))
+        }
+        /// Please enter a credential value.
+        public static var credentialsErrorsCredentialRequired: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_credential_required") }
+        /// The device did not return a response. Please try again.
+        public static var credentialsErrorsEmptyResponse: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_empty_response") }
+        /// Failed to load credential information
+        public static var credentialsErrorsLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_load_failed") }
+        /// Please enter a name for this user.
+        public static var credentialsErrorsNameRequired: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_name_required") }
+        /// This device does not support any credential types that can be managed here.
+        public static var credentialsErrorsNoCompatibleCredentialTypes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_no_compatible_credential_types") }
+        /// This device has no user types that can be managed here. New users cannot be added.
+        public static var credentialsErrorsNoCompatibleUserTypes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_no_compatible_user_types") }
+        /// This device does not support user management. Users and credentials cannot be managed here.
+        public static var credentialsErrorsNoUserManagement: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_no_user_management") }
+        /// PIN code must contain only numbers.
+        public static var credentialsErrorsPinDigitsOnly: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_pin_digits_only") }
+        /// Failed to save changes
+        public static var credentialsErrorsSaveFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_errors_save_failed") }
+        /// Manage access
+        public static var credentialsManage: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_manage") }
+        /// Add user
+        public static var credentialsUsersAdd: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_add") }
+        /// Delete user
+        public static var credentialsUsersDelete: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_delete") }
+        /// Delete all users
+        public static var credentialsUsersDeleteAll: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_delete_all") }
+        /// Edit user
+        public static var credentialsUsersEdit: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_edit") }
+        /// Name
+        public static var credentialsUsersName: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_name") }
+        /// No users configured
+        public static var credentialsUsersNoUsers: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_no_users") }
+        /// Users
+        public static var credentialsUsersTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_title") }
+        /// Type
+        public static var credentialsUsersType: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_type") }
+        /// User %@
+        public static func credentialsUsersUnnamedUser(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_unnamed_user", String(describing: p1))
+        }
+        /// Can open the lock once, disabled after first use
+        public static var credentialsUsersUserTypesDisposableDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_disposable_description") }
+        /// Disposable
+        public static var credentialsUsersUserTypesDisposableLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_disposable_label") }
+        /// Can open the lock, but sends an alarm to the hub
+        public static var credentialsUsersUserTypesDuressDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_duress_description") }
+        /// Duress
+        public static var credentialsUsersUserTypesDuressLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_duress_label") }
+        /// Can operate the lock. Access gets disabled after a certain time when first used.
+        public static var credentialsUsersUserTypesExpiringDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_expiring_description") }
+        /// Expiring
+        public static var credentialsUsersUserTypesExpiringLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_expiring_label") }
+        /// Can operate the lock
+        public static var credentialsUsersUserTypesGeneralDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_general_description") }
+        /// General
+        public static var credentialsUsersUserTypesGeneralLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_general_label") }
+        /// Is recognized, but cannot open the lock (only sends events)
+        public static var credentialsUsersUserTypesNonAccessDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_non_access_description") }
+        /// Non-access
+        public static var credentialsUsersUserTypesNonAccessLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_non_access_label") }
+        /// Can program the device, manage users, and can operate the lock
+        public static var credentialsUsersUserTypesProgrammingDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_programming_description") }
+        /// Programming
+        public static var credentialsUsersUserTypesProgrammingLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_programming_label") }
+        /// Can only operate the lock remotely
+        public static var credentialsUsersUserTypesRemoteOnlyDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_remote_only_description") }
+        /// Remote only
+        public static var credentialsUsersUserTypesRemoteOnlyLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_user_types_remote_only_label") }
+        /// Share anonymized telemetry and statistics with Z-Wave JS
+        public static var dashboardAnalyticsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_analytics_description") }
+        /// Off
+        public static var dashboardAnalyticsOff: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_analytics_off") }
+        /// On
+        public static var dashboardAnalyticsOn: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_analytics_on") }
+        /// Analytics
+        public static var dashboardAnalyticsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_analytics_title") }
+        /// Z-Wave JS data collection documentation
+        public static var dashboardDataCollectionDocumentationLink: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_data_collection_documentation_link") }
+        /// Enable the reporting of anonymized telemetry and statistics to the Z-Wave JS organization. This data will be used to focus development efforts and improve the user experience. Information about the data that is collected and how it is used, including an example of the data collected, can be found in the %@.
+        public static func dashboardDataCollectionInfo(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_data_collection_info", String(describing: p1))
+        }
+        /// Z-Wave JS analytics
+        public static var dashboardDataCollectionTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_data_collection_title") }
+        /// Share anonymized telemetry and statistics with Z-Wave JS
+        public static var dashboardDataCollectionToggleDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_data_collection_toggle_description") }
+        /// Data reporting
+        public static var dashboardDataCollectionToggleTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_data_collection_toggle_title") }
+        /// %li offline
+        public static func dashboardDevicesOffline(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_devices_offline", p1)
+        }
+        /// Driver version
+        public static var dashboardDriverVersion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_driver_version") }
+        /// Home ID
+        public static var dashboardHomeId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_home_id") }
+        /// View and download Z-Wave logs
+        public static var dashboardLogsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_logs_description") }
+        /// My network
+        public static var dashboardNetworkCardTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_network_card_title") }
+        /// View driver, server, home ID, and RF region details
+        public static var dashboardNetworkInfoDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_network_info_description") }
+        /// Network information
+        public static var dashboardNetworkInfoTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_network_info_title") }
+        /// %li not included
+        public static func dashboardNotIncluded(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_not_included", p1)
+        }
+        /// %li not ready
+        public static func dashboardNotReady(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_not_ready", p1)
+        }
+        /// Failed to download backup
+        public static var dashboardNvmBackupBackupFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_backup_failed") }
+        /// Creating backup
+        public static var dashboardNvmBackupCreating: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_creating") }
+        /// Download
+        public static var dashboardNvmBackupDownloadAction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_download_action") }
+        /// Download backup
+        public static var dashboardNvmBackupDownloadBackup: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_download_backup") }
+        /// Create and download a backup of your Z-Wave adapter
+        public static var dashboardNvmBackupDownloadBackupDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_download_backup_description") }
+        /// Migrate adapter
+        public static var dashboardNvmBackupMigrate: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_migrate") }
+        /// Migrate
+        public static var dashboardNvmBackupMigrateAction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_migrate_action") }
+        /// Move your Z-Wave network to a different adapter
+        public static var dashboardNvmBackupMigrateDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_migrate_description") }
+        /// Restore
+        public static var dashboardNvmBackupRestoreAction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restore_action") }
+        /// Restore from backup
+        public static var dashboardNvmBackupRestoreBackup: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restore_backup") }
+        /// Restore a previously downloaded backup to your Z-Wave adapter
+        public static var dashboardNvmBackupRestoreBackupDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restore_backup_description") }
+        /// Backup restored
+        public static var dashboardNvmBackupRestoreComplete: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restore_complete") }
+        /// Failed to restore backup
+        public static var dashboardNvmBackupRestoreFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restore_failed") }
+        /// Restoring backup
+        public static var dashboardNvmBackupRestoring: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_restoring") }
+        /// Backup and restore
+        public static var dashboardNvmBackupTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_nvm_backup_title") }
+        /// Manage network routes and remove devices
+        public static var dashboardOptionsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_options_description") }
+        /// Options
+        public static var dashboardOptionsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_options_title") }
+        /// Provisioned devices
+        public static var dashboardProvisionedDevices: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_provisioned_devices") }
+        /// Rebuild
+        public static var dashboardRebuildRoutesAction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_rebuild_routes_action") }
+        /// Rebuilding routes creates heavy traffic and may degrade performance for minutes to hours
+        public static var dashboardRebuildRoutesDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_rebuild_routes_description") }
+        /// Remove
+        public static var dashboardRemoveNodeAction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_remove_node_action") }
+        /// Useful when a device is stuck in another network and must be excluded before it can be included again
+        public static var dashboardRemoveNodeDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_remove_node_description") }
+        /// RF region
+        public static var dashboardRfRegion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_rf_region") }
+        /// Server URL
+        public static var dashboardServerUrl: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_server_url") }
+        /// Server version
+        public static var dashboardServerVersion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_server_version") }
+        /// Show map
+        public static var dashboardShowMap: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_show_map") }
+        /// CAN
+        public static var dashboardStatisticsCanLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_can_label") }
+        /// Number of collisions while sending a message to the adapter
+        public static var dashboardStatisticsCanTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_can_tooltip") }
+        /// View adapter and network communication statistics
+        public static var dashboardStatisticsDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_description") }
+        /// Dropped messages RX
+        public static var dashboardStatisticsMessagesDroppedRxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_dropped_rx_label") }
+        /// Number of outgoing messages that were dropped because they could not be sent
+        public static var dashboardStatisticsMessagesDroppedRxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_dropped_rx_tooltip") }
+        /// Dropped messages TX
+        public static var dashboardStatisticsMessagesDroppedTxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_dropped_tx_label") }
+        /// Number of messages from the adapter that were dropped by the host
+        public static var dashboardStatisticsMessagesDroppedTxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_dropped_tx_tooltip") }
+        /// Messages RX
+        public static var dashboardStatisticsMessagesRxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_rx_label") }
+        /// Number of messages successfully received by the adapter
+        public static var dashboardStatisticsMessagesRxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_rx_tooltip") }
+        /// Messages TX
+        public static var dashboardStatisticsMessagesTxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_tx_label") }
+        /// Number of messages successfully sent to the adapter
+        public static var dashboardStatisticsMessagesTxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_messages_tx_tooltip") }
+        /// NAK
+        public static var dashboardStatisticsNakLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_nak_label") }
+        /// Number of messages that the adapter did not accept
+        public static var dashboardStatisticsNakTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_nak_tooltip") }
+        /// Timeout ACK
+        public static var dashboardStatisticsTimeoutAckLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_ack_label") }
+        /// Number of transmission attempts where an ACK was missing from the adapter
+        public static var dashboardStatisticsTimeoutAckTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_ack_tooltip") }
+        /// Timeout callback
+        public static var dashboardStatisticsTimeoutCallbackLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_callback_label") }
+        /// Number of transmission attempts where the adapter callback did not come in time
+        public static var dashboardStatisticsTimeoutCallbackTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_callback_tooltip") }
+        /// Timeout response
+        public static var dashboardStatisticsTimeoutResponseLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_response_label") }
+        /// Number of transmission attempts where the adapter response did not come in time
+        public static var dashboardStatisticsTimeoutResponseTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_timeout_response_tooltip") }
+        /// Adapter statistics
+        public static var dashboardStatisticsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_statistics_title") }
+        /// Visualize the network topology and device connections
+        public static var dashboardVisualizationDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_visualization_description") }
+        /// This device is using a custom device config file not provided by Z-Wave JS. If you want to use the default device config provided by Z-Wave JS, you must remove the custom device config file from the folder that Z-Wave JS is reading from.
+        public static var deviceInfoCustomDeviceConfig: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_custom_device_config") }
+        /// Configure
+        public static var deviceInfoDeviceConfig: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_device_config") }
+        /// Factory reset
+        public static var deviceInfoHardResetController: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_hard_reset_controller") }
+        /// Highest security
+        public static var deviceInfoHighestSecurity: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_highest_security") }
+        /// ID
+        public static var deviceInfoNodeId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_node_id") }
+        /// Ready
+        public static var deviceInfoNodeReady: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_node_ready") }
+        /// Statistics
+        public static var deviceInfoNodeStatistics: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_node_statistics") }
+        /// Rebuild routes
+        public static var deviceInfoRebuildRoutes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_rebuild_routes") }
+        /// Refresh values
+        public static var deviceInfoRefreshValues: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_refresh_values") }
+        /// Re-interview
+        public static var deviceInfoReinterviewDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_reinterview_device") }
+        /// Unknown
+        public static var deviceInfoUnknown: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_unknown") }
+        /// Update
+        public static var deviceInfoUpdateFirmware: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_update_firmware") }
+        /// Z-Wave info
+        public static var deviceInfoZwaveInfo: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_zwave_info") }
+        /// Z-Wave Plus
+        public static var deviceInfoZwavePlus: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_zwave_plus") }
+        /// Version %@
+        public static func deviceInfoZwavePlusVersion(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.device_info_zwave_plus_version", String(describing: p1))
+        }
+        /// Failed to unload
+        public static var entryStateFailedUnload: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_failed_unload") }
+        /// Loaded
+        public static var entryStateLoaded: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_loaded") }
+        /// Migration error
+        public static var entryStateMigrationError: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_migration_error") }
+        /// Not loaded
+        public static var entryStateNotLoaded: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_not_loaded") }
+        /// Failed to set up
+        public static var entryStateSetupError: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_setup_error") }
+        /// Initializing
+        public static var entryStateSetupInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_setup_in_progress") }
+        /// Failed setup, will retry
+        public static var entryStateSetupRetry: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_setup_retry") }
+        /// Unloading
+        public static var entryStateUnloadInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.entry_state_unload_in_progress") }
+        /// This action cannot be undone unless you have a backup from your adapter.
+        public static var hardResetControllerConfirmation: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_confirmation") }
+        /// Your adapter has been reset to factory settings and has been restarted! You can now close this dialog.
+        public static var hardResetControllerDoneBody: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_done_body") }
+        /// Adapter reset complete
+        public static var hardResetControllerDoneTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_done_title") }
+        /// Your adapter is being reset and restarted. Wait until the process is complete before closing this dialog
+        public static var hardResetControllerInProgressBody: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_in_progress_body") }
+        /// Resetting adapter
+        public static var hardResetControllerInProgressTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_in_progress_title") }
+        /// If you decide to move forward, you will reset your adapter to factory settings. As a result, the adapter will forget all devices it is paired with and all Z-Wave devices for this network will be removed from Home Assistant. If there are any devices still paired with the adapter when it is reset, they will have to go through the exclusion process before they can be re-paired. Would you like to continue?
+        public static var hardResetControllerNotStartedBody: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_not_started_body") }
+        /// Reset adapter to factory settings
+        public static var hardResetControllerNotStartedTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.hard_reset_controller_not_started_title") }
+        /// Logs
+        public static var logsCaption: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_caption") }
+        /// Download logs
+        public static var logsDownloadLogs: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_download_logs") }
+        /// Log level
+        public static var logsLogLevel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_log_level") }
+        /// Log level changed to: %@
+        public static func logsLogLevelChanged(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_log_level_changed", String(describing: p1))
+        }
+        /// Subscribed to Z-Wave log messages…
+        public static var logsSubscribedToLogs: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_subscribed_to_logs") }
+        /// Z-Wave logs
+        public static var logsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.logs_title") }
+        /// Z-Wave
+        public static var navigationGeneral: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.navigation_general") }
+        /// Logs
+        public static var navigationLogs: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.navigation_logs") }
+        /// Statistics
+        public static var navigationStatistics: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.navigation_statistics") }
+        /// Z-Wave visualization
+        public static var navigationVisualization: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.navigation_visualization") }
+        /// Offline
+        public static var networkStatusOffline: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.network_status_offline") }
+        /// %@ offline
+        public static func networkStatusOfflineNamed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.network_status_offline_named", String(describing: p1))
+        }
+        /// Online
+        public static var networkStatusOnline: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.network_status_online") }
+        /// %@ online
+        public static func networkStatusOnlineNamed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.network_status_online_named", String(describing: p1))
+        }
+        /// Device configuration parameters and descriptions are provided by the %@
+        public static func nodeConfigAttribution(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_attribution", String(describing: p1))
+        }
+        /// Battery devices must be awake to update their config. Please refer to your device manual for instructions on how to wake the device.
+        public static var nodeConfigBatteryDeviceNotice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_battery_device_notice") }
+        /// Between %1$@ and %2$@
+        public static func nodeConfigBetweenMinMax(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_between_min_max", String(describing: p1), String(describing: p2))
+        }
+        /// Bitfield
+        public static var nodeConfigBitfield: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_bitfield") }
+        /// Bitmask
+        public static var nodeConfigBitmask: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_bitmask") }
+        /// Custom configuration
+        public static var nodeConfigCustomConfig: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_custom_config") }
+        /// You can use this section to get/set custom configuration parameters for your device. This is useful when working with devices that are not fully supported.
+        public static var nodeConfigCustomConfigDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_custom_config_description") }
+        /// Default
+        public static var nodeConfigDefault: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_default") }
+        /// Endpoint %@
+        public static func nodeConfigEndpoint(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_endpoint", String(describing: p1))
+        }
+        /// Enumerated
+        public static var nodeConfigEnumerated: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_enumerated") }
+        /// Device not found
+        public static var nodeConfigErrorDeviceNotFound: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_error_device_not_found") }
+        /// Value must be between %1$@ and %2$@
+        public static func nodeConfigErrorNotInRange(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_error_not_in_range", String(describing: p1), String(describing: p2))
+        }
+        /// Value must be a number
+        public static var nodeConfigErrorNotNumeric: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_error_not_numeric") }
+        /// %@ is required
+        public static func nodeConfigErrorRequired(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_error_required", String(describing: p1))
+        }
+        /// Format
+        public static var nodeConfigFormat: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_format") }
+        /// Get value
+        public static var nodeConfigGetValue: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_get_value") }
+        /// Z-Wave device configuration
+        public static var nodeConfigHeader: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_header") }
+        /// Manage and adjust device-specific configuration parameters for the selected device
+        public static var nodeConfigIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_introduction") }
+        /// Parameter
+        public static var nodeConfigParameter: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_parameter") }
+        /// This parameter is read-only.
+        public static var nodeConfigParameterIsReadOnly: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_parameter_is_read_only") }
+        /// Reset to default configuration
+        public static var nodeConfigResetToDefaultButtonLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_button_label") }
+        /// Cancel
+        public static var nodeConfigResetToDefaultDialogCancel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_cancel") }
+        /// Reset
+        public static var nodeConfigResetToDefaultDialogReset: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_reset") }
+        /// All device parameters will be reset to their default values.
+        public static var nodeConfigResetToDefaultDialogText: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_text") }
+        /// Something went wrong while resetting the device to its default values. Please check your logs!
+        public static var nodeConfigResetToDefaultDialogTextError: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_text_error") }
+        /// Resetting in progress…
+        public static var nodeConfigResetToDefaultDialogTextLoading: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_text_loading") }
+        /// The device configuration has been reset to its default values.
+        public static var nodeConfigResetToDefaultDialogTextSuccess: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_text_success") }
+        /// Reset to default
+        public static var nodeConfigResetToDefaultDialogTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_reset_to_default_dialog_title") }
+        /// The parameter has been updated.
+        public static var nodeConfigSetParamAccepted: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_set_param_accepted") }
+        /// An error occurred.
+        public static var nodeConfigSetParamError: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_set_param_error") }
+        /// The parameter change has been queued, and will be updated when the device wakes up.
+        public static var nodeConfigSetParamQueued: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_set_param_queued") }
+        /// Set value
+        public static var nodeConfigSetValue: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_set_value") }
+        /// Signed
+        public static var nodeConfigSigned: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_signed") }
+        /// Size
+        public static var nodeConfigSize: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_size") }
+        /// Unsigned
+        public static var nodeConfigUnsigned: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_unsigned") }
+        /// Value
+        public static var nodeConfigValue: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_value") }
+        /// Z-Wave JS device database
+        public static var nodeConfigZwaveJsDeviceDatabase: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_config_zwave_js_device_database") }
+        /// Commands dropped RX
+        public static var nodeStatisticsCommandsDroppedRxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_dropped_rx_label") }
+        /// # of commands from the node that were dropped by the host
+        public static var nodeStatisticsCommandsDroppedRxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_dropped_rx_tooltip") }
+        /// Commands dropped TX
+        public static var nodeStatisticsCommandsDroppedTxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_dropped_tx_label") }
+        /// # of outgoing commands that were dropped because they could not be sent
+        public static var nodeStatisticsCommandsDroppedTxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_dropped_tx_tooltip") }
+        /// Commands RX
+        public static var nodeStatisticsCommandsRxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_rx_label") }
+        /// # of commands received from the node, including responses to sent commands
+        public static var nodeStatisticsCommandsRxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_rx_tooltip") }
+        /// Commands TX
+        public static var nodeStatisticsCommandsTxLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_tx_label") }
+        /// # of commands successfully sent to the node
+        public static var nodeStatisticsCommandsTxTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_commands_tx_tooltip") }
+        /// Last working route
+        public static var nodeStatisticsLwr: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_lwr") }
+        /// Next to last working route
+        public static var nodeStatisticsNlwr: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_nlwr") }
+        /// RSSI
+        public static var nodeStatisticsRssiLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_rssi_label") }
+        /// Average RSSI in dBm of frames received by this node
+        public static var nodeStatisticsRssiTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_rssi_tooltip") }
+        /// RTT
+        public static var nodeStatisticsRttLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_rtt_label") }
+        /// Average round-trip-time in ms of commands to this node
+        public static var nodeStatisticsRttTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_rtt_tooltip") }
+        /// Timeout response
+        public static var nodeStatisticsTimeoutResponseLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_timeout_response_label") }
+        /// # of Get-type commands where the node's response did not come in time
+        public static var nodeStatisticsTimeoutResponseTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_timeout_response_tooltip") }
+        /// Device statistics
+        public static var nodeStatisticsTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_statistics_title") }
+        /// Unknown
+        public static var nodeStatus0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status0") }
+        /// Asleep
+        public static var nodeStatus1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status1") }
+        /// Awake
+        public static var nodeStatus2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status2") }
+        /// Dead
+        public static var nodeStatus3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status3") }
+        /// Alive
+        public static var nodeStatus4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status4") }
+        /// No Z-Wave networks configured. Set up the Z-Wave integration first.
+        public static var pickerNoEntries: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.picker_no_entries") }
+        /// Select Z-Wave network
+        public static var pickerTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.picker_title") }
+        /// Unspecified
+        public static var protocolDataRate0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate0") }
+        /// Z-Wave 9.6 kbps
+        public static var protocolDataRate1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate1") }
+        /// Z-Wave 40 kbps
+        public static var protocolDataRate2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate2") }
+        /// Z-Wave 100 kbps
+        public static var protocolDataRate3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate3") }
+        /// Long Range 100 kbps
+        public static var protocolDataRate4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate4") }
+        /// Active
+        public static var provisionedActive: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_active") }
+        /// Provisioned devices
+        public static var provisionedCaption: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_caption") }
+        /// This device will be permanently removed from your Z-Wave network.
+        public static var provisionedConfirmUnprovisionText: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_confirm_unprovision_text") }
+        /// This device will be permanently removed from Home Assistant and your Z-Wave network.
+        public static var provisionedConfirmUnprovisionTextIncluded: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_confirm_unprovision_text_included") }
+        /// Remove device?
+        public static var provisionedConfirmUnprovisionTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_confirm_unprovision_title") }
+        /// DSK
+        public static var provisionedDsk: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_dsk") }
+        /// Included
+        public static var provisionedIncluded: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_included") }
+        /// An unknown error occurred while loading provisioned devices.
+        public static var provisionedLoadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_load_failed") }
+        /// Name
+        public static var provisionedName: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_name") }
+        /// Not included
+        public static var provisionedNotIncluded: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_not_included") }
+        /// Security classes
+        public static var provisionedSecurityClasses: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_security_classes") }
+        /// Unprovision
+        public static var provisionedUnprovision: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.provisioned_unprovision") }
+        /// %li completed devices
+        public static func rebuildNetworkRoutesDetailsDone(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_details_done", p1)
+        }
+        /// %li failed devices
+        public static func rebuildNetworkRoutesDetailsFailed(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_details_failed", p1)
+        }
+        /// No devices
+        public static var rebuildNetworkRoutesDetailsNoDevices: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_details_no_devices") }
+        /// %li pending devices
+        public static func rebuildNetworkRoutesDetailsPending(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_details_pending", p1)
+        }
+        /// %li skipped devices
+        public static func rebuildNetworkRoutesDetailsSkipped(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_details_skipped", p1)
+        }
+        /// Rebuild of network routes is in progress. This will take some time.
+        public static var rebuildNetworkRoutesInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_in_progress") }
+        /// Start rebuilding routes on your Z-Wave network. Rebuilding routes will cause all devices to re-calculate their routes back to the controller and is recommended if you have recently moved devices or your controller.
+        public static var rebuildNetworkRoutesIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_introduction") }
+        /// %li completed
+        public static func rebuildNetworkRoutesProgressCompleted(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_progress_completed", p1)
+        }
+        /// %li failed
+        public static func rebuildNetworkRoutesProgressFailed(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_progress_failed", p1)
+        }
+        /// %li in progress
+        public static func rebuildNetworkRoutesProgressInProgress(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_progress_in_progress", p1)
+        }
+        /// %li skipped
+        public static func rebuildNetworkRoutesProgressSkipped(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_progress_skipped", p1)
+        }
+        /// Rebuilding network routes has been cancelled.
+        public static var rebuildNetworkRoutesRebuildingRoutesCancelled: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_rebuilding_routes_cancelled") }
+        /// Routes have been rebuilt.
+        public static var rebuildNetworkRoutesRebuildingRoutesComplete: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_rebuilding_routes_complete") }
+        /// Route rebuilding failed. Additional information may be available in the logs.
+        public static var rebuildNetworkRoutesRebuildingRoutesFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_rebuilding_routes_failed") }
+        /// You can close this dialog and the rebuild of network routes will continue in the background.
+        public static var rebuildNetworkRoutesRunInBackground: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_run_in_background") }
+        /// Start rebuilding routes
+        public static var rebuildNetworkRoutesStartRebuildingRoutes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_start_rebuilding_routes") }
+        /// Stop rebuilding routes
+        public static var rebuildNetworkRoutesStopRebuildingRoutes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_stop_rebuilding_routes") }
+        /// Rebuild routes for your Z-Wave network
+        public static var rebuildNetworkRoutesTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_title") }
+        /// The rebuilding process generates a large amount of traffic on the Z-Wave network. This may cause devices to respond slowly (or not at all) while the rebuild is in progress.
+        public static var rebuildNetworkRoutesTrafficWarning: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_network_routes_traffic_warning") }
+        /// %@ routes rebuild is in progress.
+        public static func rebuildNodeRoutesInProgress(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_in_progress", String(describing: p1))
+        }
+        /// Assign new routes between %@ and the adapter. This can help with communication issues if you have recently moved the device or your adapter.
+        public static func rebuildNodeRoutesIntroduction(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_introduction", String(describing: p1))
+        }
+        /// %@ routes have been rebuilt.
+        public static func rebuildNodeRoutesRebuildingRoutesComplete(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_rebuilding_routes_complete", String(describing: p1))
+        }
+        /// %@ routes could not be rebuild.
+        public static func rebuildNodeRoutesRebuildingRoutesFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_rebuilding_routes_failed", String(describing: p1))
+        }
+        /// Additional information may be available in the logs.
+        public static var rebuildNodeRoutesRebuildingRoutesFailedCheckLogs: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_rebuilding_routes_failed_check_logs") }
+        /// A Z-Wave routes rebuild is already in progress. Please wait for it to finish before rebuilding routes for an individual device.
+        public static var rebuildNodeRoutesRoutesRebuildInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_routes_rebuild_in_progress") }
+        /// Rebuild routes for device
+        public static var rebuildNodeRoutesStartRebuildingRoutes: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_start_rebuilding_routes") }
+        /// Rebuild routes for a Z-Wave device
+        public static var rebuildNodeRoutesTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_title") }
+        /// The route rebuilding process generates a large amount of traffic on the Z-Wave network. This may cause devices to respond slowly (or not at all) while the rebuilding is in progress.
+        public static var rebuildNodeRoutesTrafficWarning: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rebuild_node_routes_traffic_warning") }
+        /// All values
+        public static var refreshNodeValuesAllValues: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_all_values") }
+        /// Battery-powered devices only respond when they are awake. Refer to your device's manual for instructions on how to wake the device.
+        public static var refreshNodeValuesBatteryDeviceWarning: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_battery_device_warning") }
+        /// The command classes of this device could not be loaded, so you can only refresh all values: %@
+        public static func refreshNodeValuesCapabilitiesFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_capabilities_failed", String(describing: p1))
+        }
+        /// Ask %@ to report its current values. Use this if values in Home Assistant are out of date. This is quicker than a re-interview, which also rediscovers what the device supports.
+        public static func refreshNodeValuesIntroduction(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_introduction", String(describing: p1))
+        }
+        /// The values of %@ could not be refreshed.
+        public static func refreshNodeValuesRefreshFailed(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_refresh_failed", String(describing: p1))
+        }
+        /// %@ has been asked to report its current values. They will update in Home Assistant as the device reports them.
+        public static func refreshNodeValuesRefreshRequested(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_refresh_requested", String(describing: p1))
+        }
+        /// Asking %@ to refresh its values.
+        public static func refreshNodeValuesSending(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_sending", String(describing: p1))
+        }
+        /// Refresh values
+        public static var refreshNodeValuesStartRefresh: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_start_refresh") }
+        /// Refresh device values
+        public static var refreshNodeValuesTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_title") }
+        /// Values to refresh
+        public static var refreshNodeValuesValuesToRefresh: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.refresh_node_values_values_to_refresh") }
+        /// You will need to wake battery-powered devices before starting the re-interview. Refer to your device's manual for instructions on how to wake the device.
+        public static var reinterviewNodeBatteryDeviceWarning: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_battery_device_warning") }
+        /// The device is being interviewed. This may take some time.
+        public static var reinterviewNodeInProgress: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_in_progress") }
+        /// Device interview complete.
+        public static var reinterviewNodeInterviewComplete: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_interview_complete") }
+        /// The device interview failed. Additional information may be available in the logs.
+        public static var reinterviewNodeInterviewFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_interview_failed") }
+        /// Re-interview a device on your Z-Wave network. Use this feature if your device has missing or incorrect functionality.
+        public static var reinterviewNodeIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_introduction") }
+        /// You can close this dialog and the interview will continue in the background.
+        public static var reinterviewNodeRunInBackground: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_run_in_background") }
+        /// Start re-interview
+        public static var reinterviewNodeStartReinterview: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_start_reinterview") }
+        /// Re-interview a Z-Wave device
+        public static var reinterviewNodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.reinterview_node_title") }
+        /// Cancel exclusion
+        public static var removeNodeCancelExclusion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_cancel_exclusion") }
+        /// An error occurred. Please check the logs for more information.
+        public static var removeNodeExclusionFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_exclusion_failed") }
+        /// Device %@ has been removed from your Z-Wave network.
+        public static func removeNodeExclusionFinished(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_exclusion_finished", String(describing: p1))
+        }
+        /// Useful when a device is stuck in another network and must be excluded before it can be included again.
+        public static var removeNodeExclusionIntro: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_exclusion_intro") }
+        /// %@ is unable to connect to your Z-Wave network. Home Assistant can force-remove a device for you. After removing it you might need to factory reset your device.
+        public static func removeNodeFailedNodeIntro(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_failed_node_intro", String(describing: p1))
+        }
+        /// Follow the directions that came with your device.
+        public static var removeNodeFollowDeviceInstructions: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_follow_device_instructions") }
+        /// There are two ways to remove a device from your Z-Wave network depending on the state of the device. If the device is working, you can remove it by following the instructions that came with your device to put it into exclusion mode. If the device is unavailable, you can force-remove it from the network.
+        public static var removeNodeIntroduction: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_introduction") }
+        /// Remove a working device
+        public static var removeNodeMenuExcludeDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_menu_exclude_device") }
+        /// Force-remove an unavailable device
+        public static var removeNodeMenuRemoveDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_menu_remove_device") }
+        /// Ready to remove device.
+        public static var removeNodeReadyToRemove: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_ready_to_remove") }
+        /// Removing device
+        public static var removeNodeRemovingDevice: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_removing_device") }
+        /// Start exclusion
+        public static var removeNodeStartExclusion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_start_exclusion") }
+        /// Remove device
+        public static var removeNodeTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_title") }
+        /// To trigger exclusion on the device:
+        public static var removeNodeTriggerDeviceExclusion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.remove_node_trigger_device_exclusion") }
+        /// Australia/New Zealand
+        public static var rfRegionsAustraliaNewZealand: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_australia_new_zealand") }
+        /// China
+        public static var rfRegionsChina: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_china") }
+        /// Default (Europe)
+        public static var rfRegionsDefaultEu: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_default_eu") }
+        /// Europe
+        public static var rfRegionsEurope: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_europe") }
+        /// Europe (Long Range)
+        public static var rfRegionsEuropeLongRange: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_europe_long_range") }
+        /// Hong Kong
+        public static var rfRegionsHongKong: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_hong_kong") }
+        /// India
+        public static var rfRegionsIndia: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_india") }
+        /// Israel
+        public static var rfRegionsIsrael: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_israel") }
+        /// Japan
+        public static var rfRegionsJapan: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_japan") }
+        /// Korea
+        public static var rfRegionsKorea: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_korea") }
+        /// Russia
+        public static var rfRegionsRussia: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_russia") }
+        /// Unknown
+        public static var rfRegionsUnknown: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_unknown") }
+        /// USA
+        public static var rfRegionsUsa: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_usa") }
+        /// USA (Long Range)
+        public static var rfRegionsUsaLongRange: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rf_regions_usa_long_range") }
+        /// Data rate
+        public static var routeStatisticsDataRateLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_label") }
+        /// 100 kbps
+        public static var routeStatisticsDataRateProtocolDataRateLongRange100k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_protocol_data_rate_long_range100k") }
+        /// 100 kbps
+        public static var routeStatisticsDataRateProtocolDataRateZWave100k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_protocol_data_rate_z_wave100k") }
+        /// 40 kbps
+        public static var routeStatisticsDataRateProtocolDataRateZWave40k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_protocol_data_rate_z_wave40k") }
+        /// 9.6 kbps
+        public static var routeStatisticsDataRateProtocolDataRateZWave9k6: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_protocol_data_rate_z_wave9k6") }
+        /// The used data rate for this route
+        public static var routeStatisticsDataRateTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_data_rate_tooltip") }
+        /// Protocol
+        public static var routeStatisticsProtocolLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_label") }
+        /// Z-Wave long range
+        public static var routeStatisticsProtocolProtocolDataRateLongRange100k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_protocol_data_rate_long_range100k") }
+        /// Z-Wave
+        public static var routeStatisticsProtocolProtocolDataRateZWave100k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_protocol_data_rate_z_wave100k") }
+        /// Z-Wave
+        public static var routeStatisticsProtocolProtocolDataRateZWave40k: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_protocol_data_rate_z_wave40k") }
+        /// Z-Wave
+        public static var routeStatisticsProtocolProtocolDataRateZWave9k6: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_protocol_data_rate_z_wave9k6") }
+        /// The protocol for this route
+        public static var routeStatisticsProtocolTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_protocol_tooltip") }
+        /// None, direct connection
+        public static var routeStatisticsRepeatersDirect: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_repeaters_direct") }
+        /// Repeaters + RSSI
+        public static var routeStatisticsRepeatersLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_repeaters_label") }
+        /// Repeater device
+        public static var routeStatisticsRepeatersRepeaters: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_repeaters_repeaters") }
+        /// RSSI
+        public static var routeStatisticsRepeatersRssi: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_repeaters_rssi") }
+        /// Which nodes are repeaters for this route and their RSSI
+        public static var routeStatisticsRepeatersTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_repeaters_tooltip") }
+        /// Route failed between
+        public static var routeStatisticsRouteFailedBetweenLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_route_failed_between_label") }
+        /// N/A
+        public static var routeStatisticsRouteFailedBetweenNotApplicable: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_route_failed_between_not_applicable") }
+        /// The nodes between which the transmission failed most recently
+        public static var routeStatisticsRouteFailedBetweenTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_route_failed_between_tooltip") }
+        /// RSSI
+        public static var routeStatisticsRssiLabel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_rssi_label") }
+        /// The RSSI of the ACK frame received by the adapter
+        public static var routeStatisticsRssiTooltip: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.route_statistics_rssi_tooltip") }
+        /// No signal detected
+        public static var rssiRssiErrorNoSignalDetected: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rssi_rssi_error_no_signal_detected") }
+        /// Not available
+        public static var rssiRssiErrorNotAvailable: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rssi_rssi_error_not_available") }
+        /// Receiver saturated
+        public static var rssiRssiErrorReceiverSaturated: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rssi_rssi_error_receiver_saturated") }
+        /// dBm
+        public static var rssiUnit: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.rssi_unit") }
+        /// None
+        public static var securityClassesNoneTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_none_title") }
+        /// Example: Legacy door locks without S2 support
+        public static var securityClassesS0LegacyDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s0_legacy_description") }
+        /// S0 Legacy
+        public static var securityClassesS0LegacyTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s0_legacy_title") }
+        /// Example: Door locks and garage doors
+        public static var securityClassesS2AccessControlDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_access_control_description") }
+        /// S2 Access Control
+        public static var securityClassesS2AccessControlTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_access_control_title") }
+        /// Example: Lighting, sensors and security systems
+        public static var securityClassesS2AuthenticatedDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_authenticated_description") }
+        /// S2 Authenticated
+        public static var securityClassesS2AuthenticatedTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_authenticated_title") }
+        /// Like S2 Authenticated, but without verification that the correct device is included
+        public static var securityClassesS2UnauthenticatedDescription: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_unauthenticated_description") }
+        /// S2 Unauthenticated
+        public static var securityClassesS2UnauthenticatedTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.security_classes_s2_unauthenticated_title") }
+        /// Abort firmware update
+        public static var updateFirmwareAbort: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_abort") }
+        /// Abort failed
+        public static var updateFirmwareAbortFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_abort_failed") }
+        /// The firmware update should start being sent to %@ shortly.
+        public static func updateFirmwareAwake(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_awake", String(describing: p1))
+        }
+        /// Begin firmware update
+        public static var updateFirmwareBeginUpdate: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_begin_update") }
+        /// If you close this dialog, the update will continue in the background.
+        public static var updateFirmwareClose: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_close") }
+        /// If you close this dialog, the update will continue to be queued in the background and start automatically once the device wakes up.
+        public static var updateFirmwareCloseQueued: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_close_queued") }
+        /// Are you sure you want to abort the firmware update on %@?
+        public static func updateFirmwareConfirmAbort(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_confirm_abort", String(describing: p1))
+        }
+        /// The device is asleep. Wake the device to start the update.
+        public static var updateFirmwareDeviceAsleep: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_device_asleep") }
+        /// The firmware update is complete! If you want to attempt another firmware update on this device, please wait until it gets re-interviewed.
+        public static var updateFirmwareFinishedStatusDone: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_done") }
+        /// The firmware update is complete! Your adapter is being restarted and your network will temporarily be unavailable.
+        public static var updateFirmwareFinishedStatusDoneController: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_done_controller") }
+        /// Unable to update firmware on %1$@: %2$@.
+        public static func updateFirmwareFinishedStatusError(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error", String(describing: p1), String(describing: p2))
+        }
+        /// Update aborted by bootloader
+        public static var updateFirmwareFinishedStatusErrorAborted: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_aborted") }
+        /// Checksum error
+        public static var updateFirmwareFinishedStatusErrorChecksum: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_checksum") }
+        /// Insufficient memory
+        public static var updateFirmwareFinishedStatusErrorInsufficientMemory: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_insufficient_memory") }
+        /// Invalid firmware ID
+        public static var updateFirmwareFinishedStatusErrorInvalidFirmwareId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_firmware_id") }
+        /// Invalid firmware target
+        public static var updateFirmwareFinishedStatusErrorInvalidFirmwareTarget: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_firmware_target") }
+        /// Invalid hardware version
+        public static var updateFirmwareFinishedStatusErrorInvalidHardwareVersion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_hardware_version") }
+        /// Invalid header format
+        public static var updateFirmwareFinishedStatusErrorInvalidHeaderFormat: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_header_format") }
+        /// Invalid header information
+        public static var updateFirmwareFinishedStatusErrorInvalidHeaderInformation: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_header_information") }
+        /// Invalid manufacturer ID
+        public static var updateFirmwareFinishedStatusErrorInvalidManufacturerId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_manufacturer_id") }
+        /// Firmware updates not supported
+        public static var updateFirmwareFinishedStatusErrorNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_not_supported") }
+        /// Retry limit reached
+        public static var updateFirmwareFinishedStatusErrorRetryLimitReached: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_retry_limit_reached") }
+        /// Timed out
+        public static var updateFirmwareFinishedStatusErrorTimeout: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_timeout") }
+        /// Transmission failed
+        public static var updateFirmwareFinishedStatusErrorTransmissionFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_transmission_failed") }
+        /// Success
+        public static var updateFirmwareFinishedStatusOk: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_ok") }
+        /// No restart
+        public static var updateFirmwareFinishedStatusOkNoRestart: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_ok_no_restart") }
+        /// Restart pending
+        public static var updateFirmwareFinishedStatusOkRestartPending: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_ok_restart_pending") }
+        /// Waiting for activation
+        public static var updateFirmwareFinishedStatusOkWaitingForActivation: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_ok_waiting_for_activation") }
+        /// Successfully updated firmware on %1$@: %2$@.
+        public static func updateFirmwareFinishedStatusSuccess(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_success", String(describing: p1), String(describing: p2))
+        }
+        /// To attempt the firmware update again, select the new firmware file you would like to use.
+        public static var updateFirmwareFinishedStatusTryAgain: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_try_again") }
+        /// Firmware target (chip)
+        public static var updateFirmwareFirmwareTarget: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_firmware_target") }
+        /// Select the firmware target (0 for the Z-Wave chip, ≥1 for other chips if they exist) for this update.
+        public static var updateFirmwareFirmwareTargetIntro: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_firmware_target_intro") }
+        /// The firmware update on %1$@ is in progress (%2$@%%).
+        public static func updateFirmwareInProgress(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_in_progress", String(describing: p1), String(describing: p2))
+        }
+        /// Select the firmware file you would like to use to update %@.
+        public static func updateFirmwareIntroduction(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_introduction", String(describing: p1))
+        }
+        /// Select the firmware file you would like to use to update %@. Note that once you start a firmware update, you MUST wait for the update to complete.
+        public static func updateFirmwareIntroductionController(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_introduction_controller", String(describing: p1))
+        }
+        /// The firmware update is ready to be sent to %@ but the device is asleep, wake the device to start the update.
+        public static func updateFirmwareQueued(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_queued", String(describing: p1))
+        }
+        /// Update device firmware
+        public static var updateFirmwareTitle: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_title") }
+        /// Upload failed
+        public static var updateFirmwareUploadFailed: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_upload_failed") }
+        /// Upload firmware
+        public static var updateFirmwareUploadFirmware: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_upload_firmware") }
+        /// Uploading %@. Please do not close this dialog.
+        public static func updateFirmwareUploading(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_uploading", String(describing: p1))
+        }
+        /// WARNING: Firmware updates can brick your device if you do not correctly follow the manufacturer's guidance. The Home Assistant and Z-Wave JS teams do not take any responsibility for any damages to your device as a result of the firmware update and will not be able to help you if you brick your device. Would you still like to continue?
+        public static var updateFirmwareWarning: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_warning") }
+        /// WARNING: Firmware updates can brick your adapter if you do not use the right firmware files, or if you attempt to stop the firmware update before it completes. The Home Assistant and Z-Wave JS teams do not take any responsibility for any damages to your adapter as a result of the firmware update and will not be able to help you if you brick your adapter. Would you still like to continue?
+        public static var updateFirmwareWarningController: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_warning_controller") }
+        /// Area
+        public static var visualizationArea: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_area") }
+        /// Asleep node
+        public static var visualizationAsleepNode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_asleep_node") }
+        /// Controller
+        public static var visualizationController: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_controller") }
+        /// Data rate
+        public static var visualizationDataRate: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_data_rate") }
+        /// Dead node
+        public static var visualizationDeadNode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_dead_node") }
+        /// Manufacturer
+        public static var visualizationManufacturer: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_manufacturer") }
+        /// Model
+        public static var visualizationModel: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_model") }
+        /// In range of each other
+        public static var visualizationNeighbor: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_neighbor") }
+        /// Failed to load neighbor connections
+        public static var visualizationNeighborsError: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_neighbors_error") }
+        /// Node
+        public static var visualizationNode: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_node") }
+        /// Node ID
+        public static var visualizationNodeId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_node_id") }
+        /// Status
+        public static var visualizationStatus: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_status") }
+        /// Toggle live updates
+        public static var visualizationToggleLive: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_toggle_live") }
+        /// Toggle neighbor connections. Loading neighbor data temporarily turns off the Z-Wave adapter.
+        public static var visualizationToggleNeighbors: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_toggle_neighbors") }
+        /// Version
+        public static var visualizationVersion: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.visualization_version") }
+        public enum CredentialsUsersCredentialCount {
+          /// %li credential
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_credential_count.one", p1)
+          }
+          /// %li credentials
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.credentials_users_credential_count.other", p1)
+          }
+        }
+        public enum DashboardDeviceCount {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_device_count.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_device_count.other", p1)
+          }
+        }
+        public enum DashboardDevices {
+          /// %li device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_devices.one", p1)
+          }
+          /// %li devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_devices.other", p1)
+          }
+        }
+        public enum DashboardEntityCount {
+          /// %li entity
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_entity_count.one", p1)
+          }
+          /// %li entities
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_entity_count.other", p1)
+          }
+        }
+        public enum DashboardProvisionedCount {
+          /// %li provisioned device
+          public static func one(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_provisioned_count.one", p1)
+          }
+          /// %li provisioned devices
+          public static func other(_ p1: Int) -> String {
+            return L10n.tr("Localizable", "native_home.integrations.zwave_js.dashboard_provisioned_count.other", p1)
+          }
+        }
+      }
+    }
     public enum Lights {
       /// Off
       public static var off: String { return L10n.tr("Localizable", "native_home.lights.off") }

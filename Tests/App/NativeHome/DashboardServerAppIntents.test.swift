@@ -34,6 +34,7 @@ struct DashboardServerAppIntentsTests {
             UpdateEntityRegistryEntryAppIntent(),
             AutomationsAppIntent(), AutomationsRESTAppIntent(),
             VoiceAppIntent(), VoiceRESTAppIntent(),
+            IntegrationsAppIntent(),
         ]
         for intent in intents {
             #expect(!type(of: intent).isDiscoverable, "\(type(of: intent)) is offered in Shortcuts")

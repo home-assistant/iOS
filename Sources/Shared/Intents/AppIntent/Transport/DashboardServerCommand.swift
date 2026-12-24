@@ -388,6 +388,108 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     /// The webhooks the server listens on, which Cloud can give an address to.
     case webhooks = "webhook/list"
 
+    // The integrations' panels.
+
+    /// The Zigbee panel (ZHA): its devices, their clusters and bindings, the groups, the integration's options,
+    /// the network's settings and backups, its channel and its topology.
+    case zhaDevices = "zha/devices"
+    case zhaDevice = "zha/device"
+    case zhaBindableDevices = "zha/devices/bindable"
+    case zhaGroupableDevices = "zha/devices/groupable"
+    case zhaBindDevices = "zha/devices/bind"
+    case zhaUnbindDevices = "zha/devices/unbind"
+    case zhaBindGroup = "zha/groups/bind"
+    case zhaUnbindGroup = "zha/groups/unbind"
+    case zhaClusters = "zha/devices/clusters"
+    case zhaClusterAttributes = "zha/devices/clusters/attributes"
+    case zhaClusterCommands = "zha/devices/clusters/commands"
+    case zhaReadAttribute = "zha/devices/clusters/attributes/value"
+    case zhaGroups = "zha/groups"
+    case zhaGroup = "zha/group"
+    case zhaAddGroup = "zha/group/add"
+    case zhaRemoveGroups = "zha/group/remove"
+    case zhaAddGroupMembers = "zha/group/members/add"
+    case zhaRemoveGroupMembers = "zha/group/members/remove"
+    case zhaConfiguration = "zha/configuration"
+    case zhaUpdateConfiguration = "zha/configuration/update"
+    case zhaNetworkSettings = "zha/network/settings"
+    case zhaCreateNetworkBackup = "zha/network/backups/create"
+    case zhaNetworkBackups = "zha/network/backups/list"
+    case zhaRestoreNetworkBackup = "zha/network/backups/restore"
+    case zhaChangeChannel = "zha/network/change_channel"
+    case zhaRefreshTopology = "zha/topology/update"
+    /// The Z-Wave panel: a network's and a node's status, the inclusion's steps, SmartStart's provisioning
+    /// entries, a node's configuration parameters and values, the routes, the firmware updates' state, the
+    /// controller's reset and the driver's log level.
+    case zwaveNetworkStatus = "zwave_js/network_status"
+    case zwaveNetworkNeighbors = "zwave_js/network_neighbors"
+    case zwaveDataCollectionStatus = "zwave_js/data_collection_status"
+    case zwaveUpdateDataCollectionPreference = "zwave_js/update_data_collection_preference"
+    case zwaveProvisioningEntries = "zwave_js/get_provisioning_entries"
+    case zwaveStopInclusion = "zwave_js/stop_inclusion"
+    case zwaveStopExclusion = "zwave_js/stop_exclusion"
+    case zwaveGrantSecurityClasses = "zwave_js/grant_security_classes"
+    case zwaveTryParseDSK = "zwave_js/try_parse_dsk_from_qr_code_string"
+    case zwaveValidateDSKAndEnterPIN = "zwave_js/validate_dsk_and_enter_pin"
+    case zwaveSupportsFeature = "zwave_js/supports_feature"
+    case zwaveParseQRCode = "zwave_js/parse_qr_code_string"
+    case zwaveLookupDevice = "zwave_js/lookup_device"
+    case zwaveProvisionSmartStartNode = "zwave_js/provision_smart_start_node"
+    case zwaveUnprovisionSmartStartNode = "zwave_js/unprovision_smart_start_node"
+    case zwaveNodeStatus = "zwave_js/node_status"
+    case zwaveNodeCapabilities = "zwave_js/node_capabilities"
+    case zwaveNodeMetadata = "zwave_js/node_metadata"
+    case zwaveNodeAlerts = "zwave_js/node_alerts"
+    case zwaveConfigParameters = "zwave_js/get_config_parameters"
+    case zwaveSetConfigParameter = "zwave_js/set_config_parameter"
+    case zwaveSetRawConfigParameter = "zwave_js/set_raw_config_parameter"
+    case zwaveRawConfigParameter = "zwave_js/get_raw_config_parameter"
+    case zwaveInvokeCCApi = "zwave_js/invoke_cc_api"
+    case zwaveRefreshNodeValues = "zwave_js/refresh_node_values"
+    case zwaveRefreshNodeCCValues = "zwave_js/refresh_node_cc_values"
+    case zwaveRebuildNodeRoutes = "zwave_js/rebuild_node_routes"
+    case zwaveBeginRebuildingRoutes = "zwave_js/begin_rebuilding_routes"
+    case zwaveStopRebuildingRoutes = "zwave_js/stop_rebuilding_routes"
+    case zwaveIsNodeFirmwareUpdateInProgress = "zwave_js/is_node_firmware_update_in_progress"
+    case zwaveIsAnyOTAFirmwareUpdateInProgress = "zwave_js/is_any_ota_firmware_update_in_progress"
+    case zwaveNodeFirmwareUpdateCapabilities = "zwave_js/get_node_firmware_update_capabilities"
+    case zwaveAbortFirmwareUpdate = "zwave_js/abort_firmware_update"
+    case zwaveHardResetController = "zwave_js/hard_reset_controller"
+    case zwaveLogConfig = "zwave_js/get_log_config"
+    case zwaveUpdateLogConfig = "zwave_js/update_log_config"
+    case zwaveCancelSecureBootstrapS2 = "zwave_js/cancel_secure_bootstrap_s2"
+    /// The Matter panel: the network's topology, a device commissioned, the Wi-Fi and Thread credentials new
+    /// devices are given, a node's diagnostics, ping, commissioning window, fabrics and interview.
+    case matterNetworkTopology = "matter/network_topology"
+    case matterCommission = "matter/commission"
+    case matterCommissionOnNetwork = "matter/commission_on_network"
+    case matterSetWifiCredentials = "matter/set_wifi_credentials"
+    case matterSetThread = "matter/set_thread"
+    case matterNodeDiagnostics = "matter/node_diagnostics"
+    case matterPingNode = "matter/ping_node"
+    case matterOpenCommissioningWindow = "matter/open_commissioning_window"
+    case matterRemoveFabric = "matter/remove_matter_fabric"
+    case matterInterviewNode = "matter/interview_node"
+    /// The Thread panel: the networks' credentials kept, added, forgotten and preferred, and the OpenThread
+    /// border routers with their network and channel.
+    case threadDatasets = "thread/list_datasets"
+    case threadDatasetTLV = "thread/get_dataset_tlv"
+    case threadAddDatasetTLV = "thread/add_dataset_tlv"
+    case threadDeleteDataset = "thread/delete_dataset"
+    case threadSetPreferredDataset = "thread/set_preferred_dataset"
+    case threadSetPreferredBorderAgent = "thread/set_preferred_border_agent"
+    case otbrInfo = "otbr/info"
+    case otbrCreateNetwork = "otbr/create_network"
+    case otbrSetNetwork = "otbr/set_network"
+    case otbrSetChannel = "otbr/set_channel"
+    /// The MQTT panel's debug information and explorer, the radio frequency transmitters and the Modbus
+    /// connections.
+    case mqttDeviceDebugInfo = "mqtt/device/debug_info"
+    case mqttExplorerStructure = "mqtt/explorer/structure"
+    case mqttExplorerDetails = "mqtt/explorer/details"
+    case radioFrequencyList = "radio_frequency/list"
+    case modbusConnections = "modbus/connections/list"
+
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
     public static let unloggedCommands: Set<DashboardServerCommand> = [
@@ -395,6 +497,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
         .updateBackupConfig, .generateChosenBackup, .restoreBackup, .canDecryptBackupOnDownload, .signPath,
         .supervisorAPI,
         .saveDashboardConfiguration, .setupMFA,
+        .threadDatasetTLV, .threadAddDatasetTLV, .matterSetThread, .matterSetWifiCredentials, .matterCommission,
+        .matterCommissionOnNetwork, .zwaveGrantSecurityClasses, .zwaveTryParseDSK, .zwaveValidateDSKAndEnterPIN,
+        .zwaveParseQRCode, .zwaveProvisionSmartStartNode, .zwaveUnprovisionSmartStartNode, .zwaveInvokeCCApi,
+        .zhaRestoreNetworkBackup,
     ]
 
     /// Whether the command changes something on the server, rather than only reading it.
@@ -470,6 +576,31 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
         case .assistPipelineLanguages, .assistDevices, .assistPipelineRuns, .assistPipelineRun, .conversationAgents,
              .speechToTextEngines, .textToSpeechEngines, .textToSpeechVoices, .wakeWords, .exposesNewEntities,
              .entityRegistryEntries:
+            return false
+        // The integrations' panels, as the kit says of each request whether it changes anything.
+        case .zhaBindDevices, .zhaUnbindDevices, .zhaBindGroup, .zhaUnbindGroup, .zhaAddGroup, .zhaRemoveGroups,
+             .zhaAddGroupMembers, .zhaRemoveGroupMembers, .zhaUpdateConfiguration, .zhaRestoreNetworkBackup,
+             .zhaChangeChannel, .zhaRefreshTopology, .zwaveNetworkNeighbors, .zwaveUpdateDataCollectionPreference,
+             .zwaveStopInclusion, .zwaveStopExclusion, .zwaveGrantSecurityClasses, .zwaveValidateDSKAndEnterPIN,
+             .zwaveProvisionSmartStartNode, .zwaveUnprovisionSmartStartNode, .zwaveSetConfigParameter,
+             .zwaveSetRawConfigParameter, .zwaveInvokeCCApi, .zwaveRefreshNodeValues, .zwaveRefreshNodeCCValues,
+             .zwaveRebuildNodeRoutes, .zwaveBeginRebuildingRoutes, .zwaveStopRebuildingRoutes,
+             .zwaveAbortFirmwareUpdate, .zwaveHardResetController, .zwaveUpdateLogConfig,
+             .zwaveCancelSecureBootstrapS2, .matterCommission, .matterCommissionOnNetwork, .matterSetWifiCredentials,
+             .matterSetThread, .matterOpenCommissioningWindow, .matterRemoveFabric, .matterInterviewNode,
+             .threadAddDatasetTLV, .threadDeleteDataset, .threadSetPreferredDataset, .threadSetPreferredBorderAgent,
+             .otbrCreateNetwork, .otbrSetNetwork, .otbrSetChannel:
+            return true
+        case .zhaDevices, .zhaDevice, .zhaBindableDevices, .zhaGroupableDevices, .zhaClusters, .zhaClusterAttributes,
+             .zhaClusterCommands, .zhaReadAttribute, .zhaGroups, .zhaGroup, .zhaConfiguration, .zhaNetworkSettings,
+             .zhaCreateNetworkBackup, .zhaNetworkBackups, .zwaveNetworkStatus, .zwaveDataCollectionStatus,
+             .zwaveProvisioningEntries, .zwaveTryParseDSK, .zwaveSupportsFeature, .zwaveParseQRCode,
+             .zwaveLookupDevice, .zwaveNodeStatus, .zwaveNodeCapabilities, .zwaveNodeMetadata, .zwaveNodeAlerts,
+             .zwaveConfigParameters, .zwaveRawConfigParameter, .zwaveIsNodeFirmwareUpdateInProgress,
+             .zwaveIsAnyOTAFirmwareUpdateInProgress, .zwaveNodeFirmwareUpdateCapabilities, .zwaveLogConfig,
+             .matterNetworkTopology, .matterNodeDiagnostics, .matterPingNode, .threadDatasets, .threadDatasetTLV,
+             .otbrInfo, .mqttDeviceDebugInfo, .mqttExplorerStructure, .mqttExplorerDetails, .radioFrequencyList,
+             .modbusConnections:
             return false
         }
     }

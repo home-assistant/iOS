@@ -266,6 +266,34 @@ struct LogRedactionTests {
         #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(command.rawValue) <redacted>")
     }
 
+    /// So it does of a subscription that carries a key or a code.
+    @Test(arguments: DashboardServerSubscription.unloggedSubscriptions)
+    func ofASubscriptionWithASecretOnlyTheNameIsLogged(subscription: DashboardServerSubscription) {
+        let type = subscription.rawValue.replacingOccurrences(of: "/", with: #"\/"#)
+        let line = #"Sending: {"id":9,"qr_code_string":"hunter2","type":""# + type + #""}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(subscription.rawValue) <redacted>")
+    }
+
+    /// An action is logged without the code it gives a lock or an alarm, and without the credential
+    /// it adds to a lock.
+    @Test func anActionIsLoggedWithoutItsCode() {
+        let unlock = #"Sending: {"domain":"lock","id":6,"service":"unlock","service_data":{"code":"12\"34"},"#
+            + #""type":"call_service"}"#
+        #expect(
+            LogRedaction.redactWebSocket(unlock) ==
+                #"Sending: {"domain":"lock","id":6,"service":"unlock","service_data":{"code":"<redacted>"},"#
+                + #""type":"call_service"}"#
+        )
+        let credential = #"Sending: {"id":6,"service_data":{"credential_data":"1234","credential_type":"pin"},"#
+            + #""type":"call_service"}"#
+        #expect(
+            LogRedaction.redactWebSocket(credential) ==
+                #"Sending: {"id":6,"service_data":{"credential_data":"<redacted>","credential_type":"pin"},"#
+                + #""type":"call_service"}"#
+        )
+    }
+
     /// The Supervisor's settings hold passwords under names of their own: what is asked of it is
     /// logged, what it is given is not.
     @Test func ofARequestToTheSupervisorOnlyTheEndpointIsLogged() {
