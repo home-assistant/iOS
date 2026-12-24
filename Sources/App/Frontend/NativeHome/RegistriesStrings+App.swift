@@ -87,6 +87,7 @@ extension RegistriesStrings {
         strings.areaNameRequired = Words.areaNameRequired
         strings.areaPicture = Words.areaPicture
         strings.areaPictureHelper = Words.areaPictureHelper
+        strings.areaAddPicture = Words.areaAddPicture
         strings.areaAliases = Words.areaAliases
         strings.areaAliasesDescription = Words.areaAliasesDescription
         strings.areaRelatedSensors = Words.areaRelatedSensors

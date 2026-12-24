@@ -59,6 +59,65 @@ struct NativeConfigPageViewTests {
         #expect(kinds == [String(describing: type(of: own))])
     }
 
+    /// One of each of the system's pages, the ones with an id or a query among them.
+    private static let systemRoutes: [SystemPagesRoute] = [
+        .backupOverview, .backups(SystemPagesQuery()), .backupDetails(id: "abc"), .backupSettings,
+        .backupLocation(agentId: "backup.local"), .general, .logs(SystemPagesQuery("search=zha")), .systemInformation,
+        .entityIdFormat, .ai, .labs(SystemPagesQuery()), .network, .storage, .hardware, .hardwareAll,
+        .toolsState(SystemPagesQuery()), .toolsAction(SystemPagesQuery("service=light.turn_on")), .toolsTemplate,
+        .toolsEvent, .toolsStatistics(SystemPagesQuery()), .dhcp(SystemPagesQuery()), .ssdp(SystemPagesQuery()),
+        .zeroconf(SystemPagesQuery()),
+    ]
+
+    @Test func aSystemsPageIsDrawnByTheKitFromItsRoute() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        var kinds: Set<String> = []
+
+        for route in Self.systemRoutes {
+            let body = NativeSettingsPageView(viewModel: viewModel, page: .system(route)).body
+            kinds.insert(String(describing: type(of: body)))
+        }
+        let registries = NativeSettingsPageView(viewModel: viewModel, page: .registries(.labels)).body
+
+        // One view type for every page, whichever draws it: the kit's route views and the app's
+        // sheet for the system information among its arms.
+        #expect(kinds == [String(describing: type(of: registries))])
+        #expect(kinds.first?.contains("SystemPagesRouteView") == true)
+        #expect(kinds.first?.contains("NativeSystemInformationView") == true)
+    }
+
+    @Test func aSystemsPageIsLaidOutInTheStack() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        for route in [SystemPagesRoute.backupOverview, .logs(SystemPagesQuery()), .network, .ssdp(SystemPagesQuery())] {
+            let controller = UIHostingController(rootView: NavigationStack {
+                NativeSettingsPageView(viewModel: viewModel, page: .system(route))
+                    .nativeHomeEnvironment(viewModel)
+            })
+            controller.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+            controller.view.layoutIfNeeded()
+            #expect(controller.view.bounds.width == 390, "\(route)")
+        }
+    }
+
+    /// The system information is the repairs with a sheet over them, not a page of its own.
+    @Test func theSystemInformationIsDrawnOverTheRepairs() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        let body = NativeSystemInformationView(viewModel: viewModel).body
+        #expect(String(describing: type(of: body)).contains("NativeConfigPageView"))
+        #expect(
+            String(describing: type(of: body)).contains("SheetPresentationModifier")
+                || String(describing: type(of: body)).contains("ModifiedContent")
+        )
+
+        let driver = await SwiftUIScreenDriver.show(
+            NativeSettingsPageView(viewModel: viewModel, page: .system(.systemInformation))
+                .nativeHomeEnvironment(viewModel)
+        )
+        defer { driver.close() }
+        let isOver = await driver.waitUntil { driver.presented != nil }
+        #expect(isOver)
+    }
+
     @Test func aRegistriesPageIsLaidOutInTheStack() async {
         let viewModel = await NativeHomeStubServer.install().loadedViewModel()
         for route in [RegistriesRoute.labels, .zones, .users, .addHelper(domain: nil)] {
@@ -101,6 +160,30 @@ struct NativeConfigPageViewTests {
         #expect(!driver.views(of: UIView.self).isEmpty)
     }
 
+    /// A dashboards' page draws no way out of its own at the root of a sheet: it is given the sheet's.
+    @Test func aDashboardsPageAtTheRootOfASheetHasTheSheetsWayOut() async {
+        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
+        let route = NativeSettingsPage.dashboards(.resources).route
+        for isSheetRoot in [true, false] {
+            let driver = await SwiftUIScreenDriver.show(
+                NativeHomeDestinationView(
+                    viewModel: viewModel,
+                    route: route,
+                    isHomeRoot: false,
+                    isSheetRoot: isSheetRoot
+                ) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Way out") {}
+                    }
+                },
+                size: CGSize(width: 390, height: 844)
+            )
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains("Way out") == isSheetRoot)
+            driver.close()
+        }
+    }
+
     @Test func aRowLeadsToThePageTheAppDrawsAndNoOther() async throws {
         let viewModel = await NativeHomeStubServer.install().loadedViewModel()
         var destinations: [String: Bool] = [:]
@@ -114,11 +197,19 @@ struct NativeConfigPageViewTests {
 
         #expect(destinations == [
             "/config/logs": true,
-            "/config/cloud": false,
+            "/config/cloud": true,
             "/config/devices/device/hue": true,
             "/config/zone/edit/zone.home": true,
             "/config/helpers/add?domain=input_boolean": true,
             "/config/entities/entity/light.ceiling": true,
+            "/config/entities/entity/light.ceiling/labels": true,
+            "/config/entities/entity/light.ceiling/voice": true,
+            "/config/backup/details/abc": true,
+            "/config/logs?search=zha": true,
+            "/config/repairs?dialog=system-health": true,
+            "/config/dhcp": true,
+            "/config/tools/action-history": false,
+            "/config/tools/debug-console": false,
         ])
     }
 
@@ -143,6 +234,9 @@ struct NativeConfigPageViewTests {
     private static let probedPaths = [
         "/config/logs", "/config/cloud", "/config/devices/device/hue", "/config/zone/edit/zone.home",
         "/config/helpers/add?domain=input_boolean", "/config/entities/entity/light.ceiling",
+        "/config/entities/entity/light.ceiling/labels", "/config/entities/entity/light.ceiling/voice",
+        "/config/backup/details/abc", "/config/logs?search=zha", "/config/repairs?dialog=system-health",
+        "/config/dhcp", "/config/tools/action-history", "/config/tools/debug-console",
     ]
 
     @Test func theSettingsOfTheNativeHomeAreTheApps() async throws {

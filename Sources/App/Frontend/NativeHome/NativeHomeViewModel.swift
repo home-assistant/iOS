@@ -72,6 +72,9 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var themeColorScheme: ColorScheme?
     /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
     var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
+    /// The sidebar or the page that is opened on was changed from one of the app's pages: whoever
+    /// lists the sidebar's pages reads them again.
+    var onSidebarChanged: (() -> Void)?
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -118,7 +121,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// The configuration of each of the user's dashboards read so far, as it came.
     private var dashboardValues: [String: HADashboardValue] = [:]
     /// What generates the dashboards from the server's answers.
-    private let generator = DashboardGenerator(strings: .app)
+    let generator = DashboardGenerator(strings: .app)
     /// The dashboards being read, which a second caller waits for rather than reading again.
     private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
@@ -186,6 +189,8 @@ final class NativeHomeViewModel: ObservableObject {
         }
         // What the cards ask of the server.
         context.loadImageData = { await client.imageData(for: $0) }
+        // A picture picked from the media browser, for behind a dashboard: where the server has it.
+        context.resolveMediaAddress = { try? await client.resolveMedia(contentId: $0).get().url }
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
@@ -219,6 +224,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.renderTemplate = { client.renderTemplate($0) }
         context.changeCalendarEvent = { await client.changeCalendarEvent($0) }
         context.moveTodoItem = { await client.moveTodoItem(entityId: $0, uid: $1, previousUid: $2) }
+        context.loadDashboardConfiguration = { [weak self] in
+            await self?.loader?.dashboardConfiguration(urlPath: $0)
+        }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }
         context.loadEntitySettings = { await client.entitySettings(of: $0) }
         context.loadConvertibleUnits = { await client.convertibleUnits(for: $0, deviceClass: $1) }
@@ -351,7 +359,7 @@ final class NativeHomeViewModel: ObservableObject {
             // The map among them: it may have become a dashboard written card by card.
             for urlPath in Set(userDashboards.keys).union(mapDashboards) {
                 Task { [weak self] in
-                    await self?.loadDashboard(urlPath: urlPath)
+                    await self?.rereadDashboard(urlPath: urlPath)
                 }
             }
         case .repairs:
@@ -704,10 +712,8 @@ final class NativeHomeViewModel: ObservableObject {
             heldStartupSubscription = tracker.subscription
             startupTask?.cancel()
             startupTask = tracker.subscription.map { _ in
-                Task { [weak self] in
-                    guard let messages = self?.serverClient.bootstrapProgress() else {
-                        return
-                    }
+                let messages = serverClient.bootstrapProgress()
+                return Task { [weak self] in
                     // Held only while a message is taken: the stream stays open for as long as the
                     // server starts, and must not keep the pages of a server that is gone.
                     var hasAnswered = false
@@ -866,17 +872,20 @@ final class NativeHomeViewModel: ObservableObject {
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
         )
         dashboard = generator.home
-        let palette = context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
-        if palette != themePalette {
-            // Set where colours read it before the views that draw them are rebuilt.
-            HAThemeStore.current = palette
-            themePalette = palette
-        }
+        draw(in: context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode))
         let scheme = context.appColorScheme(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
         if scheme != themeColorScheme {
             themeColorScheme = scheme
         }
         router.dashboardDidChange()
+    }
+
+    /// Draws the native home in a theme, `nil` for the frontend's defaults.
+    func draw(in palette: HAThemePalette?) {
+        guard palette != themePalette else { return }
+        // Set where colours read it before the views that draw them are rebuilt.
+        HAThemeStore.current = palette
+        themePalette = palette
     }
 
     /// A view of the dashboard with its content generated, or `nil` when it has no such view.
@@ -944,10 +953,18 @@ final class NativeHomeViewModel: ObservableObject {
                 return
             }
             await readDashboard(urlPath: urlPath, loader: loader)
+            // Before whoever waits for this read goes on, so that none takes it for a newer one.
+            dashboardLoads[urlPath] = nil
         }
         dashboardLoads[urlPath] = load
         await load.value
-        dashboardLoads[urlPath] = nil
+    }
+
+    /// Reads one of the user's dashboards after a change to it. A read already under way may have
+    /// been answered from before the change: it is waited for, and the dashboard read once more.
+    func rereadDashboard(urlPath: String) async {
+        await dashboardLoads[urlPath]?.value
+        await loadDashboard(urlPath: urlPath)
     }
 
     private func readDashboard(urlPath: String, loader: DashboardLoader) async {
@@ -1061,12 +1078,36 @@ final class NativeHomeViewModel: ObservableObject {
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
             return L10n.NativeHome.Menu.editOverview
         }
-        return viewPath.hasPrefix("areas-") ? L10n.NativeHome.Menu.editArea : nil
+        if viewPath == FrontendSystemDataKey.security.rawValue {
+            return L10n.NativeHome.HomeEditing.Security.title
+        }
+        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? L10n.NativeHome.Menu.editArea : nil
     }
 
-    /// Editing a dashboard has no native version yet, which is said.
-    func edit() {
-        router.present(unavailable: NativeHomeUnavailableFeature.editDashboard.name)
+    /// Opens the editor of a view of the home dashboard: the home's own for its overview, the
+    /// security summary's for its page, and an area's for its view.
+    func edit(viewPath: String) {
+        if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
+            router.isEditingHome = true
+        } else if viewPath == FrontendSystemDataKey.security.rawValue {
+            router.isEditingSecurity = true
+        } else if let areaId = NativeHomePath.areaId(forViewPath: viewPath),
+                  context.hass.areas.contains(where: { $0.areaId == areaId }) {
+            router.editedArea = NativeHomeEditedArea(id: areaId)
+        }
+    }
+
+    /// Says that the server took what an editor changed, as the frontend does.
+    func sayItIsSaved() {
+        if #available(iOS 18, *) {
+            ToastPresenter.shared.show(
+                id: "native-home-saved",
+                symbol: .checkmarkCircleFill,
+                symbolForegroundStyle: (.white, .green),
+                title: L10n.NativeHome.HomeEditing.saved,
+                duration: 3
+            )
+        }
     }
 
     // MARK: - Adding an entity to what the app offers
@@ -1288,6 +1329,24 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         }
         let view = viewPath.map(dashboard.view(atPath:)) ?? dashboard.views.first
         return view.flatMap { $0.isNativelyDrawable ? $0 : nil }
+    }
+
+    /// The view a page of one of the user's dashboards shows: the one at its address or, when the
+    /// dashboard no longer has it (it was renamed or deleted), the first, as the frontend does.
+    func shownView(urlPath: String, viewPath: String?) -> HADashboardView? {
+        if let view = userView(urlPath: urlPath, viewPath: viewPath) {
+            return view
+        }
+        guard let viewPath, let dashboard = userDashboards[urlPath], dashboard.view(atPath: viewPath) == nil else {
+            return nil
+        }
+        return dashboard.views.first(where: \.isNativelyDrawable)
+    }
+
+    /// Whether one of the user's dashboards has been read and has no views: a new one, or one whose
+    /// last view was deleted.
+    func hasNoViews(urlPath: String) -> Bool {
+        userDashboards[urlPath]?.views.isEmpty == true
     }
 
     func isDashboardLoaded(urlPath: String) -> Bool {

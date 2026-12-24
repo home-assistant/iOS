@@ -66,6 +66,20 @@ struct NativeHomeViewModelDashboardPanelsHostTests {
         #expect(viewModel.userView(urlPath: "lovelace", viewPath: nil) != nil)
     }
 
+    @Test func aFieldThatPicksAPageReadsTheDashboardsViews() async {
+        let home = NativeHomeStubServer.homeReply()
+        let stub = NativeHomeStubServer.install { request in
+            request.type.command == "lovelace/config"
+                ? HAData(value: ["views": [["title": "Kitchen", "path": "kitchen"]]])
+                : home(request)
+        }
+        let viewModel = await stub.loadedViewModel()
+
+        let configuration = await viewModel.context.loadDashboardConfiguration("rooms")
+        #expect(configuration?["views"]?.arrayValue?.first?["path"]?.stringValue == "kitchen")
+        #expect(stub.sent("lovelace/config").last?.data["url_path"] as? String == "rooms")
+    }
+
     @Test func aMapThatBecameADashboardIsNoLongerTheMap() async {
         let home = NativeHomeStubServer.homeReply()
         var isMap = true
@@ -271,6 +285,21 @@ struct NativeHomeViewModelDashboardPanelsHostTests {
         _ = viewModel.events(ofType: "state_changed")
 
         #expect(stub.connection.sentCommands.contains("media_source/browse_media"))
+        #expect(stub.connection.sentCommands.contains("media_source/resolve_media"))
+    }
+
+    @Test func aPictureOfTheMediaBrowserIsLookedUpForABackground() async throws {
+        let home = NativeHomeStubServer.homeReply()
+        let stub = NativeHomeStubServer.install { request in
+            request.type.command == "media_source/resolve_media"
+                ? HAData(value: ["url": "/media/local/wall.png?authSig=a", "mime_type": "image/png"])
+                : home(request)
+        }
+        let viewModel = await stub.loadedViewModel()
+
+        let address = await viewModel.context.resolveMediaAddress("media-source://media_source/local/wall.png")
+
+        #expect(address == "/media/local/wall.png?authSig=a")
         #expect(stub.connection.sentCommands.contains("media_source/resolve_media"))
     }
 

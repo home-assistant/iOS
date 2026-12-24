@@ -12,9 +12,9 @@ import SwiftUI
 struct NativeHomeStatusAccessoryModifier: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
     /// Over the tabs, or over a page that covers them.
-    var level: NativeHomeChrome.Level = .tabs(isCovered: false)
-    /// Whether the system's tab bar can have an accessory come and go, or as a test says.
-    var hasTabBarAccessory = Self.systemHasTabBarAccessory
+    let level: NativeHomeChrome.Level
+    /// A test turns it off to have what a system shows whose tab bar cannot have an accessory come and go.
+    var hasTabBarAccessory = true
     /// The experiment's configuration: the app's, or one a test hands in.
     @ObservedObject var configuration = NativeHomeConfiguration.shared
     /// Whether the experiment is on: as the app has it, or as a test says.
@@ -70,14 +70,6 @@ struct NativeHomeStatusAccessoryModifier: ViewModifier {
         }
     }
 
-    private static var systemHasTabBarAccessory: Bool {
-        if #available(iOS 26.1, *) {
-            true
-        } else {
-            false
-        }
-    }
-
     @ViewBuilder private var accessory: some View {
         if let startup = viewModel.startup.notice, notice != .disconnected {
             NativeHomeStartupAccessory(
@@ -103,5 +95,8 @@ struct NativeHomeStatusAccessoryModifier: ViewModifier {
         Color.clear
             .tabItem { Text(verbatim: "Home") }
     }
-    .modifier(NativeHomeStatusAccessoryModifier(viewModel: NativeHomeViewModel(server: ServerFixture.standard)))
+    .modifier(NativeHomeStatusAccessoryModifier(
+        viewModel: NativeHomeViewModel(server: ServerFixture.standard),
+        level: .tabs(isCovered: false)
+    ))
 }
