@@ -6,6 +6,8 @@ import Foundation
 public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     /// What the frontend saved for the user under a key, again whenever it changes.
     case frontendSystemData = "frontend/subscribe_system_data"
+    /// What the frontend saved for the user alone, such as the order of their sidebar.
+    case frontendUserData = "frontend/subscribe_user_data"
     /// The config flows in progress, which is where a discovered device waits to be set up.
     case configFlows = "config_entries/flow/subscribe"
     /// A weather entity's forecast, which the server only gives to a subscription.

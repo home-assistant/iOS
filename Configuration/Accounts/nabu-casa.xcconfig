@@ -30,6 +30,8 @@ PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_App = Local Developer: Main App
 PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_Extensions_PushProvider = Local Developer: Push Provider
 CODE_SIGN_STYLE_QMQYCKL255_TVApp = Manual
 PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_TVApp = Local Developer: TV App
+CODE_SIGN_STYLE_QMQYCKL255_TVTopShelf = Manual
+PROVISIONING_PROFILE_SPECIFIER_QMQYCKL255_TVTopShelf = Local Developer: TV Top Shelf
 
 // Account-specific files, relative to the repository root
 PROVISIONING_PROFILES_DIR = Configuration/Provisioning/nabu-casa

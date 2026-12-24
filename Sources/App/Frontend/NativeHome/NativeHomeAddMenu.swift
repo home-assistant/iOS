@@ -4,7 +4,7 @@ import SwiftUI
 /// "Add to Home Assistant" in the bar: a menu of what can be added.
 struct NativeHomeAddMenu: View {
     private enum Constants {
-        static let iconSize = CGSize(width: 24, height: 24)
+        static let iconSize: CGFloat = 24
     }
 
     let viewModel: NativeHomeViewModel
@@ -18,8 +18,7 @@ struct NativeHomeAddMenu: View {
                     Label {
                         Text(addition.title)
                     } icon: {
-                        Image(uiImage: addition.icon.image(ofSize: Constants.iconSize, color: .label))
-                            .renderingMode(.template)
+                        MaterialDesignIconsImage.templateImage(icon: addition.icon, size: Constants.iconSize)
                     }
                 }
             }

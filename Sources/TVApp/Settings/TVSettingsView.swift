@@ -7,28 +7,16 @@ struct TVSettingsView: View {
     @EnvironmentObject private var session: TVSession
     @ObservedObject var model: TVHomeModel
     @State private var isConfirming = false
+    @State private var isChoosingArea = false
     @AppStorage(Self.showsCustomCardsKey) private var showsCustomCards = false
+    @AppStorage(TVAppearance.key) private var appearance = TVAppearance.auto
 
     /// Whether a custom card, which the TV cannot draw, says so in its place on a dashboard.
     static let showsCustomCardsKey = "showsCustomCardPlaceholders"
 
     var body: some View {
         HStack(spacing: 100) {
-            VStack(spacing: 36) {
-                Image("Logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 300, height: 300)
-                    .accessibilityHidden(true)
-                Text(verbatim: "Home Assistant")
-                    .font(.system(size: 48, weight: .bold))
-                Image("ohf-inline")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 56)
-                    .accessibilityLabel(Text(verbatim: "Open Home Foundation"))
-            }
-            .frame(maxWidth: .infinity)
+            TVSettingsBranding()
             VStack(alignment: .leading, spacing: 14) {
                 Text(L10n.TvApp.Settings.server)
                     .font(.system(size: 27, weight: .semibold))
@@ -40,13 +28,25 @@ struct TVSettingsView: View {
                 if let user = model.context.hass.user?.name {
                     TVSettingsRow(title: L10n.TvApp.Settings.user, value: user)
                 }
+                TVSettingsRow(title: L10n.TvApp.Settings.area, value: model.area?.name ?? L10n.TvApp.Area.none) {
+                    isChoosingArea = true
+                }
+                .padding(.top, 34)
+                .fullScreenCover(isPresented: $isChoosingArea) {
+                    TVAreaPickerView(groups: model.areaGroups, selection: model.currentAreaChoice) { areaId in
+                        model.chooseArea(areaId)
+                        isChoosingArea = false
+                    }
+                }
+                TVSettingsRow(title: L10n.TvApp.Settings.Appearance.title, value: appearance.title) {
+                    appearance = appearance.next
+                }
                 TVSettingsRow(
                     title: L10n.TvApp.Settings.customCards,
                     value: showsCustomCards ? L10n.TvApp.Settings.on : L10n.TvApp.Settings.off
                 ) {
                     showsCustomCards.toggle()
                 }
-                .padding(.top, 34)
                 TVSettingsRow(title: L10n.Settings.StatusSection.VersionRow.title, value: Self.version)
                 TVSettingsRow(title: L10n.TvApp.Settings.signOut) {
                     isConfirming = true
@@ -66,6 +66,7 @@ struct TVSettingsView: View {
             .focusSection()
         }
         .padding(.horizontal, 80)
+        .padding(.vertical, 60)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
