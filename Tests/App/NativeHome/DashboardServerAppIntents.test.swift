@@ -33,6 +33,7 @@ struct DashboardServerAppIntentsTests {
             SystemAppIntent(), SystemPagesAppIntent(), SystemPagesRESTAppIntent(), ToggleDashboardEntityAppIntent(),
             UpdateEntityRegistryEntryAppIntent(),
             AutomationsAppIntent(), AutomationsRESTAppIntent(),
+            VoiceAppIntent(), VoiceRESTAppIntent(),
         ]
         for intent in intents {
             #expect(!type(of: intent).isDiscoverable, "\(type(of: intent)) is offered in Shortcuts")
@@ -330,6 +331,44 @@ struct DashboardServerAppIntentsTests {
                 method: "GET",
                 path: "config/automation/config/1",
                 bodyJSON: "{}"
+            ).perform()
+        }
+        // The voice assistants' intent sends no other page's command, writes no pipeline that is
+        // not whole, and its REST intent sends nothing to another path, Cloud's least of all.
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(serverId: id, command: .fireEvent, dataJSON: "{}").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(serverId: id, command: .assistPipelines, dataJSON: "[]").perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(
+                serverId: id,
+                command: .createAssistPipeline,
+                dataJSON: #"{"name":"Kitchen","language":"en"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceAppIntent(
+                serverId: id,
+                command: .deleteAssistPipeline,
+                dataJSON: #"{"pipeline_id":"01hz","force":true}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "cloud/login",
+                bodyJSON: #"{"email":"a@example.com","password":"s3cret"}"#
+            ).perform()
+        }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await VoiceRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "tts_get_url",
+                bodyJSON: #"{"platform":"tts.piper","message":"Hello","cache":false}"#
             ).perform()
         }
         #expect(stub.sentCommands.isEmpty)

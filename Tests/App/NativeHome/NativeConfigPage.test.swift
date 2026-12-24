@@ -65,6 +65,9 @@ struct NativeConfigPageTests {
         "/config/automation/edit/1700000000001",
         "/config/script/trace/good_night",
         "/config/blueprint/dashboard",
+        // So are the voice assistants' pages.
+        "/config/voice-assistants",
+        "/config/voice-assistants/expose",
     ])
     func anyOtherAddressIsNoneOfThem(address: String) {
         #expect(NativeConfigPage(address: address) == nil)
@@ -72,7 +75,7 @@ struct NativeConfigPageTests {
 
     @Test(arguments: [
         NativeConfigPage.updates, .repairs, .devices, .entities, .integrations, .automations, .scenes, .scripts,
-        .helpers, .system, .voiceAssistants, .tools, .toolsYAML, .toolsAssist,
+        .helpers, .system, .tools, .toolsYAML, .toolsAssist,
     ])
     func aPageComesBackFromItsRouteAndItsAddress(page: NativeConfigPage) {
         #expect(NativeConfigPage(route: page.route) == page)
@@ -97,7 +100,6 @@ struct NativeConfigPageTests {
     @Test func aPageIsFoundByTheFrontendsOtherAddressesForIt() {
         #expect(NativeConfigPage(address: "/config/updates?filter=hue") == .updates)
         #expect(NativeConfigPage(address: "/config/system/") == .system)
-        #expect(NativeConfigPage(address: "/config/voice-assistants/expose") == .voiceAssistants)
         #expect(NativeConfigPage(address: "/developer-tools") == .tools)
         #expect(NativeConfigPage(address: "/developer-tools/yaml") == .toolsYAML)
         #expect(NativeConfigPage(address: "/config/tools/assist") == .toolsAssist)

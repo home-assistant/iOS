@@ -712,10 +712,8 @@ final class NativeHomeViewModel: ObservableObject {
             heldStartupSubscription = tracker.subscription
             startupTask?.cancel()
             startupTask = tracker.subscription.map { _ in
-                Task { [weak self] in
-                    guard let messages = self?.serverClient.bootstrapProgress() else {
-                        return
-                    }
+                let messages = serverClient.bootstrapProgress()
+                return Task { [weak self] in
                     // Held only while a message is taken: the stream stays open for as long as the
                     // server starts, and must not keep the pages of a server that is gone.
                     var hasAnswered = false

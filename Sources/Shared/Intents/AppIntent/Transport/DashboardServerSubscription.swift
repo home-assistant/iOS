@@ -47,4 +47,21 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case trigger = "subscribe_trigger"
     /// Whether a condition holds, each time that changes.
     case condition = "subscribe_condition"
+    /// A run of an Assist pipeline from text: what the run says of itself as it goes, until it ends.
+    /// Subscribing is what starts the run, and the sentence is acted on.
+    case assistPipelineRun = "assist_pipeline/run"
+    /// Signing in to Home Assistant Cloud and out of it, as it happens: here, in a browser, or on its own once
+    /// a new account's address is confirmed.
+    case cloudEvents = "cloud/subscribe_events"
+
+    /// Whether subscribing starts something on the server: it is then sent once, and not again when the
+    /// connection comes back.
+    public var startsOnServer: Bool {
+        switch self {
+        case .assistPipelineRun:
+            true
+        default:
+            false
+        }
+    }
 }

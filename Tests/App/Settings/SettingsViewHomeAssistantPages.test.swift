@@ -95,11 +95,11 @@ struct SettingsViewHomeAssistantPagesTests {
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
 
-        await #expect(driver.tapButton(titled: ConfigDashboardPage.cloud.title))
+        await #expect(driver.tapButton(titled: ConfigDashboardPage.marketplace.title))
 
         let said = await driver.waitUntil { driver.alert != nil }
         #expect(said)
-        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.cloud.title))
+        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.marketplace.title))
         await driver.tapAlertButton(L10n.okLabel)
     }
 
@@ -177,7 +177,13 @@ struct SettingsViewHomeAssistantPagesTests {
     /// The settings over a native home whose server has answered, as an administrator.
     private func show(height: CGFloat = 1400) async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
         let viewModel = await NativeHomeStubServer.install(
-            reply: NativeHomeStubServer.homeReply(components: ["conversation", "energy", "cloud", "zone"])
+            reply: NativeHomeStubServer.homeReply(components: [
+                "conversation",
+                "energy",
+                "cloud",
+                "marketplace",
+                "zone",
+            ])
         ).loadedViewModel()
         let coordinator = MockAppCoordinator()
         coordinator.frontend = NativeHomeFrontend(viewModel: viewModel, showRoot: {})

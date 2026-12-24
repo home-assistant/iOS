@@ -25,10 +25,12 @@ public enum LogRedaction {
 
     /// Fields that carry a password or a client secret, which are taken out of every log, debug
     /// builds' too: the WebSocket logs each message it sends, and changing a password sends the old
-    /// and the new one, as adding an application's credentials sends its secret.
+    /// and the new one, as adding an application's credentials sends its secret, and Google
+    /// Assistant's preferences the PIN that opens doors.
     static let credentialKeys: Set<String> = [
         "client_secret",
         "current_password",
+        "google_secure_devices_pin",
         "new_password",
         "password",
         "psk",

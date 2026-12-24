@@ -11,10 +11,14 @@ import Shared
 /// The automation, script and scene editors, the traces and the blueprints are pages of the kit's
 /// too, read from the address in full: a new automation's query says what it starts with, and a
 /// blueprint's path has slashes of its own.
+///
+/// The voice assistants' pages are the kit's as well, read from the address in full: which
+/// assistants the exposed entities are shown for and which pipeline is run are in its query.
 enum NativeSettingsPage: Hashable {
     case registries(RegistriesRoute)
     case system(SystemPagesRoute)
     case automations(AutomationsRoute)
+    case voice(VoiceRoute)
     case config(NativeConfigPage)
     /// The dashboards and their resources, and the energy configuration with its editors.
     case dashboards(DashboardsRoute)
@@ -30,6 +34,9 @@ enum NativeSettingsPage: Hashable {
     /// What an editor's, a trace's or the blueprints' page starts with as an element of a native
     /// stack's path.
     static let automationsRoutePrefix = "automations:"
+
+    /// What a voice assistants' page starts with as an element of a native stack's path.
+    static let voiceRoutePrefix = "voice:"
 
     /// Addresses the frontend also opens a kit's page at, by the one the kit reads: the
     /// integrations to add, and performing an action from when it was calling a service.
@@ -67,6 +74,8 @@ enum NativeSettingsPage: Hashable {
             return .dashboards(route)
         } else if let route = AutomationsRoute(address: address) {
             return .automations(route)
+        } else if let route = voiceRoute(address: address) {
+            return .voice(route)
         } else if let page = NativeConfigPage(address: address) {
             return .config(page)
         }
@@ -95,7 +104,7 @@ enum NativeSettingsPage: Hashable {
     }
 
     private static let kitRoutePrefixes = [
-        registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix, automationsRoutePrefix,
+        registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix, automationsRoutePrefix, voiceRoutePrefix,
     ]
 
     /// The page of a route without its prefix, which is empty for a route of the app's own table.
@@ -109,6 +118,8 @@ enum NativeSettingsPage: Hashable {
             DashboardsRoute(address: address).flatMap { $0.requiresAdmin ? .dashboards($0) : nil }
         case automationsRoutePrefix:
             AutomationsRoute(address: address).map(NativeSettingsPage.automations)
+        case voiceRoutePrefix:
+            voiceRoute(address: address).map(NativeSettingsPage.voice)
         default:
             NativeConfigPage(route: address).map(NativeSettingsPage.config)
         }
@@ -121,6 +132,7 @@ enum NativeSettingsPage: Hashable {
         case let .registries(route): route.address
         case let .system(route): route.address
         case let .automations(route): route.address
+        case let .voice(route): route.address
         case let .config(page): page.address
         case let .dashboards(route): route.address
         }
@@ -133,6 +145,7 @@ enum NativeSettingsPage: Hashable {
         case let .registries(route): Self.registriesRoutePrefix + route.address
         case let .system(route): Self.systemRoutePrefix + route.address
         case let .automations(route): Self.automationsRoutePrefix + route.address
+        case let .voice(route): Self.voiceRoutePrefix + route.address
         case let .config(page): page.route
         case let .dashboards(route): Self.dashboardsRoutePrefix + route.address
         }
@@ -154,6 +167,14 @@ enum NativeSettingsPage: Hashable {
     /// by its address, and the kit's routes of the editors compare, and are not hashed.
     func hash(into hasher: inout Hasher) {
         hasher.combine(route)
+    }
+
+    /// The voice assistants' page an address is, with its query and without what follows a `#`.
+    /// Home Assistant Cloud's addresses are among them.
+    private static func voiceRoute(address: String) -> VoiceRoute? {
+        VoiceRoute(
+            address: address.split(separator: "#", omittingEmptySubsequences: false).first.map(String.init) ?? address
+        )
     }
 
     /// An address with its path as the kit reads it, and its query as it came.

@@ -214,6 +214,17 @@ struct LogRedactionTests {
         )
     }
 
+    /// The PIN Google Assistant asks for before it opens a door goes out with Cloud's preferences.
+    @Test func thePINOfSecureDevicesIsAlwaysRedacted() {
+        let line = #"Sending: {"google_secure_devices_pin":"4821","id":7,"type":"cloud\/update_prefs"}"#
+        #expect(
+            LogRedaction.redactCredentials(line)
+                == #"Sending: {"google_secure_devices_pin":"<redacted>","id":7,"type":"cloud\/update_prefs"}"#
+        )
+        let removed = #"Sending: {"google_secure_devices_pin":null,"id":8,"type":"cloud\/update_prefs"}"#
+        #expect(LogRedaction.redactCredentials(removed) == removed)
+    }
+
     /// A backup's download carries the key that decrypts it in its path, which never reaches a
     /// log: neither when the path is sent to be signed nor when it comes back signed.
     @Test func aPasswordInAPathsQueryIsAlwaysRedacted() {

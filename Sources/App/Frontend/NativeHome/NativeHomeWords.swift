@@ -17,6 +17,7 @@ final class NativeHomeWords {
     let systemPages: DashboardSystemPagesStrings
     let dashboards: DashboardsStrings
     let automations: AutomationsStrings
+    let voice: DashboardVoiceStrings
     let homeEditing: HomeEditingStrings
 
     /// Whether these were made while the translations' keys were shown in place of their text.
@@ -38,6 +39,7 @@ final class NativeHomeWords {
         self.systemPages = .app
         self.dashboards = .app
         self.automations = .app
+        self.voice = .app
         self.homeEditing = .app(colorName: registries.colorName)
     }
 

@@ -21,6 +21,7 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardSystemPagesStrings, words.systemPages)
             .environment(\.dashboardsStrings, words.dashboards)
             .environment(\.dashboardAutomationsStrings, words.automations)
+            .environment(\.dashboardVoiceStrings, words.voice)
             .environment(\.homeEditingStrings, words.homeEditing)
             // A dashboard's energy cards draw as the energy page does, from what it reads.
             .dashboardEnergyCards(host: viewModel)
