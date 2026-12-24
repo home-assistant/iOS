@@ -65,6 +65,18 @@ struct TVLiveDashboardsTests {
         #expect(model.route(path: "/secret", from: .home(viewPath: "overview")) != nil)
     }
 
+    /// A page is drawn as it was while it closes.
+    @Test func aPageThatIsGoneIsStillKnown() async throws {
+        let model = try await modelWithDashboards()
+        let route = TVRoute.dashboard(urlPath: "attic", viewPath: nil)
+        #expect(model.lastView(for: route) == nil)
+        #expect(model.view(for: route)?.title == "One")
+
+        model.draw(DashboardCacheContents(responses: [:], dashboards: [:], entities: []))
+        #expect(model.view(for: route) == nil)
+        #expect(model.lastView(for: route)?.title == "One")
+    }
+
     @Test func theTabsFollowTheUsersSidebar() async throws {
         let model = try await modelWithDashboards()
         model.serverDidSend(["panelOrder": ["cellar", "attic"]], for: .sidebar)
@@ -76,12 +88,56 @@ struct TVLiveDashboardsTests {
         #expect(model.sidebarDashboards.map(\.urlPath) == ["attic", "cellar"])
     }
 
+    /// The default one is never hidden, which is why it matters which one it is.
+    @Test func theOverviewIsATabWhereItIsOne() {
+        let overview: HADashboardValue = ["component_name": "lovelace", "url_path": "lovelace"]
+        let home: HADashboardValue = ["component_name": "home", "url_path": "home", "title": "Home"]
+        let titled: HADashboardValue = [
+            "component_name": "lovelace",
+            "url_path": "lovelace",
+            "title": "Overview",
+            "config": ["mode": "storage"],
+        ]
+        let attic = panel("attic", title: "Attic")
+        let hidden: HADashboardValue = ["hiddenPanels": ["lovelace"]]
+
+        // From before the home dashboard.
+        #expect(TVSidebar.dashboards(panels: ["lovelace": overview, "attic": attic], settings: [:]) == [
+            "lovelace", "attic",
+        ])
+        // The home is what the user opens on.
+        #expect(TVSidebar.dashboards(
+            panels: ["lovelace": overview, "home": home, "attic": attic],
+            settings: [:]
+        ) == ["attic"])
+        #expect(TVSidebar.dashboards(
+            panels: ["lovelace": titled, "home": home, "attic": attic],
+            settings: [.sidebar: hidden]
+        ) == ["attic"])
+        // Everybody opens on the overview, except one who chose the attic.
+        let everybody: HADashboardValue = ["default_panel": "lovelace"]
+        #expect(TVSidebar.dashboards(
+            panels: ["lovelace": titled, "home": home, "attic": attic],
+            settings: [.sidebar: hidden, .systemCore: everybody]
+        ) == ["lovelace", "attic"])
+        #expect(TVSidebar.dashboards(
+            panels: ["lovelace": titled, "home": home, "attic": attic],
+            settings: [.sidebar: hidden, .systemCore: everybody, .core: ["default_panel": "attic"]]
+        ) == ["attic"])
+    }
+
+    @Test func settingsAreAskedForAsTheFrontendDoes() {
+        #expect(TVFrontendSetting.allCases.map(\.key) == ["sidebar", "core", "core", "theme", "language"])
+        #expect(TVFrontendSetting.allCases.filter { $0.subscription == .frontendSystemData } == [.systemCore])
+        #expect(TVFrontendSetting.allCases.filter(\.isOfSidebar) == [.sidebar, .core, .systemCore])
+    }
+
     /// The next launch has the tabs in their place before the server answers.
     @Test func theSidebarIsRestored() async throws {
         let model = try model()
         let serverId = model.server.identifier.rawValue
         var responses = home.responses
-        responses[TVUserData.sidebar.rawValue] = ["panelOrder": ["cellar", "attic"]]
+        responses[TVFrontendSetting.sidebar.rawValue] = ["panelOrder": ["cellar", "attic"]]
         TVHomeCache.save(
             DashboardCacheContents(responses: responses, dashboards: home.dashboards, entities: []),
             serverId: serverId

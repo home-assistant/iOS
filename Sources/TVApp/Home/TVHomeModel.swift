@@ -71,7 +71,10 @@ final class TVHomeModel: ObservableObject {
     private let topShelf: TVTopShelf
     private var responses: [String: HADashboardValue] = [:]
     private var dashboardValues: [String: HADashboardValue] = [:]
-    private var userData: [TVUserData: HADashboardValue] = [:]
+    private var settings: [TVFrontendSetting: HADashboardValue] = [:]
+    /// Counts the times the dashboards were asked for, so that an earlier answer does not replace a later one.
+    private var dashboardsRequest = 0
+    private var lastViews: [TVRoute: HADashboardView] = [:]
     private var entityCount = 0
     private var hasStarted = false
     /// Whether the app is in the background, where it has no connection.
@@ -94,8 +97,6 @@ final class TVHomeModel: ObservableObject {
     private static let retryDelay: Duration = .seconds(5)
     private static let regenerateDelay: Duration = .milliseconds(300)
     private static let dashboardsDelay: Duration = .milliseconds(300)
-    /// What the frontend calls the dashboard that has no address of its own.
-    private static let defaultDashboard = "lovelace"
 
     private var fallbackLanguage: String {
         Bundle.main.preferredLocalizations.first ?? "en"
@@ -323,8 +324,9 @@ final class TVHomeModel: ObservableObject {
             return
         }
         let contents = DashboardCacheContents(
+            // With what the tabs come from, which are in their place at the next launch before it is read.
             responses: responses.merging(
-                userData[.sidebar].map { [TVUserData.sidebar.rawValue: $0] } ?? [:]
+                settings.filter(\.key.isOfSidebar).map { ($0.rawValue, $1) }
             ) { $1 },
             dashboards: dashboardValues,
             entities: Array(context.states.all)
@@ -344,12 +346,14 @@ final class TVHomeModel: ObservableObject {
                 self?.serverDidSend(event)
             })
         }
-        for key in TVUserData.allCases {
+        for setting in TVFrontendSetting.allCases {
             subscriptions.add(connection.subscribe(
-                to: .frontendUserData,
-                data: ["key": key.rawValue]
+                to: setting.subscription,
+                data: ["key": setting.key],
+                // Each time the TV connects to a server that knows no such subscription.
+                failed: { [weak self] _ in self?.read(setting) }
             ) { [weak self] message in
-                self?.serverDidSend(message["value"], for: key)
+                self?.serverDidSend(message["value"], for: setting)
             })
         }
         for key in FrontendSystemDataKey.allCases {
@@ -384,20 +388,28 @@ final class TVHomeModel: ObservableObject {
         }
     }
 
-    /// Takes what is kept for the user: as it is at first, then each time it changes.
-    func serverDidSend(_ value: HADashboardValue?, for key: TVUserData) {
+    /// Takes what the frontend keeps: as it is at first, then each time it changes.
+    func serverDidSend(_ value: HADashboardValue?, for setting: TVFrontendSetting) {
         let value = value ?? .null
-        let previous = userData.updateValue(value, forKey: key)
+        let previous = settings.updateValue(value, forKey: setting)
         guard previous != value else {
             return
         }
-        switch key {
-        case .sidebar:
+        if setting.isOfSidebar {
             makeUserDashboards()
-        case .theme, .language:
+        } else if previous != nil {
             // As it is at first, it is among what is read anyway.
-            if previous != nil {
-                scheduleReload()
+            scheduleReload()
+        }
+    }
+
+    private func read(_ setting: TVFrontendSetting) {
+        guard setting.isOfSidebar else {
+            return
+        }
+        Task { [weak self, serverId = server.identifier.rawValue] in
+            if let value = await setting.read(serverId: serverId) {
+                self?.serverDidSend(value, for: setting)
             }
         }
     }
@@ -414,7 +426,8 @@ final class TVHomeModel: ObservableObject {
             // turns the connection down would be asked for ever.
             hasRenewedToken = true
             Task {
-                if await server.renewRejectedToken(), hasStarted {
+                // Away from the front, it is connected once the app is back.
+                if await server.renewRejectedToken(), hasStarted, !isPaused {
                     server.connection.connect()
                 }
             }
@@ -508,8 +521,15 @@ final class TVHomeModel: ObservableObject {
         guard let saved, home == nil else {
             return
         }
+        draw(saved)
+    }
+
+    /// Draws a home that was kept, until the server answers.
+    func draw(_ saved: DashboardCacheContents) {
         responses = saved.responses
-        userData[.sidebar] = saved.responses[TVUserData.sidebar.rawValue]
+        for setting in TVFrontendSetting.allCases where setting.isOfSidebar {
+            settings[setting] = saved.responses[setting.rawValue]
+        }
         dashboardValues = saved.dashboards
         data.applyServer(saved.responses)
         data.applyRegistries(saved.responses)
@@ -549,6 +569,8 @@ final class TVHomeModel: ObservableObject {
 
     /// Reads every dashboard of the user's.
     private func loadUserDashboards() async {
+        dashboardsRequest += 1
+        let request = dashboardsRequest
         var values: [String: HADashboardValue] = [:]
         let loader = loader
         await withTaskGroup(of: (String, HADashboardValue?).self) { group in
@@ -560,7 +582,7 @@ final class TVHomeModel: ObservableObject {
                 values[urlPath] = value ?? (isConnected() ? nil : dashboardValues[urlPath])
             }
         }
-        guard !Task.isCancelled else {
+        guard !Task.isCancelled, request == dashboardsRequest else {
             return
         }
         dashboardValues = values
@@ -575,7 +597,7 @@ final class TVHomeModel: ObservableObject {
                   !dashboard.views.isEmpty else {
                 return nil
             }
-            let title = urlPath == Self.defaultDashboard ? nil : data.dashboardTitles[urlPath]
+            let title = urlPath == TVSidebar.overview ? nil : data.dashboardTitles[urlPath]
             return UserDashboard(
                 urlPath: urlPath,
                 title: title ?? dashboard.title ?? L10n.TvApp.Tab.overview,
@@ -593,22 +615,29 @@ final class TVHomeModel: ObservableObject {
     /// The addresses of the user's dashboards: those in the sidebar, then the others.
     private var dashboardPaths: [String] {
         let sidebar = sidebarPaths
-        return sidebar + data.dashboardTitles.keys.filter { !sidebar.contains($0) }.sorted()
+        let others = Set(data.dashboardTitles.keys).union([TVSidebar.overview]).subtracting(sidebar)
+        return sidebar + others.sorted()
     }
 
-    /// The addresses of the dashboards in the user's sidebar, in its order. The one everyone has comes first
-    /// unless the user moved it.
     private var sidebarPaths: [String] {
-        let paths = SidebarEditor(
-            panels: responses[DashboardServerData.Key.panels],
-            userData: userData[.sidebar],
-            defaultPanel: Self.defaultDashboard
-        ).visible.filter { $0.componentName == "lovelace" }.map(\.urlPath)
-        return paths.contains(Self.defaultDashboard) ? paths : [Self.defaultDashboard] + paths
+        TVSidebar.dashboards(panels: responses[DashboardServerData.Key.panels], settings: settings)
+    }
+
+    /// What a page drew before the server had no such view any more.
+    func lastView(for route: TVRoute) -> HADashboardView? {
+        lastViews[route]
     }
 
     /// What a page draws, or `nil` when the server has no such view any more.
     func view(for route: TVRoute) -> HADashboardView? {
+        let view = currentView(for: route)
+        if let view {
+            lastViews[route] = view
+        }
+        return view
+    }
+
+    private func currentView(for route: TVRoute) -> HADashboardView? {
         switch route {
         case let .home(viewPath):
             if viewPath == NativeHomePath.overview, let root = home?.views.first {
