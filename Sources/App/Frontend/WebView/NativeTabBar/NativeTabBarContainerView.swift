@@ -183,6 +183,8 @@ struct NativeTabBarContainerView: View {
             }
         }
         .modifier(NativeTabBarTintModifier(viewModel: viewModel, nativeHome: viewModel.nativeHome))
+        // The pages, and what they present, keep their actions out of the column.
+        .environment(\.nativeHomeHasVerticalBar, hasVerticalBar)
         .onChange(of: hasVerticalBar, initial: true) { _, hasVerticalBar in
             viewModel.usesVerticalBar = hasVerticalBar
         }

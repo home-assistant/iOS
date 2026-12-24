@@ -274,7 +274,6 @@ public class AppEnvironment {
             $0.noMatchingItems = L10n.Component.Form.noMatchingItems
             // A format the component fills in with what was typed.
             $0.useCustomValue = L10n.Component.Form.useCustomValue("%@")
-            $0.done = L10n.Component.Form.done
         }
         HADesignSystemEnvironment.current.reportIssueURL = AppConstants.WebURLs.issues
         #if os(iOS)
