@@ -12770,6 +12770,8 @@ public enum L10n {
       public static var thisDevice: String { return L10n.tr("Localizable", "native_home.media_browser.this_device") }
     }
     public enum Menu {
+      /// Add to Home Assistant
+      public static var add: String { return L10n.tr("Localizable", "native_home.menu.add") }
       /// Assist
       public static var assist: String { return L10n.tr("Localizable", "native_home.menu.assist") }
       /// Edit area
@@ -12782,6 +12784,24 @@ public enum L10n {
       public static var label: String { return L10n.tr("Localizable", "native_home.menu.label") }
       /// Search Home Assistant
       public static var search: String { return L10n.tr("Localizable", "native_home.menu.search") }
+      public enum Add {
+        /// Create area
+        public static var area: String { return L10n.tr("Localizable", "native_home.menu.add.area") }
+        /// Area created
+        public static var areaCreated: String { return L10n.tr("Localizable", "native_home.menu.add.area_created") }
+        /// Create automation
+        public static var automation: String { return L10n.tr("Localizable", "native_home.menu.add.automation") }
+        /// Add device or integration
+        public static var device: String { return L10n.tr("Localizable", "native_home.menu.add.device") }
+        /// Add person
+        public static var person: String { return L10n.tr("Localizable", "native_home.menu.add.person") }
+        /// Person added
+        public static var personAdded: String { return L10n.tr("Localizable", "native_home.menu.add.person_added") }
+        /// View area
+        public static var viewArea: String { return L10n.tr("Localizable", "native_home.menu.add.view_area") }
+        /// View persons
+        public static var viewPersons: String { return L10n.tr("Localizable", "native_home.menu.add.view_persons") }
+      }
     }
     public enum MoreInfo {
       /// Activity

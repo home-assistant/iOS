@@ -190,7 +190,7 @@ struct NativeTabBarContainerView: View {
             NavigationStack {
                 NativeTabBarCustomizeView(viewModel: viewModel)
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItem(placement: .topBarLeading) {
                             CloseButton {
                                 viewModel.showsCustomize = false
                             }

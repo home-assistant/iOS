@@ -369,6 +369,7 @@ struct NativeHomeRouterTests {
             viewId: "0",
             viewPath: "0"
         )
+        fixture.router.addition = .area
 
         if isDismissed {
             fixture.router.dismissAll()
@@ -380,6 +381,7 @@ struct NativeHomeRouterTests {
         #expect(!fixture.router.isEditingSecurity)
         #expect(fixture.router.editedArea == nil)
         #expect(fixture.router.editedDashboard == nil)
+        #expect(fixture.router.addition == nil)
     }
 
     // MARK: - A view shown in the place of another

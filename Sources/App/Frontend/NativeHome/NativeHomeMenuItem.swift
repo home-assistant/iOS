@@ -2,11 +2,13 @@ import Shared
 import SwiftUI
 
 /// What a page of the native home has at the end of its bar, after the tab's own buttons: the
-/// notifications bell, then the page's actions (the search, Assist, its editor), each a button of
-/// its own for as long as the bar has room, with the system's overflow menu for the rest. Where
-/// the system has no such menu (before iOS 27, and on the Mac) the actions are in one "⋮" menu,
-/// whose place the spinner takes while the server is being reached. Elsewhere the spinner is among
-/// the tab's own items (``NativeHomeConnectingItem``).
+/// notifications bell, then the page's actions (adding to Home Assistant, the search, Assist, its
+/// editor). Where the screen is wide each is a button of its own; where it is narrow, Assist and the
+/// editor are in the system's overflow menu, with whatever else the bar has no room for, and with the
+/// search in a bar that starts with a close button. Where the system has no such menu (before iOS 27,
+/// and on the Mac) a narrow screen has every action in one "…" menu, whose place the spinner takes
+/// while the server is being reached. Elsewhere the spinner is among the tab's own items
+/// (``NativeHomeConnectingItem``).
 struct NativeHomeMenuItem: ToolbarContent {
     let viewModel: NativeHomeViewModel
     let editTitle: String?
@@ -18,21 +20,33 @@ struct NativeHomeMenuItem: ToolbarContent {
     /// grow out of, and they would come from the middle of the screen. Each screen names its own
     /// (``newNotificationsSourceID()``) and the one that was tapped is the one remembered.
     let notificationsSourceID: String
-    /// Whether the actions are in one menu even where the bar has an overflow of its own, as on a
-    /// system without one.
-    var gathersActionsInOneMenu = false
+    /// Whether the page offers to add to Home Assistant: the home, the user's dashboards and the
+    /// energy page do, as in the frontend.
+    var offersAdding = false
+    /// Whether the bar is the one of a system without an overflow menu of its own, even where there
+    /// is one.
+    var usesLegacyItems = false
     /// What the bell is a transition source in: the one the pages' cards are sources in.
     @Environment(\.dashboardTransitionNamespace) private var transitionNamespace
     /// Whether the tab bar under the page already has the search tab.
     @Environment(\.nativeHomeTabBarHasSearch) private var tabBarHasSearch
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Whether the bar starts with the button that closes the page.
+    @Environment(\.dashboardBarHasLeadingItems) private var hasLeadingItems
 
     /// What the bar offers here, in its order.
     private var actions: [NativeHomeBarAction] {
         NativeHomeBarAction.offered(
+            canAdd: offersAdding && viewModel.canAdd,
             hasAssist: viewModel.hasAssist,
             hasEditor: editTitle != nil,
             tabBarHasSearch: tabBarHasSearch
         )
+    }
+
+    /// Whether the screen is as narrow as a phone's: anything but a wide one is.
+    private var isCompact: Bool {
+        horizontalSizeClass != .regular
     }
 
     /// A name for one screen's bell, for the screen to keep for as long as it lives.
@@ -44,7 +58,7 @@ struct NativeHomeMenuItem: ToolbarContent {
         #if targetEnvironment(macCatalyst)
         legacyItems
         #else
-        if #available(iOS 27.0, *), !gathersActionsInOneMenu {
+        if #available(iOS 27.0, *), !usesLegacyItems {
             // The bell comes after the profile picture and stays in the bar with it for as long
             // as anything does. It is there only while there are notifications.
             if !viewModel.notifications.isEmpty {
@@ -69,7 +83,8 @@ struct NativeHomeMenuItem: ToolbarContent {
         #endif
     }
 
-    /// The bar before the system could put away what it has no room for: the bell, then one menu.
+    /// The bar before the system could put away what it has no room for: the bell, then one menu
+    /// where the screen is narrow, or the buttons where it is wide.
     @ToolbarContentBuilder private var legacyItems: some ToolbarContent {
         // The bell comes after the profile picture, which ends its own container, and before the
         // menu. It is there only while there are notifications: with none, there is nothing for
@@ -78,12 +93,19 @@ struct NativeHomeMenuItem: ToolbarContent {
             sourcedBell
         }
         disconnectedButton
-        // With nothing to offer, the menu's place is only there for the spinner.
-        if !actions.isEmpty || viewModel.connectingMessage != nil {
+        // With nothing to put in it, the menu's place is only there for the spinner.
+        let menuActions = isCompact ? actions : []
+        if !menuActions.isEmpty || viewModel.connectingMessage != nil {
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
-            menu
+            menu(of: menuActions)
+        }
+        if !isCompact, !actions.isEmpty {
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+            buttons
         }
     }
 
@@ -104,7 +126,17 @@ struct NativeHomeMenuItem: ToolbarContent {
     #if !targetEnvironment(macCatalyst)
     @available(iOS 27.0, *)
     private var actionItems: NativeHomeBarActionItems {
-        NativeHomeBarActionItems(viewModel: viewModel, actions: actions, editTitle: editTitle, onEdit: onEdit)
+        NativeHomeBarActionItems(
+            viewModel: viewModel,
+            actions: actions,
+            gathered: NativeHomeBarAction.gathered(
+                actions,
+                isCompact: isCompact,
+                hasCloseButton: hasLeadingItems
+            ),
+            editTitle: editTitle,
+            onEdit: onEdit
+        )
     }
     #endif
 
@@ -123,7 +155,20 @@ struct NativeHomeMenuItem: ToolbarContent {
         }
     }
 
-    private var menu: some ToolbarContent {
+    private var buttons: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            ForEach(actions) { action in
+                NativeHomeBarActionControl(
+                    viewModel: viewModel,
+                    action: action,
+                    editTitle: editTitle,
+                    onEdit: onEdit
+                )
+            }
+        }
+    }
+
+    private func menu(of actions: [NativeHomeBarAction]) -> some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             NativeHomeActionsMenu(
                 viewModel: viewModel,
@@ -143,7 +188,8 @@ struct NativeHomeMenuItem: ToolbarContent {
                     viewModel: NativeHomeViewModel(server: ServerFixture.standard),
                     editTitle: "Edit overview",
                     onEdit: {},
-                    notificationsSourceID: NativeHomeMenuItem.newNotificationsSourceID()
+                    notificationsSourceID: NativeHomeMenuItem.newNotificationsSourceID(),
+                    offersAdding: true
                 )
             }
     }

@@ -76,6 +76,9 @@ struct NativeTabBarContainerViewRenderTests {
         viewModel.showsCustomize = true
         try await settle(window, until: { _ in controller.presentedViewController != nil })
         #expect(controller.presentedViewController != nil)
+        // The way out is at the leading edge, as on the app's other sheets.
+        try await settle(window, until: { _ in !Self.leadingItems(ofSheetOver: controller).isEmpty })
+        #expect(Self.leadingItems(ofSheetOver: controller).count == 1)
 
         viewModel.showsCustomize = false
         try await settle(window, until: { _ in controller.presentedViewController == nil })
@@ -197,6 +200,16 @@ struct NativeTabBarContainerViewRenderTests {
         guard let tabBar = NativeTabBarButtonLocator.tabBar(in: window), tabBar.window === window,
               !tabBar.isHidden, tabBar.alpha > 0 else { return false }
         return tabBar.convert(tabBar.bounds, to: window).minY < window.bounds.height
+    }
+
+    @available(iOS 26, *)
+    private static func leadingItems(ofSheetOver controller: UIViewController) -> [UIBarButtonItem] {
+        func navigation(in controller: UIViewController) -> UINavigationController? {
+            (controller as? UINavigationController)
+                ?? controller.children.lazy.compactMap { navigation(in: $0) }.first
+        }
+        let sheet = controller.presentedViewController.flatMap { navigation(in: $0) }
+        return sheet?.topViewController?.navigationItem.leadingItemGroups.flatMap(\.barButtonItems) ?? []
     }
 
     /// The flag crosses to the view model on the next main-queue turn and the bar animates out, so the

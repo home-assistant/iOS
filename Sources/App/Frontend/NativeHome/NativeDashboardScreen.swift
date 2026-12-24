@@ -97,7 +97,8 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             viewModel: viewModel,
             editTitle: viewModel.canEditDashboard(urlPath: urlPath) ? L10n.NativeHome.Menu.editDashboard : nil,
             onEdit: { viewModel.edit(urlPath: urlPath, viewId: viewId, viewPath: viewPath) },
-            notificationsSourceID: notificationsSourceID
+            notificationsSourceID: notificationsSourceID,
+            offersAdding: true
         )
     }
 

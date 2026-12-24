@@ -19,7 +19,7 @@ struct NativeHomePageRenderTests {
     // MARK: - The home dashboard
 
     @Test func theHomeIsDrawnAndItsBarOffersAssistAndEditing() async throws {
-        try await withPage(address: "/home") { _, viewModel, driver, _ in
+        try await withPage(address: "/home", isWide: true) { _, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             try #require(drawn)
             await driver.settle()
@@ -68,7 +68,7 @@ struct NativeHomePageRenderTests {
     }
 
     @Test func aViewOfTheHomeIsPushedAndFollowsTheAddress() async throws {
-        try await withPage(address: "/home") { _, viewModel, driver, address in
+        try await withPage(address: "/home", isWide: true) { _, viewModel, driver, address in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             try #require(drawn)
 
@@ -326,7 +326,7 @@ struct NativeHomePageRenderTests {
         }
     }
 
-    /// An area's page in a sheet has the area's editor in its bar, before the way out.
+    /// An area's page in a sheet has the area's editor at the end of its bar and the way out at its start.
     @Test func anAreasSheetOpensTheAreasEditor() async throws {
         try await withPage(address: "/home") { _, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
@@ -341,6 +341,11 @@ struct NativeHomePageRenderTests {
                 }
             }
             try #require(hasTheEditor)
+            let bar = driver.navigationController?.topViewController?.navigationItem
+            #expect(bar?.leadingItemGroups.flatMap(\.barButtonItems).count == 1)
+            #expect(bar?.trailingItemGroups.flatMap(\.barButtonItems).count == 1)
+            // A large title would push the way out to the other end of the bar.
+            #expect(bar?.largeTitleDisplayMode == .never)
             await #expect(driver.tapBarButton(titled: title))
 
             let opened = await driver.waitUntil { viewModel.router.editedArea?.id == "kitchen" }
@@ -506,6 +511,7 @@ struct NativeHomePageRenderTests {
         try await withPage(
             address: isRoot ? "/rooms" : "/home",
             preloading: ["rooms"],
+            isWide: true,
             configure: { $0.dashboards["rooms"] = HAData(value: ["title": "Rooms", "views": [[String: Any]]()]) }
         ) { _, viewModel, driver, _ in
             if !isRoot {
@@ -546,6 +552,26 @@ struct NativeHomePageRenderTests {
                 stub.connection.sentCommands.filter { $0 == "lovelace/config" }.count > reads
             }
             #expect(readAgain)
+        }
+    }
+
+    /// The home, the user's dashboards and the energy page add to Home Assistant, as in the
+    /// frontend; the other pages do not.
+    @Test(arguments: [("/home", true), ("/rooms", true), ("/energy", true), ("/history", false)])
+    func thePagesThatAddToHomeAssistantAreTheFrontends(address: String, adds: Bool) async throws {
+        try await withPage(address: address, preloading: ["rooms"], isWide: true) { _, viewModel, driver, _ in
+            let isRead = await driver.waitUntil { viewModel.canAdd && viewModel.hasAssist }
+            try #require(isRead)
+            var titles: [String] = []
+            for _ in 0 ..< 100 where !titles.contains(L10n.NativeHome.Menu.assist) {
+                titles = await barActionTitles(in: driver)
+            }
+            try #require(titles.contains(L10n.NativeHome.Menu.assist))
+
+            // A button of its own, or among the items of the bar's one menu.
+            let offersAdding = titles.contains(L10n.NativeHome.Menu.add)
+                || titles.contains(L10n.NativeHome.Menu.Add.area)
+            #expect(offersAdding == adds)
         }
     }
 
@@ -673,6 +699,7 @@ struct NativeHomePageRenderTests {
         installsAPI: Bool = true,
         failing: Set<String> = [],
         preloading dashboards: [String] = [],
+        isWide: Bool = false,
         configure: (NativeHomeServerStub) -> Void = { _ in },
         _ body: (NativeHomeServerStub, NativeHomeViewModel, SwiftUIScreenDriver, Address) async throws -> Void
     ) async throws {
@@ -702,6 +729,12 @@ struct NativeHomePageRenderTests {
             size: CGSize(width: 390, height: 844),
             inNavigationStack: false
         )
+        // On a wide screen everything the bar offers is a button of its own, which a test can read:
+        // the system fills its overflow menu only as it opens.
+        if isWide, #available(iOS 17.0, *) {
+            driver.host.traitOverrides.horizontalSizeClass = .regular
+            await driver.settle()
+        }
         defer {
             viewModel.router.dismissAll()
             driver.host.dismiss(animated: false)

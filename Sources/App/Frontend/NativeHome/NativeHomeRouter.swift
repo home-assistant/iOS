@@ -32,6 +32,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var editedArea: NativeHomeEditedArea?
     /// The dashboard whose editor is up, which its page's "Edit dashboard" opens.
     @Published var editedDashboard: NativeHomeEditedDashboard?
+    /// What is being added to Home Assistant, in a sheet the bar's "+" opens.
+    @Published var addition: NativeHomeAddition?
     /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
     /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
     @Published var isShowingMapOverview = false
@@ -114,6 +116,33 @@ final class NativeHomeRouter: ObservableObject {
         Binding(
             get: { self[keyPath: keyPath] },
             set: { self[keyPath: keyPath] = $0 }
+        )
+    }
+
+    /// Where the user is now, to be compared with where they are later.
+    var place: NativeHomePlace {
+        NativeHomePlace(
+            address: address,
+            path: path,
+            areaSheet: areaSheet,
+            sheetPath: sheetPath,
+            isPageOnScreen: isPageOnScreen?() ?? true,
+            presented: [
+                moreInfo != nil,
+                camera != nil,
+                assist != nil,
+                confirmation != nil,
+                unsupportedAction != nil,
+                editedArea != nil,
+                editedDashboard != nil,
+                addition != nil,
+                isEditingHome,
+                isEditingSecurity,
+                isShowingNotifications,
+                isShowingSearch,
+                isShowingMapOverview,
+                isCoveredBySettings,
+            ]
         )
     }
 
@@ -429,6 +458,7 @@ final class NativeHomeRouter: ObservableObject {
         isEditingSecurity = false
         editedArea = nil
         editedDashboard = nil
+        addition = nil
     }
 
     // MARK: - Where a tap leads
