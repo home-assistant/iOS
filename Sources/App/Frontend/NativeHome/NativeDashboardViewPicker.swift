@@ -11,7 +11,7 @@ struct NativeDashboardViewPicker: View {
     let selection: String
     let onSelect: (String) -> Void
 
-    private static let iconSize = CGSize(width: 20, height: 20)
+    private static let iconSize: CGFloat = 20
 
     var body: some View {
         // Offered its natural width first: a control that fits stretches across the bar, and
@@ -43,11 +43,10 @@ struct NativeDashboardViewPicker: View {
         ) {
             ForEach(views) { view in
                 if allHaveIcons, let icon = view.icon {
-                    Image(
-                        uiImage: MaterialDesignIcons(serversideValueNamed: icon, fallback: .viewDashboardIcon)
-                            .image(ofSize: Self.iconSize, color: .label)
+                    MaterialDesignIconsImage.templateImage(
+                        icon: MaterialDesignIcons(serversideValueNamed: icon, fallback: .viewDashboardIcon),
+                        size: Self.iconSize
                     )
-                    .renderingMode(.template)
                     .accessibilityLabel(view.title ?? view.id)
                     .tag(view.id)
                 } else {

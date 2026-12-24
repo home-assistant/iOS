@@ -20,15 +20,18 @@ struct NativeTabBarNotificationsToolbarItem: ToolbarContent {
             } label: {
                 // The image itself and not a `Label`: the bar draws a label's icon without what is
                 // laid over it, and the count would be lost.
-                Image(uiImage: notifications.icon.image(ofSize: Constants.iconSize, color: .label))
-                    .renderingMode(.template)
-                    .overlay(alignment: .topTrailing) {
-                        NativeTabBarNotificationsBadge(
-                            count: notifications.badge,
-                            color: badgeColor,
-                            textColor: badgeTextColor
-                        )
-                    }
+                // The bitmap itself is a template: a menu the bar folds into ignores SwiftUI's mode.
+                Image(
+                    uiImage: notifications.icon.image(ofSize: Constants.iconSize, color: .label)
+                        .withRenderingMode(.alwaysTemplate)
+                )
+                .overlay(alignment: .topTrailing) {
+                    NativeTabBarNotificationsBadge(
+                        count: notifications.badge,
+                        color: badgeColor,
+                        textColor: badgeTextColor
+                    )
+                }
             }
             // The bell is the colour of the bar's other glyphs; the accent is for its badge.
             .tint(.primary)
