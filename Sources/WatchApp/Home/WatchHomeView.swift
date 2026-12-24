@@ -13,6 +13,10 @@ struct WatchHomeView: View {
     @State private var assistPresentation: WatchAssistPresentation?
     @State private var showSettings = false
     @State private var isEditing = false
+    /// The vertical tab on screen, `nil` for the first. Kept here so that a config change, which gives the
+    /// tabs a new identity, leaves the user on theirs.
+    // periphery:ignore - only used through its binding
+    @State private var selectedTab: WatchHomeTab?
     /// The stack's path. Rows push by appending through the `watchNavigate` environment action —
     /// see `WatchNavigateAction` for why links aren't used.
     @State private var navigationPath: [WatchHomeNavigation] = []
@@ -83,6 +87,11 @@ struct WatchHomeView: View {
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
                     case let .deviceEntities(deviceId, serverId, name):
                         WatchDeviceEntitiesView(deviceId: deviceId, serverId: serverId, name: name)
+                    case let .homeDashboard(serverId, viewPath):
+                        let model = WatchHomeDashboardModel.model(serverId: serverId)
+                        WatchHomeDashboardPage(model: model, viewPath: viewPath)
+                            .navigationTitle(model.title(ofPage: viewPath))
+                            .watchNativeNavigationBar()
                     }
                 }
         }
@@ -106,6 +115,13 @@ struct WatchHomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .watchConfigDidChange)) { _ in
             viewModel.loadCache()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
+        }
+        // Follows a pushed mirror whose servers are restored too, which may be new to the watch.
+        .onReceive(NotificationCenter.default.publisher(for: WatchComplicationConfig.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
         }
         .onReceive(NotificationCenter.default.publisher(for: WatchSettingsLaunch.launchNotification)) { _ in
             WatchSettingsLaunch.pendingLaunch = false
@@ -265,30 +281,57 @@ struct WatchHomeView: View {
         }
     }
 
+    private var header: some View {
+        WatchHomeHeaderView(
+            viewModel: viewModel,
+            isEditing: $isEditing,
+            iPhoneNotReachable: $iPhoneNotReachable,
+            onAssist: { presentConfiguredAssist() },
+            onAdd: { activeSheet = .add }
+        )
+    }
+
+    private var footer: some View {
+        WatchHomeFooterView(
+            viewModel: viewModel,
+            isEditing: isEditing,
+            onEdit: { enterEditMode() },
+            onDone: { finishEditing() },
+            onSettings: { showSettings = true }
+        )
+    }
+
+    /// The user's own items first, when there are any, then the home dashboard of each server, one under the
+    /// other: without items the home dashboard is the home screen.
+    private var tabs: [WatchHomeTab] {
+        let homes = viewModel.homeDashboardServerIds.map(WatchHomeTab.homeDashboard)
+        // Turning the crown to reorder items mustn't leave them.
+        if isEditing || homes.isEmpty {
+            return [.items]
+        }
+        return (viewModel.watchConfig.items.isEmpty ? [] : [.items]) + homes
+    }
+
     @ViewBuilder
     private var content: some View {
-        List {
-            WatchHomeHeaderView(
-                viewModel: viewModel,
-                isEditing: $isEditing,
-                iPhoneNotReachable: $iPhoneNotReachable,
-                onAssist: { presentConfiguredAssist() },
-                onAdd: { activeSheet = .add }
-            )
-            listContent
-            if !isEditing {
-                areasContent
+        Group {
+            let tabs = tabs
+            if tabs.count == 1 {
+                page(tabs[0])
+            } else if #available(watchOS 10.0, *) {
+                TabView(selection: $selectedTab) {
+                    ForEach(tabs, id: \.self) { tab in
+                        page(tab)
+                            // Every tab has a safe area of its own.
+                            .ignoresSafeArea(edges: .top)
+                            .tag(Optional(tab))
+                    }
+                }
+                .tabViewStyle(.verticalPage)
+            } else {
+                // No vertical tabs: the others are rows of the first.
+                page(tabs[0])
             }
-            if !isEditing, viewModel.showAssist {
-                addRow
-            }
-            WatchHomeFooterView(
-                viewModel: viewModel,
-                isEditing: isEditing,
-                onEdit: { enterEditMode() },
-                onDone: { finishEditing() },
-                onSettings: { showSettings = true }
-            )
         }
         .id(viewModel.configVersion)
         // Removing the safe area so our fake navigation bar buttons (header) can be place correctly
@@ -412,6 +455,76 @@ struct WatchHomeView: View {
                     WatchAreasGroupRow(destination: destination)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ tab: WatchHomeTab) -> some View {
+        switch tab {
+        case .items:
+            itemsPage
+        case let .homeDashboard(serverId):
+            homeDashboardPage(serverId: serverId)
+        }
+    }
+
+    private var itemsPage: some View {
+        List {
+            header
+            listContent
+            if !isEditing {
+                if #unavailable(watchOS 10.0) {
+                    homeDashboardRows(viewModel.homeDashboardServerIds)
+                }
+                areasContent
+            }
+            if !isEditing, viewModel.showAssist {
+                addRow
+            }
+            footer
+        }
+    }
+
+    private func homeDashboardPage(serverId: String) -> some View {
+        WatchHomeDashboardPage(
+            model: .model(serverId: serverId),
+            viewPath: NativeHomePath.overview,
+            header: {
+                // What the header offers belongs to the screen the app opens on.
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    header
+                } else {
+                    Text(verbatim: serverName(serverId) ?? L10n.Watch.Home.Dashboard.title)
+                        .font(.headline)
+                        .padding(.horizontal, DesignSystem.Spaces.half)
+                        .padding(.top, DesignSystem.Spaces.two)
+                }
+            },
+            footer: {
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    VStack {
+                        if #unavailable(watchOS 10.0) {
+                            homeDashboardRows(Array(viewModel.homeDashboardServerIds.dropFirst()))
+                        }
+                        if viewModel.showAssist {
+                            addRow
+                        }
+                        footer
+                    }
+                }
+            }
+        )
+    }
+
+    /// The server's name, when there is more than one to tell apart.
+    private func serverName(_ serverId: String) -> String? {
+        guard Current.servers.all.count > 1 else { return nil }
+        return Current.servers.all.first { $0.identifier.rawValue == serverId }?.info.name
+    }
+
+    private func homeDashboardRows(_ serverIds: [String]) -> some View {
+        ForEach(serverIds, id: \.self) { serverId in
+            WatchHomeDashboardRow(serverId: serverId, subtitle: serverName(serverId))
         }
     }
 
