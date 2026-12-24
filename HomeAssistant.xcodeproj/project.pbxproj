@@ -2927,6 +2927,7 @@
 				AppIntents/Dashboard/GetDeviceRegistryAppIntent.swift,
 				AppIntents/Dashboard/GetEnergyPreferencesAppIntent.swift,
 				AppIntents/Dashboard/GetEntityComponentIconsAppIntent.swift,
+				AppIntents/Dashboard/GetEntityHistoryAppIntent.swift,
 				AppIntents/Dashboard/GetEntityIconsAppIntent.swift,
 				AppIntents/Dashboard/GetEntityOrderAppIntent.swift,
 				AppIntents/Dashboard/GetEntityRegistryAppIntent.swift,
@@ -2934,11 +2935,13 @@
 				AppIntents/Dashboard/GetFrontendSystemDataAppIntent.swift,
 				AppIntents/Dashboard/GetFrontendTranslationsAppIntent.swift,
 				AppIntents/Dashboard/GetFrontendUserDataAppIntent.swift,
+				AppIntents/Dashboard/GetLogbookAppIntent.swift,
 				AppIntents/Dashboard/GetPanelsAppIntent.swift,
 				AppIntents/Dashboard/GetRepairsAppIntent.swift,
 				AppIntents/Dashboard/GetServerConfigurationAppIntent.swift,
 				AppIntents/Dashboard/GetThemesAppIntent.swift,
 				AppIntents/Dashboard/PerformDashboardActionAppIntent.swift,
+				AppIntents/Dashboard/RecorderStatisticsAppIntent.swift,
 				AppIntents/Dashboard/ToggleDashboardEntityAppIntent.swift,
 			);
 			target = 7E0A00000000000000000002 /* TVApp */;
@@ -2950,6 +2953,7 @@
 				"Dashboard/DashboardFormStrings+App.swift",
 				Dashboard/DashboardHomeSummaryText.swift,
 				Dashboard/DashboardRelatedKindText.swift,
+				Dashboard/DashboardCardClient.swift,
 				Dashboard/DashboardServerConnection.swift,
 				"Dashboard/DashboardStrings+App.swift",
 				"Dashboard/DashboardStrings+Favorites.swift",
@@ -7094,7 +7098,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 8647697a66dc3d663e8e8070d61d25c635742587;
+				revision = c0feeff4fe5b5308d65afe44076ef8005298edb9;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
