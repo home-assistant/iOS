@@ -19,7 +19,8 @@ struct TVLinkTests {
             "homeassistant-dev://call_service/light.turn_on",
             "https://navigate/home/areas-kitchen",
         ] {
-            #expect(try TVLink.route(for: #require(URL(string: address))) == nil)
+            let url = try #require(URL(string: address))
+            #expect(TVLink.route(for: url) == nil)
         }
     }
 
