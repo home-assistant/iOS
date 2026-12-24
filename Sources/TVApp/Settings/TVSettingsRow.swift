@@ -1,3 +1,4 @@
+import Shared
 import SwiftUI
 
 /// A row of the TV's settings, as in the system's own: what it is about, and what it says at the other
@@ -8,6 +9,8 @@ import SwiftUI
 struct TVSettingsRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isFocused: Bool
+
+    private static let checkmarkSize = CGSize(width: 36, height: 36)
 
     let title: String
     var value: String?
@@ -41,7 +44,8 @@ struct TVSettingsRow: View {
             Text(title)
             Spacer(minLength: 0)
             if isSelected {
-                Image(systemName: "checkmark")
+                Image(uiImage: MaterialDesignIcons.checkIcon.image(ofSize: Self.checkmarkSize, color: .white))
+                    .renderingMode(.template)
                     .accessibilityHidden(true)
             }
             if let value {

@@ -13,12 +13,13 @@ struct TVAreaPickerView: View {
     let choose: (_ areaId: String?) -> Void
 
     private static let iconSize = CGSize(width: 40, height: 40)
+    private static let titleIconSize = CGSize(width: 200, height: 200)
 
     var body: some View {
         HStack(spacing: 100) {
             VStack(spacing: 28) {
-                Image(systemName: "sofa.fill")
-                    .font(.system(size: 150))
+                Image(uiImage: MaterialDesignIcons.sofaIcon.image(ofSize: Self.titleIconSize, color: .white))
+                    .renderingMode(.template)
                     .foregroundStyle(Color(red: 0.09, green: 0.74, blue: 0.95))
                     .accessibilityHidden(true)
                 Text(L10n.TvApp.Area.title)
