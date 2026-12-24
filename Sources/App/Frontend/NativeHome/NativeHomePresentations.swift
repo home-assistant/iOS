@@ -1,3 +1,4 @@
+import HADashboardPanelsKit
 import Shared
 import SwiftUI
 
@@ -24,6 +25,7 @@ struct NativeHomePresentations: ViewModifier {
                     entity: viewModel.context.states.observable(for: target.entityId),
                     onClose: { viewModel.router.moreInfo = nil }
                 )
+                .nativeHomeThemeRebuild(viewModel)
                 // What the details ask for and cannot have is said over the details.
                 .modifier(NativeHomeAlerts(router: viewModel.router, context: viewModel.context, isActive: true))
                 .nativeHomeEnvironment(viewModel)
@@ -77,7 +79,68 @@ struct NativeHomePresentations: ViewModifier {
                 set: { viewModel.router.isShowingSearch = $0 }
             )) {
                 NativeHomeSearchView(viewModel: viewModel)
+                    .nativeHomeThemeRebuild(viewModel)
                     .nativeHomeEnvironment(viewModel)
+            }
+            // The home dashboard's editor, which its menu opens. Its link to the areas' page
+            // closes it and goes there.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isEditingHome },
+                set: { viewModel.router.isEditingHome = $0 }
+            )) {
+                DashboardEditHomeSheet(host: viewModel, onOpenAreas: {
+                    viewModel.router.openPage("/config/areas")
+                }, onSaved: {
+                    viewModel.sayItIsSaved()
+                })
+                .nativeHomeEnvironment(viewModel)
+            }
+            // The security summary's editor, which its page's menu opens.
+            .sheet(isPresented: Binding(
+                get: { isOnTop && viewModel.router.isEditingSecurity },
+                set: { viewModel.router.isEditingSecurity = $0 }
+            )) {
+                DashboardEditSecuritySheet(host: viewModel)
+                    .nativeHomeEnvironment(viewModel)
+            }
+            // An area's editor, which its page and its card's sheet open. An area deleted from it
+            // takes its page along.
+            .sheet(item: Binding(
+                get: { isOnTop ? viewModel.router.editedArea : nil },
+                set: { viewModel.router.editedArea = $0 }
+            )) { area in
+                RegistriesAreaEditorSheet(host: viewModel, areaId: area.id, onDeleted: {
+                    viewModel.router.leaveArea(area.id)
+                })
+                .nativeHomeEnvironment(viewModel)
+            }
+            // What the bar's "+" adds to Home Assistant.
+            .sheet(item: Binding(
+                get: { isOnTop ? viewModel.router.addition : nil },
+                set: { viewModel.router.addition = $0 }
+            )) { addition in
+                NativeHomeAdditionSheet(viewModel: viewModel, addition: addition)
+                    .nativeHomeEnvironment(viewModel)
+            }
+            // The editor of one of the user's dashboards, which its page's menu opens, over the
+            // whole screen.
+            .fullScreenCover(item: Binding(
+                get: { isOnTop ? viewModel.router.editedDashboard : nil },
+                set: { viewModel.router.editedDashboard = $0 }
+            )) { edited in
+                DashboardEditorScreen(
+                    host: viewModel,
+                    urlPath: DashboardEditorAddress.urlPath(of: edited.urlPath),
+                    viewIndex: edited.viewIndex,
+                    strings: NativeHomeWords.current.dashboardEditor,
+                    generator: viewModel.generator,
+                    onDone: { index in
+                        Task {
+                            await viewModel.finishEditing(edited, onViewAt: index)
+                        }
+                    }
+                )
+                .nativeHomeEnvironment(viewModel)
             }
             // The server's notifications, where the frontend has a panel beside its sidebar.
             .sheet(isPresented: Binding(
@@ -85,6 +148,7 @@ struct NativeHomePresentations: ViewModifier {
                 set: { viewModel.router.isShowingNotifications = $0 }
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
+                    .nativeHomeThemeRebuild(viewModel)
                     .modify { view in
                         // Out of the bell in the bar, and back into it, where a bar's item can
                         // be what a screen grows out of.

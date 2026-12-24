@@ -276,13 +276,14 @@ final class HomeAssistantAPIIdentityTests: XCTestCase {
         let user = try makeUser()
         let expectation = expectation(description: "profile picture")
         var images = [UIImage?]()
+        let failure = self.expectation(description: "the caller hears that the fetch failed")
 
-        api.profilePicture(for: user) { image in
+        api.profilePicture(for: user, onFetchFailure: { failure.fulfill() }, completion: { image in
             images.append(image)
             expectation.fulfill()
-        }
+        })
 
-        wait(for: [expectation], timeout: 1)
+        wait(for: [expectation, failure], timeout: 1)
         XCTAssertEqual(images.count, 1)
         XCTAssertNotNil(images[0])
         XCTAssertTrue(fakeDiskCache.deletedKeys.isEmpty)

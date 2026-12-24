@@ -13,6 +13,12 @@ struct NativeHomePathTests {
         #expect(NativeHomePath.viewPath(forAddress: "/energy") == nil)
     }
 
+    @Test func theViewOfAnAreaNamesIt() {
+        #expect(NativeHomePath.areaId(forViewPath: "areas-living_room") == "living_room")
+        #expect(NativeHomePath.areaId(forViewPath: "lights") == nil)
+        #expect(NativeHomePath.areaId(forViewPath: NativeHomePath.overview) == nil)
+    }
+
     @Test func aNavigationPathNamesAViewOfTheHome() {
         #expect(NativeHomePath.viewPath(forNavigationPath: "/home/areas-kitchen?edit=1") == "areas-kitchen")
         #expect(NativeHomePath.viewPath(forNavigationPath: "areas-kitchen") == "areas-kitchen")

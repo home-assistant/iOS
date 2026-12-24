@@ -79,9 +79,12 @@ final class MacSidebarViewModel: ObservableObject {
             .store(in: &cancellables)
 
         // At a cold launch the server's URL is not evaluated yet when the sidebar first appears, so there is
-        // no API to subscribe through. The frontend connecting (above) means the URL resolved since; the API
-        // finishing its own connection is the other moment to try again.
+        // no API to subscribe through. The frontend connecting (above) means the URL resolved since; the
+        // connection changing state and the API finishing its own connect are the other moments to try again.
+        // The API's alone is not enough: it fails, and says nothing, when a newer sensor update replaces the
+        // one it waits for, and with the native UI there is no frontend to make up for it.
         NotificationCenter.default.publisher(for: HomeAssistantAPI.didConnectNotification)
+            .merge(with: NotificationCenter.default.publisher(for: HAConnectionState.didTransitionToStateNotification))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.subscribeIfNeeded()
@@ -105,6 +108,14 @@ final class MacSidebarViewModel: ObservableObject {
     func stop() {
         isStarted = false
         cancelSubscriptions()
+    }
+
+    /// Reads the panels, the sidebar's order and the page that is opened on again, after a change
+    /// made from the app itself.
+    func refresh() {
+        guard isStarted else { return }
+        cancelSubscriptions()
+        subscribeIfNeeded()
     }
 
     private func cancelSubscriptions() {

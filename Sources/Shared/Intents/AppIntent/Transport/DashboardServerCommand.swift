@@ -266,11 +266,243 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case deleteSchedule = "schedule/delete"
     /// Deletes a picture that was uploaded for an area or a person.
     case deleteImage = "image/delete"
+    /// The backups' pages: one backup, where backups are kept, the automatic backups' settings and
+    /// changing them, a backup of what is chosen, deleting and restoring one, and whether a key
+    /// decrypts one as it is downloaded.
+    case backupDetails = "backup/details"
+    case backupAgents = "backup/agents/info"
+    case backupConfig = "backup/config/info"
+    case updateBackupConfig = "backup/config/update"
+    case generateChosenBackup = "backup/generate"
+    case deleteBackup = "backup/delete"
+    case restoreBackup = "backup/restore"
+    case canDecryptBackupOnDownload = "backup/can_decrypt_on_download"
+    /// Performs an action as the frontend's `hass.callService` does. The system's pages send three:
+    /// the log cleared, the YAML reloaded, Home Assistant restarted.
+    case callService = "call_service"
+    /// What the server guesses of where it is: units, currency, country, time zone.
+    case detectCoreConfiguration = "config/core/detect"
+    /// What every integration says of itself.
+    case manifests = "manifest/list"
+    /// The preview features the integrations offer, turning one on or off, and whether the
+    /// Supervisor backs up before it updates Home Assistant Core.
+    case labFeatures = "labs/list"
+    case updateLabFeature = "labs/update"
+    case supervisorUpdateConfig = "hassio/update/config/info"
+    /// How the entity ids of new entities are made, changing it, and a text as an id would spell it.
+    case entityRegistrySettings = "config/entity_registry/settings/get"
+    case updateEntityRegistrySettings = "config/entity_registry/settings/update"
+    case slugify
+    /// Which AI task entities do what.
+    case aiTaskPreferences = "ai_task/preferences/get"
+    case setAITaskPreferences = "ai_task/preferences/set"
+    /// Which network adapters the integrations use.
+    case configureNetwork = "network/configure"
+    /// Whether the user is logged in to Home Assistant Link and its remote connection is on.
+    case cloudStatus = "cloud/status"
+    /// The HTTP server's configurations, saving one as a trial and keeping the one on trial.
+    case httpConfig = "http/config"
+    case configureHTTP = "http/config/configure"
+    case promoteHTTPConfig = "http/config/promote"
+    /// The statistics tool's fixes: the recorder's repairs raised or withdrawn, a statistic's unit
+    /// said to be another, statistics deleted, a sum adjusted.
+    case updateStatisticsIssues = "recorder/update_statistics_issues"
+    case updateStatisticsMetadata = "recorder/update_statistics_metadata"
+    case clearStatistics = "recorder/clear_statistics"
+    case adjustSumStatistics = "recorder/adjust_sum_statistics"
+
+    // The dashboards' settings, their resources, the energy configuration and the profile's sheets.
+
+    /// A dashboard of the users' made, changed (its title, icon and who sees it) or deleted.
+    case createLovelaceDashboard = "lovelace/dashboards/create"
+    case updateLovelaceDashboard = "lovelace/dashboards/update"
+    case deleteLovelaceDashboard = "lovelace/dashboards/delete"
+    /// A whole configuration stored for a dashboard, in place of the one it had.
+    case saveDashboardConfiguration = "lovelace/config/save"
+    /// What is stored for a dashboard, forgotten: it goes back to being generated.
+    case deleteDashboardConfiguration = "lovelace/config/delete"
+    /// How a built-in panel is listed.
+    case updatePanel = "frontend/update_panel"
+    /// What the frontend keeps for everyone under a key, saved.
+    case setFrontendSystemData = "frontend/set_system_data"
+    /// Whether the dashboards' resources are kept by the server or written in YAML.
+    case lovelaceInfo = "lovelace/info"
+    /// The resources the dashboards load, and one made, changed or deleted.
+    case lovelaceResources = "lovelace/resources"
+    case createLovelaceResource = "lovelace/resources/create"
+    case updateLovelaceResource = "lovelace/resources/update"
+    case deleteLovelaceResource = "lovelace/resources/delete"
+    /// A step of setting up a multi-factor authentication module for the user.
+    case setupMFA = "auth/setup_mfa"
+    /// The energy sources, devices and fixed costs, saved.
+    case saveEnergyPreferences = "energy/save_prefs"
+    /// What is wrong with the energy configuration.
+    case validateEnergy = "energy/validate"
+    /// The automation, script and scene editors: what they check before saving, what a device offers them
+    /// in full, the runs the server remembers, the blueprints, and the actions they perform themselves.
+    case validateConfig = "validate_config"
+    case testCondition = "test_condition"
+    case deviceTriggerCapabilities = "device_automation/trigger/capabilities"
+    case deviceConditionCapabilities = "device_automation/condition/capabilities"
+    case deviceActionCapabilities = "device_automation/action/capabilities"
+    case traces = "trace/list"
+    case trace = "trace/get"
+    case traceContexts = "trace/contexts"
+    case blueprints = "blueprint/list"
+    case importBlueprint = "blueprint/import"
+    case saveBlueprint = "blueprint/save"
+    case deleteBlueprint = "blueprint/delete"
+    case substituteBlueprint = "blueprint/substitute"
+    /// The voice assistants' pages: an Assist pipeline made, changed, deleted and preferred, what one can be
+    /// made of, the devices that run them, the runs the server remembers, what new entities are exposed to,
+    /// entities' entries in full, and whether Home Assistant Cloud is signed in (which assistants there are).
+    case createAssistPipeline = "assist_pipeline/pipeline/create"
+    case updateAssistPipeline = "assist_pipeline/pipeline/update"
+    case deleteAssistPipeline = "assist_pipeline/pipeline/delete"
+    case setPreferredAssistPipeline = "assist_pipeline/pipeline/set_preferred"
+    case assistPipelineLanguages = "assist_pipeline/language/list"
+    case assistDevices = "assist_pipeline/device/list"
+    case assistPipelineRuns = "assist_pipeline/pipeline_debug/list"
+    case assistPipelineRun = "assist_pipeline/pipeline_debug/get"
+    case conversationAgents = "conversation/agent/list"
+    case speechToTextEngines = "stt/engine/list"
+    case textToSpeechEngines = "tts/engine/list"
+    case textToSpeechVoices = "tts/engine/voices"
+    case wakeWords = "wake_word/info"
+    case exposesNewEntities = "homeassistant/expose_new_entities/get"
+    case setExposesNewEntities = "homeassistant/expose_new_entities/set"
+    case entityRegistryEntries = "config/entity_registry/get_entries"
+    /// Home Assistant Cloud's pages: the subscription, what is switched on, the remote connection, the webhooks
+    /// that go through Cloud, the voices it speaks with, forgetting what the server keeps of an account, and a
+    /// new account that signs in on its own once its address is confirmed. Signing in is not a command: it is
+    /// posted (`CloudAccountEndpoint`).
+    case cloudSubscription = "cloud/subscription"
+    case updateCloudPreferences = "cloud/update_prefs"
+    case connectCloudRemote = "cloud/remote/connect"
+    case disconnectCloudRemote = "cloud/remote/disconnect"
+    case createCloudhook = "cloud/cloudhook/create"
+    case deleteCloudhook = "cloud/cloudhook/delete"
+    case removeCloudData = "cloud/remove_data"
+    case cloudTextToSpeechInfo = "cloud/tts/info"
+    case attemptCloudAutoLogin = "cloud/attempt_auto_login_now"
+    case resendCloudAutoLoginConfirmation = "cloud/resend_auto_login_confirm"
+    case cancelCloudAutoLogin = "cloud/cancel_auto_login"
+    /// The webhooks the server listens on, which Cloud can give an address to.
+    case webhooks = "webhook/list"
+
+    // The integrations' panels.
+
+    /// The Zigbee panel (ZHA): its devices, their clusters and bindings, the groups, the integration's options,
+    /// the network's settings and backups, its channel and its topology.
+    case zhaDevices = "zha/devices"
+    case zhaDevice = "zha/device"
+    case zhaBindableDevices = "zha/devices/bindable"
+    case zhaGroupableDevices = "zha/devices/groupable"
+    case zhaBindDevices = "zha/devices/bind"
+    case zhaUnbindDevices = "zha/devices/unbind"
+    case zhaBindGroup = "zha/groups/bind"
+    case zhaUnbindGroup = "zha/groups/unbind"
+    case zhaClusters = "zha/devices/clusters"
+    case zhaClusterAttributes = "zha/devices/clusters/attributes"
+    case zhaClusterCommands = "zha/devices/clusters/commands"
+    case zhaReadAttribute = "zha/devices/clusters/attributes/value"
+    case zhaGroups = "zha/groups"
+    case zhaGroup = "zha/group"
+    case zhaAddGroup = "zha/group/add"
+    case zhaRemoveGroups = "zha/group/remove"
+    case zhaAddGroupMembers = "zha/group/members/add"
+    case zhaRemoveGroupMembers = "zha/group/members/remove"
+    case zhaConfiguration = "zha/configuration"
+    case zhaUpdateConfiguration = "zha/configuration/update"
+    case zhaNetworkSettings = "zha/network/settings"
+    case zhaCreateNetworkBackup = "zha/network/backups/create"
+    case zhaNetworkBackups = "zha/network/backups/list"
+    case zhaRestoreNetworkBackup = "zha/network/backups/restore"
+    case zhaChangeChannel = "zha/network/change_channel"
+    case zhaRefreshTopology = "zha/topology/update"
+    /// The Z-Wave panel: a network's and a node's status, the inclusion's steps, SmartStart's provisioning
+    /// entries, a node's configuration parameters and values, the routes, the firmware updates' state, the
+    /// controller's reset and the driver's log level.
+    case zwaveNetworkStatus = "zwave_js/network_status"
+    case zwaveNetworkNeighbors = "zwave_js/network_neighbors"
+    case zwaveDataCollectionStatus = "zwave_js/data_collection_status"
+    case zwaveUpdateDataCollectionPreference = "zwave_js/update_data_collection_preference"
+    case zwaveProvisioningEntries = "zwave_js/get_provisioning_entries"
+    case zwaveStopInclusion = "zwave_js/stop_inclusion"
+    case zwaveStopExclusion = "zwave_js/stop_exclusion"
+    case zwaveGrantSecurityClasses = "zwave_js/grant_security_classes"
+    case zwaveTryParseDSK = "zwave_js/try_parse_dsk_from_qr_code_string"
+    case zwaveValidateDSKAndEnterPIN = "zwave_js/validate_dsk_and_enter_pin"
+    case zwaveSupportsFeature = "zwave_js/supports_feature"
+    case zwaveParseQRCode = "zwave_js/parse_qr_code_string"
+    case zwaveLookupDevice = "zwave_js/lookup_device"
+    case zwaveProvisionSmartStartNode = "zwave_js/provision_smart_start_node"
+    case zwaveUnprovisionSmartStartNode = "zwave_js/unprovision_smart_start_node"
+    case zwaveNodeStatus = "zwave_js/node_status"
+    case zwaveNodeCapabilities = "zwave_js/node_capabilities"
+    case zwaveNodeMetadata = "zwave_js/node_metadata"
+    case zwaveNodeAlerts = "zwave_js/node_alerts"
+    case zwaveConfigParameters = "zwave_js/get_config_parameters"
+    case zwaveSetConfigParameter = "zwave_js/set_config_parameter"
+    case zwaveSetRawConfigParameter = "zwave_js/set_raw_config_parameter"
+    case zwaveRawConfigParameter = "zwave_js/get_raw_config_parameter"
+    case zwaveInvokeCCApi = "zwave_js/invoke_cc_api"
+    case zwaveRefreshNodeValues = "zwave_js/refresh_node_values"
+    case zwaveRefreshNodeCCValues = "zwave_js/refresh_node_cc_values"
+    case zwaveRebuildNodeRoutes = "zwave_js/rebuild_node_routes"
+    case zwaveBeginRebuildingRoutes = "zwave_js/begin_rebuilding_routes"
+    case zwaveStopRebuildingRoutes = "zwave_js/stop_rebuilding_routes"
+    case zwaveIsNodeFirmwareUpdateInProgress = "zwave_js/is_node_firmware_update_in_progress"
+    case zwaveIsAnyOTAFirmwareUpdateInProgress = "zwave_js/is_any_ota_firmware_update_in_progress"
+    case zwaveNodeFirmwareUpdateCapabilities = "zwave_js/get_node_firmware_update_capabilities"
+    case zwaveAbortFirmwareUpdate = "zwave_js/abort_firmware_update"
+    case zwaveHardResetController = "zwave_js/hard_reset_controller"
+    case zwaveLogConfig = "zwave_js/get_log_config"
+    case zwaveUpdateLogConfig = "zwave_js/update_log_config"
+    case zwaveCancelSecureBootstrapS2 = "zwave_js/cancel_secure_bootstrap_s2"
+    /// The Matter panel: the network's topology, a device commissioned, the Wi-Fi and Thread credentials new
+    /// devices are given, a node's diagnostics, ping, commissioning window, fabrics and interview.
+    case matterNetworkTopology = "matter/network_topology"
+    case matterCommission = "matter/commission"
+    case matterCommissionOnNetwork = "matter/commission_on_network"
+    case matterSetWifiCredentials = "matter/set_wifi_credentials"
+    case matterSetThread = "matter/set_thread"
+    case matterNodeDiagnostics = "matter/node_diagnostics"
+    case matterPingNode = "matter/ping_node"
+    case matterOpenCommissioningWindow = "matter/open_commissioning_window"
+    case matterRemoveFabric = "matter/remove_matter_fabric"
+    case matterInterviewNode = "matter/interview_node"
+    /// The Thread panel: the networks' credentials kept, added, forgotten and preferred, and the OpenThread
+    /// border routers with their network and channel.
+    case threadDatasets = "thread/list_datasets"
+    case threadDatasetTLV = "thread/get_dataset_tlv"
+    case threadAddDatasetTLV = "thread/add_dataset_tlv"
+    case threadDeleteDataset = "thread/delete_dataset"
+    case threadSetPreferredDataset = "thread/set_preferred_dataset"
+    case threadSetPreferredBorderAgent = "thread/set_preferred_border_agent"
+    case otbrInfo = "otbr/info"
+    case otbrCreateNetwork = "otbr/create_network"
+    case otbrSetNetwork = "otbr/set_network"
+    case otbrSetChannel = "otbr/set_channel"
+    /// The MQTT panel's debug information and explorer, the radio frequency transmitters and the Modbus
+    /// connections.
+    case mqttDeviceDebugInfo = "mqtt/device/debug_info"
+    case mqttExplorerStructure = "mqtt/explorer/structure"
+    case mqttExplorerDetails = "mqtt/explorer/details"
+    case radioFrequencyList = "radio_frequency/list"
+    case modbusConnections = "modbus/connections/list"
 
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
     public static let unloggedCommands: Set<DashboardServerCommand> = [
         .changePassword, .createCredentials, .adminChangePassword, .createApplicationCredential,
+        .updateBackupConfig, .generateChosenBackup, .restoreBackup, .canDecryptBackupOnDownload, .signPath,
+        .supervisorAPI,
+        .saveDashboardConfiguration, .setupMFA,
+        .threadDatasetTLV, .threadAddDatasetTLV, .matterSetThread, .matterSetWifiCredentials, .matterCommission,
+        .matterCommissionOnNetwork, .zwaveGrantSecurityClasses, .zwaveTryParseDSK, .zwaveValidateDSKAndEnterPIN,
+        .zwaveParseQRCode, .zwaveProvisionSmartStartNode, .zwaveUnprovisionSmartStartNode, .zwaveInvokeCCApi,
+        .zhaRestoreNetworkBackup,
     ]
 
     /// Whether the command changes something on the server, rather than only reading it.
@@ -296,7 +528,15 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .updateInputText, .deleteInputText, .createInputNumber, .updateInputNumber, .deleteInputNumber,
              .createInputDatetime, .updateInputDatetime, .deleteInputDatetime, .createInputSelect,
              .updateInputSelect, .deleteInputSelect, .createCounter, .updateCounter, .deleteCounter, .createTimer,
-             .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage:
+             .updateTimer, .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
+             .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
+             .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
+             .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
+             .clearStatistics, .adjustSumStatistics,
+             .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
+             .saveDashboardConfiguration, .deleteDashboardConfiguration, .updatePanel, .setFrontendSystemData,
+             .createLovelaceResource,
+             .updateLovelaceResource, .deleteLovelaceResource, .setupMFA, .saveEnergyPreferences:
             return true
         case .dashboardConfiguration, .areaRegistry, .floorRegistry, .deviceRegistry, .entityRegistry,
              .serverConfiguration, .currentUser, .panels, .icons, .energyPreferences, .energyInfo, .themes,
@@ -312,8 +552,69 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .linkedDevices, .deviceTriggers, .deviceConditions, .deviceActions, .configEntry, .subentries,
              .diagnosticsHandlers, .diagnosticsHandler, .signPath, .manifest, .logInfo, .applicationCredentials,
              .applicationCredentialsConfig, .applicationCredentialsConfigEntry, .inputBooleans, .inputButtons,
-             .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules:
+             .inputTexts, .inputNumbers, .inputDatetimes, .inputSelects, .counters, .timers, .schedules,
+             .backupDetails, .backupAgents, .backupConfig, .canDecryptBackupOnDownload, .detectCoreConfiguration,
+             .manifests, .labFeatures, .supervisorUpdateConfig, .entityRegistrySettings, .slugify,
+             .aiTaskPreferences, .cloudStatus, .httpConfig,
+             .lovelaceInfo, .lovelaceResources, .validateEnergy:
+            return false
+        // The automation, script and scene editors, the traces and the blueprints.
+        case .saveBlueprint, .deleteBlueprint:
+            return true
+        case .validateConfig, .testCondition, .deviceTriggerCapabilities, .deviceConditionCapabilities,
+             .deviceActionCapabilities, .traces, .trace, .traceContexts, .blueprints, .importBlueprint,
+             .substituteBlueprint:
+            return false
+        // The voice assistants' pages.
+        case .createAssistPipeline, .updateAssistPipeline, .deleteAssistPipeline, .setPreferredAssistPipeline,
+             .setExposesNewEntities:
+            return true
+        // Home Assistant Cloud's pages.
+        case .updateCloudPreferences, .connectCloudRemote, .disconnectCloudRemote, .createCloudhook,
+             .deleteCloudhook, .removeCloudData, .attemptCloudAutoLogin, .resendCloudAutoLoginConfirmation,
+             .cancelCloudAutoLogin:
+            return true
+        case .cloudSubscription, .cloudTextToSpeechInfo, .webhooks:
+            return false
+        case .assistPipelineLanguages, .assistDevices, .assistPipelineRuns, .assistPipelineRun, .conversationAgents,
+             .speechToTextEngines, .textToSpeechEngines, .textToSpeechVoices, .wakeWords, .exposesNewEntities,
+             .entityRegistryEntries:
+            return false
+        // The integrations' panels, as the kit says of each request whether it changes anything.
+        case .zhaBindDevices, .zhaUnbindDevices, .zhaBindGroup, .zhaUnbindGroup, .zhaAddGroup, .zhaRemoveGroups,
+             .zhaAddGroupMembers, .zhaRemoveGroupMembers, .zhaUpdateConfiguration, .zhaRestoreNetworkBackup,
+             .zhaChangeChannel, .zhaRefreshTopology, .zwaveNetworkNeighbors, .zwaveUpdateDataCollectionPreference,
+             .zwaveStopInclusion, .zwaveStopExclusion, .zwaveGrantSecurityClasses, .zwaveValidateDSKAndEnterPIN,
+             .zwaveProvisionSmartStartNode, .zwaveUnprovisionSmartStartNode, .zwaveSetConfigParameter,
+             .zwaveSetRawConfigParameter, .zwaveInvokeCCApi, .zwaveRefreshNodeValues, .zwaveRefreshNodeCCValues,
+             .zwaveRebuildNodeRoutes, .zwaveBeginRebuildingRoutes, .zwaveStopRebuildingRoutes,
+             .zwaveAbortFirmwareUpdate, .zwaveHardResetController, .zwaveUpdateLogConfig,
+             .zwaveCancelSecureBootstrapS2, .matterCommission, .matterCommissionOnNetwork, .matterSetWifiCredentials,
+             .matterSetThread, .matterOpenCommissioningWindow, .matterRemoveFabric, .matterInterviewNode,
+             .threadAddDatasetTLV, .threadDeleteDataset, .threadSetPreferredDataset, .threadSetPreferredBorderAgent,
+             .otbrCreateNetwork, .otbrSetNetwork, .otbrSetChannel:
+            return true
+        case .zhaDevices, .zhaDevice, .zhaBindableDevices, .zhaGroupableDevices, .zhaClusters, .zhaClusterAttributes,
+             .zhaClusterCommands, .zhaReadAttribute, .zhaGroups, .zhaGroup, .zhaConfiguration, .zhaNetworkSettings,
+             .zhaCreateNetworkBackup, .zhaNetworkBackups, .zwaveNetworkStatus, .zwaveDataCollectionStatus,
+             .zwaveProvisioningEntries, .zwaveTryParseDSK, .zwaveSupportsFeature, .zwaveParseQRCode,
+             .zwaveLookupDevice, .zwaveNodeStatus, .zwaveNodeCapabilities, .zwaveNodeMetadata, .zwaveNodeAlerts,
+             .zwaveConfigParameters, .zwaveRawConfigParameter, .zwaveIsNodeFirmwareUpdateInProgress,
+             .zwaveIsAnyOTAFirmwareUpdateInProgress, .zwaveNodeFirmwareUpdateCapabilities, .zwaveLogConfig,
+             .matterNetworkTopology, .matterNodeDiagnostics, .matterPingNode, .threadDatasets, .threadDatasetTLV,
+             .otbrInfo, .mqttDeviceDebugInfo, .mqttExplorerStructure, .mqttExplorerDetails, .radioFrequencyList,
+             .modbusConnections:
             return false
         }
+    }
+
+    /// Whether the command changes something when it is sent with these fields: the Supervisor's
+    /// API reads with `get` and changes with anything else (a reboot, a new hostname), which is
+    /// not sent a second time either.
+    public func changesServer(fields: [String: Any]) -> Bool {
+        if self == .supervisorAPI {
+            return (fields["method"] as? String).map { $0.lowercased() != "get" } ?? false
+        }
+        return changesServer
     }
 }

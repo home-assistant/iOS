@@ -29,7 +29,14 @@ struct NativeTabBarContainerView: View {
         // The picture is needed wherever it is shown: in the vertical bar, and in the native
         // home's own bar on any phone.
         NativeTabBarAvatarLoader(viewModel: viewModel, isActive: hasVerticalBar || nativeHome.isEnabled) { avatar in
-            tabView(avatar: avatar)
+            tabs(avatar: avatar)
+        }
+        // Everything native under the tabs, their bar, the picture in it and what they present is
+        // drawn in the server's theme.
+        .nativeHomeTheme(nativeHome.isEnabled ? viewModel.nativeHome : nil)
+        // The app's own screens are the native home's to theme only while it is on.
+        .onChange(of: nativeHome.isEnabled) { _, isEnabled in
+            HAThemeStore.current = isEnabled ? viewModel.nativeHome.themePalette : nil
         }
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
@@ -45,13 +52,6 @@ struct NativeTabBarContainerView: View {
             isShown: true,
             isInNativeHome: true
         )
-    }
-
-    private func tabView(avatar: UIImage) -> some View {
-        tabs(avatar: avatar)
-            // Everything native under the tabs, their bar and what they present is drawn in the
-            // server's theme.
-            .nativeHomeTheme(nativeHome.isEnabled ? viewModel.nativeHome : nil)
     }
 
     private func tabs(avatar: UIImage) -> some View {
@@ -71,6 +71,9 @@ struct NativeTabBarContainerView: View {
                             ) {
                                 nativeHomeBarItems(avatar: avatar)
                             }
+                            .nativeHomeThemeRebuild(viewModel.nativeHome)
+                            // The page is over the tab bar, which says whether it has the search.
+                            .environment(\.nativeHomeTabBarHasSearch, viewModel.hasSearchTab)
                         } else if item.sidebarItem != nil {
                             NativeTabBarFrontendTabView(
                                 viewModel: viewModel,
@@ -104,6 +107,7 @@ struct NativeTabBarContainerView: View {
                     NavigationStack {
                         NativeTabBarMoreView(viewModel: viewModel, usesVerticalBar: hasVerticalBar, avatar: avatar)
                     }
+                    .nativeHomeThemeRebuild(nativeHome.isEnabled ? viewModel.nativeHome : nil)
                     if viewModel.moreShowsFrontend, !nativeHome.isEnabled {
                         NativeTabBarFrontendSlot(
                             controller: webViewController,
@@ -116,8 +120,6 @@ struct NativeTabBarContainerView: View {
                     }
                 }
                 .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.moreShowsFrontend)
-                // App Labs: a page opened from the list is the app's own, over the whole screen.
-                .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
                 .toolbarVisibility(tabBarVisibility, for: .tabBar)
             } label: {
                 Label(L10n.TabBar.More.title, systemSymbol: .ellipsis)
@@ -132,6 +134,7 @@ struct NativeTabBarContainerView: View {
                                 viewModel.leaveSearch()
                             }
                             .nativeHomeEnvironment(viewModel.nativeHome)
+                            .nativeHomeThemeRebuild(viewModel.nativeHome)
                         } else {
                             Color.clear
                         }
@@ -153,6 +156,21 @@ struct NativeTabBarContainerView: View {
                 }
             }
         }
+        // App Labs: what the pages say about their server over the tab bar: that it is starting,
+        // or out of reach.
+        .modifier(NativeHomeStatusAccessoryModifier(
+            viewModel: viewModel.nativeHome,
+            level: .tabs(isCovered: viewModel.isShowingMorePage)
+        ))
+        .tabViewSearchActivation(.searchTabSelection)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.isTabBarHidden)
+        .background(NativeTabBarLongPressInstaller {
+            viewModel.showCustomize(zoomingFromButton: false)
+        })
+        .background(VerticalBarObserver(hasVerticalBar: $hasVerticalBar))
+        // App Labs: a page opened from the More tab's list is the app's own, over the whole screen.
+        .modifier(NativeTabBarMorePageCover(viewModel: viewModel, isNativeHome: nativeHome.isEnabled))
         // App Labs: what the app's own pages present, over whichever tab is on screen.
         .modify { view in
             if nativeHome.isEnabled {
@@ -164,20 +182,7 @@ struct NativeTabBarContainerView: View {
                 view
             }
         }
-        // App Labs: what the pages say about their server over the tab bar: that it is starting,
-        // or out of reach.
-        .modifier(NativeHomeStatusAccessoryModifier(
-            viewModel: viewModel.nativeHome,
-            level: .tabs(isCovered: viewModel.isShowingMorePage)
-        ))
-        .tabViewSearchActivation(.searchTabSelection)
-        .tabBarMinimizeBehavior(.onScrollDown)
-        .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.isTabBarHidden)
-        .tint(viewModel.accentColor)
-        .background(NativeTabBarLongPressInstaller {
-            viewModel.showCustomize(zoomingFromButton: false)
-        })
-        .background(VerticalBarObserver(hasVerticalBar: $hasVerticalBar))
+        .modifier(NativeTabBarTintModifier(viewModel: viewModel, nativeHome: viewModel.nativeHome))
         .onChange(of: hasVerticalBar, initial: true) { _, hasVerticalBar in
             viewModel.usesVerticalBar = hasVerticalBar
         }
@@ -185,7 +190,7 @@ struct NativeTabBarContainerView: View {
             NavigationStack {
                 NativeTabBarCustomizeView(viewModel: viewModel)
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItem(placement: .topBarLeading) {
                             CloseButton {
                                 viewModel.showsCustomize = false
                             }

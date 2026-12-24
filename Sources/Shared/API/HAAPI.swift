@@ -1414,10 +1414,12 @@ public class HomeAssistantAPI {
 
     /// The completion may be called twice: first with a previously cached picture (if one exists),
     /// then with the freshly fetched picture. When the fetch fails and a cached picture was already
-    /// delivered, the cached delivery stands and no `nil` follows.
+    /// delivered, the cached delivery stands and no `nil` follows: `onFetchFailure` is what tells
+    /// that the picture shown may be an old one.
     @discardableResult
     public func profilePicture(
         for user: HAResponseCurrentUser,
+        onFetchFailure: (() -> Void)? = nil,
         completion: @escaping (UIImage?) -> Void
     ) -> HACancellable {
         updateProfileNameCache(user.name)
@@ -1439,6 +1441,7 @@ public class HomeAssistantAPI {
                 for: user,
                 cancellable: cancellable,
                 hasCachedFallback: cached != nil,
+                onFetchFailure: onFetchFailure,
                 completion: completion
             )
         }
@@ -1490,8 +1493,15 @@ public class HomeAssistantAPI {
         for user: HAResponseCurrentUser,
         cancellable: ProfilePictureCancellable,
         hasCachedFallback: Bool,
+        onFetchFailure: (() -> Void)? = nil,
         completion: @escaping (UIImage?) -> Void
     ) {
+        let fail = {
+            if !hasCachedFallback {
+                completion(nil)
+            }
+            onFetchFailure?()
+        }
         cancellable.add(resolveProfilePictureURL(for: user) { [weak self] result in
             guard !cancellable.isCancelled else { return }
             guard let self else {
@@ -1510,14 +1520,12 @@ public class HomeAssistantAPI {
                         if let image = UIImage(data: data) {
                             self.storeProfilePictureInCache(data)
                             completion(image)
-                        } else if !hasCachedFallback {
-                            completion(nil)
+                        } else {
+                            fail()
                         }
                     case let .failure(error):
                         Current.Log.error("Failed to download profile picture: \(error)")
-                        if !hasCachedFallback {
-                            completion(nil)
-                        }
+                        fail()
                     }
                 }
             case .missing:
@@ -1525,7 +1533,7 @@ public class HomeAssistantAPI {
                 removeProfilePictureFromCache()
                 completion(nil)
             case .failure:
-                if !hasCachedFallback { completion(nil) }
+                fail()
             }
         })
     }

@@ -97,6 +97,8 @@ struct NativeTabBarViewModelTests {
         #expect(sut.tabItems.map(\.id) == ["home", "alpha", "energy", search])
         #expect(sut.regularTabItems.map(\.id) == ["home", "alpha", "energy"])
         #expect(sut.searchRoleItem?.kind == .search)
+        // The bar has the search tab, so a page over it does not offer the search again.
+        #expect(sut.hasSearchTab)
         #expect(sut.moreItems.map(\.id) == ["map", assist])
         #expect(sut.fixedItems.map(\.id) == ["config", "notifications", "profile"])
         #expect(sut.selection == .panel(id: "home"))
@@ -121,6 +123,8 @@ struct NativeTabBarViewModelTests {
         await Task.yield()
         #expect(sut.tabItems.map(\.id) == ["map", "home", "alpha", "energy"])
         #expect(sut.searchRoleItem == nil)
+        // The search went to More: a page over the bar offers it in its own bar.
+        #expect(!sut.hasSearchTab)
         #expect(sut.regularTabItems.count == 4)
         #expect(sut.moreItems.map(\.id) == [search, assist])
         #expect(fixture.snapshotStore.snapshot(for: ServerFixture.standard.identifier.rawValue)?.panelOrder == [
@@ -142,6 +146,7 @@ struct NativeTabBarViewModelTests {
         sut.moveItems(fromOffsets: IndexSet(integer: 5), toOffset: 3)
         #expect(sut.tabItems.map(\.id) == ["home", "alpha", "energy", assist])
         #expect(sut.searchRoleItem?.kind == .assist)
+        #expect(!sut.hasSearchTab)
         #expect(sut.regularTabItems.map(\.id) == ["home", "alpha", "energy"])
         #expect(sut.moreItems.map(\.id) == [search, "map"])
         let persisted = NativeTabBarExtrasStore(
