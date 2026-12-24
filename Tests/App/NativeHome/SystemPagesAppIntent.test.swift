@@ -87,8 +87,9 @@ struct SystemPagesAppIntentTests {
         #expect(!allows(["language": 1, "category": "system_health"]))
     }
 
-    @Test func onlyOneIntegrationsEntriesAreReadAndAnEntryIsOnlyEnabled() {
+    @Test func onlyTheMCPServersEntriesAreReadAndAnEntryIsOnlyEnabled() {
         #expect(SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "mcp_server"]))
+        #expect(!SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "hue"]))
         #expect(!SystemPagesAppIntent.allows(.configEntries, fields: [:]))
         #expect(!SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "mcp_server", "type_filter": ["hub"]]))
         let allows = { SystemPagesAppIntent.allows(.disableConfigEntry, fields: $0) }

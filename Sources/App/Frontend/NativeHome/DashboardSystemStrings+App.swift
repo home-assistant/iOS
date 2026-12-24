@@ -294,6 +294,7 @@ extension DashboardSystemStrings {
         strings.templateReset = L10n.NativeHome.System.templateReset
         strings.templateResult = L10n.NativeHome.System.templateResult
         strings.templateResultPlaceholder = L10n.NativeHome.System.templateResultPlaceholder
+        strings.templateResultType = L10n.NativeHome.System.templateResultType
         strings.toolsActionHistory = L10n.NativeHome.System.toolsActionHistory
         strings.toolsActions = L10n.NativeHome.System.toolsActions
         strings.toolsAssist = L10n.NativeHome.System.toolsAssist

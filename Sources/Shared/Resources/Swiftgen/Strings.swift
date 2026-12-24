@@ -5088,6 +5088,18 @@ public enum L10n {
         }
         /// Create automation
         public static var createAutomation: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_automation") }
+        /// Create new automation
+        public static var createEmptyAutomation: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_empty_automation") }
+        /// Start with an empty automation from scratch
+        public static var createEmptyAutomationDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_empty_automation_description") }
+        /// Create new script
+        public static var createEmptyScript: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_empty_script") }
+        /// Start with an empty script from scratch
+        public static var createEmptyScriptDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_empty_script_description") }
+        /// Create from blueprint
+        public static var createFromBlueprint: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_from_blueprint") }
+        /// Discover community blueprints
+        public static var createFromBlueprintDescription: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_from_blueprint_description") }
         /// Create script
         public static var createScript: String { return L10n.tr("Localizable", "native_home.automations.blueprints.create_script") }
         /// Delete
@@ -5148,6 +5160,8 @@ public enum L10n {
         public static var noBlueprints: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_blueprints") }
         /// This blueprint doesn't have any inputs.
         public static var noInputs: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_inputs") }
+        /// No matching blueprints
+        public static var noMatchingBlueprints: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_matching_blueprints") }
         /// No results
         public static var noResults: String { return L10n.tr("Localizable", "native_home.automations.blueprints.no_results") }
         /// This blueprint could not be found.
@@ -5238,6 +5252,8 @@ public enum L10n {
         }
       }
       public enum Editor {
+        /// All actions added here will be performed in sequence when the automation runs. An action usually controls one of your areas, devices, or entities, for example: 'Turn on the lights'. You can use building blocks to create more complex sequences of actions.
+        public static var actionsDescription: String { return L10n.tr("Localizable", "native_home.automations.editor.actions_description") }
         /// Then do
         public static var actionsHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.actions_header") }
         /// Add
@@ -5274,6 +5290,10 @@ public enum L10n {
         public static var conditionFails: String { return L10n.tr("Localizable", "native_home.automations.editor.condition_fails") }
         /// Condition passes
         public static var conditionPasses: String { return L10n.tr("Localizable", "native_home.automations.editor.condition_passes") }
+        /// All conditions added here need to be satisfied for the automation to run. A condition can be satisfied or not at any given time, for example: 'If %@ is home'. You can use building blocks to create more complex conditions.
+        public static func conditionsDescription(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.editor.conditions_description", String(describing: p1))
+        }
         /// And if
         public static var conditionsHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.conditions_header") }
         /// Continue on error
@@ -5378,6 +5398,8 @@ public enum L10n {
         public static var noInputs: String { return L10n.tr("Localizable", "native_home.automations.editor.no_inputs") }
         /// OK
         public static var ok: String { return L10n.tr("Localizable", "native_home.automations.editor.ok") }
+        /// optional
+        public static var `optional`: String { return L10n.tr("Localizable", "native_home.automations.editor.optional") }
         /// Rename
         public static var rename: String { return L10n.tr("Localizable", "native_home.automations.editor.rename") }
         /// Run action
@@ -5418,6 +5440,8 @@ public enum L10n {
         public static var testCondition: String { return L10n.tr("Localizable", "native_home.automations.editor.test_condition") }
         /// Trigger ID
         public static var triggerId: String { return L10n.tr("Localizable", "native_home.automations.editor.trigger_id") }
+        /// A trigger is a specific event happening in or around your home, for example: 'When the sun sets'. Any trigger added here will start your automation.
+        public static var triggersDescription: String { return L10n.tr("Localizable", "native_home.automations.editor.triggers_description") }
         /// When
         public static var triggersHeader: String { return L10n.tr("Localizable", "native_home.automations.editor.triggers_header") }
         /// You have made some changes in this automation. You can save these changes, or discard them and leave. You can't undo this action.
@@ -5586,6 +5610,10 @@ public enum L10n {
         }
         /// Then
         public static var thenHeader: String { return L10n.tr("Localizable", "native_home.automations.elements.then_header") }
+        /// %1$@ offset by %2$@
+        public static func timeOffset(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "native_home.automations.elements.time_offset", String(describing: p1), String(describing: p2))
+        }
         /// When a time pattern matches
         public static var timePattern: String { return L10n.tr("Localizable", "native_home.automations.elements.time_pattern") }
         /// Prefix the value with "/" to match whenever the value is divisible by that number. Use "*" to match any value.
@@ -6054,6 +6082,10 @@ public enum L10n {
           /// the time is after %1$@ and before %2$@
           public static func afterBefore(_ p1: Any, _ p2: Any) -> String {
             return L10n.tr("Localizable", "native_home.automations.elements.time_between.after_before", String(describing: p1), String(describing: p2))
+          }
+          /// the time is after %1$@ or before %2$@
+          public static func afterBeforeOr(_ p1: Any, _ p2: Any) -> String {
+            return L10n.tr("Localizable", "native_home.automations.elements.time_between.after_before_or", String(describing: p1), String(describing: p2))
           }
           /// the time is before %@
           public static func before(_ p1: Any) -> String {
@@ -6693,6 +6725,8 @@ public enum L10n {
       public static var category: String { return L10n.tr("Localizable", "native_home.config.category") }
       /// Area
       public static var columnArea: String { return L10n.tr("Localizable", "native_home.config.column_area") }
+      /// Availability
+      public static var columnAvailability: String { return L10n.tr("Localizable", "native_home.config.column_availability") }
       /// Device
       public static var columnDevice: String { return L10n.tr("Localizable", "native_home.config.column_device") }
       /// Domain
@@ -6701,6 +6735,8 @@ public enum L10n {
       public static var columnIntegration: String { return L10n.tr("Localizable", "native_home.config.column_integration") }
       /// Manufacturer
       public static var columnManufacturer: String { return L10n.tr("Localizable", "native_home.config.column_manufacturer") }
+      /// Visibility
+      public static var columnVisibility: String { return L10n.tr("Localizable", "native_home.config.column_visibility") }
       /// Child devices
       public static var deviceChildDevices: String { return L10n.tr("Localizable", "native_home.config.device_child_devices") }
       /// Connected devices
@@ -6859,6 +6895,10 @@ public enum L10n {
       public static var search: String { return L10n.tr("Localizable", "native_home.config.search") }
       /// Service info
       public static var serviceInfoHeading: String { return L10n.tr("Localizable", "native_home.config.service_info_heading") }
+      /// Sort by %@
+      public static func sortBy(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.config.sort_by", String(describing: p1))
+      }
       /// Status
       public static var status: String { return L10n.tr("Localizable", "native_home.config.status") }
       /// Available
@@ -13504,6 +13544,10 @@ public enum L10n {
       public static var accessTokensNameExists: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_name_exists") }
       /// Copy your access token. It will not be shown again.
       public static var accessTokensPromptCopy: String { return L10n.tr("Localizable", "native_home.profile.access_tokens_prompt_copy") }
+      /// Appearance
+      public static var appearance: String { return L10n.tr("Localizable", "native_home.profile.appearance") }
+      /// Default dashboard and sidebar
+      public static var appearanceDescription: String { return L10n.tr("Localizable", "native_home.profile.appearance_description") }
       /// Change password
       public static var changePassword: String { return L10n.tr("Localizable", "native_home.profile.change_password") }
       /// Confirm new password
@@ -13530,10 +13574,6 @@ public enum L10n {
       public static var copied: String { return L10n.tr("Localizable", "native_home.profile.copied") }
       /// Copy
       public static var copy: String { return L10n.tr("Localizable", "native_home.profile.copy") }
-      /// You are currently logged in as %@.
-      public static func currentUser(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "native_home.profile.current_user", String(describing: p1))
-      }
       /// Change the order and hide items from the sidebar
       public static var customizeSidebar: String { return L10n.tr("Localizable", "native_home.profile.customize_sidebar") }
       /// Dashboard
@@ -13544,8 +13584,6 @@ public enum L10n {
       public static var dashboardDescription: String { return L10n.tr("Localizable", "native_home.profile.dashboard_description") }
       /// Energy
       public static var dashboardEnergy: String { return L10n.tr("Localizable", "native_home.profile.dashboard_energy") }
-      /// Overview
-      public static var dashboardHome: String { return L10n.tr("Localizable", "native_home.profile.dashboard_home") }
       /// Lights
       public static var dashboardLight: String { return L10n.tr("Localizable", "native_home.profile.dashboard_light") }
       /// Overview
@@ -13600,16 +13638,18 @@ public enum L10n {
       public static var formatLanguage: String { return L10n.tr("Localizable", "native_home.profile.format_language") }
       /// Use system locale
       public static var formatSystem: String { return L10n.tr("Localizable", "native_home.profile.format_system") }
-      /// General
-      public static var general: String { return L10n.tr("Localizable", "native_home.profile.general") }
       /// Help translating
       public static var helpTranslating: String { return L10n.tr("Localizable", "native_home.profile.help_translating") }
+      /// Home
+      public static var homeDashboard: String { return L10n.tr("Localizable", "native_home.profile.home_dashboard") }
       /// You are an owner.
       public static var isOwner: String { return L10n.tr("Localizable", "native_home.profile.is_owner") }
       /// Language
       public static var language: String { return L10n.tr("Localizable", "native_home.profile.language") }
       /// Localization
       public static var localization: String { return L10n.tr("Localizable", "native_home.profile.localization") }
+      /// Language, time zone, date, time, and number formats
+      public static var localizationDescription: String { return L10n.tr("Localizable", "native_home.profile.localization_description") }
       /// These settings are tied to your account and control how dates, times, and numbers are displayed.
       public static var localizationDetail: String { return L10n.tr("Localizable", "native_home.profile.localization_detail") }
       /// Are you sure you want to disable %@?
@@ -13632,6 +13672,8 @@ public enum L10n {
       public static var primaryColor: String { return L10n.tr("Localizable", "native_home.profile.primary_color") }
       /// Security
       public static var security: String { return L10n.tr("Localizable", "native_home.profile.security") }
+      /// Password, multi-factor authentication, and access tokens
+      public static var securityDescription: String { return L10n.tr("Localizable", "native_home.profile.security_description") }
       /// Server settings
       public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }
       /// Logging out of this server, or removing it, is done in the app's settings.
@@ -13696,8 +13738,14 @@ public enum L10n {
       public static var theme: String { return L10n.tr("Localizable", "native_home.profile.theme") }
       /// Auto
       public static var themeAuto: String { return L10n.tr("Localizable", "native_home.profile.theme_auto") }
+      /// Custom colors
+      public static var themeCustomColors: String { return L10n.tr("Localizable", "native_home.profile.theme_custom_colors") }
       /// Dark
       public static var themeDark: String { return L10n.tr("Localizable", "native_home.profile.theme_dark") }
+      /// "%@" has fixed colors and doesn't switch between light and dark mode.
+      public static func themeFixedColors(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_fixed_colors", String(describing: p1))
+      }
       /// Learn about themes
       public static var themeLearnMore: String { return L10n.tr("Localizable", "native_home.profile.theme_learn_more") }
       /// Light
@@ -13706,10 +13754,30 @@ public enum L10n {
       public static var themeMode: String { return L10n.tr("Localizable", "native_home.profile.theme_mode") }
       /// No themes available.
       public static var themeNoThemes: String { return L10n.tr("Localizable", "native_home.profile.theme_no_themes") }
-      /// Reset
-      public static var themeReset: String { return L10n.tr("Localizable", "native_home.profile.theme_reset") }
+      /// "%@" only has a dark mode.
+      public static func themeOnlyDark(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_only_dark", String(describing: p1))
+      }
+      /// "%@" only has a light mode.
+      public static func themeOnlyLight(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_only_light", String(describing: p1))
+      }
+      /// Reset colors
+      public static var themeResetColors: String { return L10n.tr("Localizable", "native_home.profile.theme_reset_colors") }
       /// Unable to save theme settings to your user profile.
       public static var themeSaveFailed: String { return L10n.tr("Localizable", "native_home.profile.theme_save_failed") }
+      /// The accent color is set by "%@".
+      public static func themeSetsAccentColor(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_sets_accent_color", String(describing: p1))
+      }
+      /// Both colors are set by "%@".
+      public static func themeSetsBothColors(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_sets_both_colors", String(describing: p1))
+      }
+      /// The primary color is set by "%@".
+      public static func themeSetsPrimaryColor(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.theme_sets_primary_color", String(describing: p1))
+      }
       /// Use default theme
       public static var themeUseDefault: String { return L10n.tr("Localizable", "native_home.profile.theme_use_default") }
       /// Time format
@@ -13732,8 +13800,6 @@ public enum L10n {
       public static func timeZoneServer(_ p1: Any) -> String {
         return L10n.tr("Localizable", "native_home.profile.time_zone_server", String(describing: p1))
       }
-      /// User preferences
-      public static var userPreferences: String { return L10n.tr("Localizable", "native_home.profile.user_preferences") }
       /// The following settings are tied to your account and will persist across all sessions and devices.
       public static var userPreferencesDetail: String { return L10n.tr("Localizable", "native_home.profile.user_preferences_detail") }
       /// Yes
@@ -15864,6 +15930,8 @@ public enum L10n {
       public static var templateResult: String { return L10n.tr("Localizable", "native_home.system.template_result") }
       /// Your template result will appear here.
       public static var templateResultPlaceholder: String { return L10n.tr("Localizable", "native_home.system.template_result_placeholder") }
+      /// Result type
+      public static var templateResultType: String { return L10n.tr("Localizable", "native_home.system.template_result_type") }
       /// Action history
       public static var toolsActionHistory: String { return L10n.tr("Localizable", "native_home.system.tools_action_history") }
       /// Actions

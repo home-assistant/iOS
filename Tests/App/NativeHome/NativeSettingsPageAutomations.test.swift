@@ -61,6 +61,11 @@ struct NativeSettingsPageAutomationsTests {
         ("/config/automation/dashboard?historyBack=1", .automations),
         ("/config/script/dashboard", .scripts),
         ("/config/scene/dashboard", .scenes),
+        (
+            "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml",
+            .automationsUsing(blueprint: "homeassistant/motion_light.yaml")
+        ),
+        ("/config/script/dashboard/?blueprint=a.yaml", .scriptsUsing(blueprint: "a.yaml")),
     ])
     func theListsAreStillTheAppsPages(address: String, page: NativeConfigPage) {
         #expect(NativeSettingsPage(address: address) == .config(page))
@@ -69,9 +74,6 @@ struct NativeSettingsPageAutomationsTests {
     @Test(arguments: [
         "/config/automation/edit", "/config/automation/trace", "/config/scene/show/scene.movie",
         "/config/blueprint/edit", "/config/blueprint/other", "/hacs",
-        // What uses a blueprint: the list would show everything as if it did.
-        "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml",
-        "/config/script/dashboard/?blueprint=a.yaml",
     ])
     func anyOtherAddressIsNoPage(address: String) {
         #expect(NativeSettingsPage(address: address) == nil)

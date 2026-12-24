@@ -81,8 +81,12 @@ extension AutomationsEditorStrings {
         strings.maxQueued = Words.maxQueued
         strings.maxParallel = Words.maxParallel
         strings.triggersHeader = Words.triggersHeader
+        strings.triggersDescription = Words.triggersDescription
         strings.conditionsHeader = Words.conditionsHeader
+        strings.conditionsDescription = { Words.conditionsDescription($0) }
         strings.actionsHeader = Words.actionsHeader
+        strings.actionsDescription = Words.actionsDescription
+        strings.optional = Words.optional
         strings.sequenceHeader = Words.sequenceHeader
         strings.addTrigger = Words.addTrigger
         strings.addCondition = Words.addCondition

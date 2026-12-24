@@ -61,6 +61,9 @@ struct SystemPagesAppIntent: AppIntent, DashboardServerAppIntent {
     /// What a request to sign a path holds, and nothing else.
     static let signPathFields: Set<String> = ["path", "expires"]
 
+    /// The one integration whose entries the pages read.
+    static let mcpServerDomain = "mcp_server"
+
     /// Whether a command may be sent with these fields from here.
     static func allows(_ command: DashboardServerCommand, fields: [String: Any]) -> Bool {
         guard commands.contains(command) else {
@@ -77,7 +80,8 @@ struct SystemPagesAppIntent: AppIntent, DashboardServerAppIntent {
         case .translations:
             return SystemPagesTranslationCategory.allows(fields: fields)
         case .configEntries:
-            return Set(fields.keys) == ["domain"]
+            // Only the MCP server's entries, which its section shows.
+            return Set(fields.keys) == ["domain"] && fields["domain"] as? String == mcpServerDomain
         case .disableConfigEntry:
             // The pages enable an entry again, and disable none.
             return Set(fields.keys) == ["entry_id", "disabled_by"] && fields["disabled_by"] is NSNull
