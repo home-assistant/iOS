@@ -4,9 +4,10 @@ import SwiftUI
 /// A page of a server's home dashboard, with what its taps lead to.
 struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
     @Environment(\.watchNavigate) private var navigate
-    @Environment(\.watchPresentAssist) private var presentAssist
     @ObservedObject private var model: WatchHomeDashboardModel
     @State private var details: Details?
+    @State private var confirmation: DashboardConfirmationRequest?
+    @State private var message: String?
 
     /// The entity whose details are shown.
     private struct Details: Identifiable {
@@ -66,15 +67,15 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
                 itemInfo: .init(
                     id: item(entityId: details.id).serverUniqueId,
                     name: model.context.entityName(details.id),
-                    iconName: ""
+                    iconName: model.iconName(ofEntity: details.id)
                 )
             ))
         }
         .confirmationDialog(
-            model.confirmation.map(model.context.confirmationText) ?? "",
-            isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 { model.confirmation = nil } }),
+            confirmation.map(model.context.confirmationText) ?? "",
+            isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
             titleVisibility: .visible,
-            presenting: model.confirmation
+            presenting: confirmation
         ) { request in
             Button(L10n.yesLabel) {
                 model.context.confirm(request)
@@ -82,8 +83,8 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
             Button(L10n.noLabel, role: .cancel) {}
         }
         .alert(
-            Text(verbatim: model.message ?? ""),
-            isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })
+            Text(verbatim: message ?? ""),
+            isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })
         ) {
             Button(role: .cancel) {} label: { Text(verbatim: L10n.okLabel) }
         }
@@ -109,7 +110,12 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         case let .details(entityId):
             openDetails(entityId)
         case .assist:
-            presentAssist(.unconfigured)
+            // The home screen opens it as the user set it up, as it does for the complication.
+            NotificationCenter.default.post(name: AssistDefaultComplication.launchNotification, object: nil)
+        case let .confirmation(request):
+            confirmation = request
+        case let .message(text):
+            message = text
         }
     }
 

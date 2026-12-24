@@ -13,6 +13,8 @@ final class WatchHomeDashboardModel: ObservableObject {
         case page(String)
         case details(entityId: String)
         case assist
+        case confirmation(DashboardConfirmationRequest)
+        case message(String)
     }
 
     private static let refreshInterval: TimeInterval = 15
@@ -40,8 +42,6 @@ final class WatchHomeDashboardModel: ObservableObject {
     @Published private(set) var isReady = false
     /// Whether the server hasn't answered in a while, or not at all.
     @Published private(set) var isStale = false
-    @Published var confirmation: DashboardConfirmationRequest?
-    @Published var message: String?
     /// Opens what a tap leads to. Set by the page on screen.
     var open: ((Request) -> Void)?
 
@@ -78,12 +78,14 @@ final class WatchHomeDashboardModel: ObservableObject {
         latestLoad += 1
         let load = latestLoad
         let serverId = serverId
+        let shown = contents
         let (contents, answers) = await Task.detached(priority: .userInitiated) {
             let contents = WatchHomeDashboardStore.load(serverId: serverId)
-            return (contents, contents.flatMap(DashboardCacheContents.init(data:)))
+            // Reading what they say takes far longer than comparing them.
+            return (contents, contents == shown ? nil : contents.flatMap(DashboardCacheContents.init(data:)))
         }.value
         // A later load read the same or something newer.
-        guard load == latestLoad, let answers, contents != self.contents else { return }
+        guard load == latestLoad, let answers else { return }
         self.contents = contents
         icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
         data.applyServer(answers.responses)
@@ -114,6 +116,10 @@ final class WatchHomeDashboardModel: ObservableObject {
         }
         return HomeSummary(rawValue: viewPath).map { context.strings.home.label(for: $0) }
             ?? L10n.Watch.Home.Dashboard.title
+    }
+
+    func iconName(ofEntity entityId: String) -> String {
+        context.states.entity(entityId)?.getMDI(componentIcons: icons.map).name ?? ""
     }
 
     /// Whether the home has a page where a card leads to.
@@ -214,7 +220,7 @@ final class WatchHomeDashboardModel: ObservableObject {
             if canOpen(path), let viewPath = NativeHomePath.viewPath(forNavigationPath: path) {
                 open?(.page(viewPath))
             } else {
-                message = L10n.Watch.Home.Dashboard.unavailable
+                open?(.message(L10n.Watch.Home.Dashboard.unavailable))
             }
         case let .moreInfo(entityId):
             open?(.details(entityId: entityId))
@@ -227,9 +233,9 @@ final class WatchHomeDashboardModel: ObservableObject {
         case .assist:
             open?(.assist)
         case let .confirm(request):
-            confirmation = request
+            open?(.confirmation(request))
         case .openURL, .homePanel, .unsupported, .unsupportedFeature, .unavailable:
-            message = L10n.Watch.Home.Dashboard.unavailable
+            open?(.message(L10n.Watch.Home.Dashboard.unavailable))
         }
     }
 
@@ -238,7 +244,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         let state = context.states.state(entityId) ?? ""
         guard let domain = Domain(entityId: entityId),
               let service = domain.mainAction(state: state) ?? domain.toggleService(state: state) else {
-            message = L10n.Watch.Home.Dashboard.unavailable
+            open?(.message(L10n.Watch.Home.Dashboard.unavailable))
             return
         }
         send(domain: domain.serviceDomain, service: service.rawValue, payload: ["entity_id": entityId])
@@ -258,7 +264,7 @@ final class WatchHomeDashboardModel: ObservableObject {
                 refresh(after: Self.actionDelay)
             } else {
                 WKInterfaceDevice.current().play(.failure)
-                message = L10n.Watch.Home.Dashboard.actionFailed
+                open?(.message(L10n.Watch.Home.Dashboard.actionFailed))
             }
         }
     }

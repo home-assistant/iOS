@@ -60,8 +60,7 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
         try withStore {
             try WatchHomeDashboardStore.save(Data("old".utf8), serverId: "gone")
 
-            let kept = try mirror(["s1": Data("a".utf8)]).apply()
-            #expect(kept == [Self.digestKey])
+            try mirror(["s1": Data("a".utf8)]).apply()
             #expect(WatchHomeDashboardStore.loadAll() == ["s1": Data("a".utf8)])
 
             try mirror(nil).apply()
@@ -83,12 +82,18 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
         #expect(changed.homeDashboards == other.homeDashboards)
     }
 
-    /// A watch that lost its files asks for them, whatever it last received.
-    @Test func aWatchWithoutFilesAsksForThem() throws {
+    /// The watch goes by the files it has: with what was sent it isn't sent them again, with anything else
+    /// it is.
+    @Test func theWatchEchoesTheDigestOfItsFiles() throws {
         try withStore {
-            #expect(WatchDatabaseMirror.digestKeysForEmptyLocalTables().contains(Self.digestKey))
-            try WatchHomeDashboardStore.save(Data("a".utf8), serverId: "s1")
-            #expect(!WatchDatabaseMirror.digestKeysForEmptyLocalTables().contains(Self.digestKey))
+            #expect(WatchDatabaseMirror.localHomeDashboardsDigest() == nil)
+
+            let sent = mirror(["s1": Data("a".utf8), "s2": Data("b".utf8)])
+            try sent.apply()
+            #expect(WatchDatabaseMirror.localHomeDashboardsDigest() == sent.tableDigests()[Self.digestKey])
+
+            try WatchHomeDashboardStore.save(Data("other".utf8), serverId: "s2")
+            #expect(WatchDatabaseMirror.localHomeDashboardsDigest() != sent.tableDigests()[Self.digestKey])
         }
     }
 
@@ -107,11 +112,11 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
                     registry: [.init(serverId: "s1", entityId: "light.a", hidden: true)],
                     homeDashboards: ["s1": Data("a".utf8)]
                 )
-                let kept = try mirror.apply()
+                try mirror.apply()
 
-                // Not acknowledged, so that they are sent again.
-                #expect(kept == ["registry"])
+                // The digest the watch echoes says so, and has them sent again.
                 #expect(WatchHomeDashboardStore.loadAll().isEmpty)
+                #expect(WatchDatabaseMirror.localHomeDashboardsDigest() == nil)
             }
             let entityIds = try Current.database().read { db in
                 try EntityRegistryListForDisplay.Entity.fetchAll(db).map(\.entityId)

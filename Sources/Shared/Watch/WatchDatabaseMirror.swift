@@ -193,7 +193,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         if complications != nil, complicationConfigs != nil { keys.insert("complications") }
         if notificationSnoozeActions != nil { keys.insert("notificationSnoozeActions") }
         if servers != nil { keys.insert("servers") }
-        if homeDashboards != nil { keys.insert("homeDashboards") }
+        if homeDashboards != nil { keys.insert(Self.homeDashboardsDigestKey) }
         return keys
     }
 
@@ -209,7 +209,7 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// Dropping these keys before echoing the digests makes the phone send those tables again, so a
     /// watch already stuck in that state repairs itself on its next sync.
     public static func digestKeysForEmptyLocalTables() -> Set<String> {
-        let tableKeys = (try? Current.database().read { db -> Set<String> in
+        (try? Current.database().read { db in
             var keys: Set<String> = []
             if try HAAppEntity.fetchCount(db) == 0 { keys.insert("entities") }
             if try AppArea.fetchCount(db) == 0 { keys.insert("areas") }
@@ -218,7 +218,20 @@ public struct WatchDatabaseMirror: WatchCodable {
             if try AppDeviceRegistry.fetchCount(db) == 0 { keys.insert("devices") }
             return keys
         }) ?? []
-        return WatchHomeDashboardStore.serverIds.isEmpty ? tableKeys.union(["homeDashboards"]) : tableKeys
+    }
+
+    public static let homeDashboardsDigestKey = "homeDashboards"
+
+    /// The digest of the home dashboards the watch has, for it to echo in place of the one it was sent.
+    /// Files can't be written along with the rows, so after a failure or two syncs at once what is there may
+    /// not be what was sent last: going by the files has them sent again. `nil` without any.
+    public static func localHomeDashboardsDigest() -> String? {
+        let homeDashboards = WatchHomeDashboardStore.loadAll()
+        return homeDashboards.isEmpty ? nil : digest(ofHomeDashboards: homeDashboards)
+    }
+
+    private static func digest(ofHomeDashboards homeDashboards: [String: Data]) -> String {
+        digest(of: homeDashboards.sorted { $0.key < $1.key }.flatMap { [Data($0.key.utf8), $0.value] })
     }
 
     /// All `.entity` items the watch home screen renders, including those nested inside folders.
@@ -351,11 +364,7 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// only ever holds mirrored rows in these tables, so a full replace is correct. The legacy
     /// `registryEntities` precision slice is upserted (not wiped) so a v1 payload doesn't disturb
     /// registry rows a v2 sync delivered; a carried full `registry` replaces the table outright.
-    ///
-    /// - Returns: the digest keys of what was carried and kept, the only ones to acknowledge: anything
-    ///   else has to be sent again.
-    @discardableResult
-    public func apply() throws -> Set<String> {
+    public func apply() throws {
         let counts = try Current.database().write { db -> [String: Int] in
             try applyReferenceTables(in: db)
             try applySettingsTables(in: db)
@@ -364,21 +373,18 @@ public struct WatchDatabaseMirror: WatchCodable {
             // applied rows back.
             return (try? Self.mirroredRowCounts(in: db)) ?? [:]
         }
+        applyHomeDashboards()
         logApplyOutcome(counts: counts)
-        return applyHomeDashboards() ? carriedDigestKeys : carriedDigestKeys.subtracting(["homeDashboards"])
     }
 
-    /// Kept as files rather than rows. A failure costs the home dashboard alone, not the sync.
-    ///
-    /// - Returns: whether what was carried, if anything, was kept.
-    private func applyHomeDashboards() -> Bool {
-        guard let homeDashboards else { return true }
+    /// Kept as files rather than rows. A failure costs the home dashboard alone, not the sync, and only
+    /// until the next one (see `localHomeDashboardsDigest()`).
+    private func applyHomeDashboards() {
+        guard let homeDashboards else { return }
         do {
             try WatchHomeDashboardStore.replaceAll(with: homeDashboards)
-            return true
         } catch {
             Current.Log.error("Failed to keep the mirrored home dashboards: \(error)")
-            return false
         }
     }
 
@@ -527,9 +533,7 @@ public struct WatchDatabaseMirror: WatchCodable {
             digests["servers"] = Self.digest(of: [servers])
         }
         if let homeDashboards {
-            digests["homeDashboards"] = Self.digest(of: homeDashboards.sorted { $0.key < $1.key }.flatMap {
-                [Data($0.key.utf8), $0.value]
-            })
+            digests[Self.homeDashboardsDigestKey] = Self.digest(ofHomeDashboards: homeDashboards)
         }
         return digests
     }
@@ -565,7 +569,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         }
         if matches("notificationSnoozeActions") { copy.notificationSnoozeActions = nil }
         if matches("servers") { copy.servers = nil }
-        if matches("homeDashboards") { copy.homeDashboards = nil }
+        if matches(Self.homeDashboardsDigestKey) { copy.homeDashboards = nil }
         return copy
     }
 }

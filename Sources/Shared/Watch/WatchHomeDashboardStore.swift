@@ -10,6 +10,8 @@ public enum WatchHomeDashboardStore {
     public static let didChangeNotification = Notification.Name("WatchHomeDashboardStoreDidChange")
 
     private static let fileExtension = "json"
+    /// Has one replacement finish before the next.
+    private static let replacementLock = NSLock()
 
     /// Set only by tests, to keep their files apart.
     @TaskLocal static var directoryOverride: URL?
@@ -69,6 +71,8 @@ public enum WatchHomeDashboardStore {
     /// - Returns: whether it is.
     @discardableResult
     public static func replaceAll(with contents: [String: Data]) throws -> Bool {
+        replacementLock.lock()
+        defer { replacementLock.unlock() }
         guard loadAll() != contents else { return false }
         // Whatever could be replaced before a failure has changed too.
         defer {
@@ -76,7 +80,9 @@ public enum WatchHomeDashboardStore {
                 NotificationCenter.default.post(name: didChangeNotification, object: nil)
             }
         }
-        removeAll(except: Array(contents.keys))
+        for serverId in serverIds.subtracting(contents.keys) {
+            try FileManager.default.removeItem(at: url(serverId: serverId))
+        }
         for (serverId, data) in contents {
             try save(data, serverId: serverId)
         }

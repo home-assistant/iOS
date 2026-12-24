@@ -461,6 +461,7 @@ final class WatchHomeViewModel: ObservableObject {
                 }
                 WatchUserDefaults.shared.databaseMirrorDigests = digests
             }
+            digests[WatchDatabaseMirror.homeDashboardsDigestKey] = WatchDatabaseMirror.localHomeDashboardsDigest()
             if !digests.isEmpty {
                 content[WatchDatabaseMirror.digestsKey] = digests
             }
@@ -608,12 +609,12 @@ final class WatchHomeViewModel: ObservableObject {
                 return
             }
             do {
-                let keptDigestKeys = try mirror.apply()
+                try mirror.apply()
                 // Only a successfully applied mirror advances the delta-sync baseline, and only for
                 // the tables it actually carried — see `mergeDatabaseMirrorDigests`.
                 WatchUserDefaults.shared.mergeDatabaseMirrorDigests(
                     responseDigests,
-                    carrying: keptDigestKeys
+                    carrying: mirror.carriedDigestKeys
                 )
                 Current.Log.info("Applied watch database mirror (\(data.count) bytes)")
                 Current.clientEventStore.addEvent(.init(

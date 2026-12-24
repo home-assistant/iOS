@@ -527,14 +527,14 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
             didFinish.signal()
         }) {
             do {
-                let keptDigestKeys = try mirror.apply()
+                try mirror.apply()
                 // The push carries the phone's digests in the transfer metadata; storing them for
                 // the tables this push actually carried keeps the next interactive delta sync
                 // accurate instead of re-fetching everything (or wrongly assuming it has data a
                 // delta push omitted).
                 WatchUserDefaults.shared.mergeDatabaseMirrorDigests(
                     metadata?[WatchDatabaseMirror.digestsKey] as? [String: String],
-                    carrying: keptDigestKeys
+                    carrying: mirror.carriedDigestKeys
                 )
                 // The mirror also carries the servers. Applied here, inside the protected window,
                 // for two reasons: restoring writes the Keychain mirror back through GRDB, and doing
