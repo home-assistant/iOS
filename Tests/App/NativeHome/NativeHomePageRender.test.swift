@@ -18,26 +18,28 @@ import UIKit
 struct NativeHomePageRenderTests {
     // MARK: - The home dashboard
 
-    @Test func theHomeIsDrawnAndItsMenuOffersAssistAndEditing() async throws {
+    @Test func theHomeIsDrawnAndItsBarOffersAssistAndEditing() async throws {
         try await withPage(address: "/home") { _, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             try #require(drawn)
             await driver.settle()
 
-            let titles = await menuItemTitles(in: driver)
+            let titles = await barActionTitles(in: driver)
             #expect(titles.contains(L10n.NativeHome.Menu.assist))
             #expect(titles.contains(L10n.NativeHome.Menu.editOverview))
+            // Shown without a tab bar, the page offers the search itself.
+            #expect(titles.contains(L10n.NativeHome.Menu.search))
 
-            let editPicked = await selectMenuItem(L10n.NativeHome.Menu.editOverview, in: driver)
+            // The home's editor is the app's own.
+            let editPicked = await pickBarAction(L10n.NativeHome.Menu.editOverview, in: driver)
             #expect(editPicked)
-            let said = await driver.waitUntil { driver.alert != nil }
-            #expect(said)
-            #expect(driver.alert?.title == L10n.NativeHome.Unsupported.title)
-            await driver.tapAlertButton(L10n.okLabel)
-            let gone = await driver.waitUntil { viewModel.router.unsupportedAction == nil }
-            #expect(gone)
+            let editing = await driver.waitUntil { viewModel.router.isEditingHome }
+            #expect(editing)
+            #expect(viewModel.router.unsupportedAction == nil)
+            viewModel.router.isEditingHome = false
+            await driver.waitUntil { driver.presented == nil }
 
-            let assistPicked = await selectMenuItem(L10n.NativeHome.Menu.assist, in: driver)
+            let assistPicked = await pickBarAction(L10n.NativeHome.Menu.assist, in: driver)
             #expect(assistPicked)
             let assist = await driver.waitUntil { driver.presented != nil }
             #expect(assist)
@@ -73,10 +75,10 @@ struct NativeHomePageRenderTests {
             address.value = "/home/areas-kitchen"
             let pushed = await driver.waitUntil { viewModel.router.path == ["areas-kitchen"] && driver.depth == 2 }
             #expect(pushed)
-            // The pushed view has the page's menu, with its own edit entry.
+            // The pushed view has the page's bar, with its own edit entry.
             var titles: [String] = []
             for _ in 0 ..< 100 where !titles.contains(L10n.NativeHome.Menu.editArea) {
-                titles = await menuItemTitles(in: driver)
+                titles = await barActionTitles(in: driver)
             }
             #expect(titles.contains(L10n.NativeHome.Menu.editArea))
 
@@ -257,6 +259,116 @@ struct NativeHomePageRenderTests {
                 let closed = await driver.waitUntil { driver.presented == nil }
                 #expect(closed)
             }
+        }
+    }
+
+    // MARK: - The editors around the home
+
+    @Test func theHomesEditorSavesAndLeadsToTheAreas() async throws {
+        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            viewModel.router.isEditingHome = true
+            let summary = L10n.NativeHome.Summary.lights
+            try await #require(isLabelled(summary, in: driver))
+            await #expect(driver.tapButton(titled: summary))
+            await #expect(driver.tapButton(titled: L10n.saveLabel))
+            let saved = await driver.waitUntil { stub.connection.sentCommands.contains("frontend/set_system_data") }
+            #expect(saved)
+            let closed = await driver.waitUntil { !viewModel.router.isEditingHome && driver.presented == nil }
+            #expect(closed)
+            if #available(iOS 18, *) {
+                ToastPresenter.shared.hideCurrent()
+            }
+
+            viewModel.router.isEditingHome = true
+            let areas = L10n.NativeHome.HomeEditing.Editor.areasHint(L10n.NativeHome.HomeEditing.Editor.areasPage)
+            try await #require(isLabelled(areas, in: driver))
+            await #expect(driver.tapButton(titled: areas))
+            let pushed = await driver.waitUntil {
+                viewModel.router.path == [NativeSettingsPage.registries(.areas).route]
+            }
+            #expect(pushed)
+        }
+    }
+
+    @Test func theSecurityEditorIsPresented() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            viewModel.router.isEditingSecurity = true
+            let presented = await driver.waitUntil { driver.presented != nil }
+            #expect(presented)
+        }
+    }
+
+    @Test func anAreaDeletedFromItsEditorTakesItsPageAlong() async throws {
+        try await withPage(address: "/home") { stub, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            viewModel.router.path = ["areas-kitchen"]
+
+            viewModel.router.editedArea = NativeHomeEditedArea(id: "kitchen")
+            try await #require(isLabelled(L10n.NativeHome.Registries.delete, in: driver))
+            await #expect(driver.tapButton(titled: L10n.NativeHome.Registries.delete))
+            let asked = await driver.waitUntil { driver.alert != nil }
+            try #require(asked)
+            await driver.tapAlertButton(L10n.NativeHome.Registries.delete)
+
+            let deleted = await driver.waitUntil {
+                stub.connection.sentCommands.contains("config/area_registry/delete")
+            }
+            #expect(deleted)
+            let left = await driver.waitUntil { viewModel.router.path.isEmpty }
+            #expect(left)
+        }
+    }
+
+    /// An area's page in a sheet has the area's editor in its bar, before the way out.
+    @Test func anAreasSheetOpensTheAreasEditor() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            let title = try #require(viewModel.editTitle(forViewPath: "areas-kitchen"))
+
+            viewModel.router.navigate(to: "areas-kitchen")
+            // Until the sheet has a bar, the buttons are those of the page under it.
+            let hasTheEditor = await driver.waitUntil {
+                driver.presented != nil && driver.barButtons.contains {
+                    $0.title == title || $0.accessibilityLabel == title
+                }
+            }
+            try #require(hasTheEditor)
+            await #expect(driver.tapBarButton(titled: title))
+
+            let opened = await driver.waitUntil { viewModel.router.editedArea?.id == "kitchen" }
+            #expect(opened)
+        }
+    }
+
+    /// Whoever had the overview before it was the home is told, with a way to their dashboards.
+    @Test func theNewOverviewsNoticeLeadsToTheDashboards() async throws {
+        try await withPage(address: "/home", configure: { stub in
+            stub.replies["frontend/get_system_data"] = HAData(value: ["value": [String: Any]()])
+            stub.replies["get_panels"] = HAData(value: [
+                "lovelace": ["component_name": "lovelace", "url_path": "lovelace", "title": "Overview"],
+            ])
+        }) { _, viewModel, driver, _ in
+            let learnMore = L10n.NativeHome.HomeEditing.Banner.learnMore
+            try await #require(isLabelled(learnMore, in: driver))
+            await #expect(driver.tapButton(titled: learnMore))
+
+            let dashboards = L10n.NativeHome.HomeEditing.NewOverview.existingDashboardsDescription(
+                L10n.NativeHome.HomeEditing.NewOverview.dashboardSettings
+            )
+            try await #require(isLabelled(dashboards, in: driver))
+            await #expect(driver.tapButton(titled: dashboards))
+            let pushed = await driver.waitUntil {
+                viewModel.router.path == [NativeSettingsPage.dashboards(.dashboards).route]
+            }
+            #expect(pushed)
         }
     }
 
@@ -458,6 +570,7 @@ struct NativeHomePageRenderTests {
         installsAPI: Bool = true,
         failing: Set<String> = [],
         preloading dashboards: [String] = [],
+        configure: (NativeHomeServerStub) -> Void = { _ in },
         _ body: (NativeHomeServerStub, NativeHomeViewModel, SwiftUIScreenDriver, Address) async throws -> Void
     ) async throws {
         let previousIcons = Current.entityComponentIcons
@@ -465,6 +578,7 @@ struct NativeHomePageRenderTests {
         defer { Current.entityComponentIcons = previousIcons }
         let stub = NativeHomeServerStub(installsAPI: installsAPI)
         stub.failing = failing
+        configure(stub)
         let viewModel = NativeHomeViewModel(server: stub.server)
         let address = Address(initial)
         viewModel.router.onMove = { [weak viewModel] moved in
@@ -493,6 +607,26 @@ struct NativeHomePageRenderTests {
             NativeHomeCache.remove(serverId: stub.server.identifier.rawValue)
         }
         try await body(stub, viewModel, driver, address)
+    }
+
+    /// Waits for something called `label` to be on screen, sheets included.
+    ///
+    /// The driver's window has no scene, so a sheet whose content changes once it is up is not
+    /// always drawn again by itself: everything in it is laid out on each try.
+    private func isLabelled(_ label: String, in driver: SwiftUIScreenDriver) async -> Bool {
+        for _ in 0 ..< 50 {
+            if let sheet = driver.presented?.view {
+                for view in driver.views(of: UIView.self, in: sheet) {
+                    view.setNeedsLayout()
+                }
+            }
+            if await driver.accessibilityLabels().contains(label) {
+                return true
+            }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        await print("Not on screen: \(label), only \(driver.accessibilityLabels())")
+        return false
     }
 
     private func withPickerStyle(_ style: NativeHomeViewPickerStyle, _ body: () async throws -> Void) async throws {
@@ -535,6 +669,22 @@ struct NativeHomePageRenderTests {
             }
             return []
         }
+    }
+
+    /// What the bar of the screen on top offers by name: its buttons where each action is one,
+    /// and what its menus hold.
+    private func barActionTitles(in driver: SwiftUIScreenDriver) async -> [String] {
+        let buttons = driver.barButtons.compactMap { $0.title ?? $0.accessibilityLabel }
+        return await buttons + menuItemTitles(in: driver)
+    }
+
+    /// Taps the bar's button called `title`, or picks it from the bar's menu where the actions
+    /// are in one.
+    private func pickBarAction(_ title: String, in driver: SwiftUIScreenDriver) async -> Bool {
+        if driver.barButtons.contains(where: { $0.title == title || $0.accessibilityLabel == title }) {
+            return await driver.tapBarButton(titled: title)
+        }
+        return await selectMenuItem(title, in: driver)
     }
 
     private func menuItemTitles(in driver: SwiftUIScreenDriver) async -> [String] {

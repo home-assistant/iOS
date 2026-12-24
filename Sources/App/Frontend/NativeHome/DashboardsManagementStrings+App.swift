@@ -20,23 +20,7 @@ extension DashboardsManagementStrings {
         strings.addDashboard = L10n.NativeHome.Dashboards.Management.addDashboard
         strings.setAsDefault = L10n.NativeHome.Dashboards.Management.setAsDefault
         strings.loadFailed = L10n.NativeHome.Dashboards.Management.loadFailed
-        strings.panelTitles = [
-            "home": L10n.NativeHome.Dashboards.Management.PanelTitles.home,
-            "light": L10n.NativeHome.Dashboards.Management.PanelTitles.light,
-            "security": L10n.NativeHome.Dashboards.Management.PanelTitles.security,
-            "climate": L10n.NativeHome.Dashboards.Management.PanelTitles.climate,
-            "energy": L10n.NativeHome.Dashboards.Management.PanelTitles.energy,
-            "maintenance": L10n.NativeHome.Dashboards.Management.PanelTitles.maintenance,
-            "map": L10n.NativeHome.Dashboards.Management.PanelTitles.map,
-            "logbook": L10n.NativeHome.Dashboards.Management.PanelTitles.logbook,
-            "history": L10n.NativeHome.Dashboards.Management.PanelTitles.history,
-            "todo": L10n.NativeHome.Dashboards.Management.PanelTitles.todo,
-            "calendar": L10n.NativeHome.Dashboards.Management.PanelTitles.calendar,
-            "media-browser": L10n.NativeHome.Dashboards.Management.PanelTitles.mediaBrowser,
-            "config": L10n.NativeHome.Dashboards.Management.PanelTitles.config,
-            "profile": L10n.NativeHome.Dashboards.Management.PanelTitles.profile,
-            "lovelace": L10n.NativeHome.Dashboards.Management.PanelTitles.lovelace,
-        ]
+        strings.panelTitles = NavigationPageStrings.appPanelTitles
         strings.confirmDeleteTitle = { L10n.NativeHome.Dashboards.Management.confirmDeleteTitle($0) }
         strings.confirmDeleteText = L10n.NativeHome.Dashboards.Management.confirmDeleteText
         strings.duplicateTitle = { L10n.NativeHome.Dashboards.Management.duplicateTitle($0) }

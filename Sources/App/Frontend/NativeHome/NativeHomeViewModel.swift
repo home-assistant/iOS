@@ -189,6 +189,8 @@ final class NativeHomeViewModel: ObservableObject {
         }
         // What the cards ask of the server.
         context.loadImageData = { await client.imageData(for: $0) }
+        // A picture picked from the media browser, for behind a dashboard: where the server has it.
+        context.resolveMediaAddress = { try? await client.resolveMedia(contentId: $0).get().url }
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
@@ -222,6 +224,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.renderTemplate = { client.renderTemplate($0) }
         context.changeCalendarEvent = { await client.changeCalendarEvent($0) }
         context.moveTodoItem = { await client.moveTodoItem(entityId: $0, uid: $1, previousUid: $2) }
+        context.loadDashboardConfiguration = { [weak self] in
+            await self?.loader?.dashboardConfiguration(urlPath: $0)
+        }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }
         context.loadEntitySettings = { await client.entitySettings(of: $0) }
         context.loadConvertibleUnits = { await client.convertibleUnits(for: $0, deviceClass: $1) }
@@ -869,17 +874,20 @@ final class NativeHomeViewModel: ObservableObject {
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
         )
         dashboard = generator.home
-        let palette = context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
-        if palette != themePalette {
-            // Set where colours read it before the views that draw them are rebuilt.
-            HAThemeStore.current = palette
-            themePalette = palette
-        }
+        draw(in: context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode))
         let scheme = context.appColorScheme(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
         if scheme != themeColorScheme {
             themeColorScheme = scheme
         }
         router.dashboardDidChange()
+    }
+
+    /// Draws the native home in a theme, `nil` for the frontend's defaults.
+    func draw(in palette: HAThemePalette?) {
+        guard palette != themePalette else { return }
+        // Set where colours read it before the views that draw them are rebuilt.
+        HAThemeStore.current = palette
+        themePalette = palette
     }
 
     /// A view of the dashboard with its content generated, or `nil` when it has no such view.
@@ -1064,10 +1072,39 @@ final class NativeHomeViewModel: ObservableObject {
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
             return L10n.NativeHome.Menu.editOverview
         }
-        return viewPath.hasPrefix("areas-") ? L10n.NativeHome.Menu.editArea : nil
+        if viewPath == FrontendSystemDataKey.security.rawValue {
+            return L10n.NativeHome.HomeEditing.Security.title
+        }
+        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? L10n.NativeHome.Menu.editArea : nil
     }
 
-    /// Editing a dashboard has no native version yet, which is said.
+    /// Opens the editor of a view of the home dashboard: the home's own for its overview, the
+    /// security summary's for its page, and an area's for its view.
+    func edit(viewPath: String) {
+        if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
+            router.isEditingHome = true
+        } else if viewPath == FrontendSystemDataKey.security.rawValue {
+            router.isEditingSecurity = true
+        } else if let areaId = NativeHomePath.areaId(forViewPath: viewPath),
+                  context.hass.areas.contains(where: { $0.areaId == areaId }) {
+            router.editedArea = NativeHomeEditedArea(id: areaId)
+        }
+    }
+
+    /// Says that the server took what an editor changed, as the frontend does.
+    func sayItIsSaved() {
+        if #available(iOS 18, *) {
+            ToastPresenter.shared.show(
+                id: "native-home-saved",
+                symbol: .checkmarkCircleFill,
+                symbolForegroundStyle: (.white, .green),
+                title: L10n.NativeHome.HomeEditing.saved,
+                duration: 3
+            )
+        }
+    }
+
+    /// Editing a dashboard of the user's has no native version yet, which is said.
     func edit() {
         router.present(unavailable: NativeHomeUnavailableFeature.editDashboard.name)
     }

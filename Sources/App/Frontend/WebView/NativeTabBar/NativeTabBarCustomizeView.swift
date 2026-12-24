@@ -29,13 +29,13 @@ struct NativeTabBarCustomizeView: View {
                             item: item,
                             server: viewModel.sidebar.server,
                             user: viewModel.sidebar.user,
-                            accentColor: viewModel.accentColor
+                            accentColor: viewModel.pageTint
                         )
                         if let index = viewModel.tabItems.firstIndex(where: { $0.id == item.id }) {
                             Spacer(minLength: 0)
                             Text(L10n.TabBar.Customize.tabNumberD(index + 1))
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(viewModel.accentColor)
+                                .foregroundStyle(viewModel.pageTint)
                                 .padding(.horizontal, DesignSystem.Spaces.one)
                                 .padding(.vertical, DesignSystem.Spaces.micro)
                                 .background(Capsule().fill(Color.haPrimaryLightFill))
@@ -68,7 +68,7 @@ struct NativeTabBarCustomizeView: View {
                                 item: item,
                                 server: viewModel.sidebar.server,
                                 user: viewModel.sidebar.user,
-                                accentColor: viewModel.accentColor
+                                accentColor: viewModel.pageTint
                             )
                             .opacity(Constants.hiddenRowOpacity)
                         }

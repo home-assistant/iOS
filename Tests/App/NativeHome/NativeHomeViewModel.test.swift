@@ -463,11 +463,14 @@ struct NativeHomeViewModelTests {
             #expect(viewModel.editTitle(forViewPath: "areas-kitchen") == L10n.NativeHome.Menu.editArea)
             #expect(viewModel.editTitle(forViewPath: "light") == nil)
 
+            // A dashboard of the user's has no editor yet, which is said; the home has its own.
             viewModel.edit()
             #expect(
                 viewModel.router.unsupportedAction?.message
                     == L10n.NativeHome.Unsupported.feature(NativeHomeUnavailableFeature.editDashboard.name)
             )
+            viewModel.edit(viewPath: NativeHomePath.overview)
+            #expect(viewModel.router.isEditingHome)
 
             #expect(viewModel.hasView(atPath: first))
             #expect(viewModel.view(atPath: first) != nil)

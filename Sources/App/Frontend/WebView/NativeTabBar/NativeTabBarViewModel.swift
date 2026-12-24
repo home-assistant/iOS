@@ -33,6 +33,12 @@ final class NativeTabBarViewModel: ObservableObject {
     @Published var showsCustomize = false
     private(set) var customizeZoomsFromButton = true
     @Published private(set) var accentColor: Color = .haPrimary
+    /// What the bar and the pages' own controls are tinted with. The native home's follow the theme
+    /// it draws in, not the one the web frontend last reported.
+    var pageTint: Color {
+        isNativeHome ? .haPrimary : accentColor
+    }
+
     @Published private(set) var badgeColor: Color = .haPrimary
     @Published private(set) var badgeTextColor: Color = .white
 
@@ -224,6 +230,12 @@ final class NativeTabBarViewModel: ObservableObject {
     var searchRoleItem: NativeTabBarItem? {
         guard tabItems.count == Self.maximumTabs, let last = tabItems.last, last.sidebarItem == nil else { return nil }
         return last
+    }
+
+    /// Whether the bar has the search among its tabs, in the search role or as a plain tab: a
+    /// page shown over the bar does not offer the search a second time in its own bar.
+    var hasSearchTab: Bool {
+        tabItems.contains { $0.kind == .search }
     }
 
     var regularTabItems: [NativeTabBarItem] {

@@ -4610,6 +4610,10 @@ public enum L10n {
     public static var unnamedDevice: String { return L10n.tr("Localizable", "native_home.unnamed_device") }
     /// Views
     public static var views: String { return L10n.tr("Localizable", "native_home.views") }
+    public enum Apps {
+      /// Apps
+      public static var caption: String { return L10n.tr("Localizable", "native_home.apps.caption") }
+    }
     public enum Area {
       /// Area not found
       public static var notFound: String { return L10n.tr("Localizable", "native_home.area.not_found") }
@@ -8592,6 +8596,124 @@ public enum L10n {
         }
       }
     }
+    public enum HomeEditing {
+      /// Failed to load
+      public static var failedToLoad: String { return L10n.tr("Localizable", "native_home.home_editing.failed_to_load") }
+      /// Successfully saved
+      public static var saved: String { return L10n.tr("Localizable", "native_home.home_editing.saved") }
+      public enum Banner {
+        /// Learn more
+        public static var learnMore: String { return L10n.tr("Localizable", "native_home.home_editing.banner.learn_more") }
+        /// Welcome to the new overview dashboard.
+        public static var welcomeMessage: String { return L10n.tr("Localizable", "native_home.home_editing.banner.welcome_message") }
+      }
+      public enum Editor {
+        /// Add shortcut
+        public static var addCustomShortcut: String { return L10n.tr("Localizable", "native_home.home_editing.editor.add_custom_shortcut") }
+        /// Add favorite
+        public static var addFavoriteEntity: String { return L10n.tr("Localizable", "native_home.home_editing.editor.add_favorite_entity") }
+        /// You can rearrange your floors and areas in the order that best represents your house on the %@.
+        public static func areasHint(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.home_editing.editor.areas_hint", String(describing: p1))
+        }
+        /// areas page
+        public static var areasPage: String { return L10n.tr("Localizable", "native_home.home_editing.editor.areas_page") }
+        /// Configure your Overview page display preferences.
+        public static var description: String { return L10n.tr("Localizable", "native_home.home_editing.editor.description") }
+        /// Personalize
+        public static var personalize: String { return L10n.tr("Localizable", "native_home.home_editing.editor.personalize") }
+        /// Customize the top of your Overview page.
+        public static var personalizeDescription: String { return L10n.tr("Localizable", "native_home.home_editing.editor.personalize_description") }
+        /// Failed to save Overview page configuration
+        public static var saveFailed: String { return L10n.tr("Localizable", "native_home.home_editing.editor.save_failed") }
+        /// Suggested entities
+        public static var suggestedEntities: String { return L10n.tr("Localizable", "native_home.home_editing.editor.suggested_entities") }
+        /// Show entities you use often alongside your favorites.
+        public static var suggestedEntitiesDescription: String { return L10n.tr("Localizable", "native_home.home_editing.editor.suggested_entities_description") }
+        /// Your favorites already fill the section. Remove a favorite to make room for suggestions.
+        public static var suggestedEntitiesDisabledDescription: String { return L10n.tr("Localizable", "native_home.home_editing.editor.suggested_entities_disabled_description") }
+        /// Summaries
+        public static var summaries: String { return L10n.tr("Localizable", "native_home.home_editing.editor.summaries") }
+        /// Customize the summaries of your Overview page.
+        public static var summariesDescription: String { return L10n.tr("Localizable", "native_home.home_editing.editor.summaries_description") }
+        /// Edit Overview page
+        public static var title: String { return L10n.tr("Localizable", "native_home.home_editing.editor.title") }
+        /// Welcome message
+        public static var welcomeMessage: String { return L10n.tr("Localizable", "native_home.home_editing.editor.welcome_message") }
+        /// Show the personalized greeting at the top of your overview page.
+        public static var welcomeMessageHelper: String { return L10n.tr("Localizable", "native_home.home_editing.editor.welcome_message_helper") }
+      }
+      public enum NewOverview {
+        /// Automatic organization
+        public static var automaticOrganization: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.automatic_organization") }
+        /// Your devices are now automatically organized by area and floor.
+        public static var automaticOrganizationDescription: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.automatic_organization_description") }
+        /// dashboard settings
+        public static var dashboardSettings: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.dashboard_settings") }
+        /// The overview dashboard has been redesigned to give you a better experience managing your smart home.
+        public static var description: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.description") }
+        /// Your existing dashboards
+        public static var existingDashboards: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.existing_dashboards") }
+        /// Your manual dashboards are still available in the sidebar. Miss the old format? You can create a new dashboard using the "Overview (legacy)" template in %@ and set it as default.
+        public static func existingDashboardsDescription(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "native_home.home_editing.new_overview.existing_dashboards_description", String(describing: p1))
+        }
+        /// Favorites
+        public static var favorites: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.favorites") }
+        /// Pin your most used entities to the top for quick access.
+        public static var favoritesDescription: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.favorites_description") }
+        /// OK, understood
+        public static var okUnderstood: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.ok_understood") }
+        /// Welcome to your new overview
+        public static var title: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.title") }
+        /// What's new
+        public static var whatsNew: String { return L10n.tr("Localizable", "native_home.home_editing.new_overview.whats_new") }
+      }
+      public enum Security {
+        /// Active alert entities
+        public static var activeAlertEntities: String { return L10n.tr("Localizable", "native_home.home_editing.security.active_alert_entities") }
+        /// Display any entities that require attention.
+        public static var activeAlertEntitiesDescription: String { return L10n.tr("Localizable", "native_home.home_editing.security.active_alert_entities_description") }
+        /// While an entity here is active, it shows on this page and on the Home dashboard.
+        public static var activeAlertEntitiesHome: String { return L10n.tr("Localizable", "native_home.home_editing.security.active_alert_entities_home") }
+        /// Add entity
+        public static var addAlertEntity: String { return L10n.tr("Localizable", "native_home.home_editing.security.add_alert_entity") }
+        /// Favorite entities
+        public static var favoriteEntities: String { return L10n.tr("Localizable", "native_home.home_editing.security.favorite_entities") }
+        /// Pin entities to the top of the page.
+        public static var favoriteEntitiesDescription: String { return L10n.tr("Localizable", "native_home.home_editing.security.favorite_entities_description") }
+        /// Failed to load security and safety page configuration
+        public static var loadFailed: String { return L10n.tr("Localizable", "native_home.home_editing.security.load_failed") }
+        /// Failed to save security and safety page configuration
+        public static var saveFailed: String { return L10n.tr("Localizable", "native_home.home_editing.security.save_failed") }
+        /// Edit security and safety page
+        public static var title: String { return L10n.tr("Localizable", "native_home.home_editing.security.title") }
+        public enum Severity {
+          /// Alert
+          public static var alert: String { return L10n.tr("Localizable", "native_home.home_editing.security.severity.alert") }
+          /// Shows in red, and gets its own card in the Home dashboard summaries.
+          public static var alertDescription: String { return L10n.tr("Localizable", "native_home.home_editing.security.severity.alert_description") }
+          /// Severity
+          public static var label: String { return L10n.tr("Localizable", "native_home.home_editing.security.severity.label") }
+          /// Warning
+          public static var warning: String { return L10n.tr("Localizable", "native_home.home_editing.security.severity.warning") }
+          /// Shows in amber, and counts toward the warnings in the Home security summary.
+          public static var warningDescription: String { return L10n.tr("Localizable", "native_home.home_editing.security.severity.warning_description") }
+        }
+      }
+      public enum Shortcut {
+        /// Color
+        public static var color: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.color") }
+        /// Edit shortcut
+        public static var edit: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.edit") }
+        /// Icon
+        public static var icon: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.icon") }
+        /// Label
+        public static var label: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.label") }
+        /// Navigation path
+        public static var path: String { return L10n.tr("Localizable", "native_home.home_editing.shortcut.path") }
+      }
+    }
     public enum Lights {
       /// Off
       public static var off: String { return L10n.tr("Localizable", "native_home.lights.off") }
@@ -9314,6 +9436,10 @@ public enum L10n {
       /// My Home Assistant
       public static var title: String { return L10n.tr("Localizable", "native_home.my_link.title") }
     }
+    public enum Navigation {
+      /// Other routes
+      public static var otherRoutes: String { return L10n.tr("Localizable", "native_home.navigation.other_routes") }
+    }
     public enum Notifications {
       /// Dismiss
       public static var dismiss: String { return L10n.tr("Localizable", "native_home.notifications.dismiss") }
@@ -9627,6 +9753,8 @@ public enum L10n {
       public static var area: String { return L10n.tr("Localizable", "native_home.registries.area") }
       /// Add labels
       public static var areaAddLabels: String { return L10n.tr("Localizable", "native_home.registries.area_add_labels") }
+      /// Add a picture
+      public static var areaAddPicture: String { return L10n.tr("Localizable", "native_home.registries.area_add_picture") }
       /// Aliases
       public static var areaAliases: String { return L10n.tr("Localizable", "native_home.registries.area_aliases") }
       /// Aliases are alternative names used in voice assistants to refer to this area.

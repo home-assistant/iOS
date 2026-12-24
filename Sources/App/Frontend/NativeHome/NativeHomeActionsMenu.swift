@@ -2,33 +2,63 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// What the frontend keeps in a dashboard's overflow menu and in its sidebar: its search, Assist
-/// and the editor of the page on screen. Assist is a screen of the app's; search and the editor
-/// have no native version yet, and say so. The server's notifications have a bell of their own in
-/// the bar, before this menu.
+/// The bar's actions in one "⋮" menu, where the system cannot put away by itself what the bar has
+/// no room for (before iOS 27, and on the Mac): the search, Assist and the editor of the page on
+/// screen. While the server is being reached, a spinner stands in the menu's place.
 struct NativeHomeActionsMenu: View {
     @ObservedObject var viewModel: NativeHomeViewModel
+    /// What the menu holds, in its order.
+    let actions: [NativeHomeBarAction]
     /// What the editor of the page on screen is called, or `nil` when there is none to open.
     let editTitle: String?
     let onEdit: () -> Void
 
     var body: some View {
+        Group {
+            if actions.isEmpty {
+                // Nothing to offer: only the spinner ever shows here.
+                Color.clear
+                    .frame(width: .zero, height: .zero)
+            } else {
+                menu
+            }
+        }
+        // While the server is being reached, a spinner stands in the menu's place.
+        .modifier(NativeHomeConnectingIndicator(message: viewModel.connectingMessage))
+    }
+
+    private var menu: some View {
         Menu {
-            Button {
-                viewModel.showSearch()
-            } label: {
-                Label(L10n.NativeHome.Menu.search, systemSymbol: .magnifyingglass)
-            }
-            if viewModel.hasAssist {
-                Button {
-                    viewModel.showAssist()
-                } label: {
-                    Label(L10n.NativeHome.Menu.assist, systemSymbol: .bubbleLeft)
-                }
-            }
-            if let editTitle {
-                Button(action: onEdit) {
-                    Label(editTitle, systemSymbol: .pencil)
+            ForEach(actions) { action in
+                switch action {
+                case .search:
+                    Button {
+                        viewModel.showSearch()
+                    } label: {
+                        Label {
+                            Text(L10n.NativeHome.Menu.search)
+                        } icon: {
+                            action.icon
+                        }
+                    }
+                case .assist:
+                    Button {
+                        viewModel.showAssist()
+                    } label: {
+                        Label {
+                            Text(L10n.NativeHome.Menu.assist)
+                        } icon: {
+                            action.icon
+                        }
+                    }
+                case .edit:
+                    Button(action: onEdit) {
+                        Label {
+                            Text(editTitle ?? L10n.editLabel)
+                        } icon: {
+                            action.icon
+                        }
+                    }
                 }
             }
         } label: {
@@ -37,8 +67,6 @@ struct NativeHomeActionsMenu: View {
         // A bar button is the colour of the bar's other glyphs, not the accent's.
         .tint(.primary)
         .accessibilityLabel(L10n.NativeHome.Menu.label)
-        // While the server is being reached, a spinner stands in the menu's place.
-        .modifier(NativeHomeConnectingIndicator(message: viewModel.connectingMessage))
     }
 }
 
@@ -49,6 +77,7 @@ struct NativeHomeActionsMenu: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     NativeHomeActionsMenu(
                         viewModel: NativeHomeViewModel(server: ServerFixture.standard),
+                        actions: NativeHomeBarAction.allCases,
                         editTitle: "Edit overview",
                         onEdit: {}
                     )

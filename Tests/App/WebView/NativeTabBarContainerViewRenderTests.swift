@@ -1,3 +1,4 @@
+import HADashboardUIKit
 @testable import HomeAssistant
 import Shared
 import SharedTesting
@@ -115,6 +116,80 @@ struct NativeTabBarContainerViewRenderTests {
         #expect(shown)
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains(L10n.TabBar.Item.assist))
+    }
+
+    @available(iOS 26, *)
+    @Test("The native home's bar follows its own theme, the web frontend's the colour the frontend reports")
+    func theTintFollowsWhatDrawsThePages() {
+        let reported = Color(red: 1, green: 0, blue: 0)
+        let theme = StubFrontendThemeProvider()
+        theme.set(reported, for: .primaryColor)
+        Current.frontendTheme = { theme }
+
+        let native = NativeTabBarNativeHomeFixture.viewModel(suiteName: "NativeTabBarContainerViewRenderTests.tint")
+        let web = NativeTabBarNativeHomeFixture.viewModel(
+            suiteName: "NativeTabBarContainerViewRenderTests.webTint",
+            isNativeHome: false
+        )
+
+        let environment = EnvironmentValues()
+        #expect(native.pageTint.resolve(in: environment) == Color.haPrimary.resolve(in: environment))
+        #expect(web.pageTint == reported)
+    }
+
+    @available(iOS 26, *)
+    @Test("A page opened from the More list stays open when the theme changes, and opens again once closed")
+    func aThemeChangeLeavesTheOpenPageOpen() async throws {
+        let viewModel = NativeTabBarNativeHomeFixture.viewModel(
+            suiteName: "NativeTabBarContainerViewRenderTests.theme"
+        )
+        let page = try #require(viewModel.moreItems.first { $0.sidebarItem != nil })
+        let controller = UIHostingController(rootView: NativeTabBarContainerView(
+            viewModel: viewModel,
+            nativeHome: NativeHomeState(isEnabled: true),
+            webViewController: nil,
+            frontendOpacity: 1,
+            frontendIgnoredSafeAreaEdges: .all,
+            onNeedsWebViewController: {}
+        ))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            controller.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+            viewModel.nativeHome.stop()
+            viewModel.nativeHome.draw(in: nil)
+        }
+        controller.view.layoutIfNeeded()
+        // The view model hears the frontend's first path on the next main-queue turn and selects its tab.
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+        viewModel.open(page)
+        try await settle(window, until: { _ in controller.presentedViewController != nil })
+        let presented = try #require(controller.presentedViewController)
+
+        viewModel.nativeHome.draw(in: HAThemePalette(
+            id: "red",
+            light: ["primary-color": HAThemeRGBA(red: 1, green: 0, blue: 0)],
+            dark: [:]
+        ))
+        // Taking the page down is animated, so it is given the time to happen.
+        try await settle(window, until: { _ in !viewModel.isShowingMorePage })
+
+        #expect(controller.presentedViewController === presented)
+        #expect(!presented.isBeingDismissed)
+        #expect(viewModel.isShowingMorePage)
+
+        viewModel.closeMorePage()
+        try await settle(window, until: { _ in controller.presentedViewController == nil })
+        #expect(controller.presentedViewController == nil)
+
+        viewModel.open(page)
+        try await settle(window, until: { _ in controller.presentedViewController != nil })
+        #expect(controller.presentedViewController != nil)
     }
 
     /// Whether the bar is somewhere the user could see it: in the window, drawn, and not slid off its bottom.

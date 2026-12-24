@@ -24,6 +24,12 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isShowingNotifications = false
     /// Whether the search is over the pages.
     @Published var isShowingSearch = false
+    /// Whether the home dashboard's editor is up, which its menu's "Edit overview" opens.
+    @Published var isEditingHome = false
+    /// Whether the security summary's editor is up, which its page's menu opens.
+    @Published var isEditingSecurity = false
+    /// The area whose editor is up, which its page's "Edit area" opens.
+    @Published var editedArea: NativeHomeEditedArea?
     /// Whether the map dashboard's overview (its people, devices and zones) is up, in a sheet of
     /// the map's own. What is presented over the pages is presented from that sheet meanwhile.
     @Published var isShowingMapOverview = false
@@ -94,9 +100,6 @@ final class NativeHomeRouter: ObservableObject {
     private var pendingAddress: (address: String, sayingWhatIsMissing: Bool)?
     /// An entity whose details were asked for before the server's pages were known.
     private var pendingDetails: String?
-
-    /// What the paths of the home dashboard's area views start with.
-    private static let areaViewPrefix = "areas-"
 
     /// - Parameter context: the dashboards' context, which knows what was last tapped: what a
     ///   sheet grows out of.
@@ -182,6 +185,17 @@ final class NativeHomeRouter: ObservableObject {
         if let entityId = pendingDetails {
             pendingDetails = nil
             showDetails(of: entityId)
+        }
+    }
+
+    /// Leaves the page of an area that was deleted, wherever it is up: on the stack, or in a sheet
+    /// out of its card.
+    func leaveArea(_ areaId: String) {
+        let viewPath = NativeHomePath.areaViewPrefix + areaId
+        path.removeAll { $0 == viewPath }
+        sheetPath.removeAll { $0 == viewPath }
+        if areaSheet?.route == viewPath {
+            areaSheet = nil
         }
     }
 
@@ -375,15 +389,23 @@ final class NativeHomeRouter: ObservableObject {
         isShowingMapOverview = false
         assist = nil
         confirmation = nil
+        closeEditors()
     }
 
     /// Takes down what a page presents over itself (an entity's details, the notifications, the
-    /// search) before a screen is pushed onto the page: pushed under a sheet, it would not be seen
+    /// search, an editor) before a screen is pushed onto the page: pushed under a sheet, it would not be seen
     /// until the sheet was closed.
     private func closeWhatCoversThePage() {
         moreInfo = nil
         isShowingNotifications = false
         isShowingSearch = false
+        closeEditors()
+    }
+
+    private func closeEditors() {
+        isEditingHome = false
+        isEditingSecurity = false
+        editedArea = nil
     }
 
     // MARK: - Where a tap leads
@@ -413,7 +435,7 @@ final class NativeHomeRouter: ObservableObject {
         } else if isHomeRoot {
             if isOverview(viewPath) {
                 path = []
-            } else if viewPath.hasPrefix(Self.areaViewPrefix), origin != .heading {
+            } else if NativeHomePath.areaId(forViewPath: viewPath) != nil, origin != .heading {
                 presentSheet(route: viewPath)
             } else if viewPath != currentViewPath {
                 path.append(viewPath)
@@ -421,7 +443,7 @@ final class NativeHomeRouter: ObservableObject {
         } else if isOverview(viewPath) {
             // From another dashboard, the overview is the home tab's root, not a screen to push.
             move(to: "/\(NativeHomePath.panel)")
-        } else if viewPath.hasPrefix(Self.areaViewPrefix), origin != .heading, isOnUserDashboard {
+        } else if NativeHomePath.areaId(forViewPath: viewPath) != nil, origin != .heading, isOnUserDashboard {
             // An area's card on one of the user's dashboards (one of their own made by the home's
             // strategy has the home's cards) opens its area as it does on the home: in a sheet,
             // out of the card.

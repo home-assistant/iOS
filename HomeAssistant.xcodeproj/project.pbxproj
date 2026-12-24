@@ -843,6 +843,7 @@
 				AppIntents/Dashboard/GetStatisticsAppIntent.swift,
 				AppIntents/Dashboard/GetStatisticsMetadataAppIntent.swift,
 				AppIntents/Dashboard/GetThemesAppIntent.swift,
+				AppIntents/Dashboard/HomeEditingAppIntent.swift,
 				AppIntents/Dashboard/IgnoreConfigFlowAppIntent.swift,
 				AppIntents/Dashboard/IgnoreRepairsIssueAppIntent.swift,
 				AppIntents/Dashboard/MoveTodoItemAppIntent.swift,
