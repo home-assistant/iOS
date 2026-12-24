@@ -585,7 +585,7 @@ class HealthKitSensorTests: XCTestCase {
         XCTAssertEqual(sensor(steps, in: dayTwo)?.State as? Int, 50)
     }
 
-    func testOlderCalendarDayUpdateDoesNotOverwriteNewerDayMaxima() throws {
+    func testOlderCalendarDayUpdateOmitsStaleDailyTotalsAndPreservesNewerDayMaxima() throws {
         let steps = HealthKitMetric.steps
         Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
 
@@ -596,16 +596,45 @@ class HealthKitSensorTests: XCTestCase {
         stubbedValues[steps.uniqueID] = 500
         _ = try generateSensors()
 
-        // A stale update from the previous day must not overwrite day two's high-water mark.
+        // A stale pre-midnight update from day one must neither publish yesterday's total nor
+        // overwrite day two's high-water mark, while non-daily measurements still report normally.
         Current.date = { dayOne }
         stubbedValues[steps.uniqueID] = 3000
+        stubbedValues[restingHeartRate.uniqueID] = 60.0
         let stale = try generateSensors()
-        XCTAssertEqual(sensor(steps, in: stale)?.State as? Int, 3000)
+        XCTAssertNil(sensor(steps, in: stale))
+        XCTAssertEqual(sensor(restingHeartRate, in: stale)?.State as? Double, 60.0)
 
         Current.date = { dayTwo }
         stubbedValues[steps.uniqueID] = 300
         let afterDropOnDayTwo = try generateSensors()
         XCTAssertEqual(sensor(steps, in: afterDropOnDayTwo)?.State as? Int, 500)
+    }
+
+    func testSwitchingPreferredCalendarPreservesSameDayClamping() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        let timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        var japanese = Calendar(identifier: .japanese)
+        japanese.timeZone = timeZone
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = timeZone
+
+        let midday = gregorian.startOfDay(for: Current.date()).addingTimeInterval(12 * 3600)
+        Current.calendar = { japanese }
+        Current.date = { midday }
+        stubbedValues[steps.uniqueID] = 1468
+        let first = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: first)?.State as? Int, 1468)
+
+        // Switching from Japanese to Gregorian on the same day must keep clamping instead of
+        // treating the new era as an earlier day.
+        Current.calendar = { gregorian }
+        Current.date = { midday.addingTimeInterval(60) }
+        stubbedValues[steps.uniqueID] = 1066
+        let second = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: second)?.State as? Int, 1468)
     }
 
     func testMeasurementMetricsStillDecreaseWithinTheSameDay() throws {

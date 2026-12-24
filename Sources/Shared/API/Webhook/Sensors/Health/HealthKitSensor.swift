@@ -50,12 +50,18 @@ public final class HealthKitSensor: SensorProvider {
                     result[value.metric.uniqueID] = number
                 }
             }
-            let states = Self.clampDailyTotals(rawStates, metrics: metrics, now: now, calendar: calendar)
+            let (states, staleDailyIDs) = Self.clampDailyTotals(
+                rawStates,
+                metrics: metrics,
+                now: now,
+                calendar: calendar
+            )
 
             // A read HealthKit refused isn't the same as "no samples", and happens on every update that
             // lands while the device is locked, so those keep their state instead of going unavailable.
-            let unreadable = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID))
-            let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !unreadable.contains($0.uniqueID) }
+            // Stale pre-midnight daily totals that finish after a newer day are omitted for the same reason.
+            let omitted = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID)).union(staleDailyIDs)
+            let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !omitted.contains($0.uniqueID) }
 
             seal.fulfill(reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) })
         }
@@ -154,10 +160,10 @@ public final class HealthKitSensor: SensorProvider {
         metrics: [HealthKitMetric],
         now: Date,
         calendar: Calendar
-    ) -> [String: Double] {
+    ) -> (states: [String: Double], staleIDs: Set<String>) {
         let totalIncreasingIDs = Set(metrics.filter { $0.stateClass == .totalIncreasing }.map(\.uniqueID))
         guard !totalIncreasingIDs.isEmpty else {
-            return states
+            return (states, [])
         }
 
         let currentDay = dayKey(for: now, calendar: calendar)
@@ -169,7 +175,8 @@ public final class HealthKitSensor: SensorProvider {
         let stored = prefs.dictionary(forKey: dailyMaximaKey)
         let storedDay = stored?["day"] as? String
         if let storedDay, currentDay < storedDay {
-            return states
+            let filtered = states.filter { !totalIncreasingIDs.contains($0.key) }
+            return (filtered, totalIncreasingIDs)
         }
 
         let isSameDay = storedDay == currentDay
@@ -180,7 +187,7 @@ public final class HealthKitSensor: SensorProvider {
             prefs.set(["day": currentDay, "values": maxima], forKey: dailyMaximaKey)
         }
 
-        return clamped
+        return (clamped, [])
     }
 
     private static func applyDailyMaxima(
@@ -205,7 +212,11 @@ public final class HealthKitSensor: SensorProvider {
     }
 
     private static func dayKey(for date: Date, calendar: Calendar) -> String {
-        let components = calendar.dateComponents([.era, .year, .month, .day], from: date)
+        // Use a fixed Gregorian calendar in the supplied time zone so keys remain comparable if the
+        // user switches preferred calendars (e.g. Japanese to Gregorian).
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let components = gregorian.dateComponents([.era, .year, .month, .day], from: date)
         return String(
             format: "%04d-%04d-%02d-%02d",
             components.era ?? 0,
