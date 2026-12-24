@@ -166,6 +166,17 @@ final class TVHomeModel: ObservableObject {
         return areaGroups.lazy.flatMap(\.areas).first { $0.areaId == id }
     }
 
+    /// The TV's area as the home shows it.
+    var featuredArea: TVFeaturedArea? {
+        guard let area else {
+            return nil
+        }
+        let path = "areas-\(area.areaId)"
+        return view(for: .home(viewPath: path)).map {
+            TVFeaturedArea(name: area.name, icon: area.icon, path: path, view: $0)
+        }
+    }
+
     /// Whether to ask which area the TV is in: once, when the home as it is now has any.
     var asksForArea: Bool {
         areaChoice == nil && status == .ready && !isStale && !areaGroups.isEmpty
