@@ -14,6 +14,20 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
 
     private let lock = NSLock()
     private var recorded: [Sent] = []
+    private var _ephemeralError: (any Error)?
+
+    var ephemeralError: (any Error)? {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return _ephemeralError
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            _ephemeralError = newValue
+        }
+    }
 
     var sent: [Sent] {
         lock.lock()
@@ -32,6 +46,9 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
 
     override func sendEphemeral(server: Server, request: WebhookRequest) -> Promise<Void> {
         record(passive: false, server: server, request: request)
+        if let error = ephemeralError {
+            return .init(error: error)
+        }
         return .value(())
     }
 
@@ -41,6 +58,9 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         overrideURL: URL? = nil
     ) -> Promise<ResponseType> {
         record(passive: false, server: server, request: request)
+        if let error = ephemeralError {
+            return .init(error: error)
+        }
         guard let value = () as? ResponseType else { return .init(error: PMKError.badInput) }
         return .value(value)
     }

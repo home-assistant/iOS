@@ -79,6 +79,11 @@ final class LiveActivityRegistryFixture: @unchecked Sendable {
             where activity.attributes.tag.hasPrefix(tagPrefix) {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
+        if let defaults = UserDefaults(suiteName: AppConstants.AppGroupID),
+           var tags = defaults.stringArray(forKey: LiveActivityRegistry.reportedTokenTagsKey) {
+            tags.removeAll { $0.hasPrefix(tagPrefix) }
+            defaults.set(tags, forKey: LiveActivityRegistry.reportedTokenTagsKey)
+        }
     }
 
     /// Waits up to 30 s for `condition`, returning whether it held.

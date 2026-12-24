@@ -81,6 +81,10 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// are given a 12-hour TTL to match the Dynamic Island cap.
     static let pushTokenTimeToLive: TimeInterval = 12 * 60 * 60
 
+    /// Maximum time to wait for an immediate `sendEphemeral` token upload before falling back to
+    /// `sendPassive`, leaving enough background execution budget to hand off the retry task.
+    static let immediateTokenTimeout: TimeInterval = 10
+
     /// Webhook type for reporting that a Live Activity was dismissed.
     static let webhookTypeDismissed = "live_activity_dismissed"
     /// Keys in the dismissed webhook request data dictionary.
@@ -484,15 +488,13 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     private func makeObservationTask(for activity: Activity<HALiveActivityAttributes>) -> Task<Void, Never> {
         Task {
             await withTaskGroup(of: Void.self) { group in
-                // Observe push token updates — report each new token to all HA servers
+                // Observe push token updates — report any current token first, then subsequent rotations.
                 group.addTask {
-                    for await tokenData in activity.pushTokenUpdates {
-                        let tokenHex = tokenData.map { String(format: "%02x", $0) }.joined()
-                        Current.Log.verbose(
-                            "LiveActivityRegistry: new push token for tag \(activity.attributes.tag)"
-                        )
-                        await self.reportPushToken(tokenHex, for: activity)
-                    }
+                    await self.observePushTokens(
+                        initialToken: activity.pushToken,
+                        updates: activity.pushTokenUpdates,
+                        for: activity
+                    )
                 }
 
                 // Observe activity lifecycle — clean up and notify HA when dismissed
@@ -517,24 +519,75 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         }
     }
 
+    /// Reports `initialToken` (if ActivityKit already issued one before observation attached — e.g.
+    /// a push-to-start activity created while the app was closed) and then consumes `updates`.
+    /// Deduplicates consecutive identical tokens so an OS replay on `pushTokenUpdates` does not
+    /// double-send. Internal for tests.
+    func observePushTokens<S: AsyncSequence>(
+        initialToken: Data?,
+        updates: S,
+        for activity: Activity<HALiveActivityAttributes>
+    ) async where S.Element == Data {
+        var lastReportedTokenHex: String?
+
+        if let initialToken {
+            lastReportedTokenHex = await reportTokenIfNew(
+                initialToken,
+                lastReported: lastReportedTokenHex,
+                for: activity
+            )
+        }
+
+        guard !Task.isCancelled else { return }
+
+        do {
+            for try await tokenData in updates {
+                lastReportedTokenHex = await reportTokenIfNew(
+                    tokenData,
+                    lastReported: lastReportedTokenHex,
+                    for: activity
+                )
+            }
+        } catch where !(error is CancellationError) && !Task.isCancelled {
+            Current.Log.error(
+                "LiveActivityRegistry: push token stream failed for tag \(activity.attributes.tag): \(error)"
+            )
+        } catch {
+            // Cancellation is expected when the activity is ended or superseded.
+        }
+    }
+
+    private func reportTokenIfNew(
+        _ tokenData: Data,
+        lastReported: String?,
+        for activity: Activity<HALiveActivityAttributes>
+    ) async -> String? {
+        guard !tokenData.isEmpty else { return lastReported }
+        let tokenHex = Self.hexString(tokenData)
+        guard tokenHex != lastReported else { return lastReported }
+        Current.Log.verbose("LiveActivityRegistry: reporting push token for tag \(activity.attributes.tag)")
+        return await reportPushToken(tokenHex, for: activity) ? tokenHex : lastReported
+    }
+
     // MARK: - Private — Webhook Reporting
 
     /// Report a new activity push token to the server that started the activity (or to all servers
     /// when its origin is unknown — see `tokenTargetServers`).
     /// The token is used by the relay server to send APNs updates directly to this activity.
-    func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async {
+    @discardableResult
+    func reportPushToken(_ tokenHex: String, for activity: Activity<HALiveActivityAttributes>) async -> Bool {
         let tag = activity.attributes.tag
         // Only report for the activity currently tracked for this tag. A duplicate that has been (or
         // is about to be) collapsed in favour of a newer start must not push its token: that would
         // point Core at an activity we are ending and could overwrite the survivor's token slot.
         guard entries[tag]?.activity.id == activity.id else {
             Current.Log.info("LiveActivityRegistry: skipping token report for superseded duplicate, tag \(tag)")
-            return
+            return false
         }
         let targetServers = Self.tokenTargetServers(originWebhookID: activity.attributes.serverWebhookId)
         guard !targetServers.isEmpty else {
             Current.Log.warning("LiveActivityRegistry: no servers configured, skipping token report for tag \(tag)")
-            return
+            return false
         }
         let reachableServers = await Self.serversWithResolvableWebhookURL(targetServers)
         guard !reachableServers.isEmpty else {
@@ -544,7 +597,12 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
                 "LiveActivityRegistry: no active URL for any target server, cannot report token for tag \(tag)"
             )
             notifyTokenReportUnreachable(tag: tag)
-            return
+            return false
+        }
+        // Re-check after awaiting network refresh in case a duplicate was collapsed while suspended.
+        guard !Task.isCancelled, entries[tag]?.activity.id == activity.id else {
+            Current.Log.info("LiveActivityRegistry: skipping token report for superseded duplicate, tag \(tag)")
+            return false
         }
         let expiresAt = Current.date()
             .addingTimeInterval(Self.pushTokenTimeToLive)
@@ -557,16 +615,49 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
                 "expires_at": expiresAt,
             ]
         )
-        for server in reachableServers {
-            // Background session: the OS owns this upload and keeps retrying it (up to its 2 h
-            // resource timeout) across connectivity changes even if the app is suspended or
-            // terminated — so a momentary drop, or losing foreground time, doesn't lose the token.
-            // Reliable token delivery is what lets Core flush the buffered update and stop sending
-            // starts, so it should not be best-effort like sendEphemeral.
-            Current.webhooks.sendPassive(server: server, request: request).cauterize()
+        let delivered = await withTaskGroup(of: Bool.self) { group in
+            for server in reachableServers {
+                group.addTask {
+                    await Self.deliverTokenRequest(request, to: server, tag: tag)
+                }
+            }
+            var anyDelivered = false
+            for await result in group where result {
+                anyDelivered = true
+            }
+            return anyDelivered
+        }
+        guard delivered, !Task.isCancelled, entries[tag]?.activity.id == activity.id else {
+            return false
         }
         unreachableWarnedTags.remove(tag)
         rememberReportedTokenTag(tag)
+        return true
+    }
+
+    /// Deliver a time-critical token report immediately via `sendEphemeral` (which holds a
+    /// background task assertion so background launches can complete the upload). Background
+    /// `URLSession` (`sendPassive`) is always treated as discretionary by iOS when started in the
+    /// background and can defer delivery until Wi-Fi and power are available, so it is used only
+    /// as a retry fallback if the immediate send fails or times out.
+    private static func deliverTokenRequest(
+        _ request: WebhookRequest,
+        to server: Server,
+        tag: String
+    ) async -> Bool {
+        guard !Task.isCancelled else { return false }
+        do {
+            let promise: Promise<Void> = Current.webhooks.sendEphemeral(server: server, request: request)
+            try await promise.asyncValue(timeout: immediateTokenTimeout)
+            return true
+        } catch {
+            guard !Task.isCancelled, !(error is CancellationError), !error.isCancelled else { return false }
+            Current.Log.warning(
+                "LiveActivityRegistry: immediate token report failed for tag \(tag), falling back to passive: \(error)"
+            )
+            Current.webhooks.sendPassive(server: server, request: request).cauterize()
+            return true
+        }
     }
 
     /// The server(s) a per-activity push token should be reported to. An activity is owned by the

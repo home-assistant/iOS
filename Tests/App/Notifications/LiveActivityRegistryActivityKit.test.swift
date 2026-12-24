@@ -229,7 +229,7 @@ struct LiveActivityRegistryActivityKitTests {
 
             #expect(fixture.webhooks.sent.filter { $0.pushToken == "feed" } == [
                 .init(
-                    passive: true,
+                    passive: false,
                     server: origin.identifier,
                     type: "live_activity_token",
                     tag: tag,
@@ -330,6 +330,155 @@ struct LiveActivityRegistryActivityKitTests {
             await registry.reportPushToken("f00d", for: activity)
             #expect(fixture.notifications.sentIDs == [.liveActivityTokenUnreachable])
             #expect(!fixture.webhooks.sent.contains { $0.pushToken == "f00d" })
+        }
+    }
+
+    /// When an immediate `sendEphemeral` token report fails, the registry falls back to `sendPassive`
+    /// so the background session retries delivery instead of dropping the token.
+    @available(iOS 17.2, *)
+    @Test func failedImmediateTokenReportFallsBackToPassive() async throws {
+        let fixture = Fixture()
+        let server = fixture.addServer(webhookID: "token-fallback")
+        fixture.webhooks.ephemeralError = URLError(.notConnectedToInternet)
+        let tag = fixture.tag("fallback")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Timer",
+                serverWebhookId: "token-fallback",
+                state: .init(message: "Running"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            await registry.reportPushToken("abcd", for: activity)
+
+            #expect(fixture.webhooks.sent.filter { $0.pushToken == "abcd" } == [
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "abcd"
+                ),
+                .init(
+                    passive: true,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "abcd"
+                ),
+            ])
+            #expect(LiveActivityRegistry.hasReportedToken(forTag: tag))
+        }
+    }
+
+    /// Adopting an activity that already has a push token (e.g. created via push-to-start while the
+    /// app was closed) reports that token immediately even when `pushTokenUpdates` emits nothing,
+    /// deduplicates an OS replay of the same token, and still reports subsequent rotations.
+    @available(iOS 17.2, *)
+    @Test func observePushTokensReportsInitialTokenAndDeduplicatesReplay() async throws {
+        let fixture = Fixture()
+        let server = fixture.addServer(webhookID: "token-initial")
+        let tag = fixture.tag("initial")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Mower",
+                serverWebhookId: "token-initial",
+                state: .init(message: "Mowing"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            let updates = AsyncStream<Data> { continuation in
+                // Empty data and duplicate replay of initial token are ignored; rotation is reported.
+                continuation.yield(Data())
+                continuation.yield(Data([0xDE, 0xAD]))
+                continuation.yield(Data([0xBE, 0xEF]))
+                continuation.finish()
+            }
+
+            await registry.observePushTokens(
+                initialToken: Data([0xDE, 0xAD]),
+                updates: updates,
+                for: activity
+            )
+
+            #expect(fixture.webhooks.sent.filter { $0.tag == tag && $0.type == "live_activity_token" } == [
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "dead"
+                ),
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "beef"
+                ),
+            ])
+        }
+    }
+
+    /// A cancelled token report must not fall back to `sendPassive` or mark the tag as reported,
+    /// and a stream error is caught cleanly without crashing observation.
+    @available(iOS 17.2, *)
+    @Test func cancelledTokenReportDoesNotFallBackToPassiveAndStreamErrorsAreHandled() async throws {
+        let fixture = Fixture()
+        fixture.addServer(webhookID: "token-cancel")
+        fixture.webhooks.ephemeralError = CancellationError()
+        let tag = fixture.tag("cancel")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Washer",
+                serverWebhookId: "token-cancel",
+                state: .init(message: "Spinning"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            // Cancellation error from sendEphemeral must not enqueue a passive fallback or mark reported.
+            let cancelledByWebhook = await registry.reportPushToken("1234", for: activity)
+            #expect(!cancelledByWebhook)
+            #expect(fixture.webhooks.sent.filter { $0.pushToken == "1234" && $0.passive }.isEmpty)
+            #expect(!LiveActivityRegistry.hasReportedToken(forTag: tag))
+
+            // A cancelled task skips sending altogether and does not record the tag.
+            var releaseGate: AsyncStream<Void>.Continuation?
+            let gate = AsyncStream<Void> { releaseGate = $0 }
+            let cancelledTask = Task {
+                for await _ in gate {}
+                return await registry.reportPushToken("5678", for: activity)
+            }
+            cancelledTask.cancel()
+            releaseGate?.finish()
+            let reported = await cancelledTask.value
+            #expect(!reported)
+            #expect(fixture.webhooks.sent.filter { $0.pushToken == "5678" }.isEmpty)
+            #expect(!LiveActivityRegistry.hasReportedToken(forTag: tag))
+
+            // Stream throwing a non-cancellation error is caught cleanly after reporting initial token.
+            fixture.webhooks.ephemeralError = nil
+            let failingUpdates = AsyncThrowingStream<Data, Error> { continuation in
+                continuation.finish(throwing: URLError(.networkConnectionLost))
+            }
+            await registry.observePushTokens(
+                initialToken: Data([0xFA, 0xCE]),
+                updates: failingUpdates,
+                for: activity
+            )
+            #expect(fixture.webhooks.sent.contains { $0.pushToken == "face" && !$0.passive })
         }
     }
 }
