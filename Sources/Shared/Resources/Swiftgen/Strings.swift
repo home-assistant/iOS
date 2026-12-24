@@ -9065,6 +9065,8 @@ public enum L10n {
     public enum Discovered {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "native_home.discovered.add") }
+      /// Adding a device
+      public static var addDevice: String { return L10n.tr("Localizable", "native_home.discovered.add_device") }
       /// Ignore
       public static var ignore: String { return L10n.tr("Localizable", "native_home.discovered.ignore") }
       /// No devices were discovered
@@ -13474,6 +13476,8 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
+        /// This script asks for values before it runs. Filling them in has no native version yet.
+        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run
@@ -23839,6 +23843,16 @@ public enum L10n {
       public enum CancelAndUseCache {
         /// Cancel and use cache
         public static var title: String { return L10n.tr("Localizable", "watch.home.cancel_and_use_cache.title") }
+      }
+      public enum Dashboard {
+        /// The action could not be performed
+        public static var actionFailed: String { return L10n.tr("Localizable", "watch.home.dashboard.action_failed") }
+        /// Nothing here can be shown on your watch
+        public static var empty: String { return L10n.tr("Localizable", "watch.home.dashboard.empty") }
+        /// Home
+        public static var title: String { return L10n.tr("Localizable", "watch.home.dashboard.title") }
+        /// This is not available on your watch
+        public static var unavailable: String { return L10n.tr("Localizable", "watch.home.dashboard.unavailable") }
       }
       public enum Device {
         /// There are no compatible entities for this device.

@@ -1,4 +1,3 @@
-import HADashboardUIKit
 import Shared
 
 /// What a kind of related item is called in the user's language.
