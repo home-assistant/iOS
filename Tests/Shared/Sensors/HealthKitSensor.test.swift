@@ -125,6 +125,12 @@ class HealthKitSensorTests: XCTestCase {
         failingMetricIDs.insert(uniqueID)
     }
 
+    private func stopFailingReads(of uniqueID: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        failingMetricIDs.remove(uniqueID)
+    }
+
     private func recordObservation(of metrics: [HealthKitMetric], onChange: HealthKitService.ChangeHandler? = nil) {
         lock.lock()
         defer { lock.unlock() }
@@ -532,6 +538,120 @@ class HealthKitSensorTests: XCTestCase {
         XCTAssertEqual(deepSleepSensor.Name, "Deep Sleep")
         XCTAssertEqual(deepSleepSensor.UnitOfMeasurement, "min")
         XCTAssertEqual(deepSleepSensor.State as? Int, 61)
+    }
+
+    func testTotalIncreasingMetricsDoNotDecreaseWithinTheSameDay() throws {
+        let steps = HealthKitMetric.steps
+        let distance = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_distance_walking_running"))
+        Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [steps.uniqueID, distance.uniqueID])
+
+        let startOfDay = Current.calendar().startOfDay(for: Current.date())
+        Current.date = { startOfDay.addingTimeInterval(11 * 3600 + 22 * 60 + 41) }
+        stubbedValues[steps.uniqueID] = 1468
+        stubbedValues[distance.uniqueID] = 1.10
+        let first = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: first)?.State as? Int, 1468)
+        XCTAssertEqual(sensor(distance, in: first)?.State as? Double, 1.10)
+
+        // HealthKit reconciles sources and returns lower values moments later on the same day.
+        Current.date = { startOfDay.addingTimeInterval(11 * 3600 + 22 * 60 + 45) }
+        stubbedValues[steps.uniqueID] = 1066
+        stubbedValues[distance.uniqueID] = 0.83
+        let afterDrop = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: afterDrop)?.State as? Int, 1468)
+        XCTAssertEqual(sensor(distance, in: afterDrop)?.State as? Double, 1.10)
+
+        // Once today's total surpasses the previous high, it advances normally.
+        Current.date = { startOfDay.addingTimeInterval(11 * 3600 + 32 * 60 + 41) }
+        stubbedValues[steps.uniqueID] = 1520
+        stubbedValues[distance.uniqueID] = 1.25
+        let afterIncrease = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: afterIncrease)?.State as? Int, 1520)
+        XCTAssertEqual(sensor(distance, in: afterIncrease)?.State as? Double, 1.25)
+    }
+
+    func testTotalIncreasingMetricsResetOnANewCalendarDay() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        stubbedValues[steps.uniqueID] = 3300
+        let dayOne = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: dayOne)?.State as? Int, 3300)
+
+        let nextDay = try XCTUnwrap(Current.calendar().date(byAdding: .day, value: 1, to: Current.date()))
+        Current.date = { nextDay }
+        stubbedValues[steps.uniqueID] = 50
+        let dayTwo = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: dayTwo)?.State as? Int, 50)
+    }
+
+    func testOlderCalendarDayUpdateDoesNotOverwriteNewerDayMaxima() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        let dayOne = Current.date()
+        let dayTwo = try XCTUnwrap(Current.calendar().date(byAdding: .day, value: 1, to: dayOne))
+
+        Current.date = { dayTwo }
+        stubbedValues[steps.uniqueID] = 500
+        _ = try generateSensors()
+
+        // A stale update from the previous day must not overwrite day two's high-water mark.
+        Current.date = { dayOne }
+        stubbedValues[steps.uniqueID] = 3000
+        let stale = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: stale)?.State as? Int, 3000)
+
+        Current.date = { dayTwo }
+        stubbedValues[steps.uniqueID] = 300
+        let afterDropOnDayTwo = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: afterDropOnDayTwo)?.State as? Int, 500)
+    }
+
+    func testMeasurementMetricsStillDecreaseWithinTheSameDay() throws {
+        stubbedValues[restingHeartRate.uniqueID] = 62.4
+        let first = try generateSensors()
+        XCTAssertEqual(sensor(restingHeartRate, in: first)?.State as? Double, 62.4)
+
+        Current.date = { Date(timeIntervalSince1970: 1_000_060) }
+        stubbedValues[restingHeartRate.uniqueID] = 58.0
+        let second = try generateSensors()
+        XCTAssertEqual(sensor(restingHeartRate, in: second)?.State as? Double, 58.0)
+    }
+
+    func testMeasurementOnlyMetricsDoNotStoreDailyMaxima() throws {
+        Current.sensors = SensorContainer()
+        SensorEnablementStore.resetForTesting()
+        Current.settingsStore.prefs.removeObject(forKey: Self.reportedKey)
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: restingHeartRate.uniqueID)
+
+        stubbedValues[restingHeartRate.uniqueID] = 62.4
+        let first = try generateSensors()
+        XCTAssertEqual(sensor(restingHeartRate, in: first)?.State as? Double, 62.4)
+
+        stubbedValues[restingHeartRate.uniqueID] = 58.0
+        let second = try generateSensors()
+        XCTAssertEqual(sensor(restingHeartRate, in: second)?.State as? Double, 58.0)
+        XCTAssertNil(Current.settingsStore.prefs.dictionary(forKey: "healthSensorsDailyMaxima"))
+    }
+
+    func testUnreadableReadPreservesSameDayHighWaterMark() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        stubbedValues[steps.uniqueID] = 1468
+        _ = try generateSensors()
+
+        // Device locks and HealthKit refuses reads; sensor is omitted without erasing the daily high.
+        failReads(of: steps.uniqueID)
+        let locked = try generateSensors()
+        XCTAssertNil(sensor(steps, in: locked))
+
+        // Device unlocks and HealthKit returns a lower reconciled value; high-water mark still holds.
+        stopFailingReads(of: steps.uniqueID)
+        stubbedValues[steps.uniqueID] = 1066
+        let unlocked = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: unlocked)?.State as? Int, 1468)
     }
 
     func testIsHealthSensorMatchesEveryCatalogEntry() {
