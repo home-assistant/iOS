@@ -25,6 +25,13 @@ extension WebViewController {
         )
         userContentController.addUserScript(ClipboardWriteMessageHandler.userScript)
 
+        if !Current.isCatalyst {
+            userContentController.addScriptMessageHandler(
+                nativeAudioBridge, contentWorld: .page, name: "nativeAudio"
+            )
+            userContentController.addUserScript(NativeAudioBridgeScript.userScript)
+        }
+
         return userContentController
     }
 

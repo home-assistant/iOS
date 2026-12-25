@@ -3026,11 +3026,9 @@ public enum L10n {
   public enum Error {
     public enum ClientCertificate {
       /// Client Certificate Authentication required.
-      /// 
       /// This server requires a client certificate (mTLS) but the operation was cancelled.
       public static var flowCancelled: String { return L10n.tr("Localizable", "error.client_certificate.flow_cancelled") }
       /// Client Certificate Authentication failed.
-      /// 
       /// %@
       public static func flowFailed(_ p1: Any) -> String {
         return L10n.tr("Localizable", "error.client_certificate.flow_failed", String(describing: p1))
@@ -4579,6 +4577,27 @@ public enum L10n {
       /// Currently mTLS is only supported on iOS 17+, it may present issues related to displaying notification attachments, Assist TTS audio and it will not fully work on Apple Watch.
       public static var info: String { return L10n.tr("Localizable", "mtls.beta.info") }
     }
+  }
+
+  public enum NativeAudio {
+    /// Allow
+    public static var permissionAllow: String { return L10n.tr("Localizable", "native_audio.permission_allow") }
+    /// Don't allow
+    public static var permissionDeny: String { return L10n.tr("Localizable", "native_audio.permission_deny") }
+    /// Allow %@ to manage audio playback in this Home Assistant window?
+    public static func permissionMessage(_ p1: Any) -> String {
+      return L10n.tr("Localizable", "native_audio.permission_message", String(describing: p1))
+    }
+    /// Allow this page to control native audio, then try again.
+    public static var permissionRequiredError: String { return L10n.tr("Localizable", "native_audio.permission_required_error") }
+    /// Allow audio playback?
+    public static var permissionTitle: String { return L10n.tr("Localizable", "native_audio.permission_title") }
+    /// Native audio playback could not be completed. Check the media resource and try again.
+    public static var playbackError: String { return L10n.tr("Localizable", "native_audio.playback_error") }
+    /// Enable Prefer Native Player and Allow Home Assistant Playback Control in the Companion app settings.
+    public static var remoteControlDisabledError: String { return L10n.tr("Localizable", "native_audio.remote_control_disabled_error") }
+    /// Open the Companion app to allow this page to control native audio.
+    public static var userInteractionRequiredError: String { return L10n.tr("Localizable", "native_audio.user_interaction_required_error") }
   }
 
   public enum NativeHome {
@@ -18314,7 +18333,6 @@ public enum L10n {
         /// Home Assistant Link backups
         public static var alreadyConnectedBackupsTitle: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_backups_title") }
         /// We noticed that another instance is currently connected to your Home Assistant Link account. Your Home Assistant Link account can only be signed in to one Home Assistant instance at a time. If you log in here, the other instance will be disconnected along with its Home Assistant Link services and you will need to be physically present to reconnect it.
-        /// 
         /// Nabu Casa support is unable to remotely reconnect a disconnected Home Assistant instance.
         public static var alreadyConnectedDescription: String { return L10n.tr("Localizable", "native_home.voice.cloud.already_connected_description") }
         /// Account linked to other Home Assistant
@@ -22122,6 +22140,12 @@ public enum L10n {
       public static var bodyMac: String { return L10n.tr("Localizable", "settings_details.general.body_mac") }
       /// General
       public static var title: String { return L10n.tr("Localizable", "settings_details.general.title") }
+      public enum AllowHomeAssistantPlaybackControl {
+        /// Allow Home Assistant to control audio in the Companion app's native player while the app is connected. Native playback works when this is off.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.allow_home_assistant_playback_control.footer") }
+        /// Allow Home Assistant Playback Control
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.allow_home_assistant_playback_control.title") }
+      }
       public enum AppIcon {
         /// App Icon
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.app_icon.title") }
@@ -22218,6 +22242,10 @@ public enum L10n {
         /// Links
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.links.title") }
       }
+      public enum MediaPlayback {
+        /// Media Playback
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.media_playback.title") }
+      }
       public enum MenuBarText {
         /// Menu Bar Text
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.menu_bar_text.title") }
@@ -22259,6 +22287,12 @@ public enum L10n {
       public enum PinchToZoom {
         /// Pinch to Zoom
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.title") }
+      }
+      public enum PreferNativeAudioPlayer {
+        /// When enabled, audio played from Home Assistant's Media Browser uses the Companion app's native player, including audio provided by integrations. Turn this off to use the browser player. Remote players remain selectable in the media browser.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.prefer_native_audio_player.footer") }
+        /// Prefer Native Player
+        public static var title: String { return L10n.tr("Localizable", "settings_details.general.prefer_native_audio_player.title") }
       }
       public enum RefreshAfterInactive {
         /// Refresh After 5 Min Inactive

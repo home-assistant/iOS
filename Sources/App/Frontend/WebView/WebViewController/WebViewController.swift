@@ -14,6 +14,10 @@ import UIKit
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     var webView: WKWebView!
     let server: Server
+    let nativeAudioWebSession = NativeAudioWebSession()
+    lazy var nativeAudioBridge = NativeAudioMessageHandler(
+        server: server, webSession: nativeAudioWebSession, presenter: self, player: .shared
+    )
 
     var urlObserver: NSKeyValueObservation?
     var windowTitleObserver: NSKeyValueObservation?
@@ -443,6 +447,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             self,
             selector: #selector(updateWebViewSettingsForNotification),
             name: SettingsStore.webViewRelatedSettingDidChange,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(updateNativeAudioPreferenceForNotification),
+            name: SettingsStore.nativeAudioPreferenceDidChange,
             object: nil
         )
         updateWebViewSettings(reason: .initial)
