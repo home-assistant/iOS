@@ -101,6 +101,29 @@ struct AppleTVScreensTests {
         #expect(logins == ["http://10.0.0.5:8123"])
     }
 
+    @Test func closingTheAddressWithoutOneChangesNothing() async throws {
+        var checks = 0
+        let model = AppleTVSignInModel(offer: offer, check: { _, _ in
+            checks += 1
+            return .found
+        })
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: []),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        await screen.waitUntil { screen.presented != nil }
+        await screen.dismissPresented()
+        await screen.waitUntil { screen.presented == nil }
+        await screen.settle()
+
+        #expect(model.state == .ready)
+        #expect(model.error == nil)
+        #expect(checks == 0)
+    }
+
     /// The Mac has it on a page, with the way back that its sheet would lack.
     @Test func anotherAddressIsEnteredOnAPageOnTheMac() async throws {
         let isCatalyst = Current.isCatalyst
