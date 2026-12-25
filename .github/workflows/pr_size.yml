@@ -1,0 +1,52 @@
+name: PR size
+# yamllint disable-line rule:truthy
+on:
+  # Not `pull_request`, whose token cannot comment on a PR from a fork. This is only safe because
+  # nothing of the PR is checked out or run: do not add a checkout here.
+  pull_request_target:
+    # `edited` covers a changed base branch, which changes the size too.
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  MAX_LINES: 6000
+
+jobs:
+  pr_size:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count changed lines of code
+        id: size
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100
+        run: |
+          # Translations come from Lokalise, and the accessors and Package.resolved are generated.
+          LINES=$(gh api --paginate "$FILES" --jq '.[] | [.additions + .deletions, .filename] | @tsv' |
+            awk -F '\t' '
+              $2 !~ /\.lproj\/[^\/]+\.strings$|\/Swiftgen\/[A-Za-z]*Strings\.swift$|\/Package\.resolved$/ { total += $1 }
+              END { print total + 0 }
+            ')
+          echo "$LINES changed lines of code"
+          echo "lines=$LINES" >> "$GITHUB_OUTPUT"
+          echo "too_large=$([ "$LINES" -gt "$MAX_LINES" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Comment on or clear the warning
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c  # v4.0.0
+        with:
+          header: pr-size
+          number: ${{ github.event.pull_request.number }}
+          delete: ${{ steps.size.outputs.too_large == 'false' }}
+          message: |
+            ⚠️ **This PR is very large**
+
+            It changes **${{ steps.size.outputs.lines }}** lines of code, more than the ${{ env.MAX_LINES }} that can be
+            reviewed well. Please consider splitting it into smaller PRs.
+
+            Translations and generated files are not counted.
