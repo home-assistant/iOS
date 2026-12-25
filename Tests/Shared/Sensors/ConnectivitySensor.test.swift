@@ -93,6 +93,23 @@ class ConnectivitySensorTests: XCTestCase {
         }
     }
 
+    /// Counts what a signaler signals. A notification reaches its observers before `post` returns, so a test
+    /// can read this straight after posting, with nothing to wait for.
+    private final class SignalCounter: @unchecked Sendable {
+        var count = 0
+    }
+
+    /// Hands the signaler an update the way the container would, and returns once it has acted on it: the
+    /// signaler reads the sensors on the main queue, and what is queued here runs after that.
+    private func deliver(_ sensors: [WebhookSensor], to signaler: ConnectivitySensorUpdateSignaler) async {
+        signaler.sensorContainer(Current.sensors, didUpdate: SensorObserverUpdate(sensors: Guarantee.value(sensors)))
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async {
+                continuation.resume()
+            }
+        }
+    }
+
     private func setUp(
         ssid: String?,
         bssid: String?,
@@ -286,6 +303,66 @@ class ConnectivitySensorTests: XCTestCase {
         NotificationCenter.default.post(name: addressesName, object: nil)
 
         await fulfillment(of: [signaled], timeout: 2)
+    }
+
+    func testSignalerStopsWatchingAddressesOnceTheIPAddressSensorIsNoLongerReported() async throws {
+        await registerSensors()
+
+        let connectivityName: Notification.Name = .init(rawValue: "testDroppedAddressesConnectivityNotification")
+        let addressesName: Notification.Name = .init(rawValue: "testDroppedAddressesWiFiAddressesNotification")
+        Current.connectivity.connectivityDidChangeNotification = { connectivityName }
+        Current.connectivity.wifiAddressesDidChangeNotification = { addressesName }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signals = SignalCounter()
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signals.count += 1
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        // The selection still has the IP address sensor on, so only the signaler having stopped watching for
+        // addresses keeps it from reacting to one.
+        await deliver([WebhookSensor(
+            name: "SSID",
+            uniqueID: WebhookSensorId.connectivitySSID.rawValue
+        )], to: signaler)
+
+        NotificationCenter.default.post(name: addressesName, object: nil)
+        XCTAssertEqual(signals.count, 0)
+
+        // The network itself is still watched.
+        NotificationCenter.default.post(name: connectivityName, object: nil)
+        XCTAssertEqual(signals.count, 1)
+    }
+
+    func testSignalerStopsWatchingEverythingOnceNoConnectivitySensorIsReported() async throws {
+        await registerSensors()
+
+        let connectivityName: Notification.Name = .init(rawValue: "testNothingReportedConnectivityNotification")
+        let addressesName: Notification.Name = .init(rawValue: "testNothingReportedWiFiAddressesNotification")
+        Current.connectivity.connectivityDidChangeNotification = { connectivityName }
+        Current.connectivity.wifiAddressesDidChangeNotification = { addressesName }
+
+        let observing = expectation(description: "Observation needs to start")
+        let signals = SignalCounter()
+        let signaler = ConnectivitySensorUpdateSignaler(signal: {
+            signals.count += 1
+        })
+        signaler.notifyObservation = {
+            observing.fulfill()
+        }
+
+        await fulfillment(of: [observing], timeout: 2)
+
+        await deliver([], to: signaler)
+
+        NotificationCenter.default.post(name: addressesName, object: nil)
+        NotificationCenter.default.post(name: connectivityName, object: nil)
+        XCTAssertEqual(signals.count, 0)
     }
 
     func testUpdateSignalerCreated() throws {

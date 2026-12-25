@@ -1,4 +1,5 @@
 @testable import Shared
+import SharedTesting
 import XCTest
 
 class ConnectivityWrapperTests: XCTestCase {
@@ -53,6 +54,32 @@ class ConnectivityWrapperTests: XCTestCase {
         Current.connectivity.isWiFiAddressReportingEnabled = previousIsWiFiAddressReportingEnabled
         Current.connectivity.updateLastKnownNetworkState(NetworkState())
         super.tearDown()
+    }
+
+    func testAddressReportingFollowsWhetherAnyServerWantsTheIPAddressSensor() {
+        // The default, which the other tests replace with an answer of their own.
+        Current.connectivity.isWiFiAddressReportingEnabled = previousIsWiFiAddressReportingEnabled
+
+        let privateSettings = PrivateSettingsStore()
+        let previousServers = Current.servers
+        let previousSensors = Current.sensors
+        let servers = FakeServerManager()
+        servers.addFake()
+        Current.servers = servers
+        Current.sensors = SensorContainer()
+        SensorEnablementStore.resetForTesting()
+        defer {
+            SensorEnablementStore.resetForTesting()
+            Current.sensors = previousSensors
+            Current.servers = previousServers
+            privateSettings.restore()
+        }
+
+        XCTAssertFalse(Current.connectivity.isWiFiAddressReportingEnabled())
+
+        Current.sensors.setEnabledForAllServers(true, forUniqueIDs: [WebhookSensorId.connectivityIPAddress.rawValue])
+
+        XCTAssertTrue(Current.connectivity.isWiFiAddressReportingEnabled())
     }
 
     func testWiFiIPAddressesReaderReadsTheInterfaceTheSystemNamedAsWiFi() {
