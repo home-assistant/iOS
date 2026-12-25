@@ -284,6 +284,18 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    /// There is no frontend to wait for while the app is being set up.
+    @Test func theCodeOfAnAppleTVIsTakenWithoutAServer() async throws {
+        try await withHarness { harness in
+            Current.servers = FakeServerManager(initial: 0)
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+            let presented = harness.coordinator.presentedViewControllers.last
+            #expect(presented is UIHostingController<AppleTVSignInView>)
+        }
+    }
+
     @Test func aBrokenCodeOfAnAppleTVIsSaid() async throws {
         try await withHarness { harness in
             let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVPage + "?v=1")))

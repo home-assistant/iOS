@@ -648,11 +648,14 @@ class IncomingURLHandler {
     private func signInAppleTV(link: URL) {
         do {
             let offer = try PairingOffer(link: link.absoluteString)
+            let controller = UIHostingController(rootView: AppleTVSignInView(offer: offer))
+            guard !Current.servers.all.isEmpty else {
+                // An app that is still being set up has no frontend, and an address can be entered.
+                coordinator?.present(controller, animated: true, completion: nil)
+                return
+            }
             presentOverFrontend { frontend in
-                frontend.presentOverlayController(
-                    controller: UIHostingController(rootView: AppleTVSignInView(offer: offer)),
-                    animated: true
-                )
+                frontend.presentOverlayController(controller: controller, animated: true)
             }
         } catch {
             let alert = UIAlertController(

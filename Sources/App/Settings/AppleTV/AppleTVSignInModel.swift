@@ -31,6 +31,9 @@ final class AppleTVSignInModel: ObservableObject {
     @Published var login: OnboardingAuthLoginViewModel?
     @Published var error: AppleTVSignInError?
 
+    /// Whether the sheet is up. A login does not come up once it is gone.
+    var isShown = true
+
     let offer: PairingOffer
     private let check: Check
     private let waitForLogin: Login
@@ -73,7 +76,12 @@ final class AppleTVSignInModel: ObservableObject {
         }
         error = nil
         do {
-            try await signInTV(to: destination())
+            let destination = try await destination()
+            guard isShown else {
+                state = .ready
+                return
+            }
+            try await signInTV(to: destination)
             state = .signedIn
         } catch let error as AppleTVSignInError {
             state = .ready
@@ -110,7 +118,7 @@ final class AppleTVSignInModel: ObservableObject {
         // The phone has the certificate and the Apple TV does not: it can only use the addresses that do
         // without, and the login has to run at one of them too.
         let (addresses, isCertificateRequired) = await usable(Self.addresses(of: connection), of: connection)
-        let candidates = [loginURL] + addresses.filter { Self.canLogIn(at: $0, of: connection) }
+        let candidates = [loginURL] + Self.loginAddresses(of: connection)
         guard let usableLoginURL = candidates.first(where: addresses.contains) else {
             throw isCertificateRequired || !addresses.isEmpty
                 ? AppleTVSignInError.clientCertificateRequired(serverName: name)
@@ -141,10 +149,15 @@ final class AppleTVSignInModel: ObservableObject {
         )
     }
 
-    /// Whether the person's password may go to an address. One who chose the most secure connection does not
-    /// want it sent in the clear on a network that is not known to be home.
-    private static func canLogIn(at url: URL, of connection: ConnectionInfo) -> Bool {
-        connection.connectionAccessSecurityLevel != .mostSecure || url.scheme?.lowercased() == "https"
+    /// Where the person's password may go, the home network's address first. Not to Home Assistant Link when
+    /// they opted out of it. One who chose the most secure connection does not want it sent in the clear on a
+    /// network that is not known to be home either.
+    private static func loginAddresses(of connection: ConnectionInfo) -> [URL] {
+        let allowed = connection.availableAuthenticationURLTypes.compactMap { connection.address(for: $0) }
+        return addresses(of: connection).filter { url in
+            allowed.contains(url)
+                && (connection.connectionAccessSecurityLevel != .mostSecure || url.scheme?.lowercased() == "https")
+        }
     }
 
     private func destination(at address: URL) async throws -> Destination {
@@ -178,6 +191,7 @@ final class AppleTVSignInModel: ObservableObject {
     private func signInTV(to destination: Destination) async throws {
         let details = try OnboardingAuthDetails(baseURL: destination.loginURL)
         details.exceptions = destination.exceptions
+        details.continuesWithoutClientCertificate = true
 
         state = .loggingIn
         let page = OnboardingAuthLoginViewModel(authDetails: details)

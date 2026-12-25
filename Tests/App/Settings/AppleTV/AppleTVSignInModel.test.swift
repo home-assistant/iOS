@@ -253,6 +253,49 @@ struct AppleTVSignInModelTests {
         #expect(sent.logins.isEmpty)
     }
 
+    /// They opted out of Home Assistant Link, whose address the app still has.
+    @Test func theLoginIsNotMovedToTheCloudOfOneWhoOptedOut() async {
+        let sent = Sent()
+        let cloud = "https://remote.ui.nabu.casa"
+        let server = makeServer(internalURL: nil, remoteUIURL: cloud, clientCertificate: certificate)
+        server.update { $0.connection.useCloud = false }
+        let model = makeModel(answers: [cloud: .found, Self.away: .clientCertificateRequired], sent: sent)
+        await model.signIn(to: server)
+        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(sent.logins.isEmpty)
+    }
+
+    /// Some servers ask for a certificate and do without one.
+    @Test func theLoginGoesOnWithoutACertificate() async throws {
+        var page: OnboardingAuthLoginViewModel?
+        let model = AppleTVSignInModel(offer: offer, waitForLogin: {
+            page = $0
+            return "code"
+        }, send: { _, _ in .signedIn })
+        await model.signIn(to: makeServer())
+        let details = try #require(page).authDetails
+        #expect(details.continuesWithoutClientCertificate)
+        let plain = try OnboardingAuthDetails(baseURL: details.request.serverURL)
+        #expect(details != plain)
+    }
+
+    @Test func noLoginComesUpOnceTheSheetIsGone() async throws {
+        let sent = Sent()
+        var model: AppleTVSignInModel?
+        model = AppleTVSignInModel(offer: offer, check: { _, _ in
+            await MainActor.run { model?.isShown = false }
+            return .found
+        }, waitForLogin: { page in
+            sent.logins.append(page.authDetails.request.serverURL.absoluteString)
+            return "code"
+        }, send: { _, _ in .signedIn })
+        let address = try #require(URL(string: Self.home))
+        await model?.signIn(toAddress: address)
+        #expect(model?.state == .ready)
+        #expect(model?.error == nil)
+        #expect(sent.logins.isEmpty)
+    }
+
     // MARK: - An address that is entered
 
     @Test func signsInAtAnAddressThatIsEntered() async throws {

@@ -101,6 +101,51 @@ struct AppleTVScreensTests {
         #expect(logins == ["http://10.0.0.5:8123"])
     }
 
+    /// The Mac has it on a page, with the way back that its sheet would lack.
+    @Test func anotherAddressIsEnteredOnAPageOnTheMac() async throws {
+        let isCatalyst = Current.isCatalyst
+        Current.isCatalyst = true
+        defer { Current.isCatalyst = isCatalyst }
+        let model = AppleTVSignInModel(
+            offer: offer,
+            check: { _, _ in .found },
+            waitForLogin: { _ in "code" },
+            send: { _, _ in .signedIn }
+        )
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: []),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        let title = L10n.Onboarding.ManualUrlEntry.title
+        var labels: [String] = []
+        for _ in 0 ..< 200 where !labels.contains(title) {
+            await screen.settle()
+            labels = await screen.accessibilityLabels()
+        }
+        #expect(labels.contains(title))
+        #expect(screen.presented == nil)
+
+        await screen.type("http://10.0.0.5:8123")
+        await screen.pressReturn()
+        await screen.waitUntil { model.state == .signedIn }
+        #expect(model.state == .signedIn)
+    }
+
+    @Test func theSheetIsKnownToBeGone() async {
+        let model = AppleTVSignInModel(offer: offer)
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: []),
+            inNavigationStack: false
+        )
+        #expect(model.isShown)
+        screen.close()
+        await screen.waitUntil { !model.isShown }
+        #expect(!model.isShown)
+    }
+
     @Test func theSheetSaysThatItIsLooking() async throws {
         let checking = Gate()
         let model = AppleTVSignInModel(offer: offer, check: { _, _ in

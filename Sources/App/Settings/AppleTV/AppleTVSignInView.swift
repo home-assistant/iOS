@@ -9,7 +9,9 @@ struct AppleTVSignInView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var model: AppleTVSignInModel
     @State private var isEnteringAddress = false
-    /// What was entered, held until its sheet is gone: the login's cannot come up over it.
+    /// On the Mac an address is entered on a page of its own, as when a server is added.
+    @State private var isEnteringAddressOnPage = false
+    /// What was entered, held until its sheet or page is gone: the login's cannot come up over it.
     @State private var enteredAddress: URL?
 
     private let servers: [Server]
@@ -63,7 +65,11 @@ struct AppleTVSignInView: View {
                             .disabled(model.state != .ready)
                         }
                         Button(L10n.Settings.AppleTv.enterAddress) {
-                            isEnteringAddress = true
+                            if Current.isCatalyst {
+                                isEnteringAddressOnPage = true
+                            } else {
+                                isEnteringAddress = true
+                            }
                         }
                         .disabled(model.state != .ready)
                     }
@@ -80,14 +86,15 @@ struct AppleTVSignInView: View {
                     CloseButton { dismiss() }
                 }
             }
-        }
-        .interactiveDismissDisabled(model.state == .sending)
-        .sheet(isPresented: $isEnteringAddress, onDismiss: {
-            if let address = enteredAddress {
-                enteredAddress = nil
-                Task { await model.signIn(toAddress: address) }
+            .navigationDestination(isPresented: $isEnteringAddressOnPage) {
+                ManualURLEntryView { enteredAddress = $0 }
+                    .onDisappear(perform: signInAtEnteredAddress)
             }
-        }) {
+        }
+        .onAppear { model.isShown = true }
+        .onDisappear { model.isShown = false }
+        .interactiveDismissDisabled(model.state == .sending)
+        .sheet(isPresented: $isEnteringAddress, onDismiss: signInAtEnteredAddress) {
             ManualURLEntryView { enteredAddress = $0 }
         }
         .sheet(item: $model.login) { login in
@@ -102,6 +109,14 @@ struct AppleTVSignInView: View {
         } message: { error in
             Text(error.localizedDescription)
         }
+    }
+
+    private func signInAtEnteredAddress() {
+        guard let address = enteredAddress else {
+            return
+        }
+        enteredAddress = nil
+        Task { await model.signIn(toAddress: address) }
     }
 
     private func progress(_ text: String) -> some View {
