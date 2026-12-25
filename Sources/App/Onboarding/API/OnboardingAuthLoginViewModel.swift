@@ -84,6 +84,9 @@ final class OnboardingAuthLoginViewModel: HALoginViewModel {
         for authDetails: OnboardingAuthDetails
     ) -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         guard let clientCertificate = authDetails.clientCertificate else {
+            if authDetails.continuesWithoutClientCertificate {
+                return (.performDefaultHandling, nil)
+            }
             Current.Log.error("Client certificate required but none configured")
             return (.cancelAuthenticationChallenge, nil)
         }
