@@ -26,6 +26,11 @@ extension SystemPagesServerRequest {
             .errorLog, .supervisorLog(provider: "core", lines: 100, boot: 0),
             .supervisorLog(provider: "core_ssh", lines: 500, boot: -1),
             .setState(entityId: "sensor.outside", state: "21", attributes: ["unit_of_measurement": "°C"]),
+            .eventListeners, .deleteConfigEntry(entryId: "01JENTRY"),
+            .uploadBackup(BackupUpload(
+                file: URL(fileURLWithPath: "/tmp/night.tar"),
+                agentIds: ["backup.local", "onedrive.Tom & Kim"]
+            )),
         ]
     }
 
@@ -54,6 +59,8 @@ extension SystemPagesServerRequest {
             ),
             .signPath(LogsPaths.errorLog, expires: nil),
             .signPath(LogsPaths.supervisorLog(provider: "core", lines: 500), expires: nil),
+            .setSupervisorUpdateConfig(SupervisorUpdateSettings(backsUpApps: true, appBackupCopies: 2)),
+            .setDefaultBackupMount(name: "nas_backup"), .setDefaultBackupMount(name: nil),
         ]
     }
 
@@ -65,11 +72,13 @@ extension SystemPagesServerRequest {
             .restartHomeAssistant(safeMode: true),
             .hostInfo, .rebootHost, .shutdownHost, .supervisorResolution, .supervisorContainerStats(container: "core"),
             .supervisorContainerStats(container: "supervisor"), .systemHealthTranslations(language: "en"),
-            .integrationSetups, .integrationManifests, .labFeatures, .previewFeatureTranslations(language: "nl"),
+            .integrationSetups, .integrationManifests, .entitySources, .labFeatures,
+            .previewFeatureTranslations(language: "nl"),
             .updateLabFeature(domain: "kitchen_sink", previewFeature: "special", enabled: true, createBackup: true),
             .supervisorUpdateConfig, .entityRegistrySettings, .updateEntityIdFormat([.area, .device, .entity]),
             .updateEntityIdFormat(nil), .slugify("Living Room"), .aiTaskPreferences,
             .setAITaskPreferences(AITaskPreferencesUpdate(entities: [.genData: nil])),
+            .languageModelAPIs, .configEntries(domain: "mcp_server"), .enableConfigEntry(entryId: "01JENTRY"),
         ]
     }
 

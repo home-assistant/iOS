@@ -26,10 +26,14 @@ struct NativeConfigPageView: View {
             AnyView(DashboardIntegrationsPage(host: viewModel))
         case .automations:
             AnyView(DashboardAutomationsPage(host: viewModel, kind: .automation))
+        case let .automationsUsing(blueprint):
+            AnyView(DashboardAutomationsPage(host: viewModel, kind: .automation, blueprint: blueprint))
         case .scenes:
             AnyView(DashboardAutomationsPage(host: viewModel, kind: .scene))
         case .scripts:
             AnyView(DashboardAutomationsPage(host: viewModel, kind: .script))
+        case let .scriptsUsing(blueprint):
+            AnyView(DashboardAutomationsPage(host: viewModel, kind: .script, blueprint: blueprint))
         case .helpers:
             AnyView(DashboardHelpersPage(host: viewModel))
         case .system:

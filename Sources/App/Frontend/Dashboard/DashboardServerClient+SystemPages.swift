@@ -8,7 +8,7 @@ import Shared
 extension DashboardServerClient {
     /// Reads what the system's pages show, or asks the server for what they do, as the request
     /// says it is sent: over the WebSocket through the pages' hidden App Intent, or over REST
-    /// through its own (a log's text, an entity's state). The server's reply, or what it refused
+    /// through its own (a log's text, an entity's state, a backup's file). The server's reply, or what it refused
     /// with: its error's code, which the pages act on, and its words.
     func systemPages(_ request: SystemPagesServerRequest) async -> Result<HADashboardValue, SystemPagesServerError> {
         await systemPages(request.call)
@@ -42,7 +42,9 @@ extension DashboardServerClient {
                     serverId: serverId,
                     method: method.rawValue,
                     path: path,
-                    bodyJSON: call.fields.jsonText ?? "{}"
+                    bodyJSON: call.fields.jsonText ?? "{}",
+                    file: call.upload.map { IntentFile(fileURL: $0.file, filename: $0.fileName) },
+                    contentType: call.upload?.contentType
                 ).perform().value
                 return .success(call.answersText ? .string(reply ?? "") : HADashboardValue(jsonText: reply) ?? .null)
             } catch {

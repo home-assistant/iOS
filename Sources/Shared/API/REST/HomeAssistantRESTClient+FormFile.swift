@@ -28,6 +28,10 @@ public extension HomeAssistantRESTClient {
 
         /// The file's name as a header can carry it: no quote and no line break ends it early.
         public var headerFileName: String {
+            Self.headerFileName(fileName)
+        }
+
+        static func headerFileName(_ fileName: String) -> String {
             fileName
                 .replacingOccurrences(of: "\"", with: "%22")
                 .components(separatedBy: .newlines).joined(separator: " ")
@@ -35,15 +39,25 @@ public extension HomeAssistantRESTClient {
 
         /// The form's body: the one part, between the boundary's lines.
         public func multipartBody(boundary: String) -> Data {
-            var body = Data()
-            body.append(Data("--\(boundary)\r\n".utf8))
-            body.append(Data(
-                "Content-Disposition: form-data; name=\"\(Self.partName)\"; filename=\"\(headerFileName)\"\r\n".utf8
-            ))
-            body.append(Data("Content-Type: \(contentType)\r\n\r\n".utf8))
-            body.append(data)
-            body.append(Data("\r\n--\(boundary)--\r\n".utf8))
-            return body
+            Self.head(boundary: boundary, fileName: fileName, contentType: contentType) + data
+                + Self.tail(boundary: boundary)
+        }
+
+        /// What comes before the file's bytes in the form.
+        static func head(boundary: String, fileName: String, contentType: String) -> Data {
+            let name = headerFileName(fileName)
+            return Data([
+                "--\(boundary)",
+                "Content-Disposition: form-data; name=\"\(partName)\"; filename=\"\(name)\"",
+                "Content-Type: \(contentType)",
+                "",
+                "",
+            ].joined(separator: "\r\n").utf8)
+        }
+
+        /// What comes after the file's bytes in the form.
+        static func tail(boundary: String) -> Data {
+            Data("\r\n--\(boundary)--\r\n".utf8)
         }
     }
 }

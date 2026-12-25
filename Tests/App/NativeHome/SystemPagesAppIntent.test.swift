@@ -27,7 +27,7 @@ struct SystemPagesAppIntentTests {
         }
         // And nothing is allowed that no page sends.
         #expect(commands == SystemPagesAppIntent.commands)
-        #expect(SystemPagesAppIntent.commands.count == 43)
+        #expect(SystemPagesAppIntent.commands.count == 48)
     }
 
     @Test(arguments: [
@@ -87,6 +87,18 @@ struct SystemPagesAppIntentTests {
         #expect(!allows(["language": 1, "category": "system_health"]))
     }
 
+    @Test func onlyTheMCPServersEntriesAreReadAndAnEntryIsOnlyEnabled() {
+        #expect(SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "mcp_server"]))
+        #expect(!SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "hue"]))
+        #expect(!SystemPagesAppIntent.allows(.configEntries, fields: [:]))
+        #expect(!SystemPagesAppIntent.allows(.configEntries, fields: ["domain": "mcp_server", "type_filter": ["hub"]]))
+        let allows = { SystemPagesAppIntent.allows(.disableConfigEntry, fields: $0) }
+        #expect(allows(["entry_id": "01JENTRY", "disabled_by": NSNull()]))
+        #expect(!allows(["entry_id": "01JENTRY", "disabled_by": "user"]))
+        #expect(!allows(["entry_id": "01JENTRY"]))
+        #expect(!allows(["entry_id": "01JENTRY", "disabled_by": NSNull(), "other": 1]))
+    }
+
     // MARK: - The Supervisor
 
     @Test func theSupervisorsEndpointsAreTheOnesThePagesReach() {
@@ -94,15 +106,16 @@ struct SystemPagesAppIntentTests {
             "/addons", "/host/info", "/resolution/info", "/core/stats", "/supervisor/stats", "/network/info",
             "/network/interface/<name>/accesspoints", "/os/info", "/hardware/info", "/mounts", "/os/datadisk/list",
             "/host/reboot", "/host/shutdown", "/network/interface/<name>/update", "/host/options",
-            "/mounts/<name>/reload", "/os/datadisk/move",
+            "/mounts/<name>/reload", "/mounts/options", "/os/datadisk/move",
         ])
         #expect(SystemPagesSupervisorEndpoint.allCases.filter { $0.method == "post" } == [
-            .reboot, .shutdown, .updateInterface, .hostOptions, .reloadMount, .moveDataDisk,
+            .reboot, .shutdown, .updateInterface, .hostOptions, .reloadMount, .mountOptions, .moveDataDisk,
         ])
         #expect(SystemPagesSupervisorEndpoint(path: "/network/interface/end0.100/update") == .updateInterface)
         #expect(SystemPagesSupervisorEndpoint(path: "/mounts/nas_media/reload") == .reloadMount)
         #expect(SystemPagesSupervisorEndpoint(path: "/core/stats") == .coreStats)
         #expect(SystemPagesSupervisorEndpoint.hostOptions.dataFields == ["hostname"])
+        #expect(SystemPagesSupervisorEndpoint.mountOptions.dataFields == ["default_backup_mount"])
         #expect(SystemPagesSupervisorEndpoint.moveDataDisk.dataFields == ["device"])
         #expect(SystemPagesSupervisorEndpoint.updateInterface.dataFields == nil)
         #expect(SystemPagesSupervisorEndpoint.reboot.dataFields == [])
@@ -127,6 +140,7 @@ struct SystemPagesAppIntentTests {
         #expect(allows(["endpoint": "/host/options", "method": "post", "data": ["hostname": "ha"]]))
         #expect(allows(["endpoint": "/os/datadisk/move", "method": "post", "data": ["device": "/dev/sda"]]))
         #expect(allows(["endpoint": "/network/interface/wlan0/update", "method": "post", "data": ["enabled": true]]))
+        #expect(allows(["endpoint": "/mounts/options", "method": "post", "data": ["default_backup_mount": NSNull()]]))
         // Not with another method, more data than it takes, or anything beside the message's own.
         #expect(!allows(["endpoint": "/host/info", "method": "post"]))
         #expect(!allows(["endpoint": "/host/reboot", "method": "get"]))
@@ -135,6 +149,8 @@ struct SystemPagesAppIntentTests {
         #expect(!allows(["endpoint": "/host/info", "method": "get", "data": ["x": 1]]))
         #expect(!allows(["endpoint": "/host/reboot", "method": "post", "data": ["force": true]]))
         #expect(!allows(["endpoint": "/host/options", "method": "post"]))
+        #expect(!allows(["endpoint": "/mounts/options", "method": "get"]))
+        #expect(!allows(["endpoint": "/mounts/options", "method": "post", "data": ["mounts": []]]))
         #expect(!allows(["endpoint": "/host/options", "method": "post", "data": ["hostname": "ha", "x": 1]]))
         #expect(!allows(["endpoint": "/network/interface/wlan0/update", "method": "post"]))
         #expect(!allows(["endpoint": "/host/info", "method": "get", "session": "abc"]))

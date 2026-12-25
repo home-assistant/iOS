@@ -32,10 +32,12 @@ extension DashboardConfigStrings {
         strings.dontGroup = Config.dontGroup
         strings.ungrouped = Config.ungrouped
         strings.columnArea = Config.columnArea
+        strings.columnAvailability = Config.columnAvailability
         strings.columnIntegration = Config.columnIntegration
         strings.columnManufacturer = Config.columnManufacturer
         strings.columnDevice = Config.columnDevice
         strings.columnDomain = Config.columnDomain
+        strings.columnVisibility = Config.columnVisibility
         strings.statusDisabled = Config.statusDisabled
         strings.statusEnabled = Config.statusEnabled
         strings.statusHidden = Config.statusHidden
@@ -80,9 +82,6 @@ extension DashboardConfigStrings {
         strings.automationsTitle = Config.automationsTitle
         strings.scenesTitle = Config.scenesTitle
         strings.scriptsTitle = Config.scriptsTitle
-        strings.automationsNoneFound = Config.automationsNoneFound
-        strings.scenesNoneFound = Config.scenesNoneFound
-        strings.scriptsNoneFound = Config.scriptsNoneFound
         strings.lastTriggered = Config.lastTriggered
         strings.lastActivated = Config.lastActivated
         strings.never = Config.never
@@ -130,6 +129,7 @@ extension DashboardConfigStrings {
         strings.scriptsSearch = { plural($0, Config.ScriptsSearch.one, Config.ScriptsSearch.other) }
         strings.helpersSearch = { plural($0, Config.HelpersSearch.one, Config.HelpersSearch.other) }
         strings.groupBy = { Config.groupBy($0) }
+        strings.sortBy = { Config.sortBy($0) }
         strings.devicePartOf = { Config.devicePartOf($0) }
         strings.deviceManufacturer = { Config.deviceManufacturer($0) }
         strings.deviceFirmware = { Config.deviceFirmware($0) }
@@ -183,6 +183,14 @@ extension DashboardConfigStrings {
                 .DeviceDisabledBy.device(by)
         }
         strings.entriesAttention = attention(_:count:state:)
+        strings.automationsEmptyTitle = Config.automationsEmptyTitle
+        strings.automationsEmptyText = Config.automationsEmptyText
+        strings.automationsEmptyExample = { Config.automationsEmptyExample($0) }
+        strings.scenesEmptyTitle = Config.scenesEmptyTitle
+        strings.scenesEmptyText = Config.scenesEmptyText
+        strings.scriptsEmptyTitle = Config.scriptsEmptyTitle
+        strings.scriptsEmptyText = Config.scriptsEmptyText
+        strings.learnMore = Config.learnMore
         return strings
     }
 

@@ -233,6 +233,7 @@ final class WebViewControllerRetirementTests: XCTestCase {
             droppedOwner = owner
             sut.resetFrontendAction = { _ = owner }
             sut.onWebViewLoaded = { _ in _ = owner }
+            sut.onPresentedPathChange = { _ in _ = owner }
         }
 
         sut.retireFrontend()
@@ -240,6 +241,7 @@ final class WebViewControllerRetirementTests: XCTestCase {
         XCTAssertNil(droppedOwner)
         XCTAssertNil(sut.resetFrontendAction)
         XCTAssertNil(sut.onWebViewLoaded)
+        XCTAssertNil(sut.onPresentedPathChange)
     }
 
     /// The reconnect manager belongs to the model and can still hold the retired controller's recovery,

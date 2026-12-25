@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardPanelsKit
 @testable import HomeAssistant
 import SharedTesting
 import Testing
@@ -22,6 +23,7 @@ struct NativeHomeConfigurationTests {
 
         #expect(configuration.disconnectedStyle == .bottomAccessory)
         #expect(configuration.viewPickerStyle == .titleMenu)
+        #expect(configuration.automationEditorStyle == .platform)
     }
 
     @Test(arguments: NativeHomeDisconnectedStyle.allCases)
@@ -34,12 +36,32 @@ struct NativeHomeConfigurationTests {
         #expect(NativeHomeConfiguration(defaults: defaults).disconnectedStyle == style)
     }
 
+    @Test(arguments: NativeHomeAutomationEditorStyle.allCases)
+    func howTheAutomationEditorLooksIsKept(style: NativeHomeAutomationEditorStyle) throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        NativeHomeConfiguration(defaults: defaults).automationEditorStyle = style
+
+        #expect(NativeHomeConfiguration(defaults: defaults).automationEditorStyle == style)
+    }
+
     @Test func aChoiceThisBuildDoesNotKnowReadsAsTheDefault() throws {
         let (defaults, name) = try makeDefaults()
         defer { defaults.removePersistentDomain(forName: name) }
         defaults.set("hologram", forKey: "nativeHome.disconnectedStyle")
+        defaults.set("hologram", forKey: "nativeHome.automationEditorStyle")
 
         #expect(NativeHomeConfiguration(defaults: defaults).disconnectedStyle == .bottomAccessory)
+        #expect(NativeHomeConfiguration(defaults: defaults).automationEditorStyle == .platform)
+    }
+
+    @Test func everyEditorStyleHasAStableNameATitleOfItsOwnAndALook() {
+        let styles = NativeHomeAutomationEditorStyle.allCases
+        #expect(styles.map(\.rawValue) == ["platform", "homeAssistant"])
+        #expect(styles.map(\.id) == styles.map(\.rawValue))
+        #expect(Set(styles.map(\.title)).count == styles.count)
+        #expect(styles.map(\.dashboardStyle) == [.platform, .homeAssistant])
     }
 
     @Test func everyPlaceHasAStableNameAndATitleOfItsOwn() {
