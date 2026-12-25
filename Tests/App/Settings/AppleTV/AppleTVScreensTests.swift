@@ -58,17 +58,75 @@ struct AppleTVScreensTests {
         return scanner
     }
 
-    @Test func withoutAServerThereIsNothingToScanFor() async throws {
+    /// An address can be entered instead.
+    @Test func aCodeIsScannedWithoutAServerToo() async throws {
         Current.servers = FakeServerManager(initial: 0)
         let screen = await settings()
         defer { screen.close() }
 
         await screen.tapRow(IndexPath(item: 0, section: 1))
 
-        await screen.waitUntil { screen.alert != nil }
-        #expect(screen.alert?.message == AppleTVSignInError.noServer.localizedDescription)
-        await screen.tapAlertButton(L10n.okLabel)
+        let scanner = await scanner(on: screen)
+        #expect(scanner != nil)
         #expect(screen.alert == nil)
+    }
+
+    @Test func anotherAddressCanBeEntered() async throws {
+        var logins: [String] = []
+        let model = AppleTVSignInModel(
+            offer: offer,
+            check: { _, _ in .found },
+            waitForLogin: {
+                logins.append($0.authDetails.request.serverURL.absoluteString)
+                return "code"
+            },
+            send: { _, _ in .signedIn }
+        )
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: [ServerFixture.withRemoteConnection]),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        // Under the one server.
+        await screen.tapRow(IndexPath(item: 1, section: 1))
+        await screen.waitUntil { screen.presented != nil }
+        #expect(screen.presented != nil)
+        #expect(model.state == .ready)
+
+        await screen.type("http://10.0.0.5:8123")
+        await screen.pressReturn()
+        await screen.waitUntil { model.state == .signedIn }
+        #expect(model.state == .signedIn)
+        #expect(logins == ["http://10.0.0.5:8123"])
+    }
+
+    @Test func theSheetSaysThatItIsLooking() async throws {
+        let checking = Gate()
+        let model = AppleTVSignInModel(offer: offer, check: { _, _ in
+            await checking.wait()
+            return .notFound
+        }, waitForLogin: { _ in "code" }, send: { _, _ in .signedIn })
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: []),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        let address = try #require(URL(string: "http://10.0.0.5:8123"))
+        let signIn = Task { await model.signIn(toAddress: address) }
+        await screen.waitUntil { checking.isWaiting }
+        await screen.settle()
+        let labels = await screen.accessibilityLabels()
+        #expect(labels.contains(L10n.Settings.AppleTv.checking))
+        checking.open()
+        await signIn.value
+
+        await screen.waitUntil { screen.alert != nil }
+        #expect(
+            screen.alert?.message == AppleTVSignInError.notFound(address: "http://10.0.0.5:8123")
+                .localizedDescription
+        )
     }
 
     @Test func aScannedCodeAsksWhichServerToSignInTo() async throws {

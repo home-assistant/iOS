@@ -23,12 +23,14 @@ struct AppleTVSignInModelTests {
 
     private final class Sent {
         var grants: [PairingGrant] = []
+        var logins: [String] = []
     }
 
     private func makeServer(
         internalURL: String? = "http://192.168.1.2:8123",
         externalURL: String? = "https://external.example.com",
         remoteUIURL: String? = nil,
+        security: ConnectionSecurityLevel = .lessSecure,
         clientCertificate: ClientCertificate? = nil
     ) -> Server {
         Server.fake(identifier: "tv-server", initial: ServerInfo(
@@ -44,7 +46,7 @@ struct AppleTVSignInModelTests {
                 internalHardwareAddresses: nil,
                 isLocalPushEnabled: false,
                 securityExceptions: .init(),
-                connectionAccessSecurityLevel: .lessSecure,
+                connectionAccessSecurityLevel: security,
                 clientCertificate: clientCertificate
             ),
             token: .init(accessToken: "phone-access", refreshToken: "phone-refresh", expiration: .distantFuture),
@@ -53,13 +55,18 @@ struct AppleTVSignInModelTests {
     }
 
     private func makeModel(
+        answers: [String: AppleTVAddressCheck.Answer] = [:],
         code: Swift.Result<String, Error> = .success("code-1"),
         reply: Swift.Result<PairingReply, Error> = .success(.signedIn),
         sent: Sent = Sent()
     ) -> AppleTVSignInModel {
         AppleTVSignInModel(
             offer: offer,
-            waitForLogin: { _ in try code.get() },
+            check: { url, _ in answers[url.absoluteString] ?? .notFound },
+            waitForLogin: { page in
+                sent.logins.append(page.authDetails.request.serverURL.absoluteString)
+                return try code.get()
+            },
             send: { _, grant in
                 sent.grants.append(grant)
                 return try reply.get()
@@ -201,13 +208,84 @@ struct AppleTVSignInModelTests {
         #expect(model.error == .unreachable)
     }
 
-    @Test func aServerWithAClientCertificateIsRefusedBeforeTheLogin() async {
+    // MARK: - A server with a client certificate
+
+    private static let home = "http://192.168.1.2:8123"
+    private static let away = "https://external.example.com"
+    private let certificate = ClientCertificate(keychainIdentifier: "id", displayName: "Mine")
+
+    /// The certificate is for the address away from home: the Apple TV is at home.
+    @Test func onlyTheAddressesThatDoWithoutTheCertificateAreHandedOver() async throws {
         let sent = Sent()
-        let model = makeModel(sent: sent)
-        await model.signIn(to: makeServer(
-            clientCertificate: ClientCertificate(keychainIdentifier: "id", displayName: "Mine")
-        ))
+        let model = makeModel(answers: [Self.home: .found, Self.away: .clientCertificateRequired], sent: sent)
+        await model.signIn(to: makeServer(clientCertificate: certificate))
+        #expect(model.state == .signedIn)
+        #expect(sent.logins == [Self.home])
+        let grant = try #require(sent.grants.first)
+        #expect(grant.serverURLs.map(\.absoluteString) == [Self.home])
+    }
+
+    @Test func aServerWhoseEveryAddressNeedsTheCertificateIsRefusedBeforeTheLogin() async {
+        let sent = Sent()
+        let model = makeModel(
+            answers: [Self.home: .clientCertificateRequired, Self.away: .clientCertificateRequired],
+            sent: sent
+        )
+        await model.signIn(to: makeServer(clientCertificate: certificate))
+        #expect(model.state == .ready)
         #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(sent.logins.isEmpty)
         #expect(sent.grants.isEmpty)
+    }
+
+    @Test func aServerThatDoesNotAnswerIsNotSaidToNeedTheCertificate() async {
+        let model = makeModel()
+        await model.signIn(to: makeServer(clientCertificate: certificate))
+        #expect(model.error == .serverUnreachable(serverName: "Test Server"))
+    }
+
+    /// The person asked for their password not to go over a network in the clear.
+    @Test func theLoginIsNotMovedToAnAddressInTheClear() async {
+        let sent = Sent()
+        let model = makeModel(answers: [Self.home: .found, Self.away: .clientCertificateRequired], sent: sent)
+        await model.signIn(to: makeServer(security: .mostSecure, clientCertificate: certificate))
+        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(sent.logins.isEmpty)
+    }
+
+    // MARK: - An address that is entered
+
+    @Test func signsInAtAnAddressThatIsEntered() async throws {
+        let sent = Sent()
+        let model = makeModel(answers: ["http://10.0.0.5:8123": .found], sent: sent)
+        try await model.signIn(toAddress: #require(URL(string: "http://10.0.0.5:8123/lovelace/0")))
+        #expect(model.state == .signedIn)
+        #expect(sent.logins == ["http://10.0.0.5:8123"])
+        let grant = try #require(sent.grants.first)
+        #expect(grant.serverName == "10.0.0.5")
+        #expect(grant.serverURLs.map(\.absoluteString) == ["http://10.0.0.5:8123"])
+    }
+
+    @Test func anAddressWithoutASchemeIsTriedWithBoth() async throws {
+        let sent = Sent()
+        let model = makeModel(answers: ["http://homeassistant.local:8123": .found], sent: sent)
+        try await model.signIn(toAddress: #require(URL(string: "homeassistant.local:8123")))
+        #expect(model.state == .signedIn)
+        #expect(sent.logins == ["http://homeassistant.local:8123"])
+        let secure = try AppleTVSignInModel.candidates(for: #require(URL(string: "10.0.0.5")))
+        #expect(secure.map(\.absoluteString) == ["https://10.0.0.5", "http://10.0.0.5"])
+    }
+
+    @Test func saysWhatIsWrongWithAnAddress() async throws {
+        let sent = Sent()
+        let model = makeModel(answers: [Self.away: .clientCertificateRequired], sent: sent)
+        try await model.signIn(toAddress: #require(URL(string: Self.home)))
+        #expect(model.error == .notFound(address: Self.home))
+        try await model.signIn(toAddress: #require(URL(string: Self.away)))
+        #expect(model.error == .clientCertificateRequired(serverName: "external.example.com"))
+        try await model.signIn(toAddress: #require(URL(string: "http:")))
+        #expect(model.error == .notFound(address: "http:"))
+        #expect(model.state == .ready)
+        #expect(sent.logins.isEmpty)
     }
 }

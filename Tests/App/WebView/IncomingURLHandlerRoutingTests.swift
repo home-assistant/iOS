@@ -302,15 +302,6 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
-    @Test func anAppleTVNeedsAServerToSignInTo() async throws {
-        try await withHarness { harness in
-            Current.servers = FakeServerManager(initial: 0)
-            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
-            #expect(handled)
-            #expect(harness.alerts.first?.message == AppleTVSignInError.noServer.errorDescription)
-        }
-    }
-
     @Test func anUnknownHostShowsAnError() async throws {
         try await withHarness { harness in
             let expectation2 = try harness.handler.handle(url: url("not_a_route"))

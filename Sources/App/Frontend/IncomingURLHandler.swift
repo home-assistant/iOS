@@ -647,9 +647,6 @@ class IncomingURLHandler {
     /// Signs in the Apple TV whose QR code was opened with the system's camera.
     private func signInAppleTV(link: URL) {
         do {
-            guard !Current.servers.all.isEmpty else {
-                throw AppleTVSignInError.noServer
-            }
             let offer = try PairingOffer(link: link.absoluteString)
             presentOverFrontend { frontend in
                 frontend.presentOverlayController(
