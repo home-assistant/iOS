@@ -1,77 +1,92 @@
 import HADashboardPanelsKit
 import Shared
 
-private typealias Words = L10n.NativeHome.Integrations.Bluetooth
-
 extension DashboardBluetoothStrings {
     /// The Bluetooth panel's words in the user's language, from the app's translations.
     static var app: DashboardBluetoothStrings {
         var strings = DashboardBluetoothStrings()
-        strings.title = Words.title
-        strings.adaptersCount = { $0 == 1 ? Words.AdaptersCount.one($0) : Words.AdaptersCount.other($0) }
-        strings.connectionsCount = { $0 == 1 ? Words.ConnectionsCount.one($0) : Words.ConnectionsCount.other($0) }
-        strings.advertisementsCount = { a0 in
-            a0 == 1
-                ? Words.AdvertisementsCount.one(a0)
-                : Words.AdvertisementsCount.other(a0)
-        }
-        strings.statusOnline = Words.statusOnline
-        strings.statusWarning = Words.statusWarning
-        strings.statusOffline = Words.statusOffline
-        strings.connectionsSummary = { Words.connectionsSummary($0, $1) }
-        strings.adapterInfoTitle = Words.adapterInfoTitle
-        strings.myNetwork = Words.myNetwork
-        strings.showMap = Words.showMap
-        strings.advertisements = Words.advertisements
-        strings.connections = Words.connections
-        strings.visualization = Words.visualization
-        strings.disabledByUser = Words.disabledByUser
-        strings.manageIntegration = Words.manageIntegration
-        strings.optionFlow = Words.optionFlow
-        strings.sourceOptionFlow = { Words.sourceOptionFlow($0) }
-        strings.noConnections = Words.noConnections
-        strings.activeConnections = Words.activeConnections
-        strings.noAdvertisementsFound = Words.noAdvertisementsFound
-        strings.noConnectionSlotAllocations = Words.noConnectionSlotAllocations
-        strings.noConnectionSlots = Words.noConnectionSlots
-        strings.noScannerStateAvailable = Words.noScannerStateAvailable
-        strings.scannerStateUnknown = Words.scannerStateUnknown
-        strings.scanningModeNone = Words.scanningModeNone
-        strings.scanningModeActive = Words.scanningModeActive
-        strings.scanningModePassive = Words.scanningModePassive
-        strings.scanningModeActiveLabel = Words.scanningModeActiveLabel
-        strings.scanningModePassiveLabel = Words.scanningModePassiveLabel
-        strings.scanningModeAutoWithCurrent = { Words.scanningModeAutoWithCurrent($0) }
-        strings.scanningModeNoneLabel = Words.scanningModeNoneLabel
-        strings.scannerModeMismatch = { Words.scannerModeMismatch($0, $1, $2) }
-        strings.scannerModeMismatchRemote = Words.scannerModeMismatchRemote
-        strings.scannerModeMismatchUSB = Words.scannerModeMismatchUsb
-        strings.scannerModeMismatchUART = Words.scannerModeMismatchUart
-        strings.address = Words.address
-        strings.name = Words.name
-        strings.source = Words.source
-        strings.rssi = Words.rssi
-        strings.sourceAddress = Words.sourceAddress
-        strings.updated = Words.updated
-        strings.device = Words.device
-        strings.deviceInformation = Words.deviceInformation
-        strings.openDevice = Words.openDevice
-        strings.advertisementData = Words.advertisementData
-        strings.manufacturerData = Words.manufacturerData
-        strings.serviceData = Words.serviceData
-        strings.serviceUUIDs = Words.serviceUuiDs
-        strings.rawAdvertisement = Words.rawAdvertisement
-        strings.copyToClipboard = Words.copyToClipboard
-        strings.area = Words.area
-        strings.scanners = Words.scanners
-        strings.knownDevices = Words.knownDevices
-        strings.unknownDevices = Words.unknownDevices
-        strings.retry = Words.retry
-        strings.unknownError = Words.unknownError
-        strings.enable = Words.enable
-        strings.enableRestartConfirm = Words.enableRestartConfirm
-        strings.enableError = Words.enableError
-        strings.core = Words.core
+        strings.title = FrontendStrings.uiPanelConfigBluetoothTitle
+        strings.adaptersCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothAdaptersCount,
+            ["count": $0]
+        ) }
+        strings.connectionsCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothConnectionsCount,
+            ["count": $0]
+        ) }
+        strings.advertisementsCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothAdvertisementsCount,
+            ["count": $0]
+        ) }
+        strings.statusOnline = FrontendStrings.uiPanelConfigBluetoothStatusOnline
+        strings.statusWarning = FrontendStrings.uiPanelConfigInfraredStatusWarning
+        strings.statusOffline = FrontendStrings.uiPanelConfigBluetoothStatusOffline
+        strings.connectionsSummary = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothConnectionsSummary,
+            ["used": $0, "total": $1]
+        ) }
+        strings.adapterInfoTitle = FrontendStrings.uiPanelConfigBluetoothAdapterInfoTitle
+        strings.myNetwork = FrontendStrings.uiPanelConfigBluetoothMyNetwork
+        strings.showMap = FrontendStrings.uiPanelConfigMqttShowMap
+        strings.advertisements = FrontendStrings.uiPanelConfigBluetoothNavigationAdvertisements
+        strings.connections = FrontendStrings.uiPanelConfigModbusConnections
+        strings.visualization = FrontendStrings.uiPanelConfigBluetoothNavigationVisualization
+        strings.disabledByUser = FrontendStrings.uiPanelConfigBluetoothDisabledByUser
+        strings.manageIntegration = FrontendStrings.uiPanelConfigBluetoothManageIntegration
+        strings.optionFlow = FrontendStrings.uiPanelConfigBluetoothOptionFlow
+        strings.sourceOptionFlow = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothSourceOptionFlow,
+            ["integration": $0]
+        ) }
+        strings.noConnections = FrontendStrings.uiPanelConfigBluetoothNoConnections
+        strings.activeConnections = FrontendStrings.uiPanelConfigBluetoothActiveConnections
+        strings.noAdvertisementsFound = FrontendStrings.uiPanelConfigBluetoothNoAdvertisementsFound
+        strings.noConnectionSlotAllocations = FrontendStrings.uiPanelConfigBluetoothNoConnectionSlotAllocations
+        strings.noConnectionSlots = FrontendStrings.uiPanelConfigBluetoothNoConnectionSlots
+        strings.noScannerStateAvailable = FrontendStrings.uiPanelConfigBluetoothNoScannerStateAvailable
+        strings.scannerStateUnknown = FrontendStrings.uiPanelConfigBluetoothScannerStateUnknown
+        strings.scanningModeNone = FrontendStrings.uiPanelConfigBluetoothScanningModeNone
+        strings.scanningModeActive = FrontendStrings.uiPanelConfigBluetoothScanningModeActive
+        strings.scanningModePassive = FrontendStrings.uiPanelConfigBluetoothScanningModePassive
+        strings.scanningModeActiveLabel = FrontendStrings.uiPanelConfigBluetoothScanningModeActiveLabel
+        strings.scanningModePassiveLabel = FrontendStrings.uiPanelConfigBluetoothScanningModePassiveLabel
+        strings.scanningModeAutoWithCurrent = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothScanningModeAutoWithCurrent,
+            ["current": $0]
+        ) }
+        strings.scanningModeNoneLabel = FrontendStrings.uiPanelConfigBluetoothScanningModeNoneLabel
+        strings.scannerModeMismatch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBluetoothScannerModeMismatch,
+            ["name": $0, "requested": $1, "current": $2]
+        ) }
+        strings.scannerModeMismatchRemote = FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchRemote
+        strings.scannerModeMismatchUSB = FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchUsb
+        strings.scannerModeMismatchUART = FrontendStrings.uiPanelConfigBluetoothScannerModeMismatchUart
+        strings.address = FrontendStrings.uiPanelConfigBluetoothAddress
+        strings.name = FrontendStrings.uiPanelConfigBluetoothName
+        strings.source = FrontendStrings.uiPanelConfigBluetoothSource
+        strings.rssi = FrontendStrings.uiPanelConfigBluetoothRssi
+        strings.sourceAddress = FrontendStrings.uiPanelConfigBluetoothSourceAddress
+        strings.updated = FrontendStrings.uiPanelConfigBluetoothUpdated
+        strings.device = FrontendStrings.uiPanelConfigBluetoothDevice
+        strings.deviceInformation = FrontendStrings.uiPanelConfigBluetoothDeviceInformation
+        strings.openDevice = FrontendStrings.uiPanelConfigBluetoothOpenDevice
+        strings.advertisementData = FrontendStrings.uiPanelConfigBluetoothAdvertisementData
+        strings.manufacturerData = FrontendStrings.uiPanelConfigBluetoothManufacturerData
+        strings.serviceData = FrontendStrings.uiPanelConfigBluetoothServiceData
+        strings.serviceUUIDs = FrontendStrings.uiPanelConfigBluetoothServiceUuids
+        strings.rawAdvertisement = FrontendStrings.uiPanelConfigBluetoothRawAdvertisement
+        strings.copyToClipboard = FrontendStrings.uiPanelConfigAutomationEditorCopyToClipboard
+        strings.area = FrontendStrings.uiComponentsAreaPickerArea
+        strings.scanners = FrontendStrings.uiPanelConfigBluetoothScanners
+        strings.knownDevices = FrontendStrings.uiPanelConfigBluetoothKnownDevices
+        strings.unknownDevices = FrontendStrings.uiPanelConfigBluetoothUnknownDevices
+        strings.retry = FrontendStrings.uiCommonRetry
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
+        strings.enable = FrontendStrings.uiCommonEnable
+        strings.enableRestartConfirm = FrontendStrings.uiPanelConfigIntegrationsConfigEntryEnableRestartConfirm
+        strings.enableError = FrontendStrings.uiPanelConfigIntegrationsConfigEntryDisableError
+        strings.core = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelCore
         return strings
     }
 }

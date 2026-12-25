@@ -23,7 +23,7 @@ strings:
       output: Sources/Shared/Resources/SwiftGen/FrontendStrings.swift
       params:
         publicAccess: true
-        lookupFunction: Current.localized.string
+        lookupFunction: Current.localized.frontendFormat
         enumName: FrontendStrings
 xcassets:
   inputs:

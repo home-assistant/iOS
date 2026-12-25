@@ -1,283 +1,377 @@
 import HADashboardPanelsKit
 import Shared
 
-private typealias Words = L10n.NativeHome.Integrations.Matter
-
 extension DashboardMatterStrings {
     /// The Matter panel's words in the user's language, from the app's translations.
     static var app: DashboardMatterStrings {
         var strings = DashboardMatterStrings()
-        strings.panelThreadPanel = Words.panelThreadPanel
-        strings.panelThreadPanelDescription = Words.panelThreadPanelDescription
-        strings.panelAddDevice = Words.panelAddDevice
-        strings.panelStatusOnline = Words.panelStatusOnline
-        strings.panelStatusOffline = Words.panelStatusOffline
-        strings.panelDevicesOffline = { Words.panelDevicesOffline($0) }
-        strings.panelMyNetworkTitle = Words.panelMyNetworkTitle
-        strings.panelShowMap = Words.panelShowMap
-        strings.panelDevices = { $0 == 1 ? Words.PanelDevices.one($0) : Words.PanelDevices.other($0) }
-        strings.panelDeviceCount = { $0 == 1 ? Words.PanelDeviceCount.one($0) : Words.PanelDeviceCount.other($0) }
-        strings.panelEntityCount = { $0 == 1 ? Words.PanelEntityCount.one($0) : Words.PanelEntityCount.other($0) }
-        strings.panelOptionsTitle = Words.panelOptionsTitle
-        strings.panelOptionsDescription = Words.panelOptionsDescription
-        strings.panelMobileAppCommisioning = Words.panelMobileAppCommisioning
-        strings.panelMobileAppCommisioningDescription = Words.panelMobileAppCommisioningDescription
-        strings.panelMobileAppCommisioningAction = Words.panelMobileAppCommisioningAction
-        strings.panelCommissionDevice = Words.panelCommissionDevice
-        strings.panelCommissionDeviceDescription = Words.panelCommissionDeviceDescription
-        strings.panelCommissionDeviceAction = Words.panelCommissionDeviceAction
-        strings.panelAddSharedDevice = Words.panelAddSharedDevice
-        strings.panelAddSharedDeviceDescription = Words.panelAddSharedDeviceDescription
-        strings.panelAddSharedDeviceAction = Words.panelAddSharedDeviceAction
-        strings.panelSetWifiCredentials = Words.panelSetWifiCredentials
-        strings.panelSetWifiCredentialsDescription = Words.panelSetWifiCredentialsDescription
-        strings.panelSetWifiCredentialsAction = Words.panelSetWifiCredentialsAction
-        strings.panelSetThreadCredentials = Words.panelSetThreadCredentials
-        strings.panelSetThreadCredentialsDescription = Words.panelSetThreadCredentialsDescription
-        strings.panelSetThreadCredentialsAction = Words.panelSetThreadCredentialsAction
-        strings.panelPromptsNetworkNameTitle = Words.panelPromptsNetworkNameTitle
-        strings.panelPromptsNetworkNameInputLabel = Words.panelPromptsNetworkNameInputLabel
-        strings.panelPromptsNetworkNameConfirm = Words.panelPromptsNetworkNameConfirm
-        strings.panelPromptsPasscodeTitle = Words.panelPromptsPasscodeTitle
-        strings.panelPromptsPasscodeInputLabel = Words.panelPromptsPasscodeInputLabel
-        strings.panelPromptsPasscodeConfirm = Words.panelPromptsPasscodeConfirm
-        strings.panelPromptsCommissionDeviceTitle = Words.panelPromptsCommissionDeviceTitle
-        strings.panelPromptsCommissionDeviceInputLabel = Words.panelPromptsCommissionDeviceInputLabel
-        strings.panelPromptsCommissionDeviceConfirm = Words.panelPromptsCommissionDeviceConfirm
-        strings.panelPromptsAddSharedDeviceTitle = Words.panelPromptsAddSharedDeviceTitle
-        strings.panelPromptsAddSharedDeviceInputLabel = Words.panelPromptsAddSharedDeviceInputLabel
-        strings.panelPromptsAddSharedDeviceConfirm = Words.panelPromptsAddSharedDeviceConfirm
-        strings.panelPromptsSetThreadTitle = Words.panelPromptsSetThreadTitle
-        strings.panelPromptsSetThreadInputLabel = Words.panelPromptsSetThreadInputLabel
-        strings.panelPromptsSetThreadConfirm = Words.panelPromptsSetThreadConfirm
-        strings.visualizationHeader = Words.visualizationHeader
-        strings.visualizationRefreshTopology = Words.visualizationRefreshTopology
-        strings.visualizationBorderRouter = Words.visualizationBorderRouter
-        strings.visualizationRouter = Words.visualizationRouter
-        strings.visualizationEndDevice = Words.visualizationEndDevice
-        strings.visualizationWifiAp = Words.visualizationWifiAp
-        strings.visualizationOffline = Words.visualizationOffline
-        strings.visualizationOnline = Words.visualizationOnline
-        strings.visualizationUnknownDevice = Words.visualizationUnknownDevice
-        strings.visualizationUnknownDevices = Words.visualizationUnknownDevices
-        strings.visualizationBridged = Words.visualizationBridged
-        strings.visualizationBridgedDevice = Words.visualizationBridgedDevice
-        strings.visualizationBridgedDevices = Words.visualizationBridgedDevices
-        strings.visualizationShowBridgedDevices = Words.visualizationShowBridgedDevices
-        strings.visualizationHideBridgedDevices = Words.visualizationHideBridgedDevices
-        strings.visualizationBridgedBy = Words.visualizationBridgedBy
-        strings.visualizationNode = { Words.visualizationNode($0) }
-        strings.visualizationNodeId = Words.visualizationNodeId
-        strings.visualizationNetwork = Words.visualizationNetwork
-        strings.visualizationRole = Words.visualizationRole
-        strings.visualizationStatus = Words.visualizationStatus
-        strings.visualizationManufacturer = Words.visualizationManufacturer
-        strings.visualizationModel = Words.visualizationModel
-        strings.visualizationArea = Words.visualizationArea
-        strings.visualizationLastSeen = Words.visualizationLastSeen
-        strings.visualizationViaRouteTable = Words.visualizationViaRouteTable
-        strings.visualizationEmpty = Words.visualizationEmpty
-        strings.visualizationNotSupported = Words.visualizationNotSupported
-        strings.visualizationErrorLoading = { Words.visualizationErrorLoading($0) }
-        strings.visualizationStrengthStrong = Words.visualizationStrengthStrong
-        strings.visualizationStrengthMedium = Words.visualizationStrengthMedium
-        strings.visualizationStrengthWeak = Words.visualizationStrengthWeak
-        strings.visualizationStrengthNone = Words.visualizationStrengthNone
-        strings.visualizationStrengthUnknown = Words.visualizationStrengthUnknown
-        strings.visualizationRolesLeader = Words.visualizationRolesLeader
-        strings.visualizationRolesRouter = Words.visualizationRolesRouter
-        strings.visualizationRolesReed = Words.visualizationRolesReed
-        strings.visualizationRolesEndDevice = Words.visualizationRolesEndDevice
-        strings.visualizationRolesSleepyEndDevice = Words.visualizationRolesSleepyEndDevice
-        strings.visualizationRolesUnassigned = Words.visualizationRolesUnassigned
-        strings.visualizationRolesStation = Words.visualizationRolesStation
-        strings.visualizationRolesAp = Words.visualizationRolesAp
-        strings.networkTypeThread = Words.networkTypeThread
-        strings.networkTypeWifi = Words.networkTypeWifi
-        strings.networkTypeEthernet = Words.networkTypeEthernet
-        strings.networkTypeUnknown = Words.networkTypeUnknown
-        strings.nodeTypeEndDevice = Words.nodeTypeEndDevice
-        strings.nodeTypeSleepyEndDevice = Words.nodeTypeSleepyEndDevice
-        strings.nodeTypeRoutingEndDevice = Words.nodeTypeRoutingEndDevice
-        strings.nodeTypeBridge = Words.nodeTypeBridge
-        strings.nodeTypeUnknown = Words.nodeTypeUnknown
-        strings.deviceInfoMatterInfo = Words.deviceInfoMatterInfo
-        strings.deviceInfoNodeId = Words.deviceInfoNodeId
-        strings.deviceInfoNetworkType = Words.deviceInfoNetworkType
-        strings.deviceInfoNodeType = Words.deviceInfoNodeType
-        strings.deviceInfoNetworkName = Words.deviceInfoNetworkName
-        strings.deviceInfoIpAdresses = Words.deviceInfoIpAdresses
-        strings.deviceInfoMacAddress = Words.deviceInfoMacAddress
-        strings.deviceInfoAvailable = Words.deviceInfoAvailable
-        strings.deviceActionsReinterviewDevice = Words.deviceActionsReinterviewDevice
-        strings.deviceActionsPingDevice = Words.deviceActionsPingDevice
-        strings.deviceActionsOpenCommissioningWindow = Words.deviceActionsOpenCommissioningWindow
-        strings.deviceActionsManageFabrics = Words.deviceActionsManageFabrics
-        strings.deviceActionsManageLock = Words.deviceActionsManageLock
-        strings.deviceActionsViewThreadNetwork = Words.deviceActionsViewThreadNetwork
-        strings.manageFabricsTitle = Words.manageFabricsTitle
-        strings.manageFabricsFabrics = Words.manageFabricsFabrics
-        strings.manageFabricsRemoveFabricConfirmHeader = { Words.manageFabricsRemoveFabricConfirmHeader($0) }
-        strings.manageFabricsRemoveFabricConfirmText = { Words.manageFabricsRemoveFabricConfirmText($0) }
-        strings.manageFabricsRemoveFabricFailedHeader = { Words.manageFabricsRemoveFabricFailedHeader($0) }
-        strings.manageFabricsRemoveFabricFailedText = Words.manageFabricsRemoveFabricFailedText
-        strings.reinterviewNodeTitle = Words.reinterviewNodeTitle
-        strings.reinterviewNodeIntroduction = Words.reinterviewNodeIntroduction
-        strings.reinterviewNodeBatteryDeviceWarning = Words.reinterviewNodeBatteryDeviceWarning
-        strings.reinterviewNodeRunInBackground = Words.reinterviewNodeRunInBackground
-        strings.reinterviewNodeStartReinterview = Words.reinterviewNodeStartReinterview
-        strings.reinterviewNodeInProgress = Words.reinterviewNodeInProgress
-        strings.reinterviewNodeInterviewFailed = Words.reinterviewNodeInterviewFailed
-        strings.reinterviewNodeInterviewComplete = Words.reinterviewNodeInterviewComplete
-        strings.pingNodeTitle = Words.pingNodeTitle
-        strings.pingNodeIntroduction = Words.pingNodeIntroduction
-        strings.pingNodeBatteryDeviceWarning = Words.pingNodeBatteryDeviceWarning
-        strings.pingNodeStartPing = Words.pingNodeStartPing
-        strings.pingNodeInProgress = Words.pingNodeInProgress
-        strings.pingNodePingFailed = Words.pingNodePingFailed
-        strings.pingNodePingComplete = Words.pingNodePingComplete
-        strings.pingNodeNoIpFound = Words.pingNodeNoIpFound
-        strings.openCommissioningWindowTitle = Words.openCommissioningWindowTitle
-        strings.openCommissioningWindowDescription = { Words.openCommissioningWindowDescription($0) }
-        strings.openCommissioningWindowPreventMisuseDescription = Words.openCommissioningWindowPreventMisuseDescription
-        strings.openCommissioningWindowStartCommissioning = Words.openCommissioningWindowStartCommissioning
-        strings.openCommissioningWindowInProgress = Words.openCommissioningWindowInProgress
-        strings.openCommissioningWindowFailed = Words.openCommissioningWindowFailed
-        strings.openCommissioningWindowSuccess = Words.openCommissioningWindowSuccess
-        strings.openCommissioningWindowScanCode = Words.openCommissioningWindowScanCode
+        strings.panelThreadPanel = FrontendStrings.uiPanelConfigMatterPanelThreadPanel
+        strings.panelThreadPanelDescription = FrontendStrings.uiPanelConfigMatterPanelThreadPanelDescription
+        strings.panelAddDevice = FrontendStrings.uiPanelConfigMatterPanelAddDevice
+        strings.panelStatusOnline = FrontendStrings.uiPanelConfigMatterPanelStatusOnline
+        strings.panelStatusOffline = FrontendStrings.uiPanelConfigMatterPanelStatusOffline
+        strings.panelDevicesOffline = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterPanelDevicesOffline,
+            ["count": $0]
+        ) }
+        strings.panelMyNetworkTitle = FrontendStrings.uiPanelConfigMatterPanelMyNetworkTitle
+        strings.panelShowMap = FrontendStrings.uiPanelConfigBluetoothShowMap
+        strings
+            .panelDevices = { FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelDevices, ["count": $0]) }
+        strings.panelDeviceCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterPanelDeviceCount,
+            ["count": $0]
+        ) }
+        strings.panelEntityCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterPanelEntityCount,
+            ["count": $0]
+        ) }
+        strings.panelOptionsTitle = FrontendStrings.uiPanelConfigMatterPanelOptionsTitle
+        strings.panelOptionsDescription = FrontendStrings.uiPanelConfigMatterPanelOptionsDescription
+        strings.panelMobileAppCommisioning = FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioning
+        strings.panelMobileAppCommisioningDescription = FrontendStrings
+            .uiPanelConfigMatterPanelMobileAppCommisioningDescription
+        strings.panelMobileAppCommisioningAction = FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioningAction
+        strings.panelCommissionDevice = FrontendStrings.uiPanelConfigMatterPanelCommissionDevice
+        strings.panelCommissionDeviceDescription = FrontendStrings.uiPanelConfigMatterPanelCommissionDeviceDescription
+        strings.panelCommissionDeviceAction = FrontendStrings.uiPanelConfigMatterPanelCommissionDeviceAction
+        strings.panelAddSharedDevice = FrontendStrings.uiPanelConfigMatterPanelAddSharedDevice
+        strings.panelAddSharedDeviceDescription = FrontendStrings.uiPanelConfigMatterPanelAddSharedDeviceDescription
+        strings.panelAddSharedDeviceAction = FrontendStrings.uiPanelConfigMatterPanelAddSharedDeviceAction
+        strings.panelSetWifiCredentials = FrontendStrings.uiPanelConfigMatterPanelSetWifiCredentials
+        strings.panelSetWifiCredentialsDescription = FrontendStrings
+            .uiPanelConfigMatterPanelSetWifiCredentialsDescription
+        strings.panelSetWifiCredentialsAction = FrontendStrings.uiPanelConfigMatterPanelSetWifiCredentialsAction
+        strings.panelSetThreadCredentials = FrontendStrings.uiPanelConfigMatterPanelSetThreadCredentials
+        strings.panelSetThreadCredentialsDescription = FrontendStrings
+            .uiPanelConfigMatterPanelSetThreadCredentialsDescription
+        strings.panelSetThreadCredentialsAction = FrontendStrings.uiPanelConfigMatterPanelSetThreadCredentialsAction
+        strings.panelPromptsNetworkNameTitle = FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameTitle
+        strings.panelPromptsNetworkNameInputLabel = FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameInputLabel
+        strings.panelPromptsNetworkNameConfirm = FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameConfirm
+        strings.panelPromptsPasscodeTitle = FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeTitle
+        strings.panelPromptsPasscodeInputLabel = FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeInputLabel
+        strings.panelPromptsPasscodeConfirm = FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeConfirm
+        strings.panelPromptsCommissionDeviceTitle = FrontendStrings.uiPanelConfigMatterPanelPromptsCommissionDeviceTitle
+        strings.panelPromptsCommissionDeviceInputLabel = FrontendStrings
+            .uiPanelConfigMatterPanelPromptsCommissionDeviceInputLabel
+        strings.panelPromptsCommissionDeviceConfirm = FrontendStrings
+            .uiPanelConfigMatterPanelPromptsCommissionDeviceConfirm
+        strings.panelPromptsAddSharedDeviceTitle = FrontendStrings.uiPanelConfigMatterPanelPromptsAddSharedDeviceTitle
+        strings.panelPromptsAddSharedDeviceInputLabel = FrontendStrings
+            .uiPanelConfigMatterPanelPromptsAddSharedDeviceInputLabel
+        strings.panelPromptsAddSharedDeviceConfirm = FrontendStrings
+            .uiPanelConfigMatterPanelPromptsAddSharedDeviceConfirm
+        strings.panelPromptsSetThreadTitle = FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadTitle
+        strings.panelPromptsSetThreadInputLabel = FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadInputLabel
+        strings.panelPromptsSetThreadConfirm = FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadConfirm
+        strings.visualizationHeader = FrontendStrings.uiPanelConfigMatterVisualizationHeader
+        strings.visualizationRefreshTopology = FrontendStrings.uiPanelConfigMatterVisualizationRefreshTopology
+        strings.visualizationBorderRouter = FrontendStrings.uiPanelConfigMatterVisualizationBorderRouter
+        strings.visualizationRouter = FrontendStrings.uiPanelConfigMatterVisualizationRouter
+        strings.visualizationEndDevice = FrontendStrings.uiPanelConfigMatterVisualizationEndDevice
+        strings.visualizationWifiAp = FrontendStrings.uiPanelConfigMatterVisualizationWifiAp
+        strings.visualizationOffline = FrontendStrings.uiPanelConfigMatterVisualizationOffline
+        strings.visualizationOnline = FrontendStrings.uiPanelConfigMatterVisualizationOnline
+        strings.visualizationUnknownDevice = FrontendStrings.uiPanelConfigMatterVisualizationUnknownDevice
+        strings.visualizationUnknownDevices = FrontendStrings.uiPanelConfigMatterVisualizationUnknownDevices
+        strings.visualizationBridged = FrontendStrings.uiPanelConfigMatterVisualizationBridged
+        strings.visualizationBridgedDevice = FrontendStrings.uiPanelConfigMatterVisualizationBridgedDevice
+        strings.visualizationBridgedDevices = FrontendStrings.uiPanelConfigMatterVisualizationBridgedDevices
+        strings.visualizationShowBridgedDevices = FrontendStrings.uiPanelConfigMatterVisualizationShowBridgedDevices
+        strings.visualizationHideBridgedDevices = FrontendStrings.uiPanelConfigMatterVisualizationHideBridgedDevices
+        strings.visualizationBridgedBy = FrontendStrings.uiPanelConfigIntegrationsConfigEntryVia
+        strings.visualizationNode = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterVisualizationNode,
+            ["node_id": $0]
+        ) }
+        strings.visualizationNodeId = FrontendStrings.uiPanelConfigMatterVisualizationNodeId
+        strings.visualizationNetwork = FrontendStrings.uiPanelConfigMatterVisualizationNetwork
+        strings.visualizationRole = FrontendStrings.uiPanelConfigMatterVisualizationRole
+        strings.visualizationStatus = FrontendStrings.uiPanelConfigMatterVisualizationStatus
+        strings.visualizationManufacturer = FrontendStrings.uiPanelConfigMatterVisualizationManufacturer
+        strings.visualizationModel = FrontendStrings.uiPanelConfigMatterVisualizationModel
+        strings.visualizationArea = FrontendStrings.uiPanelConfigMatterVisualizationArea
+        strings.visualizationLastSeen = FrontendStrings.uiPanelConfigMatterVisualizationLastSeen
+        strings.visualizationViaRouteTable = FrontendStrings.uiPanelConfigMatterVisualizationViaRouteTable
+        strings.visualizationEmpty = FrontendStrings.uiPanelConfigMatterVisualizationEmpty
+        strings.visualizationNotSupported = FrontendStrings.uiPanelConfigMatterVisualizationNotSupported
+        strings.visualizationErrorLoading = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterVisualizationErrorLoading,
+            ["error": $0]
+        ) }
+        strings.visualizationStrengthStrong = FrontendStrings.uiPanelConfigMatterVisualizationStrengthStrong
+        strings.visualizationStrengthMedium = FrontendStrings.uiPanelConfigMatterVisualizationStrengthMedium
+        strings.visualizationStrengthWeak = FrontendStrings.uiPanelConfigMatterVisualizationStrengthWeak
+        strings.visualizationStrengthNone = FrontendStrings.uiPanelConfigMatterVisualizationStrengthNone
+        strings.visualizationStrengthUnknown = FrontendStrings.uiPanelConfigMatterVisualizationStrengthUnknown
+        strings.visualizationRolesLeader = FrontendStrings.uiPanelConfigMatterVisualizationRolesLeader
+        strings.visualizationRolesRouter = FrontendStrings.uiPanelConfigMatterVisualizationRolesRouter
+        strings.visualizationRolesReed = FrontendStrings.uiPanelConfigMatterVisualizationRolesReed
+        strings.visualizationRolesEndDevice = FrontendStrings.uiPanelConfigMatterVisualizationRolesEndDevice
+        strings.visualizationRolesSleepyEndDevice = FrontendStrings.uiPanelConfigMatterVisualizationRolesSleepyEndDevice
+        strings.visualizationRolesUnassigned = FrontendStrings.uiPanelConfigMatterVisualizationRolesUnassigned
+        strings.visualizationRolesStation = FrontendStrings.uiPanelConfigMatterVisualizationRolesStation
+        strings.visualizationRolesAp = FrontendStrings.uiPanelConfigMatterVisualizationRolesAp
+        strings.networkTypeThread = FrontendStrings.uiPanelConfigMatterNetworkTypeThread
+        strings.networkTypeWifi = FrontendStrings.uiPanelConfigMatterNetworkTypeWifi
+        strings.networkTypeEthernet = FrontendStrings.uiPanelConfigMatterNetworkTypeEthernet
+        strings.networkTypeUnknown = FrontendStrings.uiPanelConfigMatterNetworkTypeUnknown
+        strings.nodeTypeEndDevice = FrontendStrings.uiPanelConfigMatterNodeTypeEndDevice
+        strings.nodeTypeSleepyEndDevice = FrontendStrings.uiPanelConfigMatterNodeTypeSleepyEndDevice
+        strings.nodeTypeRoutingEndDevice = FrontendStrings.uiPanelConfigMatterNodeTypeRoutingEndDevice
+        strings.nodeTypeBridge = FrontendStrings.uiPanelConfigMatterNodeTypeBridge
+        strings.nodeTypeUnknown = FrontendStrings.uiPanelConfigMatterNodeTypeUnknown
+        strings.deviceInfoMatterInfo = FrontendStrings.uiPanelConfigMatterDeviceInfoMatterInfo
+        strings.deviceInfoNodeId = FrontendStrings.uiPanelConfigMatterDeviceInfoNodeId
+        strings.deviceInfoNetworkType = FrontendStrings.uiPanelConfigMatterDeviceInfoNetworkType
+        strings.deviceInfoNodeType = FrontendStrings.uiPanelConfigMatterDeviceInfoNodeType
+        strings.deviceInfoNetworkName = FrontendStrings.uiPanelConfigMatterDeviceInfoNetworkName
+        strings.deviceInfoIpAdresses = FrontendStrings.uiPanelConfigMatterDeviceInfoIpAdresses
+        strings.deviceInfoMacAddress = FrontendStrings.uiPanelConfigMatterDeviceInfoMacAddress
+        strings.deviceInfoAvailable = FrontendStrings.uiPanelConfigMatterDeviceInfoAvailable
+        strings.deviceActionsReinterviewDevice = FrontendStrings.uiPanelConfigMatterDeviceActionsReinterviewDevice
+        strings.deviceActionsPingDevice = FrontendStrings.uiPanelConfigMatterDeviceActionsPingDevice
+        strings.deviceActionsOpenCommissioningWindow = FrontendStrings
+            .uiPanelConfigMatterDeviceActionsOpenCommissioningWindow
+        strings.deviceActionsManageFabrics = FrontendStrings.uiPanelConfigMatterDeviceActionsManageFabrics
+        strings.deviceActionsManageLock = FrontendStrings.uiPanelConfigMatterDeviceActionsManageLock
+        strings.deviceActionsViewThreadNetwork = FrontendStrings.uiPanelConfigMatterDeviceActionsViewThreadNetwork
+        strings.manageFabricsTitle = FrontendStrings.uiPanelConfigMatterManageFabricsTitle
+        strings.manageFabricsFabrics = FrontendStrings.uiPanelConfigMatterManageFabricsFabrics
+        strings.manageFabricsRemoveFabricConfirmHeader = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricConfirmHeader,
+            ["fabric": $0]
+        ) }
+        strings.manageFabricsRemoveFabricConfirmText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricConfirmText,
+            ["fabric": $0]
+        ) }
+        strings.manageFabricsRemoveFabricFailedHeader = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricFailedHeader,
+            ["fabric": $0]
+        ) }
+        strings.manageFabricsRemoveFabricFailedText = FrontendStrings
+            .uiPanelConfigMatterManageFabricsRemoveFabricFailedText
+        strings.reinterviewNodeTitle = FrontendStrings.uiPanelConfigMatterReinterviewNodeTitle
+        strings.reinterviewNodeIntroduction = FrontendStrings.uiPanelConfigMatterReinterviewNodeIntroduction
+        strings.reinterviewNodeBatteryDeviceWarning = FrontendStrings
+            .uiPanelConfigMatterReinterviewNodeBatteryDeviceWarning
+        strings.reinterviewNodeRunInBackground = FrontendStrings.uiPanelConfigMatterReinterviewNodeRunInBackground
+        strings.reinterviewNodeStartReinterview = FrontendStrings.uiPanelConfigMatterReinterviewNodeStartReinterview
+        strings.reinterviewNodeInProgress = FrontendStrings.uiPanelConfigMatterReinterviewNodeInProgress
+        strings.reinterviewNodeInterviewFailed = FrontendStrings.uiPanelConfigMatterReinterviewNodeInterviewFailed
+        strings.reinterviewNodeInterviewComplete = FrontendStrings.uiPanelConfigMatterReinterviewNodeInterviewComplete
+        strings.pingNodeTitle = FrontendStrings.uiPanelConfigMatterPingNodeTitle
+        strings.pingNodeIntroduction = FrontendStrings.uiPanelConfigMatterPingNodeIntroduction
+        strings.pingNodeBatteryDeviceWarning = FrontendStrings.uiPanelConfigMatterPingNodeBatteryDeviceWarning
+        strings.pingNodeStartPing = FrontendStrings.uiPanelConfigMatterPingNodeStartPing
+        strings.pingNodeInProgress = FrontendStrings.uiPanelConfigMatterPingNodeInProgress
+        strings.pingNodePingFailed = FrontendStrings.uiPanelConfigMatterPingNodePingFailed
+        strings.pingNodePingComplete = FrontendStrings.uiPanelConfigMatterPingNodePingComplete
+        strings.pingNodeNoIpFound = FrontendStrings.uiPanelConfigMatterPingNodeNoIpFound
+        strings.openCommissioningWindowTitle = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowTitle
+        strings.openCommissioningWindowDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowDescription,
+            ["startCommissioning": $0]
+        ) }
+        strings.openCommissioningWindowPreventMisuseDescription = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowPreventMisuseDescription
+        strings.openCommissioningWindowStartCommissioning = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowStartCommissioning
+        strings.openCommissioningWindowInProgress = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowInProgress
+        strings.openCommissioningWindowFailed = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowFailed
+        strings.openCommissioningWindowSuccess = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowSuccess
+        strings.openCommissioningWindowScanCode = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowScanCode
         strings.openCommissioningWindowScanCodeAddToAppleHome =
-            { Words.openCommissioningWindowScanCodeAddToAppleHome($0) }
-        strings.openCommissioningWindowScanCodeShareWithApp = { Words.openCommissioningWindowScanCodeShareWithApp($0) }
-        strings.openCommissioningWindowCopyCode = Words.openCommissioningWindowCopyCode
-        strings.openCommissioningWindowAddToAppleHome = Words.openCommissioningWindowAddToAppleHome
-        strings.openCommissioningWindowShareWithApp = Words.openCommissioningWindowShareWithApp
-        strings.openCommissioningWindowShareFailed = Words.openCommissioningWindowShareFailed
-        strings.openCommissioningWindowShareExpired = Words.openCommissioningWindowShareExpired
-        strings.openCommissioningWindowNewCode = Words.openCommissioningWindowNewCode
-        strings.lockManage = Words.lockManage
-        strings.lockDialogTitle = Words.lockDialogTitle
-        strings.lockUsersTitle = Words.lockUsersTitle
-        strings.lockUsersAdd = Words.lockUsersAdd
-        strings.lockUsersEdit = Words.lockUsersEdit
-        strings.lockUsersDelete = Words.lockUsersDelete
-        strings.lockUsersName = Words.lockUsersName
-        strings.lockUsersStatus = Words.lockUsersStatus
-        strings.lockUsersType = Words.lockUsersType
-        strings.lockUsersCredentialRule = Words.lockUsersCredentialRule
-        strings.lockUsersCredentials = Words.lockUsersCredentials
-        strings.lockUsersNoUsers = Words.lockUsersNoUsers
-        strings.lockUsersUserStatusAvailable = Words.lockUsersUserStatusAvailable
-        strings.lockUsersUserStatusOccupiedEnabled = Words.lockUsersUserStatusOccupiedEnabled
-        strings.lockUsersUserStatusOccupiedDisabled = Words.lockUsersUserStatusOccupiedDisabled
-        strings.lockUsersUserTypeUnrestrictedUser = Words.lockUsersUserTypeUnrestrictedUser
-        strings.lockUsersUserTypeYearDayScheduleUser = Words.lockUsersUserTypeYearDayScheduleUser
-        strings.lockUsersUserTypeWeekDayScheduleUser = Words.lockUsersUserTypeWeekDayScheduleUser
-        strings.lockUsersUserTypeProgrammingUser = Words.lockUsersUserTypeProgrammingUser
-        strings.lockUsersUserTypeNonAccessUser = Words.lockUsersUserTypeNonAccessUser
-        strings.lockUsersUserTypeForcedUser = Words.lockUsersUserTypeForcedUser
-        strings.lockUsersUserTypeDisposableUser = Words.lockUsersUserTypeDisposableUser
-        strings.lockUsersUserTypeExpiringUser = Words.lockUsersUserTypeExpiringUser
-        strings.lockUsersUserTypeScheduleRestrictedUser = Words.lockUsersUserTypeScheduleRestrictedUser
-        strings.lockUsersUserTypeRemoteOnlyUser = Words.lockUsersUserTypeRemoteOnlyUser
-        strings.lockUsersCredentialRulesSingle = Words.lockUsersCredentialRulesSingle
-        strings.lockUsersCredentialRulesDual = Words.lockUsersCredentialRulesDual
-        strings.lockUsersCredentialRulesTri = Words.lockUsersCredentialRulesTri
-        strings.lockUsersUserTypesUnrestrictedUserLabel = Words.lockUsersUserTypesUnrestrictedUserLabel
-        strings.lockUsersUserTypesUnrestrictedUserDescription = Words.lockUsersUserTypesUnrestrictedUserDescription
-        strings.lockUsersUserTypesDisposableUserLabel = Words.lockUsersUserTypesDisposableUserLabel
-        strings.lockUsersUserTypesDisposableUserDescription = Words.lockUsersUserTypesDisposableUserDescription
-        strings.lockCredentialsAdd = Words.lockCredentialsAdd
-        strings.lockCredentialsEdit = Words.lockCredentialsEdit
-        strings.lockCredentialsDelete = Words.lockCredentialsDelete
-        strings.lockCredentialsType = Words.lockCredentialsType
-        strings.lockCredentialsData = Words.lockCredentialsData
-        strings.lockCredentialsPin = Words.lockCredentialsPin
-        strings.lockCredentialsTypesPin = Words.lockCredentialsTypesPin
-        strings.lockCredentialsTypesRfid = Words.lockCredentialsTypesRfid
-        strings.lockCredentialsTypesFingerprint = Words.lockCredentialsTypesFingerprint
-        strings.lockCredentialsTypesFingerVein = Words.lockCredentialsTypesFingerVein
-        strings.lockCredentialsTypesFace = Words.lockCredentialsTypesFace
-        strings.lockCredentialsTypesAliroCredential = Words.lockCredentialsTypesAliroCredential
-        strings.lockCredentialsTypesAliroEvictable = Words.lockCredentialsTypesAliroEvictable
-        strings.lockCredentialsTypesAliroNonEvictable = Words.lockCredentialsTypesAliroNonEvictable
-        strings.lockEventsTitle = Words.lockEventsTitle
-        strings.lockEventsTypesLock = Words.lockEventsTypesLock
-        strings.lockEventsTypesUnlock = Words.lockEventsTypesUnlock
-        strings.lockEventsTypesLockJammed = Words.lockEventsTypesLockJammed
-        strings.lockEventsTypesLockFailure = Words.lockEventsTypesLockFailure
-        strings.lockEventsTypesInvalidPin = Words.lockEventsTypesInvalidPin
-        strings.lockEventsSourcesManual = Words.lockEventsSourcesManual
-        strings.lockEventsSourcesPin = Words.lockEventsSourcesPin
-        strings.lockEventsSourcesRemote = Words.lockEventsSourcesRemote
-        strings.lockEventsSourcesAuto = Words.lockEventsSourcesAuto
-        strings.lockEventsNoEvents = Words.lockEventsNoEvents
-        strings.lockErrorsLoadFailed = Words.lockErrorsLoadFailed
-        strings.lockErrorsSaveFailed = Words.lockErrorsSaveFailed
-        strings.lockErrorsNotSupported = Words.lockErrorsNotSupported
-        strings.lockErrorsNoUserManagement = Words.lockErrorsNoUserManagement
-        strings.lockErrorsPinNotSupported = Words.lockErrorsPinNotSupported
-        strings.lockErrorsNoCredentialTypesSupported = Words.lockErrorsNoCredentialTypesSupported
-        strings.lockErrorsLearnMore = Words.lockErrorsLearnMore
-        strings.lockErrorsUserNotFound = Words.lockErrorsUserNotFound
-        strings.lockErrorsNameRequired = Words.lockErrorsNameRequired
-        strings.lockErrorsPinRequired = Words.lockErrorsPinRequired
-        strings.lockErrorsPinLength = { Words.lockErrorsPinLength($0, $1) }
-        strings.lockErrorsPinDigitsOnly = Words.lockErrorsPinDigitsOnly
-        strings.lockErrorsPinPlaceholder = { Words.lockErrorsPinPlaceholder($0, $1) }
-        strings.lockConfirmDeleteUser = { Words.lockConfirmDeleteUser($0) }
-        strings.lockConfirmDeleteCredential = Words.lockConfirmDeleteCredential
-        strings.addDeviceAddDevice = Words.addDeviceAddDevice
-        strings.addDeviceAddDeviceFailed = Words.addDeviceAddDeviceFailed
-        strings.addDeviceCommissioningHeader = Words.addDeviceCommissioningHeader
-        strings.addDeviceCommissioningNote = Words.addDeviceCommissioningNote
-        strings.addDeviceMainHeader = Words.addDeviceMainHeader
-        strings.addDeviceMainQuestion = Words.addDeviceMainQuestion
-        strings.addDeviceMainAnswerNew = Words.addDeviceMainAnswerNew
-        strings.addDeviceMainAnswerNewDescription = Words.addDeviceMainAnswerNewDescription
-        strings.addDeviceMainAnswerExisting = Words.addDeviceMainAnswerExisting
-        strings.addDeviceMainAnswerExistingDescription = Words.addDeviceMainAnswerExistingDescription
-        strings.addDeviceNewHeader = Words.addDeviceNewHeader
-        strings.addDeviceNewNote = Words.addDeviceNewNote
-        strings.addDeviceNewDownloadApp = Words.addDeviceNewDownloadApp
-        strings.addDeviceNewPlaystore = Words.addDeviceNewPlaystore
-        strings.addDeviceNewAppstore = Words.addDeviceNewAppstore
-        strings.addDeviceExistingHeader = Words.addDeviceExistingHeader
-        strings.addDeviceExistingQuestion = Words.addDeviceExistingQuestion
-        strings.addDeviceExistingAnswerGoogleHome = Words.addDeviceExistingAnswerGoogleHome
-        strings.addDeviceExistingAnswerAppleHome = Words.addDeviceExistingAnswerAppleHome
-        strings.addDeviceExistingAnswerGeneric = Words.addDeviceExistingAnswerGeneric
-        strings.addDeviceGoogleHomeHeader = Words.addDeviceGoogleHomeHeader
-        strings.addDeviceGoogleHomeStep1 = Words.addDeviceGoogleHomeStep1
-        strings.addDeviceGoogleHomeStep2 = { Words.addDeviceGoogleHomeStep2($0) }
-        strings.addDeviceGoogleHomeStep3 = { Words.addDeviceGoogleHomeStep3($0, $1) }
-        strings.addDeviceGoogleHomeLinkedMatterAppsServices = Words.addDeviceGoogleHomeLinkedMatterAppsServices
-        strings.addDeviceGoogleHomeLinkAppsServices = Words.addDeviceGoogleHomeLinkAppsServices
-        strings.addDeviceGoogleHomeNoHomeAssistant = Words.addDeviceGoogleHomeNoHomeAssistant
-        strings.addDeviceGoogleHomeRedirect = Words.addDeviceGoogleHomeRedirect
-        strings.addDeviceGoogleHomeFallbackHeader = Words.addDeviceGoogleHomeFallbackHeader
-        strings.addDeviceGoogleHomeFallbackStep1 = Words.addDeviceGoogleHomeFallbackStep1
-        strings.addDeviceGoogleHomeFallbackStep2 = { Words.addDeviceGoogleHomeFallbackStep2($0) }
-        strings.addDeviceGoogleHomeFallbackStep3 = { Words.addDeviceGoogleHomeFallbackStep3($0, $1) }
+            { FrontendStrings.format(
+                FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowScanCodeAddToAppleHome,
+                ["button": $0]
+            ) }
+        strings.openCommissioningWindowScanCodeShareWithApp = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowScanCodeShareWithApp,
+            ["button": $0]
+        ) }
+        strings.openCommissioningWindowCopyCode = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowCopyCode
+        strings.openCommissioningWindowAddToAppleHome = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowAddToAppleHome
+        strings.openCommissioningWindowShareWithApp = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowShareWithApp
+        strings.openCommissioningWindowShareFailed = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowShareFailed
+        strings.openCommissioningWindowShareExpired = FrontendStrings
+            .uiPanelConfigMatterOpenCommissioningWindowShareExpired
+        strings.openCommissioningWindowNewCode = FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowNewCode
+        strings.lockManage = FrontendStrings.uiPanelConfigMatterLockManage
+        strings.lockDialogTitle = FrontendStrings.uiPanelConfigMatterLockDialogTitle
+        strings.lockUsersTitle = FrontendStrings.uiPanelConfigMatterLockUsersTitle
+        strings.lockUsersAdd = FrontendStrings.uiPanelConfigMatterLockUsersAdd
+        strings.lockUsersEdit = FrontendStrings.uiPanelConfigMatterLockUsersEdit
+        strings.lockUsersDelete = FrontendStrings.uiPanelConfigMatterLockUsersDelete
+        strings.lockUsersName = FrontendStrings.uiPanelConfigMatterLockUsersName
+        strings.lockUsersStatus = FrontendStrings.uiPanelConfigMatterLockUsersStatus
+        strings.lockUsersType = FrontendStrings.uiPanelConfigMatterLockUsersType
+        strings.lockUsersCredentialRule = FrontendStrings.uiPanelConfigMatterLockUsersCredentialRule
+        strings.lockUsersCredentials = FrontendStrings.uiPanelConfigMatterLockUsersCredentials
+        strings.lockUsersNoUsers = FrontendStrings.uiPanelConfigMatterLockUsersNoUsers
+        strings.lockUsersUserStatusAvailable = FrontendStrings.uiPanelConfigMatterLockUsersUserStatusAvailable
+        strings.lockUsersUserStatusOccupiedEnabled = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserStatusOccupiedEnabled
+        strings.lockUsersUserStatusOccupiedDisabled = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserStatusOccupiedDisabled
+        strings.lockUsersUserTypeUnrestrictedUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeUnrestrictedUser
+        strings.lockUsersUserTypeYearDayScheduleUser = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypeYearDayScheduleUser
+        strings.lockUsersUserTypeWeekDayScheduleUser = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypeWeekDayScheduleUser
+        strings.lockUsersUserTypeProgrammingUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeProgrammingUser
+        strings.lockUsersUserTypeNonAccessUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeNonAccessUser
+        strings.lockUsersUserTypeForcedUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeForcedUser
+        strings.lockUsersUserTypeDisposableUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeDisposableUser
+        strings.lockUsersUserTypeExpiringUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeExpiringUser
+        strings.lockUsersUserTypeScheduleRestrictedUser = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypeScheduleRestrictedUser
+        strings.lockUsersUserTypeRemoteOnlyUser = FrontendStrings.uiPanelConfigMatterLockUsersUserTypeRemoteOnlyUser
+        strings.lockUsersCredentialRulesSingle = FrontendStrings.uiPanelConfigMatterLockUsersCredentialRulesSingle
+        strings.lockUsersCredentialRulesDual = FrontendStrings.uiPanelConfigMatterLockUsersCredentialRulesDual
+        strings.lockUsersCredentialRulesTri = FrontendStrings.uiPanelConfigMatterLockUsersCredentialRulesTri
+        strings.lockUsersUserTypesUnrestrictedUserLabel = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypesUnrestrictedUserLabel
+        strings.lockUsersUserTypesUnrestrictedUserDescription = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypesUnrestrictedUserDescription
+        strings.lockUsersUserTypesDisposableUserLabel = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypesDisposableUserLabel
+        strings.lockUsersUserTypesDisposableUserDescription = FrontendStrings
+            .uiPanelConfigMatterLockUsersUserTypesDisposableUserDescription
+        strings.lockCredentialsAdd = FrontendStrings.uiPanelConfigMatterLockCredentialsAdd
+        strings.lockCredentialsEdit = FrontendStrings.uiPanelConfigMatterLockCredentialsEdit
+        strings.lockCredentialsDelete = FrontendStrings.uiPanelConfigMatterLockCredentialsDelete
+        strings.lockCredentialsType = FrontendStrings.uiPanelConfigMatterLockCredentialsType
+        strings.lockCredentialsData = FrontendStrings.uiPanelConfigMatterLockCredentialsData
+        strings.lockCredentialsPin = FrontendStrings.uiPanelConfigMatterLockCredentialsPin
+        strings.lockCredentialsTypesPin = FrontendStrings.uiPanelConfigMatterLockCredentialsTypesPin
+        strings.lockCredentialsTypesRfid = FrontendStrings.uiPanelConfigMatterLockCredentialsTypesRfid
+        strings.lockCredentialsTypesFingerprint = FrontendStrings.uiPanelConfigMatterLockCredentialsTypesFingerprint
+        strings.lockCredentialsTypesFingerVein = FrontendStrings.uiPanelConfigMatterLockCredentialsTypesFingerVein
+        strings.lockCredentialsTypesFace = FrontendStrings.uiPanelConfigMatterLockCredentialsTypesFace
+        strings.lockCredentialsTypesAliroCredential = FrontendStrings
+            .uiPanelConfigMatterLockCredentialsTypesAliroCredential
+        strings.lockCredentialsTypesAliroEvictable = FrontendStrings
+            .uiPanelConfigMatterLockCredentialsTypesAliroEvictable
+        strings.lockCredentialsTypesAliroNonEvictable = FrontendStrings
+            .uiPanelConfigMatterLockCredentialsTypesAliroNonEvictable
+        strings.lockEventsTitle = FrontendStrings.uiPanelConfigMatterLockEventsTitle
+        strings.lockEventsTypesLock = FrontendStrings.uiPanelConfigMatterLockEventsTypesLock
+        strings.lockEventsTypesUnlock = FrontendStrings.uiPanelConfigMatterLockEventsTypesUnlock
+        strings.lockEventsTypesLockJammed = FrontendStrings.uiPanelConfigMatterLockEventsTypesLockJammed
+        strings.lockEventsTypesLockFailure = FrontendStrings.uiPanelConfigMatterLockEventsTypesLockFailure
+        strings.lockEventsTypesInvalidPin = FrontendStrings.uiPanelConfigMatterLockEventsTypesInvalidPin
+        strings.lockEventsSourcesManual = FrontendStrings.uiPanelConfigMatterLockEventsSourcesManual
+        strings.lockEventsSourcesPin = FrontendStrings.uiPanelConfigMatterLockEventsSourcesPin
+        strings.lockEventsSourcesRemote = FrontendStrings.uiPanelConfigMatterLockEventsSourcesRemote
+        strings.lockEventsSourcesAuto = FrontendStrings.uiPanelConfigMatterLockEventsSourcesAuto
+        strings.lockEventsNoEvents = FrontendStrings.uiPanelConfigMatterLockEventsNoEvents
+        strings.lockErrorsLoadFailed = FrontendStrings.uiPanelConfigMatterLockErrorsLoadFailed
+        strings.lockErrorsSaveFailed = FrontendStrings.uiPanelConfigMatterLockErrorsSaveFailed
+        strings.lockErrorsNotSupported = FrontendStrings.uiPanelConfigMatterLockErrorsNotSupported
+        strings.lockErrorsNoUserManagement = FrontendStrings.uiPanelConfigMatterLockErrorsNoUserManagement
+        strings.lockErrorsPinNotSupported = FrontendStrings.uiPanelConfigMatterLockErrorsPinNotSupported
+        strings.lockErrorsNoCredentialTypesSupported = FrontendStrings
+            .uiPanelConfigMatterLockErrorsNoCredentialTypesSupported
+        strings.lockErrorsLearnMore = FrontendStrings.uiPanelConfigMatterLockErrorsLearnMore
+        strings.lockErrorsUserNotFound = FrontendStrings.uiPanelConfigMatterLockErrorsUserNotFound
+        strings.lockErrorsNameRequired = FrontendStrings.uiPanelConfigMatterLockErrorsNameRequired
+        strings.lockErrorsPinRequired = FrontendStrings.uiPanelConfigMatterLockErrorsPinRequired
+        strings.lockErrorsPinLength = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterLockErrorsPinLength,
+            ["min": $0, "max": $1]
+        ) }
+        strings.lockErrorsPinDigitsOnly = FrontendStrings.uiPanelConfigMatterLockErrorsPinDigitsOnly
+        strings.lockErrorsPinPlaceholder = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterLockErrorsPinPlaceholder,
+            ["min": $0, "max": $1]
+        ) }
+        strings.lockConfirmDeleteUser = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterLockConfirmDeleteUser,
+            ["name": $0]
+        ) }
+        strings.lockConfirmDeleteCredential = FrontendStrings.uiPanelConfigMatterLockConfirmDeleteCredential
+        strings.addDeviceAddDevice = FrontendStrings.uiDialogsMatterAddDeviceAddDevice
+        strings.addDeviceAddDeviceFailed = FrontendStrings.uiDialogsMatterAddDeviceAddDeviceFailed
+        strings.addDeviceCommissioningHeader = FrontendStrings.uiDialogsMatterAddDeviceCommissioningHeader
+        strings.addDeviceCommissioningNote = FrontendStrings.uiDialogsMatterAddDeviceCommissioningNote
+        strings.addDeviceMainHeader = FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        strings.addDeviceMainQuestion = FrontendStrings.uiDialogsMatterAddDeviceMainQuestion
+        strings.addDeviceMainAnswerNew = FrontendStrings.uiDialogsMatterAddDeviceMainAnswerNew
+        strings.addDeviceMainAnswerNewDescription = FrontendStrings.uiDialogsMatterAddDeviceMainAnswerNewDescription
+        strings.addDeviceMainAnswerExisting = FrontendStrings.uiDialogsMatterAddDeviceMainAnswerExisting
+        strings.addDeviceMainAnswerExistingDescription = FrontendStrings
+            .uiDialogsMatterAddDeviceMainAnswerExistingDescription
+        strings.addDeviceNewHeader = FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        strings.addDeviceNewNote = FrontendStrings.uiDialogsMatterAddDeviceNewNote
+        strings.addDeviceNewDownloadApp = FrontendStrings.uiDialogsMatterAddDeviceNewDownloadApp
+        strings.addDeviceNewPlaystore = FrontendStrings.uiPanelPageOnboardingWelcomePlaystore
+        strings.addDeviceNewAppstore = FrontendStrings.uiPanelPageOnboardingWelcomeAppstore
+        strings.addDeviceExistingHeader = FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        strings.addDeviceExistingQuestion = FrontendStrings.uiDialogsMatterAddDeviceExistingQuestion
+        strings.addDeviceExistingAnswerGoogleHome = FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerGoogleHome
+        strings.addDeviceExistingAnswerAppleHome = FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerAppleHome
+        strings.addDeviceExistingAnswerGeneric = FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerGeneric
+        strings.addDeviceGoogleHomeHeader = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeHeader
+        strings.addDeviceGoogleHomeStep1 = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep1
+        strings.addDeviceGoogleHomeStep2 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep2,
+            ["linked_matter_apps_services": $0]
+        ) }
+        strings.addDeviceGoogleHomeStep3 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep3,
+            ["link_apps_services": $0, "home_assistant": $1]
+        ) }
+        strings.addDeviceGoogleHomeLinkedMatterAppsServices = FrontendStrings
+            .uiDialogsMatterAddDeviceGoogleHomeLinkedMatterAppsServices
+        strings.addDeviceGoogleHomeLinkAppsServices = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeLinkAppsServices
+        strings.addDeviceGoogleHomeNoHomeAssistant = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeNoHomeAssistant
+        strings.addDeviceGoogleHomeRedirect = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeRedirect
+        strings.addDeviceGoogleHomeFallbackHeader = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackHeader
+        strings.addDeviceGoogleHomeFallbackStep1 = FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep1
+        strings.addDeviceGoogleHomeFallbackStep2 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep2,
+            ["linked_matter_apps_services": $0]
+        ) }
+        strings.addDeviceGoogleHomeFallbackStep3 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackStep3,
+            ["link_apps_services": $0, "use_pairing_code": $1]
+        ) }
         strings.addDeviceGoogleHomeFallbackLinkedMatterAppsServices =
-            Words.addDeviceGoogleHomeFallbackLinkedMatterAppsServices
-        strings.addDeviceGoogleHomeFallbackLinkAppsServices = Words.addDeviceGoogleHomeFallbackLinkAppsServices
-        strings.addDeviceGoogleHomeFallbackUsePairingCode = Words.addDeviceGoogleHomeFallbackUsePairingCode
-        strings.addDeviceGoogleHomeFallbackPairingCode = Words.addDeviceGoogleHomeFallbackPairingCode
-        strings.addDeviceGoogleHomeFallbackCodeInstructions = Words.addDeviceGoogleHomeFallbackCodeInstructions
-        strings.addDeviceAppleHomeHeader = Words.addDeviceAppleHomeHeader
-        strings.addDeviceAppleHomeStep1 = { Words.addDeviceAppleHomeStep1($0) }
-        strings.addDeviceAppleHomeStep2 = { Words.addDeviceAppleHomeStep2($0) }
-        strings.addDeviceAppleHomeStep3 = Words.addDeviceAppleHomeStep3
-        strings.addDeviceAppleHomeAccessorySettings = Words.addDeviceAppleHomeAccessorySettings
-        strings.addDeviceAppleHomeTurnOnPairingMode = Words.addDeviceAppleHomeTurnOnPairingMode
-        strings.addDeviceAppleHomeSetupCode = Words.addDeviceAppleHomeSetupCode
-        strings.addDeviceAppleHomeCodeInstructions = Words.addDeviceAppleHomeCodeInstructions
-        strings.addDeviceGenericHeader = Words.addDeviceGenericHeader
-        strings.addDeviceGenericCodeInstructions = Words.addDeviceGenericCodeInstructions
-        strings.addDeviceGenericSetupCode = Words.addDeviceGenericSetupCode
-        strings.addDeviceDeviceAddedHeader = Words.addDeviceDeviceAddedHeader
-        strings.addDeviceDeviceAddedFinish = Words.addDeviceDeviceAddedFinish
-        strings.addDeviceDeviceAddedSkip = Words.addDeviceDeviceAddedSkip
+            FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeLinkedMatterAppsServices
+        strings.addDeviceGoogleHomeFallbackLinkAppsServices = FrontendStrings
+            .uiDialogsMatterAddDeviceGoogleHomeLinkAppsServices
+        strings.addDeviceGoogleHomeFallbackUsePairingCode = FrontendStrings
+            .uiDialogsMatterAddDeviceGoogleHomeFallbackUsePairingCode
+        strings.addDeviceGoogleHomeFallbackPairingCode = FrontendStrings
+            .uiDialogsMatterAddDeviceGoogleHomeFallbackPairingCode
+        strings.addDeviceGoogleHomeFallbackCodeInstructions = FrontendStrings
+            .uiDialogsMatterAddDeviceGoogleHomeFallbackCodeInstructions
+        strings.addDeviceAppleHomeHeader = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeHeader
+        strings.addDeviceAppleHomeStep1 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep1,
+            ["accessory_settings": $0]
+        ) }
+        strings.addDeviceAppleHomeStep2 = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep2,
+            ["turn_on_pairing_mode": $0]
+        ) }
+        strings.addDeviceAppleHomeStep3 = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep3
+        strings.addDeviceAppleHomeAccessorySettings = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeAccessorySettings
+        strings.addDeviceAppleHomeTurnOnPairingMode = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeTurnOnPairingMode
+        strings.addDeviceAppleHomeSetupCode = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeSetupCode
+        strings.addDeviceAppleHomeCodeInstructions = FrontendStrings.uiDialogsMatterAddDeviceAppleHomeCodeInstructions
+        strings.addDeviceGenericHeader = FrontendStrings.uiDialogsMatterAddDeviceGenericHeader
+        strings.addDeviceGenericCodeInstructions = FrontendStrings.uiDialogsMatterAddDeviceGenericCodeInstructions
+        strings.addDeviceGenericSetupCode = FrontendStrings.uiDialogsMatterAddDeviceGenericSetupCode
+        strings.addDeviceDeviceAddedHeader = FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedHeader
+        strings.addDeviceDeviceAddedFinish = FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedFinish
+        strings.addDeviceDeviceAddedSkip = FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedSkip
         return strings
     }
 }

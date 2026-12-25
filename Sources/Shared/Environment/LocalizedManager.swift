@@ -8,10 +8,7 @@ public class LocalizedManager {
             if request.key == request.defaultValue || request.defaultValue == "" {
                 // fall back to the english language version if Localizable.strings is missing this key
                 // this should only happen if we don't pull new strings before cutting a release
-                return Self.bundle(forTable: request.table)
-                    .url(forResource: "en", withExtension: "lproj")
-                    .flatMap(Bundle.init(url:))?
-                    .localizedString(forKey: request.key, value: nil, table: request.table)
+                return Self.english(request.key, request.table)
             } else {
                 return nil
             }
@@ -36,6 +33,21 @@ public class LocalizedManager {
         return result
     }
 
+    /// A string of the frontend for its generated accessor, which reads what it gets as a format: the
+    /// frontend writes a percent sign as it is.
+    ///
+    /// The app can't correct the frontend's translations, and a few have an argument the English
+    /// doesn't, which nothing would fill in. The English is used instead of those.
+    public func frontendFormat(_ key: String, _ table: String) -> String {
+        var text = string(key, table)
+        if text.contains("{"), let english = Self.english(key, table), english != key,
+           !FrontendMessageFormatter.arguments(in: text)
+           .isSubset(of: FrontendMessageFormatter.arguments(in: english)) {
+            text = english
+        }
+        return text.replacingOccurrences(of: "%", with: "%%")
+    }
+
     public func core(_ key: String) -> String? {
         let result = string(key, "Core")
         guard result != key else {
@@ -54,6 +66,13 @@ public class LocalizedManager {
         }
 
         return defaultValue
+    }
+
+    private static func english(_ key: String, _ table: String) -> String? {
+        bundle(forTable: table)
+            .url(forResource: "en", withExtension: "lproj")
+            .flatMap(Bundle.init(url:))?
+            .localizedString(forKey: key, value: nil, table: table)
     }
 
     /// The watch app has `Localizable.strings` in its own bundle, the only place its App Intents look for it.
