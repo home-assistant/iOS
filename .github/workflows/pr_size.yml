@@ -31,7 +31,7 @@ jobs:
           # Translations come from Lokalise, and the accessors and Package.resolved are generated.
           LINES=$(gh api --paginate "$FILES" --jq '.[] | [.additions + .deletions, .filename] | @tsv' |
             awk -F '\t' '
-              $2 !~ /\.lproj\/[^\/]+\.strings$|\/Swiftgen\/[A-Za-z]*Strings\.swift$|\/Package\.resolved$/ { total += $1 }
+              $2 !~ /\.lproj\/.+\.strings$|\/Swiftgen\/[A-Za-z]*Strings\.swift$|\/Package\.resolved$/ { total += $1 }
               END { print total + 0 }
             ')
           echo "$LINES changed lines of code"
