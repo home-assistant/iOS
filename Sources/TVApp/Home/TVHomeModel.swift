@@ -134,11 +134,17 @@ final class TVHomeModel: ObservableObject {
             return try? await GetDashboardPictureAppIntent(serverId: serverId, cameraEntityId: camera, path: path)
                 .perform().value?.data
         }
+        let media = TVMediaAddress(serverId: serverId)
+        context.resolveMediaAddress = { await media.resolve($0) }
         let client = DashboardCardClient(serverId: serverId) { server.connection }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
         context.loadStatisticDuringPeriod = { await client.statisticDuringPeriod($0) }
         context.loadStatisticsMetadata = { await client.statisticsMetadata($0) }
+        context.loadEnergyInfo = {
+            let reply = try? await GetEnergyInfoAppIntent(serverId: serverId).perform().value
+            return HADashboardValue(jsonText: reply ?? nil).map(EnergyInfo.init(value:)) ?? EnergyInfo()
+        }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
         context.todoItems = { client.todoItems(of: $0) }
         context.timerListTimers = { client.timerListTimers(of: $0) }
@@ -635,6 +641,14 @@ final class TVHomeModel: ObservableObject {
             lastViews[route] = view
         }
         return view
+    }
+
+    /// What is behind every view of a page's dashboard that has nothing of its own.
+    func background(for route: TVRoute) -> HADashboardBackground? {
+        switch route {
+        case .home: home?.background
+        case let .dashboard(urlPath, _): userDashboards.first { $0.urlPath == urlPath }?.dashboard.background
+        }
     }
 
     private func currentView(for route: TVRoute) -> HADashboardView? {

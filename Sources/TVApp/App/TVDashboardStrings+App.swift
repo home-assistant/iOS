@@ -5,6 +5,7 @@ extension TVDashboardStrings {
     static var app: TVDashboardStrings {
         typealias Strings = L10n.TvApp.Control
         var strings = TVDashboardStrings()
+        strings.energy = .app
         strings.unsupportedCard = { L10n.TvApp.Unavailable.card($0) }
         strings.onlyCustomCards = L10n.TvApp.Unavailable.onlyCustomCards
         strings.webPage = L10n.TvApp.WebPage.unavailable
