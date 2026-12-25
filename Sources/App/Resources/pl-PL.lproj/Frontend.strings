@@ -21,3 +21,1430 @@
 "panel::todo" = "Listy zadań";
 "state::default::unavailable" = "niedostępny";
 "state::default::unknown" = "nieznany";
+"ui::common::and" = "i";
+"ui::common::back" = "Wstecz";
+"ui::common::continue" = "Kontynuuj";
+"ui::common::copy" = "Kopiuj";
+"ui::common::delete" = "Usuń";
+"ui::common::enable" = "Włącz";
+"ui::common::menu" = "Menu";
+"ui::common::name" = "Nazwa";
+"ui::common::next" = "Dalej";
+"ui::common::no" = "Nie";
+"ui::common::refresh" = "Odśwież";
+"ui::common::remove" = "Usuń";
+"ui::common::retry" = "Retry";
+"ui::common::save" = "Zapisz";
+"ui::common::submit" = "Zatwierdź";
+"ui::common::unknown_error" = "Unknown error";
+"ui::common::yes" = "Tak";
+"ui::components::area-picker::area" = "Obszar";
+"ui::components::data-table::search" = "Szukaj";
+"ui::dialogs::matter-add-device::add_device" = "Dodaj urządzenie";
+"ui::dialogs::matter-add-device::add_device_failed" = "Nie udało się dodać urządzenia";
+"ui::dialogs::matter-add-device::apple_home::accessory_settings" = "Ustawienia akcesoriów";
+"ui::dialogs::matter-add-device::apple_home::code_instructions" = "Wklej kod jaki otrzymałeś z innego urządzenia";
+"ui::dialogs::matter-add-device::apple_home::header" = "Skopiuj kod instalacyjny";
+"ui::dialogs::matter-add-device::apple_home::setup_code" = "Kod instalacyjny";
+"ui::dialogs::matter-add-device::apple_home::step_1" = "Znajdź swoje urządzenie w Apple Home i otwórz {accessory_settings}.";
+"ui::dialogs::matter-add-device::apple_home::step_2" = "Przewiń wszystko po drodzę i kliknij";
+"ui::dialogs::matter-add-device::apple_home::step_3" = "Widzisz teraz kod instalacyjny";
+"ui::dialogs::matter-add-device::apple_home::turn_on_pairing_mode" = "Włącz tryb parowania";
+"ui::dialogs::matter-add-device::commissioning::header" = "Dodaj urządzenie Matter";
+"ui::dialogs::matter-add-device::commissioning::note" = "Dodawanie urządzenia może to zająć minutę lub dwie.";
+"ui::dialogs::matter-add-device::device_added::finish" = "Finish";
+"ui::dialogs::matter-add-device::device_added::header" = "Urządzenie dodane";
+"ui::dialogs::matter-add-device::device_added::skip" = "Skip and finish";
+"ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
+"ui::dialogs::matter-add-device::existing::answer_generic" = "Inne kontrolery";
+"ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::question" = "Do którego kontrolera jest podłączony?";
+"ui::dialogs::matter-add-device::generic::code_instructions" = "Wyszukaj tryb udostępniania w aplikacji kontrolera i aktywuj go. Otrzymasz kod konfiguracji, wprowadź go poniżej.";
+"ui::dialogs::matter-add-device::generic::header" = "Wprowadź kod instalacyjny";
+"ui::dialogs::matter-add-device::generic::setup_code" = "Kod instalacyjny";
+"ui::dialogs::matter-add-device::google_home::header" = "Udostępnij z Google Home";
+"ui::dialogs::matter-add-device::google_home::link_apps_services" = "Połącz aplikacje i usługi";
+"ui::dialogs::matter-add-device::google_home::linked_matter_apps_services" = "Połączone aplikacje i usługi Matter";
+"ui::dialogs::matter-add-device::google_home::no_home_assistant" = "Nie mogę znaleźć Home Assistant na liście";
+"ui::dialogs::matter-add-device::google_home::redirect" = "Zostałeś przekierowany do aplikacji Home Assistant. Postępuj zgodnie z instrukcjami.";
+"ui::dialogs::matter-add-device::google_home::step_1" = "Znajdź swoje urządzenie w aplikacji Google Home. Stuknij ikonę koła zębatego, aby otworzyć ustawienia urządzenia, a następnie wybierz Informacje o urządzeniu.";
+"ui::dialogs::matter-add-device::google_home::step_2" = "Naciśnij na {linked_matter_apps_services}.";
+"ui::dialogs::matter-add-device::google_home::step_3" = "Naciśnij na {link_apps_services} i wybierz {home_assistant} z listy.";
+"ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Skopiuj kod jaki otrzymałeś z innego urządzenia";
+"ui::dialogs::matter-add-device::google_home_fallback::header" = "Skopiuj kod parowania";
+"ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Kod parowania";
+"ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Naciśnij na {link_apps_services} i wybierz {use_pairing_code} z listy";
+"ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Użyj kodu parowania";
+"ui::dialogs::matter-add-device::main::answer_existing" = "Tak. Jest już w użyciu.";
+"ui::dialogs::matter-add-device::main::answer_existing_description" = "Moje urządzenie jest podłączone do innego kontrolera.";
+"ui::dialogs::matter-add-device::main::answer_new" = "Nie. Jest nowe.";
+"ui::dialogs::matter-add-device::main::answer_new_description" = "Moje urządzenie jest zupełnie nowe lub przywrócone do ustawień fabrycznych.";
+"ui::dialogs::matter-add-device::main::header" = "Dodaj urządzenie Matter";
+"ui::dialogs::matter-add-device::main::question" = "Czy twoje urządzenie jest już dodane do innego kontrolera Matter?";
+"ui::dialogs::matter-add-device::new::download_app" = "Zainstaluj ją ze Sklepu Google Play lub App Store, jeśli jej nie masz.";
+"ui::dialogs::matter-add-device::new::note" = "Aby dodać urządzenia Matter, musisz użyć aplikacji Home Assistant na swoim telefonie komórkowym.";
+"ui::dialogs::mqtt_device_debug_info::deserialize" = "Próba parsowania komunikatów MQTT jako JSON";
+"ui::dialogs::mqtt_device_debug_info::entities" = "Encje";
+"ui::dialogs::mqtt_device_debug_info::no_entity_debug_info" = "Brak informacji debugowania encji";
+"ui::dialogs::mqtt_device_debug_info::no_trigger_debug_info" = "Brak informacji debugowania wyzwalacza";
+"ui::dialogs::mqtt_device_debug_info::payload_display" = "Wyświetl payload";
+"ui::dialogs::mqtt_device_debug_info::recent_messages" = "{n} ostatnio otrzymana {n, plural,\
+  one {wiadomość}\
+  other {wiadomości}\
+}";
+"ui::dialogs::mqtt_device_debug_info::recent_tx_messages" = "{n} ostatnio przesłana {n, plural,\
+one {wiadomość}\
+other {wiadomości}\
+}";
+"ui::dialogs::mqtt_device_debug_info::show_as_yaml" = "Pokaż jako YAML";
+"ui::dialogs::mqtt_device_debug_info::title" = "{device}: informacje debugowania";
+"ui::dialogs::mqtt_device_debug_info::triggers" = "Wyzwalacze";
+"ui::dialogs::zha_device_info::buttons::add" = "Dodaj urządzenia za pomocą tego urządzenia";
+"ui::dialogs::zha_device_info::buttons::manage" = "Zarządzaj urządzeniem Zigbee";
+"ui::dialogs::zha_device_info::buttons::reconfigure" = "Rekonfiguracja";
+"ui::dialogs::zha_device_info::buttons::remove" = "Usuń";
+"ui::dialogs::zha_device_info::buttons::view_network" = "Wyświetl sieć";
+"ui::dialogs::zha_device_info::confirmations::remove_text" = "To urządzenie zostanie trwale usunięte z sieci Zigbee.";
+"ui::dialogs::zha_device_info::confirmations::remove_title" = "Usuń urządzenie";
+"ui::dialogs::zha_device_info::device_children" = "Urządzenia-dzieci Zigbee";
+"ui::dialogs::zha_device_info::device_signature" = "Sygnatura urządzenia Zigbee";
+"ui::dialogs::zha_device_info::last_seen" = "Ostatnio widziane";
+"ui::dialogs::zha_device_info::manuf" = "Producent: {manufacturer}";
+"ui::dialogs::zha_device_info::no_area" = "Brak obszaru";
+"ui::dialogs::zha_device_info::power_source" = "Źródło zasilania";
+"ui::dialogs::zha_device_info::quirk" = "Quirk";
+"ui::dialogs::zha_device_info::services::reconfigure" = "Skonfiguruj ponownie urządzenie ZHA (napraw urządzenie). Użyj tego, jeśli masz problemy z urządzeniem. Jeśli urządzeniem, o które chodzi, jest urządzenie zasilane bateryjnie, upewnij się, że jest ono aktywne i akceptuje polecenia, gdy używasz tej akcji.";
+"ui::dialogs::zha_device_info::services::remove" = "Usuń urządzenie z sieci Zigbee.";
+"ui::dialogs::zha_device_info::services::updateDeviceName" = "Wprowadź niestandardową nazwę tego urządzenia w rejestrze urządzeń.";
+"ui::dialogs::zha_device_info::services::zigbee_information" = "Wyświetl informacje o urządzeniu Zigbee.";
+"ui::dialogs::zha_device_info::unknown" = "Nieznany";
+"ui::dialogs::zha_device_info::zha_device_card::device_name_placeholder" = "Zmień nazwę urządzenia";
+"ui::dialogs::zha_reconfigure_device::attribute" = "Atrybut";
+"ui::dialogs::zha_reconfigure_device::battery_device_warning" = "Przed rozpoczęciem ponownej konfiguracji, urządzenia zasilane bateryjnie muszą zostać wybudzone. Zapoznaj się z instrukcją obsługi urządzenia, aby uzyskać informacje dotyczące wybudzania.";
+"ui::dialogs::zha_reconfigure_device::bind_header" = "Wiązanie";
+"ui::dialogs::zha_reconfigure_device::button_hide" = "Ukryj szczegóły";
+"ui::dialogs::zha_reconfigure_device::button_show" = "Pokaż szczegóły";
+"ui::dialogs::zha_reconfigure_device::cluster_header" = "Klaster";
+"ui::dialogs::zha_reconfigure_device::configuration_complete" = "Ponowna konfiguracja urządzenia zakończona.";
+"ui::dialogs::zha_reconfigure_device::configuration_failed" = "Ponowna konfiguracja urządzenia nie powiodła się. Dodatkowe informacje mogą być dostępne w logach.";
+"ui::dialogs::zha_reconfigure_device::configuring_alt" = "Konfigurowanie";
+"ui::dialogs::zha_reconfigure_device::heading" = "Ponowne konfigurowanie urządzenia";
+"ui::dialogs::zha_reconfigure_device::in_progress" = "Urządzenie jest ponownie konfigurowane. To może zająć trochę czasu.";
+"ui::dialogs::zha_reconfigure_device::introduction" = "Skonfiguruj ponownie urządzenie w sieci Zigbee. Użyj tej funkcji, jeśli urządzenie nie działa poprawnie.";
+"ui::dialogs::zha_reconfigure_device::min_max_change" = "min/max/zmiana";
+"ui::dialogs::zha_reconfigure_device::reporting_header" = "Raportowanie";
+"ui::dialogs::zha_reconfigure_device::run_in_background" = "Możesz zamknąć to okno, a ponowna konfiguracja będzie kontynuowane w tle.";
+"ui::dialogs::zha_reconfigure_device::start_reconfiguration" = "Rozpocznij ponowną konfigurację";
+"ui::panel::config::apps::dashboard::capability::label::core" = "Home Assistant";
+"ui::panel::config::automation::editor::copy_to_clipboard" = "Skopiuj do schowka";
+"ui::panel::config::bluetooth::active_connections" = "połączenia";
+"ui::panel::config::bluetooth::adapter_info_title" = "Adaptery Bluetooth";
+"ui::panel::config::bluetooth::adapters_count" = "{count} {count, plural,\
+ one {adapter}\
+ few {adaptery}\
+ many {adapterów}\
+ other {adapterów}\
+}";
+"ui::panel::config::bluetooth::address" = "Adres";
+"ui::panel::config::bluetooth::advertisement_data" = "Dane ogłoszenia";
+"ui::panel::config::bluetooth::advertisements_count" = "{count} {count, plural,\
+ one {ogłoszenie}\
+ few {ogłoszenia}\
+ many {ogłoszeń}\
+ other {ogłoszeń}\
+}";
+"ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
+ one {połączenie}\
+ few {połączenia}\
+ many {połączeń}\
+ other {połączeń}\
+}";
+"ui::panel::config::bluetooth::connections_summary" = "{used}/{total} połączenia aktywne";
+"ui::panel::config::bluetooth::device" = "Urządzenie";
+"ui::panel::config::bluetooth::device_information" = "Informacje o urządzeniu";
+"ui::panel::config::bluetooth::disabled_by_user" = "Wyłączone przez użytkownika";
+"ui::panel::config::bluetooth::known_devices" = "Znane urządzenia";
+"ui::panel::config::bluetooth::manage_integration" = "Zarządzaj integracją";
+"ui::panel::config::bluetooth::manufacturer_data" = "Dane producenta";
+"ui::panel::config::bluetooth::my_network" = "Moja sieć";
+"ui::panel::config::bluetooth::name" = "Nazwa";
+"ui::panel::config::bluetooth::navigation::advertisements" = "Ogłoszenia";
+"ui::panel::config::bluetooth::navigation::visualization" = "Wizualizacja mapy";
+"ui::panel::config::bluetooth::no_advertisements_found" = "Nie znaleziono pasujących ogłoszeń Bluetooth";
+"ui::panel::config::bluetooth::no_connection_slot_allocations" = "Brak dostępnych informacji o przydziale gniazd połączeń";
+"ui::panel::config::bluetooth::no_connection_slots" = "Brak wolnych slotów połączeniowych";
+"ui::panel::config::bluetooth::no_connections" = "Brak aktywnych połączeń";
+"ui::panel::config::bluetooth::no_scanner_state_available" = "Brak dostępnego stanu skanera";
+"ui::panel::config::bluetooth::open_device" = "Otwórz urządzenie";
+"ui::panel::config::bluetooth::option_flow" = "Skonfiguruj opcje Bluetooth";
+"ui::panel::config::bluetooth::raw_advertisement" = "Raw advertisement";
+"ui::panel::config::bluetooth::rssi" = "RSSI";
+"ui::panel::config::bluetooth::scanner_mode_mismatch" = "{name} zażądał trybu {requested}, ale działa w trybie {current}. Skaner jest w nieprawidłowym stanie i wymaga ponownego uruchomienia (odłączenia i ponownego podłączenia zasilania).";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_remote" = "W przypadku proxy: uruchom ponownie urządzenie";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_uart" = "W przypadku adapterów UART/wbudowanych: całkowicie wyłącz system i włącz go ponownie";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_usb" = "W przypadku adapterów USB: odłącz i podłącz ponownie";
+"ui::panel::config::bluetooth::scanner_state_unknown" = "Stan nieustalony";
+"ui::panel::config::bluetooth::scanners" = "Skanery";
+"ui::panel::config::bluetooth::scanning_mode_active" = "aktywny";
+"ui::panel::config::bluetooth::scanning_mode_active_label" = "Aktywne skanowanie";
+"ui::panel::config::bluetooth::scanning_mode_auto_with_current" = "Auto ({current})";
+"ui::panel::config::bluetooth::scanning_mode_none" = "żaden";
+"ui::panel::config::bluetooth::scanning_mode_none_label" = "Nie skanuje";
+"ui::panel::config::bluetooth::scanning_mode_passive" = "pasywny";
+"ui::panel::config::bluetooth::scanning_mode_passive_label" = "Pasywne skanowanie";
+"ui::panel::config::bluetooth::service_data" = "Dane usługi";
+"ui::panel::config::bluetooth::service_uuids" = "UUID usługi";
+"ui::panel::config::bluetooth::show_map" = "Pokaż mapę";
+"ui::panel::config::bluetooth::source" = "Źródło";
+"ui::panel::config::bluetooth::source_address" = "Adres źródła";
+"ui::panel::config::bluetooth::source_option_flow" = "Configure {integration} options";
+"ui::panel::config::bluetooth::status_offline" = "Poza siecią";
+"ui::panel::config::bluetooth::status_online" = "W sieci";
+"ui::panel::config::bluetooth::title" = "Bluetooth";
+"ui::panel::config::bluetooth::unknown_devices" = "Nieznane urządzenia";
+"ui::panel::config::bluetooth::updated" = "Zaktualizowano";
+"ui::panel::config::cloud::account::onboarding::done" = "Zrobione";
+"ui::panel::config::dashboard::bluetooth::main" = "Bluetooth";
+"ui::panel::config::dashboard::bluetooth::secondary" = "Bezpośrednia łączność lokalna urządzeń";
+"ui::panel::config::dashboard::connectivity::main" = "Łączność";
+"ui::panel::config::dashboard::connectivity::secondary" = "Protokoły komunikacyjne i moduły radiowe dla Twoich urządzeń";
+"ui::panel::config::dashboard::infrared::main" = "Infrared";
+"ui::panel::config::dashboard::infrared::secondary" = "Control anything with a remote.";
+"ui::panel::config::dashboard::insteon::main" = "Insteon";
+"ui::panel::config::dashboard::insteon::secondary" = "Automatyka domowa dual-mesh";
+"ui::panel::config::dashboard::knx::main" = "KNX";
+"ui::panel::config::dashboard::knx::secondary" = "Standard automatyki budynkowej";
+"ui::panel::config::dashboard::lorawan::main" = "LoRaWAN";
+"ui::panel::config::dashboard::lorawan::secondary" = "Long-range wireless devices and connections";
+"ui::panel::config::dashboard::matter::main" = "Matter";
+"ui::panel::config::dashboard::matter::secondary" = "Niezależny od producenta standard inteligentnego domu";
+"ui::panel::config::dashboard::modbus::main" = "Modbus";
+"ui::panel::config::dashboard::modbus::secondary" = "Urządzenia przemysłowe współdzielące łącze szeregowe lub sieciowe";
+"ui::panel::config::dashboard::mqtt::main" = "MQTT";
+"ui::panel::config::dashboard::mqtt::secondary" = "Lekki protokół sieciowy przeznaczony dla urządzeń IoT";
+"ui::panel::config::dashboard::radio_frequency::main" = "Radio frequency";
+"ui::panel::config::dashboard::radio_frequency::secondary" = "Control radio-based devices.";
+"ui::panel::config::dashboard::serial::main" = "Porty szeregowe";
+"ui::panel::config::dashboard::serial::secondary" = "Porty szeregowe i integracje z nich korzystające";
+"ui::panel::config::dashboard::tags::main" = "Tagi";
+"ui::panel::config::dashboard::tags::secondary" = "Konfiguruj tagi NFC i kody QR";
+"ui::panel::config::dashboard::thread::main" = "Thread";
+"ui::panel::config::dashboard::thread::secondary" = "Sieć mesh dla urządzeń Matter";
+"ui::panel::config::dashboard::zha::main" = "Zigbee";
+"ui::panel::config::dashboard::zha::secondary" = "Sieć mesh o niskim poborze mocy";
+"ui::panel::config::dashboard::zwave_js::main" = "Z-Wave";
+"ui::panel::config::dashboard::zwave_js::secondary" = "Protokół mesh działający w paśmie sub-GHz";
+"ui::panel::config::infrared::devices_count" = "{count} {count, plural,\
+  one {urządzenie}\
+  few {urządzenia}\
+  many {urządzeń}\
+  other {urządzeń}\
+}";
+"ui::panel::config::infrared::devices_navigation" = "Urządzenia";
+"ui::panel::config::infrared::devices_online_summary" = "{online}/{total} devices online";
+"ui::panel::config::infrared::last_used" = "Last used";
+"ui::panel::config::infrared::my_devices" = "Moje urządzenia";
+"ui::panel::config::infrared::name" = "Nazwa";
+"ui::panel::config::infrared::no_devices" = "Nie znaleziono serwerów proxy podczerwieni";
+"ui::panel::config::infrared::status_offline" = "Offline";
+"ui::panel::config::infrared::status_online" = "Online";
+"ui::panel::config::infrared::status_warning" = "Warning";
+"ui::panel::config::infrared::title" = "Infrared";
+"ui::panel::config::infrared::type" = "Type";
+"ui::panel::config::integrations::add_matter_device" = "Dodaj urządzenie Matter";
+"ui::panel::config::integrations::config_entry::disable_error" = "Nie udało się włączyć lub wyłączyć integracji";
+"ui::panel::config::integrations::config_entry::enable_restart_confirm" = "Uruchom ponownie Home Assistanta, aby dokończyć uruchamianie tej integracji";
+"ui::panel::config::integrations::config_entry::state::failed_unload" = "Błąd usuwania z pamięci";
+"ui::panel::config::integrations::config_entry::state::loaded" = "Wczytano";
+"ui::panel::config::integrations::config_entry::state::migration_error" = "Błąd migracji";
+"ui::panel::config::integrations::config_entry::state::not_loaded" = "Nie wczytano";
+"ui::panel::config::integrations::config_entry::state::setup_error" = "Błąd konfiguracji";
+"ui::panel::config::integrations::config_entry::state::setup_in_progress" = "Inicjalizacja";
+"ui::panel::config::integrations::config_entry::state::setup_retry" = "Niepowodzenie; próba ponownej konfiguracji";
+"ui::panel::config::integrations::config_entry::state::unload_in_progress" = "Usuwanie z pamięci";
+"ui::panel::config::integrations::config_entry::via" = "Połączony przez";
+"ui::panel::config::integrations::config_flow::missing_matter" = "Aby dodać urządzenie {brand} , najpierw potrzebujesz integracji {integration} i {supported_hardware_link} . Czy chcesz kontynuować i skonfigurować integrację {integration}?";
+"ui::panel::config::integrations::config_flow::missing_zwave_zigbee" = "Aby dodać urządzenie {brand}, musisz najpierw skonfigurować {supported_hardware_link} i integrację {integration}. Jeśli masz już sprzęt, możesz kontynuować konfigurację integracji {integration}.";
+"ui::panel::config::integrations::config_flow::missing_zwave_zigbee_title" = "{integration} nie jest skonfigurowana";
+"ui::panel::config::integrations::config_flow::proceed" = "Dalej";
+"ui::panel::config::integrations::config_flow::supported_hardware" = "obsługiwany sprzęt";
+"ui::panel::config::integrations::integration_page::add_device" = "Dodaj urządzenie";
+"ui::panel::config::integrations::integration_page::open_config_panel" = "Ustawienia {name}";
+"ui::panel::config::matter::device_actions::manage_fabrics" = "Zarządzaj ekosystemami";
+"ui::panel::config::matter::device_actions::manage_lock" = "Zarządzaj dostępem";
+"ui::panel::config::matter::device_actions::open_commissioning_window" = "Udostępnij urządzenie";
+"ui::panel::config::matter::device_actions::ping_device" = "Pinguj urządzenie";
+"ui::panel::config::matter::device_actions::reinterview_device" = "Ponowne odpytaj urządzenie";
+"ui::panel::config::matter::device_actions::view_thread_network" = "Wyświetl sieć Thread";
+"ui::panel::config::matter::device_info::available" = "Dostępne?";
+"ui::panel::config::matter::device_info::ip_adresses" = "Adresy IP";
+"ui::panel::config::matter::device_info::mac_address" = "Adres MAC";
+"ui::panel::config::matter::device_info::matter_info" = "Więcej informacji";
+"ui::panel::config::matter::device_info::network_name" = "Nazwa sieci";
+"ui::panel::config::matter::device_info::network_type" = "Typ sieci";
+"ui::panel::config::matter::device_info::node_id" = "Identyfikator węzła";
+"ui::panel::config::matter::device_info::node_type" = "Typ urządzenia";
+"ui::panel::config::matter::lock::confirm_delete_credential" = "Are you sure you want to delete this credential?";
+"ui::panel::config::matter::lock::confirm_delete_user" = "Are you sure you want to delete user {name}? All credentials for this user will also be deleted.";
+"ui::panel::config::matter::lock::credentials::add" = "Dodaj poświadczenie";
+"ui::panel::config::matter::lock::credentials::data" = "Kod PIN";
+"ui::panel::config::matter::lock::credentials::delete" = "Usuń poświadczenie";
+"ui::panel::config::matter::lock::credentials::edit" = "Edytuj poświadczenie";
+"ui::panel::config::matter::lock::credentials::pin" = "PIN";
+"ui::panel::config::matter::lock::credentials::type" = "Typ";
+"ui::panel::config::matter::lock::credentials::types::aliro_credential" = "Aliro credential";
+"ui::panel::config::matter::lock::credentials::types::aliro_evictable" = "Aliro evictable";
+"ui::panel::config::matter::lock::credentials::types::aliro_non_evictable" = "Aliro non-evictable";
+"ui::panel::config::matter::lock::credentials::types::face" = "Twarz";
+"ui::panel::config::matter::lock::credentials::types::finger_vein" = "Żyły na palcu";
+"ui::panel::config::matter::lock::credentials::types::fingerprint" = "Odcisk palca";
+"ui::panel::config::matter::lock::credentials::types::pin" = "Kod PIN";
+"ui::panel::config::matter::lock::credentials::types::rfid" = "RFID";
+"ui::panel::config::matter::lock::dialog_title" = "Manage access";
+"ui::panel::config::matter::lock::errors::learn_more" = "Learn more about lock management";
+"ui::panel::config::matter::lock::errors::load_failed" = "Nie udało się pobrać informacji o zamku.";
+"ui::panel::config::matter::lock::errors::name_required" = "Wprowadź nazwę dla tego użytkownika.";
+"ui::panel::config::matter::lock::errors::no_credential_types_supported" = "This lock does not support any credential types that can be managed here. You can still view existing users.";
+"ui::panel::config::matter::lock::errors::no_user_management" = "This lock does not support user management. Users and credentials cannot be managed here.";
+"ui::panel::config::matter::lock::errors::not_supported" = "Funkcja nieobsługiwana przez Twój zamek.";
+"ui::panel::config::matter::lock::errors::pin_digits_only" = "Kod PIN może zawierać tylko liczby.";
+"ui::panel::config::matter::lock::errors::pin_length" = "Kod PIN musi składać się z {min}-{max} cyfr.";
+"ui::panel::config::matter::lock::errors::pin_not_supported" = "This lock does not support PIN codes. You can still view and manage existing users.";
+"ui::panel::config::matter::lock::errors::pin_placeholder" = "{min}-{max} digits";
+"ui::panel::config::matter::lock::errors::pin_required" = "Proszę wprowadzić kod PIN.";
+"ui::panel::config::matter::lock::errors::save_failed" = "Zapis zmian zakończony niepowodzeniem.";
+"ui::panel::config::matter::lock::errors::user_not_found" = "Użytkownik nie znaleziony";
+"ui::panel::config::matter::lock::events::no_events" = "No recent events";
+"ui::panel::config::matter::lock::events::sources::auto" = "Automatyczne";
+"ui::panel::config::matter::lock::events::sources::manual" = "Manualne";
+"ui::panel::config::matter::lock::events::sources::pin" = "PIN";
+"ui::panel::config::matter::lock::events::sources::remote" = "Zdalne";
+"ui::panel::config::matter::lock::events::title" = "Niedawne zdarzenia związane z zamkiem";
+"ui::panel::config::matter::lock::events::types::invalid_pin" = "Nieprawidłowy PIN";
+"ui::panel::config::matter::lock::events::types::lock" = "Zablokowany";
+"ui::panel::config::matter::lock::events::types::lock_failure" = "Awaria zamka";
+"ui::panel::config::matter::lock::events::types::lock_jammed" = "Zamek zacięty";
+"ui::panel::config::matter::lock::events::types::unlock" = "Odblokowany";
+"ui::panel::config::matter::lock::manage" = "Manage access";
+"ui::panel::config::matter::lock::users::add" = "Dodaj użytkownika";
+"ui::panel::config::matter::lock::users::credential_rule" = "Credential rule";
+"ui::panel::config::matter::lock::users::credential_rules::dual" = "Podwójne poświadczenia";
+"ui::panel::config::matter::lock::users::credential_rules::single" = "Pojedyncze poświadczenie";
+"ui::panel::config::matter::lock::users::credential_rules::tri" = "Potrójne poświadczenia";
+"ui::panel::config::matter::lock::users::credentials" = "Credentials";
+"ui::panel::config::matter::lock::users::delete" = "Usuń użytkownika";
+"ui::panel::config::matter::lock::users::edit" = "Edytuj użytkownika";
+"ui::panel::config::matter::lock::users::name" = "Nazwa";
+"ui::panel::config::matter::lock::users::no_users" = "No users configured";
+"ui::panel::config::matter::lock::users::status" = "Status";
+"ui::panel::config::matter::lock::users::title" = "Użytkownicy";
+"ui::panel::config::matter::lock::users::type" = "Type";
+"ui::panel::config::matter::lock::users::user_status::available" = "Available";
+"ui::panel::config::matter::lock::users::user_status::occupied_disabled" = "Disabled";
+"ui::panel::config::matter::lock::users::user_status::occupied_enabled" = "Enabled";
+"ui::panel::config::matter::lock::users::user_type::disposable_user" = "Jednorazowe";
+"ui::panel::config::matter::lock::users::user_type::expiring_user" = "Wygasa";
+"ui::panel::config::matter::lock::users::user_type::forced_user" = "Wymuszony";
+"ui::panel::config::matter::lock::users::user_type::non_access_user" = "Non-access";
+"ui::panel::config::matter::lock::users::user_type::programming_user" = "Programming";
+"ui::panel::config::matter::lock::users::user_type::remote_only_user" = "Tylko zdalny";
+"ui::panel::config::matter::lock::users::user_type::schedule_restricted_user" = "Schedule-restricted";
+"ui::panel::config::matter::lock::users::user_type::unrestricted_user" = "Unrestricted";
+"ui::panel::config::matter::lock::users::user_type::week_day_schedule_user" = "Day-of-the-week schedule";
+"ui::panel::config::matter::lock::users::user_type::year_day_schedule_user" = "Day-of-the-year schedule";
+"ui::panel::config::matter::lock::users::user_types::disposable_user::description" = "Code works once, then is deleted";
+"ui::panel::config::matter::lock::users::user_types::disposable_user::label" = "Dostęp jednorazowy";
+"ui::panel::config::matter::lock::users::user_types::unrestricted_user::description" = "Może być blokowany/odblokowywany w dowolnym momencie, 24/7";
+"ui::panel::config::matter::lock::users::user_types::unrestricted_user::label" = "Pełny dostęp";
+"ui::panel::config::matter::manage_fabrics::fabrics" = "Zarządzaj ekosystemami, które mają dostęp do tego urządzenia.";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_header" = "Usunąć ekosystem {fabric} z urządzenia?";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_text" = "Czy na pewno chcesz usunąć {fabric} z urządzenia? Po tej akcji nie będziesz mógł sterować/mieć dostępu do urządzenia za pomocą usuniętego ekosystemu!";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_header" = "Usunięcie ekosystemu {fabric} nie powiodło się";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_text" = "Akcja się nie powiodła, sprawdź logi.";
+"ui::panel::config::matter::manage_fabrics::title" = "Połączone ekosystemy";
+"ui::panel::config::matter::network_type::ethernet" = "Ethernet";
+"ui::panel::config::matter::network_type::thread" = "Thread";
+"ui::panel::config::matter::network_type::unknown" = "Nieznana";
+"ui::panel::config::matter::network_type::wifi" = "Wi-Fi";
+"ui::panel::config::matter::node_type::bridge" = "Mostek";
+"ui::panel::config::matter::node_type::end_device" = "Urządzenie końcowe";
+"ui::panel::config::matter::node_type::routing_end_device" = "Routing urządzenia końcowego";
+"ui::panel::config::matter::node_type::sleepy_end_device" = "Urządzenie końcowe w stanie uśpienia";
+"ui::panel::config::matter::node_type::unknown" = "Nieznany";
+"ui::panel::config::matter::open_commissioning_window::add_to_apple_home" = "Dodaj do Apple Home";
+"ui::panel::config::matter::open_commissioning_window::copy_code" = "Skopiuj kod";
+"ui::panel::config::matter::open_commissioning_window::description" = "Aby kontynuować, wybierz {startCommissioning}. Home Assistant następnie wprowadzi Twoje urządzenie w tryb konfiguracji, umożliwiając jego sparowanie z innym kontrolerem Matter.";
+"ui::panel::config::matter::open_commissioning_window::failed" = "Polecenie nie powiodło się. Dodatkowe informacje mogą być dostępne w logach.";
+"ui::panel::config::matter::open_commissioning_window::in_progress" = "Komunikujemy się z urządzeniem. To może zająć troche czasu.";
+"ui::panel::config::matter::open_commissioning_window::new_code" = "Get new code";
+"ui::panel::config::matter::open_commissioning_window::prevent_misuse_description" = "Uwaga: Nie naciskaj fizycznego przycisku konfiguracji na urządzeniu, ponieważ spowoduje to jego reset.";
+"ui::panel::config::matter::open_commissioning_window::scan_code" = "Użyj ich aplikacji, aby zeskanować kod QR lub wpisać poniższy kod udostępniania i zakończyć konfigurację.";
+"ui::panel::config::matter::open_commissioning_window::scan_code_add_to_apple_home" = "If you use Apple Home on this device, select \"{button}\". Otherwise, scan the QR code or enter the sharing code below in the other app to finish setup.";
+"ui::panel::config::matter::open_commissioning_window::scan_code_share_with_app" = "If the other app, such as Google Home, is on this device, select \"{button}\". Otherwise, scan the QR code or enter the sharing code below in that app to finish setup.";
+"ui::panel::config::matter::open_commissioning_window::share_expired" = "This code has expired.";
+"ui::panel::config::matter::open_commissioning_window::share_failed" = "Couldn't share the device. Try again, or close this dialog to get a new code.";
+"ui::panel::config::matter::open_commissioning_window::share_with_app" = "Share with app";
+"ui::panel::config::matter::open_commissioning_window::start_commissioning" = "Udostępnij urządzenie";
+"ui::panel::config::matter::open_commissioning_window::success" = "Urządzenie można teraz dodać do innego kontrolera Matter, skanując poniższy kod QR lub wprowadzając kod udostępniania w aplikacji kontrolera, do którego chcesz dodać urządzenie.";
+"ui::panel::config::matter::open_commissioning_window::title" = "Udostępnij urządzenie";
+"ui::panel::config::matter::panel::add_device" = "Dodaj urządzenie";
+"ui::panel::config::matter::panel::add_shared_device" = "Dodaj udostępnione urządzenie";
+"ui::panel::config::matter::panel::add_shared_device_action" = "Dodaj";
+"ui::panel::config::matter::panel::add_shared_device_description" = "Akceptuj urządzenie udostępnione z innego kontrolera";
+"ui::panel::config::matter::panel::commission_device" = "Dodaj ręcznie";
+"ui::panel::config::matter::panel::commission_device_action" = "Dodaj";
+"ui::panel::config::matter::panel::commission_device_description" = "Dodaj urządzenie, wprowadzając jego kod konfiguracyjny";
+"ui::panel::config::matter::panel::device_count" = "{count, plural,\
+  one {# urządzenie}\
+  few {# urządzenia}\
+  many {# urządzeń}\
+  other {# urządzenia}\
+}";
+"ui::panel::config::matter::panel::devices" = "{count, plural,\
+  one {# urządzenie}\
+  few {# urządzenia}\
+  many {# urządzeń}\
+  other {# urządzenia}\
+}";
+"ui::panel::config::matter::panel::devices_offline" = "{count} offline";
+"ui::panel::config::matter::panel::entity_count" = "{count, plural,\
+  one {# encja}\
+  few {# encje}\
+  many {# encji}\
+  other {# encji}\
+}";
+"ui::panel::config::matter::panel::mobile_app_commisioning" = "Dodaj urządzenie za pomocą aplikacji mobilnej";
+"ui::panel::config::matter::panel::mobile_app_commisioning_action" = "Start";
+"ui::panel::config::matter::panel::mobile_app_commisioning_description" = "Dodaj urządzenie, skanując jego kod konfiguracyjny";
+"ui::panel::config::matter::panel::my_network_title" = "Moja sieć";
+"ui::panel::config::matter::panel::options_description" = "Dodawanie urządzeń i ustawień sieciowych";
+"ui::panel::config::matter::panel::options_title" = "Opcje";
+"ui::panel::config::matter::panel::prompts::add_shared_device::confirm" = "Urządzenie zaakceptowane";
+"ui::panel::config::matter::panel::prompts::add_shared_device::input_label" = "PIN";
+"ui::panel::config::matter::panel::prompts::add_shared_device::title" = "Dodaj udostępnione urządzenie";
+"ui::panel::config::matter::panel::prompts::commission_device::confirm" = "Dodaj";
+"ui::panel::config::matter::panel::prompts::commission_device::input_label" = "Kod";
+"ui::panel::config::matter::panel::prompts::commission_device::title" = "Dodaj urządzenie";
+"ui::panel::config::matter::panel::prompts::network_name::confirm" = "Kontynuuj";
+"ui::panel::config::matter::panel::prompts::network_name::input_label" = "Nazwa sieci";
+"ui::panel::config::matter::panel::prompts::network_name::title" = "Nazwa sieci";
+"ui::panel::config::matter::panel::prompts::passcode::confirm" = "Skonfiguruj Wi-Fi";
+"ui::panel::config::matter::panel::prompts::passcode::input_label" = "Kod";
+"ui::panel::config::matter::panel::prompts::passcode::title" = "Kod parowania";
+"ui::panel::config::matter::panel::prompts::set_thread::confirm" = "Skonfiguruj Thread";
+"ui::panel::config::matter::panel::prompts::set_thread::input_label" = "Zestaw danych";
+"ui::panel::config::matter::panel::prompts::set_thread::title" = "Ustaw operację Thread";
+"ui::panel::config::matter::panel::set_thread_credentials" = "Ustaw dane uwierzytelniające Thread";
+"ui::panel::config::matter::panel::set_thread_credentials_action" = "Ustaw";
+"ui::panel::config::matter::panel::set_thread_credentials_description" = "Ustaw zbiór danych operacji Thread dla urządzeń Matter";
+"ui::panel::config::matter::panel::set_wifi_credentials" = "Ustaw dane uwierzytelniające Wi-Fi";
+"ui::panel::config::matter::panel::set_wifi_credentials_action" = "Ustaw";
+"ui::panel::config::matter::panel::set_wifi_credentials_description" = "Ustaw dane uwierzytelniające Wi-Fi dla urządzeń Matter";
+"ui::panel::config::matter::panel::status_offline" = "Offline";
+"ui::panel::config::matter::panel::status_online" = "Online";
+"ui::panel::config::matter::panel::thread_panel" = "Ustawienia Thread";
+"ui::panel::config::matter::panel::thread_panel_description" = "Zarządzanie ustawieniami sieciowymi Thread";
+"ui::panel::config::matter::ping_node::battery_device_warning" = "Należy pamiętać, że szczególnie w przypadku urządzeń zasilanych bateryjnie może to chwilę potrwać. Aby przyspieszyć ten proces może być konieczne wybudzenie urządzeń zasilanych bateryjnie przed rozpoczęciem pingowania. Sprawdź instrukcje dotyczące swojego urządzenia, aby dowiedzieć się, jak je wybudzić.";
+"ui::panel::config::matter::ping_node::in_progress" = "Urządzenie jest pingowane. To może trochę potrwać.";
+"ui::panel::config::matter::ping_node::introduction" = "To wykonuje (po stronie serwera) ping Twojego urządzenia Matter na wszystkich jego (znanych) adresach IP.";
+"ui::panel::config::matter::ping_node::no_ip_found" = "Ping urządzenia się nie powiódł. Nie znaleziono adresów IP dla tego urządzenia.";
+"ui::panel::config::matter::ping_node::ping_complete" = "Pingowanie urządzenia zakończone.";
+"ui::panel::config::matter::ping_node::ping_failed" = "Niepowodzenie pingowania urządzenia. Dodatkowe informacje w logach.";
+"ui::panel::config::matter::ping_node::start_ping" = "rozpocznij ping";
+"ui::panel::config::matter::ping_node::title" = "Pinguj urządzenie Matter";
+"ui::panel::config::matter::reinterview_node::battery_device_warning" = "Zanim rozpocznie się odpytanie urządzeń zasilanych bateryjnie trzeba je wybudzić. Zajrzyj do instrukcji urządzenia aby je wybudzić.";
+"ui::panel::config::matter::reinterview_node::in_progress" = "Urządzenie jest odpytywane. To może trochę potrwać.";
+"ui::panel::config::matter::reinterview_node::interview_complete" = "Odpytywanie urządzenia zakończone.";
+"ui::panel::config::matter::reinterview_node::interview_failed" = "Niepowodzenie odpytania urządzenia. Dodatkowe informacje w logach.";
+"ui::panel::config::matter::reinterview_node::introduction" = "Przeprowadź pełne ponowne odpytywanie urządzenia Matter. Użyj tej funkcji tylko w przypadku, gdy twoje urządzenie ma brakującą lub nieprawidłową funkcjonalność.";
+"ui::panel::config::matter::reinterview_node::run_in_background" = "Możesz zamknąć okno a odpytywanie będzie kontynuowane w tle.";
+"ui::panel::config::matter::reinterview_node::start_reinterview" = "Rozpocznij ponowne odpytywanie";
+"ui::panel::config::matter::reinterview_node::title" = "Ponowne odpytywanie urządzenia Matter";
+"ui::panel::config::matter::visualization::area" = "Obszar";
+"ui::panel::config::matter::visualization::border_router" = "Router graniczny";
+"ui::panel::config::matter::visualization::bridged" = "Bridged";
+"ui::panel::config::matter::visualization::bridged_device" = "Bridged device";
+"ui::panel::config::matter::visualization::bridged_devices" = "Bridged devices";
+"ui::panel::config::matter::visualization::empty" = "No network topology data is available yet.";
+"ui::panel::config::matter::visualization::end_device" = "Urządzenie końcowe";
+"ui::panel::config::matter::visualization::error_loading" = "Nie udało się załadować topologii sieci: {error}";
+"ui::panel::config::matter::visualization::header" = "Wizualizacja sieci";
+"ui::panel::config::matter::visualization::hide_bridged_devices" = "Select to hide the bridged devices";
+"ui::panel::config::matter::visualization::last_seen" = "Ostatnio widziany";
+"ui::panel::config::matter::visualization::manufacturer" = "Producent";
+"ui::panel::config::matter::visualization::model" = "Model";
+"ui::panel::config::matter::visualization::network" = "Sieć";
+"ui::panel::config::matter::visualization::node" = "Węzeł {node_id}";
+"ui::panel::config::matter::visualization::node_id" = "Identyfikator węzła";
+"ui::panel::config::matter::visualization::not_supported" = "Połączony serwer Matter nie obsługuje topologii sieciowej. Zaktualizuj serwer Matter, aby korzystać z tej funkcji.";
+"ui::panel::config::matter::visualization::offline" = "Offline";
+"ui::panel::config::matter::visualization::online" = "Online";
+"ui::panel::config::matter::visualization::refresh_topology" = "Odśwież topologię";
+"ui::panel::config::matter::visualization::role" = "Rola";
+"ui::panel::config::matter::visualization::roles::ap" = "Punkt dostępu";
+"ui::panel::config::matter::visualization::roles::end_device" = "Urządzenie końcowe";
+"ui::panel::config::matter::visualization::roles::leader" = "Lider";
+"ui::panel::config::matter::visualization::roles::reed" = "Router-eligible end device";
+"ui::panel::config::matter::visualization::roles::router" = "Router";
+"ui::panel::config::matter::visualization::roles::sleepy_end_device" = "Urządzenie końcowe w stanie uśpienia";
+"ui::panel::config::matter::visualization::roles::station" = "Stacja";
+"ui::panel::config::matter::visualization::roles::unassigned" = "Nieprzypisane";
+"ui::panel::config::matter::visualization::router" = "Router";
+"ui::panel::config::matter::visualization::show_bridged_devices" = "Select to show the bridged devices";
+"ui::panel::config::matter::visualization::status" = "Status";
+"ui::panel::config::matter::visualization::strength::medium" = "Średni";
+"ui::panel::config::matter::visualization::strength::none" = "Brak";
+"ui::panel::config::matter::visualization::strength::strong" = "Silny";
+"ui::panel::config::matter::visualization::strength::unknown" = "Nieznana";
+"ui::panel::config::matter::visualization::strength::weak" = "Słaby";
+"ui::panel::config::matter::visualization::unknown_device" = "Nieznane urządzenie";
+"ui::panel::config::matter::visualization::unknown_devices" = "Nieznane urządzenia";
+"ui::panel::config::matter::visualization::via_route_table" = "Pobrane z tabeli routingu";
+"ui::panel::config::matter::visualization::wifi_ap" = "Punkt dostępu Wi-Fi";
+"ui::panel::config::modbus::configured_in_yaml" = "Configured in YAML";
+"ui::panel::config::modbus::connections" = "Połączenia";
+"ui::panel::config::modbus::connections_description" = "Każda integracja komunikująca się z urządzeniem Modbus współdzieli z nim jedno połączenie. Hub skonfigurowany w YAML utrzymuje własne połączenie.";
+"ui::panel::config::modbus::loading_error" = "Failed to load Modbus connections";
+"ui::panel::config::modbus::no_connections" = "No Modbus connections";
+"ui::panel::config::modbus::no_connections_description" = "A connection opens as soon as an integration starts talking to a Modbus device.";
+"ui::panel::config::modbus::state_closed" = "Closed";
+"ui::panel::config::modbus::state_connected" = "Podłączony";
+"ui::panel::config::modbus::state_not_connected" = "Not connected";
+"ui::panel::config::modbus::state_open" = "Open";
+"ui::panel::config::modbus::status_summary" = "{units, plural,\
+ one {# unit}\
+ other {# units}\
+} on {total, plural,\
+ one {# connection}\
+ other {# connections}\
+}";
+"ui::panel::config::modbus::title" = "Modbus";
+"ui::panel::config::modbus::transport::serial" = "Serial";
+"ui::panel::config::modbus::transport::tcp" = "TCP";
+"ui::panel::config::modbus::transport::udp" = "UDP";
+"ui::panel::config::modbus::units" = "{count, plural,\
+ one {Unit {ids}}\
+ other {Units {ids}}\
+}";
+"ui::panel::config::modbus::view_serial_port" = "View this port under Serial";
+"ui::panel::config::mqtt::config_flow" = "Połączenie";
+"ui::panel::config::mqtt::config_flow_description" = "Ustawienia połączenia z brokerem";
+"ui::panel::config::mqtt::description_listen" = "Nasłuch tematu";
+"ui::panel::config::mqtt::description_publish" = "Opublikuj pakiet";
+"ui::panel::config::mqtt::device_count" = "{count, plural,\
+  one {# urządzenie}\
+  few {# urządzenia}\
+  many {# urządzeń}\
+  other {# urządzenia}\
+}";
+"ui::panel::config::mqtt::devices" = "{count, plural,\
+  one {# urządzenie}\
+  few {# urządzenia}\
+  many {# urządzeń}\
+  other {# urządzenia}\
+}";
+"ui::panel::config::mqtt::entity_count" = "{count, plural,\
+  one {# encja}\
+  few {# encje}\
+  many {# encji}\
+  other {# encji}\
+}";
+"ui::panel::config::mqtt::json_formatting" = "Formatuj zawartość JSON";
+"ui::panel::config::mqtt::listening_to" = "Nasłuchiwanie…";
+"ui::panel::config::mqtt::message_received" = "Wiadomość {id} otrzymana w {topic} o godzinie {time}:";
+"ui::panel::config::mqtt::my_network_title" = "Moja sieć";
+"ui::panel::config::mqtt::not_configured_description" = "Connect Home Assistant to an MQTT broker to publish and listen to messages.";
+"ui::panel::config::mqtt::not_configured_title" = "MQTT is not set up";
+"ui::panel::config::mqtt::option_flow" = "Opcje MQTT";
+"ui::panel::config::mqtt::option_flow_description" = "Ustaw opcje wykrywania";
+"ui::panel::config::mqtt::payload" = "Payload (z możliwością użycia szablonów)";
+"ui::panel::config::mqtt::publish" = "Opublikuj";
+"ui::panel::config::mqtt::qos" = "QoS";
+"ui::panel::config::mqtt::retain" = "Flaga \"retain\"";
+"ui::panel::config::mqtt::set_up" = "Set up MQTT";
+"ui::panel::config::mqtt::show_map" = "Show map";
+"ui::panel::config::mqtt::start_listening" = "Rozpocznij nasłuch";
+"ui::panel::config::mqtt::status_offline" = "Offline";
+"ui::panel::config::mqtt::status_online" = "Online";
+"ui::panel::config::mqtt::stop_listening" = "Zatrzymaj nasłuch";
+"ui::panel::config::mqtt::subscribe_to" = "Temat do zasubskrybowania";
+"ui::panel::config::mqtt::title" = "MQTT";
+"ui::panel::config::mqtt::topic" = "Topic";
+"ui::panel::config::mqtt::visualization::artifact_device_trigger" = "Device trigger";
+"ui::panel::config::mqtt::visualization::artifact_tag" = "Tag";
+"ui::panel::config::mqtt::visualization::broker" = "Broker";
+"ui::panel::config::mqtt::visualization::child_device" = "Child device";
+"ui::panel::config::mqtt::visualization::config_view::copy_config" = "Copy configuration";
+"ui::panel::config::mqtt::visualization::config_view::copy_discovery_topic" = "Copy discovery topic";
+"ui::panel::config::mqtt::visualization::config_view::device_config" = "Device configuration";
+"ui::panel::config::mqtt::visualization::config_view::device_discovery_payload" = "Device discovery payload";
+"ui::panel::config::mqtt::visualization::config_view::device_discovery_topic" = "Device discovery topic";
+"ui::panel::config::mqtt::visualization::config_view::discovery_payload" = "Discovery payload";
+"ui::panel::config::mqtt::visualization::config_view::discovery_topic" = "Discovery topic";
+"ui::panel::config::mqtt::visualization::config_view::entity_config" = "Entity configuration";
+"ui::panel::config::mqtt::visualization::config_view::load_failed" = "The configuration could not be loaded.";
+"ui::panel::config::mqtt::visualization::config_view::no_config" = "There is no known configuration for this item.";
+"ui::panel::config::mqtt::visualization::config_view::no_unique_id" = "The configuration cannot be shown, because this entity has no unique_id in YAML.";
+"ui::panel::config::mqtt::visualization::config_view::origin" = "Origin";
+"ui::panel::config::mqtt::visualization::config_view::reconfigure_subentry" = "Reconfigure device";
+"ui::panel::config::mqtt::visualization::config_view::show_as_yaml" = "Show as YAML";
+"ui::panel::config::mqtt::visualization::config_view::subentry_device" = "This device was added in the UI.";
+"ui::panel::config::mqtt::visualization::config_view::support" = "Support";
+"ui::panel::config::mqtt::visualization::config_view::yaml_device" = "This device is set up in the YAML configuration of its entities.";
+"ui::panel::config::mqtt::visualization::connected" = "Connected";
+"ui::panel::config::mqtt::visualization::device" = "Device";
+"ui::panel::config::mqtt::visualization::disconnected" = "Disconnected";
+"ui::panel::config::mqtt::visualization::entity" = "Encja";
+"ui::panel::config::mqtt::visualization::go_to_device" = "Go to device";
+"ui::panel::config::mqtt::visualization::header" = "MQTT map";
+"ui::panel::config::mqtt::visualization::last_received" = "Last received";
+"ui::panel::config::mqtt::visualization::last_sent" = "Last sent";
+"ui::panel::config::mqtt::visualization::no_linked_device" = "No linked device";
+"ui::panel::config::mqtt::visualization::node_id" = "Node ID";
+"ui::panel::config::mqtt::visualization::not_loaded" = "MQTT is not loaded.";
+"ui::panel::config::mqtt::visualization::not_supported" = "This version of Home Assistant does not support the MQTT map yet.";
+"ui::panel::config::mqtt::visualization::publish_topic" = "Published topic";
+"ui::panel::config::mqtt::visualization::select_topic" = "Select to show live messages";
+"ui::panel::config::mqtt::visualization::show_config" = "Show configuration";
+"ui::panel::config::mqtt::visualization::show_more_info" = "Show more info";
+"ui::panel::config::mqtt::visualization::source" = "Source";
+"ui::panel::config::mqtt::visualization::source_discovery" = "Other discovered";
+"ui::panel::config::mqtt::visualization::source_subentries" = "Added in the UI";
+"ui::panel::config::mqtt::visualization::source_yaml" = "YAML";
+"ui::panel::config::mqtt::visualization::state" = "State";
+"ui::panel::config::mqtt::visualization::subscribe_topic" = "Subscribed topic";
+"ui::panel::config::mqtt::visualization::toggle_tree_layout" = "Tree view";
+"ui::panel::config::mqtt::visualization::topic_count" = "{count, plural,\
+  one {# topic}\
+  other {# topics}\
+}";
+"ui::panel::config::mqtt::visualization::topic_view::change_added" = "Added";
+"ui::panel::config::mqtt::visualization::topic_view::change_changed" = "Changed";
+"ui::panel::config::mqtt::visualization::topic_view::change_current" = "Current";
+"ui::panel::config::mqtt::visualization::topic_view::change_previous" = "Previous";
+"ui::panel::config::mqtt::visualization::topic_view::change_removed" = "Removed";
+"ui::panel::config::mqtt::visualization::topic_view::changes" = "Changes from the previous message";
+"ui::panel::config::mqtt::visualization::topic_view::copy_payload" = "Copy payload";
+"ui::panel::config::mqtt::visualization::topic_view::listening" = "Listening at QoS {qos}";
+"ui::panel::config::mqtt::visualization::topic_view::live" = "Live";
+"ui::panel::config::mqtt::visualization::topic_view::messages" = "{count, plural,\
+  one {# message}\
+  other {# messages}\
+}";
+"ui::panel::config::mqtt::visualization::topic_view::no_messages" = "No messages received yet. New messages show up here live.";
+"ui::panel::config::mqtt::visualization::topic_view::no_messages_sent" = "No messages sent yet. New messages show up here live.";
+"ui::panel::config::mqtt::visualization::topic_view::no_previous" = "There is no previous message to compare with.";
+"ui::panel::config::mqtt::visualization::topic_view::not_listening" = "Not listening";
+"ui::panel::config::mqtt::visualization::topic_view::payload" = "Payload";
+"ui::panel::config::mqtt::visualization::topic_view::pretty_print" = "Format JSON";
+"ui::panel::config::mqtt::visualization::topic_view::qos" = "QoS {qos}";
+"ui::panel::config::mqtt::visualization::topic_view::retained" = "Retained";
+"ui::panel::config::mqtt::visualization::topic_view::unchanged" = "The payload did not change.";
+"ui::panel::config::mqtt::visualization::unavailable" = "Unavailable";
+"ui::panel::config::mqtt::visualization::version" = "Version";
+"ui::panel::config::radio_frequency::devices_count" = "{count} {count, plural,\
+  one {urządzenie}\
+  few {urządzenia}\
+  many {urządzeń}\
+  other {urządzeń}\
+}";
+"ui::panel::config::radio_frequency::devices_navigation" = "Urządzenia";
+"ui::panel::config::radio_frequency::devices_online_summary" = "{online}/{total} devices online";
+"ui::panel::config::radio_frequency::frequencies" = "Frequencies";
+"ui::panel::config::radio_frequency::last_used" = "Last used";
+"ui::panel::config::radio_frequency::loading_error" = "Failed to load radio frequency devices";
+"ui::panel::config::radio_frequency::name" = "Nazwa";
+"ui::panel::config::radio_frequency::no_devices" = "No radio frequency devices found";
+"ui::panel::config::radio_frequency::status_offline" = "Offline";
+"ui::panel::config::radio_frequency::status_online" = "Online";
+"ui::panel::config::radio_frequency::title" = "Radio frequency";
+"ui::panel::config::radio_frequency::type" = "Type";
+"ui::panel::config::thread::add_dataset" = "Dodaj zbiór danych wątku";
+"ui::panel::config::thread::add_dataset_button" = "Dodaj zbiór danych";
+"ui::panel::config::thread::add_dataset_from_tlv" = "Dodaj zestaw danych z TLV";
+"ui::panel::config::thread::add_dataset_label" = "Zbiór danych operacyjnych TLV";
+"ui::panel::config::thread::add_open_thread_border_router" = "Dodaj router graniczny OpenThread";
+"ui::panel::config::thread::add_to_my_network" = "Dodaj do mojej sieci";
+"ui::panel::config::thread::border_routers" = "{count} {count, plural,\
+  one {router graniczny}\
+  few {routery graniczne}\
+  many {routerów granicznych}\
+  other {routerów granicznych}\
+}";
+"ui::panel::config::thread::change_channel" = "Zmień kanał";
+"ui::panel::config::thread::change_channel_initiated_text" = "Zmiana kanału została zainicjowana i zakończy się za {delay} \
+{delay, plural, \
+one {minutę}\
+other {minuty}\
+}.";
+"ui::panel::config::thread::change_channel_initiated_title" = "Zmiana kanału w toku";
+"ui::panel::config::thread::change_channel_invalid" = "Nieprawidłowy kanał";
+"ui::panel::config::thread::change_channel_label" = "Kanał";
+"ui::panel::config::thread::change_channel_multiprotocol_enabled_text" = "Aby zmienić kanał, gdy adapter Thread ma włączoną obsługę wielu protokołów, użyj menu ustawień sprzętowych.";
+"ui::panel::config::thread::change_channel_multiprotocol_enabled_title" = "Adapter Thread ma włączoną obsługę wielu protokołów";
+"ui::panel::config::thread::change_channel_range" = "Kanał musi mieścić się w zakresie od 11 do 26";
+"ui::panel::config::thread::change_channel_text" = "Zainicjuj zmianę kanału dla swoich sieci Thread. Jest to zaawansowana operacja, która może uniemożliwić działanie sieci Thread, jeśli nowy kanał jest przeciążony. W zależności od istniejących warunków sieciowych wiele twoich urządzeń może nie zostać przeniesionych do nowego kanału i będzie wymagać ponownego połączenia, zanim zaczną działać. Należy zachować ostrożność.";
+"ui::panel::config::thread::confirm_delete_dataset" = "Usunąć zbiór danych {name}?";
+"ui::panel::config::thread::confirm_delete_dataset_text" = "Ta sieć zostanie usunięta z Home Assistanta.";
+"ui::panel::config::thread::confirm_reset_border_router" = "Zresetować router graniczny?";
+"ui::panel::config::thread::confirm_reset_border_router_text" = "Spowoduje to zresetowanie routera granicznego Home Assistanta do domyślnych ustawień fabrycznych i utworzenie nowej sieci Thread. Stara sieć może nie być już dostępna, a wszelkie urządzenia podłączone do tej sieci mogą wymagać ponownego podłączenia.";
+"ui::panel::config::thread::confirm_set_dataset_border_router" = "Ponownie skonfigurować router graniczny?";
+"ui::panel::config::thread::confirm_set_dataset_border_router_text" = "Spowoduje to ponowne skonfigurowanie routera granicznego Home Assistanta do korzystania z innej sieci Thread. Stara sieć może nie być już dostępna, a wszelkie urządzenia podłączone do tej sieci mogą wymagać ponownego podłączenia.";
+"ui::panel::config::thread::default_router" = "Używane dla poświadczeń Androida + iOS";
+"ui::panel::config::thread::default_router_not_found" = "Router graniczny użyty do poświadczeń Androida + iOS dla tej sieci nie został znaleziony.";
+"ui::panel::config::thread::managed_by_home_assistant" = "Zarządzane przez Home Assistanta";
+"ui::panel::config::thread::more_info" = "Więcej informacji";
+"ui::panel::config::thread::my_network" = "Moja sieć";
+"ui::panel::config::thread::network_info::active_dataset_tlvs" = "Active dataset TLVs";
+"ui::panel::config::thread::network_info::channel" = "Kanał";
+"ui::panel::config::thread::network_info::dataset_id" = "Identyfikator zbioru danych";
+"ui::panel::config::thread::network_info::description" = "Wyświetl szczegóły kanału i zestawu danych";
+"ui::panel::config::thread::network_info::extended_pan_id" = "Rozszerzony identyfikator PAN";
+"ui::panel::config::thread::network_info::loading_otbr" = "Ładowanie szczegółów routera granicznego…";
+"ui::panel::config::thread::network_info::nav_label" = "Informacje o sieci dla {name}";
+"ui::panel::config::thread::network_info::network_name" = "Nazwa sieci";
+"ui::panel::config::thread::network_info::not_found" = "Nie znaleziono sieci";
+"ui::panel::config::thread::network_info::otbr_url" = "Adres URL routera granicznego OpenThread";
+"ui::panel::config::thread::network_info::pan_id" = "identyfikator PAN";
+"ui::panel::config::thread::network_info::title" = "Informacje o sieci";
+"ui::panel::config::thread::no_border_routers" = "Nie znaleziono routerów granicznych";
+"ui::panel::config::thread::no_preferred_network" = "Nie masz jeszcze preferowanej sieci.";
+"ui::panel::config::thread::no_preferred_router" = "Nie zdefiniowano preferowanego routera granicznego";
+"ui::panel::config::thread::no_routers_otbr_network" = "Nie udało się znaleźć żadnych routerów granicznych. Upewnij się, że Twój router graniczny jest prawidłowo skonfigurowany lub przywróć go do ustawień fabrycznych.";
+"ui::panel::config::thread::operational_dataset" = "Zbiór danych operacyjnych";
+"ui::panel::config::thread::otbr_config_failed" = "Nie udało się skonfigurować routera granicznego";
+"ui::panel::config::thread::other_networks" = "Inne sieci";
+"ui::panel::config::thread::reset_border_router" = "Zresetuj router graniczny";
+"ui::panel::config::thread::set_default_router" = "Użyj przekierowania dla poświadczeń Androida + iOS";
+"ui::panel::config::thread::thread_network_delete_credentials" = "Usuń dane uwierzytelniające sieci Thread";
+"ui::panel::config::thread::thread_network_make_preferred" = "Utwórz preferowaną sieć";
+"ui::panel::config::thread::thread_network_send_credentials_ha" = "Wyślij dane uwierzytelniające do Home Assistant";
+"ui::panel::config::thread::thread_network_send_credentials_ha_description" = "Importuj dane uwierzytelniające sieci Thread z telefonu do Home Assistant. Użyj tej opcji, jeśli masz już skonfigurowaną sieć Thread w innej platformie, np. Apple Home lub Google Home";
+"ui::panel::config::thread::thread_network_send_credentials_phone" = "Wyślij dane uwierzytelniające na telefon";
+"ui::panel::config::thread::thread_network_send_credentials_phone_description" = "Udostępnij dane uwierzytelniające sieci Thread swojemu telefonowi, aby umożliwić bezpośrednie dodawanie nowych urządzeń Thread do sieci";
+"ui::panel::config::zha::add_device" = "Dodaj urządzenie";
+"ui::panel::config::zha::add_device_page::discovered_text" = "Urządzenia pojawią się tutaj, jak tylko zostaną wykryte.";
+"ui::panel::config::zha::add_device_page::no_devices_found" = "Nie znaleziono urządzeń, upewnij się, że są w trybie parowania i nie są w trybie uśpienia, gdy Home Assistant je wyszukuje.";
+"ui::panel::config::zha::add_device_page::pairing_mode" = "Upewnij się, że twoje urządzenia są w trybie parowania. Zapoznaj się z instrukcją obsługi urządzenia lub {documentation_link} by dowiedzieć się jak to zrobić.";
+"ui::panel::config::zha::add_device_page::pairing_mode_link" = "dokumentacją";
+"ui::panel::config::zha::add_device_page::search_again" = "Szukaj ponownie";
+"ui::panel::config::zha::add_device_page::spinner" = "Wyszukiwanie urządzeń Zigbee…";
+"ui::panel::config::zha::change_channel_dialog::change_channel" = "Zmień kanał";
+"ui::panel::config::zha::change_channel_dialog::channel_auto" = "Inteligentny";
+"ui::panel::config::zha::change_channel_dialog::channel_has_been_changed" = "Kanał sieciowy został zmieniony";
+"ui::panel::config::zha::change_channel_dialog::description" = "Zmień swój kanał Zigbee tylko po wyeliminowaniu wszystkich innych źródeł zakłóceń 2,4 GHz. Używaj kabla przedłużającego USB, przenieś swój koordynator z dala od urządzeń i portów USB 3.0, dysków SSD, sieci WiFi 2,4 GHz na tym samym kanale, płyt głównych i tak dalej.";
+"ui::panel::config::zha::change_channel_dialog::devices_will_rejoin" = "Urządzenia z czasem ponownie dołączą do sieci. Może to zająć kilka minut.";
+"ui::panel::config::zha::change_channel_dialog::migration_warning" = "Migracja kanału Zigbee jest funkcją eksperymentalną i zależy od wsparcia po stronie urządzeń. Część urządzeń może w ogóle nie zostać przeniesiona. Aktualizacja wszystkich obsługiwanych urządzeń może zająć nawet godzinę.";
+"ui::panel::config::zha::change_channel_dialog::migration_warning_title" = "Funkcja eksperymentalna";
+"ui::panel::config::zha::change_channel_dialog::new_channel" = "Nowy kanał";
+"ui::panel::config::zha::change_channel_dialog::smart_explanation" = "Zaleca się użycie opcji \"Inteligentny\" po optymalizacji środowiska, zamiast ręcznego wyboru kanału, ponieważ po przeskanowaniu wszystkich kanałów Zigbee wybiera dla ciebie najlepszy kanał. Nie konfiguruje to ZHA do automatycznej zmiany kanałów w przyszłości, zmienia kanał tylko jednorazowo.";
+"ui::panel::config::zha::change_channel_dialog::title" = "Zmień kanał Zigbee";
+"ui::panel::config::zha::cluster_attributes::attributes_of_cluster" = "Atrybuty wybranego klastra";
+"ui::panel::config::zha::cluster_attributes::header" = "Atrybuty klastra";
+"ui::panel::config::zha::cluster_attributes::introduction" = "Wyświetl i edytuj atrybuty klastra.";
+"ui::panel::config::zha::cluster_attributes::read_zigbee_attribute" = "Odczytaj atrybut";
+"ui::panel::config::zha::cluster_attributes::write_zigbee_attribute" = "Zapisz atrybut";
+"ui::panel::config::zha::cluster_commands::commands_of_cluster" = "Polecenia wybranego klastra";
+"ui::panel::config::zha::cluster_commands::header" = "Komendy klastra";
+"ui::panel::config::zha::cluster_commands::help_command_dropdown" = "Wybierz polecenie do interakcji";
+"ui::panel::config::zha::cluster_commands::introduction" = "Wyświetl i wydaj polecenia klastra";
+"ui::panel::config::zha::cluster_commands::issue_zigbee_command" = "Wydaj polecenie Zigbee";
+"ui::panel::config::zha::clusters::change_cluster" = "Change cluster";
+"ui::panel::config::zha::clusters::cluster_description" = "Endpoint ID: {endpoint} · ID: {id} · Type: {type}";
+"ui::panel::config::zha::clusters::header" = "Klastry";
+"ui::panel::config::zha::clusters::load_failed" = "Failed to load clusters";
+"ui::panel::config::zha::clusters::no_clusters" = "No clusters found";
+"ui::panel::config::zha::clusters::tabs::attributes" = "Atrybuty";
+"ui::panel::config::zha::clusters::tabs::commands" = "Polecenia";
+"ui::panel::config::zha::common::clusters" = "Klastry";
+"ui::panel::config::zha::common::manufacturer_code_override" = "Nadpisanie kodu producenta";
+"ui::panel::config::zha::common::value" = "Wartość";
+"ui::panel::config::zha::configuration_page::backup_failed" = "Nie udało się utworzyć kopii zapasowej";
+"ui::panel::config::zha::configuration_page::backup_incomplete_text" = "Utworzono kopię zapasową, ale jest ona niekompletna i nie można jej przywrócić. Jest to ograniczenie oprogramowania sprzętowego adaptera.";
+"ui::panel::config::zha::configuration_page::backup_incomplete_title" = "Kopia zapasowa jest niekompletna";
+"ui::panel::config::zha::configuration_page::backup_restore_description" = "Utwórz kopię zapasową adaptera Zigbee lub przywróć ją. Kopia zapasowa zawiera wyłącznie informacje o sieci.";
+"ui::panel::config::zha::configuration_page::backup_restore_description_short" = "Pobierz lub przenieś kopię zapasową sieci Zigbee";
+"ui::panel::config::zha::configuration_page::backup_restore_title" = "Kopia zapasowa i przywracanie";
+"ui::panel::config::zha::configuration_page::baudrate" = "Szybkość transmisji";
+"ui::panel::config::zha::configuration_page::change_channel" = "Zmień kanał";
+"ui::panel::config::zha::configuration_page::channel_description" = "Kanał Zigbee używany przez sieć";
+"ui::panel::config::zha::configuration_page::channel_dialog::text" = "Zigbee i Thread działają na jednym adapterze, więc muszą pracować na tym samym kanale. Aby zmienić kanał obu sieci, skonfiguruj ponownie tryb wieloprotokołowy w menu sprzętu.";
+"ui::panel::config::zha::configuration_page::channel_dialog::title" = "Aplikacja wieloprotokołowa w użyciu";
+"ui::panel::config::zha::configuration_page::channel_label" = "Kanał";
+"ui::panel::config::zha::configuration_page::consider_unavailable_battery_description" = "Jak długo czekać, zanim zasilane bateryjnie urządzenie zostanie wyświetlone jako niedostępne, gdy przestanie odpowiadać";
+"ui::panel::config::zha::configuration_page::consider_unavailable_battery_label" = "Consider battery-powered devices unavailable after";
+"ui::panel::config::zha::configuration_page::consider_unavailable_mains_description" = "How long to wait before showing a mains-powered device as unavailable when it stops responding";
+"ui::panel::config::zha::configuration_page::consider_unavailable_mains_label" = "Consider mains-powered devices unavailable after";
+"ui::panel::config::zha::configuration_page::custom_seconds" = "Custom";
+"ui::panel::config::zha::configuration_page::default_light_transition_description" = "Default transition time for light changes in seconds";
+"ui::panel::config::zha::configuration_page::default_light_transition_label" = "Light transition time";
+"ui::panel::config::zha::configuration_page::device_count" = "{count} {count, plural,\
+ one {urządzenie}\
+ few {urządzenia}\
+ many {urządzeń}\
+ other {urządzeń}\
+}";
+"ui::panel::config::zha::configuration_page::devices" = "{count} {count, plural,\
+ one {urządzenie}\
+ few {urządzenia}\
+ other {urządzeń}\
+}";
+"ui::panel::config::zha::configuration_page::devices_offline" = "{count} offline";
+"ui::panel::config::zha::configuration_page::download_backup" = "Pobierz kopię zapasową";
+"ui::panel::config::zha::configuration_page::download_backup_action" = "Pobierz";
+"ui::panel::config::zha::configuration_page::download_backup_description" = "Zapisz konfigurację sieci Zigbee do pliku";
+"ui::panel::config::zha::configuration_page::enable_identify_on_join_description" = "Show an identify effect on devices when they join the network";
+"ui::panel::config::zha::configuration_page::enable_identify_on_join_label" = "Identify on join";
+"ui::panel::config::zha::configuration_page::enable_mains_startup_polling_description" = "Pobierz aktualny stan urządzeń zasilanych z sieci podczas uruchamiania Home Assistant";
+"ui::panel::config::zha::configuration_page::enable_mains_startup_polling_label" = "Refresh mains-powered devices state on startup";
+"ui::panel::config::zha::configuration_page::enhanced_light_transition_description" = "Lights fade in directly to the chosen color or warmth, without briefly flashing the old setting";
+"ui::panel::config::zha::configuration_page::enhanced_light_transition_label" = "Smooth transition power-on";
+"ui::panel::config::zha::configuration_page::entity_count" = "{count} {count, plural,\
+ one {encja}\
+ few {encje}\
+ many {encji}\
+ other {encji}\
+}";
+"ui::panel::config::zha::configuration_page::group_count" = "{count} {count, plural,\
+ one {grupa}\
+ few {grupy}\
+ many {grup}\
+ other {grup}\
+}";
+"ui::panel::config::zha::configuration_page::group_members_assume_state_description" = "The group entity state is optimistically based on the states of its members";
+"ui::panel::config::zha::configuration_page::group_members_assume_state_label" = "Assume state of group";
+"ui::panel::config::zha::configuration_page::light_transitioning_flag_description" = "Keeps the brightness slider at the chosen level during light fades so it does not jump around";
+"ui::panel::config::zha::configuration_page::light_transitioning_flag_label" = "Prevent slider jumping during transitions";
+"ui::panel::config::zha::configuration_page::migrate_radio" = "Migruj adapter";
+"ui::panel::config::zha::configuration_page::migrate_radio_action" = "Migruj";
+"ui::panel::config::zha::configuration_page::migrate_radio_description" = "Przenieś swoją sieć Zigbee do innego adaptera";
+"ui::panel::config::zha::configuration_page::my_network_title" = "Moja sieć";
+"ui::panel::config::zha::configuration_page::network_health_attention" = "{count, plural,\
+  one {# device needs}\
+  other {# devices need}\
+} attention";
+"ui::panel::config::zha::configuration_page::network_health_description" = "Sprawdź siłę sygnału i dostępność swoich urządzeń";
+"ui::panel::config::zha::configuration_page::network_health_title" = "Stan sieci";
+"ui::panel::config::zha::configuration_page::network_info_description" = "Wyświetl szczegóły kanału i koordynatora";
+"ui::panel::config::zha::configuration_page::network_info_title" = "Informacje o sieci";
+"ui::panel::config::zha::configuration_page::options_description" = "Konfigurowanie zachowania urządzenia i limitów czasu sieci";
+"ui::panel::config::zha::configuration_page::options_title" = "Opcje";
+"ui::panel::config::zha::configuration_page::radio_type" = "Typ radia";
+"ui::panel::config::zha::configuration_page::serial_port" = "Port szeregowy";
+"ui::panel::config::zha::configuration_page::show_map" = "Pokaż mapę";
+"ui::panel::config::zha::configuration_page::status_offline" = "Offline";
+"ui::panel::config::zha::configuration_page::status_online" = "Online";
+"ui::panel::config::zha::configuration_page::status_title" = "Status";
+"ui::panel::config::zha::configuration_page::timeout_12_hours" = "12 hours{default}";
+"ui::panel::config::zha::configuration_page::timeout_1_hour" = "1 hour{default}";
+"ui::panel::config::zha::configuration_page::timeout_24_hours" = "24 hours{default}";
+"ui::panel::config::zha::configuration_page::timeout_2_hours" = "2 hours{default}";
+"ui::panel::config::zha::configuration_page::timeout_30_min" = "30 minut{default}";
+"ui::panel::config::zha::configuration_page::timeout_6_hours" = "6 hours{default}";
+"ui::panel::config::zha::configuration_page::timeout_custom" = "Custom";
+"ui::panel::config::zha::configuration_page::timeout_default" = "default";
+"ui::panel::config::zha::configuration_page::update_button" = "Zaktualizuj konfigurację";
+"ui::panel::config::zha::device_binding::bind" = "Powiąż";
+"ui::panel::config::zha::device_binding::header" = "Device binding";
+"ui::panel::config::zha::device_binding::introduction" = "Bind this device to another Zigbee device or unbind it.";
+"ui::panel::config::zha::device_binding::picker_label" = "Urządzenia do powiązania";
+"ui::panel::config::zha::device_binding::unbind" = "Rozwiąż";
+"ui::panel::config::zha::device_page::bindings_error" = "Failed to load binding options";
+"ui::panel::config::zha::device_page::heading" = "Manage Zigbee device";
+"ui::panel::config::zha::device_page::ieee" = "IEEE";
+"ui::panel::config::zha::device_page::information" = "Device information";
+"ui::panel::config::zha::device_page::no_bindings" = "No bindable devices or groups were found";
+"ui::panel::config::zha::device_page::not_found" = "Nie znaleziono urządzenia Zigbee";
+"ui::panel::config::zha::device_page::nwk" = "NWK";
+"ui::panel::config::zha::device_page::src_id" = "Identyfikator źródła";
+"ui::panel::config::zha::device_page::tab_descriptions::neighbors" = "View neighboring Zigbee devices reported by this device.";
+"ui::panel::config::zha::device_page::tab_descriptions::signature" = "View the raw Zigbee signature for this device.";
+"ui::panel::config::zha::device_page::tabs::bindings" = "Wiązania";
+"ui::panel::config::zha::device_page::tabs::clusters" = "Klastry";
+"ui::panel::config::zha::device_page::tabs::neighbors" = "Sąsiedzi";
+"ui::panel::config::zha::device_page::tabs::signature" = "Sygnatura";
+"ui::panel::config::zha::device_pairing_card::CONFIGURED" = "Konfigurowanie zakończone";
+"ui::panel::config::zha::device_pairing_card::CONFIGURED_status_text" = "Inicjalizacja";
+"ui::panel::config::zha::device_pairing_card::INITIALIZED" = "Inicjalizacja zakończona";
+"ui::panel::config::zha::device_pairing_card::INITIALIZED_status_text" = "Urządzenie jest gotowe do użycia";
+"ui::panel::config::zha::device_pairing_card::INTERVIEW_COMPLETE" = "Odpytywanie zakończone";
+"ui::panel::config::zha::device_pairing_card::INTERVIEW_COMPLETE_status_text" = "Konfigurowanie";
+"ui::panel::config::zha::device_pairing_card::PAIRED" = "Znaleziono urządzenie";
+"ui::panel::config::zha::device_pairing_card::PAIRED_status_text" = "Rozpoczęcie odpytywania";
+"ui::panel::config::zha::group_binding::bind_button_help" = "Powiąż wybraną grupę z wybranymi klastrami urządzeń.";
+"ui::panel::config::zha::group_binding::bind_button_label" = "Powiąż grupę";
+"ui::panel::config::zha::group_binding::cluster_selection_help" = "Wybierz klastry, aby powiązać z wybraną grupą.";
+"ui::panel::config::zha::group_binding::group_picker_help" = "Wybierz grupę, aby wydać polecenie powiązania.";
+"ui::panel::config::zha::group_binding::group_picker_label" = "Grupy do powiązania";
+"ui::panel::config::zha::group_binding::header" = "Powiązanie grupowe";
+"ui::panel::config::zha::group_binding::introduction" = "Powiąż i usuń powiązania grup.";
+"ui::panel::config::zha::group_binding::unbind_button_help" = "Usuń powiązanie wybranej grupy z wybranych klastrów urządzeń.";
+"ui::panel::config::zha::group_binding::unbind_button_label" = "Usuń powiązanie grupy";
+"ui::panel::config::zha::groups::add_group" = "Utwórz grupę";
+"ui::panel::config::zha::groups::add_members" = "Dodaj urządzenia";
+"ui::panel::config::zha::groups::associated_entities" = "Powiązane encje";
+"ui::panel::config::zha::groups::caption" = "Grupy";
+"ui::panel::config::zha::groups::create" = "Utwórz grupę";
+"ui::panel::config::zha::groups::create_group" = "Utwórz grupę";
+"ui::panel::config::zha::groups::create_group_details" = "Wprowadź wymagane dane, aby utworzyć nową grupę Zigbee";
+"ui::panel::config::zha::groups::creating_group" = "Tworzenie grupy";
+"ui::panel::config::zha::groups::delete" = "Usuń grupę";
+"ui::panel::config::zha::groups::endpoint" = "Endpoint";
+"ui::panel::config::zha::groups::entity_count" = "{count} element";
+"ui::panel::config::zha::groups::entity_count_plural" = "{count} elementy";
+"ui::panel::config::zha::groups::group_details" = "Oto wszystkie szczegóły dotyczące zaznaczonej grupy Zigbee.";
+"ui::panel::config::zha::groups::group_id" = "Identyfikator grupy";
+"ui::panel::config::zha::groups::group_id_placeholder" = "ID grupy (opcjonalnie)";
+"ui::panel::config::zha::groups::group_info" = "Informacje o grupie";
+"ui::panel::config::zha::groups::group_name_placeholder" = "Nazwa grupy";
+"ui::panel::config::zha::groups::group_not_found" = "Grupa nie znaleziona!";
+"ui::panel::config::zha::groups::groups" = "Grupy";
+"ui::panel::config::zha::groups::load_failed" = "An unknown error occurred while loading groups.";
+"ui::panel::config::zha::groups::members" = "Urządzenia";
+"ui::panel::config::zha::groups::no_associated_entities" = "Ten endpoint nie ma powiązanych encji";
+"ui::panel::config::zha::groups::no_devices_found" = "Nie znaleziono urządzeń";
+"ui::panel::config::zha::groups::no_devices_to_add" = "Brak urządzeń do dodania";
+"ui::panel::config::zha::groups::no_entities" = "Brak encji";
+"ui::panel::config::zha::groups::no_members" = "Ta grupa nie ma żadnych urządzeń";
+"ui::panel::config::zha::groups::open_device" = "Open device";
+"ui::panel::config::zha::groups::remove_members" = "Usuń urządzenia";
+"ui::panel::config::zha::groups::removing_members" = "Usuwanie urządzeń";
+"ui::panel::config::zha::neighbors::depth" = "Głębokość";
+"ui::panel::config::zha::neighbors::load_failed" = "Failed to load neighbors";
+"ui::panel::config::zha::neighbors::lqi" = "LQI";
+"ui::panel::config::zha::neighbors::name" = "Nazwa";
+"ui::panel::config::zha::neighbors::no_neighbors" = "No neighbors found";
+"ui::panel::config::zha::neighbors::relationship" = "Relacja";
+"ui::panel::config::zha::network::caption" = "Zigbee";
+"ui::panel::config::zha::network_health::attention_title" = "{count, plural,\
+  one {# urządzenie wymaga uwagi}\
+  other {# urządzenia wymagają uwagi}\
+}";
+"ui::panel::config::zha::network_health::joined" = "dołączył {time}";
+"ui::panel::config::zha::network_health::last_seen" = "ostatnio widziany {time}";
+"ui::panel::config::zha::network_health::loading_error" = "Failed to load the device list";
+"ui::panel::config::zha::network_health::low_battery" = "Słaba bateria";
+"ui::panel::config::zha::network_health::low_battery_advice" = "Wymień baterię, zanim urządzenie przejdzie w tryb offline.";
+"ui::panel::config::zha::network_health::low_battery_count" = "{count, plural,\
+  one {# urządzenie z niskim poziomem baterii}\
+  other {# urządzenia z niskim poziomem baterii}\
+}";
+"ui::panel::config::zha::network_health::low_battery_tip" = "Poziom naładowania baterii może nagle spaść. Słaby sygnał przyspiesza jej rozładowywanie.";
+"ui::panel::config::zha::network_health::lqi_value" = "LQI {lqi}";
+"ui::panel::config::zha::network_health::network_title" = "Twoja sieć Zigbee";
+"ui::panel::config::zha::network_health::no_devices" = "Brak urządzeń";
+"ui::panel::config::zha::network_health::offline" = "Poza siecią";
+"ui::panel::config::zha::network_health::power_battery" = "bateria";
+"ui::panel::config::zha::network_health::power_mains" = "sieć elektryczna";
+"ui::panel::config::zha::network_health::setup_unfinished" = "Konfiguracja nie została ukończona";
+"ui::panel::config::zha::network_health::show_map" = "Pokaż mapę";
+"ui::panel::config::zha::network_health::signal_fair" = "dostateczny sygnał: {count}";
+"ui::panel::config::zha::network_health::signal_offline" = "offline: {count}";
+"ui::panel::config::zha::network_health::signal_strong" = "silny sygnał: {count}";
+"ui::panel::config::zha::network_health::signal_weak" = "słaby sygnał: {count}";
+"ui::panel::config::zha::network_health::snapshot" = "Przegląd sieci Zigbee. Siła sygnału często się zmienia, więc pojedyncza niska wartość nie stanowi problemu.";
+"ui::panel::config::zha::network_health::title" = "Stan sieci";
+"ui::panel::config::zha::network_health::updated" = "Zaktualizowano {relative_time}";
+"ui::panel::config::zha::network_health::via_router" = "przez {router}";
+"ui::panel::config::zha::network_health::weak_signal" = "Słaby sygnał";
+"ui::panel::config::zha::network_health::weak_signal_advice" = "Zazwyczaj nieszkodliwe. Pomocne może być urządzenie zasilane z sieci, umieszczone pomiędzy nimi.";
+"ui::panel::config::zha::network_health::weak_signal_count" = "{count, plural,\
+  one {# urządzenie ze słabym sygnałem}\
+  other {# urządzenia ze słabym sygnałem}\
+}";
+"ui::panel::config::zha::network_health::weak_signal_tip" = "Zazwyczaj nieszkodliwe. Zasilane z sieci urządzenie umieszczone między słabym urządzeniem a jego routerem stabilizuje połączenie.";
+"ui::panel::config::zha::network_health::worth_a_look" = "Warto obejrzeć";
+"ui::panel::config::zha::visualization::area" = "Obszar";
+"ui::panel::config::zha::visualization::caption" = "Wizualizacja";
+"ui::panel::config::zha::visualization::coordinator" = "Koordynator";
+"ui::panel::config::zha::visualization::device" = "Urządzenie";
+"ui::panel::config::zha::visualization::device_not_in_db" = "Urządzenie nie znajduje się w 'zigbee.db'";
+"ui::panel::config::zha::visualization::device_type" = "Typ urządzenia";
+"ui::panel::config::zha::visualization::end_device" = "Urządzenie końcowe";
+"ui::panel::config::zha::visualization::green_power" = "Green Power";
+"ui::panel::config::zha::visualization::header" = "Wizualizacja Zigbee";
+"ui::panel::config::zha::visualization::offline" = "Offline";
+"ui::panel::config::zha::visualization::refresh_topology" = "Odśwież topologię";
+"ui::panel::config::zha::visualization::router" = "Router";
+"ui::panel::config::zha::visualization::unknown_parent" = "Unknown parent";
+"ui::panel::config::zwave_js::add_node::add_device_failed" = "Dodawanie urządzenia nie powiodło się";
+"ui::panel::config::zwave_js::add_node::added_insecure::added_insecurely_text" = "{deviceName} zostało dodane bez bezpiecznego włączenia. Nadal możesz korzystać ze swojego urządzenia.";
+"ui::panel::config::zwave_js::add_node::added_insecure::text" = "Urządzenie {name} zostało dodane do sieci Z-Wave.";
+"ui::panel::config::zwave_js::add_node::added_insecure::title" = "Urządzenie dodane w sposób niezabezpieczony";
+"ui::panel::config::zwave_js::add_node::added_insecure::try_again_text" = "Możesz spróbować ponownie, usuwając urządzenie i dodając je ponownie.";
+"ui::panel::config::zwave_js::add_node::added_insecure::view_device" = "Wyświetl urządzenie";
+"ui::panel::config::zwave_js::add_node::check_logs" = "Sprawdź logi, aby uzyskać więcej informacji.";
+"ui::panel::config::zwave_js::add_node::choose_inclusion_strategy" = "Jak chcesz dodać swoje urządzenie?";
+"ui::panel::config::zwave_js::add_node::configure_device::add_device" = "Dodaj urządzenie";
+"ui::panel::config::zwave_js::add_node::configure_device::choose_network_type" = "Wybierz typ sieci";
+"ui::panel::config::zwave_js::add_node::configure_device::device_area" = "Obszar";
+"ui::panel::config::zwave_js::add_node::configure_device::device_name" = "Nazwa";
+"ui::panel::config::zwave_js::add_node::configure_device::long_range_description" = "Bezpośrednie połączenie z Home Assistant dla rozszerzonego zasięgu, bez sieci mesh.";
+"ui::panel::config::zwave_js::add_node::configure_device::mesh_description" = "Urządzenia przekazują sygnały do siebie nawzajem, zwiększając zasięg i niezawodność.";
+"ui::panel::config::zwave_js::add_node::configure_device::mesh_label" = "Sieć Mesh";
+"ui::panel::config::zwave_js::add_node::configure_device::save_device_failed" = "Zapisywanie informacji o nowym urządzeniu nie powiodło się";
+"ui::panel::config::zwave_js::add_node::configure_device::title" = "Dodaj urządzenie";
+"ui::panel::config::zwave_js::add_node::follow_device_instructions" = "Postępuj zgodnie ze wskazówkami dołączonymi do urządzenia, aby przełączyć je w tryb parowania (czasami nazywany \"trybem włączania\")";
+"ui::panel::config::zwave_js::add_node::getting_device_information" = "Uzyskiwanie informacji o urządzeniu";
+"ui::panel::config::zwave_js::add_node::grant_security_classes::description" = "Urządzenie zażądało następujących klas bezpieczeństwa";
+"ui::panel::config::zwave_js::add_node::grant_security_classes::title" = "Klasy bezpieczeństwa";
+"ui::panel::config::zwave_js::add_node::inclusion_failed" = "Nie udało się dodać urządzenia.";
+"ui::panel::config::zwave_js::add_node::qr::invalid_code" = "Nieprawidłowy kod QR ({code})";
+"ui::panel::config::zwave_js::add_node::qr::manual::placeholder" = "Kod";
+"ui::panel::config::zwave_js::add_node::qr::manual::text" = "Możesz zeskanować kod QR za pomocą innego skanera kodów QR i wkleić kod tutaj.";
+"ui::panel::config::zwave_js::add_node::qr::manual::title" = "Wprowadź kod QR ręcznie";
+"ui::panel::config::zwave_js::add_node::qr::other_add_options" = "Inne opcje dodatkowe";
+"ui::panel::config::zwave_js::add_node::qr::scan_code" = "Zeskanuj kod QR";
+"ui::panel::config::zwave_js::add_node::qr::unsupported_code" = "Ten kod QR nie jest obsługiwany \"{code}\"";
+"ui::panel::config::zwave_js::add_node::saving_device" = "Zapisywanie urządzenia";
+"ui::panel::config::zwave_js::add_node::searching_devices" = "Wyszukiwanie urządzeń";
+"ui::panel::config::zwave_js::add_node::security_options" = "Zaawansowane opcje bezpieczeństwa";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_manual" = "Wprowadź kod QR ręcznie";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_manual_description" = "Możesz zeskanować kod QR za pomocą innego skanera kodów QR i wkleić kod.";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_webcam" = "Skanuj kod QR za pomocą kamery internetowej";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_webcam_description" = "Znajdź i zeskanuj kod na swoim urządzeniu.";
+"ui::panel::config::zwave_js::add_node::select_method::search_device" = "Szukaj urządzenia";
+"ui::panel::config::zwave_js::add_node::select_method::search_device_description" = "Użyj tej opcji, aby ręcznie dodać urządzenie, które nie ma kodu QR SmartStart.";
+"ui::panel::config::zwave_js::add_node::select_strategy::default_description" = "Wymaga interakcji użytkownika podczas włączania. Szybkie i bezpieczne z S2, gdy jest obsługiwane. Umożliwia ręczne wybieranie, którym kluczom bezpieczeństwa udzielić dostępu. Awaryjne przełączenie na starszy S0 lub brak szyfrowania, gdy jest to konieczne.";
+"ui::panel::config::zwave_js::add_node::select_strategy::default_label" = "Zabezpiecz, jeśli to możliwe";
+"ui::panel::config::zwave_js::add_node::select_strategy::inclusion_strategy" = "Strategia inkluzji: {strategy}";
+"ui::panel::config::zwave_js::add_node::select_strategy::insecure_description" = "Nie używaj szyfrowania.";
+"ui::panel::config::zwave_js::add_node::select_strategy::insecure_label" = "Niezabezpieczony";
+"ui::panel::config::zwave_js::add_node::select_strategy::s0_description" = "Wykorzystuje starsze zabezpieczenie S0, które jest bezpieczne, ale wolne z powodu dużego narzutu. Umożliwia bezpieczne dołączanie urządzeń obsługujących S2, które nie mogą zostać dołączone z S2.";
+"ui::panel::config::zwave_js::add_node::select_strategy::s0_label" = "Legacy Secure";
+"ui::panel::config::zwave_js::add_node::select_strategy::title" = "Wybierz strategię bezpieczeństwa";
+"ui::panel::config::zwave_js::add_node::specific_device::add_another_z_wave_device" = "Dodaj kolejne urządzenie Z-Wave";
+"ui::panel::config::zwave_js::add_node::specific_device::close_description" = "Możesz zamknąć ten ekran, ponieważ ten proces będzie kontynuowany w tle.";
+"ui::panel::config::zwave_js::add_node::specific_device::title" = "Wyszukiwanie urządzenia";
+"ui::panel::config::zwave_js::add_node::specific_device::turn_on_device" = "Włącz urządzenie";
+"ui::panel::config::zwave_js::add_node::specific_device::turn_on_device_description" = "Jeśli twoje urządzenie jest już włączone, może być konieczne wyłączenie go i ponowne włączenie. Zapoznaj się z instrukcją obsługi urządzenia, jeśli nie masz pewności.";
+"ui::panel::config::zwave_js::add_node::timeout_error" = "Nie znaleziono urządzenia po {minutes} minutach. Sprawdź urządzenie i spróbuj ponownie.";
+"ui::panel::config::zwave_js::add_node::title" = "Dodaj urządzenie Z-Wave";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::placeholder" = "PIN";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::text" = "Znajdź klucz na swoim urządzeniu lub w instrukcji i wprowadź 5-cyfrowy kod PIN.";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::title" = "Zweryfikuj klucz";
+"ui::panel::config::zwave_js::common::add_node" = "Dodaj urządzenie";
+"ui::panel::config::zwave_js::common::back" = "Wstecz";
+"ui::panel::config::zwave_js::common::cancel_inclusion_exclusion" = "Zatrzymaj wyszukiwanie";
+"ui::panel::config::zwave_js::common::home_id" = "Identyfikator domu";
+"ui::panel::config::zwave_js::common::in_progress_inclusion_exclusion" = "Z-Wave JS wyszukuje urządzenia";
+"ui::panel::config::zwave_js::common::network" = "Sieć";
+"ui::panel::config::zwave_js::common::node_id" = "Identyfikator urzadzenia";
+"ui::panel::config::zwave_js::common::rebuild_network_routes" = "Wyszukaj i przypisz nowe trasy";
+"ui::panel::config::zwave_js::common::remove_a_node" = "Usuń urządzenie";
+"ui::panel::config::zwave_js::common::remove_node" = "Usuń urządzenie";
+"ui::panel::config::zwave_js::common::source" = "Źródło";
+"ui::panel::config::zwave_js::credentials::confirm_delete_all_users" = "Are you sure you want to delete all users? All credentials will also be deleted. This cannot be undone.";
+"ui::panel::config::zwave_js::credentials::confirm_delete_user" = "Are you sure you want to delete user {name}? All credentials for this user will also be deleted.";
+"ui::panel::config::zwave_js::credentials::credential_data::password" = "Hasło";
+"ui::panel::config::zwave_js::credentials::credential_data::pin_code" = "Kod pin";
+"ui::panel::config::zwave_js::credentials::credential_data::placeholder" = "{min}-{max} characters";
+"ui::panel::config::zwave_js::credentials::credential_data::placeholder_pin" = "{min}-{max} digits";
+"ui::panel::config::zwave_js::credentials::credential_data::type" = "Credential type";
+"ui::panel::config::zwave_js::credentials::credential_types::password" = "Hasło";
+"ui::panel::config::zwave_js::credentials::credential_types::pin_code" = "Kod pin";
+"ui::panel::config::zwave_js::credentials::dialog_title" = "Manage access";
+"ui::panel::config::zwave_js::credentials::errors::add_user_failed" = "Could not add user. {message}.";
+"ui::panel::config::zwave_js::credentials::errors::credential_length" = "Credential must be {min}-{max} characters.";
+"ui::panel::config::zwave_js::credentials::errors::credential_required" = "Please enter a credential value.";
+"ui::panel::config::zwave_js::credentials::errors::empty_response" = "The device did not return a response. Please try again.";
+"ui::panel::config::zwave_js::credentials::errors::load_failed" = "Failed to load credential information";
+"ui::panel::config::zwave_js::credentials::errors::name_required" = "Please enter a name for this user.";
+"ui::panel::config::zwave_js::credentials::errors::no_compatible_credential_types" = "This device does not support any credential types that can be managed here.";
+"ui::panel::config::zwave_js::credentials::errors::no_compatible_user_types" = "This device has no user types that can be managed here. New users cannot be added.";
+"ui::panel::config::zwave_js::credentials::errors::no_user_management" = "This device does not support user management. Users and credentials cannot be managed here.";
+"ui::panel::config::zwave_js::credentials::errors::pin_digits_only" = "PIN code must contain only numbers.";
+"ui::panel::config::zwave_js::credentials::errors::save_failed" = "Failed to save changes";
+"ui::panel::config::zwave_js::credentials::manage" = "Manage access";
+"ui::panel::config::zwave_js::credentials::users::add" = "Dodaj użytkownika";
+"ui::panel::config::zwave_js::credentials::users::credential_count" = "{count, plural,\
+  one {# credential}\
+  other {# credentials}\
+}";
+"ui::panel::config::zwave_js::credentials::users::delete" = "Usuń użytkownika";
+"ui::panel::config::zwave_js::credentials::users::delete_all" = "Usuń użytkownika";
+"ui::panel::config::zwave_js::credentials::users::edit" = "Edytuj użytkownika";
+"ui::panel::config::zwave_js::credentials::users::name" = "Nazwa";
+"ui::panel::config::zwave_js::credentials::users::no_users" = "No users configured";
+"ui::panel::config::zwave_js::credentials::users::title" = "Użytkownicy";
+"ui::panel::config::zwave_js::credentials::users::type" = "Type";
+"ui::panel::config::zwave_js::credentials::users::unnamed_user" = "Użytkownik {index}";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::description" = "Can open the lock once, disabled after first use";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::label" = "Disposable";
+"ui::panel::config::zwave_js::credentials::users::user_types::duress::description" = "Can open the lock, but sends an alarm to the hub";
+"ui::panel::config::zwave_js::credentials::users::user_types::duress::label" = "Duress";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::description" = "Can operate the lock. Access gets disabled after a certain time when first used.";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::label" = "Expiring";
+"ui::panel::config::zwave_js::credentials::users::user_types::general::description" = "Can operate the lock";
+"ui::panel::config::zwave_js::credentials::users::user_types::general::label" = "General";
+"ui::panel::config::zwave_js::credentials::users::user_types::non_access::description" = "Is recognized, but cannot open the lock (only sends events)";
+"ui::panel::config::zwave_js::credentials::users::user_types::non_access::label" = "Non-access";
+"ui::panel::config::zwave_js::credentials::users::user_types::programming::description" = "Can program the device, manage users, and can operate the lock";
+"ui::panel::config::zwave_js::credentials::users::user_types::programming::label" = "Programming";
+"ui::panel::config::zwave_js::credentials::users::user_types::remote_only::description" = "Can only operate the lock remotely";
+"ui::panel::config::zwave_js::credentials::users::user_types::remote_only::label" = "Remote only";
+"ui::panel::config::zwave_js::dashboard::analytics_description" = "Udostępniaj anonimowe dane telemetryczne i statystyki z Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::analytics_off" = "Wyłącz";
+"ui::panel::config::zwave_js::dashboard::analytics_on" = "Włącz";
+"ui::panel::config::zwave_js::dashboard::analytics_title" = "Analityka";
+"ui::panel::config::zwave_js::dashboard::data_collection::documentation_link" = "Dokumentacja zbierania danych Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::data_collection::info" = "Enable the reporting of anonymized telemetry and statistics to the Z-Wave JS organization. This data will be used to focus development efforts and improve the user experience. Information about the data that is collected and how it is used, including an example of the data collected, can be found in the {documentation_link}.";
+"ui::panel::config::zwave_js::dashboard::data_collection::title" = "Raportowanie danych stron trzecich";
+"ui::panel::config::zwave_js::dashboard::data_collection::toggle_description" = "Udostępniaj anonimowe dane telemetryczne i statystyki z Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::data_collection::toggle_title" = "Data reporting";
+"ui::panel::config::zwave_js::dashboard::device_count" = "{count} {count, plural,\
+  one {urządzenie}\
+  few {urządzenia}\
+  many {urządzeń}\
+  other {urządzeń}\
+}";
+"ui::panel::config::zwave_js::dashboard::devices" = "{count} {count, plural,\
+  one {urządzenie}\
+  few {urządzenia}\
+  many {urządzeń}\
+  other {urządzeń}\
+}";
+"ui::panel::config::zwave_js::dashboard::devices_offline" = "{count} offline";
+"ui::panel::config::zwave_js::dashboard::driver_version" = "Wersja sterownika";
+"ui::panel::config::zwave_js::dashboard::entity_count" = "{count} {count, plural,\
+  one {encja}\
+  few {encje}\
+  many {encji}\
+  other {encji}\
+}";
+"ui::panel::config::zwave_js::dashboard::home_id" = "Identyfikator domu";
+"ui::panel::config::zwave_js::dashboard::logs_description" = "View and download Z-Wave logs";
+"ui::panel::config::zwave_js::dashboard::network_card_title" = "Moja sieć";
+"ui::panel::config::zwave_js::dashboard::network_info_description" = "Wyświetl szczegóły dotyczące sterownika, serwera i identyfikatora domu";
+"ui::panel::config::zwave_js::dashboard::network_info_title" = "Informacje o sieci";
+"ui::panel::config::zwave_js::dashboard::not_included" = "{count} not included";
+"ui::panel::config::zwave_js::dashboard::not_ready" = "{count} {count, plural,\
+  one {niegotowe}\
+  few {niegotowe}\
+  many {niegotowych}\
+  other {niegotowych}\
+}";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::backup_failed" = "Nie udało się pobrać kopii zapasowej";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::creating" = "Tworzenie kopii zapasowej";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_action" = "Download";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_backup" = "Pobierz kopię zapasową";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_backup_description" = "Utwórz i pobierz kopię zapasową swojego adaptera Z-Wave";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate" = "Migruj adapter";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_action" = "Migruj";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_description" = "Przenieś swoją sieć Z-Wave do innego adaptera";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_action" = "Restore";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup" = "Przywróć z kopii zapasowej";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup_description" = "Przywróć wcześniej pobraną kopię zapasową do adaptera Z-Wave";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_complete" = "Przywrócono kopię zapasową";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_failed" = "Nie udało się przywrócić kopii zapasowej";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restoring" = "Przywracanie kopii zapasowej";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::title" = "Kopia zapasowa i przywracanie";
+"ui::panel::config::zwave_js::dashboard::options_description" = "Zarządzaj trasami sieciowymi i usuwaj urządzenia";
+"ui::panel::config::zwave_js::dashboard::options_title" = "Opcje";
+"ui::panel::config::zwave_js::dashboard::provisioned_count" = "{count} {count, plural,\
+  one {provisioned device}\
+  other {provisioned devices}\
+}";
+"ui::panel::config::zwave_js::dashboard::provisioned_devices" = "Zarejestrowane urządzenia";
+"ui::panel::config::zwave_js::dashboard::rebuild_routes_action" = "Rebuild";
+"ui::panel::config::zwave_js::dashboard::rebuild_routes_description" = "Rebuilding routes creates heavy traffic and may degrade performance for minutes to hours";
+"ui::panel::config::zwave_js::dashboard::remove_node_action" = "Remove";
+"ui::panel::config::zwave_js::dashboard::remove_node_description" = "Useful when a device is stuck in another network and must be excluded before it can be included again";
+"ui::panel::config::zwave_js::dashboard::rf_region" = "RF region";
+"ui::panel::config::zwave_js::dashboard::server_url" = "Adres URL serwera";
+"ui::panel::config::zwave_js::dashboard::server_version" = "Wersja serwera";
+"ui::panel::config::zwave_js::dashboard::show_map" = "Pokaż mapę";
+"ui::panel::config::zwave_js::dashboard::statistics::can::label" = "CAN";
+"ui::panel::config::zwave_js::dashboard::statistics::can::tooltip" = "Liczba kolizji podczas wysyłania wiadomości do adaptera";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_rx::label" = "Odrzucone wiadomości RX";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_rx::tooltip" = "Liczba wiadomości wychodzących, które zostały odrzucone, ponieważ nie mogły zostać wysłane";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_tx::label" = "Odrzucone wiadomości TX";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_tx::tooltip" = "Liczba wiadomości z adaptera, które zostały odrzucone przez hosta";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_rx::label" = "Wiadomości odebrane";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_rx::tooltip" = "Liczba wiadomości pomyślnie odebranych przez adapter";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_tx::label" = "Wiadomości wysłane";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_tx::tooltip" = "Liczba wiadomości pomyślnie wysłanych do kontrolera";
+"ui::panel::config::zwave_js::dashboard::statistics::nak::label" = "NAK";
+"ui::panel::config::zwave_js::dashboard::statistics::nak::tooltip" = "Liczba wiadomości, których adapter nie zaakceptował";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_ack::label" = "Przekroczony limit czasu ACK";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_ack::tooltip" = "Liczba prób transmisji, w których brakowało ACK z adaptera";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_callback::label" = "Przekroczony limit czasu wywołania zwrotnego";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_callback::tooltip" = "Liczba prób transmisji, w których wywołanie zwrotne adaptera nie nadeszło na czas";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_response::label" = "Przekroczony limit czasu odpowiedzi";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_response::tooltip" = "Liczba prób transmisji, w których odpowiedź adaptera nie nadeszła na czas";
+"ui::panel::config::zwave_js::dashboard::statistics::title" = "Statystyki adaptera";
+"ui::panel::config::zwave_js::dashboard::statistics_description" = "Wyświetl statystyki adaptera i komunikacji sieciowej";
+"ui::panel::config::zwave_js::dashboard::visualization_description" = "Visualize the network topology and device connections";
+"ui::panel::config::zwave_js::device_info::custom_device_config" = "To urządzenie korzysta z niestandardowego pliku konfiguracyjnego urządzenia, który nie jest dostarczany przez Z-Wave JS. Jeśli chcesz korzystać z domyślnej konfiguracji urządzenia dostarczanej przez Z-Wave JS, musisz usunąć niestandardowy plik konfiguracyjny urządzenia z folderu, z którego czyta Z-Wave JS.";
+"ui::panel::config::zwave_js::device_info::device_config" = "Konfiguruj";
+"ui::panel::config::zwave_js::device_info::hard_reset_controller" = "Przywrócenie ustawień fabrycznych";
+"ui::panel::config::zwave_js::device_info::highest_security" = "Najwyższe bezpieczeństwo";
+"ui::panel::config::zwave_js::device_info::node_id" = "Identyfikator";
+"ui::panel::config::zwave_js::device_info::node_ready" = "Gotowe";
+"ui::panel::config::zwave_js::device_info::node_statistics" = "Statystyki";
+"ui::panel::config::zwave_js::device_info::rebuild_routes" = "Odbuduj trasy";
+"ui::panel::config::zwave_js::device_info::refresh_values" = "Refresh values";
+"ui::panel::config::zwave_js::device_info::reinterview_device" = "Odpytaj ponownie";
+"ui::panel::config::zwave_js::device_info::unknown" = "Nieznany";
+"ui::panel::config::zwave_js::device_info::update_firmware" = "Aktualizuj";
+"ui::panel::config::zwave_js::device_info::zwave_info" = "Informacje Z-Wave";
+"ui::panel::config::zwave_js::device_info::zwave_plus" = "Z-Wave Plus";
+"ui::panel::config::zwave_js::device_info::zwave_plus_version" = "Wersja {version}";
+"ui::panel::config::zwave_js::hard_reset_controller::Done::body" = "Twój adapter został przywrócony do ustawień fabrycznych i uruchomiony ponownie! Możesz teraz zamknąć to okno dialogowe.";
+"ui::panel::config::zwave_js::hard_reset_controller::Done::title" = "Przywrócono ustawienia fabryczne adaptera";
+"ui::panel::config::zwave_js::hard_reset_controller::InProgress::body" = "Twój adapter jest przywracany do ustawień fabrycznych i uruchamiany ponownie. Przed zamknięciem tego okna dialogowego poczekaj na zakończenie procesu";
+"ui::panel::config::zwave_js::hard_reset_controller::InProgress::title" = "Przywracanie ustawień fabrycznych adaptera";
+"ui::panel::config::zwave_js::hard_reset_controller::NotStarted::body" = "Jeśli zdecydujesz się pójść dalej, przywrócisz adapter do ustawień fabrycznych. W rezultacie adapter zapomni wszystkie urządzenia, z którymi jest sparowany, a wszystkie urządzenia Z-Wave dla tej sieci zostaną usunięte z Home Assistanta. Jeśli jakieś urządzenia będą nadal sparowane z adapterem będą musiały przejść proces wykluczania, zanim będzie można je ponownie sparować. Czy chcesz kontynuować?";
+"ui::panel::config::zwave_js::hard_reset_controller::NotStarted::title" = "Przywróć ustawienia fabryczne adaptera";
+"ui::panel::config::zwave_js::hard_reset_controller::confirmation" = "Tej czynności nie można cofnąć, chyba że masz kopię zapasową NVM z adaptera.";
+"ui::panel::config::zwave_js::logs::caption" = "Logi";
+"ui::panel::config::zwave_js::logs::download_logs" = "Pobierz logi";
+"ui::panel::config::zwave_js::logs::log_level" = "Poziom logowania";
+"ui::panel::config::zwave_js::logs::log_level_changed" = "Poziom loga zmieniony na: {level}";
+"ui::panel::config::zwave_js::logs::subscribed_to_logs" = "Zasubskrybowano komunikaty loga Z-Wave JS…";
+"ui::panel::config::zwave_js::logs::title" = "Logi Z-Wave JS";
+"ui::panel::config::zwave_js::navigation::general" = "Z-Wave";
+"ui::panel::config::zwave_js::navigation::logs" = "Logi";
+"ui::panel::config::zwave_js::navigation::statistics" = "Statystyki";
+"ui::panel::config::zwave_js::navigation::visualization" = "Wizualizacja";
+"ui::panel::config::zwave_js::network_status::offline" = "Poza siecią";
+"ui::panel::config::zwave_js::network_status::offline_named" = "{name} poza siecią";
+"ui::panel::config::zwave_js::network_status::online" = "W sieci";
+"ui::panel::config::zwave_js::network_status::online_named" = "{name} w sieci";
+"ui::panel::config::zwave_js::node_config::attribution" = "Parametry konfiguracyjne urządzenia oraz opisy są dostarczane przez {device_database}";
+"ui::panel::config::zwave_js::node_config::battery_device_notice" = "Urządzenia zasilane bateriami muszą być aktywne, aby zaktualizować ich konfigurację. Zapoznaj się z instrukcją obsługi urządzenia, aby uzyskać instrukcje dotyczące wybudzania urządzenia.";
+"ui::panel::config::zwave_js::node_config::between_min_max" = "Pomiędzy {min} a {max}";
+"ui::panel::config::zwave_js::node_config::bitfield" = "Bitfield";
+"ui::panel::config::zwave_js::node_config::bitmask" = "Maska bitowa";
+"ui::panel::config::zwave_js::node_config::custom_config" = "Konfiguracja niestandardowa";
+"ui::panel::config::zwave_js::node_config::custom_config_description" = "Możesz użyć tej sekcji, aby uzyskać/ustawić niestandardowe parametry konfiguracji dla twojego urządzenia. Jest to przydatne, gdy pracujesz z urządzeniami, które nie są w pełni obsługiwane.";
+"ui::panel::config::zwave_js::node_config::default" = "Domyślny";
+"ui::panel::config::zwave_js::node_config::endpoint" = "Punkt końcowy {endpoint}";
+"ui::panel::config::zwave_js::node_config::enumerated" = "Numeryczny";
+"ui::panel::config::zwave_js::node_config::error_device_not_found" = "Nie znaleziono urządzenia";
+"ui::panel::config::zwave_js::node_config::error_not_in_range" = "Wartość musi być pomiędzy {min} a {max}";
+"ui::panel::config::zwave_js::node_config::error_not_numeric" = "Wartość musi być liczbą";
+"ui::panel::config::zwave_js::node_config::error_required" = "{entity} jest wymagana";
+"ui::panel::config::zwave_js::node_config::format" = "Format";
+"ui::panel::config::zwave_js::node_config::get_value" = "Uzyskaj wartość";
+"ui::panel::config::zwave_js::node_config::header" = "Konfiguracja urządzenia Z-Wave";
+"ui::panel::config::zwave_js::node_config::introduction" = "Zarządzaj i dostosowuj specyficzne parametry konfiguracyjne dla wybranego urządzenia";
+"ui::panel::config::zwave_js::node_config::parameter" = "Parametr";
+"ui::panel::config::zwave_js::node_config::parameter_is_read_only" = "Ten parametr jest tylko do odczytu.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::button_label" = "Przywróć domyślną konfigurację";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::cancel" = "Anuluj";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::reset" = "Przywróć";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text" = "Wszystkie parametry urządzenia zostaną przywrócone do ich domyślnych wartości.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_error" = "Coś poszło nie tak podczas przywracania urządzenia do jego wartości domyślnych. Proszę sprawdzić swoje logi!";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_loading" = "Trwa przywracanie…";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_success" = "Konfiguracja urządzenia została przywrócona do wartości domyślnych.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::title" = "Przywróć domyślne";
+"ui::panel::config::zwave_js::node_config::set_param_accepted" = "Parametr został zaktualizowany.";
+"ui::panel::config::zwave_js::node_config::set_param_error" = "Wystąpił błąd.";
+"ui::panel::config::zwave_js::node_config::set_param_queued" = "Zmiana parametru została umieszczona w kolejce i zostanie zaktualizowana po wybudzeniu urządzenia.";
+"ui::panel::config::zwave_js::node_config::set_value" = "Ustaw wartość";
+"ui::panel::config::zwave_js::node_config::signed" = "Podpisane";
+"ui::panel::config::zwave_js::node_config::size" = "Rozmiar";
+"ui::panel::config::zwave_js::node_config::unsigned" = "Niepodpisane";
+"ui::panel::config::zwave_js::node_config::value" = "Wartość";
+"ui::panel::config::zwave_js::node_config::zwave_js_device_database" = "Baza danych urządzeń Z-Wave JS";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_rx::label" = "Odrzucone polecenia RX";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_rx::tooltip" = "# poleceń z węzła, które zostały odrzucone przez hosta";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_tx::label" = "Odrzucone polecenia TX";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_tx::tooltip" = "# poleceń wychodzących, które zostały odrzucone, ponieważ nie mogły zostać wysłane";
+"ui::panel::config::zwave_js::node_statistics::commands_rx::label" = "Polecenia odebrane";
+"ui::panel::config::zwave_js::node_statistics::commands_rx::tooltip" = "# poleceń otrzymanych z węzła, w tym odpowiedzi na wysłane polecenia";
+"ui::panel::config::zwave_js::node_statistics::commands_tx::label" = "Polecenia wysłane";
+"ui::panel::config::zwave_js::node_statistics::commands_tx::tooltip" = "# poleceń pomyślnie wysłanych do węzła";
+"ui::panel::config::zwave_js::node_statistics::lwr" = "Ostatnia działająca trasa";
+"ui::panel::config::zwave_js::node_statistics::nlwr" = "Przedostatnia działająca trasa";
+"ui::panel::config::zwave_js::node_statistics::rssi::label" = "RSSI";
+"ui::panel::config::zwave_js::node_statistics::rssi::tooltip" = "Średnie RSSI w dBm ramek odebranych przez ten węzeł";
+"ui::panel::config::zwave_js::node_statistics::rtt::label" = "RTT";
+"ui::panel::config::zwave_js::node_statistics::rtt::tooltip" = "Średni czas podróży poleceń w obie strony w ms do tego węzła";
+"ui::panel::config::zwave_js::node_statistics::timeout_response::label" = "Odpowiedź po limicie czasu";
+"ui::panel::config::zwave_js::node_statistics::timeout_response::tooltip" = "# poleceń typu Get, w których odpowiedź węzła nie nadeszła na czas";
+"ui::panel::config::zwave_js::node_statistics::title" = "Statystyki urządzenia";
+"ui::panel::config::zwave_js::picker::no_entries" = "Brak skonfigurowanych sieci Z-Wave. Najpierw należy skonfigurować Integracje Z-Wave.";
+"ui::panel::config::zwave_js::picker::title" = "Wybierz sieć Z-Wave";
+"ui::panel::config::zwave_js::provisioned::active" = "Aktywne";
+"ui::panel::config::zwave_js::provisioned::caption" = "Provisioned devices";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text" = "To urządzenie zostanie trwale usunięte z Twojej sieci Z-Wave.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text_included" = "This device will be permanently removed from Home Assistant and your Z-Wave network.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_title" = "Usunąć urządzenie?";
+"ui::panel::config::zwave_js::provisioned::dsk" = "DSK";
+"ui::panel::config::zwave_js::provisioned::included" = "Zawiera";
+"ui::panel::config::zwave_js::provisioned::load_failed" = "An unknown error occurred while loading provisioned devices.";
+"ui::panel::config::zwave_js::provisioned::name" = "Nazwa";
+"ui::panel::config::zwave_js::provisioned::not_included" = "Nie zawiera";
+"ui::panel::config::zwave_js::provisioned::security_classes" = "Klasy bezpieczeństwa";
+"ui::panel::config::zwave_js::provisioned::unprovision" = "Odinstalować";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::done" = "{count} ukończonych urządzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::failed" = "{count} niepowodzonych urządzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::no_devices" = "Brak urządzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::pending" = "{count} oczekujących urządzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::skipped" = "{count} pominiętych urządzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::in_progress" = "Trwa odbudowa tras sieciowych. To zajmie trochę czasu.";
+"ui::panel::config::zwave_js::rebuild_network_routes::introduction" = "Rozpocznij odbudowę tras w swojej sieci Z-Wave. Odbudowa tras spowoduje, że wszystkie urządzenia ponownie obliczą swoje trasy z powrotem do kontrolera i jest to zalecane, jeśli niedawno przeniosłeś urządzenia lub kontroler.";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::completed" = "{count} ukończono";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::failed" = "{count} niepowodzeń";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::in_progress" = "{count} w trakcie";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::skipped" = "{count} pominięte";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_cancelled" = "Odbudowa tras sieciowych została anulowana.";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_complete" = "Trasy zostały odbudowane.";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_failed" = "Odbudowa tras nie powiodła się. Dodatkowe informacje mogą być dostępne w logach.";
+"ui::panel::config::zwave_js::rebuild_network_routes::run_in_background" = "Możesz zamknąć to okno dialogowe, a przebudowa tras sieciowych będzie kontynuowana w tle.";
+"ui::panel::config::zwave_js::rebuild_network_routes::start_rebuilding_routes" = "Rozpocznij odbudowę tras";
+"ui::panel::config::zwave_js::rebuild_network_routes::stop_rebuilding_routes" = "Zatrzymaj odbudowę tras";
+"ui::panel::config::zwave_js::rebuild_network_routes::title" = "Odbuduj trasy dla swojej sieci Z-Wave";
+"ui::panel::config::zwave_js::rebuild_network_routes::traffic_warning" = "Proces odbudowy generuje duży ruch w sieci Z-Wave. Może to spowodować, że urządzenia będą reagować powoli (lub wcale) w trakcie odbudowy.";
+"ui::panel::config::zwave_js::rebuild_node_routes::in_progress" = "Trwa odbudowa tras {device}.";
+"ui::panel::config::zwave_js::rebuild_node_routes::introduction" = "Przypisz nowe trasy między {device} a adapterem. Może to pomóc w rozwiązaniu problemów z komunikacją, jeśli ostatnio przeniosłeś urządzenie lub adapter.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_complete" = "Trasy {device} zostały odbudowane.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed" = "Nie udało się odbudować tras {device}.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed_check_logs" = "Dodatkowe informacje mogą być dostępne w logach.";
+"ui::panel::config::zwave_js::rebuild_node_routes::routes_rebuild_in_progress" = "Odbudowa tras Z-Wave już trwa. Poczekaj na zakończenie, zanim zaczniesz odbudowywać trasy dla pojedynczego urządzenia.";
+"ui::panel::config::zwave_js::rebuild_node_routes::start_rebuilding_routes" = "Odbuduj trasy dla urządzenia";
+"ui::panel::config::zwave_js::rebuild_node_routes::title" = "Odbuduj trasy dla urządzenia Z-Wave";
+"ui::panel::config::zwave_js::rebuild_node_routes::traffic_warning" = "Proces odbudowy trasy generuje duży ruch w sieci Z-Wave. Może to spowodować, że urządzenia będą reagować wolno (lub wcale) podczas odbudowywania.";
+"ui::panel::config::zwave_js::refresh_node_values::all_values" = "All values";
+"ui::panel::config::zwave_js::refresh_node_values::battery_device_warning" = "Battery-powered devices only respond when they are awake. Refer to your device's manual for instructions on how to wake the device.";
+"ui::panel::config::zwave_js::refresh_node_values::capabilities_failed" = "The command classes of this device could not be loaded, so you can only refresh all values: {error}";
+"ui::panel::config::zwave_js::refresh_node_values::introduction" = "Ask {device} to report its current values. Use this if values in Home Assistant are out of date. This is quicker than a re-interview, which also rediscovers what the device supports.";
+"ui::panel::config::zwave_js::refresh_node_values::refresh_failed" = "The values of {device} could not be refreshed.";
+"ui::panel::config::zwave_js::refresh_node_values::refresh_requested" = "{device} has been asked to report its current values. They will update in Home Assistant as the device reports them.";
+"ui::panel::config::zwave_js::refresh_node_values::sending" = "Asking {device} to refresh its values.";
+"ui::panel::config::zwave_js::refresh_node_values::start_refresh" = "Refresh values";
+"ui::panel::config::zwave_js::refresh_node_values::title" = "Refresh device values";
+"ui::panel::config::zwave_js::refresh_node_values::values_to_refresh" = "Values to refresh";
+"ui::panel::config::zwave_js::reinterview_node::battery_device_warning" = "Przed rozpoczęciem ponownego odpytywania musisz wybudzić urządzenia zasilane bateriami. Sprawdź instrukcję obsługi swojego urządzenia, aby dowiedzieć się, jak je wybudzić.";
+"ui::panel::config::zwave_js::reinterview_node::in_progress" = "Urządzenie jest odpytywane. To może zająć trochę czasu.";
+"ui::panel::config::zwave_js::reinterview_node::interview_complete" = "Odpytywanie urządzenia zakończone.";
+"ui::panel::config::zwave_js::reinterview_node::interview_failed" = "Odpytywanie urządzenia nie powiodło się. Dodatkowe informacje mogą być dostępne w logach.";
+"ui::panel::config::zwave_js::reinterview_node::introduction" = "Odpytaj urządzenie w swojej sieci Z-Wave. Użyj tej funkcji, jeśli twoje urządzenie nie działa lub działa nieprawidłowo.";
+"ui::panel::config::zwave_js::reinterview_node::run_in_background" = "Możesz zamknąć to okno, a odpytywanie będzie kontynuowane w tle.";
+"ui::panel::config::zwave_js::reinterview_node::start_reinterview" = "Rozpocznij ponowne odpytywanie";
+"ui::panel::config::zwave_js::reinterview_node::title" = "Ponowne odpytywanie urządzenia Z-Wave";
+"ui::panel::config::zwave_js::remove_node::cancel_exclusion" = "Anuluj usuwanie węzła";
+"ui::panel::config::zwave_js::remove_node::exclusion_failed" = "Wystąpił błąd. Sprawdź logi, aby uzyskać więcej informacji.";
+"ui::panel::config::zwave_js::remove_node::exclusion_finished" = "Urządzenie {id} zostało usunięte z twojej sieci Z-Wave.";
+"ui::panel::config::zwave_js::remove_node::exclusion_intro" = "Usuń urządzenie z sieci Z-Wave i usuń powiązane urządzenie i encje z Home Assistant.";
+"ui::panel::config::zwave_js::remove_node::failed_node_intro" = "{name} nie może połączyć się z Twoją siecią Z-Wave. Home Assistant może wymusić usunięcie urządzenia za Ciebie. Po usunięciu może być konieczne przywrócenie ustawień fabrycznych tego urządzenia.";
+"ui::panel::config::zwave_js::remove_node::follow_device_instructions" = "Postępuj zgodnie ze wskazówkami dołączonymi do urządzenia, aby wywołać usuwanie z sieci.";
+"ui::panel::config::zwave_js::remove_node::introduction" = "Istnieją dwa sposoby na usunięcie urządzenia z Twojej sieci Z-Wave, w zależności od jego stanu. Jeśli urządzenie działa poprawnie, możesz je usunąć, postępując zgodnie z jego instrukcją, aby wprowadzić je w exclusion mode (tryb wykluczenia). Jeśli urządzenie jest niedostępne, możesz wymusić jego usunięcie z sieci.";
+"ui::panel::config::zwave_js::remove_node::menu_exclude_device" = "Usuń działające urządzenie";
+"ui::panel::config::zwave_js::remove_node::menu_remove_device" = "Wymuś usunięcie niedostępnego urządzenia";
+"ui::panel::config::zwave_js::remove_node::ready_to_remove" = "Ready to remove device.";
+"ui::panel::config::zwave_js::remove_node::removing_device" = "Usuwanie urządzenia";
+"ui::panel::config::zwave_js::remove_node::start_exclusion" = "Rozpocznij usuwanie węzła";
+"ui::panel::config::zwave_js::remove_node::title" = "Usuń urządzenie";
+"ui::panel::config::zwave_js::remove_node::trigger_device_exclusion" = "To trigger exclusion on the device:";
+"ui::panel::config::zwave_js::rf_regions::australia_new_zealand" = "Australia/Nowa Zelandia";
+"ui::panel::config::zwave_js::rf_regions::china" = "Chiny";
+"ui::panel::config::zwave_js::rf_regions::default_eu" = "Default (Europe)";
+"ui::panel::config::zwave_js::rf_regions::europe" = "Europa";
+"ui::panel::config::zwave_js::rf_regions::europe_long_range" = "Europe (Long Range)";
+"ui::panel::config::zwave_js::rf_regions::hong_kong" = "Hongkong";
+"ui::panel::config::zwave_js::rf_regions::india" = "Indie";
+"ui::panel::config::zwave_js::rf_regions::israel" = "Izrael";
+"ui::panel::config::zwave_js::rf_regions::japan" = "Japonia";
+"ui::panel::config::zwave_js::rf_regions::korea" = "Korea";
+"ui::panel::config::zwave_js::rf_regions::russia" = "Rosja";
+"ui::panel::config::zwave_js::rf_regions::unknown" = "Unknown";
+"ui::panel::config::zwave_js::rf_regions::usa" = "USA";
+"ui::panel::config::zwave_js::rf_regions::usa_long_range" = "USA (Long Range)";
+"ui::panel::config::zwave_js::route_statistics::data_rate::label" = "Szybkość transmisji danych";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::LongRange_100k" = "100 kbps";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_100k" = "100 kbps";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_40k" = "40 kbps";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_9k6" = "9.6 kbps";
+"ui::panel::config::zwave_js::route_statistics::data_rate::tooltip" = "Używana szybkość transmisji danych dla tej trasy";
+"ui::panel::config::zwave_js::route_statistics::protocol::label" = "Protokół";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::LongRange_100k" = "Z-Wave dalekiego zasięgu";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_100k" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_40k" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_9k6" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::tooltip" = "Protokół dla tej trasy";
+"ui::panel::config::zwave_js::route_statistics::repeaters::direct" = "Brak, bezpośrednie połączenie";
+"ui::panel::config::zwave_js::route_statistics::repeaters::label" = "Repeatery + RSSI";
+"ui::panel::config::zwave_js::route_statistics::repeaters::repeaters" = "Urządzenie typu repeater";
+"ui::panel::config::zwave_js::route_statistics::repeaters::rssi" = "RSSI";
+"ui::panel::config::zwave_js::route_statistics::repeaters::tooltip" = "Które węzły są repeaterami dla tej trasy i jaki jest ich RSSI";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::label" = "Trasa nieudana pomiędzy węzłami";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::not_applicable" = "Nie dotyczy";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::tooltip" = "Węzły, pomiędzy którymi ostatnio nie powiodła się transmisja";
+"ui::panel::config::zwave_js::route_statistics::rssi::label" = "RSSI";
+"ui::panel::config::zwave_js::route_statistics::rssi::tooltip" = "RSSI ramki ACK odebranej przez adapter";
+"ui::panel::config::zwave_js::rssi::rssi_error::NoSignalDetected" = "Nie wykryto sygnału";
+"ui::panel::config::zwave_js::rssi::rssi_error::NotAvailable" = "Niedostępne";
+"ui::panel::config::zwave_js::rssi::rssi_error::ReceiverSaturated" = "Za wysokie RSSI odbiornika";
+"ui::panel::config::zwave_js::rssi::unit" = "dBm";
+"ui::panel::config::zwave_js::security_classes::None::title" = "Brak";
+"ui::panel::config::zwave_js::security_classes::S0_Legacy::description" = "Przykład: Starsze zamki do drzwi bez wsparcia S2";
+"ui::panel::config::zwave_js::security_classes::S0_Legacy::title" = "S0 Legacy";
+"ui::panel::config::zwave_js::security_classes::S2_AccessControl::description" = "Przykład: zamki do drzwi i bramy garażowe";
+"ui::panel::config::zwave_js::security_classes::S2_AccessControl::title" = "Kontrola dostępu S2";
+"ui::panel::config::zwave_js::security_classes::S2_Authenticated::description" = "Przykład: oświetlenie, sensory i systemy bezpieczeństwa";
+"ui::panel::config::zwave_js::security_classes::S2_Authenticated::title" = "S2 uwierzytelniony";
+"ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::description" = "Jak uwierzytelnianie S2, ale bez weryfikacji, czy dołączone jest właściwe urządzenie";
+"ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::title" = "S2 nieuwierzytelniony";
+"ui::panel::config::zwave_js::update_firmware::abort" = "Przerwij aktualizację oprogramowania";
+"ui::panel::config::zwave_js::update_firmware::abort_failed" = "Nie udało się przerwać";
+"ui::panel::config::zwave_js::update_firmware::awake" = "Aktualizacja oprogramowania powinna wkrótce się rozpocząć na {device}.";
+"ui::panel::config::zwave_js::update_firmware::begin_update" = "Rozpocznij aktualizację oprogramowania";
+"ui::panel::config::zwave_js::update_firmware::close" = "Jeśli zamkniesz to okno, aktualizacja będzie kontynuowana w tle.";
+"ui::panel::config::zwave_js::update_firmware::close_queued" = "Jeśli zamkniesz to okno, aktualizacja zostanie dodana do kolejki i rozpocznie się automatycznie po wybudzeniu urządzenia.";
+"ui::panel::config::zwave_js::update_firmware::confirm_abort" = "Czy na pewno chcesz przerwać aktualizację oprogramowania na {device}?";
+"ui::panel::config::zwave_js::update_firmware::device_asleep" = "Urządzenie jest w trybie uśpienia. Należy je wybudzić, aby rozpocząć aktualizację.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Aborted" = "Aktualizacja przerwana przez Bootloader";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Checksum" = "Błąd sumy kontrolnej";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InsufficientMemory" = "Niewystarczająca pamięć";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareID" = "Nieprawidłowy identyfikator oprogramowania";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareTarget" = "Nieprawidłowe oprogramowanie";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHardwareVersion" = "Nieprawidłowa wersja sprzętu";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderFormat" = "Nieprawidłowy format nagłówka";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderInformation" = "Nieprawidłowe informacje nagłówka";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidManufacturerID" = "Nieprawidłowy identyfikator producenta";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_NotSupported" = "Aktualizacje oprogramowania nie są obsługiwane";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_RetryLimitReached" = "Osiągnięto limit ponawiania";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Timeout" = "Przekroczono limit czasu";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_TransmissionFailed" = "Błąd transmisji";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK" = "Sukces";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_NoRestart" = "Nie uruchomiono ponownie";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_RestartPending" = "Oczekiwanie na ponowne uruchomienie";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_WaitingForActivation" = "Oczekiwanie na aktywację";
+"ui::panel::config::zwave_js::update_firmware::finished_status::done" = "Aktualizacja oprogramowania została zakończona! Jeśli chcesz spróbować kolejnej aktualizacji oprogramowania na tym urządzeniu, poczekaj, aż zostanie ponownie odpytany.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::done_controller" = "Aktualizacja oprogramowania sprzętowego została zakończona! Trwa ponowne uruchamianie adaptera, a twoja sieć będzie tymczasowo niedostępna.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::error" = "Nie można zaktualizować oprogramowania na {device}: {message}.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::success" = "Pomyślnie zaktualizowano oprogramowanie na {device}: {message}.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::try_again" = "Aby ponownie spróbować zaktualizować oprogramowanie, wybierz nowy plik oprogramowania układowego, którego chcesz użyć.";
+"ui::panel::config::zwave_js::update_firmware::firmware_target" = "Przeznaczenie oprogramowania (układ)";
+"ui::panel::config::zwave_js::update_firmware::firmware_target_intro" = "Wybierz docelowe oprogramowanie (0 dla układu Z-Wave, ≥1 dla innych układów, jeśli istnieją) dla tej aktualizacji.";
+"ui::panel::config::zwave_js::update_firmware::in_progress" = "Trwa aktualizacja oprogramowania na {device} ({progress}%).";
+"ui::panel::config::zwave_js::update_firmware::introduction" = "Wybierz plik oprogramowania, którego chcesz użyć do aktualizacji {device}.";
+"ui::panel::config::zwave_js::update_firmware::introduction_controller" = "Wybierz plik oprogramowania układowego, którego chcesz użyć do aktualizacji {device}. Pamiętaj, że po rozpoczęciu aktualizacji oprogramowania MUSISZ poczekać na zakończenie aktualizacji.";
+"ui::panel::config::zwave_js::update_firmware::queued" = "Aktualizacja oprogramowania jest gotowa do wysłania do {device}, ale urządzenie jest w stanie uśpienia. Wybudź urządzenie, aby rozpocząć aktualizację.";
+"ui::panel::config::zwave_js::update_firmware::title" = "Aktualizuj oprogramowanie urządzenia";
+"ui::panel::config::zwave_js::update_firmware::upload_failed" = "Przesyłanie nie powiodło się";
+"ui::panel::config::zwave_js::update_firmware::upload_firmware" = "Prześlij oprogramowanie";
+"ui::panel::config::zwave_js::update_firmware::uploading" = "Przesyłanie pliku {name}.  Proszę o niezamykanie bieżącego okna dialogowego.";
+"ui::panel::config::zwave_js::update_firmware::warning" = "OSTRZEŻENIE: Aktualizacje oprogramowania układowego mogą spowodować uszkodzenie urządzenia, jeśli nie zastosujesz się do wskazówek producenta. Zespoły Home Assistant i Z-Wave JS nie ponoszą żadnej odpowiedzialności za jakiekolwiek uszkodzenia urządzenia w wyniku aktualizacji oprogramowania układowego i nie będą w stanie Ci pomóc, jeśli zepsujesz urządzenie. Czy nadal chcesz kontynuować?";
+"ui::panel::config::zwave_js::update_firmware::warning_controller" = "OSTRZEŻENIE: Aktualizacje oprogramowania sprzętowego mogą uszkodzić adapter, jeśli nie użyjesz odpowiednich plików lub jeśli spróbujesz zatrzymać aktualizację oprogramowania przed jego zakończeniem. Zespoły Home Assistant i Z-Wave JS nie ponoszą żadnej odpowiedzialności za jakiekolwiek uszkodzenia adaptera w wyniku aktualizacji oprogramowania i nie będą w stanie pomóc, jeśli zepsujesz adapter. Czy nadal chcesz kontynuować?";
+"ui::panel::config::zwave_js::visualization::area" = "Obszar";
+"ui::panel::config::zwave_js::visualization::asleep_node" = "Uśpiony węzeł";
+"ui::panel::config::zwave_js::visualization::controller" = "Kontroler";
+"ui::panel::config::zwave_js::visualization::data_rate" = "Szybkość transmisji danych";
+"ui::panel::config::zwave_js::visualization::dead_node" = "Nieaktywny węzeł";
+"ui::panel::config::zwave_js::visualization::manufacturer" = "Producent";
+"ui::panel::config::zwave_js::visualization::model" = "Model";
+"ui::panel::config::zwave_js::visualization::neighbor" = "W zasięgu siebie";
+"ui::panel::config::zwave_js::visualization::neighbors_error" = "Nie udało się wczytać sąsiednich połączeń";
+"ui::panel::config::zwave_js::visualization::node" = "Węzeł";
+"ui::panel::config::zwave_js::visualization::node_id" = "Identyfikator węzła";
+"ui::panel::config::zwave_js::visualization::status" = "Status";
+"ui::panel::config::zwave_js::visualization::toggle_live" = "Przełącz aktualizacje na żywo";
+"ui::panel::config::zwave_js::visualization::toggle_neighbors" = "Przełącz sąsiednie połączenia. Ładowanie danych sąsiednich tymczasowo wyłącza adapter Z-Wave.";
+"ui::panel::config::zwave_js::visualization::version" = "Wersja";
+"ui::panel::lovelace::editor::card::generic::search" = "Szukaj";
+"ui::panel::page-onboarding::welcome::appstore" = "Pobierz z App Store";
+"ui::panel::page-onboarding::welcome::playstore" = "Pobierz ze sklepu Google Play";

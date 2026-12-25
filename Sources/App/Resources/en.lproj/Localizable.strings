@@ -704,6 +704,7 @@
 "component.energy_period.next" = "Next period";
 "component.energy_period.previous" = "Previous period";
 "component.form.add" = "Add";
+"component.form.done" = "Done";
 "component.form.hide_password" = "Hide password";
 "component.form.no_matching_items" = "No matching items found";
 "component.form.search" = "Search";
@@ -2445,7 +2446,8 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.dashboard_editor.cut" = "Cut";
 "native_home.dashboard_editor.dashboard" = "Dashboard";
 "native_home.dashboard_editor.dashboard_config_failed" = "Failed to load selected dashboard config.";
-"native_home.dashboard_editor.default_title" = "# Hello {{ user }}\nAdd your text here, template variables are supported ✨";
+"native_home.dashboard_editor.default_title" = "# Hello {{ user }}\
+Add your text here, template variables are supported ✨";
 "native_home.dashboard_editor.delete_named_view.cards" = "'%@' view and all its cards will be deleted.";
 "native_home.dashboard_editor.delete_named_view.only" = "'%@' view will be deleted.";
 "native_home.dashboard_editor.delete_named_view.sections" = "'%@' view and all its sections will be deleted.";
@@ -6935,6 +6937,11 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.todo.summary" = "Task name";
 "native_home.todo.today" = "Today";
 "native_home.unavailable.create_zone" = "Creating a zone";
+"native_home.unavailable.device_page" = "The page of a device";
+"native_home.unavailable.edit_dashboard" = "Editing a dashboard";
+"native_home.unavailable.favorites_copy" = "Copying favorites to other entities";
+"native_home.unavailable.favorites_edit" = "Editing favorites";
+"native_home.unavailable.favorites_reset" = "Resetting favorites";
 "native_home.unavailable.labels" = "Labels";
 "native_home.unavailable.lock_code" = "The keypad of a lock";
 "native_home.unavailable.media_browser" = "The media browser";
@@ -6997,7 +7004,9 @@ Currently mTLS is only supported on iOS 17+, it may present issues related to di
 "native_home.voice.cloud.already_connected_at" = "Connected at";
 "native_home.voice.cloud.already_connected_backups_text" = "Your Home Assistant Link backup may be overwritten if you proceed. We strongly recommend downloading your current backup from your Nabu Casa account page before continuing.";
 "native_home.voice.cloud.already_connected_backups_title" = "Home Assistant Link backups";
-"native_home.voice.cloud.already_connected_description" = "We noticed that another instance is currently connected to your Home Assistant Link account. Your Home Assistant Link account can only be signed in to one Home Assistant instance at a time. If you log in here, the other instance will be disconnected along with its Home Assistant Link services and you will need to be physically present to reconnect it.\n\nNabu Casa support is unable to remotely reconnect a disconnected Home Assistant instance.";
+"native_home.voice.cloud.already_connected_description" = "We noticed that another instance is currently connected to your Home Assistant Link account. Your Home Assistant Link account can only be signed in to one Home Assistant instance at a time. If you log in here, the other instance will be disconnected along with its Home Assistant Link services and you will need to be physically present to reconnect it.\
+\
+Nabu Casa support is unable to remotely reconnect a disconnected Home Assistant instance.";
 "native_home.voice.cloud.already_connected_heading" = "Account linked to other Home Assistant";
 "native_home.voice.cloud.already_connected_hide_ip" = "Hide IP address";
 "native_home.voice.cloud.already_connected_ip" = "IP address";
@@ -7799,6 +7808,7 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_tv.choose_server" = "Which server should the Apple TV sign in to?";
 "settings.apple_tv.description" = "Show your dashboards on your Apple TV. Open Home Assistant on the Apple TV, then scan the code on its screen.";
 "settings.apple_tv.enter_address" = "Enter another address";
+"settings.apple_tv.error.certificate" = "%@ asks for a client certificate, which the Apple TV app does not support yet.";
 "settings.apple_tv.error.certificate_missing" = "Import the client certificate of %@ again in the server’s settings, so that it can be copied to the Apple TV.";
 "settings.apple_tv.error.certificate_required" = "%@ can only be reached with a client certificate.";
 "settings.apple_tv.error.certificate_unusable" = "The Apple TV could not use the client certificate.";

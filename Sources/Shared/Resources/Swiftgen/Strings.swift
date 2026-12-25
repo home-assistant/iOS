@@ -2547,6 +2547,8 @@ public enum L10n {
     public enum Form {
       /// Add
       public static var add: String { return L10n.tr("Localizable", "component.form.add") }
+      /// Done
+      public static var done: String { return L10n.tr("Localizable", "component.form.done") }
       /// Hide password
       public static var hidePassword: String { return L10n.tr("Localizable", "component.form.hide_password") }
       /// No matching items found
@@ -17910,6 +17912,16 @@ public enum L10n {
     public enum Unavailable {
       /// Creating a zone
       public static var createZone: String { return L10n.tr("Localizable", "native_home.unavailable.create_zone") }
+      /// The page of a device
+      public static var devicePage: String { return L10n.tr("Localizable", "native_home.unavailable.device_page") }
+      /// Editing a dashboard
+      public static var editDashboard: String { return L10n.tr("Localizable", "native_home.unavailable.edit_dashboard") }
+      /// Copying favorites to other entities
+      public static var favoritesCopy: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_copy") }
+      /// Editing favorites
+      public static var favoritesEdit: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_edit") }
+      /// Resetting favorites
+      public static var favoritesReset: String { return L10n.tr("Localizable", "native_home.unavailable.favorites_reset") }
       /// Labels
       public static var labels: String { return L10n.tr("Localizable", "native_home.unavailable.labels") }
       /// The keypad of a lock
@@ -20257,6 +20269,10 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings.apple_tv.certificate.title") }
       }
       public enum Error {
+        /// %@ asks for a client certificate, which the Apple TV app does not support yet.
+        public static func certificate(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.certificate", String(describing: p1))
+        }
         /// Import the client certificate of %@ again in the server’s settings, so that it can be copied to the Apple TV.
         public static func certificateMissing(_ p1: Any) -> String {
           return L10n.tr("Localizable", "settings.apple_tv.error.certificate_missing", String(describing: p1))
