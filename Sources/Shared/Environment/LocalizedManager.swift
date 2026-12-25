@@ -75,9 +75,9 @@ public class LocalizedManager {
             .localizedString(forKey: key, value: nil, table: table)
     }
 
-    /// The watch app has `Localizable.strings` in its own bundle, the only place its App Intents look for it.
-    /// `Shared` doesn't carry a second copy there: in every language, it is large enough to take the watch
-    /// app over the App Store's 75 MB limit.
+    /// The watch app has its own `Localizable.strings`, with only the strings it uses: in every language, the
+    /// app's one is large enough to take the watch app over the App Store's 75 MB limit. It is in the watch
+    /// app's bundle, the only place its App Intents look for it. `Tools/watch_strings.py` keeps it up to date.
     private static func bundle(forTable table: String) -> Bundle {
         #if os(watchOS)
         if table == "Localizable" {
