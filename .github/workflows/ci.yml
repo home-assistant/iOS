@@ -51,6 +51,10 @@ jobs:
       - name: Check test isolation traits
         run: python3 Tools/check_test_isolation.py
 
+      # The watch app has its own Localizable.strings, and shows the key of a string missing there.
+      - name: Check the strings of the watch app
+        run: python3 Tools/watch_strings.py --check
+
   check-swiftlint-disables:
     needs: lint
     if: github.event_name == 'pull_request'
