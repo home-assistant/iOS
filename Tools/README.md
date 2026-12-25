@@ -23,6 +23,21 @@ python3 Tools/detect_unused_strings.py
 - `0`: No unused strings found
 - `1`: Unused strings detected (normal for reporting)
 
+### strip_untranslated_strings.py
+
+Removes from a built app's `Localizable.strings` the text that is the same as the English one, which
+`LocalizedManager` falls back to anyway. The `WatchApp` target runs it as a build phase, to stay
+under the App Store's 75 MB limit for watch apps.
+
+**Usage:**
+```bash
+python3 Tools/strip_untranslated_strings.py <path to the built app's resources>
+```
+
+**Exit codes:**
+- `0`: Strings stripped
+- `1`: The app has no English `Localizable.strings`
+
 ### check_test_isolation.py
 
 Checks that every Swift Testing file under `Tests/` that assigns to `Current` carries

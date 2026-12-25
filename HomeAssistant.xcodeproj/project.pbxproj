@@ -4286,6 +4286,7 @@
 			buildPhases = (
 				11A67358268D9E7B00D1AFD4 /* Fix Xcode 12.5+ Dependency Issues */,
 				B6CC5D802159D10D00833E5D /* Resources */,
+				42F5A17E303D2C0A0051FC9B /* Strip Untranslated Strings */,
 				93C44648FF2FAE89B2ED8FC9 /* Frameworks */,
 				B6CC5D8A2159D10E00833E5D /* Sources */,
 				B61DA2A7221E8D8F00AADEDD /* Embed Frameworks */,
@@ -5116,6 +5117,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = "/bin/sh -e";
 			shellScript = "exec Configuration/Entitlements/activate_special_entitlements.sh\n";
+			showEnvVarsInLog = 0;
+		};
+		42F5A17E303D2C0A0051FC9B /* Strip Untranslated Strings */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Strip Untranslated Strings";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = "/bin/sh -e";
+			shellScript = "env -u SDKROOT python3 \"${SRCROOT}/Tools/strip_untranslated_strings.py\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
