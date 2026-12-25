@@ -838,18 +838,11 @@
 		DE51600000000000000004D1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Dashboard/ClimateHvacAction.swift,
 				Dashboard/DashboardComponentIcons.swift,
 				"Dashboard/DashboardEntityDescriber+App.swift",
-				"Dashboard/DashboardFormStrings+App.swift",
 				Dashboard/DashboardHomeSummaryText.swift,
-				Dashboard/DashboardRelatedKindText.swift,
-				"Dashboard/DashboardStrings+App.swift",
-				"Dashboard/DashboardStrings+Favorites.swift",
-				Dashboard/DashboardWindDirectionText.swift,
 				"Dashboard/HADashboardValue+JSONText.swift",
 				"Dashboard/HomeDashboardStrings+App.swift",
-				"Dashboard/NavigationPageStrings+App.swift",
 				NativeHome/NativeHomePath.swift,
 			);
 			target = B6CC5D812159D10D00833E5D /* WatchApp */;

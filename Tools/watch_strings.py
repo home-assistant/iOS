@@ -24,6 +24,40 @@ TABLE = "Localizable.strings"
 # The targets whose code runs on the watch and can read the table.
 TARGETS = ("WatchApp", "Shared-watchOS", "Extensions-WatchWidgets")
 
+# Code those targets compile for the iPhone's sake: the keys that match are never shown on the watch, unless
+# another file uses them too. Take a file out of here before the watch starts to show its strings.
+SHARED = "Sources/Shared/"
+NOT_SHOWN = {
+    "Sources/App/Settings/CarPlay/CarPlayConfig.swift": "",
+    "Sources/App/Settings/CarPlay/CarPlayDashboardTab.swift": "",
+    "Sources/App/Settings/Kiosk/KioskSettings.swift": "",
+    SHARED + "API/Authentication/HANetworkingLocalization.swift": r"access_security_level|sensor_send_type",
+    SHARED + "API/Models/WatchComplication.swift": "",
+    SHARED + "API/Webhook/Sensors/CameraMotionSensor.swift": "",
+    SHARED + "API/Webhook/Sensors/CameraStreamSensor.swift": "",
+    SHARED + "API/Webhook/Sensors/Health/HealthKitMetricCategory.swift": "",
+    SHARED + "API/Webhook/Sensors/Health/HealthKitMetricFooter.swift": "",
+    SHARED + "API/Webhook/Sensors/Health/HealthKitService.swift": "",
+    SHARED + "ClientEvents/Extensions/UNNotificationContent+ClientEvent.swift": "",
+    SHARED + "ClientEvents/Model/ClientEvent.swift": "",
+    # Complications without a name go by the style of their template.
+    SHARED + "Common/Extensions/CLKComplication+Strings.swift": r"^(?!watch\.labels\.complication_template\.style\.)",
+    SHARED + "Common/Extensions/XCGLogger+Export.swift": "",
+    SHARED + "Domain/Domain+MainAction.swift": "",
+    SHARED + "Domain/Service+Toggle.swift": "",
+    # The words of the design system's components, none of which is on the watch.
+    SHARED + "Environment/Environment.swift": "",
+    SHARED + "Environment/ForceCloseWarningManager.swift": "",
+    SHARED + "Environment/ServerAlerter.swift": "",
+    SHARED + "Environment/TagManagerProtocol.swift": "",
+    SHARED + "Environment/Updater.swift": "",
+    SHARED + "MagicItem/MagicItem.swift": r"^widgets\.action\.name\.",
+    SHARED + "Notifications/LocalPush/LocalPushManager.swift": "",
+    SHARED + "Notifications/NotificationHistory.swift": "",
+    SHARED + "Settings/CarPlayAssistDebugSettings.swift": "",
+    SHARED + "Settings/SettingsStore.swift": "",
+}
+
 ENTRY = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"(?:[^"\\]|\\.)*"\s*;', re.MULTILINE | re.DOTALL)
 STRING_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)+)"')
 REFERENCE = re.compile(r"\bL10n((?:\s*\.\s*`?\w+`?)+)")
@@ -151,17 +185,15 @@ def expand_aliases(source, accessors):
             expanded.add(name)
 
 
-def used_keys(sources, accessors, known):
-    used = set()
-    for source in sources:
-        source = expand_aliases(source, accessors)
-        used.update(key for key in STRING_LITERAL.findall(source) if key in known)
-        for reference in REFERENCE.findall(source):
-            parts = re.findall(r"\w+", reference)
-            names = (".".join(parts[:count]) for count in range(len(parts), 0, -1))
-            accessor = next((name for name in names if name in accessors), None)
-            if accessor:
-                used.add(accessors[accessor])
+def used_keys(source, accessors, known):
+    source = expand_aliases(source, accessors)
+    used = {key for key in STRING_LITERAL.findall(source) if key in known}
+    for reference in REFERENCE.findall(source):
+        parts = re.findall(r"\w+", reference)
+        names = (".".join(parts[:count]) for count in range(len(parts), 0, -1))
+        accessor = next((name for name in names if name in accessors), None)
+        if accessor:
+            used.add(accessors[accessor])
     return used
 
 
@@ -172,13 +204,20 @@ def read_entries(path):
 
 
 def update(keys):
+    english = {
+        entry
+        for resources in (APP_RESOURCES, WATCH_RESOURCES)
+        for entry in read_entries(resources / "en.lproj" / TABLE).values()
+    }
     for app_path in sorted(APP_RESOURCES.glob(f"*.lproj/{TABLE}")):
         path = WATCH_RESOURCES / app_path.parent.name / TABLE
         app, watch = read_entries(app_path), read_entries(path)
-        # The English text is the app's, and the translations are what Lokalise has for the watch app.
-        entries = {**watch, **app} if app_path.parent.name == "en.lproj" else {**app, **watch}
+        if app_path.parent.name != "en.lproj":
+            # The translations are what Lokalise has for the watch app. It sends the English text for what
+            # it has none of, and the app may have one.
+            app.update((key, entry) for key, entry in watch.items() if key not in app or entry not in english)
         path.parent.mkdir(parents=True, exist_ok=True)
-        lines = [entries[key] for key in sorted(keys) if key in entries]
+        lines = [app[key] for key in sorted(keys) if key in app]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -190,10 +229,13 @@ def main():
 
     project = Project(PROJECT.read_text(encoding="utf-8"))
     files = set().union(*(project.swift_files(target) for target in TARGETS))
-    sources = [(ROOT / file).read_text(encoding="utf-8") for file in sorted(files)]
     accessors = accessor_keys(ACCESSORS.read_text(encoding="utf-8"))
     known = read_entries(APP_RESOURCES / "en.lproj" / TABLE).keys()
-    keys = used_keys(sources, accessors, known) & known
+    keys = set()
+    for file in files:
+        used = used_keys((ROOT / file).read_text(encoding="utf-8"), accessors, known) & known
+        hidden = NOT_SHOWN.get(file.as_posix())
+        keys.update(key for key in used if hidden is None or not re.search(hidden, key))
 
     if not arguments:
         update(keys)
