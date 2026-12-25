@@ -39,6 +39,7 @@ python3 Tools/watch_strings.py --check  # Only fail when a string is missing
 **What it does:**
 1. Reads from the Xcode project which Swift files the watch targets compile
 2. Collects the `L10n` accessors and `Localizable` keys those files use
+   (`NOT_SHOWN` lists the shared code whose strings the watch never shows)
 3. Copies the strings the watch app doesn't have yet from the app's file, in every language
 
 **Exit codes:**
