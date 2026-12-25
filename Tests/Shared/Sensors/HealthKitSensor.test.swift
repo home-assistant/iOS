@@ -585,7 +585,7 @@ class HealthKitSensorTests: XCTestCase {
         XCTAssertEqual(sensor(steps, in: dayTwo)?.State as? Int, 50)
     }
 
-    func testOlderCalendarDayUpdateOmitsStaleDailyTotalsAndPreservesNewerDayMaxima() throws {
+    func testOlderCalendarDayUpdatePreservesNewerDayTotalsInReplacementPayload() throws {
         let steps = HealthKitMetric.steps
         Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
 
@@ -596,19 +596,78 @@ class HealthKitSensorTests: XCTestCase {
         stubbedValues[steps.uniqueID] = 500
         _ = try generateSensors()
 
-        // A stale pre-midnight update from day one must neither publish yesterday's total nor
-        // overwrite day two's high-water mark, while non-daily measurements still report normally.
+        // A stale pre-midnight update finishing after day two must carry day two's stored value
+        // (so replacing a pending update cannot drop or regress it) while measurements still report.
         Current.date = { dayOne }
         stubbedValues[steps.uniqueID] = 3000
         stubbedValues[restingHeartRate.uniqueID] = 60.0
         let stale = try generateSensors()
-        XCTAssertNil(sensor(steps, in: stale))
+        XCTAssertEqual(sensor(steps, in: stale)?.State as? Int, 500)
         XCTAssertEqual(sensor(restingHeartRate, in: stale)?.State as? Double, 60.0)
 
         Current.date = { dayTwo }
         stubbedValues[steps.uniqueID] = 300
         let afterDropOnDayTwo = try generateSensors()
         XCTAssertEqual(sensor(steps, in: afterDropOnDayTwo)?.State as? Int, 500)
+    }
+
+    func testWestwardTimeZoneChangeAcrossMidnightReportsFreshDailyTotals() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        let eastTimeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 14 * 3600))
+        let westTimeZone = try XCTUnwrap(TimeZone(secondsFromGMT: -10 * 3600))
+        var eastCalendar = Calendar(identifier: .gregorian)
+        eastCalendar.timeZone = eastTimeZone
+        var westCalendar = Calendar(identifier: .gregorian)
+        westCalendar.timeZone = westTimeZone
+
+        // 2026-01-13 01:00 UTC+14 (epoch t0) -> 2026-01-12 01:01 UTC-10 (epoch t0 + 60s).
+        let t0 = Date(timeIntervalSince1970: 1_768_215_600)
+        Current.calendar = { eastCalendar }
+        Current.date = { t0 }
+        stubbedValues[steps.uniqueID] = 3300
+        let beforeTravel = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: beforeTravel)?.State as? Int, 3300)
+
+        Current.calendar = { westCalendar }
+        Current.date = { t0.addingTimeInterval(60) }
+        stubbedValues[steps.uniqueID] = 50
+        let afterTravel = try generateSensors()
+        XCTAssertEqual(sensor(steps, in: afterTravel)?.State as? Int, 50)
+    }
+
+    func testOverlappingUpdatesNeverPublishDecreasingStepsOutOfOrder() throws {
+        let steps = HealthKitMetric.steps
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: steps.uniqueID)
+
+        let startOfDay = Current.calendar().startOfDay(for: Current.date())
+        let earlierStart = startOfDay.addingTimeInterval(11 * 3600)
+        let laterStart = startOfDay.addingTimeInterval(11 * 3600 + 5)
+
+        let earlierEntered = expectation(description: "earlier-query-entered")
+        let (earlierGate, releaseEarlier) = AsyncStream.makeStream(of: Void.self)
+        Current.healthKitService.queryValue = { metric, _, end in
+            guard metric.uniqueID == steps.uniqueID else { return nil }
+            if end == earlierStart {
+                earlierEntered.fulfill()
+                for await _ in earlierGate {}
+                return 1468
+            }
+            return 1520
+        }
+
+        Current.date = { earlierStart }
+        let earlierPromise = HealthKitSensor(request: request).sensors()
+        wait(for: [earlierEntered], timeout: 5)
+
+        Current.date = { laterStart }
+        let laterSensors = try hang(HealthKitSensor(request: request).sensors())
+        XCTAssertEqual(sensor(steps, in: laterSensors)?.State as? Int, 1520)
+
+        releaseEarlier.finish()
+        let earlierSensors = try hang(earlierPromise)
+        XCTAssertEqual(sensor(steps, in: earlierSensors)?.State as? Int, 1520)
     }
 
     func testSwitchingPreferredCalendarPreservesSameDayClamping() throws {

@@ -50,20 +50,19 @@ public final class HealthKitSensor: SensorProvider {
                     result[value.metric.uniqueID] = number
                 }
             }
-            let (states, staleDailyIDs) = Self.clampDailyTotals(
-                rawStates,
-                metrics: metrics,
-                now: now,
-                calendar: calendar
-            )
 
             // A read HealthKit refused isn't the same as "no samples", and happens on every update that
             // lands while the device is locked, so those keep their state instead of going unavailable.
-            // Stale pre-midnight daily totals that finish after a newer day are omitted for the same reason.
-            let omitted = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID)).union(staleDailyIDs)
-            let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !omitted.contains($0.uniqueID) }
+            let unreadable = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID))
+            let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !unreadable.contains($0.uniqueID) }
 
-            seal.fulfill(reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) })
+            // Hold the lock through promise fulfillment so overlapping updates publish in the exact
+            // order they clamp and persist their daily high-water marks.
+            Self.dailyMaximaLock.lock()
+            let states = Self.clampDailyTotalsLocked(rawStates, metrics: metrics, now: now, calendar: calendar)
+            let sensors = reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) }
+            seal.fulfill(sensors)
+            Self.dailyMaximaLock.unlock()
         }
 
         return promise
@@ -154,40 +153,48 @@ public final class HealthKitSensor: SensorProvider {
     /// when Apple Watch samples supersede iPhone ones). `total_increasing` sensors treat a drop of
     /// more than 10% as a meter reset and double-count the new value in Home Assistant statistics,
     /// and smaller drops log warnings, so daily `totalIncreasing` totals hold their same-day high
-    /// until the local calendar day rolls over.
-    private static func clampDailyTotals(
+    /// until the local calendar day rolls over. Caller must hold `dailyMaximaLock`.
+    private static func clampDailyTotalsLocked(
         _ states: [String: Double],
         metrics: [HealthKitMetric],
         now: Date,
         calendar: Calendar
-    ) -> (states: [String: Double], staleIDs: Set<String>) {
+    ) -> [String: Double] {
         let totalIncreasingIDs = Set(metrics.filter { $0.stateClass == .totalIncreasing }.map(\.uniqueID))
         guard !totalIncreasingIDs.isEmpty else {
-            return (states, [])
+            return states
         }
 
         let currentDay = dayKey(for: now, calendar: calendar)
+        let currentTimestamp = now.timeIntervalSince1970
         let prefs = Current.settingsStore.prefs
 
-        dailyMaximaLock.lock()
-        defer { dailyMaximaLock.unlock() }
-
         let stored = prefs.dictionary(forKey: dailyMaximaKey)
-        let storedDay = stored?["day"] as? String
-        if let storedDay, currentDay < storedDay {
-            let filtered = states.filter { !totalIncreasingIDs.contains($0.key) }
-            return (filtered, totalIncreasingIDs)
+        let storedValues = stored?["values"] as? [String: Double] ?? [:]
+
+        // Track request freshness by UTC epoch independently of local calendar day, so a westward
+        // time-zone change moving the local date backward is treated as a fresh day window while a
+        // genuinely older query finishing late carries the newer stored values instead of regressing.
+        if let storedUpdatedAt = stored?["updatedAt"] as? TimeInterval, currentTimestamp < storedUpdatedAt {
+            var preserved = states
+            for uniqueID in totalIncreasingIDs {
+                preserved[uniqueID] = storedValues[uniqueID]
+            }
+            return preserved
         }
 
-        let isSameDay = storedDay == currentDay
-        var maxima = isSameDay ? (stored?["values"] as? [String: Double] ?? [:]) : [:]
+        let isSameDay = stored?["day"] as? String == currentDay
+        var maxima = isSameDay ? storedValues : [:]
         let (clamped, updated) = applyDailyMaxima(states, totalIncreasingIDs: totalIncreasingIDs, maxima: &maxima)
 
-        if !isSameDay || updated {
-            prefs.set(["day": currentDay, "values": maxima], forKey: dailyMaximaKey)
+        if !isSameDay || updated || stored?["updatedAt"] as? TimeInterval != currentTimestamp {
+            prefs.set(
+                ["day": currentDay, "updatedAt": currentTimestamp, "values": maxima],
+                forKey: dailyMaximaKey
+            )
         }
 
-        return (clamped, [])
+        return clamped
     }
 
     private static func applyDailyMaxima(
