@@ -9,6 +9,8 @@ struct NativeTabBarTintModifier: ViewModifier {
     @ObservedObject var nativeHome: NativeHomeViewModel
 
     func body(content: Content) -> some View {
-        content.tint(viewModel.pageTint)
+        content
+            .tint(viewModel.pageTint)
+            .haSystemSpinners()
     }
 }

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import HADesignSystemKit
 import SwiftUI
 
 /// What everything the native home draws is drawn inside: the dashboard context, the server's
@@ -19,6 +20,9 @@ struct NativeHomeSurroundings: ViewModifier {
         content
             .environmentObject(viewModel.context)
             .modifier(NativeHomeThemeModifier(viewModel: viewModel))
+            // The theme's color is for controls, not for the spinners.
+            .haSystemSpinners()
+            .haSoftTopEdge()
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }

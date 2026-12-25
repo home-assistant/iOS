@@ -107,6 +107,7 @@ struct NativeTabBarContainerView: View {
                     NavigationStack {
                         NativeTabBarMoreView(viewModel: viewModel, usesVerticalBar: hasVerticalBar, avatar: avatar)
                     }
+                    .haSoftTopEdge()
                     .nativeHomeThemeRebuild(nativeHome.isEnabled ? viewModel.nativeHome : nil)
                     if viewModel.moreShowsFrontend, !nativeHome.isEnabled {
                         NativeTabBarFrontendSlot(
@@ -199,6 +200,7 @@ struct NativeTabBarContainerView: View {
                         }
                     }
             }
+            .haSoftTopEdge()
             .modify { view in
                 if viewModel.customizeZoomsFromButton, let transitionNamespace {
                     view.navigationTransition(.zoom(
