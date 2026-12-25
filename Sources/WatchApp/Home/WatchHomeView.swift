@@ -57,10 +57,10 @@ struct WatchHomeView: View {
     var body: some View {
         // Standard path-driven navigation: every pushable screen (folders, a light's controls) is
         // registered once here at the root, and rows push by appending to the path through the
-        // `watchNavigate` environment action. The home and folder screens hide the navigation bar
-        // themselves, so visually nothing changes at the root; the entity screens keep the system
-        // bar, and ask for it explicitly with `watchNativeNavigationBar()` — before watchOS 26 they
-        // would otherwise inherit the bar this root hides and be left with no back button at all.
+        // `watchNavigate` environment action. The folder screens, and the home before watchOS 10, hide
+        // the navigation bar themselves; the entity screens keep the system bar, and ask for it
+        // explicitly with `watchNativeNavigationBar()` — before watchOS 26 they would otherwise inherit
+        // a hidden bar and be left with no back button at all.
         NavigationStack(path: $navigationPath) {
             content
                 .navigationDestination(for: WatchHomeNavigation.self) { destination in
@@ -101,7 +101,7 @@ struct WatchHomeView: View {
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
             assistPresentation = presentation
         })
-        ._statusBarHidden(true)
+        ._statusBarHidden(isClockHidden)
         .onReceive(NotificationCenter.default.publisher(for: AssistDefaultComplication.launchNotification)) { _ in
             presentConfiguredAssist()
         }
@@ -281,14 +281,59 @@ struct WatchHomeView: View {
         }
     }
 
+    /// The screens that draw a header of their own have their buttons where the clock goes.
+    private var isClockHidden: Bool {
+        if #available(watchOS 10.0, *) {
+            return !navigationPath.isEmpty
+        }
+        return true
+    }
+
+    /// The buttons at the top before watchOS 10, which has them in the navigation bar (see
+    /// `pageWithNavigationBar(_:)`).
+    @ViewBuilder
     private var header: some View {
-        WatchHomeHeaderView(
-            viewModel: viewModel,
-            isEditing: $isEditing,
-            iPhoneNotReachable: $iPhoneNotReachable,
-            onAssist: { presentConfiguredAssist() },
-            onAdd: { activeSheet = .add }
-        )
+        if #unavailable(watchOS 10.0) {
+            WatchHomeHeaderView(
+                viewModel: viewModel,
+                isEditing: $isEditing,
+                iPhoneNotReachable: iPhoneNotReachable,
+                onAssist: { presentConfiguredAssist() },
+                onAdd: { activeSheet = .add }
+            )
+        }
+    }
+
+    /// A tab with what it has in the navigation bar: the buttons belong to the screen the app opens on, and
+    /// the others have their title.
+    @available(watchOS 10.0, *)
+    @ViewBuilder
+    private func pageWithNavigationBar(_ tab: WatchHomeTab) -> some View {
+        if tab == tabs.first {
+            page(tab)
+                .toolbar {
+                    WatchHomeToolbar(
+                        viewModel: viewModel,
+                        isEditing: isEditing,
+                        onDone: { finishEditing() },
+                        onAssist: { presentConfiguredAssist() },
+                        onAdd: { activeSheet = .add }
+                    )
+                }
+                .navigationTitle {
+                    WatchHomeNavigationTitle(viewModel: viewModel, iPhoneNotReachable: iPhoneNotReachable)
+                }
+        } else {
+            page(tab)
+                .navigationTitle(Text(verbatim: title(of: tab)))
+        }
+    }
+
+    private func title(of tab: WatchHomeTab) -> String {
+        switch tab {
+        case .items: return ""
+        case let .homeDashboard(serverId): return serverName(serverId) ?? L10n.Watch.Home.Dashboard.title
+        }
     }
 
     private var footer: some View {
@@ -316,35 +361,28 @@ struct WatchHomeView: View {
     private var content: some View {
         Group {
             let tabs = tabs
-            if tabs.count == 1 {
-                page(tabs[0])
-            } else if #available(watchOS 10.0, *) {
-                TabView(selection: $selectedTab) {
-                    ForEach(tabs, id: \.self) { tab in
-                        page(tab)
-                            // Every tab has a safe area of its own.
-                            .ignoresSafeArea(edges: .top)
-                            .tag(Optional(tab))
+            if #available(watchOS 10.0, *) {
+                if tabs.count == 1 {
+                    pageWithNavigationBar(tabs[0])
+                } else {
+                    TabView(selection: $selectedTab) {
+                        ForEach(tabs, id: \.self) { tab in
+                            pageWithNavigationBar(tab)
+                                .tag(Optional(tab))
+                        }
                     }
+                    .tabViewStyle(.verticalPage)
                 }
-                .tabViewStyle(.verticalPage)
             } else {
                 // No vertical tabs: the others are rows of the first.
                 page(tabs[0])
+                    // Has the header take the place of the navigation bar.
+                    .ignoresSafeArea([.all], edges: .top)
+                    .navigationTitle("")
+                    .toolbar(.hidden, for: .navigationBar)
             }
         }
         .id(viewModel.configVersion)
-        // Removing the safe area so our fake navigation bar buttons (header) can be place correctly
-        .ignoresSafeArea([.all], edges: .top)
-        .navigationTitle("")
-        .navigationBarBackButtonHidden(true)
-        .modify { view in
-            if #available(watchOS 11.0, *) {
-                view.toolbarVisibility(.hidden, for: .navigationBar)
-            } else {
-                view.toolbar(.hidden, for: .navigationBar)
-            }
-        }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .add:
@@ -489,17 +527,7 @@ struct WatchHomeView: View {
         WatchHomeDashboardPage(
             model: .model(serverId: serverId),
             viewPath: NativeHomePath.overview,
-            header: {
-                // What the header offers belongs to the screen the app opens on.
-                if tabs.first == .homeDashboard(serverId: serverId) {
-                    header
-                } else {
-                    Text(verbatim: serverName(serverId) ?? L10n.Watch.Home.Dashboard.title)
-                        .font(.headline)
-                        .padding(.horizontal, DesignSystem.Spaces.half)
-                        .padding(.top, DesignSystem.Spaces.two)
-                }
-            },
+            header: { header },
             footer: {
                 if tabs.first == .homeDashboard(serverId: serverId) {
                     VStack {
