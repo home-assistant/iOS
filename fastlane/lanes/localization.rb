@@ -27,15 +27,15 @@ def lokalise_perform_request(request_options)
   [response, lokalise_response_body(response), path]
 end
 
+LOKALISE_REQUEST_CLASSES = {
+  get: Net::HTTP::Get,
+  post: Net::HTTP::Post,
+  put: Net::HTTP::Put,
+  delete: Net::HTTP::Delete
+}.freeze
+
 def lokalise_request_class(http_method)
-  case http_method
-  when :get
-    Net::HTTP::Get
-  when :post
-    Net::HTTP::Post
-  when :delete
-    Net::HTTP::Delete
-  else
+  LOKALISE_REQUEST_CLASSES.fetch(http_method) do
     raise ArgumentError, "Unsupported Lokalise HTTP method: #{http_method}"
   end
 end
@@ -297,16 +297,16 @@ end
 
 LOKALISE_KEYS_PAGE_LIMIT = 500
 
-# Resolve requested key names to { name => key_id }, exact match only.
+# Resolve requested key names to { name => key }, exact match only.
 # We page through every key and match names locally rather than relying on the
 # Lokalise `filter_keys` query param: its matching semantics are loosely defined
 # (and a comma-joined value is unreliable), which is too risky for a destructive op.
-def lokalise_find_key_ids!(token:, project_id:, key_names:)
+def lokalise_find_keys!(token:, project_id:, key_names:)
   found = {}
   page = 1
   loop do
     keys = lokalise_keys_page!(token: token, project_id: project_id, page: page)
-    lokalise_collect_key_ids!(keys: keys, key_names: key_names, found: found)
+    lokalise_collect_keys!(keys: keys, key_names: key_names, found: found)
     break if keys.length < LOKALISE_KEYS_PAGE_LIMIT
 
     page += 1
@@ -324,10 +324,10 @@ def lokalise_keys_page!(token:, project_id:, page:)
   response['keys'] || []
 end
 
-def lokalise_collect_key_ids!(keys:, key_names:, found:)
+def lokalise_collect_keys!(keys:, key_names:, found:)
   keys.each do |key|
     match = key_names.find { |name| lokalise_key_names(key).include?(name) }
-    found[match] = key['key_id'] if match
+    found[match] = key if match
   end
 end
 
@@ -339,6 +339,34 @@ def lokalise_delete_keys!(token:, project_id:, key_ids:)
     path: '/keys',
     body: { keys: key_ids }
   )
+end
+
+LOKALISE_PLATFORM_UPDATE_BATCH = 100
+
+# Adds iOS to the given { name => key } pairs. Returns the names Lokalise did not confirm.
+def lokalise_add_ios_platform!(token:, project_id:, keys:)
+  keys.each_slice(LOKALISE_PLATFORM_UPDATE_BATCH).flat_map do |batch|
+    # The current platforms are sent along with iOS, so a key keeps the ones it has.
+    updates = batch.map { |_name, key| { key_id: key['key_id'], platforms: key['platforms'] | ['ios'] } }
+    updated = lokalise_update_keys!(token: token, project_id: project_id, updates: updates)
+    batch.reject { |_name, key| lokalise_platforms_confirmed?(key: key, updated: updated) }.map(&:first)
+  end
+end
+
+def lokalise_update_keys!(token:, project_id:, updates:)
+  response = lokalise_request!(
+    project_id: project_id,
+    token: token,
+    http_method: :put,
+    path: '/keys',
+    body: { keys: updates }
+  )
+  response['keys'] || []
+end
+
+def lokalise_platforms_confirmed?(key:, updated:)
+  result = updated.find { |candidate| candidate['key_id'] == key['key_id'] }
+  !result.nil? && ((key['platforms'] | ['ios']) - result['platforms']).empty?
 end
 
 desc 'Download latest localization files from Lokalize'
@@ -582,7 +610,8 @@ lane :delete_lokalise_keys do
   confirmation = ENV.fetch('LOKALISE_DELETE_CONFIRMATION', '').to_s.strip
 
   UI.message("Resolving #{key_names.count} key(s) in Lokalise project #{project_id}...")
-  found = lokalise_find_key_ids!(token: token, project_id: project_id, key_names: key_names)
+  found = lokalise_find_keys!(token: token, project_id: project_id, key_names: key_names)
+          .transform_values { |key| key['key_id'] }
 
   missing = key_names - found.keys
   UI.important("Not found (skipped): #{missing.join(', ')}") unless missing.empty?
@@ -609,6 +638,61 @@ lane :delete_lokalise_keys do
 
   lokalise_delete_keys!(token: token, project_id: project_id, key_ids: found.values)
   UI.success("Deleted #{found.count} key(s) from Lokalise project #{project_id}.")
+end
+
+desc 'Add the iOS platform to keys of the frontend Lokalise project, so update_strings downloads them'
+lane :add_ios_platform_to_frontend_keys do
+  token = ENV.fetch('LOKALISE_API_TOKEN') do
+    prompt(
+      text: 'API token',
+      secure_text: true
+    )
+  end
+
+  project_id = ENV.fetch('LOKALISE_PROJECT_ID_FRONTEND') do
+    prompt(
+      text: 'Frontend Project ID',
+      secure_text: true
+    )
+  end
+
+  raw_keys = ENV.fetch('LOKALISE_PLATFORM_KEYS') do
+    prompt(text: 'Keys to add the iOS platform to (comma or newline separated)')
+  end
+  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
+  UI.user_error!('No keys provided.') if key_names.empty?
+
+  dry_run = ENV.fetch('LOKALISE_PLATFORM_DRY_RUN', 'true').to_s.strip.downcase != 'false'
+
+  UI.message("Resolving #{key_names.count} key(s) in the frontend Lokalise project...")
+  found = lokalise_find_keys!(token: token, project_id: project_id, key_names: key_names)
+
+  missing = key_names - found.keys
+  UI.important("Not found (skipped): #{missing.join(', ')}") unless missing.empty?
+
+  linked, pending = found.partition { |_name, key| key['platforms'].include?('ios') }.map(&:to_h)
+  pending.each { |name, key| UI.message("  #{name}: #{key['platforms'].join(', ')} + ios") }
+  UI.message(
+    "#{pending.count} key(s) to update, #{linked.count} already on iOS, #{missing.count} not found."
+  )
+
+  if pending.empty?
+    UI.message('Nothing to update.')
+    next
+  end
+
+  if dry_run
+    UI.important(
+      "DRY RUN: would add iOS to #{pending.count} key(s). Re-run with LOKALISE_PLATFORM_DRY_RUN=false " \
+      'to proceed (via the workflow, clear the dry_run input).'
+    )
+    next
+  end
+
+  failed = lokalise_add_ios_platform!(token: token, project_id: project_id, keys: pending)
+  UI.user_error!("Lokalise did not update #{failed.count} key(s): #{failed.join(', ')}") unless failed.empty?
+
+  UI.success("Added iOS to #{pending.count} key(s) in the frontend Lokalise project.")
 end
 
 LOCALIZABLE_STRINGS_GLOB = 'Sources/App/Resources/*.lproj/Localizable.strings'.freeze
