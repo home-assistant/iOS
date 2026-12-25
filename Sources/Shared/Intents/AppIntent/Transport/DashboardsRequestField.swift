@@ -30,6 +30,7 @@ public enum DashboardsRequestField: String, CaseIterable, Sendable {
     case deviceConsumptionHeat = "device_consumption_heat"
     case fixedCosts = "fixed_costs"
     case statisticType = "statistic_type"
+    case statisticIds = "statistic_ids"
     case typeFilter = "type_filter"
     case domain
 
@@ -81,6 +82,9 @@ public enum DashboardsRequestField: String, CaseIterable, Sendable {
             )
         case .statisticIds:
             ([.statisticType], [])
+        case .statisticsMetadata:
+            // Which statistics is always said: without them the server sends all it has.
+            ([.statisticIds], [.statisticIds])
         case .configEntries:
             ([.typeFilter, .domain], [])
         default:
@@ -113,6 +117,8 @@ public enum DashboardsRequestField: String, CaseIterable, Sendable {
             return key(in: fields).map(DashboardsFrontendDataKey.user.contains) == true
         case .saveDashboardConfiguration:
             return fields[DashboardsRequestField.config.rawValue] is [String: Any]
+        case .statisticsMetadata:
+            return fields[DashboardsRequestField.statisticIds.rawValue] is [String]
         case .setupMFA:
             // A set-up is started for a module, or one of its steps is answered.
             return sent == [.moduleId] || sent == [.flowId, .userInput]
