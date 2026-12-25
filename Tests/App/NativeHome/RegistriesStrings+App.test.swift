@@ -67,6 +67,8 @@ struct RegistriesStringsAppTests {
         #expect(devices.typeName(true) == Words.Devices.TypeName.service)
         #expect(devices.typeName(false) == Words.Devices.TypeName.device)
         #expect(devices.unnamedDevice("device").contains("device"))
+        #expect(devices.relatedNone("device") == Words.Devices.relatedNone("device"))
+        #expect(devices.relatedNone("device").contains("device"))
         #expect(devices.downloadDiagnosticsIntegration("Hue").contains("Hue"))
         #expect(devices.deleteDeviceIntegration("Hue").contains("Hue"))
         #expect(devices.confirmDeleteIntegration("Hue").contains("Hue"))

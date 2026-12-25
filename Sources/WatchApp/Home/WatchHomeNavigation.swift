@@ -33,4 +33,15 @@ enum WatchHomeNavigation: Hashable {
     case deviceEntities(deviceId: String, serverId: String, name: String)
     /// A view of a server's home dashboard: its overview, an area or a summary.
     case homeDashboard(serverId: String, viewPath: String)
+
+    /// Whether the screen draws a header of its own in place of the navigation bar.
+    var hasCustomHeader: Bool {
+        switch self {
+        case .folder, .areasList, .areaEntities, .deviceEntities:
+            return true
+        case .lightControls, .coverControls, .fanControls, .lockControls, .climateControls, .vacuumControls,
+             .areasServerPicker, .homeDashboard:
+            return false
+        }
+    }
 }

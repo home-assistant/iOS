@@ -76,10 +76,21 @@ struct NativeConfigPageTests {
     @Test(arguments: [
         NativeConfigPage.updates, .repairs, .devices, .entities, .integrations, .automations, .scenes, .scripts,
         .helpers, .system, .tools, .toolsYAML, .toolsAssist,
+        .automationsUsing(blueprint: "homeassistant/motion light.yaml"), .scriptsUsing(blueprint: "a&b.yaml"),
     ])
     func aPageComesBackFromItsRouteAndItsAddress(page: NativeConfigPage) {
         #expect(NativeConfigPage(route: page.route) == page)
         #expect(NativeConfigPage(address: page.address) == page)
+    }
+
+    /// A blueprint counts only where something can use one, and only when it is named.
+    @Test(arguments: [
+        ("/config/automation/dashboard?blueprint=", NativeConfigPage.automations),
+        ("/config/script/dashboard?blueprint", .scripts),
+        ("/config/scene/dashboard?blueprint=a.yaml", .scenes),
+    ])
+    func aListWithoutABlueprintToFilterByIsTheWholeList(address: String, page: NativeConfigPage) {
+        #expect(NativeConfigPage(address: address) == page)
     }
 
     @Test func aRouteIsToldApartFromTheDashboardsViews() {

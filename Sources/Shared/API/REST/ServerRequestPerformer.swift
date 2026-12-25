@@ -16,18 +16,21 @@ public enum ServerRequestPerformer {
     ///
     /// - Parameters:
     ///   - configuration: the session configuration; callers bound their own timeouts here.
+    ///   - bodyFile: a file to send as the body, read from the disk as it goes out. Such a request is
+    ///     never handed to the iPhone.
     ///   - onStep: progress for the watch's extended (user-facing) request logging.
     public static func perform(
         _ request: URLRequest,
         server: Server,
         configuration: URLSessionConfiguration = .ephemeral,
         priority: HAWatchConnectivity.SendPriority = .normal,
+        bodyFile: URL? = nil,
         onStep: ((String) -> Void)? = nil
     ) async throws -> (Data, HTTPURLResponse) {
         // Inert anywhere but the watch, and on the watch whenever the iPhone can't answer — see
         // `WatchRequestRelay.isAvailable`.
         do {
-            if let relayed = try await WatchRequestRelay.perform(
+            if bodyFile == nil, let relayed = try await WatchRequestRelay.perform(
                 request,
                 server: server,
                 budget: budget(for: request, configuration: configuration),
@@ -46,7 +49,13 @@ public enum ServerRequestPerformer {
         try Task.checkCancellation()
 
         do {
-            let performed = try await direct(request, server: server, configuration: configuration, onStep: onStep)
+            let performed = try await direct(
+                request,
+                server: server,
+                configuration: configuration,
+                bodyFile: bodyFile,
+                onStep: onStep
+            )
             log(request, route: .watch, outcome: "HTTP \(performed.1.statusCode)")
             return performed
         } catch {
@@ -93,6 +102,7 @@ public enum ServerRequestPerformer {
         _ request: URLRequest,
         server: Server,
         configuration: URLSessionConfiguration,
+        bodyFile: URL?,
         onStep: ((String) -> Void)?
     ) async throws -> (Data, HTTPURLResponse) {
         // Announced here rather than at the call site so it covers both ways of arriving: a relay
@@ -113,7 +123,7 @@ public enum ServerRequestPerformer {
         let box = CancellableTaskBox()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                let task = session.dataTask(with: request) { data, response, error in
+                let completion: @Sendable (Data?, URLResponse?, Error?) -> Void = { data, response, error in
                     if let error {
                         continuation.resume(throwing: error)
                         return
@@ -124,7 +134,10 @@ public enum ServerRequestPerformer {
                     }
                     continuation.resume(returning: (data ?? Data(), response))
                 }
-                box.adopt(task)
+                box.adopt(
+                    bodyFile.map { session.uploadTask(with: request, fromFile: $0, completionHandler: completion) }
+                        ?? session.dataTask(with: request, completionHandler: completion)
+                )
             }
         } onCancel: {
             box.cancel()

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import HADashboardRuntimeKit
 import Shared
 
 private typealias Words = L10n.NativeHome.SystemPages.Backup
@@ -193,7 +194,7 @@ extension SystemPagesBackupStrings {
         strings.noLocationDescription = Words.noLocationDescription
         strings.encryptionTurnedOff = Words.encryptionTurnedOff
         strings.networkStorage = Words.networkStorage
-        strings.encryptionKeyDescription = Words.encryptionKeyDescription
+        strings.encryptionKeyDescription = Words.encryptionKeyKitDescription
         strings.showKey = Words.showKey
         strings.showKeyDescription = Words.showKeyDescription
         strings.show = Words.show
@@ -219,6 +220,96 @@ extension SystemPagesBackupStrings {
         strings.encryptionTurnOffText = Words.encryptionTurnOffText
         strings.encryptionTurnOffAction = Words.encryptionTurnOffAction
         strings.locationSaveError = { Words.locationSaveError($0) }
+        strings.save = Words.save
+        strings.setupTitle = Words.setupTitle
+        strings.setupDescription = Words.setupDescription
+        strings.setupKeyDescription = Words.setupKeyDescription
+        strings.setupChoiceTitle = Words.setupChoiceTitle
+        strings.setupRecommended = Words.setupRecommended
+        strings.setupRecommendedDescription = Words.setupRecommendedDescription
+        strings.setupCustomDescription = Words.setupCustomDescription
+        strings.setupDataDescription = Words.setupDataDescription
+        strings.setupLocationsDescription = Words.setupLocationsDescription
+        strings.setupSaveAndCreate = Words.setupSaveAndCreate
+        strings.setupSaveFailed = Words.setupSaveFailed
+        strings.upload = Words.upload
+        strings.uploadSelect = Words.uploadSelect
+        strings.uploadSupports = Words.uploadSupports
+        strings.uploadUnsupported = Words.uploadUnsupported
+        strings.uploadUnsupportedText = Words.uploadUnsupportedText
+        strings.agentError = { Words.agentError($0) }
+        strings.appUpdateBackup = Words.appUpdateBackup
+        strings.appUpdateBackupDescription = Words.appUpdateBackupDescription
+        strings.appUpdateBackups = Words.appUpdateBackups
+        strings.appUpdateBackupsDescription = Words.appUpdateBackupsDescription
+        strings.appUpdateLocalOnly = Words.appUpdateLocalOnly
+        strings.appUpdateRetentionDescription = Words.appUpdateRetentionDescription
+        strings.updatePreference = Words.updatePreference
+        strings.updatePreferenceDescription = Words.updatePreferenceDescription
+        strings.updateSkip = Words.updateSkip
+        strings.updateBackUp = Words.updateBackUp
+        strings.appUpdateLoadError = { Words.appUpdateLoadError($0) }
+        strings.appUpdateSaveError = { Words.appUpdateSaveError($0) }
+        strings.customTimeDescription = { Words.customTimeDescription($0) }
+        strings.scheduleTip = { Words.scheduleTip($0) }
+        strings.kitDownload = Words.kitDownload
+        strings.kitDescription = Words.kitDescription
+        strings.kitDownloadOld = Words.kitDownloadOld
+        strings.changeKey = Words.changeKey
+        strings.changeKeyDescription = Words.changeKeyDescription
+        strings.changeKeyAction = Words.changeKeyAction
+        strings.setKey = Words.setKey
+        strings.setKeyDescription = Words.setKeyDescription
+        strings.setKeyAction = Words.setKeyAction
+        strings.changeKeyCurrentTitle = Words.changeKeyCurrentTitle
+        strings.changeKeyCurrentDescription = Words.changeKeyCurrentDescription
+        strings.changeKeyNewTitle = Words.changeKeyNewTitle
+        strings.changeKeyNewDescription = Words.changeKeyNewDescription
+        strings.changeKeyDoneTitle = Words.changeKeyDoneTitle
+        strings.setKeyNewDescription = Words.setKeyNewDescription
+        strings.setKeyDoneTitle = Words.setKeyDoneTitle
+        strings.done = Words.done
+        strings.cloudNote = Words.cloudNote
+        strings.cloudNoSubscription = Words.cloudNoSubscription
+        strings.locationsUnavailable = Words.locationsUnavailable
+        strings.locationSettings = Words.locationSettings
+        strings.locationKeepsAll = Words.locationKeepsAll
+        strings.locationRetentionPaused = Words.locationRetentionPaused
+        strings.moreLocations = Words.moreLocations
+        strings.manageStorage = Words.manageStorage
+        strings.cloudBackup = Words.cloudBackup
+        strings.cloudBackupDescription = Words.cloudBackupDescription
+        strings.cloudSignIn = Words.cloudSignIn
+        strings.cloudTry = Words.cloudTry
+        strings.changeDefaultLocation = Words.changeDefaultLocation
+        strings.defaultLocationTitle = Words.defaultLocationTitle
+        strings.defaultLocationDescription = Words.defaultLocationDescription
+        strings.defaultLocationNote = Words.defaultLocationNote
+        strings.defaultLocation = Words.defaultLocation
+        strings.useDataDisk = Words.useDataDisk
+        strings.mountsFailed = Words.mountsFailed
+        strings.mountsUnsupported = Words.mountsUnsupported
+        strings.retentionGlobal = Words.retentionGlobal
+        strings.customRetention = Words.customRetention
+        strings.locationRetentionInactive = Words.locationRetentionInactive
+        strings.learnMore = Words.learnMore
+        strings.encryptionTurnedOffWarning = Words.encryptionTurnedOffWarning
+        strings
+            .locationKeepsBackups = {
+                $0 == 1 ? Words.LocationKeepsBackups.one($0) : Words.LocationKeepsBackups.other($0)
+            }
+        strings.locationKeepsDays = { $0 == 1 ? Words.LocationKeepsDays.one($0) : Words.LocationKeepsDays.other($0) }
+        strings.retentionForThisSystem = Words.retentionForThisSystem
+        strings.retentionFor = { Words.retentionFor($0) }
+        strings.emergencyKit = BackupEmergencyKitWords(
+            title: Words.EmergencyKit.title,
+            description: Words.EmergencyKit.description,
+            date: Words.EmergencyKit.date,
+            instance: Words.EmergencyKit.instance,
+            url: Words.EmergencyKit.url,
+            encryptionKey: Words.EmergencyKit.encryptionKey,
+            moreInfo: { Words.EmergencyKit.moreInfo($0) }
+        )
         return strings
     }
 }

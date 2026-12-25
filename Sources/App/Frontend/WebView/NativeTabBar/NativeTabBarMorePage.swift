@@ -28,6 +28,8 @@ struct NativeTabBarMorePage: View {
         // What the pages say about their server, which the tab bar under the cover cannot.
         .modifier(NativeHomeStatusAccessoryModifier(viewModel: viewModel.nativeHome, level: .cover))
         .tint(viewModel.pageTint)
+        .haSystemSpinners()
+        .haSoftTopEdge()
     }
 }
 

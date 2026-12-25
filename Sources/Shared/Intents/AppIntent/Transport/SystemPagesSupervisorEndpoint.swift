@@ -25,6 +25,8 @@ public enum SystemPagesSupervisorEndpoint: String, CaseIterable, Sendable {
     /// The host is renamed.
     case hostOptions = "/host/options"
     case reloadMount = "/mounts/<name>/reload"
+    /// The storage local backups are kept in changes.
+    case mountOptions = "/mounts/options"
     /// The data moves to another disk, and the host reboots.
     case moveDataDisk = "/os/datadisk/move"
 
@@ -39,7 +41,7 @@ public enum SystemPagesSupervisorEndpoint: String, CaseIterable, Sendable {
         case .apps, .hostInfo, .resolutionInfo, .coreStats, .supervisorStats, .networkInfo, .accessPoints,
              .operatingSystemInfo, .hardwareInfo, .mounts, .dataDisks:
             "get"
-        case .reboot, .shutdown, .updateInterface, .hostOptions, .reloadMount, .moveDataDisk:
+        case .reboot, .shutdown, .updateInterface, .hostOptions, .reloadMount, .mountOptions, .moveDataDisk:
             "post"
         }
     }
@@ -49,6 +51,7 @@ public enum SystemPagesSupervisorEndpoint: String, CaseIterable, Sendable {
     public var dataFields: Set<String>? {
         switch self {
         case .hostOptions: ["hostname"]
+        case .mountOptions: ["default_backup_mount"]
         case .moveDataDisk: ["device"]
         case .updateInterface: nil
         case .apps, .hostInfo, .resolutionInfo, .coreStats, .supervisorStats, .networkInfo, .accessPoints,

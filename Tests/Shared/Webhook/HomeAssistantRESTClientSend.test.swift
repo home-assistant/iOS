@@ -84,6 +84,110 @@ struct HomeAssistantRESTClientSendTests {
         #expect(sentQuery == "return_response")
     }
 
+    // MARK: - Uploading a file of the device
+
+    private func withFile(_ body: (URL) async throws -> Void) async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).tar")
+        try Data("a backup".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try await body(file)
+    }
+
+    @Test func aFileOfTheDeviceIsUploadedAsAForm() async throws {
+        var sent: URLRequest?
+        try await withFile { file in
+            try await withStub("/api/backup/upload", { request in
+                sent = request
+                return HTTPStubsResponse(data: Data("done".utf8), statusCode: 201, headers: nil)
+            }) {
+                let data = try await HomeAssistantRESTClient.upload(
+                    .init(file: file, fileName: "night.tar", contentType: "application/x-tar"),
+                    server: server,
+                    path: ["backup", "upload"],
+                    query: [URLQueryItem(name: "agent_id", value: "backup.local")],
+                    timeout: 5
+                )
+                #expect(data == Data("done".utf8))
+            }
+        }
+        #expect(sent?.httpMethod == "POST")
+        #expect(sent?.url?.query == "agent_id=backup.local")
+        #expect(sent?.value(forHTTPHeaderField: "Authorization") == "Bearer FakeAccessToken")
+        let contentType = try #require(sent?.value(forHTTPHeaderField: "Content-Type"))
+        let boundary = try #require(contentType.components(separatedBy: "boundary=").last)
+        #expect(contentType == HomeAssistantRESTClient.FormFile.contentType(boundary: boundary))
+        // The form was written to a file of its own, which is gone again.
+        let form = FileManager.default.temporaryDirectory.appendingPathComponent(boundary)
+        #expect(!FileManager.default.fileExists(atPath: form.path))
+    }
+
+    @Test func aRefusedUploadThrows() async throws {
+        try await withFile { file in
+            await withStub("/api/backup/upload", { _ in
+                HTTPStubsResponse(data: Data("nope".utf8), statusCode: 500, headers: nil)
+            }) {
+                await #expect(throws: HomeAssistantRESTError.self) {
+                    try await HomeAssistantRESTClient.upload(
+                        .init(file: file, fileName: "night.tar", contentType: "application/x-tar"),
+                        server: server,
+                        path: ["backup", "upload"],
+                        timeout: 5
+                    )
+                }
+            }
+        }
+    }
+
+    @Test func aFileThatIsGoneIsNotUploaded() async {
+        var reachedTheAPI = false
+        await withStub("/api/backup/upload", { _ in
+            reachedTheAPI = true
+            return HTTPStubsResponse(data: Data(), statusCode: 200, headers: nil)
+        }) {
+            await #expect(throws: (any Error).self) {
+                try await HomeAssistantRESTClient.upload(
+                    .init(
+                        file: URL(fileURLWithPath: "/nowhere/night.tar"),
+                        fileName: "night.tar",
+                        contentType: "application/x-tar"
+                    ),
+                    server: server,
+                    path: ["backup", "upload"],
+                    timeout: 5
+                )
+            }
+        }
+        #expect(!reachedTheAPI)
+    }
+
+    /// The form is the same as the one of a file in memory, however many parts it is copied in.
+    @Test(arguments: [
+        0,
+        1,
+        HomeAssistantRESTClient.FormUpload.chunkSize,
+        HomeAssistantRESTClient.FormUpload.chunkSize + 7,
+    ])
+    func aFilesFormIsTheSameAsOneInMemory(size: Int) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let data = Data((0 ..< size).map { UInt8(truncatingIfNeeded: $0) })
+        let file = folder.appendingPathComponent("night.tar")
+        let form = folder.appendingPathComponent("form")
+        try data.write(to: file)
+        try HomeAssistantRESTClient.FormUpload(file: file, fileName: "a\"b.tar", contentType: "application/x-tar")
+            .writeMultipartBody(boundary: "B", to: form)
+        let inMemory = HomeAssistantRESTClient.FormFile(
+            data: data,
+            fileName: "a\"b.tar",
+            contentType: "application/x-tar"
+        )
+        let written = try Data(contentsOf: form)
+        #expect(written == inMemory.multipartBody(boundary: "B"))
+    }
+
+    // MARK: - Refusals
+
     @Test func unacceptableStatusesThrowWithTheBody() async {
         await withStub("/api/states", { _ in
             HTTPStubsResponse(data: Data("nope".utf8), statusCode: 401, headers: nil)

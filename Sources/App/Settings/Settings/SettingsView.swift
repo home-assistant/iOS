@@ -194,6 +194,7 @@ struct SettingsView: View {
             if let viewModel = nativeHomeViewModel {
                 view
                     .modifier(viewModel.presentations(transitionNamespace: settingsNamespace))
+                    .haSoftTopEdge()
                     .onAppear { viewModel.router.isCoveredBySettings = true }
                     .onDisappear { viewModel.router.isCoveredBySettings = false }
             } else {

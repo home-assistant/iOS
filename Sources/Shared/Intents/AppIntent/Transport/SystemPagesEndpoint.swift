@@ -2,7 +2,8 @@ import Foundation
 
 /// The REST endpoints the system's pages and the developer tools reach, as the frontend reaches
 /// them: Home Assistant Core's log file, a log the Supervisor keeps (of a provider, or of an app,
-/// of this startup or an earlier one), and an entity's state as the developer tools set it.
+/// of this startup or an earlier one), an entity's state as the developer tools set it, the events
+/// something listens to, a backup handed to the server, and an integration's entry deleted.
 ///
 /// These are the only paths ``SystemPagesRESTAppIntent`` sends anything to.
 public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
@@ -13,6 +14,13 @@ public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
     case supervisorLog = "supervisor_log"
     /// `POST /api/states/<entity id>`, with the state and its attributes as JSON.
     case setState = "set_state"
+    /// `GET /api/events`: the event types something listens to.
+    case eventListeners = "event_listeners"
+    /// `POST /api/backup/upload?agent_id=<agent>[&agent_id=<agent>…]`, with the backup as the file of
+    /// a form.
+    case uploadBackup = "upload_backup"
+    /// `DELETE /api/config/config_entries/entry/<entry id>`
+    case deleteConfigEntry = "delete_config_entry"
 
     /// What every path starts with.
     static let root = "/api/"
@@ -27,20 +35,34 @@ public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
     static let linesQuery = "lines"
     /// What an entity's state is set under.
     static let statesComponent = "states"
+    static let eventsPath = ["events"]
+    /// Where a backup is uploaded, and the query that names each location it is stored in.
+    static let uploadPath = ["backup", "upload"]
+    static let agentQuery = "agent_id"
+    /// What a backup is uploaded as.
+    public static let backupContentType = "application/x-tar"
+    /// What an integration's entry is deleted under.
+    static let configEntryPath = ["config", "config_entries", "entry"]
     /// What the body of a state holds, and nothing else.
     public static let stateFields: Set<String> = ["state", "attributes"]
 
     /// The method the endpoint takes.
     public var method: String {
         switch self {
-        case .errorLog, .supervisorLog: "GET"
-        case .setState: "POST"
+        case .errorLog, .supervisorLog, .eventListeners: "GET"
+        case .setState, .uploadBackup: "POST"
+        case .deleteConfigEntry: "DELETE"
         }
     }
 
     /// Whether the endpoint answers text rather than JSON.
     public var answersText: Bool {
-        self != .setState
+        self == .errorLog || self == .supervisorLog
+    }
+
+    /// Whether the endpoint is sent a file, as a form.
+    public var takesFile: Bool {
+        self == .uploadBackup
     }
 
     /// A request the pages may send: which endpoint it is, the path's components under `/api/`
@@ -58,6 +80,9 @@ public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
 
     /// The endpoint a path is, whatever the method.
     static func match(_ path: String) -> (endpoint: SystemPagesEndpoint, components: [String], query: [URLQueryItem])? {
+        if let agents = uploadAgents(path) {
+            return (.uploadBackup, uploadPath, agents.map { URLQueryItem(name: agentQuery, value: $0) })
+        }
         guard path.hasPrefix(root), !path.contains("#"), !path.contains("%") else {
             return nil
         }
@@ -70,6 +95,13 @@ public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
         if components == errorLogPath, query == nil {
             return (.errorLog, components, [])
         }
+        if components == eventsPath, query == nil {
+            return (.eventListeners, components, [])
+        }
+        if components.dropLast() == configEntryPath[...], query == nil,
+           components.last?.allSatisfy(isSlugCharacter) == true {
+            return (.deleteConfigEntry, components, [])
+        }
         if components.count == 2, components[0] == statesComponent, query == nil, isEntityId(components[1]) {
             return (.setState, components, [])
         }
@@ -77,6 +109,19 @@ public enum SystemPagesEndpoint: String, CaseIterable, Sendable {
             return (.supervisorLog, components, [URLQueryItem(name: linesQuery, value: lines)])
         }
         return nil
+    }
+
+    /// The locations a backup's upload names: at least one, and nothing else in its query. A location
+    /// is called whatever its integration calls it, so its name is escaped in the path.
+    private static func uploadAgents(_ path: String) -> [String]? {
+        let address = root + uploadPath.joined(separator: "/")
+        guard path.hasPrefix(address + "?"), let components = URLComponents(string: path),
+              components.path == address, components.fragment == nil,
+              let items = components.queryItems, !items.isEmpty,
+              items.allSatisfy({ $0.name == agentQuery && $0.value?.isEmpty == false }) else {
+            return nil
+        }
+        return items.compactMap(\.value)
     }
 
     /// `hassio/<provider>/logs` or `hassio/addons/<slug>/logs`, with `boots/<boot>` after either.

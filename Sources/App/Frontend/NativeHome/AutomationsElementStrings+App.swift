@@ -254,6 +254,12 @@ extension AutomationsElementStrings {
             case (nil, nil): Words.TimeBetween.condition("")
             }
         }
+        strings.timeOffset = { Words.timeOffset($0, $1) }
+        strings.timeOutside = { after, before, weekdays in
+            let time = Words.TimeBetween.afterBeforeOr(after, before)
+            let day = weekdays.map { Words.TimeBetween.day($0) }
+            return Words.TimeBetween.condition(day.map { Words.TimeBetween.both(time, $0) } ?? time)
+        }
         strings.sunBetween = { after, before in
             let text = after.map { Words.SunBetween.after(Words.SunBetween.base, $0) } ?? Words.SunBetween.base
             return before.map { Words.SunBetween.before(text, $0) } ?? text

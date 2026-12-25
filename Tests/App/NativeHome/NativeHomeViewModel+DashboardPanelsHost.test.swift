@@ -366,6 +366,8 @@ struct NativeHomeViewModelDashboardPanelsHostTests {
         viewModel.onLogOut = { loggedOut = true }
         viewModel.logOut()
         #expect(loggedOut)
+        // It only opens the app's settings.
+        #expect(!viewModel.isLogOutDestructive)
 
         let absolute = await viewModel.serverURL("https://cdn.example/a.png")
         #expect(absolute?.absoluteString == "https://cdn.example/a.png")

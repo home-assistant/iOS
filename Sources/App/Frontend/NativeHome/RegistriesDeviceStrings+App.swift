@@ -63,6 +63,9 @@ extension RegistriesDeviceStrings {
             }
         }
         strings.unknownEntity = Words.unknownEntity
+        strings.addDevice = Words.addDevice
+        strings.relatedHeading = Words.relatedHeading
+        strings.relatedNone = { Words.relatedNone($0) }
         return strings
     }
 }

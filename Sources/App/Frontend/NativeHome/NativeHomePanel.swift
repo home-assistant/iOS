@@ -9,7 +9,7 @@ enum NativeHomePanel: String, CaseIterable {
     case todo
     case calendar
     case mediaBrowser = "media-browser"
-    /// The user's profile, as `ProfileTab.panel` names it.
+    /// The user's profile, as `ProfileSection.panel` names it.
     case profile
 
     /// Where the panel's address leads.
