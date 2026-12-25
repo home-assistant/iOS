@@ -4,7 +4,7 @@ Detect unused localization strings in the Home Assistant iOS app.
 
 This script:
 1. Parses Strings.swift to extract all L10n properties and their corresponding Localizable keys
-2. Checks for usage of L10n properties in Swift source code, by their full path or through a typealias
+2. Checks for usage of L10n properties in Swift source code, by their full path or through another name for an L10n enum
 3. Double-checks for direct usage of Localizable keys in the codebase
 4. Reports unused strings that can be safely removed
 """
@@ -38,6 +38,7 @@ class L10nString:
 ACCESSOR = re.compile(
     r'public static (?:var|func) `?(?P<name>\w+)`?[^{]*\{\s*return L10n\.tr\("Localizable",\s*"(?P<key>[^"]+)"'
 )
+METATYPE = re.compile(r'(?:let|var)\s+(?P<name>\w+)(?:\s*:[^=\n]+)?\s*=\s*(?P<path>\w+(?:\s*\.\s*\w+)*)\s*\.\s*self\b')
 TYPEALIAS = re.compile(r'(?P<private>(?:file)?private\s+)?typealias (?P<name>\w+) = (?P<path>[\w.]+)')
 
 
@@ -108,10 +109,12 @@ def resolve_aliases(aliases: Dict[str, str]) -> Dict[str, str]:
 
 def find_used_properties(swift_files: List[str]) -> Set[str]:
     """
-    Find the L10n properties the code names, directly or through a typealias of one of L10n's enums.
+    Find the L10n properties the code names, directly or through another name for one of L10n's enums:
+    a typealias, or a constant like `let logbook = L10n.NativeHome.Logbook.self`.
 
     Only the full path counts. The last component alone is not enough: `strings.title = ...` says
-    nothing about any of the L10n properties called `title`.
+    nothing about any of the L10n properties called `title`. A path that ends in `self` stands for
+    everything in that enum, because nothing tells where the code takes it.
     """
     shared_aliases = {
         match['name']: match['path']
@@ -119,7 +122,12 @@ def find_used_properties(swift_files: List[str]) -> Set[str]:
     }
     used = set()
     for content in swift_files:
-        own_aliases = {match['name']: match['path'] for match in TYPEALIAS.finditer(content)}
+        own_aliases = {
+            match['name']: re.sub(r'\s', '', match['path'])
+            for pattern in (METATYPE, TYPEALIAS) for match in pattern.finditer(content)
+        }
+        # Those are followed by name instead, so they do not stand for the whole enum.
+        content = METATYPE.sub('', content)
         aliases = resolve_aliases({**shared_aliases, **own_aliases})
         usage = re.compile(r'(?<![\w.])(?:Shared\.)?(%s)((?:\s*\.\s*`?\w+`?)+)' % '|'.join(map(re.escape, aliases)))
         for match in usage.finditer(content):
@@ -128,6 +136,15 @@ def find_used_properties(swift_files: List[str]) -> Set[str]:
             # What follows the property, as in `L10n.okLabel.capitalized`, is not part of its path.
             used.update('.'.join(components[:end]) for end in range(1, len(components) + 1))
     return used
+
+
+def is_used(string: L10nString, used: Set[str]) -> bool:
+    """
+    Whether the code names the string's property, or takes one of the enums it is in as a whole.
+    """
+    components = string.swift_property.split('.')
+    enums = ('.'.join(components[:end]) for end in range(1, len(components)))
+    return string.swift_property in used or any(f'{enum}.self' in used for enum in enums)
 
 
 def find_unused_strings(repo_root: Path, strings_swift_path: Path) -> List[L10nString]:
@@ -147,7 +164,7 @@ def find_unused_strings(repo_root: Path, strings_swift_path: Path) -> List[L10nS
     return [
         string for string in l10n_strings
         # App Intents name the key itself.
-        if string.swift_property not in used and f'"{string.localizable_key}"' not in content
+        if not is_used(string, used) and f'"{string.localizable_key}"' not in content
     ]
 
 

@@ -15,7 +15,7 @@ python3 Tools/detect_unused_strings.py
 
 **What it does:**
 1. Parses `Sources/Shared/Resources/Swiftgen/Strings.swift` to extract all L10n properties and their corresponding Localizable keys
-2. Checks for usage of L10n properties in Swift source code, by their full path or through a typealias of an L10n enum
+2. Checks for usage of L10n properties in Swift source code, by their full path or through another name for an L10n enum (a typealias or a constant)
 3. Double-checks for direct usage of Localizable keys in the codebase
 4. Reports unused strings that can be safely removed
 
