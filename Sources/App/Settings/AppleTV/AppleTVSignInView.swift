@@ -3,11 +3,16 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// Signs in the Apple TV whose code was scanned: names it, asks which server when there are several,
+/// Signs in the Apple TV whose code was scanned: names it, asks for a server of the app's or an address,
 /// shows the server's login page and says how it went.
 struct AppleTVSignInView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var model: AppleTVSignInModel
+    @State private var isEnteringAddress = false
+    /// On the Mac an address is entered on a page of its own, as when a server is added.
+    @State private var isEnteringAddressOnPage = false
+    /// What was entered, held until its sheet or page is gone: the login's cannot come up over it.
+    @State private var enteredAddress: URL?
 
     private let servers: [Server]
 
@@ -59,14 +64,19 @@ struct AppleTVSignInView: View {
                             }
                             .disabled(model.state != .ready)
                         }
-                    }
-                case .sending:
-                    Section {
-                        HStack(spacing: DesignSystem.Spaces.two) {
-                            ProgressView()
-                            Text(L10n.Settings.AppleTv.sending)
+                        Button(L10n.Settings.AppleTv.enterAddress) {
+                            if Current.isCatalyst {
+                                isEnteringAddressOnPage = true
+                            } else {
+                                isEnteringAddress = true
+                            }
                         }
+                        .disabled(model.state != .ready)
                     }
+                case .checking:
+                    progress(L10n.Settings.AppleTv.checking)
+                case .sending:
+                    progress(L10n.Settings.AppleTv.sending)
                 case .signedIn:
                     EmptyView()
                 }
@@ -76,8 +86,17 @@ struct AppleTVSignInView: View {
                     CloseButton { dismiss() }
                 }
             }
+            .navigationDestination(isPresented: $isEnteringAddressOnPage) {
+                ManualURLEntryView { enteredAddress = $0 }
+                    .onDisappear(perform: signInAtEnteredAddress)
+            }
         }
+        .onAppear { model.isShown = true }
+        .onDisappear { model.isShown = false }
         .interactiveDismissDisabled(model.state == .sending)
+        .sheet(isPresented: $isEnteringAddress, onDismiss: signInAtEnteredAddress) {
+            ManualURLEntryView { enteredAddress = $0 }
+        }
         .sheet(item: $model.login) { login in
             OnboardingAuthLoginView(viewModel: login, style: .modal)
         }
@@ -89,6 +108,23 @@ struct AppleTVSignInView: View {
             Button(L10n.okLabel, role: .cancel) {}
         } message: { error in
             Text(error.localizedDescription)
+        }
+    }
+
+    private func signInAtEnteredAddress() {
+        guard let address = enteredAddress else {
+            return
+        }
+        enteredAddress = nil
+        Task { await model.signIn(toAddress: address) }
+    }
+
+    private func progress(_ text: String) -> some View {
+        Section {
+            HStack(spacing: DesignSystem.Spaces.two) {
+                ProgressView()
+                Text(text)
+            }
         }
     }
 }
