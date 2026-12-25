@@ -3,6 +3,7 @@
 import SharedTesting
 import Testing
 import UIKit
+import UniformTypeIdentifiers
 import WebKit
 
 /// The Mac status bar's actions on the web view: the page URL it hands to Safari (without the auth
@@ -52,9 +53,16 @@ struct WebViewControllerStatusBarActionsTests {
     }
 
     private func withPasteboard(_ body: () async throws -> Void) async rethrows {
-        let previous = UIPasteboard.general.string
-        defer { UIPasteboard.general.string = previous ?? "" }
+        let previousItems = UIPasteboard.general.items
+        defer { UIPasteboard.general.items = previousItems }
         try await body()
+    }
+
+    private func makeTestImage() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
     }
 
     @Test func thePageOpensInSafariWithoutItsAuthParameter() async throws {
@@ -170,9 +178,40 @@ struct WebViewControllerStatusBarActionsTests {
 
             sut.pasteContent()
 
+            #expect(webView.pasteCallCount == 0)
             #expect(webView.evaluatedScripts.count == 1)
             #expect(webView.evaluatedScripts.first?.contains("\"Kitchen\"") == true)
             #expect(UIPasteboard.general.string == "Kitchen")
+        }
+    }
+
+    @Test func pastingAnImageDelegatesToTheWebView() async {
+        await withPasteboard {
+            UIPasteboard.general.image = makeTestImage()
+            let (sut, webView) = makeSUT(scriptResponse: (true, nil))
+
+            sut.pasteContent()
+
+            #expect(webView.pasteCallCount == 1)
+            #expect(webView.evaluatedScripts.isEmpty)
+        }
+    }
+
+    @Test func pastingAnImageWithTextStillDelegatesToTheWebView() async throws {
+        try await withPasteboard {
+            let imageData = try #require(makeTestImage().pngData())
+            UIPasteboard.general.setItems([[
+                UTType.png.identifier: imageData,
+                UTType.utf8PlainText.identifier: "screenshot.png",
+            ]])
+            #expect(UIPasteboard.general.hasImages)
+            #expect(UIPasteboard.general.string == "screenshot.png")
+            let (sut, webView) = makeSUT(scriptResponse: (true, nil))
+
+            sut.pasteContent()
+
+            #expect(webView.pasteCallCount == 1)
+            #expect(webView.evaluatedScripts.isEmpty)
         }
     }
 }
