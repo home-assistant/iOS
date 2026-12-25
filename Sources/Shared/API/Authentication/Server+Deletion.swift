@@ -7,6 +7,7 @@ import PromiseKit
 public extension Server {
     @MainActor
     func deleteFromApp(minimumDuration: TimeInterval = 0) async {
+        OfflineDashboard.Store.clear(serverID: identifier.rawValue)
         let waitAtLeast = after(seconds: minimumDuration)
 
         let revocations = [Current.api(for: self)?.endSession()].compactMap { $0 }

@@ -118,6 +118,8 @@ extension WebViewController {
 
     func handleSceneDidEnterBackground() {
         didEnterBackgroundSinceLastActivation = true
+        dashboardCaptureTask?.cancel()
+        dashboardCaptureTask = nil
     }
 
     /// Settles what the background left behind now that the outcome is visible. A deferred empty state
@@ -134,6 +136,7 @@ extension WebViewController {
         let returnedFromBackground = didEnterBackgroundSinceLastActivation
         didEnterBackgroundSinceLastActivation = false
         if returnedFromBackground {
+            scheduleDashboardCapture()
             overlayState?.sceneReturnedFromBackground.send()
         }
 

@@ -47,6 +47,17 @@ struct GeneralSettingsView: View {
                 fullScreen
                 refreshAfterInactive
                 rememberLastPage
+                if !Current.isCatalyst {
+                    Toggle(isOn: .init(get: {
+                        Current.settingsStore.offlineDashboardEnabled
+                    }, set: { enabled in
+                        Current.settingsStore.offlineDashboardEnabled = enabled
+                        redrawView()
+                    })) {
+                        Text(L10n.OfflineDashboard.title)
+                        Text(L10n.OfflineDashboard.details).font(.footnote)
+                    }
+                }
             }
 
             EnhancedWebSecuritySettingsRow(viewModel: .init())
@@ -313,6 +324,7 @@ extension GeneralSettingsView: SettingsScreenSearchable {
         ]
         if !Current.isCatalyst {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.Restoration.title))
+            entries.append(SettingsSearchEntry(L10n.OfflineDashboard.title))
         }
         return entries
     }

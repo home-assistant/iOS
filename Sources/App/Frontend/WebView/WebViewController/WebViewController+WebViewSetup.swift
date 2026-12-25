@@ -56,6 +56,7 @@ extension WebViewController {
         urlObserver = webView.observe(\.url) { [weak self] webView, _ in
             guard let self else { return }
 
+            scheduleDashboardCapture()
             guard let webViewURL = webView.url,
                   let cleanURL = Self.urlWithoutExternalAuth(webViewURL), let scheme = cleanURL.scheme else {
                 return

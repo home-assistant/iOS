@@ -16,9 +16,6 @@ struct HomeAssistantView: View, WebFrontendView {
         && Current.kioskSettings.removeHeaderAndSidebar
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Owned by `ConditionalContainerView`, which presents the picker the stand-by view zooms into.
-    @Environment(\.serverSelectionNamespace) private var serverSelectionNamespace
-
     init(server: Server, onWebViewController: @escaping (WebViewController) -> Void) {
         self.init(server: server, initialPath: nil, onWebViewController: onWebViewController)
     }
@@ -115,7 +112,7 @@ struct HomeAssistantView: View, WebFrontendView {
             noActiveURLState
             // Layered above the native tab bar, not inside a tab: the bar belongs to the `TabView`, so
             // covering it is what takes it off screen while stand-by is up.
-            standByView
+            FrontendStandByLayer(viewModel: viewModel)
         }
         .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.overlayState.emptyState != nil)
         .animation(DesignSystem.Animation.easeInOutFaster, value: viewModel.overlayState.showsNoActiveURL)
@@ -202,30 +199,6 @@ struct HomeAssistantView: View, WebFrontendView {
         if viewModel.overlayState.showsNoActiveURL {
             ConnectionSecurityLevelBlockView(server: viewModel.server)
                 .transition(.opacity)
-        }
-    }
-
-    @ViewBuilder
-    private var standByView: some View {
-        if viewModel.isStandByViewVisible {
-            HomeAssistantStandByView(
-                server: viewModel.server,
-                emptyState: viewModel.displayedEmptyState,
-                isLoading: viewModel.overlayState.isLoading,
-                serverSelectionNamespace: serverSelectionNamespace,
-                onSelectServerTapped: viewModel.presentServerSelection,
-                onSelectServer: viewModel.activate(server:),
-                onGestureAction: { action in
-                    viewModel.webViewController?.webViewGestureHandler.handleGestureAction(action)
-                },
-                onLogoDismiss: viewModel.forceDismissStandByView,
-                onCleanCacheAndReload: viewModel.cleanCacheAndReload
-            )
-            .transition(.opacity)
-            .opacity(viewModel.standByOpacity)
-            .allowsHitTesting(viewModel.standByOpacity > 0)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(AccessibilityIdentifier.frontendStandBy.rawValue)
         }
     }
 }

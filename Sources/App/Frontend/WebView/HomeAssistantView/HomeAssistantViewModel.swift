@@ -411,6 +411,17 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     private func bindOverlayState() {
+        // The loader may be unmounted or switching between the saved and live views when a
+        // logout arrives. Invalidate the summary and any pending read for the whole session.
+        NotificationCenter.default.publisher(for: OfflineDashboard.Store.cleared)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] notification in
+                guard let self else { return }
+                if let id = notification.object as? String, id != server.identifier.rawValue { return }
+                overlayState.resetDashboard()
+            }
+            .store(in: &cancellables)
+
         overlayState.$isLoading
             .sink { [weak self] isLoading in
                 if isLoading {
@@ -488,6 +499,11 @@ final class HomeAssistantViewModel: ObservableObject {
         connectionState: FrontEndConnectionState? = nil,
         hasEmptyState: Bool? = nil
     ) {
+        // The summary already shows useful content. Hand off as soon as the live panel is ready.
+        if overlayState.offlineDashboard != nil, connectionState == .loaded {
+            loaderMinimumDurationTask?.cancel()
+            loaderMinimumDurationElapsed = true
+        }
         guard isFullScreenLoaderMounted, loaderMinimumDurationElapsed else { return }
 
         if hasEmptyState ?? (overlayState.emptyState != nil) {
@@ -511,6 +527,7 @@ final class HomeAssistantViewModel: ObservableObject {
             try? await Task.sleep(for: Constants.loaderFadeOutDuration)
             guard let self, loaderCycleID == finishingCycleID, !isFullScreenLoaderVisible else { return }
             isFullScreenLoaderMounted = false
+            overlayState.resetDashboard()
             ensureWebViewVisible()
         }
     }
@@ -576,6 +593,7 @@ final class HomeAssistantViewModel: ObservableObject {
             isFullScreenLoaderVisible = false
         }
         isFullScreenLoaderMounted = false
+        overlayState.resetDashboard()
         ensureWebViewVisible()
     }
 

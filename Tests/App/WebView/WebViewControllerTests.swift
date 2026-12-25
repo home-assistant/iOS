@@ -116,10 +116,13 @@ final class WebViewControllerTests: XCTestCase {
         XCTAssertTrue(sut.didLogOut)
 
         NotificationCenter.default.post(name: ServerReauthenticator.didReauthenticateNotification, object: server)
-        await waitUntil({ !sut.didLogOut })
+        // The intermediate .unknown lasts only until refresh() resolves the URL. Wait for
+        // the hard reload itself so a fast lookup cannot race the assertion.
+        await waitUntil({ !sut.didLogOut && sut.connectionState == .disconnected })
 
         XCTAssertFalse(sut.didLogOut)
-        XCTAssertEqual(sut.connectionState, .unknown)
+        XCTAssertEqual(sut.connectionState, .disconnected)
+        XCTAssertEqual(sut.overlayState?.connectionState, .disconnected)
     }
 
     func testUpdateFrontendConnectionStateDoesNotDowngradeAuthInvalidToDisconnected() {

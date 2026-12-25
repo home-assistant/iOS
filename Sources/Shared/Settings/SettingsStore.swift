@@ -306,6 +306,19 @@ public class SettingsStore {
         }
     }
 
+    #if os(iOS)
+    public static let offlineDashboardSettingDidChange = Notification.Name("OfflineDashboardSettingDidChange")
+
+    public var offlineDashboardEnabled: Bool {
+        get { prefs.bool(forKey: "offlineDashboardPreviewEnabled") }
+        set {
+            prefs.set(newValue, forKey: "offlineDashboardPreviewEnabled")
+            if !newValue { OfflineDashboard.Store.clear() }
+            NotificationCenter.default.post(name: Self.offlineDashboardSettingDidChange, object: nil)
+        }
+    }
+    #endif
+
     /// Reopens the last page visited in the frontend when the app launches.
     /// Disabled by default (opt-in); toggled in Settings > Server Switching.
     /// Installs that predate the opt-in default keep the old behavior via

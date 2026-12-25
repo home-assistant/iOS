@@ -1,6 +1,7 @@
 import Combine
 @testable import HomeAssistant
 @testable import Shared
+import SwiftUI
 import UIKit
 import XCTest
 
@@ -341,6 +342,122 @@ final class HomeAssistantViewTests: XCTestCase {
         overlayState.connectionState = .connected
 
         XCTAssertTrue(sut.isFullScreenLoaderVisible)
+    }
+
+    func testPreviewRetryAndConnectionOptionsAreSeparateActions() async throws {
+        let server = Server.fake()
+        let model = HomeAssistantViewModel(server: server)
+        let state = model.overlayState
+        let size = CGSize(width: 390, height: 844)
+        var retries = 0
+        state.dashboardImage = UIGraphicsImageRenderer(size: size).image { _ in }
+        state.offlineDashboard = .example
+        model.loaderMinimumDurationElapsed = true
+        state.emptyState = emptyStateContent(server: server) { retries += 1 }
+        let driver = await SwiftUIScreenDriver.show(
+            FrontendStandByLayer(viewModel: model),
+            size: size,
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let labels = await driver.accessibilityLabels()
+        let indicator = try XCTUnwrap(labels.first { $0.contains(L10n.OfflineDashboard.saved) }, "\(labels)")
+        await driver.tapButton(titled: L10n.WebView.EmptyState.retryButton)
+        XCTAssertEqual(retries, 1)
+        XCTAssertNotNil(state.offlineDashboard)
+        await driver.tapButton(titled: indicator)
+        XCTAssertNil(state.offlineDashboard)
+        XCTAssertNil(state.dashboardImage)
+        XCTAssertNotNil(state.emptyState)
+        XCTAssertEqual(retries, 1)
+    }
+
+    func testMismatchedPreviewLeavesStandByGesturesAvailable() async throws {
+        let server = Server.fake()
+        let model = HomeAssistantViewModel(server: server)
+        let controller = WebViewController(server: server)
+        let web = MockWebViewController()
+        controller.webViewGestureHandler.webView = web
+        model.webViewController = controller
+        let portrait = CGSize(width: 390, height: 844)
+        model.overlayState.dashboardImage = UIGraphicsImageRenderer(size: portrait).image { _ in }
+        model.overlayState.offlineDashboard = .example
+        let driver = await SwiftUIScreenDriver.show(
+            FrontendStandByLayer(viewModel: model),
+            size: CGSize(width: 844, height: 390),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let coordinator = try XCTUnwrap(
+            driver.views(of: UIView.self)
+                .flatMap { $0.gestureRecognizers ?? [] }
+                .compactMap { $0.delegate as? WebFrontendGesturesOverlay.Coordinator }.first
+        )
+        XCTAssertFalse(web.openInBrowserCalled)
+        coordinator.parent.onGestureAction(.openInBrowser)
+        XCTAssertTrue(web.openInBrowserCalled)
+    }
+
+    func testMountedHomeClearsOnlyItsOwnOfflineSummary() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let server = Server.fake()
+        let overlay = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: server, overlayState: overlay)
+        let home = FrontendStandByLayer(viewModel: model)
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: home)
+        window.rootViewController = host
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        host.view.layoutIfNeeded()
+        overlay.offlineDashboard = .example
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        OfflineDashboard.Store.clear(serverID: "another-server")
+        await drainDashboardNotifications()
+        XCTAssertNotNil(overlay.offlineDashboard)
+        OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
+        await drainDashboardNotifications()
+        XCTAssertNil(overlay.offlineDashboard)
+        host.view.layoutIfNeeded()
+    }
+
+    func testResetCancelsPendingOfflineReadEvenWithoutMountedLoader() async {
+        let overlay = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: Server.fake(), overlayState: overlay)
+        let task = Task<Void, Never> { try? await Task.sleep(nanoseconds: 30_000_000_000) }
+        defer {
+            task.cancel()
+            withExtendedLifetime(model) {}
+        }
+        overlay.offlineRead = task
+        overlay.offlineDashboard = .example
+        OfflineDashboard.Store.clear()
+        await drainDashboardNotifications()
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(overlay.offlineDashboard)
+        XCTAssertNil(overlay.offlineRead)
+    }
+
+    // Wait for the delivery queued by Combine, independent of simulator load and frame rate.
+    private func drainDashboardNotifications() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    func testOfflineSummarySkipsMinimumWaitOnlyAfterThePanelIsReady() {
+        let state = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus), overlayState: state)
+        state.offlineDashboard = .example
+        state.connectionState = .connected
+        XCTAssertTrue(model.isFullScreenLoaderVisible)
+        XCTAssertFalse(model.loaderMinimumDurationElapsed)
+        state.connectionState = .loaded
+        XCTAssertFalse(model.isFullScreenLoaderVisible)
     }
 
     func testLoadedHidesStandbyLoaderWhenFrontendLoadedEventIsSupported() {
@@ -790,13 +907,16 @@ final class HomeAssistantViewTests: XCTestCase {
         }
     }
 
-    private func emptyStateContent() -> WebFrontendOverlayState.EmptyStateContent {
+    private func emptyStateContent(
+        server: Server = .fake(),
+        retry: @escaping () -> Void = {}
+    ) -> WebFrontendOverlayState.EmptyStateContent {
         WebFrontendOverlayState.EmptyStateContent(
             style: .disconnected,
-            server: Server.fake(),
+            server: server,
             showsErrorDetailsButton: false,
             availableReauthURLTypes: [],
-            retryAction: {},
+            retryAction: retry,
             settingsAction: {},
             errorDetailsAction: {},
             reauthAction: { _ in },

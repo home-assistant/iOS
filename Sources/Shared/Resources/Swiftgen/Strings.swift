@@ -19260,6 +19260,17 @@ public enum L10n {
     }
   }
 
+  public enum OfflineDashboard {
+    /// Save a picture of the visible dashboard, including custom cards and camera images, on this device for up to 24 hours. It may appear before sign-in. Local HTTP is unencrypted and may work on any Wi-Fi if no home network is set.
+    public static var details: String { return L10n.tr("Localizable", "offline_dashboard.details") }
+    /// Show connection options
+    public static var options: String { return L10n.tr("Localizable", "offline_dashboard.options") }
+    /// Offline
+    public static var saved: String { return L10n.tr("Localizable", "offline_dashboard.saved") }
+    /// Offline dashboard summary
+    public static var title: String { return L10n.tr("Localizable", "offline_dashboard.title") }
+  }
+
   public enum OhfBranding {
     /// A PROJECT FROM THE
     public static var caption: String { return L10n.tr("Localizable", "ohf_branding.caption") }

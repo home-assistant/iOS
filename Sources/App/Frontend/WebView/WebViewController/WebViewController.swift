@@ -79,7 +79,20 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
     }
 
-    var connectionState: FrontEndConnectionState = .unknown
+    var dashboardViewport: CGSize = .zero
+    var dashboardCaptureTask: Task<Void, Never>?
+
+    var connectionState: FrontEndConnectionState = .unknown {
+        didSet {
+            if oldValue.isReadyForDisplay != connectionState.isReadyForDisplay {
+                scheduleDashboardCapture()
+            }
+            if connectionState == .authInvalid {
+                overlayState?.resetDashboard()
+                OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
+            }
+        }
+    }
 
     /// Set when the user signed out from the frontend. The server stays registered, so the empty state
     /// asks for a log in rather than reporting an expired session, until re-authentication succeeds.
@@ -93,7 +106,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// certificate import instead. Cleared once the frontend loads or the empty state goes away.
     var clientCertificateIssue: ClientCertificateIssue? {
         didSet {
-            if clientCertificateIssue != nil { rememberCertificateSettingsForIssue() }
+            if clientCertificateIssue != nil {
+                overlayState?.resetDashboard()
+                rememberCertificateSettingsForIssue()
+            }
         }
     }
 
@@ -103,7 +119,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// loads or the empty state goes away.
     var untrustedServerTrust: SecTrust? {
         didSet {
-            if untrustedServerTrust != nil { rememberCertificateSettingsForIssue() }
+            if untrustedServerTrust != nil {
+                overlayState?.resetDashboard()
+                rememberCertificateSettingsForIssue()
+            }
         }
     }
 
@@ -352,6 +371,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if let siriExposureObserver {
             NotificationCenter.default.removeObserver(siriExposureObserver)
         }
+        dashboardCaptureTask?.cancel()
         onscreenContentTask?.cancel()
         self.tokens.forEach { $0.cancel() }
         autoReloadTimer?.invalidate()
@@ -445,6 +465,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             name: SettingsStore.webViewRelatedSettingDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(scheduleDashboardCapture),
+            name: SettingsStore.offlineDashboardSettingDidChange,
+            object: nil
+        )
         updateWebViewSettings(reason: .initial)
         styleUI()
         getLatestConfig()
@@ -460,6 +486,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateDashboardViewport()
         updateWindowControlsInset()
     }
 
@@ -484,6 +511,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        scheduleDashboardCapture()
         rememberFrontendSceneSession()
         updateDatabaseAndPanels()
         updateWindowSceneTitle()

@@ -40,6 +40,11 @@ final class WebViewScriptMessageHandler: NSObject, WKScriptMessageHandler {
         }
 
         let messageType = messageBody["type"] as? String ?? "unknown"
+        if messageType == WebViewExternalBusMessage.offlineDashboard.rawValue {
+            guard message.frameInfo.isMainFrame,
+                  let frame = message.frameInfo.request.url,
+                  let page = message.webView?.url, frame.baseIsEqual(to: page) else { return }
+        }
         Current.Log.verbose("message \(message.name) type \(messageType) keys \(messageBody.count)")
 
         handle(messageName: message.name, messageBody: messageBody)

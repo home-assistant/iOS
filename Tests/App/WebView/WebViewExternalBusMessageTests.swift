@@ -8,6 +8,7 @@ final class WebViewExternalBusMessageTests: XCTestCase {
         XCTAssertEqual(WebViewExternalBusMessage.configScreenShow.rawValue, "config_screen/show")
         XCTAssertEqual(WebViewExternalBusMessage.haptic.rawValue, "haptic")
         XCTAssertEqual(WebViewExternalBusMessage.connectionStatus.rawValue, "connection-status")
+        XCTAssertEqual(WebViewExternalBusMessage.offlineDashboard.rawValue, "frontend/offline_dashboard")
         XCTAssertEqual(WebViewExternalBusMessage.frontendLoaded.rawValue, "frontend/loaded")
         XCTAssertEqual(WebViewExternalBusMessage.tagRead.rawValue, "tag/read")
         XCTAssertEqual(WebViewExternalBusMessage.tagWrite.rawValue, "tag/write")
@@ -50,7 +51,7 @@ final class WebViewExternalBusMessageTests: XCTestCase {
         XCTAssertEqual(WebViewExternalBusMessage.moreInfoClosed.rawValue, "more_info/closed")
         XCTAssertEqual(WebViewExternalBusMessage.entityControlled.rawValue, "entity/controlled")
 
-        XCTAssertEqual(WebViewExternalBusMessage.allCases.count, 32)
+        XCTAssertEqual(WebViewExternalBusMessage.allCases.count, 33)
     }
 
     func testExternalBusOutgoingMessageKeys() {
@@ -87,6 +88,7 @@ final class WebViewExternalBusMessageTests: XCTestCase {
 
         // Expected keys currently defined in WebViewExternalBusMessage.configResult
         let expectedKeys: Set<String> = [
+            "offlineDashboard",
             "hasSettingsScreen",
             "hasSidebar",
             "canWriteTag",

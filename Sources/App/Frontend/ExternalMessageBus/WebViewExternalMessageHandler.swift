@@ -97,6 +97,10 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
                     return
                 }
                 webViewController.updateFrontendConnectionState(state: connEvt)
+            case .offlineDashboard:
+                if let payload = incomingMessage.Payload {
+                    (webViewController as? WebViewController)?.saveOfflineDashboard(payload)
+                }
             case .frontendLoaded:
                 webViewController.updateFrontendConnectionState(state: FrontEndConnectionState.loaded.rawValue)
             case .tagRead:

@@ -21,11 +21,41 @@ struct GeneralSettingsViewTests {
         #expect(titles.contains(L10n.SettingsDetails.General.Restoration.title) == !Current.isCatalyst)
     }
 
+    @Test func dashboardSwitchEnablesAndDisablesSavedPreviews() async throws {
+        let store = Current.settingsStore
+        let key = "offlineDashboardPreviewEnabled"
+        let previous = store.prefs.object(forKey: key)
+        let servers = Current.servers
+        defer {
+            Current.servers = servers
+            store.prefs.set(previous, forKey: key)
+        }
+        // Without HTTP servers there is no Enhanced Security section after the page settings.
+        Current.servers = FakeServerManager()
+        store.prefs.removeObject(forKey: key)
+        #expect(!store.offlineDashboardEnabled)
+        for enabled in [true, false] {
+            // Reopen the screen so each switch reads back the persisted setting.
+            let driver = await SwiftUIScreenDriver.show(GeneralSettingsView(), size: CGSize(width: 430, height: 3000))
+            defer { driver.close() }
+            let row = try #require(driver.rows.last)
+            let cell = try #require(driver.list?.cellForItem(at: row))
+            let toggle = try #require(driver.views(of: UISwitch.self, in: cell).first)
+            #expect(toggle.isOn == !enabled)
+            toggle.setOn(enabled, animated: false)
+            toggle.sendActions(for: .valueChanged)
+            await driver.settle()
+            #expect(store.offlineDashboardEnabled == enabled)
+        }
+    }
+
     /// Every switch on the screen writes its setting (the screen redraws after each); with a
     /// browser that has private tabs picked, its private tab switch shows too.
     @Test func switchesWriteTheirSettings() async throws {
         let store = Current.settingsStore
         let keys = GeneralSettingsUserDefaultKey.self
+        let previousDashboard = store.prefs.object(forKey: "offlineDashboardPreviewEnabled")
+        defer { store.prefs.set(previousDashboard, forKey: "offlineDashboardPreviewEnabled") }
         let saved = (
             restoreLastURL: store.restoreLastURL,
             pinchToZoom: store.pinchToZoom,

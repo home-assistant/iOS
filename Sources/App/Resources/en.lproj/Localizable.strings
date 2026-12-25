@@ -7489,6 +7489,10 @@ Tags will work on any device with Home Assistant installed which has hardware su
 "notifications_configurator.settings.header" = "Settings";
 "ohf_branding.caption" = "A PROJECT FROM THE";
 "ok_label" = "OK";
+"offline_dashboard.details" = "Save a picture of the visible dashboard, including custom cards and camera images, on this device for up to 24 hours. It may appear before sign-in. Local HTTP is unencrypted and may work on any Wi-Fi if no home network is set.";
+"offline_dashboard.options" = "Show connection options";
+"offline_dashboard.saved" = "Offline";
+"offline_dashboard.title" = "Offline dashboard summary";
 "onboarding.client_certificate.description" = "This server requires a client certificate (mTLS) for authentication. Please import your certificate file (.p12 or .pfx).";
 "onboarding.client_certificate.error.file_access" = "Unable to access the selected file";
 "onboarding.client_certificate.password_prompt.import_button" = "Import";
