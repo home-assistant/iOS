@@ -3,6 +3,9 @@ import Foundation
 public enum WidgetInteractionType: Hashable, Encodable {
     case widgetURL(URL)
     case appIntent(WidgetIntentType)
+    /// The tile carries no control of its own, so a tap on it is WidgetKit's: it opens the app and
+    /// hands it the widget's configuration.
+    case opensApp
 
     /// Whether this only opens the entity's more-info dialog in the app, the one interaction a tile
     /// never asks to confirm, since it changes nothing.

@@ -31,6 +31,10 @@ struct PageAppEntity: AppEntity {
     static func makeId(serverId: String, panelPath: String) -> String {
         "\(serverId)-\(panelPath)"
     }
+
+    func widgetURL(serverId: String) -> URL? {
+        AppConstants.openPageDeeplinkURL(path: panel.path.isEmpty ? "lovelace" : panel.path, serverId: serverId)
+    }
 }
 
 @available(macOS 13.0, *)

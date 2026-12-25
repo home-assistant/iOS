@@ -505,7 +505,7 @@ class IncomingURLHandler {
             return performAction(serverId: serverId, actionId: actionId, payload: payload)
         case .appIntent(.refresh):
             return .value(())
-        case .widgetURL, .appIntent:
+        case .widgetURL, .appIntent, .opensApp:
             return Promise { seal in
                 item.execute(on: server, source: .AppShortcut) { success, _ in
                     if success {

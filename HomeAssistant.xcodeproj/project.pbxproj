@@ -1100,6 +1100,8 @@
 				Widgets/OpenPage/Control/ControlOpenPageValueProvider.swift,
 				Widgets/OpenPage/OpenPageAppIntent.swift,
 				Widgets/OpenPage/PageAppEntity.swift,
+				Widgets/OpenPage/WidgetOpenPageAppIntent.swift,
+				Widgets/OpenPage/WidgetOpenPageEntry.swift,
 				Widgets/Scene/Control/IntentSceneEntity.swift,
 				Widgets/Scene/SceneAppIntent.swift,
 				Widgets/Script/Control/SFSymbolEntity.swift,
