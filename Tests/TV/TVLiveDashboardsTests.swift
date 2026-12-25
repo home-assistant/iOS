@@ -65,6 +65,18 @@ struct TVLiveDashboardsTests {
         #expect(model.route(path: "/secret", from: .home(viewPath: "overview")) != nil)
     }
 
+    /// It is behind the views of that dashboard, and of no other.
+    @Test func aDashboardsBackgroundIsItsOwn() async throws {
+        let model = try model()
+        var dashboards = home.dashboards
+        dashboards["cellar"] = ["background": ["image": "/local/cellar.jpg"], "views": [["title": "One"]]]
+        model.draw(DashboardCacheContents(responses: home.responses, dashboards: dashboards, entities: []))
+        let cellar = model.background(for: .dashboard(urlPath: "cellar", viewPath: nil))
+        #expect(cellar?.image?.source == "/local/cellar.jpg")
+        #expect(model.background(for: .dashboard(urlPath: "attic", viewPath: nil)) == nil)
+        #expect(model.background(for: .home(viewPath: "overview")) == nil)
+    }
+
     /// A page is drawn as it was while it closes.
     @Test func aPageThatIsGoneIsStillKnown() async throws {
         let model = try await modelWithDashboards()
