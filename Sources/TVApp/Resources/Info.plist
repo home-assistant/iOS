@@ -32,7 +32,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>HAAppGroup</key>
-	<string>group.$(BUNDLE_ID_PREFIX).homeassistant$(BUNDLE_ID_SUFFIX)</string>
+	<string>$(APP_GROUP_ID)</string>
 	<key>HAURLScheme</key>
 	<string>${ENV_URL_HANDLER}</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

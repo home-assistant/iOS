@@ -9262,30 +9262,9 @@ Så længe ingen URL anses for sikker, synkroniseres serverens data ikke med ure
 "web_view.server_selection.title" = "Vælg server";
 "web_view.unique_server_selection.title" = "Vælg én server";
 "webrtc_player.known_issues.title" = "Kendte problemer";
-"whats_new.app_support_update.item_body" = "Dette er den sidste opdatering til iOS 15, watchOS 8, macOS 11 og tidligere versioner. Tryk for at læse mere.";
-"whats_new.app_support_update.item_title" = "Understøttelse af iOS 15, watchOS 8 og macOS 11 ophører";
 "whats_new.app_support_update.title" = "Ændring i appens systemkrav";
-"whats_new.energy_widget.article_body" = "Med den nye **Energi**-widget kan du se dit energibetjeningspanel på hjemmeskærmen og låseskærmen.\
-\
-**Det viser widgetten**\
-Vælg i dag, i går, denne uge eller denne måned for at se tal for elnet, solenergi, batteri og gas. Vælg selv, hvilken kilde der vises først, eller lad widgetten vælge. Hvis du har konfigureret effektsensorer, viser de små widgets og låseskærmens widgets den aktuelle effekt. De brede widgets viser periodens samlede energi for hver kilde.\
-\
-**Sådan tilføjer du widgetten**\
-Hold fingeren på hjemmeskærmen, tryk på knappen til at tilføje widgets i øverste hjørne, søg efter Home Assistant, og vælg Energi. På låseskærmen skal du holde fingeren på skærmen, trykke på Tilpas og tilføje widgetten dér. Du skal have oprettet et energibetjeningspanel i Home Assistant.";
-"whats_new.energy_widget.item_body" = "Se på hjemme- eller låseskærmen, hvor meget energi dit hjem bruger, producerer og lagrer. Tryk for at læse mere.";
-"whats_new.energy_widget.item_title" = "Energiwidget";
-"whats_new.energy_widget.mac.article_body" = "Med den nye **Energi**-widget kan du se dit energibetjeningspanel på skrivebordet.\
-\
-**Det viser widgetten**\
-Vælg i dag, i går, denne uge eller denne måned for at se tal for elnet, solenergi, batteri og gas. Vælg selv, hvilken kilde der vises først, eller lad widgetten vælge. Hvis du har konfigureret effektsensorer, viser den lille widget den aktuelle effekt. De brede widgets viser periodens samlede energi for hver kilde.\
-\
-**Sådan tilføjer du widgetten**\
-Højreklik på skrivebordet, vælg Rediger widgets, søg efter Home Assistant, og vælg Energi. Du skal have oprettet et energibetjeningspanel i Home Assistant.";
-"whats_new.energy_widget.mac.item_body" = "Se på skrivebordet, hvor meget energi dit hjem bruger, producerer og lagrer. Tryk for at læse mere.";
 "whats_new.item.opens_article_hint" = "Åbner en artikel";
 "whats_new.item.opens_link_hint" = "Åbner et link";
-"whats_new.live_activities.item_body" = "Følg en timer, et vaskeprogram eller en anden igangværende aktivitet på låseskærmen og i Dynamic Island. Tryk for at se, hvordan du starter en liveaktivitet med en notifikation.";
-"whats_new.live_activities.item_title" = "Liveaktiviteter";
 "whats_new.title" = "Nyheder i Home Assistant-appen";
 "whats_new.version_format" = "Version %@";
 "widgets.action.name.activate" = "Aktivér";
