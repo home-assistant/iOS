@@ -20,13 +20,15 @@ public extension HomeAssistantRESTClient {
         /// Writes the form's body to a file, a part of this one at a time, letting other work run
         /// after each part. It takes as much storage as the file, until the upload is done.
         public func writeMultipartBody(boundary: String, to destination: URL) async throws {
+            let head = FormFile.head(boundary: boundary, fileName: fileName, contentType: contentType)
+            let tail = FormFile.tail(boundary: boundary)
             try Self.requireStorage(
-                for: file.resourceValues(forKeys: [.fileSizeKey]).fileSize.map(Int64.init),
+                for: file.resourceValues(forKeys: [.fileSizeKey]).fileSize.map { Int64($0 + head.count + tail.count) },
                 available: Self.availableStorage(at: destination.deletingLastPathComponent())
             )
             let source = try FileHandle(forReadingFrom: file)
             defer { try? source.close() }
-            try FormFile.head(boundary: boundary, fileName: fileName, contentType: contentType).write(to: destination)
+            try head.write(to: destination)
             let body = try FileHandle(forWritingTo: destination)
             defer { try? body.close() }
             try body.seekToEnd()
@@ -34,13 +36,13 @@ public extension HomeAssistantRESTClient {
                 try Task.checkCancellation()
                 await Task.yield()
             }
-            try body.write(contentsOf: FormFile.tail(boundary: boundary))
+            try body.write(contentsOf: tail)
         }
 
         /// Fails before anything is copied when the form would not fit. What is not known is not held
         /// against it: the copy fails by itself when the storage is full.
         static func requireStorage(for size: Int64?, available: Int64?) throws {
-            if let size, let available, size >= available {
+            if let size, let available, size > available {
                 throw CocoaError(.fileWriteOutOfSpace)
             }
         }
@@ -50,8 +52,12 @@ public extension HomeAssistantRESTClient {
             #if os(iOS)
             let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
             let available = try? folder.resourceValues(forKeys: [key]).volumeAvailableCapacityForImportantUsage
-            // A simulator says nothing is available.
+            #if targetEnvironment(simulator)
+            // A simulator always says nothing is available.
             return available.flatMap { $0 > 0 ? $0 : nil }
+            #else
+            return available
+            #endif
             #else
             return nil
             #endif

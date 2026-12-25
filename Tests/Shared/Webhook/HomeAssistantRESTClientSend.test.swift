@@ -223,8 +223,9 @@ struct HomeAssistantRESTClientSendTests {
 
     @Test func aFileThatDoesNotFitTwiceIsRefusedBeforeItIsCopied() throws {
         let require = HomeAssistantRESTClient.FormUpload.requireStorage
-        #expect(throws: CocoaError(.fileWriteOutOfSpace)) { try require(10, 10) }
-        try require(10, 11)
+        #expect(throws: CocoaError(.fileWriteOutOfSpace)) { try require(11, 10) }
+        #expect(throws: CocoaError(.fileWriteOutOfSpace)) { try require(1, 0) }
+        try require(10, 10)
         // What the system doesn't say is not held against the file.
         try require(nil, 1)
         try require(10, nil)
