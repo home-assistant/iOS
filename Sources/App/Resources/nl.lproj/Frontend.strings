@@ -149,6 +149,7 @@
   one {advertentie}\
   other {advertenties}\
 }";
+"ui::panel::config::bluetooth::area" = "Ruimte";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {verbinding}\
   other {verbindingen}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Mijn netwerk";
 "ui::panel::config::bluetooth::name" = "Naam";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Advertisements";
+"ui::panel::config::bluetooth::navigation::connections" = "Verbindingen";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualisatie";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Geen overeenkomende Bluetooth-advertisements gevonden";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Kan Bluetooth-broadcasts detecteren, maar kan geen verbinding maken met apparaten";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "{integration}-opties configureren";
 "ui::panel::config::bluetooth::status_offline" = "Offline";
 "ui::panel::config::bluetooth::status_online" = "Online";
+"ui::panel::config::bluetooth::status_warning" = "Waarschuwing";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Onbekende apparaten";
 "ui::panel::config::bluetooth::updated" = "Bijgewerkt";

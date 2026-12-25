@@ -149,6 +149,7 @@
   one {реклама}\
   other {реклами}\
 }";
+"ui::panel::config::bluetooth::area" = "Област";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {връзка}\
   other {връзки}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Моята мрежа";
 "ui::panel::config::bluetooth::name" = "Име";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Реклами";
+"ui::panel::config::bluetooth::navigation::connections" = "Връзки";
 "ui::panel::config::bluetooth::navigation::visualization" = "Визуализация";
 "ui::panel::config::bluetooth::no_advertisements_found" = "No matching Bluetooth advertisements found";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Няма налична информация за разпределението на слотовете за връзка";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configure {integration} options";
 "ui::panel::config::bluetooth::status_offline" = "Офлайн";
 "ui::panel::config::bluetooth::status_online" = "Онлайн";
+"ui::panel::config::bluetooth::status_warning" = "Предупреждение";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Неизвестни устройства";
 "ui::panel::config::bluetooth::updated" = "Актуализиран";

@@ -146,6 +146,7 @@
   one {hirdetés}\
   other {hirdetés}\
 }";
+"ui::panel::config::bluetooth::area" = "Terület";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {kapcsolat}\
   other {kapcsolat}\
@@ -160,6 +161,7 @@
 "ui::panel::config::bluetooth::my_network" = "Saját hálózat";
 "ui::panel::config::bluetooth::name" = "Név";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Hirdetések";
+"ui::panel::config::bluetooth::navigation::connections" = "Kapcsolatok";
 "ui::panel::config::bluetooth::navigation::visualization" = "Megjelenítés";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Nem található megfelelő Bluetooth-hirdetés";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Képes Bluetooth közvetítéseket figyelni, de nem tud eszközökhöz csatlakozni";
@@ -191,6 +193,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "{integration} beállításai";
 "ui::panel::config::bluetooth::status_offline" = "Offline";
 "ui::panel::config::bluetooth::status_online" = "Online";
+"ui::panel::config::bluetooth::status_warning" = "Figyelmeztetés";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Ismeretlen eszközök";
 "ui::panel::config::bluetooth::updated" = "Frissítve";

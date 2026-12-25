@@ -149,6 +149,7 @@
   one {anuncio}\
   other {anuncios}\
 }";
+"ui::panel::config::bluetooth::area" = "Área";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {conexión}\
   other {conexiones}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Mi red";
 "ui::panel::config::bluetooth::name" = "Nombre";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Anuncios";
+"ui::panel::config::bluetooth::navigation::connections" = "Conexiones";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualización";
 "ui::panel::config::bluetooth::no_advertisements_found" = "No se encontraron anuncios de Bluetooth que coincidan";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Puede escuchar transmisiones de Bluetooth pero no puede conectarse a dispositivos";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configurar las opciones de {integration}";
 "ui::panel::config::bluetooth::status_offline" = "Sin conexión";
 "ui::panel::config::bluetooth::status_online" = "En línea";
+"ui::panel::config::bluetooth::status_warning" = "Advertencia";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Dispositivos desconocidos";
 "ui::panel::config::bluetooth::updated" = "Actualizado";

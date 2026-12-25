@@ -6725,6 +6725,8 @@ public enum L10n {
       public static var automationsHeading: String { return L10n.tr("Localizable", "native_home.config.automations_heading") }
       /// No automations
       public static var automationsNone: String { return L10n.tr("Localizable", "native_home.config.automations_none") }
+      /// We couldn't find any automations
+      public static var automationsNoneFound: String { return L10n.tr("Localizable", "native_home.config.automations_none_found") }
       /// Automations
       public static var automationsTitle: String { return L10n.tr("Localizable", "native_home.config.automations_title") }
       /// No categories
@@ -6889,6 +6891,8 @@ public enum L10n {
       public static var scenesHeading: String { return L10n.tr("Localizable", "native_home.config.scenes_heading") }
       /// No scenes
       public static var scenesNone: String { return L10n.tr("Localizable", "native_home.config.scenes_none") }
+      /// We couldn't find any scenes
+      public static var scenesNoneFound: String { return L10n.tr("Localizable", "native_home.config.scenes_none_found") }
       /// Scenes
       public static var scenesTitle: String { return L10n.tr("Localizable", "native_home.config.scenes_title") }
       /// A script is a sequence of actions that can be run from a dashboard, an automation, or be triggered by voice. For example, a 'Wake-up routine' script that gradually turns on the light in the bedroom and opens the blinds after a delay.
@@ -6899,6 +6903,8 @@ public enum L10n {
       public static var scriptsHeading: String { return L10n.tr("Localizable", "native_home.config.scripts_heading") }
       /// No scripts
       public static var scriptsNone: String { return L10n.tr("Localizable", "native_home.config.scripts_none") }
+      /// We couldn't find any scripts
+      public static var scriptsNoneFound: String { return L10n.tr("Localizable", "native_home.config.scripts_none_found") }
       /// Scripts
       public static var scriptsTitle: String { return L10n.tr("Localizable", "native_home.config.scripts_title") }
       /// Search
@@ -13594,6 +13600,10 @@ public enum L10n {
       public static var copied: String { return L10n.tr("Localizable", "native_home.profile.copied") }
       /// Copy
       public static var copy: String { return L10n.tr("Localizable", "native_home.profile.copy") }
+      /// You are currently logged in as %@.
+      public static func currentUser(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "native_home.profile.current_user", String(describing: p1))
+      }
       /// Change the order and hide items from the sidebar
       public static var customizeSidebar: String { return L10n.tr("Localizable", "native_home.profile.customize_sidebar") }
       /// Dashboard
@@ -13604,6 +13614,8 @@ public enum L10n {
       public static var dashboardDescription: String { return L10n.tr("Localizable", "native_home.profile.dashboard_description") }
       /// Energy
       public static var dashboardEnergy: String { return L10n.tr("Localizable", "native_home.profile.dashboard_energy") }
+      /// Overview
+      public static var dashboardHome: String { return L10n.tr("Localizable", "native_home.profile.dashboard_home") }
       /// Lights
       public static var dashboardLight: String { return L10n.tr("Localizable", "native_home.profile.dashboard_light") }
       /// Overview
@@ -13658,6 +13670,8 @@ public enum L10n {
       public static var formatLanguage: String { return L10n.tr("Localizable", "native_home.profile.format_language") }
       /// Use system locale
       public static var formatSystem: String { return L10n.tr("Localizable", "native_home.profile.format_system") }
+      /// General
+      public static var general: String { return L10n.tr("Localizable", "native_home.profile.general") }
       /// Help translating
       public static var helpTranslating: String { return L10n.tr("Localizable", "native_home.profile.help_translating") }
       /// Home
@@ -13782,6 +13796,8 @@ public enum L10n {
       public static func themeOnlyLight(_ p1: Any) -> String {
         return L10n.tr("Localizable", "native_home.profile.theme_only_light", String(describing: p1))
       }
+      /// Reset
+      public static var themeReset: String { return L10n.tr("Localizable", "native_home.profile.theme_reset") }
       /// Reset colors
       public static var themeResetColors: String { return L10n.tr("Localizable", "native_home.profile.theme_reset_colors") }
       /// Unable to save theme settings to your user profile.
@@ -13820,6 +13836,8 @@ public enum L10n {
       public static func timeZoneServer(_ p1: Any) -> String {
         return L10n.tr("Localizable", "native_home.profile.time_zone_server", String(describing: p1))
       }
+      /// User preferences
+      public static var userPreferences: String { return L10n.tr("Localizable", "native_home.profile.user_preferences") }
       /// The following settings are tied to your account and will persist across all sessions and devices.
       public static var userPreferencesDetail: String { return L10n.tr("Localizable", "native_home.profile.user_preferences_detail") }
       /// Yes
@@ -15388,6 +15406,8 @@ public enum L10n {
       public static var actionsAllParameters: String { return L10n.tr("Localizable", "native_home.system.actions_all_parameters") }
       /// Copy to clipboard as template
       public static var actionsCopyTemplate: String { return L10n.tr("Localizable", "native_home.system.actions_copy_template") }
+      /// Action data (YAML, optional)
+      public static var actionsData: String { return L10n.tr("Localizable", "native_home.system.actions_data") }
       /// The actions tool allows you to perform any action available in Home Assistant.
       public static var actionsDescription: String { return L10n.tr("Localizable", "native_home.system.actions_description") }
       /// Failed to perform the action %@.
@@ -15928,6 +15948,8 @@ public enum L10n {
       }
       /// The drive’s wear level is shown as a percentage, based on endurance indicators reported by the device via NVMe SMART or eMMC lifetime estimate fields.
       public static var storageLifetimeInfo: String { return L10n.tr("Localizable", "native_home.system.storage_lifetime_info") }
+      /// How full the disk is can only be read on Home Assistant OS.
+      public static var storageNoSupervisor: String { return L10n.tr("Localizable", "native_home.system.storage_no_supervisor") }
       /// Storage
       public static var storageTitle: String { return L10n.tr("Localizable", "native_home.system.storage_title") }
       /// Used space
@@ -16351,6 +16373,8 @@ public enum L10n {
         public static var encrypted: String { return L10n.tr("Localizable", "native_home.system_pages.backup.encrypted") }
         /// Encryption key
         public static var encryptionKey: String { return L10n.tr("Localizable", "native_home.system_pages.backup.encryption_key") }
+        /// Keep this encryption key in a safe place, as you will need it to access your backup, allowing it to be restored.
+        public static var encryptionKeyDescription: String { return L10n.tr("Localizable", "native_home.system_pages.backup.encryption_key_description") }
         /// Keep this encryption key in a safe place, as you will need it to access your backup, allowing it to be restored. Download it as an emergency kit file and store it somewhere safe. Encryption keeps your backups private and secure.
         public static var encryptionKeyKitDescription: String { return L10n.tr("Localizable", "native_home.system_pages.backup.encryption_key_kit_description") }
         /// Turn off

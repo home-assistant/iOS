@@ -300,6 +300,8 @@ public enum FrontendStrings {
   ///   other {advertisements}
   /// }
   public static var uiPanelConfigBluetoothAdvertisementsCount: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::advertisements_count") }
+  /// Area
+  public static var uiPanelConfigBluetoothArea: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::area") }
   /// {count} {count, plural,
   ///   one {connection}
   ///   other {connections}
@@ -325,6 +327,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigBluetoothName: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::name") }
   /// Advertisements
   public static var uiPanelConfigBluetoothNavigationAdvertisements: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::navigation::advertisements") }
+  /// Connections
+  public static var uiPanelConfigBluetoothNavigationConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::navigation::connections") }
   /// Visualization
   public static var uiPanelConfigBluetoothNavigationVisualization: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::navigation::visualization") }
   /// No matching Bluetooth advertisements found
@@ -387,6 +391,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigBluetoothStatusOffline: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::status_offline") }
   /// Online
   public static var uiPanelConfigBluetoothStatusOnline: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::status_online") }
+  /// Warning
+  public static var uiPanelConfigBluetoothStatusWarning: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::status_warning") }
   /// Bluetooth
   public static var uiPanelConfigBluetoothTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::bluetooth::title") }
   /// Unknown devices
