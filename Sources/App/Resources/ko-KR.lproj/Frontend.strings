@@ -149,6 +149,7 @@ other {어댑터}\
  one {BLE 신호}\
  other {BLE 신호}\
 }";
+"ui::panel::config::bluetooth::area" = "영역";
 "ui::panel::config::bluetooth::connections_count" = "{count}개 {count, plural,\
 one {연결}\
 other {연결}\
@@ -163,6 +164,7 @@ other {연결}\
 "ui::panel::config::bluetooth::my_network" = "내 네트워크";
 "ui::panel::config::bluetooth::name" = "이름";
 "ui::panel::config::bluetooth::navigation::advertisements" = "BLE 신호";
+"ui::panel::config::bluetooth::navigation::connections" = "연결";
 "ui::panel::config::bluetooth::navigation::visualization" = "시각화";
 "ui::panel::config::bluetooth::no_advertisements_found" = "일치하는 블루투스 신호를 찾을 수 없습니다.";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "블루투스 신호는 수신 가능하지만 기기와의 연결은 할 수 없습니다.";
@@ -194,6 +196,7 @@ other {연결}\
 "ui::panel::config::bluetooth::source_option_flow" = "{integration} 옵션 구성";
 "ui::panel::config::bluetooth::status_offline" = "오프라인";
 "ui::panel::config::bluetooth::status_online" = "온라인";
+"ui::panel::config::bluetooth::status_warning" = "경고";
 "ui::panel::config::bluetooth::title" = "블루투스";
 "ui::panel::config::bluetooth::unknown_devices" = "알 수 없는 기기";
 "ui::panel::config::bluetooth::updated" = "업데이트됨";

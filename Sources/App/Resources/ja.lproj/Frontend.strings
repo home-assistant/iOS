@@ -149,6 +149,7 @@
   one {アドバタイズ}\
   other {アドバタイズ}\
 }";
+"ui::panel::config::bluetooth::area" = "エリア";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {接続}\
   other {接続}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "マイネットワーク";
 "ui::panel::config::bluetooth::name" = "名前";
 "ui::panel::config::bluetooth::navigation::advertisements" = "アドバタイズ";
+"ui::panel::config::bluetooth::navigation::connections" = "接続";
 "ui::panel::config::bluetooth::navigation::visualization" = "視覚的表示";
 "ui::panel::config::bluetooth::no_advertisements_found" = "一致する Bluetooth アドバタイズが見つかりません";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Bluetoothブロードキャストを受信できますが、デバイスに接続できません";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "{integration} のオプションを設定";
 "ui::panel::config::bluetooth::status_offline" = "オフライン";
 "ui::panel::config::bluetooth::status_online" = "オンライン";
+"ui::panel::config::bluetooth::status_warning" = "警告";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "不明なデバイス";
 "ui::panel::config::bluetooth::updated" = "更新しました";

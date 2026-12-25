@@ -149,6 +149,7 @@
   one {annons}\
   other {annonser}\
 }";
+"ui::panel::config::bluetooth::area" = "Område";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {anslutning}\
   other {anslutningar}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Mitt nätverk";
 "ui::panel::config::bluetooth::name" = "Namn";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Annonseringar";
+"ui::panel::config::bluetooth::navigation::connections" = "Anslutningar";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualisering";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Inga matchande Bluetooth-annonseringar hittades";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Kan lyssna efter Bluetooth-sändningar men kan inte ansluta till enheter";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Konfigurera {integration} alternativ";
 "ui::panel::config::bluetooth::status_offline" = "Offline";
 "ui::panel::config::bluetooth::status_online" = "Online";
+"ui::panel::config::bluetooth::status_warning" = "Varning";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Okända enheter";
 "ui::panel::config::bluetooth::updated" = "Uppdaterad";

@@ -151,6 +151,7 @@
   one {advertisement}\
   other {advertisements}\
 }";
+"ui::panel::config::bluetooth::area" = "Območje";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {connection}\
   other {connections}\
@@ -165,6 +166,7 @@
 "ui::panel::config::bluetooth::my_network" = "My network";
 "ui::panel::config::bluetooth::name" = "Naziv";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Advertisements";
+"ui::panel::config::bluetooth::navigation::connections" = "Connections";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualization";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Ni bilo najdenih ustreznih oglaševanj Bluetooth";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Podatki o dodelitvah povezovalnih rež niso na voljo";
@@ -196,6 +198,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Nastavite možnosti za » {integration} «";
 "ui::panel::config::bluetooth::status_offline" = "Offline";
 "ui::panel::config::bluetooth::status_online" = "Online";
+"ui::panel::config::bluetooth::status_warning" = "Opozorilo";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Neznane naprave";
 "ui::panel::config::bluetooth::updated" = "Posodobljeno";

@@ -149,6 +149,7 @@
   one {reklam}\
   other {reklamlar}\
 }";
+"ui::panel::config::bluetooth::area" = "Alan";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {bağlantı}\
   other {bağlantılar}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Benim ağım";
 "ui::panel::config::bluetooth::name" = "Ad";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Reklamlar";
+"ui::panel::config::bluetooth::navigation::connections" = "Bağlantılar";
 "ui::panel::config::bluetooth::navigation::visualization" = "Görselleştirme";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Eşleşen Bluetooth reklamı bulunamadı";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Bluetooth yayınlarını dinleyebilir ancak cihazlara bağlanamaz";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "{integration} entegrasyonunun ayarlarını yapılandırın";
 "ui::panel::config::bluetooth::status_offline" = "Çevrimdışı";
 "ui::panel::config::bluetooth::status_online" = "Çevrimiçi";
+"ui::panel::config::bluetooth::status_warning" = "Uyarı";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Bilinmeyen cihazlar";
 "ui::panel::config::bluetooth::updated" = "Güncellendi";

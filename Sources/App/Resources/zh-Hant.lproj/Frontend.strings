@@ -149,6 +149,7 @@
   one {個廣播}\
   other {個廣播}\
 }";
+"ui::panel::config::bluetooth::area" = "分區";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {個連線}\
   other {個連線}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "我的網路";
 "ui::panel::config::bluetooth::name" = "名稱";
 "ui::panel::config::bluetooth::navigation::advertisements" = "廣播";
+"ui::panel::config::bluetooth::navigation::connections" = "連線";
 "ui::panel::config::bluetooth::navigation::visualization" = "形象化";
 "ui::panel::config::bluetooth::no_advertisements_found" = "找不到相符的藍牙廣播";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "可以接收 Bluetooth 廣播，但無法與裝置建立連線";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "設定 {integration} 選項";
 "ui::panel::config::bluetooth::status_offline" = "離線";
 "ui::panel::config::bluetooth::status_online" = "線上";
+"ui::panel::config::bluetooth::status_warning" = "警告";
 "ui::panel::config::bluetooth::title" = "藍牙";
 "ui::panel::config::bluetooth::unknown_devices" = "未知裝置";
 "ui::panel::config::bluetooth::updated" = "已更新";
