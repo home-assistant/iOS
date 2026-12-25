@@ -20035,10 +20035,14 @@ public enum L10n {
       }
     }
     public enum AppleTv {
+      /// Looking for Home Assistant…
+      public static var checking: String { return L10n.tr("Localizable", "settings.apple_tv.checking") }
       /// Which server should the Apple TV sign in to?
       public static var chooseServer: String { return L10n.tr("Localizable", "settings.apple_tv.choose_server") }
       /// Show your dashboards on your Apple TV. Open Home Assistant on the Apple TV, then scan the code on its screen.
       public static var description: String { return L10n.tr("Localizable", "settings.apple_tv.description") }
+      /// Enter another address
+      public static var enterAddress: String { return L10n.tr("Localizable", "settings.apple_tv.enter_address") }
       /// Scan code
       public static var scan: String { return L10n.tr("Localizable", "settings.apple_tv.scan") }
       /// Point the camera at the code on the TV
@@ -20066,8 +20070,10 @@ public enum L10n {
         }
         /// This is not a code from Home Assistant on an Apple TV.
         public static var invalidCode: String { return L10n.tr("Localizable", "settings.apple_tv.error.invalid_code") }
-        /// Add a Home Assistant server to this app first, then scan the code again.
-        public static var noServer: String { return L10n.tr("Localizable", "settings.apple_tv.error.no_server") }
+        /// Home Assistant was not found at %@. Check the address, and that this device can reach it.
+        public static func notFound(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.not_found", String(describing: p1))
+        }
         /// Home Assistant did not accept the sign-in. Try again.
         public static var refused: String { return L10n.tr("Localizable", "settings.apple_tv.error.refused") }
         /// The Apple TV could not reach %@. Check that both are on the same network.

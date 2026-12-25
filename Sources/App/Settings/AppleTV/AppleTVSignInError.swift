@@ -8,9 +8,9 @@ enum AppleTVSignInError: LocalizedError, Equatable {
     case invalidCode
     /// The Apple TV runs a version of the app this one cannot talk to.
     case updateRequired
-    /// The app has no server to sign the Apple TV in to.
-    case noServer
-    /// The server asks for a client certificate, which the Apple TV has no way to be given.
+    /// There is no Home Assistant at the address that was entered.
+    case notFound(address: String)
+    /// Every address of the server asks for a client certificate, which the Apple TV has no way to be given.
     case clientCertificateRequired(serverName: String)
     /// The Apple TV did not answer.
     case unreachable
@@ -24,7 +24,7 @@ enum AppleTVSignInError: LocalizedError, Equatable {
         switch self {
         case .invalidCode: return Strings.invalidCode
         case .updateRequired: return Strings.updateRequired
-        case .noServer: return Strings.noServer
+        case let .notFound(address): return Strings.notFound(address)
         case let .clientCertificateRequired(serverName): return Strings.certificate(serverName)
         case .unreachable: return Strings.unreachable
         case let .serverUnreachable(serverName): return Strings.serverUnreachable(serverName)
