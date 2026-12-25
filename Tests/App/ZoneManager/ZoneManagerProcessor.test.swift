@@ -93,6 +93,7 @@ class ZoneManagerProcessorTests: XCTestCase {
 
         var beaconZone = AppZone(entityId: "beacon_region", serverIdentifier: "")
         beaconZone.identifier = beaconRegion.identifier
+        beaconZone.beaconUUID = beaconRegion.uuid.uuidString
         try beacon(beaconRegion, &beaconZone)
         beaconRegionZone = beaconZone
 
@@ -612,27 +613,33 @@ class ZoneManagerProcessorTests: XCTestCase {
         XCTAssertFalse(AppZone.zone(identifier: circularRegion.identifier)?.inRegion ?? true)
     }
 
-    func testBeaconExitIgnored() throws {
+    func testBeaconExitResetsRegionWithoutSubmittingIncompleteLocation() throws {
         try setUpZones(beacon: { _, zone in
             zone.inRegion = true
         })
-        let promise = processor
-            .perform(event: ZoneManagerEvent(
-                eventType: .region(beaconRegion, .outside),
-                associatedZone: beaconRegionZone
-            ))
+        let event = ZoneManagerEvent(
+            eventType: .region(beaconRegion, .outside),
+            associatedZone: beaconRegionZone
+        )
+        let promise = processor.perform(event: event)
 
         let expectation = expectation(description: "promise")
         promise.ensure {
             expectation.fulfill()
         }.cauterize()
 
+        oneShotLocationSeal.fulfill(.init(latitude: 1, longitude: 1))
+        submitLocationSeal.fulfill(())
+
         wait(for: [expectation], timeout: 10.0)
 
-        XCTAssertEqual(try hangForIgnoreReason(promise), .beaconExitIgnored)
-
-        // it should still update the zone
-        XCTAssertFalse(AppZone.zone(identifier: circularRegion.identifier)?.inRegion ?? true)
+        XCTAssertThrowsError(try hang(promise)) { error in
+            XCTAssertEqual(error as? ZoneManagerIgnoreReason, .beaconExitIgnored)
+        }
+        XCTAssertFalse(AppZone.zone(identifier: beaconRegion.identifier)?.inRegion ?? true)
+        for api in apis {
+            XCTAssertNil(api.submitLocationInvocation)
+        }
     }
 
     func testPassiveBeaconEnterIgnored() throws {
@@ -658,6 +665,33 @@ class ZoneManagerProcessorTests: XCTestCase {
 
         // it should still update the zone
         XCTAssertTrue(AppZone.zone(identifier: beaconRegion.identifier)?.inRegion ?? false)
+    }
+
+    func testPendingBeaconEventDoesNotUpdateReplacementDefinition() throws {
+        try setUpZones()
+        let networkStateRequested = expectation(description: "wait for fresh SSID lookup")
+        var networkStateContinuation: CheckedContinuation<NetworkState, Never>?
+        Current.connectivity.currentNetworkState = {
+            await withCheckedContinuation { continuation in
+                networkStateContinuation = continuation
+                networkStateRequested.fulfill()
+            }
+        }
+
+        let event = ZoneManagerEvent(
+            eventType: .region(beaconRegion, .inside),
+            associatedZone: beaconRegionZone
+        )
+        let promise = processor.perform(event: event)
+        wait(for: [networkStateRequested], timeout: 10)
+
+        var replacement = try XCTUnwrap(AppZone.zone(identifier: beaconRegion.identifier))
+        replacement.beaconUUID = UUID().uuidString
+        try database.write { try replacement.save($0) }
+        networkStateContinuation?.resume(returning: NetworkState())
+
+        XCTAssertEqual(try hangForIgnoreReason(promise), .beaconDefinitionChanged)
+        XCTAssertFalse(try XCTUnwrap(AppZone.zone(identifier: beaconRegion.identifier)).inRegion)
     }
 
     func testOneShot() throws {
