@@ -27,13 +27,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
         run: |
           # Translations come from Lokalise, and the accessors and Package.resolved are generated.
-          LINES=$(gh api --paginate "$FILES" --jq '.[] | [.additions + .deletions, .filename] | @tsv' |
-            awk -F '\t' '
-              $2 !~ /\.lproj\/.+\.strings$|\/Swiftgen\/[A-Za-z]*Strings\.swift$|\/Package\.resolved$/ { total += $1 }
-              END { print total + 0 }
-            ')
+          GENERATED='\.lproj/.+\.strings$|/Swiftgen/[A-Za-z]+\.swift$|/Assets/Assets\.swift$|(^|/)Package\.resolved$'
+          if [ "$CHANGED_FILES" -gt 3000 ]; then
+            # GitHub lists no more files than that, so everything counts.
+            LINES=$((ADDITIONS + DELETIONS))
+          else
+            LINES=$(gh api --paginate "$FILES" --jq '.[] | [.additions + .deletions, .filename] | @tsv' |
+              GENERATED="$GENERATED" awk -F '\t' '
+                $2 !~ ENVIRON["GENERATED"] { total += $1 }
+                END { print total + 0 }
+              ')
+          fi
           echo "$LINES changed lines of code"
           echo "lines=$LINES" >> "$GITHUB_OUTPUT"
           echo "too_large=$([ "$LINES" -gt "$MAX_LINES" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
