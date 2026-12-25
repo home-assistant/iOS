@@ -180,6 +180,14 @@ struct TVTopShelfTests {
         #expect(folder.read() == nil)
     }
 
+    /// App Store Connect turns the whole app down otherwise.
+    @Test func theExtensionSaysItNeedsArm64() throws {
+        let plugIns = try #require(Bundle.main.builtInPlugInsURL)
+        let extensionBundle = try #require(Bundle(url: plugIns.appendingPathComponent("TVTopShelf.appex")))
+        let capabilities = extensionBundle.object(forInfoDictionaryKey: "UIRequiredDeviceCapabilities") as? [String]
+        #expect(capabilities == ["arm64"])
+    }
+
     @Test func theAppAndItsExtensionShareAFolder() {
         #expect(TVTopShelfFolder.shared?.url.path.hasSuffix("Library/Caches/TopShelf") == true)
     }
