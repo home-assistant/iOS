@@ -8,6 +8,8 @@ public final class HealthKitSensor: SensorProvider {
     private static let maximumConcurrentQueries = 8
 
     private static let reportedMetricsKey = "healthSensorsReported"
+    private static let dailyMaximaKey = "healthSensorsDailyMaxima"
+    private static let dailyMaximaLock = NSLock()
 
     public let request: SensorProviderRequest
 
@@ -38,11 +40,12 @@ public final class HealthKitSensor: SensorProvider {
         signaler.observe(metrics: metrics.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
 
         let now = Current.date()
+        let calendar = Current.calendar()
         let (promise, seal) = Promise<[WebhookSensor]>.pending()
 
         Task {
-            let values = await Self.values(for: metrics, now: now)
-            let states = values.reduce(into: [String: Double]()) { result, value in
+            let values = await Self.values(for: metrics, now: now, calendar: calendar)
+            let rawStates = values.reduce(into: [String: Double]()) { result, value in
                 if let number = value.value {
                     result[value.metric.uniqueID] = number
                 }
@@ -53,7 +56,13 @@ public final class HealthKitSensor: SensorProvider {
             let unreadable = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID))
             let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !unreadable.contains($0.uniqueID) }
 
-            seal.fulfill(reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) })
+            // Hold the lock through promise fulfillment so overlapping updates publish in the exact
+            // order they clamp and persist their daily high-water marks.
+            Self.dailyMaximaLock.lock()
+            let states = Self.clampDailyTotalsLocked(rawStates, metrics: metrics, now: now, calendar: calendar)
+            let sensors = reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) }
+            seal.fulfill(sensors)
+            Self.dailyMaximaLock.unlock()
         }
 
         return promise
@@ -78,13 +87,17 @@ public final class HealthKitSensor: SensorProvider {
         return HealthKitMetric.all.filter { reported.contains($0.uniqueID) }
     }
 
-    private static func values(for metrics: [HealthKitMetric], now: Date) async -> [HealthSensorValue] {
+    private static func values(
+        for metrics: [HealthKitMetric],
+        now: Date,
+        calendar: Calendar
+    ) async -> [HealthSensorValue] {
         await withTaskGroup(of: HealthSensorValue.self) { group in
             var pending = metrics.makeIterator()
             var started = 0
 
             while started < maximumConcurrentQueries, let metric = pending.next() {
-                group.addTask { await self.value(for: metric, now: now) }
+                group.addTask { await self.value(for: metric, now: now, calendar: calendar) }
                 started += 1
             }
 
@@ -92,19 +105,18 @@ public final class HealthKitSensor: SensorProvider {
             while let value = await group.next() {
                 values.append(value)
                 if let metric = pending.next() {
-                    group.addTask { await self.value(for: metric, now: now) }
+                    group.addTask { await self.value(for: metric, now: now, calendar: calendar) }
                 }
             }
             return values
         }
     }
 
-    private static func value(for metric: HealthKitMetric, now: Date) async -> HealthSensorValue {
+    private static func value(for metric: HealthKitMetric, now: Date, calendar: Calendar) async -> HealthSensorValue {
         guard Current.sensors.isEnabledForAnyServer(uniqueID: metric.uniqueID) else {
             return HealthSensorValue(metric: metric, value: nil)
         }
 
-        let calendar = Current.calendar()
         let start: Date
         switch metric.aggregation {
         case .cumulativeSum:
@@ -135,6 +147,90 @@ public final class HealthKitSensor: SensorProvider {
             Current.Log.info("could not read Apple Health metric \(metric.uniqueID): \(error)")
             return HealthSensorValue(metric: metric, value: nil, isUnreadable: true)
         }
+    }
+
+    /// HealthKit can revise a day's cumulative sum downward when sources reconcile (for example,
+    /// when Apple Watch samples supersede iPhone ones). `total_increasing` sensors treat a drop of
+    /// more than 10% as a meter reset and double-count the new value in Home Assistant statistics,
+    /// and smaller drops log warnings, so daily `totalIncreasing` totals hold their same-day high
+    /// until the local calendar day rolls over. Caller must hold `dailyMaximaLock`.
+    private static func clampDailyTotalsLocked(
+        _ states: [String: Double],
+        metrics: [HealthKitMetric],
+        now: Date,
+        calendar: Calendar
+    ) -> [String: Double] {
+        let totalIncreasingIDs = Set(metrics.filter { $0.stateClass == .totalIncreasing }.map(\.uniqueID))
+        guard !totalIncreasingIDs.isEmpty else {
+            return states
+        }
+
+        let currentDay = dayKey(for: now, calendar: calendar)
+        let currentTimestamp = now.timeIntervalSince1970
+        let prefs = Current.settingsStore.prefs
+
+        let stored = prefs.dictionary(forKey: dailyMaximaKey)
+        let storedValues = stored?["values"] as? [String: Double] ?? [:]
+
+        // Track request freshness by UTC epoch independently of local calendar day, so a westward
+        // time-zone change moving the local date backward is treated as a fresh day window while a
+        // genuinely older query finishing late carries the newer stored values instead of regressing.
+        if let storedUpdatedAt = stored?["updatedAt"] as? TimeInterval, currentTimestamp < storedUpdatedAt {
+            var preserved = states
+            for uniqueID in totalIncreasingIDs {
+                preserved[uniqueID] = storedValues[uniqueID]
+            }
+            return preserved
+        }
+
+        let isSameDay = stored?["day"] as? String == currentDay
+        var maxima = isSameDay ? storedValues : [:]
+        let (clamped, updated) = applyDailyMaxima(states, totalIncreasingIDs: totalIncreasingIDs, maxima: &maxima)
+
+        if !isSameDay || updated || stored?["updatedAt"] as? TimeInterval != currentTimestamp {
+            prefs.set(
+                ["day": currentDay, "updatedAt": currentTimestamp, "values": maxima],
+                forKey: dailyMaximaKey
+            )
+        }
+
+        return clamped
+    }
+
+    private static func applyDailyMaxima(
+        _ states: [String: Double],
+        totalIncreasingIDs: Set<String>,
+        maxima: inout [String: Double]
+    ) -> (states: [String: Double], updated: Bool) {
+        var clamped = states
+        var updated = false
+
+        for uniqueID in totalIncreasingIDs {
+            guard let value = states[uniqueID], value.isFinite else { continue }
+            if let previous = maxima[uniqueID], value < previous {
+                clamped[uniqueID] = previous
+            } else if maxima[uniqueID] != value {
+                maxima[uniqueID] = value
+                updated = true
+            }
+        }
+
+        return (clamped, updated)
+    }
+
+    private static func dayKey(for date: Date, calendar: Calendar) -> String {
+        // Use a fixed Gregorian calendar in the supplied time zone so keys remain comparable if the
+        // user switches preferred calendars (e.g. Japanese to Gregorian).
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let components = gregorian.dateComponents([.era, .year, .month, .day], from: date)
+        return String(
+            format: "%04d-%04d-%02d-%02d",
+            components.era ?? 0,
+            components.year ?? 0,
+            components.month ?? 0,
+            components.day ?? 0
+        )
     }
 
     private static func sensor(metric: HealthKitMetric, value: Double?) -> WebhookSensor {
