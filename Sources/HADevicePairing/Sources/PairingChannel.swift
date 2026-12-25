@@ -3,8 +3,9 @@ import Network
 
 /// One connection between the two devices, carrying whole messages: each is sent after its length.
 final class PairingChannel: @unchecked Sendable {
-    /// More than any message takes. A length above it is not one of ours, and is not waited for.
-    private static let maximumLength = 64 * 1024
+    /// More than any message takes, one with a client certificate and those that signed it included. A length
+    /// above it is not one of ours, and is not waited for.
+    private static let maximumLength = 256 * 1024
     private static let prefixLength = 4
 
     private let connection: NWConnection

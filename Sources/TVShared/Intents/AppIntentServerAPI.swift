@@ -58,7 +58,8 @@ public enum AppIntentServerAPI {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }
         let request = isOrigin(of: url, baseURL) ? try await server.signedRequest(for: url) : URLRequest(url: url)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        // Which shows the client certificate to the server's addresses alone.
+        let (data, response) = try await server.http.urlSession.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode, (200 ..< 300).contains(status) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }

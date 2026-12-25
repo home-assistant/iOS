@@ -19,6 +19,9 @@ public final class Server {
     /// ``findAddress()`` has found where the server is.
     public let connection: HAConnection
 
+    /// Sends what is asked of the server over HTTP.
+    public let http: ServerHTTP
+
     private let address: ServerAddress
     private let transport: HAAuthTransport
 
@@ -26,10 +29,16 @@ public final class Server {
         identifier: Identifier,
         info: ServerInfo,
         tokenStore: HATokenStore,
+        certificate: HAClientCertificate? = nil,
         address: ServerAddress? = nil,
-        transport: HAAuthTransport = HAURLSessionAuthTransport()
+        transport: HAAuthTransport? = nil
     ) {
-        let address = address ?? ServerAddress(urls: info.urls)
+        let http = ServerHTTP(urls: info.urls, certificate: certificate)
+        let transport = transport ?? http.transport
+        let address = address ?? ServerAddress(
+            urls: info.urls,
+            probe: ServerAddress.answers(over: http.urlSession)
+        )
         // The redirect URI only matters to a login, which is the phone's.
         let api = HAAuthAPI(client: HAAuthClient(clientID: info.clientID, redirectURI: ""), transport: transport)
         let tokens = HATokenManager(
@@ -52,12 +61,17 @@ public final class Server {
         )
         self.identifier = identifier
         self.info = info
+        self.http = http
         self.address = address
         self.transport = transport
         self.tokens = tokens
         self.connection = HAKit.connection(
             configuration: HAConnectionConfiguration(
-                connectionInfo: { address.current.flatMap { try? HAConnectionInfo(url: $0) } },
+                connectionInfo: {
+                    address.current.flatMap { url in
+                        try? HAConnectionInfo(url: url, clientIdentity: certificate.map { value in { value.identity } })
+                    }
+                },
                 fetchAuthToken: { completion in
                     // The connection takes the answer on the main thread only, and stops the app otherwise.
                     Task { @MainActor in

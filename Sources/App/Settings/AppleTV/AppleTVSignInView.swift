@@ -75,6 +75,23 @@ struct AppleTVSignInView: View {
                     }
                 case .checking:
                     progress(L10n.Settings.AppleTv.checking)
+                        .alert(
+                            L10n.Settings.AppleTv.Certificate.title,
+                            isPresented: asksAboutCertificate,
+                            presenting: model.certificateQuestion
+                        ) { _ in
+                            Button(L10n.Settings.AppleTv.Certificate.copy) {
+                                model.answerCertificateQuestion(copies: true)
+                            }
+                            Button(L10n.Settings.AppleTv.Certificate.doNotCopy, role: .cancel) {
+                                model.answerCertificateQuestion(copies: false)
+                            }
+                        } message: { question in
+                            Text(L10n.Settings.AppleTv.Certificate.message(
+                                question.serverName,
+                                model.offer.displayName
+                            ))
+                        }
                 case .sending:
                     progress(L10n.Settings.AppleTv.sending)
                 case .signedIn:
@@ -109,6 +126,17 @@ struct AppleTVSignInView: View {
         } message: { error in
             Text(error.localizedDescription)
         }
+    }
+
+    private var asksAboutCertificate: Binding<Bool> {
+        Binding(
+            get: { model.certificateQuestion != nil },
+            set: {
+                if !$0 {
+                    model.answerCertificateQuestion(copies: false)
+                }
+            }
+        )
     }
 
     private func signInAtEnteredAddress() {
