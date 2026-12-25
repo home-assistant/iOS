@@ -2884,6 +2884,7 @@
 				AppIntents/Dashboard/GetDashboardConfigurationAppIntent.swift,
 				AppIntents/Dashboard/GetDashboardPictureAppIntent.swift,
 				AppIntents/Dashboard/GetDeviceRegistryAppIntent.swift,
+				AppIntents/Dashboard/GetEnergyInfoAppIntent.swift,
 				AppIntents/Dashboard/GetEnergyPreferencesAppIntent.swift,
 				AppIntents/Dashboard/GetEntityComponentIconsAppIntent.swift,
 				AppIntents/Dashboard/GetEntityHistoryAppIntent.swift,
@@ -7142,7 +7143,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 7601fa29304125fe4d5da72d8675db812f4ebe70;
+				revision = c243acf86e212ab5c15890a37a3f35267902c082;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

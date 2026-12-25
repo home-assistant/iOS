@@ -141,6 +141,10 @@ final class TVHomeModel: ObservableObject {
         context.loadStatisticsDuringPeriod = { await client.statisticsDuringPeriod($0) }
         context.loadStatisticDuringPeriod = { await client.statisticDuringPeriod($0) }
         context.loadStatisticsMetadata = { await client.statisticsMetadata($0) }
+        context.loadEnergyInfo = {
+            let reply = try? await GetEnergyInfoAppIntent(serverId: serverId).perform().value
+            return HADashboardValue(jsonText: reply ?? nil).map(EnergyInfo.init(value:)) ?? EnergyInfo()
+        }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
         context.todoItems = { client.todoItems(of: $0) }
         context.timerListTimers = { client.timerListTimers(of: $0) }
