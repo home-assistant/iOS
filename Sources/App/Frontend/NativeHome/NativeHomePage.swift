@@ -113,18 +113,17 @@ struct NativeHomePage<BarItems: ToolbarContent>: View {
                 // Another player's address opens on that player.
                 .id(address)
             case .profile:
-                // The frontend's own names for the profile's pages, each on the tab that holds it.
                 // It is called by the user's name, which they may change on it.
                 DashboardProfilePage(
                     host: viewModel,
-                    address: ProfileSection.tabAddress(for: address),
+                    address: address,
                     title: viewModel.context.hass.user?.name ?? title
                 ) {
                     barItems
                 } menuItems: {
                     menuItem()
                 }
-                // Another tab's address opens on that tab.
+                // Another section's address opens that section.
                 .id(address)
             case .energy:
                 DashboardEnergyPage(host: viewModel, title: title) {

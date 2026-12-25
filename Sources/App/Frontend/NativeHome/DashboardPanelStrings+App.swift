@@ -281,13 +281,12 @@ extension DashboardPanelStrings {
         strings.profileChangePasswordSuccess = L10n.NativeHome.Profile.changePasswordSuccess
         strings.profileCopied = L10n.NativeHome.Profile.copied
         strings.profileCopy = L10n.NativeHome.Profile.copy
-        strings.profileCurrentUser = { L10n.NativeHome.Profile.currentUser($0) }
         strings.profileCustomizeSidebar = L10n.NativeHome.Profile.customizeSidebar
         strings.profileDashboard = L10n.NativeHome.Profile.dashboard
         strings.profileDashboardClimate = L10n.NativeHome.Profile.dashboardClimate
         strings.profileDashboardDescription = L10n.NativeHome.Profile.dashboardDescription
         strings.profileDashboardEnergy = L10n.NativeHome.Profile.dashboardEnergy
-        strings.profileDashboardHome = L10n.NativeHome.Profile.dashboardHome
+        strings.profileDashboardHome = L10n.NativeHome.Profile.homeDashboard
         strings.profileDashboardLight = L10n.NativeHome.Profile.dashboardLight
         strings.profileDashboardLovelace = L10n.NativeHome.Profile.dashboardLovelace
         strings.profileDashboardMaintenance = L10n.NativeHome.Profile.dashboardMaintenance
@@ -315,11 +314,11 @@ extension DashboardPanelStrings {
         strings.profileFirstWeekdayDescription = L10n.NativeHome.Profile.firstWeekdayDescription
         strings.profileFormatLanguage = L10n.NativeHome.Profile.formatLanguage
         strings.profileFormatSystem = L10n.NativeHome.Profile.formatSystem
-        strings.profileGeneral = L10n.NativeHome.Profile.general
         strings.profileHelpTranslating = L10n.NativeHome.Profile.helpTranslating
         strings.profileIsOwner = L10n.NativeHome.Profile.isOwner
         strings.profileLanguage = L10n.NativeHome.Profile.language
         strings.profileLocalization = L10n.NativeHome.Profile.localization
+        strings.profileLocalizationDescription = L10n.NativeHome.Profile.localizationDescription
         strings.profileLocalizationDetail = L10n.NativeHome.Profile.localizationDetail
         // The app's servers, and logging out of one, are in its own settings: the profile's "Log out"
         // says that is where it leads.
@@ -335,6 +334,7 @@ extension DashboardPanelStrings {
         strings.profileNumberFormatNone = L10n.NativeHome.Profile.numberFormatNone
         strings.profilePrimaryColor = L10n.NativeHome.Profile.primaryColor
         strings.profileSecurity = L10n.NativeHome.Profile.security
+        strings.profileSecurityDescription = L10n.NativeHome.Profile.securityDescription
         strings.profileSessionsAndroidApp = L10n.NativeHome.Profile.sessionsAndroidApp
         strings
             .profileSessionsConfirmDisableExpirationText = {
@@ -368,7 +368,14 @@ extension DashboardPanelStrings {
         strings.profileThemeLight = L10n.NativeHome.Profile.themeLight
         strings.profileThemeMode = L10n.NativeHome.Profile.themeMode
         strings.profileThemeNoThemes = L10n.NativeHome.Profile.themeNoThemes
-        strings.profileThemeReset = L10n.NativeHome.Profile.themeReset
+        strings.profileThemeCustomColors = L10n.NativeHome.Profile.themeCustomColors
+        strings.profileThemeFixedColors = { L10n.NativeHome.Profile.themeFixedColors($0) }
+        strings.profileThemeOnlyDark = { L10n.NativeHome.Profile.themeOnlyDark($0) }
+        strings.profileThemeOnlyLight = { L10n.NativeHome.Profile.themeOnlyLight($0) }
+        strings.profileThemeSetsAccentColor = { L10n.NativeHome.Profile.themeSetsAccentColor($0) }
+        strings.profileThemeSetsBothColors = { L10n.NativeHome.Profile.themeSetsBothColors($0) }
+        strings.profileThemeSetsPrimaryColor = { L10n.NativeHome.Profile.themeSetsPrimaryColor($0) }
+        strings.profileThemeReset = L10n.NativeHome.Profile.themeResetColors
         strings.profileThemeSaveFailed = L10n.NativeHome.Profile.themeSaveFailed
         strings.profileThemeUseDefault = L10n.NativeHome.Profile.themeUseDefault
         strings.profileTimeFormat = L10n.NativeHome.Profile.timeFormat
@@ -379,7 +386,8 @@ extension DashboardPanelStrings {
         strings.profileTimeZoneDescription = L10n.NativeHome.Profile.timeZoneDescription
         strings.profileTimeZoneLocal = { L10n.NativeHome.Profile.timeZoneLocal($0) }
         strings.profileTimeZoneServer = { L10n.NativeHome.Profile.timeZoneServer($0) }
-        strings.profileUserPreferences = L10n.NativeHome.Profile.userPreferences
+        strings.profileUserPreferences = L10n.NativeHome.Profile.appearance
+        strings.profileUserPreferencesDescription = L10n.NativeHome.Profile.appearanceDescription
         strings.profileUserPreferencesDetail = L10n.NativeHome.Profile.userPreferencesDetail
         strings.profileYes = L10n.NativeHome.Profile.yes
         return strings

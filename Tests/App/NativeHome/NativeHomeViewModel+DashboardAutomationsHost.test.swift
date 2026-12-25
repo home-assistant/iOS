@@ -51,6 +51,12 @@ struct NativeHomeViewModelDashboardAutomationsHostTests {
         #expect(stub.connection.sentCommands.count == sentBefore)
     }
 
+    @Test(arguments: [true, false]) func onlyAnAdministratorIsOfferedTheWebEditor(isAdmin: Bool) async {
+        let (viewModel, _) = await viewModel(isAdmin: isAdmin)
+
+        #expect(viewModel.offersWebAutomationEditor == isAdmin)
+    }
+
     @Test func nobodyElseFollowsAnything() async {
         let (viewModel, stub) = await viewModel(isAdmin: false)
 

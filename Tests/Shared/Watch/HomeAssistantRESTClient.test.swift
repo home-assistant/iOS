@@ -29,4 +29,15 @@ struct HomeAssistantRESTClientTests {
 
         #expect(url.absoluteString == "https://example.com:8123/api/services/calendar/get_events?return_response")
     }
+
+    /// A server reads a `+` in a query as a space.
+    @Test func aPlusInAQueryStaysAPlus() throws {
+        let url = try HomeAssistantRESTClient.url(
+            base: base,
+            path: ["backup", "upload"],
+            query: [URLQueryItem(name: "agent_id", value: "drive.a+b c&d")]
+        )
+
+        #expect(url.absoluteString == "https://example.com:8123/api/backup/upload?agent_id=drive.a%2Bb%20c%26d")
+    }
 }

@@ -80,6 +80,9 @@ extension NativeHomeViewModel: DashboardPanelsHost {
         await serverClient.dataEntryFlow(request, language: context.presenter.language.identifier)
     }
 
+    /// Nothing is lost by the button itself: it leads to the app's settings.
+    var isLogOutDestructive: Bool { false }
+
     /// The app keeps its servers in its own settings: logging out of one is done there.
     func logOut() {
         onLogOut?()

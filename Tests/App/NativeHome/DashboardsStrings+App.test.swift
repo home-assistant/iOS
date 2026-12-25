@@ -29,7 +29,7 @@ struct DashboardsStringsAppTests {
             ("management", strings.management, english.management, 74),
             ("myLinks", strings.myLinks, english.myLinks, 8),
             ("profile", strings.profile, english.profile, 13),
-            ("energy", strings.energy, english.energy, 13),
+            ("energy", strings.energy, english.energy, 16),
         ]
         var sentences = 0
         for (name, group, kit, count) in groups {
@@ -49,7 +49,7 @@ struct DashboardsStringsAppTests {
             }
         }
         // The rest are the sentences that name or count something, and the energy issues.
-        #expect(sentences == 112)
+        #expect(sentences == 114)
     }
 
     @Test func theSentencesThatNameSomethingNameIt() {
@@ -67,6 +67,8 @@ struct DashboardsStringsAppTests {
         #expect(strings.profile.mfaStepDone("totp") == english.profile.mfaStepDone("totp"))
         #expect(strings.energy.setupStep(2, 4) == english.energy.setupStep(2, 4))
         #expect(strings.energy.setupStep(2, 4) == Words.Energy.setupStep(2, 4))
+        #expect(strings.energy.suggestionsTitle(1) == Words.Energy.SuggestionsTitle.one(1))
+        #expect(strings.energy.suggestionsTitle(3) == Words.Energy.SuggestionsTitle.other(3))
     }
 
     /// The website's address is not a word: it stays the kit's.

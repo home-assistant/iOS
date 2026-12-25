@@ -299,6 +299,14 @@ struct DashboardServerAppIntentsTests {
                 bodyJSON: #"{"state":21}"#
             ).perform()
         }
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await SystemPagesRESTAppIntent(
+                serverId: id,
+                method: "POST",
+                path: "/api/backup/upload?agent_id=backup.local",
+                bodyJSON: "{}"
+            ).perform()
+        }
         // The automations' intent sends no other page's command, performs no action but an
         // automation's, a script's or a scene's, and its REST intent sends nothing to another path
         // nor a configuration that is not an object.

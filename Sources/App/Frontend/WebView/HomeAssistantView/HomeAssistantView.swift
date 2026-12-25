@@ -45,15 +45,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     /// The themed status-bar strip keeps the last frontend-provided colour until WebKit sends a new update.
     private var themedStatusBar: some View {
-        GeometryReader { proxy in
-            if let color = viewModel.overlayState.statusBarColor, showsThemedStatusBar {
-                Color(uiColor: color)
-                    .frame(height: proxy.safeAreaInsets.top)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .ignoresSafeArea(edges: .top)
-            }
-        }
-        .allowsHitTesting(false)
+        ThemedStatusBarView(color: showsThemedStatusBar ? viewModel.overlayState.statusBarColor : nil)
     }
 
     var body: some View {

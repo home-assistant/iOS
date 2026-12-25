@@ -9,6 +9,7 @@ final class NativeHomeConfiguration: ObservableObject {
     private enum Key {
         static let viewPickerStyle = "nativeHome.viewPickerStyle"
         static let disconnectedStyle = "nativeHome.disconnectedStyle"
+        static let automationEditorStyle = "nativeHome.automationEditorStyle"
     }
 
     private let defaults: UserDefaults
@@ -27,6 +28,13 @@ final class NativeHomeConfiguration: ObservableObject {
         }
     }
 
+    /// How the native editor of an automation looks.
+    @Published var automationEditorStyle: NativeHomeAutomationEditorStyle {
+        didSet {
+            defaults.set(automationEditorStyle.rawValue, forKey: Key.automationEditorStyle)
+        }
+    }
+
     /// Whether the configuration is asked for over the dashboard, from the debug menu.
     @Published var isPresented = false
 
@@ -37,5 +45,7 @@ final class NativeHomeConfiguration: ObservableObject {
             .flatMap(NativeHomeViewPickerStyle.init(rawValue:)) ?? .titleMenu
         self.disconnectedStyle = defaults.string(forKey: Key.disconnectedStyle)
             .flatMap(NativeHomeDisconnectedStyle.init(rawValue:)) ?? .bottomAccessory
+        self.automationEditorStyle = defaults.string(forKey: Key.automationEditorStyle)
+            .flatMap(NativeHomeAutomationEditorStyle.init(rawValue:)) ?? .platform
     }
 }

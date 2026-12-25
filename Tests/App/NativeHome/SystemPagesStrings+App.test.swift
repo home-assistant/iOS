@@ -25,7 +25,7 @@ struct SystemPagesStringsAppTests {
 
     @Test func everyWordIsThere() {
         let groups: [(String, Any, Int)] = [
-            ("backup", strings.backup, 173), ("core", strings.core, 109), ("machine", strings.machine, 151),
+            ("backup", strings.backup, 252), ("core", strings.core, 126), ("machine", strings.machine, 151),
             ("tools", strings.tools, 138),
         ]
         var sentences = 0
@@ -44,7 +44,7 @@ struct SystemPagesStringsAppTests {
             }
         }
         // The rest are the sentences that name or count something.
-        #expect(sentences == 511)
+        #expect(sentences == 596)
     }
 
     @Test func theWordsAreTheAppsOwnAndReadOnce() {
@@ -81,8 +81,39 @@ struct SystemPagesStringsAppTests {
             strings.backup.summaryLastSuccessful("an hour ago", 2)
                 == Words.Backup.SummaryLastSuccessful.other("an hour ago", 2)
         )
+        #expect(strings.backup.locationKeepsBackups(1) == Words.Backup.LocationKeepsBackups.one(1))
+        #expect(strings.backup.locationKeepsBackups(3) == Words.Backup.LocationKeepsBackups.other(3))
+        #expect(strings.backup.locationKeepsDays(1) == Words.Backup.LocationKeepsDays.one(1))
+        #expect(strings.backup.locationKeepsDays(7) == Words.Backup.LocationKeepsDays.other(7))
         #expect(strings.tools.statisticsMultiDeleteText(1) == Words.Tools.StatisticsMultiDeleteText.one)
         #expect(strings.tools.statisticsMultiDeleteText(5) == Words.Tools.StatisticsMultiDeleteText.other(5))
+    }
+
+    @Test func whatABackupsPagesNameIsSaid() {
+        #expect(strings.backup.agentError("NAS") == Words.Backup.agentError("NAS"))
+        #expect(strings.backup.agentError("NAS").contains("NAS"))
+        #expect(strings.backup.appUpdateLoadError("timeout").contains("timeout"))
+        #expect(strings.backup.appUpdateSaveError("timeout").contains("timeout"))
+        #expect(strings.backup.customTimeDescription("04:45").contains("04:45"))
+        #expect(strings.backup.scheduleTip("backup.create_automatic").contains("backup.create_automatic"))
+        #expect(strings.backup.retentionFor("NAS").contains("NAS"))
+    }
+
+    @Test func theEmergencyKitIsWrittenInTheAppsLanguage() {
+        let kit = strings.backup.emergencyKit
+        #expect(kit.title == Words.Backup.EmergencyKit.title)
+        #expect(kit.encryptionKey == Words.Backup.EmergencyKit.encryptionKey)
+        #expect(kit.moreInfo("https://example.org").contains("https://example.org"))
+        for text in [kit.title, kit.description, kit.date, kit.instance, kit.url, kit.encryptionKey] {
+            #expect(!text.isEmpty)
+            #expect(!text.hasPrefix("native_home."))
+        }
+    }
+
+    @Test func theMCPServerSaysWhereItIsDocumented() {
+        #expect(strings.core.mcpDescription("docs") == Words.Core.mcpDescription("docs"))
+        #expect(strings.core.mcpDescription("docs").contains("docs"))
+        #expect(strings.core.mcpDescriptionDisabled("docs").contains("docs"))
     }
 
     @Test func aScheduleIsSaidWithAndWithoutItsTime() {

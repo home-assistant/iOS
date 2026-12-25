@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardKit
 import HAKit
 @testable import HomeAssistant
 import OHHTTPStubs
@@ -99,6 +100,25 @@ struct DashboardServerClientHTTPTests {
     }
 
     /// A path the pages do not write is not sent at all: the intent refuses it.
+    @Test func aBackupIsUploadedAsTheFileOfAFormToItsLocations() async throws {
+        let stub = install()
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).tar")
+        try Data("a backup".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        var sent: URLRequest?
+        try await withStub("/api/backup/upload", { request in
+            sent = request
+            return HTTPStubsResponse(jsonObject: ["backup_id": "abc123"], statusCode: 201, headers: nil)
+        }) {
+            let upload = BackupUpload(file: file, agentIds: ["backup.local", "onedrive.Tom+Kim"])
+            let reply = try await stub.client.systemPages(.uploadBackup(upload)).get()
+            #expect(reply["backup_id"] == "abc123")
+        }
+        #expect(sent?.httpMethod == "POST")
+        #expect(sent?.url?.query == "agent_id=backup.local&agent_id=onedrive.Tom%2BKim")
+        #expect(sent?.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
+    }
+
     @Test func aStateOfSomethingThatIsNoEntityIsNotSent() async {
         let stub = install()
         let result = await stub.client.systemPages(.setState(entityId: "../config", state: "x", attributes: [:]))

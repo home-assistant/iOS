@@ -41,6 +41,22 @@ struct NativeHomeConfigurationView: View {
             } footer: {
                 Text(L10n.NativeHome.Configuration.Disconnected.footer)
             }
+            Section {
+                Picker(
+                    L10n.NativeHome.Configuration.AutomationEditor.header,
+                    selection: $configuration.automationEditorStyle
+                ) {
+                    ForEach(NativeHomeAutomationEditorStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } header: {
+                Text(L10n.NativeHome.Configuration.AutomationEditor.header)
+            } footer: {
+                Text(L10n.NativeHome.Configuration.AutomationEditor.footer)
+            }
         }
         .navigationTitle(L10n.Settings.AppLabs.NativeHome.title)
         .navigationBarTitleDisplayMode(.inline)

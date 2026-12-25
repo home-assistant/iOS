@@ -74,23 +74,6 @@ struct NativeSettingsPageDashboardsTests {
         #expect(!NativeHomeRouter.isSettingsFirstPage("/profile"))
     }
 
-    /// The frontend's names for the profile's pages open the tab that holds each.
-    @Test(arguments: [
-        ("/profile", "/profile/general"),
-        ("/profile/dashboard", "/profile/general"),
-        ("/profile/preferences", "/profile/general"),
-        ("/profile/localization", "/profile/general"),
-        ("/profile/browser", "/profile/general"),
-        ("/profile/general", "/profile/general"),
-        ("/profile/security", "/profile/security"),
-        ("/profile/security?historyBack=1", "/profile/security"),
-        ("/energy", "/energy"),
-    ])
-    func aProfileSectionOpensTheTabThatHoldsIt(address: String, tab: String) {
-        #expect(ProfileSection.tabAddress(for: address) == tab)
-        #expect(ProfileSection.tabAddress(for: nil) == nil)
-    }
-
     /// The addresses the frontend redirects, each to the page it ends on.
     @Test func theFrontendsRedirectsLandOnTheirPage() {
         #expect(

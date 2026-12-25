@@ -1,4 +1,5 @@
 import HADashboardKit
+import HADashboardPanelsKit
 @testable import HomeAssistant
 @testable import Shared
 import Testing
@@ -46,6 +47,20 @@ struct DashboardStringsAppTests {
         #expect(strings.relatedKind(.script) == L10n.NativeHome.MoreInfo.Related.script)
         #expect(strings.summaryText(.lights(on: 0)) == L10n.NativeHome.Status.Lights.allOff)
         #expect(strings.home == .app)
+    }
+
+    /// What the profile says a theme decides on its own names the theme, as the frontend does.
+    @Test func theProfileNamesTheThemeThatDecides() {
+        let app = DashboardPanelStrings.app
+        let kit = DashboardPanelStrings()
+        #expect(app.profileThemeFixedColors("Metro") == kit.profileThemeFixedColors("Metro"))
+        #expect(app.profileThemeOnlyDark("Metro") == kit.profileThemeOnlyDark("Metro"))
+        #expect(app.profileThemeOnlyLight("Metro") == kit.profileThemeOnlyLight("Metro"))
+        #expect(app.profileThemeSetsAccentColor("Metro") == kit.profileThemeSetsAccentColor("Metro"))
+        #expect(app.profileThemeSetsBothColors("Metro") == kit.profileThemeSetsBothColors("Metro"))
+        #expect(app.profileThemeSetsPrimaryColor("Metro") == kit.profileThemeSetsPrimaryColor("Metro"))
+        #expect(app.profileUserPreferences == L10n.NativeHome.Profile.appearance)
+        #expect(app.profileDashboardHome == L10n.NativeHome.Profile.homeDashboard)
     }
 
     /// A shortcut without a name of its own is called what the page it leads to is, and the picker

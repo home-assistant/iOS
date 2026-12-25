@@ -209,13 +209,12 @@ enum NativeSettingsPage: Hashable {
     }
 
     /// Whether the page, at the root of a sheet, is given the sheet's close button: the pages draw
-    /// no way out of their own there, but for a registries' editor, which draws its "Cancel", and an
-    /// automation's, script's, scene's or blueprint's, which asks before what was changed is lost.
+    /// no way out of their own there, but for a registries' editor, and an automation's, script's or
+    /// scene's, which asks before what was changed is lost.
     var needsTheSheetsWayOut: Bool {
         switch self {
         case let .registries(route): !route.isEditor
-        case .automations(.automationEditor), .automations(.scriptEditor), .automations(.sceneEditor),
-             .automations(.blueprintEditor): false
+        case .automations(.automationEditor), .automations(.scriptEditor), .automations(.sceneEditor): false
         default: true
         }
     }

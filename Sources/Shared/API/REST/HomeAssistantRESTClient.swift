@@ -49,6 +49,86 @@ public enum HomeAssistantRESTClient {
         timeout: TimeInterval = defaultTimeout,
         keepsTokenWhenRefusedWithCode: Bool = false
     ) async throws -> Data {
+        let authorized = try await authorizedRequest(
+            server: server,
+            method: method,
+            path: path,
+            query: query,
+            timeout: timeout
+        )
+        var request = authorized.request
+        for (field, value) in headers {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+        if let file {
+            // A file is the `file` part of a multipart form, as the frontend uploads one.
+            let boundary = FormFile.newBoundary()
+            request.setValue(FormFile.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
+            request.httpBody = file.multipartBody(boundary: boundary)
+        } else if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
+        }
+
+        let (data, response) = try await self.data(for: request, server: server)
+        return try accepted(
+            data,
+            response: response,
+            authorized: authorized,
+            keepsTokenWhenRefusedWithCode: keepsTokenWhenRefusedWithCode
+        )
+    }
+
+    /// Posts a file of this device as the `file` part of a multipart form, and returns the raw body
+    /// of the answer. The file is never read into memory as a whole, so it can be of any size.
+    ///
+    /// `timeout` bounds how long nothing moves, not how long the upload takes.
+    public static func upload(
+        _ file: FormUpload,
+        server: Server,
+        path: [String],
+        query: [URLQueryItem] = [],
+        timeout: TimeInterval
+    ) async throws -> Data {
+        let boundary = FormFile.newBoundary()
+        let body = FileManager.default.temporaryDirectory.appendingPathComponent(boundary)
+        defer { try? FileManager.default.removeItem(at: body) }
+        try file.writeMultipartBody(boundary: boundary, to: body)
+
+        let authorized = try await authorizedRequest(
+            server: server,
+            method: .post,
+            path: path,
+            query: query,
+            timeout: timeout
+        )
+        var request = authorized.request
+        request.setValue(FormFile.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = timeout
+        let (data, response) = try await ServerRequestPerformer.perform(
+            request,
+            server: server,
+            configuration: configuration,
+            bodyFile: body
+        )
+        return try accepted(data, response: response, authorized: authorized)
+    }
+
+    /// A request with the server's bearer token, and what the token came from.
+    private struct AuthorizedRequest {
+        let request: URLRequest
+        let tokenManager: TokenManager
+        let token: String
+    }
+
+    private static func authorizedRequest(
+        server: Server,
+        method: Method,
+        path: [String],
+        query: [URLQueryItem],
+        timeout: TimeInterval
+    ) async throws -> AuthorizedRequest {
         // Synchronous URL evaluation on purpose — see `MagicItem.executeViaREST`. Callers refresh
         // network information before running, so the last-known state is the current one.
         guard let baseURL = server.activeURLUsingLastKnownNetworkState() else {
@@ -64,25 +144,20 @@ public enum HomeAssistantRESTClient {
         request.timeoutInterval = timeout
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(HomeAssistantAPI.userAgent, forHTTPHeaderField: "User-Agent")
-        for (field, value) in headers {
-            request.setValue(value, forHTTPHeaderField: field)
-        }
-        if let file {
-            // A file is the `file` part of a multipart form, as the frontend uploads one.
-            let boundary = FormFile.newBoundary()
-            request.setValue(FormFile.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
-            request.httpBody = file.multipartBody(boundary: boundary)
-        } else if let body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
-        }
+        return AuthorizedRequest(request: request, tokenManager: tokenManager, token: token)
+    }
 
-        let (data, response) = try await self.data(for: request, server: server)
-
+    /// The body of an answer that is not a refusal.
+    private static func accepted(
+        _ data: Data,
+        response: HTTPURLResponse,
+        authorized: AuthorizedRequest,
+        keepsTokenWhenRefusedWithCode: Bool = false
+    ) throws -> Data {
         if response.statusCode == 401, !(keepsTokenWhenRefusedWithCode && refusalCode(in: data) != nil) {
             // The server rejected a token the client still considered valid; invalidate it so the
             // next call refreshes instead of replaying the same rejected credential.
-            tokenManager.handleAccessTokenRejected(token)
+            authorized.tokenManager.handleAccessTokenRejected(authorized.token)
         }
 
         guard (200 ..< 300).contains(response.statusCode) else {
@@ -134,6 +209,8 @@ public enum HomeAssistantRESTClient {
             throw HomeAssistantAPI.APIError.cantBuildURL
         }
         components.queryItems = query
+        // A server reads a `+` in a query as a space, and `URLComponents` leaves one as it is.
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         guard let queried = components.url else {
             throw HomeAssistantAPI.APIError.cantBuildURL
         }

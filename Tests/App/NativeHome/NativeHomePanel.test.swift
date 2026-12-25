@@ -8,7 +8,7 @@ struct NativeHomePanelTests {
         #expect(NativeHomePanel.allCases.map(\.rawValue) == [
             "energy", "map", "todo", "calendar", "media-browser", "profile",
         ])
-        #expect(NativeHomePanel.profile.rawValue == ProfileTab.panel)
+        #expect(NativeHomePanel.profile.rawValue == ProfileSection.panel)
     }
 
     @Test(arguments: [

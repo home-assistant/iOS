@@ -31,6 +31,13 @@ extension AutomationsBlueprintStrings {
         strings.noBlueprints = Words.noBlueprints
         strings.createAutomation = Words.createAutomation
         strings.createScript = Words.createScript
+        strings.createEmptyAutomation = Words.createEmptyAutomation
+        strings.createEmptyAutomationDescription = Words.createEmptyAutomationDescription
+        strings.createEmptyScript = Words.createEmptyScript
+        strings.createEmptyScriptDescription = Words.createEmptyScriptDescription
+        strings.createFromBlueprint = Words.createFromBlueprint
+        strings.createFromBlueprintDescription = Words.createFromBlueprintDescription
+        strings.noMatchingBlueprints = Words.noMatchingBlueprints
         strings.viewAutomations = Words.viewAutomations
         strings.viewScripts = Words.viewScripts
         strings.deleteBlueprint = Words.deleteBlueprint
