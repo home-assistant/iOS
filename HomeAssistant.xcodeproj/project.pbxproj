@@ -2876,6 +2876,7 @@
 		7E0A00000000000000000019 /* Exceptions for "Extensions" folder in "TVApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppIntents/Dashboard/BrowseMediaAppIntent.swift,
 				AppIntents/Dashboard/DashboardServerAppIntent.swift,
 				AppIntents/Dashboard/GetAreaRegistryAppIntent.swift,
 				AppIntents/Dashboard/GetCommonControlsAppIntent.swift,
@@ -7141,7 +7142,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = c616a0af14f07710559466064fa037609b3af834;
+				revision = 7601fa29304125fe4d5da72d8675db812f4ebe70;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
