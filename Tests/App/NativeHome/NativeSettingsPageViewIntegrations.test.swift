@@ -125,8 +125,8 @@ struct NativeSettingsPageViewIntegrationsTests {
         _ = await driver.waitUntil { words != nil }
 
         #expect(words === NativeHomeWords.current.integrations)
-        #expect(words?.connectivityTitle == L10n.NativeHome.Integrations.Common.connectivityTitle)
-        #expect(words?.zha.commonClusters == L10n.NativeHome.Integrations.Zha.commonClusters)
+        #expect(words?.connectivityTitle == FrontendStrings.uiPanelConfigDashboardConnectivityMain)
+        #expect(words?.zha.commonClusters == FrontendStrings.uiPanelConfigZhaCommonClusters)
     }
 
     private static let probedPaths = [

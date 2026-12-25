@@ -2836,6 +2836,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Swiftgen/CoreStrings.swift,
+				Swiftgen/FrontendMessageFormatter.swift,
+				Swiftgen/FrontendPluralCategory.swift,
+				"Swiftgen/FrontendStrings+Format.swift",
 				"Swiftgen/FrontendStrings+Values.swift",
 				Swiftgen/FrontendStrings.swift,
 				Swiftgen/Strings.swift,

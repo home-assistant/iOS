@@ -2733,7 +2733,7 @@ public enum FrontendStrings {
 
 extension FrontendStrings {
   private static func tr(_ table: String, _ key: String, _ args: CVarArg...) -> String {
-    let format = Current.localized.string(key, table)
+    let format = Current.localized.frontendFormat(key, table)
     return String(format: format, locale: Locale.current, arguments: args)
   }
 }
