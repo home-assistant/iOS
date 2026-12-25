@@ -101,6 +101,14 @@ Upload localized strings to Lokalise
 
 Delete keys completely from the iOS app Lokalise project
 
+### add_ios_platform_to_frontend_keys
+
+```sh
+[bundle exec] fastlane add_ios_platform_to_frontend_keys
+```
+
+Add the iOS platform to keys of the frontend Lokalise project, so update_strings downloads them
+
 ### delete_local_strings
 
 ```sh
@@ -173,13 +181,21 @@ Run the iOS unit tests
 
 Run the watchOS tests
 
+### test_tvos
+
+```sh
+[bundle exec] fastlane test_tvos
+```
+
+Run the tvOS tests, and those of the package an Apple TV is signed in with
+
 ### e2e
 
 ```sh
 [bundle exec] fastlane e2e
 ```
 
-Run the end-to-end onboarding test against a running Home Assistant
+Run an end-to-end test against a running Home Assistant
 
 ### local_distribution
 
@@ -219,6 +235,19 @@ Distribute from this Mac, asking for what the Distribute workflow reads from Git
 
 ```sh
 [bundle exec] fastlane mac build
+```
+
+
+
+----
+
+
+## tvos
+
+### tvos build
+
+```sh
+[bundle exec] fastlane tvos build
 ```
 
 
