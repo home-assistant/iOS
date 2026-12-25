@@ -22,6 +22,7 @@ struct WatchHomeToolbar: ToolbarContent {
                         .foregroundStyle(.white)
                 }
                 .tint(.haPrimary)
+                .accessibilityLabel(Text(verbatim: L10n.doneLabel))
             }
         } else {
             ToolbarItem(placement: .topBarLeading) {
@@ -32,6 +33,7 @@ struct WatchHomeToolbar: ToolbarContent {
                         .foregroundStyle(.white)
                 }
                 .tint(Self.defaultTint)
+                .accessibilityLabel(Text(verbatim: L10n.Watch.Config.Assist.reload))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 // The add button is only up here when Assist isn't configured.
@@ -43,6 +45,7 @@ struct WatchHomeToolbar: ToolbarContent {
                             .foregroundStyle(.white)
                     }
                     .tint(Self.defaultTint)
+                    .accessibilityLabel(Text(verbatim: L10n.Watch.Config.Add.title))
                 }
             }
         }
@@ -56,6 +59,7 @@ struct WatchHomeToolbar: ToolbarContent {
             ))
         }
         .tint(.haPrimary)
+        .accessibilityLabel(Text(verbatim: L10n.Watch.Config.Assist.title))
         .modify { view in
             if #available(watchOS 11, *) {
                 view.handGestureShortcut(.primaryAction)

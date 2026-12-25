@@ -284,7 +284,7 @@ struct WatchHomeView: View {
     /// The screens that draw a header of their own have their buttons where the clock goes.
     private var isClockHidden: Bool {
         if #available(watchOS 10.0, *) {
-            return !navigationPath.isEmpty
+            return navigationPath.last?.hasCustomHeader == true
         }
         return true
     }
