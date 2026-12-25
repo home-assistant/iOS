@@ -34,16 +34,59 @@ struct ServerSignInTests {
         )
         let remote = remote
         let outcome = await ServerSignIn(transport: transport, probe: { $0 == remote }).signIn(with: grant)
-        guard case let .signedIn(info, token) = outcome else {
+        guard case let .signedIn(info, token, certificate) = outcome else {
             Issue.record("not signed in: \(outcome)")
             return
         }
         #expect(info == ServerInfo(name: "Demo", urls: [local, remote], clientID: "client"))
         #expect(token.refreshToken == "r")
+        #expect(certificate == nil)
         #expect(transport.requests.map { $0.url?.host } == ["remote.example.com"])
         let body = try String(decoding: #require(transport.requests.first?.httpBody), as: UTF8.self)
         #expect(body.contains("code=code"))
         #expect(body.contains("client_id=client"))
+    }
+
+    private func grant(certificate: PairingCertificate) -> PairingGrant {
+        PairingGrant(
+            serverName: "Demo",
+            serverURLs: [remote],
+            authorizationCode: "code",
+            clientID: "client",
+            certificate: certificate
+        )
+    }
+
+    @Test func keepsTheClientCertificateItWasHanded() async throws {
+        let transport = Transport(
+            status: 200,
+            body: #"{"access_token":"a","refresh_token":"r","expires_in":1800,"token_type":"Bearer"}"#
+        )
+        let handed = PairingCertificate(
+            pkcs12: ClientCertificateFixtures.oneP12,
+            password: ClientCertificateFixtures.password
+        )
+        let outcome = await ServerSignIn(transport: transport, probe: { _ in true })
+            .signIn(with: grant(certificate: handed))
+        guard case let .signedIn(_, _, certificate) = outcome else {
+            Issue.record("not signed in: \(outcome)")
+            return
+        }
+        let expected = try HAClientCertificate(pkcs12: handed.pkcs12, password: handed.password)
+        #expect(certificate == expected)
+    }
+
+    /// The code is not spent when the server could not be reached with it anyway.
+    @Test func saysWhenTheClientCertificateCannotBeRead() async {
+        let transport = Transport(status: 200, body: "")
+        let handed = PairingCertificate(pkcs12: ClientCertificateFixtures.oneP12, password: "wrong")
+        let outcome = await ServerSignIn(transport: transport, probe: { _ in true })
+            .signIn(with: grant(certificate: handed))
+        guard case .failed(.certificateUnusable) = outcome else {
+            Issue.record("\(outcome)")
+            return
+        }
+        #expect(transport.requests.isEmpty)
     }
 
     /// The code works once: it is not spent on a server that is not there.

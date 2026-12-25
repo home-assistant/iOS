@@ -16,6 +16,8 @@ final class TVPairingModel: ObservableObject {
         case noNetwork
     }
 
+    typealias OnSignedIn = @MainActor (ServerInfo, HATokenInfo, HAClientCertificate?) -> Void
+
     @Published private(set) var state: State = .preparing
     /// Why the last sign-in did not work.
     @Published private(set) var failure: String?
@@ -37,7 +39,7 @@ final class TVPairingModel: ObservableObject {
     }
 
     /// Offers codes until the TV is signed in or the task is cancelled, which is when the page goes.
-    func run(onSignedIn: @escaping @MainActor (ServerInfo, HATokenInfo) -> Void) async {
+    func run(onSignedIn: @escaping OnSignedIn) async {
         while !Task.isCancelled {
             let receiver = PairingReceiver(deviceName: deviceName) { [weak self] grant in
                 await self?.answer(grant, onSignedIn: onSignedIn) ?? .refused
@@ -65,23 +67,25 @@ final class TVPairingModel: ObservableObject {
 
     private func answer(
         _ grant: PairingGrant,
-        onSignedIn: @escaping @MainActor (ServerInfo, HATokenInfo) -> Void
+        onSignedIn: @escaping OnSignedIn
     ) async -> PairingReply {
         let previous = state
         failure = nil
         state = .signingIn(serverName: grant.serverName)
         switch await signIn.signIn(with: grant) {
-        case let .signedIn(info, token):
+        case let .signedIn(info, token, certificate):
             // The phone is answered before the page goes, and the connection with it.
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
-                onSignedIn(info, token)
+                onSignedIn(info, token, certificate)
             }
             return .signedIn
         case let .failed(reply):
-            failure = reply == .refused
-                ? L10n.TvApp.Pairing.refused
-                : L10n.TvApp.Pairing.serverUnreachable(grant.serverName)
+            failure = switch reply {
+            case .refused: L10n.TvApp.Pairing.refused
+            case .certificateUnusable: L10n.TvApp.Pairing.certificateUnusable
+            case .serverUnreachable, .signedIn, .unknown: L10n.TvApp.Pairing.serverUnreachable(grant.serverName)
+            }
             state = previous
             return reply
         }

@@ -67,11 +67,18 @@ public final class ServerAddress: @unchecked Sendable {
     }
 
     /// Whether a Home Assistant answers at an address: its manifest is served to anyone who asks.
-    public static let answers: Probe = { url in
+    public static let answers = answers(over: .shared)
+
+    /// The same, over a session that may have a client certificate to show.
+    public static func answers(over session: URLSession) -> Probe {
+        { url in await isHomeAssistant(at: url, session: session) }
+    }
+
+    private static func isHomeAssistant(at url: URL, session: URLSession) async -> Bool {
         var request = URLRequest(url: url.appendingPathComponent("manifest.json"))
         request.timeoutInterval = 6
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        guard let (_, response) = try? await URLSession.shared.data(for: request) else {
+        guard let (_, response) = try? await session.data(for: request) else {
             return false
         }
         return (response as? HTTPURLResponse)?.statusCode == 200

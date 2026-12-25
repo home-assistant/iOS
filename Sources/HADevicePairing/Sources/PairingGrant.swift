@@ -14,11 +14,21 @@ public struct PairingGrant: Codable, Equatable, Sendable {
     /// The client the code was issued to. The server only takes it, and the tokens that come of it,
     /// from the same one.
     public let clientID: String
+    /// The client certificate to reach the server with, when the user had it copied. Only for a TV that said
+    /// it takes one, see ``PairingOffer/takesCertificate``.
+    public let certificate: PairingCertificate?
 
-    public init(serverName: String, serverURLs: [URL], authorizationCode: String, clientID: String) {
+    public init(
+        serverName: String,
+        serverURLs: [URL],
+        authorizationCode: String,
+        clientID: String,
+        certificate: PairingCertificate? = nil
+    ) {
         self.serverName = serverName
         self.serverURLs = serverURLs
         self.authorizationCode = authorizationCode
         self.clientID = clientID
+        self.certificate = certificate
     }
 }

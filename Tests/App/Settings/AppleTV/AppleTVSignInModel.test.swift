@@ -135,6 +135,7 @@ struct AppleTVSignInModelTests {
         (PairingReply.refused, AppleTVSignInError.refused),
         (.serverUnreachable, .serverUnreachable(serverName: "Test Server")),
         (.unknown, .updateRequired),
+        (.certificateUnusable, .clientCertificateUnusable),
     ])
     func saysWhatTheTVAnswered(reply: PairingReply, error: AppleTVSignInError) async {
         let model = makeModel(reply: .success(reply))
@@ -233,7 +234,7 @@ struct AppleTVSignInModelTests {
         )
         await model.signIn(to: makeServer(clientCertificate: certificate))
         #expect(model.state == .ready)
-        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(model.error == .updateRequired)
         #expect(sent.logins.isEmpty)
         #expect(sent.grants.isEmpty)
     }
@@ -249,7 +250,7 @@ struct AppleTVSignInModelTests {
         let sent = Sent()
         let model = makeModel(answers: [Self.home: .found, Self.away: .clientCertificateRequired], sent: sent)
         await model.signIn(to: makeServer(security: .mostSecure, clientCertificate: certificate))
-        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(model.error == .updateRequired)
         #expect(sent.logins.isEmpty)
     }
 
@@ -261,7 +262,7 @@ struct AppleTVSignInModelTests {
         server.update { $0.connection.useCloud = false }
         let model = makeModel(answers: [cloud: .found, Self.away: .clientCertificateRequired], sent: sent)
         await model.signIn(to: server)
-        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(model.error == .updateRequired)
         #expect(sent.logins.isEmpty)
     }
 
@@ -293,6 +294,129 @@ struct AppleTVSignInModelTests {
         await model?.signIn(toAddress: address)
         #expect(model?.state == .ready)
         #expect(model?.error == nil)
+        #expect(sent.logins.isEmpty)
+    }
+
+    // MARK: - Copying the certificate
+
+    private let material = ClientCertificateTransferItem(
+        keychainIdentifier: "id",
+        displayName: "Mine",
+        p12Data: Data([1, 2, 3]),
+        password: "secret"
+    )
+
+    private func offer(takesCertificate: Bool) -> PairingOffer {
+        PairingOffer(
+            deviceName: offer.deviceName,
+            hosts: offer.hosts,
+            port: offer.port,
+            publicKey: offer.publicKey,
+            sessionID: offer.sessionID,
+            takesCertificate: takesCertificate
+        )
+    }
+
+    private func makeCertificateModel(
+        takesCertificate: Bool = true,
+        hasMaterial: Bool = true,
+        home: AppleTVAddressCheck.Answer = .found,
+        sent: Sent,
+        logins: @escaping (OnboardingAuthLoginViewModel) -> Void = { _ in }
+    ) -> AppleTVSignInModel {
+        AppleTVSignInModel(
+            offer: offer(takesCertificate: takesCertificate),
+            material: { [material] _ in hasMaterial ? material : nil },
+            check: { url, _ in url.absoluteString == Self.home ? home : .clientCertificateRequired },
+            waitForLogin: { page in
+                logins(page)
+                sent.logins.append(page.authDetails.request.serverURL.absoluteString)
+                return "code"
+            },
+            send: { _, grant in
+                sent.grants.append(grant)
+                return .signedIn
+            }
+        )
+    }
+
+    private func signIn(
+        _ model: AppleTVSignInModel,
+        copies: Bool
+    ) async -> AppleTVSignInModel.CertificateQuestion? {
+        let server = makeServer(clientCertificate: certificate)
+        let signIn = Task { await model.signIn(to: server) }
+        while model.certificateQuestion == nil, model.state != .signedIn, model.error == nil {
+            await Task.yield()
+        }
+        let question = model.certificateQuestion
+        model.answerCertificateQuestion(copies: copies)
+        await signIn.value
+        return question
+    }
+
+    @Test func aCertificateIsCopiedOnceThePersonSaysSo() async throws {
+        let sent = Sent()
+        var page: OnboardingAuthLoginViewModel?
+        let model = makeCertificateModel(sent: sent) { page = $0 }
+        let question = await signIn(model, copies: true)
+        #expect(question?.serverName == "Test Server")
+        #expect(model.state == .signedIn)
+        #expect(page?.authDetails.clientCertificate == certificate)
+        let grant = try #require(sent.grants.first)
+        #expect(grant.certificate == PairingCertificate(pkcs12: Data([1, 2, 3]), password: "secret"))
+        #expect(grant.serverURLs.map(\.absoluteString) == [Self.home, Self.away])
+    }
+
+    @Test func withoutItTheAppleTVGetsTheOtherAddresses() async throws {
+        let sent = Sent()
+        let model = makeCertificateModel(sent: sent)
+        let question = await signIn(model, copies: false)
+        #expect(question != nil)
+        let grant = try #require(sent.grants.first)
+        #expect(grant.certificate == nil)
+        #expect(grant.serverURLs.map(\.absoluteString) == [Self.home])
+        #expect(sent.logins == [Self.home])
+    }
+
+    @Test func aServerThatNeedsItEverywhereIsNotSignedInToWithout() async {
+        let sent = Sent()
+        let model = makeCertificateModel(home: .clientCertificateRequired, sent: sent)
+        _ = await signIn(model, copies: false)
+        #expect(model.error == .clientCertificateRequired(serverName: "Test Server"))
+        #expect(sent.logins.isEmpty)
+    }
+
+    /// Only what the user imported since the app keeps the file can be copied.
+    @Test func aCertificateThatCannotBeCopiedIsNotAskedAbout() async {
+        let sent = Sent()
+        let model = makeCertificateModel(hasMaterial: false, home: .clientCertificateRequired, sent: sent)
+        await model.signIn(to: makeServer(clientCertificate: certificate))
+        #expect(model.certificateQuestion == nil)
+        #expect(model.error == .clientCertificateMissing(serverName: "Test Server"))
+    }
+
+    @Test func anAppleTVThatTakesNoneHasToBeUpdated() async {
+        let sent = Sent()
+        let model = makeCertificateModel(takesCertificate: false, home: .clientCertificateRequired, sent: sent)
+        await model.signIn(to: makeServer(clientCertificate: certificate))
+        #expect(model.error == .updateRequired)
+        #expect(sent.grants.isEmpty)
+    }
+
+    /// Nobody is left to answer.
+    @Test func closingTheSheetAnswersTheQuestion() async {
+        let sent = Sent()
+        let model = makeCertificateModel(sent: sent)
+        let server = makeServer(clientCertificate: certificate)
+        let signIn = Task { await model.signIn(to: server) }
+        while model.certificateQuestion == nil {
+            await Task.yield()
+        }
+        model.isShown = false
+        await signIn.value
+        #expect(model.certificateQuestion == nil)
+        #expect(model.state == .ready)
         #expect(sent.logins.isEmpty)
     }
 

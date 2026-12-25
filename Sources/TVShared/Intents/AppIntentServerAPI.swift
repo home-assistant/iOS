@@ -57,8 +57,10 @@ public enum AppIntentServerAPI {
               ?? path.flatMap({ URL(string: $0, relativeTo: baseURL)?.absoluteURL }) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }
-        let request = isOrigin(of: url, baseURL) ? try await server.signedRequest(for: url) : URLRequest(url: url)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let isOrigin = isOrigin(of: url, baseURL)
+        let request = isOrigin ? try await server.signedRequest(for: url) : URLRequest(url: url)
+        let session = isOrigin ? server.http.urlSession : .shared
+        let (data, response) = try await session.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode, (200 ..< 300).contains(status) else {
             throw ShortcutAppIntentError(L10n.AppIntents.Error.invalidResponse)
         }

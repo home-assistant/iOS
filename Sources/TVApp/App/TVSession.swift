@@ -19,9 +19,9 @@ final class TVSession: ObservableObject {
     }
 
     /// Keeps the server the phone signed the TV in to, and shows its home.
-    func signIn(_ info: ServerInfo, token: HATokenInfo) {
+    func signIn(_ info: ServerInfo, token: HATokenInfo, certificate: HAClientCertificate? = nil) {
         notice = nil
-        show(servers.add(info, token: token))
+        show(servers.add(info, token: token, certificate: certificate))
     }
 
     /// Ends the session, on the server too, and goes back to the QR code.

@@ -44,8 +44,8 @@ struct TVPairingView: View {
         }
         .preferredColorScheme(.dark)
         .task {
-            await model.run { info, token in
-                session.signIn(info, token: token)
+            await model.run { info, token, certificate in
+                session.signIn(info, token: token, certificate: certificate)
             }
         }
     }
