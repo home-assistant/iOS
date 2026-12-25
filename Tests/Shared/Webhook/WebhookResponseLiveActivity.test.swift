@@ -32,10 +32,10 @@ class WebhookResponseLiveActivityTests: XCTestCase {
         let handler = WebhookResponseLiveActivity(api: api)
         let request = WebhookRequest(type: "live_activity_token", data: ["tag": "timer"])
 
-        let successResult = try hang(handler.handle(request: .value(request), result: .value(["ok": true])))
-        XCTAssertNil(successResult.notification)
+        let success = handler.handle(request: .value(request), result: .value(["ok": true]))
+        XCTAssertNil(try hang(Promise(success)).notification)
 
-        let failureResult = try hang(handler.handle(request: .value(request), result: Promise(error: TestError.any)))
-        XCTAssertNil(failureResult.notification)
+        let failure = handler.handle(request: .value(request), result: Promise(error: TestError.any))
+        XCTAssertNil(try hang(Promise(failure)).notification)
     }
 }
