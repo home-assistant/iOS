@@ -99,16 +99,7 @@ jobs:
         continue-on-error: true
         run: |
           OUTPUT=$(python3 Tools/detect_unused_strings.py 2>&1 || true)
-          echo "output<<EOF" >> $GITHUB_OUTPUT
-          echo "$OUTPUT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          # Last non-empty line is the comma-separated list of unused keys,
-          # ready to paste into the "Lokalise: Delete Keys" workflow.
-          KEYS=$(printf '%s\n' "$OUTPUT" | awk 'NF { last = $0 } END { print last }')
-          echo "keys<<EOF" >> $GITHUB_OUTPUT
-          echo "$KEYS" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT"
 
           # Check if any unused strings were found
           if echo "$OUTPUT" | grep -q "Total unused:"; then
@@ -132,23 +123,12 @@ jobs:
 
             Found **${{ steps.detect.outputs.count }}** unused localization strings in the codebase.
 
-            <details>
-            <summary>Click to see details</summary>
-
-            ```
-            ${{ steps.detect.outputs.output }}
-            ```
-
-            </details>
-
-            To remove them, run the
-            [Lokalise: Delete Keys](${{ github.event.repository.html_url }}/actions/workflows/delete_lokalise_keys.yml)
-            workflow — it deletes the keys from Lokalise and opens a PR removing them from
-            `Localizable.strings` and regenerating `Strings.swift`. Copy-paste these keys into the **keys** input:
-
-            ```
-            ${{ steps.detect.outputs.keys }}
-            ```
+            They are listed in the
+            [log of this check](${{ github.event.repository.html_url }}/actions/runs/${{ github.run_id }}).
+            To remove them, run "Auto delete unused strings (iOS & Lokalise)" from the
+            [Actions page](${{ github.event.repository.html_url }}/actions/workflows/auto_delete_unused_strings.yml):
+            it deletes the unused keys of `main` from Lokalise and opens a PR removing them from
+            `Localizable.strings` and regenerating `Strings.swift`.
 
   test:
     runs-on: xcode-27

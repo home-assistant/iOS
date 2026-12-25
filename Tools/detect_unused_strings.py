@@ -4,7 +4,7 @@ Detect unused localization strings in the Home Assistant iOS app.
 
 This script:
 1. Parses Strings.swift to extract all L10n properties and their corresponding Localizable keys
-2. Checks for usage of L10n properties in Swift source code
+2. Checks for usage of L10n properties in Swift source code, by their full path or through another name for an L10n enum
 3. Double-checks for direct usage of Localizable keys in the codebase
 4. Reports unused strings that can be safely removed
 """
@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Set, Tuple, NamedTuple
+from typing import Dict, List, NamedTuple, Set
 
 
 class EnumContext(NamedTuple):
@@ -34,173 +34,138 @@ class L10nString:
         return f"L10nString({self.swift_property} -> {self.localizable_key})"
 
 
+# An accessor may span lines when its string has arguments, so what follows its name is matched lazily.
+ACCESSOR = re.compile(
+    r'public static (?:var|func) `?(?P<name>\w+)`?[^{]*\{\s*return L10n\.tr\("Localizable",\s*"(?P<key>[^"]+)"'
+)
+METATYPE = re.compile(r'(?:let|var)\s+(?P<name>\w+)(?:\s*:[^=\n]+)?\s*=\s*(?P<path>\w+(?:\s*\.\s*\w+)*)\s*\.\s*self\b')
+TYPEALIAS = re.compile(r'(?P<private>(?:file)?private\s+)?typealias (?P<name>\w+) = (?P<path>[\w.]+)')
+
+
 def parse_strings_swift(strings_swift_path: Path) -> List[L10nString]:
     """
     Parse Strings.swift to extract all L10n properties and their Localizable keys.
-    
-    Returns a list of L10nString objects containing the Swift property path and 
+
+    Returns a list of L10nString objects containing the Swift property path and
     corresponding Localizable key.
     """
-    with open(strings_swift_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    
-    lines = content.split('\n')
+    content = strings_swift_path.read_text(encoding='utf-8')
+    accessors = {match.start(): match for match in ACCESSOR.finditer(content)}
+
     l10n_strings = []
-    
-    # Track the current enum path (e.g., ["About", "Beta"])
-    enum_stack = []
-    
-    for i, line in enumerate(lines, start=1):
-        # Track enum declarations to build the property path
-        enum_match = re.search(r'public enum (\w+)', line)
+    enum_stack: List[EnumContext] = []
+    offset = 0
+    for number, line in enumerate(content.split('\n'), start=1):
+        indent = len(line) - len(line.lstrip())
+        enum_match = re.match(r'\s*public enum (\w+)', line)
+        accessor = accessors.get(offset + indent)
         if enum_match:
-            enum_name = enum_match.group(1)
-            # Skip the root L10n enum
-            if enum_name == 'L10n' and not enum_stack:
-                continue
-            # Calculate indentation level
-            indent = len(line) - len(line.lstrip())
-            # Pop enums from stack if we're at the same or lower indentation
+            # The generated file is indented consistently, so an enum ends where the indentation does.
             while enum_stack and enum_stack[-1].indent >= indent:
                 enum_stack.pop()
-            enum_stack.append(EnumContext(enum_name, indent))
-            continue
-        
-        # Detect closing braces that end enum blocks
-        if re.match(r'\s*}', line):
-            # Pop the last enum if there's significant dedent
-            indent = len(line) - len(line.lstrip())
+            enum_stack.append(EnumContext(enum_match.group(1), indent))
+        elif accessor:
             while enum_stack and enum_stack[-1].indent >= indent:
                 enum_stack.pop()
-            continue
-        
-        # Match static var declarations with L10n.tr() calls
-        # Pattern: public static var propertyName: String { return L10n.tr("Localizable", "key") }
-        static_var_match = re.search(
-            r'public static var (\w+):\s*String\s*\{\s*return L10n\.tr\("Localizable",\s*"([^"]+)"\)',
-            line
-        )
-        if static_var_match:
-            property_name = static_var_match.group(1)
-            localizable_key = static_var_match.group(2)
-            
-            # Build the full property path
-            path_parts = [e.name for e in enum_stack] + [property_name]
-            # SwiftGen creates nested enums but access is L10n.EnumName.property
-            # So we just join with dots, no need to convert first to lowercase
-            swift_property = '.'.join(path_parts)
-            
-            l10n_strings.append(L10nString(swift_property, localizable_key, i))
-            continue
-        
-        # Match static func declarations with L10n.tr() calls (for parameterized strings)
-        # Pattern: public static func funcName(_ p1: Any) -> String { return L10n.tr("Localizable", "key", ...) }
-        static_func_match = re.search(
-            r'public static func (\w+)\([^)]*\)\s*->\s*String\s*\{[^}]*L10n\.tr\("Localizable",\s*"([^"]+)"',
-            line
-        )
-        if static_func_match:
-            func_name = static_func_match.group(1)
-            localizable_key = static_func_match.group(2)
-            
-            # Build the full property path
-            path_parts = [e.name for e in enum_stack] + [func_name]
-            swift_property = '.'.join(path_parts)
-            
-            l10n_strings.append(L10nString(swift_property, localizable_key, i))
-    
+            # The root enum is L10n itself, which is not part of the property path.
+            path = [enum.name for enum in enum_stack[1:]] + [accessor.group('name')]
+            l10n_strings.append(L10nString('.'.join(path), accessor.group('key'), number))
+        offset += len(line) + 1
+
     return l10n_strings
 
 
-def get_all_swift_content(repo_root: Path) -> str:
+def read_swift_files(repo_root: Path) -> List[str]:
     """
-    Get all Swift source code content (excluding generated Strings.swift).
-    Uses git ls-files for efficiency.
+    Read every Swift file tracked by git, except the generated accessors.
     """
-    try:
-        # Get all Swift files tracked by git
-        result = subprocess.run(
-            ['git', 'ls-files', '*.swift'],
-            cwd=repo_root,
-            capture_output=True,
-            text=True,
-            check=True
-        )
-        swift_files = result.stdout.strip().split('\n')
-        
-        # Exclude the generated Strings.swift and related files
-        swift_files = [
-            f for f in swift_files 
-            if f and 'Swiftgen' not in f and 'SwiftGen' not in f
-        ]
-        
-        # Read all content
-        all_content = []
-        for swift_file in swift_files:
-            file_path = repo_root / swift_file
-            if file_path.exists():
-                try:
-                    with open(file_path, 'r', encoding='utf-8') as f:
-                        all_content.append(f.read())
-                except Exception:
-                    pass  # Skip files that can't be read
-        
-        return '\n'.join(all_content)
-    except Exception as e:
-        print(f"Error reading Swift files: {e}", file=sys.stderr)
-        return ""
+    result = subprocess.run(
+        ['git', 'ls-files', '*.swift'],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    paths = [path for path in result.stdout.splitlines() if 'swiftgen' not in path.lower()]
+    return [(repo_root / path).read_text(encoding='utf-8') for path in paths if (repo_root / path).exists()]
+
+
+def resolve_aliases(aliases: Dict[str, str]) -> Dict[str, str]:
+    """
+    Keep the typealiases that lead to L10n, with the full path each stands for.
+    """
+    resolved = {'L10n': 'L10n'}
+    pending = {name: path.removeprefix('Shared.') for name, path in aliases.items() if name != 'L10n'}
+    while True:
+        found = {
+            name: resolved[path.split('.')[0]] + path[len(path.split('.')[0]):]
+            for name, path in pending.items() if path.split('.')[0] in resolved
+        }
+        if not found:
+            return resolved
+        resolved.update(found)
+        pending = {name: path for name, path in pending.items() if name not in found}
+
+
+def find_used_properties(swift_files: List[str]) -> Set[str]:
+    """
+    Find the L10n properties the code names, directly or through another name for one of L10n's enums:
+    a typealias, or a constant like `let logbook = L10n.NativeHome.Logbook.self`.
+
+    Only the full path counts. The last component alone is not enough: `strings.title = ...` says
+    nothing about any of the L10n properties called `title`. A path that ends in `self` stands for
+    everything in that enum, because nothing tells where the code takes it.
+    """
+    shared_aliases = {
+        match['name']: match['path']
+        for content in swift_files for match in TYPEALIAS.finditer(content) if not match['private']
+    }
+    used = set()
+    for content in swift_files:
+        own_aliases = {
+            match['name']: re.sub(r'\s', '', match['path'])
+            for pattern in (METATYPE, TYPEALIAS) for match in pattern.finditer(content)
+        }
+        # Those are followed by name instead, so they do not stand for the whole enum.
+        content = METATYPE.sub('', content)
+        aliases = resolve_aliases({**shared_aliases, **own_aliases})
+        usage = re.compile(r'(?<![\w.])(?:Shared\.)?(%s)((?:\s*\.\s*`?\w+`?)+)' % '|'.join(map(re.escape, aliases)))
+        for match in usage.finditer(content):
+            path = aliases[match.group(1)] + re.sub(r'[\s`]', '', match.group(2))
+            components = path.split('.')[1:]
+            # What follows the property, as in `L10n.okLabel.capitalized`, is not part of its path.
+            used.update('.'.join(components[:end]) for end in range(1, len(components) + 1))
+    return used
+
+
+def is_used(string: L10nString, used: Set[str]) -> bool:
+    """
+    Whether the code names the string's property, or takes one of the enums it is in as a whole.
+    """
+    components = string.swift_property.split('.')
+    enums = ('.'.join(components[:end]) for end in range(1, len(components)))
+    return string.swift_property in used or any(f'{enum}.self' in used for enum in enums)
 
 
 def find_unused_strings(repo_root: Path, strings_swift_path: Path) -> List[L10nString]:
     """
     Find L10n strings that are not used anywhere in the codebase.
-    
+
     Returns a list of unused L10nString objects.
     """
-    print("Parsing Strings.swift...")
     l10n_strings = parse_strings_swift(strings_swift_path)
     print(f"Found {len(l10n_strings)} L10n strings")
-    
-    print("\nReading all Swift source code...")
-    all_swift_content = get_all_swift_content(repo_root)
-    print(f"Read {len(all_swift_content)} characters of Swift code")
-    
-    unused_strings = []
-    
-    print("\nChecking for unused strings...")
-    for i, l10n_str in enumerate(l10n_strings):
-        if (i + 1) % 100 == 0:
-            print(f"Checked {i + 1}/{len(l10n_strings)} strings...")
-        
-        # Check if L10n property is used
-        property_parts = l10n_str.swift_property.split('.')
-        leaf_property = property_parts[-1] if property_parts else l10n_str.swift_property
-        
-        swift_used = False
-        
-        # Check full L10n path usage (case-insensitive)
-        full_path = f"L10n.{l10n_str.swift_property}"
-        if full_path.lower() in all_swift_content.lower():
-            swift_used = True
-        
-        # Check leaf property/function usage (more permissive check)
-        if not swift_used:
-            # For leaf property, we check with common patterns
-            if f".{leaf_property}" in all_swift_content:
-                swift_used = True
-        
-        # If not used as L10n property, check if the Localizable key is used directly
-        # (e.g., in NSLocalizedString calls or string literals)
-        direct_key_used = False
-        if not swift_used:
-            # Check if the localizable key is referenced directly as a string
-            if f'"{l10n_str.localizable_key}"' in all_swift_content:
-                direct_key_used = True
-        
-        if not swift_used and not direct_key_used:
-            unused_strings.append(l10n_str)
-    
-    return unused_strings
+
+    swift_files = read_swift_files(repo_root)
+    print(f"Read {len(swift_files)} Swift files")
+
+    used = find_used_properties(swift_files)
+    content = '\n'.join(swift_files)
+    return [
+        string for string in l10n_strings
+        # App Intents name the key itself.
+        if not is_used(string, used) and f'"{string.localizable_key}"' not in content
+    ]
 
 
 def main():
