@@ -5,6 +5,7 @@ lane :lint do
   sh('cd .. ; Tools/build_tool swiftlint lint --config .swiftlint.yml --quiet .')
   sh('cd .. ; bundle exec rubocop --config .rubocop.yml')
   sh('cd .. ; python3 Tools/check_test_isolation.py')
+  sh('cd .. ; python3 Tools/watch_strings.py --check')
 end
 
 lane :autocorrect do
