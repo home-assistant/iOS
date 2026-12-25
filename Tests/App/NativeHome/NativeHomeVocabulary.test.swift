@@ -267,8 +267,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 345)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 345)
+        #expect(DashboardServerCommand.allCases.count == 348)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 348)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -309,8 +309,8 @@ struct NativeHomeVocabularyTests {
             .deleteTimer, .createSchedule, .updateSchedule, .deleteSchedule, .deleteImage,
             // What the system's pages change.
             .updateBackupConfig, .generateChosenBackup, .deleteBackup, .restoreBackup, .callService,
-            .updateLabFeature, .updateEntityRegistrySettings, .setAITaskPreferences, .configureNetwork,
-            .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
+            .updateLabFeature, .setSupervisorUpdateConfig, .updateEntityRegistrySettings, .setAITaskPreferences,
+            .configureNetwork, .configureHTTP, .promoteHTTPConfig, .updateStatisticsIssues, .updateStatisticsMetadata,
             .clearStatistics, .adjustSumStatistics,
             // What the dashboards' pages change.
             .createLovelaceDashboard, .updateLovelaceDashboard, .deleteLovelaceDashboard,
@@ -378,12 +378,15 @@ struct NativeHomeVocabularyTests {
         (.manifests, "manifest/list"),
         (.labFeatures, "labs/list"),
         (.updateLabFeature, "labs/update"),
+        (.entitySources, "entity/source"),
         (.supervisorUpdateConfig, "hassio/update/config/info"),
+        (.setSupervisorUpdateConfig, "hassio/update/config/update"),
         (.entityRegistrySettings, "config/entity_registry/settings/get"),
         (.updateEntityRegistrySettings, "config/entity_registry/settings/update"),
         (.slugify, "slugify"),
         (.aiTaskPreferences, "ai_task/preferences/get"),
         (.setAITaskPreferences, "ai_task/preferences/set"),
+        (.languageModelAPIs, "llm/api/list"),
         (.configureNetwork, "network/configure"),
         (.cloudStatus, "cloud/status"),
         (.httpConfig, "http/config"),

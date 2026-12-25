@@ -28,7 +28,7 @@ public enum SystemPagesDownload: String, CaseIterable, Sendable {
         switch SystemPagesEndpoint.match(path)?.endpoint {
         case .errorLog: self = .errorLog
         case .supervisorLog: self = .supervisorLog
-        case .setState, nil: return nil
+        case .setState, .eventListeners, .uploadBackup, .deleteConfigEntry, nil: return nil
         }
     }
 

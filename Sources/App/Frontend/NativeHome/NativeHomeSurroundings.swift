@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import HADesignSystemKit
 import SwiftUI
 
 /// What everything the native home draws is drawn inside: the dashboard context, the server's
@@ -6,6 +7,12 @@ import SwiftUI
 /// page's rows lead.
 struct NativeHomeSurroundings: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
+    @ObservedObject private var configuration: NativeHomeConfiguration
+
+    init(viewModel: NativeHomeViewModel, configuration: NativeHomeConfiguration = .shared) {
+        self.viewModel = viewModel
+        self.configuration = configuration
+    }
 
     func body(content: Content) -> some View {
         // Made once: this is read again every time the view model changes.
@@ -13,14 +20,21 @@ struct NativeHomeSurroundings: ViewModifier {
         content
             .environmentObject(viewModel.context)
             .modifier(NativeHomeThemeModifier(viewModel: viewModel))
+            // The theme's color is for controls, not for the spinners.
+            .haSystemSpinners()
+            .haSoftTopEdge()
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }
+            // An integration's icon comes from the server, which has the custom ones too.
+            .environment(\.dashboardBrandIcons, viewModel.brandIcons)
             .environment(\.dashboardPanelStrings, words.panel)
             .environment(\.registriesStrings, words.registries)
             .environment(\.dashboardSystemPagesStrings, words.systemPages)
             .environment(\.dashboardsStrings, words.dashboards)
             .environment(\.dashboardAutomationsStrings, words.automations)
+            // The look of the automation editor the experiment's configuration asks for.
+            .environment(\.dashboardAutomationEditorStyle, configuration.automationEditorStyle.dashboardStyle)
             .environment(\.dashboardVoiceStrings, words.voice)
             .environment(\.dashboardIntegrationsStrings, words.integrations)
             .environment(\.dashboardAppsStrings, words.apps)

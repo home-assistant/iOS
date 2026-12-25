@@ -61,6 +61,11 @@ struct NativeSettingsPageAutomationsTests {
         ("/config/automation/dashboard?historyBack=1", .automations),
         ("/config/script/dashboard", .scripts),
         ("/config/scene/dashboard", .scenes),
+        (
+            "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml",
+            .automationsUsing(blueprint: "homeassistant/motion_light.yaml")
+        ),
+        ("/config/script/dashboard/?blueprint=a.yaml", .scriptsUsing(blueprint: "a.yaml")),
     ])
     func theListsAreStillTheAppsPages(address: String, page: NativeConfigPage) {
         #expect(NativeSettingsPage(address: address) == .config(page))
@@ -69,9 +74,6 @@ struct NativeSettingsPageAutomationsTests {
     @Test(arguments: [
         "/config/automation/edit", "/config/automation/trace", "/config/scene/show/scene.movie",
         "/config/blueprint/edit", "/config/blueprint/other", "/hacs",
-        // What uses a blueprint: the list would show everything as if it did.
-        "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml",
-        "/config/script/dashboard/?blueprint=a.yaml",
     ])
     func anyOtherAddressIsNoPage(address: String) {
         #expect(NativeSettingsPage(address: address) == nil)
@@ -95,9 +97,11 @@ struct NativeSettingsPageAutomationsTests {
         #expect(page.hashValue == NativeSettingsPage.automations(route).hashValue)
     }
 
-    /// An editor asks before what was changed is lost: no close button beside it, at the root of a sheet.
+    /// An editor asks before what was changed is lost: at the root of a sheet it draws its own close
+    /// button. A blueprint's page has nothing to lose.
     @Test func onlyWhatIsNoEditorIsGivenTheSheetsWayOut() {
         #expect(NativeSettingsPage.automations(.blueprints).needsTheSheetsWayOut)
+        #expect(NativeSettingsPage.automations(.blueprintEditor(path: "a/b.yaml")).needsTheSheetsWayOut)
         #expect(NativeSettingsPage.automations(.automationTrace(id: "1", runId: nil)).needsTheSheetsWayOut)
         for address in ["/config/automation/edit/1", "/config/script/edit/a", "/config/scene/edit/1"] {
             #expect(NativeSettingsPage(address: address)?.needsTheSheetsWayOut == false, "\(address)")

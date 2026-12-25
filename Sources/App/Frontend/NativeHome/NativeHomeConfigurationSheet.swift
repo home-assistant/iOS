@@ -16,6 +16,7 @@ struct NativeHomeConfigurationSheet: View {
                     }
                 }
         }
+        .haSoftTopEdge()
         .presentationDetents([.medium, .large])
     }
 }

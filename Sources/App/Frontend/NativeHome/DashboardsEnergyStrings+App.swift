@@ -488,6 +488,41 @@ extension DashboardsEnergyStrings {
             "heat.dialog.heat_usage": L10n.NativeHome.Dashboards.Energy.Words.Heat.Dialog.heatUsage,
             "heat.dialog.heat_power": L10n.NativeHome.Dashboards.Energy.Words.Heat.Dialog.heatPower,
             "heat.dialog.power_para": L10n.NativeHome.Dashboards.Energy.Words.Heat.Dialog.powerPara,
+            "suggestions.sub": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.sub,
+            "suggestions.slot": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.slot,
+            "suggestions.add": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.add,
+            "suggestions.dismiss": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismiss,
+            "suggestions.dismiss_failed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissFailed,
+            "suggestions.dismiss_all": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissAll,
+            "suggestions.dismiss_all_failed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissAllFailed,
+            "suggestions.show_more": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.showMore,
+            "suggestions.show_dismissed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.showDismissed,
+            "suggestions.hide_dismissed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.hideDismissed,
+            "suggestions.dismissed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissed,
+            "suggestions.dismissed_title": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissedTitle,
+            "suggestions.dismissed_sub": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.dismissedSub,
+            "suggestions.restore": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.restore,
+            "suggestions.restore_failed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.restoreFailed,
+            "suggestions.load_failed": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.loadFailed,
+            "suggestions.slots.grid_import": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.gridImport,
+            "suggestions.slots.grid_export": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.gridExport,
+            "suggestions.slots.solar": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.solar,
+            "suggestions.slots.battery_charge": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.batteryCharge,
+            "suggestions.slots.battery_discharge": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots
+                .batteryDischarge,
+            "suggestions.slots.home": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.home,
+            "suggestions.slots.device": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.device,
+            "suggestions.slots.gas": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.gas,
+            "suggestions.slots.device_gas": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.deviceGas,
+            "suggestions.slots.water": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.water,
+            "suggestions.slots.device_water": L10n.NativeHome.Dashboards.Energy.Words.Suggestions.Slots.deviceWater,
+            "customise.toolbar_action": L10n.NativeHome.Dashboards.Energy.Words.Customise.toolbarAction,
+            "customise.title": L10n.NativeHome.Dashboards.Energy.Words.Customise.title,
+            "customise.saved": L10n.NativeHome.Dashboards.Energy.Words.Customise.saved,
+            "customise.save_failed": L10n.NativeHome.Dashboards.Energy.Words.Customise.saveFailed,
+            "customise.unavailable": L10n.NativeHome.Dashboards.Energy.Words.Customise.unavailable,
+            "customise.groups.overview": L10n.NativeHome.Dashboards.Energy.Words.Customise.Groups.overview,
+            "customise.groups.now": L10n.NativeHome.Dashboards.Energy.Words.Customise.Groups.now,
         ]) { _, app in app }
         strings.issues = [
             "entity_gas_price_unit_mismatch": (
@@ -559,6 +594,13 @@ extension DashboardsEnergyStrings {
                 description: L10n.NativeHome.Dashboards.Energy.Issues.StatisticsNotDefined.description
             ),
         ]
+        strings.downloadDiagnostics = L10n.NativeHome.Dashboards.Energy.downloadDiagnostics
+        strings.retry = L10n.NativeHome.Dashboards.Energy.retry
+        strings
+            .suggestionsTitle = {
+                $0 == 1 ? L10n.NativeHome.Dashboards.Energy.SuggestionsTitle.one($0) : L10n.NativeHome.Dashboards.Energy
+                    .SuggestionsTitle.other($0)
+            }
         return strings
     }
 }

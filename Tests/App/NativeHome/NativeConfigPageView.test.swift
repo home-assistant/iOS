@@ -18,7 +18,10 @@ import UIKit
 struct NativeConfigPageViewTests {
     /// Every page of the app's own table.
     private static var pages: [NativeConfigPage] {
-        NativeConfigPage.fixedPages.map(\.page)
+        NativeConfigPage.fixedPages.map(\.page) + [
+            .automationsUsing(blueprint: "a.yaml"),
+            .scriptsUsing(blueprint: "a.yaml"),
+        ]
     }
 
     /// One of each of the registries' pages, the ones with an id or a query among them.
@@ -40,7 +43,7 @@ struct NativeConfigPageViewTests {
         }
 
         #expect(kinds == ["AnyView"])
-        #expect(Self.pages.count == NativeConfigPage.fixedPages.count)
+        #expect(Self.pages.count == NativeConfigPage.fixedPages.count + 2)
     }
 
     @Test func aRegistriesPageIsDrawnByTheKitFromItsRoute() async {

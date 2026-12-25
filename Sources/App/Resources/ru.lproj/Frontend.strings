@@ -21,3 +21,1447 @@
 "panel::todo" = "Списки дел";
 "state::default::unavailable" = "Недоступно";
 "state::default::unknown" = "Неизвестно";
+"ui::common::and" = "и";
+"ui::common::back" = "Назад";
+"ui::common::continue" = "Продолжить";
+"ui::common::copy" = "Копировать";
+"ui::common::delete" = "Удалить";
+"ui::common::enable" = "Активировать";
+"ui::common::menu" = "Меню";
+"ui::common::name" = "Название";
+"ui::common::next" = "Далее";
+"ui::common::no" = "Нет";
+"ui::common::refresh" = "Обновить";
+"ui::common::remove" = "Удалить";
+"ui::common::retry" = "Повторить";
+"ui::common::save" = "Сохранить";
+"ui::common::submit" = "Подтвердить";
+"ui::common::unknown_error" = "Неизвестная ошибка";
+"ui::common::yes" = "Да";
+"ui::components::area-picker::area" = "Пространство";
+"ui::components::data-table::search" = "Поиск";
+"ui::dialogs::matter-add-device::add_device" = "Добавить устройство";
+"ui::dialogs::matter-add-device::add_device_failed" = "Не удалось добавить устройство";
+"ui::dialogs::matter-add-device::apple_home::accessory_settings" = "Настройки аксессуара";
+"ui::dialogs::matter-add-device::apple_home::code_instructions" = "Вставьте код, который вы только что получили от другого контроллера.";
+"ui::dialogs::matter-add-device::apple_home::header" = "Скопировать код настройки";
+"ui::dialogs::matter-add-device::apple_home::setup_code" = "Код настройки";
+"ui::dialogs::matter-add-device::apple_home::step_1" = "Найдите ваше устройство в Apple Home и откройте {accessory_settings}.";
+"ui::dialogs::matter-add-device::apple_home::step_2" = "Прокрутите до конца и нажмите {turn_on_pairing_mode}.";
+"ui::dialogs::matter-add-device::apple_home::step_3" = "Теперь Вы видите код настройки.";
+"ui::dialogs::matter-add-device::apple_home::turn_on_pairing_mode" = "Включить режим сопряжения";
+"ui::dialogs::matter-add-device::commissioning::header" = "Добавить устройство Matter";
+"ui::dialogs::matter-add-device::commissioning::note" = "Добавление устройства, это может занять минуту или две.";
+"ui::dialogs::matter-add-device::device_added::finish" = "Завершить";
+"ui::dialogs::matter-add-device::device_added::header" = "Устройство добавлено";
+"ui::dialogs::matter-add-device::device_added::skip" = "Пропустить и завершить";
+"ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
+"ui::dialogs::matter-add-device::existing::answer_generic" = "Другие контроллеры";
+"ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::question" = "К какому контроллеру оно подключен?";
+"ui::dialogs::matter-add-device::generic::code_instructions" = "Найдите режим общего доступа в приложении вашего контроллера и активируйте его. Вы получите код настройки, введите его ниже.";
+"ui::dialogs::matter-add-device::generic::header" = "Введите код настройки";
+"ui::dialogs::matter-add-device::generic::setup_code" = "Код настройки";
+"ui::dialogs::matter-add-device::google_home::header" = "Поделиться из Google Home";
+"ui::dialogs::matter-add-device::google_home::link_apps_services" = "Связать приложения и службы";
+"ui::dialogs::matter-add-device::google_home::linked_matter_apps_services" = "Связанные приложения и сервисы Matter";
+"ui::dialogs::matter-add-device::google_home::no_home_assistant" = "Я не могу найти Home Assistant в списке";
+"ui::dialogs::matter-add-device::google_home::redirect" = "Вы перенаправлены в приложение Home Assistant. Пожалуйста, следуйте инструкциям.";
+"ui::dialogs::matter-add-device::google_home::step_1" = "Найдите своё устройство в приложении Google Home. Нажмите на значок шестерёнки, чтобы открыть настройки устройства, затем нажмите \"Информация об устройстве\".";
+"ui::dialogs::matter-add-device::google_home::step_2" = "Нажмите {linked_matter_apps_services}.";
+"ui::dialogs::matter-add-device::google_home::step_3" = "Нажмите {link_apps_services} и выберите {home_assistant} из списка.";
+"ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Вставьте код, который вы только что получили от другого контроллера.";
+"ui::dialogs::matter-add-device::google_home_fallback::header" = "Скопируйте код сопряжения";
+"ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Код сопряжения";
+"ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Нажмите {link_apps_services} и выберите {use_pairing_code} из списка";
+"ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Использовать код сопряжения";
+"ui::dialogs::matter-add-device::main::answer_existing" = "Да. Оно уже используется.";
+"ui::dialogs::matter-add-device::main::answer_existing_description" = "Моё устройство подключено к другому контроллеру.";
+"ui::dialogs::matter-add-device::main::answer_new" = "Нет. Оно новое.";
+"ui::dialogs::matter-add-device::main::answer_new_description" = "Моё устройство совершенно новое или сброшено к заводским настройкам.";
+"ui::dialogs::matter-add-device::main::header" = "Добавить устройство Matter";
+"ui::dialogs::matter-add-device::main::question" = "Ваше устройство уже добавлено к другому контроллеру Matter?";
+"ui::dialogs::matter-add-device::new::download_app" = "Установите приложение из Google Play Store или App Store, если у вас его еще нет. Если вы уже используете приложение для iOS, убедитесь, что на вашем iPhone или iPad установлена iOS 16 или более поздняя версия.";
+"ui::dialogs::matter-add-device::new::note" = "Вам нужно использовать приложение Home Assistant Companion на вашем мобильном телефоне, чтобы добавить устройства Matter.";
+"ui::dialogs::mqtt_device_debug_info::deserialize" = "Разбирать сообщения в формате JSON";
+"ui::dialogs::mqtt_device_debug_info::entities" = "Объекты";
+"ui::dialogs::mqtt_device_debug_info::no_entity_debug_info" = "Отсутствует отладочная информация по объекту";
+"ui::dialogs::mqtt_device_debug_info::no_trigger_debug_info" = "Отсутствует отладочная информация по триггеру";
+"ui::dialogs::mqtt_device_debug_info::payload_display" = "Содержание сообщений";
+"ui::dialogs::mqtt_device_debug_info::recent_messages" = "{n} {n, plural,\
+  one {последнее полученное сообщение}\
+  few {последних полученных сообщения}\
+  many {последних полученных сообщений}\
+  other {последних полученных сообщений}\
+}";
+"ui::dialogs::mqtt_device_debug_info::recent_tx_messages" = "{n} {n, plural,\
+  one {последнее переданное сообщение}\
+  few {последних переданных сообщения}\
+  many {последних переданных сообщений}\
+  other {последних переданных сообщений}\
+}";
+"ui::dialogs::mqtt_device_debug_info::show_as_yaml" = "Показывать сообщения в формате YAML";
+"ui::dialogs::mqtt_device_debug_info::title" = "Отладочная информация устройства {device}";
+"ui::dialogs::mqtt_device_debug_info::triggers" = "Триггеры";
+"ui::dialogs::zha_device_info::buttons::add" = "Добавить дочерние устройства";
+"ui::dialogs::zha_device_info::buttons::manage" = "Управление устройством Zigbee";
+"ui::dialogs::zha_device_info::buttons::reconfigure" = "Перенастроить";
+"ui::dialogs::zha_device_info::buttons::remove" = "Удалить";
+"ui::dialogs::zha_device_info::buttons::view_network" = "Посмотреть сеть";
+"ui::dialogs::zha_device_info::confirmations::remove_text" = "Это устройство будет удалено из сети Zigbee.";
+"ui::dialogs::zha_device_info::confirmations::remove_title" = "Удалить устройство";
+"ui::dialogs::zha_device_info::device_children" = "Дочерние устройства Zigbee";
+"ui::dialogs::zha_device_info::device_signature" = "Сигнатура устройства Zigbee";
+"ui::dialogs::zha_device_info::last_seen" = "Устройство было в сети";
+"ui::dialogs::zha_device_info::manuf" = "{manufacturer}";
+"ui::dialogs::zha_device_info::no_area" = "Не указано";
+"ui::dialogs::zha_device_info::power_source" = "Источник питания";
+"ui::dialogs::zha_device_info::quirk" = "Нестандартный обработчик";
+"ui::dialogs::zha_device_info::services::reconfigure" = "Перенастройка устройства ZHA. Используйте это действие, если у вас есть проблемы с устройством. Если рассматриваемое устройство работает от батареи, пожалуйста, убедитесь, что оно не находится в режиме сна и принимает команды, когда вы выполняете это действие.";
+"ui::dialogs::zha_device_info::services::remove" = "Удалить устройство из сети Zigbee.";
+"ui::dialogs::zha_device_info::services::updateDeviceName" = "Укажите название для этого устройства в реестре устройств.";
+"ui::dialogs::zha_device_info::services::zigbee_information" = "Просмотр информации о Zigbee устройстве.";
+"ui::dialogs::zha_device_info::unknown" = "Неизвестно";
+"ui::dialogs::zha_device_info::zha_device_card::device_name_placeholder" = "Название";
+"ui::dialogs::zha_reconfigure_device::attribute" = "Атрибут";
+"ui::dialogs::zha_reconfigure_device::battery_device_warning" = "Перед повторной настройкой устройства с батарейным питанием необходимо вывести из спящего режима. О том, как это сделать, вы можете узнать из инструкций к вашему устройству.";
+"ui::dialogs::zha_reconfigure_device::bind_header" = "Привязка";
+"ui::dialogs::zha_reconfigure_device::button_hide" = "Скрыть подробности";
+"ui::dialogs::zha_reconfigure_device::button_show" = "Подробнее";
+"ui::dialogs::zha_reconfigure_device::cluster_header" = "Кластер";
+"ui::dialogs::zha_reconfigure_device::configuration_complete" = "Настройка устройства завершена";
+"ui::dialogs::zha_reconfigure_device::configuration_failed" = "Не удалось перенастроить устройство. Дополнительная информация может быть получена в журналах.";
+"ui::dialogs::zha_reconfigure_device::configuring_alt" = "Настройка";
+"ui::dialogs::zha_reconfigure_device::heading" = "Перенастройка устройства";
+"ui::dialogs::zha_reconfigure_device::in_progress" = "Устройство настраивается, это может занять некоторое время.";
+"ui::dialogs::zha_reconfigure_device::introduction" = "Повторная настройка устройства в вашей сети Zigbee. Используйте эту функцию, если устройство работает некорректно.";
+"ui::dialogs::zha_reconfigure_device::min_max_change" = "мин/макс/изменение";
+"ui::dialogs::zha_reconfigure_device::reporting_header" = "Получение отчёта";
+"ui::dialogs::zha_reconfigure_device::run_in_background" = "Вы можете закрыть это диалоговое окно, настройка продолжится в фоновом режиме.";
+"ui::dialogs::zha_reconfigure_device::start_reconfiguration" = "Начать повторную настройку";
+"ui::panel::config::apps::dashboard::capability::label::core" = "Home Assistant";
+"ui::panel::config::automation::editor::copy_to_clipboard" = "Скопировать в буфер обмена";
+"ui::panel::config::bluetooth::active_connections" = "подключений";
+"ui::panel::config::bluetooth::adapter_info_title" = "Адаптеры Bluetooth";
+"ui::panel::config::bluetooth::adapters_count" = "{count} {count, plural,\
+  one {адаптер}\
+  few {адаптера}\
+  many {адаптеров}\
+  other {адаптеров}\
+}";
+"ui::panel::config::bluetooth::address" = "Адрес";
+"ui::panel::config::bluetooth::advertisement_data" = "Широковещательные объявления";
+"ui::panel::config::bluetooth::advertisements_count" = "{count} {count, plural,\
+  one {объявление}\
+  few {объявления}\
+  many {объявлений}\
+  other {объявлений}\
+}";
+"ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
+  one {подключение}\
+  few {подключения}\
+  many {подключений}\
+  other {подключений}\
+}";
+"ui::panel::config::bluetooth::connections_summary" = "{used}/{total} активных подключений";
+"ui::panel::config::bluetooth::device" = "Устройство";
+"ui::panel::config::bluetooth::device_information" = "Информация об устройстве";
+"ui::panel::config::bluetooth::disabled_by_user" = "Деактивировано пользователем";
+"ui::panel::config::bluetooth::known_devices" = "Известные устройства";
+"ui::panel::config::bluetooth::manage_integration" = "Управление интеграцией";
+"ui::panel::config::bluetooth::manufacturer_data" = "Данные производителя";
+"ui::panel::config::bluetooth::my_network" = "Моя сеть";
+"ui::panel::config::bluetooth::name" = "Название";
+"ui::panel::config::bluetooth::navigation::advertisements" = "Широковещательные объявления";
+"ui::panel::config::bluetooth::navigation::visualization" = "Визуализация";
+"ui::panel::config::bluetooth::no_advertisements_found" = "Не найдено подходящих объявлений Bluetooth";
+"ui::panel::config::bluetooth::no_connection_slot_allocations" = "Может принимать широковещательные сообщения Bluetooth, но не может подключаться к устройствам";
+"ui::panel::config::bluetooth::no_connection_slots" = "Нет слотов подключения";
+"ui::panel::config::bluetooth::no_connections" = "Нет активных подключений";
+"ui::panel::config::bluetooth::no_scanner_state_available" = "Состояние сканера недоступно";
+"ui::panel::config::bluetooth::open_device" = "Открыть устройство";
+"ui::panel::config::bluetooth::option_flow" = "Настроить параметры Bluetooth";
+"ui::panel::config::bluetooth::raw_advertisement" = "Необработанные широковещательные объявления";
+"ui::panel::config::bluetooth::rssi" = "RSSI";
+"ui::panel::config::bluetooth::scanner_mode_mismatch" = "{name} запросил режим {requested}, но работает в режиме {current}. Сканер находится в неисправном состоянии и требует перезагрузки питания.";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_remote" = "Для прокси: перезагрузите устройство.";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_uart" = "Для адаптеров UART/встроенных адаптеров: полностью выключите систему и включите её снова";
+"ui::panel::config::bluetooth::scanner_mode_mismatch_usb" = "Для USB-адаптеров: отключите и подключите обратно";
+"ui::panel::config::bluetooth::scanner_state_unknown" = "Состояние неизвестно";
+"ui::panel::config::bluetooth::scanners" = "Сканеры";
+"ui::panel::config::bluetooth::scanning_mode_active" = "активный";
+"ui::panel::config::bluetooth::scanning_mode_active_label" = "Активное сканирование";
+"ui::panel::config::bluetooth::scanning_mode_auto_with_current" = "Автоматический ({current})";
+"ui::panel::config::bluetooth::scanning_mode_none" = "отсутствует";
+"ui::panel::config::bluetooth::scanning_mode_none_label" = "Без сканирования";
+"ui::panel::config::bluetooth::scanning_mode_passive" = "пассивный";
+"ui::panel::config::bluetooth::scanning_mode_passive_label" = "Пассивное сканирование";
+"ui::panel::config::bluetooth::service_data" = "Служебные данные";
+"ui::panel::config::bluetooth::service_uuids" = "UUID служб";
+"ui::panel::config::bluetooth::show_map" = "Карта сети";
+"ui::panel::config::bluetooth::source" = "Источник";
+"ui::panel::config::bluetooth::source_address" = "Адрес источника";
+"ui::panel::config::bluetooth::source_option_flow" = "Настройки параметров {integration}";
+"ui::panel::config::bluetooth::status_offline" = "Не в сети";
+"ui::panel::config::bluetooth::status_online" = "В сети";
+"ui::panel::config::bluetooth::title" = "Bluetooth";
+"ui::panel::config::bluetooth::unknown_devices" = "Неизвестные устройства";
+"ui::panel::config::bluetooth::updated" = "Обновлено";
+"ui::panel::config::cloud::account::onboarding::done" = "Готово";
+"ui::panel::config::dashboard::bluetooth::main" = "Bluetooth";
+"ui::panel::config::dashboard::bluetooth::secondary" = "Локальные адаптеры или сетевые прокси для устройств BLE";
+"ui::panel::config::dashboard::connectivity::main" = "Подключения";
+"ui::panel::config::dashboard::connectivity::secondary" = "Протоколы связи для ваших устройств";
+"ui::panel::config::dashboard::infrared::main" = "Инфракрасные устройства";
+"ui::panel::config::dashboard::infrared::secondary" = "Управление чем угодно с помощью пульта дистанционного управления.";
+"ui::panel::config::dashboard::insteon::main" = "Insteon";
+"ui::panel::config::dashboard::insteon::secondary" = "Домашняя автоматизация с двойной ячеистой сетью";
+"ui::panel::config::dashboard::knx::main" = "KNX";
+"ui::panel::config::dashboard::knx::secondary" = "Стандарт автоматизации зданий";
+"ui::panel::config::dashboard::lorawan::main" = "LoRaWAN";
+"ui::panel::config::dashboard::lorawan::secondary" = "Беспроводные устройства и подключения с большим радиусом действия";
+"ui::panel::config::dashboard::matter::main" = "Matter";
+"ui::panel::config::dashboard::matter::secondary" = "Кроссплатформенный стандарт умного дома";
+"ui::panel::config::dashboard::modbus::main" = "Modbus";
+"ui::panel::config::dashboard::modbus::secondary" = "Промышленные устройства, использующие общий последовательный или сетевой канал связи";
+"ui::panel::config::dashboard::mqtt::main" = "MQTT";
+"ui::panel::config::dashboard::mqtt::secondary" = "Облегчённый сетевой протокол, разработанный для IoT-устройств";
+"ui::panel::config::dashboard::radio_frequency::main" = "Радиочастотные устройства";
+"ui::panel::config::dashboard::radio_frequency::secondary" = "Управление устройствами, работающими по радиоканалу.";
+"ui::panel::config::dashboard::serial::main" = "Последовательные порты";
+"ui::panel::config::dashboard::serial::secondary" = "Порты, а также интеграции и приложения, использующие их";
+"ui::panel::config::dashboard::tags::main" = "Метки";
+"ui::panel::config::dashboard::tags::secondary" = "Настройка меток NFC и QR-кодов";
+"ui::panel::config::dashboard::thread::main" = "Thread";
+"ui::panel::config::dashboard::thread::secondary" = "Сеть с ячеистой топологией для Matter, ESPHome и других устройств интернета вещей";
+"ui::panel::config::dashboard::zha::main" = "Zigbee";
+"ui::panel::config::dashboard::zha::secondary" = "Ячеистая сеть с низким энергопотреблением";
+"ui::panel::config::dashboard::zwave_js::main" = "Z-Wave";
+"ui::panel::config::dashboard::zwave_js::secondary" = "Протокол ячеистой сети в субгигагерцовом диапазоне";
+"ui::panel::config::infrared::devices_count" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::infrared::devices_navigation" = "Устройства";
+"ui::panel::config::infrared::devices_online_summary" = "{online}/{total} устройств в сети";
+"ui::panel::config::infrared::last_used" = "Последнее использование";
+"ui::panel::config::infrared::my_devices" = "Мои устройства";
+"ui::panel::config::infrared::name" = "Название";
+"ui::panel::config::infrared::no_devices" = "Инфракрасные прокси не найдены";
+"ui::panel::config::infrared::status_offline" = "Не в сети";
+"ui::panel::config::infrared::status_online" = "В сети";
+"ui::panel::config::infrared::status_warning" = "Предупреждение";
+"ui::panel::config::infrared::title" = "Инфракрасные устройства";
+"ui::panel::config::infrared::type" = "Тип";
+"ui::panel::config::integrations::add_matter_device" = "Добавить устройство Matter";
+"ui::panel::config::integrations::config_entry::disable_error" = "Не удалось активировать или деактивировать интеграцию";
+"ui::panel::config::integrations::config_entry::enable_restart_confirm" = "Перезапустите Home Assistant, чтобы завершить подключение этой интеграции.";
+"ui::panel::config::integrations::config_entry::state::failed_unload" = "Не удалось выгрузить";
+"ui::panel::config::integrations::config_entry::state::loaded" = "Загружено";
+"ui::panel::config::integrations::config_entry::state::migration_error" = "Ошибка при миграции";
+"ui::panel::config::integrations::config_entry::state::not_loaded" = "Не загружено";
+"ui::panel::config::integrations::config_entry::state::setup_error" = "Не удалось настроить";
+"ui::panel::config::integrations::config_entry::state::setup_in_progress" = "Инициализация";
+"ui::panel::config::integrations::config_entry::state::setup_retry" = "Не удалось настроить. Повторная попытка.";
+"ui::panel::config::integrations::config_entry::state::unload_in_progress" = "Выгрузка";
+"ui::panel::config::integrations::config_entry::via" = "Подключено через";
+"ui::panel::config::integrations::config_flow::missing_matter" = "Чтобы добавить устройство {brand}, необходимо наличие {supported_hardware_link} и настроенная интеграция {integration}. Вы хотите продолжить настройку {integration}?";
+"ui::panel::config::integrations::config_flow::missing_zwave_zigbee" = "Чтобы добавить устройство {brand} , сначала необходимо настроить {supported_hardware_link} и интеграцию {integration} . Если у вас уже есть оборудование, вы можете приступить к настройке {integration} .";
+"ui::panel::config::integrations::config_flow::missing_zwave_zigbee_title" = "Интеграция {integration} не настроена";
+"ui::panel::config::integrations::config_flow::proceed" = "Продолжить";
+"ui::panel::config::integrations::config_flow::supported_hardware" = "поддерживаемого оборудования";
+"ui::panel::config::integrations::integration_page::add_device" = "Добавить устройство";
+"ui::panel::config::integrations::integration_page::open_config_panel" = "Настройки {name}";
+"ui::panel::config::matter::device_actions::manage_fabrics" = "Управление экосистемами";
+"ui::panel::config::matter::device_actions::manage_lock" = "Управление доступом";
+"ui::panel::config::matter::device_actions::open_commissioning_window" = "Общий доступ к устройству";
+"ui::panel::config::matter::device_actions::ping_device" = "Проверить связь с устройством";
+"ui::panel::config::matter::device_actions::reinterview_device" = "Повторно опросить устройство";
+"ui::panel::config::matter::device_actions::view_thread_network" = "Просмотреть сеть Thread";
+"ui::panel::config::matter::device_info::available" = "Доступно?";
+"ui::panel::config::matter::device_info::ip_adresses" = "IP-адрес(а)";
+"ui::panel::config::matter::device_info::mac_address" = "MAC-адрес";
+"ui::panel::config::matter::device_info::matter_info" = "Информация о Matter";
+"ui::panel::config::matter::device_info::network_name" = "Название сети";
+"ui::panel::config::matter::device_info::network_type" = "Тип сети";
+"ui::panel::config::matter::device_info::node_id" = "Идентификатор узла";
+"ui::panel::config::matter::device_info::node_type" = "Тип устройства";
+"ui::panel::config::matter::lock::confirm_delete_credential" = "Вы уверены, что хотите удалить эти учетные данные?";
+"ui::panel::config::matter::lock::confirm_delete_user" = "Вы уверены, что хотите удалить пользователя {name}? Все учетные данные этого пользователя также будут удалены.";
+"ui::panel::config::matter::lock::credentials::add" = "Добавить учетные данные";
+"ui::panel::config::matter::lock::credentials::data" = "PIN-код";
+"ui::panel::config::matter::lock::credentials::delete" = "Удалить учетные данные";
+"ui::panel::config::matter::lock::credentials::edit" = "Редактировать учетные данные";
+"ui::panel::config::matter::lock::credentials::pin" = "PIN-код";
+"ui::panel::config::matter::lock::credentials::type" = "Тип";
+"ui::panel::config::matter::lock::credentials::types::aliro_credential" = "Учетные данные Aliro";
+"ui::panel::config::matter::lock::credentials::types::aliro_evictable" = "Aliro вытесняемый";
+"ui::panel::config::matter::lock::credentials::types::aliro_non_evictable" = "Aliro не вытесняемый";
+"ui::panel::config::matter::lock::credentials::types::face" = "Лицо";
+"ui::panel::config::matter::lock::credentials::types::finger_vein" = "Вены пальца";
+"ui::panel::config::matter::lock::credentials::types::fingerprint" = "Отпечаток пальца";
+"ui::panel::config::matter::lock::credentials::types::pin" = "PIN-код";
+"ui::panel::config::matter::lock::credentials::types::rfid" = "RFID";
+"ui::panel::config::matter::lock::dialog_title" = "Управление доступом";
+"ui::panel::config::matter::lock::errors::learn_more" = "Узнайте больше об управлении замками";
+"ui::panel::config::matter::lock::errors::load_failed" = "Не удалось загрузить информацию о замке";
+"ui::panel::config::matter::lock::errors::name_required" = "Введите имя этого пользователя.";
+"ui::panel::config::matter::lock::errors::no_credential_types_supported" = "Этот замок не поддерживает типы учётных данных, которыми можно управлять здесь. Вы все еще можете просматривать существующих пользователей.";
+"ui::panel::config::matter::lock::errors::no_user_management" = "Этот замок не поддерживает управление пользователями. Здесь нельзя управлять пользователями и учётными данными.";
+"ui::panel::config::matter::lock::errors::not_supported" = "Эта функция не поддерживается вашим замком";
+"ui::panel::config::matter::lock::errors::pin_digits_only" = "PIN-код должен содержать только цифры.";
+"ui::panel::config::matter::lock::errors::pin_length" = "PIN-код должен состоять из {min}-{max} цифр.";
+"ui::panel::config::matter::lock::errors::pin_not_supported" = "Этот замок не поддерживает PIN-коды. Вы все еще можете просматривать и управлять существующими пользователями.";
+"ui::panel::config::matter::lock::errors::pin_placeholder" = "{min}-{max} цифр";
+"ui::panel::config::matter::lock::errors::pin_required" = "Введите PIN-код.";
+"ui::panel::config::matter::lock::errors::save_failed" = "Не удалось сохранить изменения";
+"ui::panel::config::matter::lock::errors::user_not_found" = "Пользователь не найден";
+"ui::panel::config::matter::lock::events::no_events" = "Нет недавних событий";
+"ui::panel::config::matter::lock::events::sources::auto" = "Автоматически";
+"ui::panel::config::matter::lock::events::sources::manual" = "Ручной режим";
+"ui::panel::config::matter::lock::events::sources::pin" = "PIN-код";
+"ui::panel::config::matter::lock::events::sources::remote" = "Дистанционный";
+"ui::panel::config::matter::lock::events::title" = "Недавние события, связанные с замком";
+"ui::panel::config::matter::lock::events::types::invalid_pin" = "Неверный PIN-код";
+"ui::panel::config::matter::lock::events::types::lock" = "Заблокирован";
+"ui::panel::config::matter::lock::events::types::lock_failure" = "Сбой блокировки";
+"ui::panel::config::matter::lock::events::types::lock_jammed" = "Замок заклинило";
+"ui::panel::config::matter::lock::events::types::unlock" = "Разблокирован";
+"ui::panel::config::matter::lock::manage" = "Управление доступом";
+"ui::panel::config::matter::lock::users::add" = "Добавить пользователя";
+"ui::panel::config::matter::lock::users::credential_rule" = "Правило учетных данных";
+"ui::panel::config::matter::lock::users::credential_rules::dual" = "Двойные учётные данные";
+"ui::panel::config::matter::lock::users::credential_rules::single" = "Единые учётные данные";
+"ui::panel::config::matter::lock::users::credential_rules::tri" = "Тройные учетные данные";
+"ui::panel::config::matter::lock::users::credentials" = "Учётные данные";
+"ui::panel::config::matter::lock::users::delete" = "Удалить пользователя";
+"ui::panel::config::matter::lock::users::edit" = "Редактировать пользователя";
+"ui::panel::config::matter::lock::users::name" = "Имя";
+"ui::panel::config::matter::lock::users::no_users" = "Нет настроенных пользователей";
+"ui::panel::config::matter::lock::users::status" = "Статус";
+"ui::panel::config::matter::lock::users::title" = "Пользователи";
+"ui::panel::config::matter::lock::users::type" = "Тип";
+"ui::panel::config::matter::lock::users::user_status::available" = "Доступен";
+"ui::panel::config::matter::lock::users::user_status::occupied_disabled" = "Деактивирован";
+"ui::panel::config::matter::lock::users::user_status::occupied_enabled" = "Активирован";
+"ui::panel::config::matter::lock::users::user_type::disposable_user" = "Одноразовый";
+"ui::panel::config::matter::lock::users::user_type::expiring_user" = "Истекающий";
+"ui::panel::config::matter::lock::users::user_type::forced_user" = "Принудительный";
+"ui::panel::config::matter::lock::users::user_type::non_access_user" = "Без доступа";
+"ui::panel::config::matter::lock::users::user_type::programming_user" = "Программирование";
+"ui::panel::config::matter::lock::users::user_type::remote_only_user" = "Только для удаленного доступа";
+"ui::panel::config::matter::lock::users::user_type::schedule_restricted_user" = "Ограниченный расписанием";
+"ui::panel::config::matter::lock::users::user_type::unrestricted_user" = "Без ограничений";
+"ui::panel::config::matter::lock::users::user_type::week_day_schedule_user" = "Расписание по дням недели";
+"ui::panel::config::matter::lock::users::user_type::year_day_schedule_user" = "Расписание по дням года";
+"ui::panel::config::matter::lock::users::user_types::disposable_user::description" = "Код срабатывает один раз, а затем удаляется.";
+"ui::panel::config::matter::lock::users::user_types::disposable_user::label" = "Одноразовый доступ";
+"ui::panel::config::matter::lock::users::user_types::unrestricted_user::description" = "Может заблокировать/разблокировать в любое время, 24/7";
+"ui::panel::config::matter::lock::users::user_types::unrestricted_user::label" = "Полный доступ";
+"ui::panel::config::matter::manage_fabrics::fabrics" = "Управление экосистемами, связанными с этим устройством.";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_header" = "Удалить устройство из экосистемы {fabric}?";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_text" = "Вы уверены, что хотите удалить устройство из экосистемы {fabric}? После этого вы не сможете управлять устройством или получать к нему доступ из этой экосистемы!";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_header" = "Не удалось удалить связь с экосистемой {fabric}.";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_text" = "Не удалось выполнить действие, проверьте журналы для получения дополнительной информации.";
+"ui::panel::config::matter::manage_fabrics::title" = "Подключенные экосистемы";
+"ui::panel::config::matter::network_type::ethernet" = "Ethernet";
+"ui::panel::config::matter::network_type::thread" = "Thread";
+"ui::panel::config::matter::network_type::unknown" = "Неизвестно";
+"ui::panel::config::matter::network_type::wifi" = "Wi-Fi";
+"ui::panel::config::matter::node_type::bridge" = "Мост";
+"ui::panel::config::matter::node_type::end_device" = "Конечное устройство";
+"ui::panel::config::matter::node_type::routing_end_device" = "Маршрутизирующее конечное устройство";
+"ui::panel::config::matter::node_type::sleepy_end_device" = "Спящее конечное устройство";
+"ui::panel::config::matter::node_type::unknown" = "Неизвестно";
+"ui::panel::config::matter::open_commissioning_window::add_to_apple_home" = "Добавить в Apple Home";
+"ui::panel::config::matter::open_commissioning_window::copy_code" = "Скопировать код";
+"ui::panel::config::matter::open_commissioning_window::description" = "Чтобы продолжить, выберите {startCommissioning}. После этого Home Assistant переведет устройство в режим ввода в эксплуатацию, что позволит ему подключиться к другому контроллеру Matter.";
+"ui::panel::config::matter::open_commissioning_window::failed" = "Команда завершилась неудачно. Дополнительная информация может быть доступна в журналах.";
+"ui::panel::config::matter::open_commissioning_window::in_progress" = "Мы взаимодействуем с устройством. Это может занять некоторое время.";
+"ui::panel::config::matter::open_commissioning_window::new_code" = "Получить новый код";
+"ui::panel::config::matter::open_commissioning_window::prevent_misuse_description" = "Примечание: Не нажимайте физическую кнопку настройки на устройстве, так как это приведет к его сбросу.";
+"ui::panel::config::matter::open_commissioning_window::scan_code" = "Чтобы завершить настройку, отсканируйте QR-код с помощью приложения или введите приведенный ниже код общего доступа.";
+"ui::panel::config::matter::open_commissioning_window::scan_code_add_to_apple_home" = "Если вы используете приложение Apple Home на этом устройстве, выберите \"{button}\". В противном случае отсканируйте QR-код или введите приведенный ниже код для совместного доступа в другом приложении, чтобы завершить настройку.";
+"ui::panel::config::matter::open_commissioning_window::scan_code_share_with_app" = "Если на этом устройстве установлено другое приложение, например Google Home, выберите \"{button}\". В противном случае отсканируйте QR-код или введите приведенный ниже код доступа в этом приложении, чтобы завершить настройку.";
+"ui::panel::config::matter::open_commissioning_window::share_expired" = "Срок действия этого кода истек.";
+"ui::panel::config::matter::open_commissioning_window::share_failed" = "Не удалось предоставить доступ к устройству. Попробуйте ещё раз или закройте это диалоговое окно, чтобы получить новый код.";
+"ui::panel::config::matter::open_commissioning_window::share_with_app" = "Поделиться через приложение";
+"ui::panel::config::matter::open_commissioning_window::start_commissioning" = "Общий доступ к устройству";
+"ui::panel::config::matter::open_commissioning_window::success" = "Ваше устройство готово к добавлению на другую платформу Matter.";
+"ui::panel::config::matter::open_commissioning_window::title" = "Общий доступ к устройству";
+"ui::panel::config::matter::panel::add_device" = "Добавить устройство";
+"ui::panel::config::matter::panel::add_shared_device" = "Добавить общее устройство";
+"ui::panel::config::matter::panel::add_shared_device_action" = "Добавить";
+"ui::panel::config::matter::panel::add_shared_device_description" = "Принять устройство, предоставленное другим контроллером";
+"ui::panel::config::matter::panel::commission_device" = "Добавить вручную";
+"ui::panel::config::matter::panel::commission_device_action" = "Добавить";
+"ui::panel::config::matter::panel::commission_device_description" = "Добавьте устройство, введя его код настройки.";
+"ui::panel::config::matter::panel::device_count" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+}";
+"ui::panel::config::matter::panel::devices" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+}";
+"ui::panel::config::matter::panel::devices_offline" = "{count} не в сети";
+"ui::panel::config::matter::panel::entity_count" = "{count, plural,\
+  one {# объект}\
+  few {# объекта}\
+  many {# объектов}\
+  other {# объектов}\
+}";
+"ui::panel::config::matter::panel::mobile_app_commisioning" = "Добавить с помощью приложения-компаньона";
+"ui::panel::config::matter::panel::mobile_app_commisioning_action" = "Начать";
+"ui::panel::config::matter::panel::mobile_app_commisioning_description" = "Добавьте устройство, отсканировав его код настройки";
+"ui::panel::config::matter::panel::my_network_title" = "Моя сеть";
+"ui::panel::config::matter::panel::options_description" = "Добавление устройств и сетевые настройки";
+"ui::panel::config::matter::panel::options_title" = "Параметры";
+"ui::panel::config::matter::panel::prompts::add_shared_device::confirm" = "Одобрить устройство";
+"ui::panel::config::matter::panel::prompts::add_shared_device::input_label" = "PIN-код";
+"ui::panel::config::matter::panel::prompts::add_shared_device::title" = "Добавление общего устройства";
+"ui::panel::config::matter::panel::prompts::commission_device::confirm" = "Добавить";
+"ui::panel::config::matter::panel::prompts::commission_device::input_label" = "Код";
+"ui::panel::config::matter::panel::prompts::commission_device::title" = "Добавить устройство";
+"ui::panel::config::matter::panel::prompts::network_name::confirm" = "Продолжить";
+"ui::panel::config::matter::panel::prompts::network_name::input_label" = "Название сети";
+"ui::panel::config::matter::panel::prompts::network_name::title" = "Название сети";
+"ui::panel::config::matter::panel::prompts::passcode::confirm" = "Настроить Wi-Fi";
+"ui::panel::config::matter::panel::prompts::passcode::input_label" = "Код";
+"ui::panel::config::matter::panel::prompts::passcode::title" = "Код доступа";
+"ui::panel::config::matter::panel::prompts::set_thread::confirm" = "Установить Thread";
+"ui::panel::config::matter::panel::prompts::set_thread::input_label" = "Активный оперативный набор данных (TLV)";
+"ui::panel::config::matter::panel::prompts::set_thread::title" = "Установка учетных данных Thread";
+"ui::panel::config::matter::panel::set_thread_credentials" = "Установить учетные данные Thread";
+"ui::panel::config::matter::panel::set_thread_credentials_action" = "Установить";
+"ui::panel::config::matter::panel::set_thread_credentials_description" = "Установка активного операционного набора данных для устройств Matter";
+"ui::panel::config::matter::panel::set_wifi_credentials" = "Установить учетные данные Wi-Fi";
+"ui::panel::config::matter::panel::set_wifi_credentials_action" = "Установить";
+"ui::panel::config::matter::panel::set_wifi_credentials_description" = "Настройка учетных данных Wi-Fi для устройств Matter.";
+"ui::panel::config::matter::panel::status_offline" = "Не в сети";
+"ui::panel::config::matter::panel::status_online" = "В сети";
+"ui::panel::config::matter::panel::thread_panel" = "Настройки Thread";
+"ui::panel::config::matter::panel::thread_panel_description" = "Управление настройками сети Thread";
+"ui::panel::config::matter::ping_node::battery_device_warning" = "Обратите внимание, что это может занять некоторое время, особенно для устройств с автономным питанием. Возможно вам потребуется разбудить работающие от аккумулятора устройства перед началом проверки связи, чтобы ускорить процесс. Инструкции по выведению устройства из спящего режима смотрите в руководстве к устройству.";
+"ui::panel::config::matter::ping_node::in_progress" = "Выполняется проверка связи с устройством. Это может занять некоторое время.";
+"ui::panel::config::matter::ping_node::introduction" = "Это выполнит (на стороне сервера) пинг вашего устройства Matter по всем его (известным) IP-адресам.";
+"ui::panel::config::matter::ping_node::no_ip_found" = "Не удалось проверить связь с устройством. Для этого устройства не найдены IP-адреса.";
+"ui::panel::config::matter::ping_node::ping_complete" = "Проверка связи с устройством завершена.";
+"ui::panel::config::matter::ping_node::ping_failed" = "Не удалось проверить связь с устройством. Дополнительная информация может быть доступна в журналах.";
+"ui::panel::config::matter::ping_node::start_ping" = "Начать проверку связи";
+"ui::panel::config::matter::ping_node::title" = "Проверка связи с устройством Matter";
+"ui::panel::config::matter::reinterview_node::battery_device_warning" = "Перед повторным опросом устройства с батарейным питанием необходимо вывести из спящего режима. О том, как это сделать, вы можете узнать из инструкций к вашему устройству.";
+"ui::panel::config::matter::reinterview_node::in_progress" = "Устройство опрашивается, это может занять некоторое время.";
+"ui::panel::config::matter::reinterview_node::interview_complete" = "Опрос устройства завершен.";
+"ui::panel::config::matter::reinterview_node::interview_failed" = "Опрос устройства не удался. Дополнительная информация может быть получена в журналах.";
+"ui::panel::config::matter::reinterview_node::introduction" = "Используйте эту функцию только в том случае, если ваше устройство работает неправильно.";
+"ui::panel::config::matter::reinterview_node::run_in_background" = "Вы можете закрыть это диалоговое окно, опрос продолжится в фоновом режиме.";
+"ui::panel::config::matter::reinterview_node::start_reinterview" = "Начать повторный опрос";
+"ui::panel::config::matter::reinterview_node::title" = "Повторный опрос устройства Matter";
+"ui::panel::config::matter::visualization::area" = "Пространство";
+"ui::panel::config::matter::visualization::border_router" = "Граничный маршрутизатор";
+"ui::panel::config::matter::visualization::bridged" = "Мост";
+"ui::panel::config::matter::visualization::bridged_device" = "Устройство, подключённое через мост";
+"ui::panel::config::matter::visualization::bridged_devices" = "Устройства, подключённые через мост";
+"ui::panel::config::matter::visualization::empty" = "Данные о топологии сети пока недоступны.";
+"ui::panel::config::matter::visualization::end_device" = "Конечное устройство";
+"ui::panel::config::matter::visualization::error_loading" = "Не удалось загрузить топологию сети: {error}";
+"ui::panel::config::matter::visualization::header" = "Визуализация сети";
+"ui::panel::config::matter::visualization::hide_bridged_devices" = "Выберите, чтобы скрыть устройства, объединенные в мост";
+"ui::panel::config::matter::visualization::last_seen" = "Устройство было в сети";
+"ui::panel::config::matter::visualization::manufacturer" = "Производитель";
+"ui::panel::config::matter::visualization::model" = "Модель";
+"ui::panel::config::matter::visualization::network" = "Сеть";
+"ui::panel::config::matter::visualization::node" = "Узел {node_id}";
+"ui::panel::config::matter::visualization::node_id" = "Идентификатор узла";
+"ui::panel::config::matter::visualization::not_supported" = "Подключенный сервер Matter не поддерживает топологию сети. Обновите сервер Matter, чтобы воспользоваться этой функцией.";
+"ui::panel::config::matter::visualization::offline" = "Не в сети";
+"ui::panel::config::matter::visualization::online" = "В сети";
+"ui::panel::config::matter::visualization::refresh_topology" = "Обновить топологию";
+"ui::panel::config::matter::visualization::role" = "Роль";
+"ui::panel::config::matter::visualization::roles::ap" = "Точка доступа";
+"ui::panel::config::matter::visualization::roles::end_device" = "Конечное устройство";
+"ui::panel::config::matter::visualization::roles::leader" = "Лидер";
+"ui::panel::config::matter::visualization::roles::reed" = "Конечное устройство с возможностью маршрутизации";
+"ui::panel::config::matter::visualization::roles::router" = "Маршрутизатор";
+"ui::panel::config::matter::visualization::roles::sleepy_end_device" = "Спящее конечное устройство";
+"ui::panel::config::matter::visualization::roles::station" = "Станция";
+"ui::panel::config::matter::visualization::roles::unassigned" = "Неназначенные";
+"ui::panel::config::matter::visualization::router" = "Маршрутизатор";
+"ui::panel::config::matter::visualization::show_bridged_devices" = "Выберите, чтобы отобразить устройства, объединенные в мост";
+"ui::panel::config::matter::visualization::status" = "Статус";
+"ui::panel::config::matter::visualization::strength::medium" = "Средний";
+"ui::panel::config::matter::visualization::strength::none" = "Отсутствует";
+"ui::panel::config::matter::visualization::strength::strong" = "Сильный";
+"ui::panel::config::matter::visualization::strength::unknown" = "Неизвестно";
+"ui::panel::config::matter::visualization::strength::weak" = "Слабый";
+"ui::panel::config::matter::visualization::unknown_device" = "Неизвестное устройство";
+"ui::panel::config::matter::visualization::unknown_devices" = "Неизвестные устройства";
+"ui::panel::config::matter::visualization::via_route_table" = "Получено из таблицы маршрутизации";
+"ui::panel::config::matter::visualization::wifi_ap" = "Точка доступа Wi-Fi";
+"ui::panel::config::modbus::configured_in_yaml" = "Настроено в YAML";
+"ui::panel::config::modbus::connections" = "Подключения";
+"ui::panel::config::modbus::connections_description" = "Все интеграции, взаимодействующие с устройством Modbus, используют одно общее подключение к нему. Хаб, настроенный в YAML, поддерживает собственное подключение.";
+"ui::panel::config::modbus::loading_error" = "Не удалось загрузить подключения Modbus";
+"ui::panel::config::modbus::no_connections" = "Нет подключений Modbus";
+"ui::panel::config::modbus::no_connections_description" = "Подключение устанавливается, как только интеграции начинают взаимодействовать с устройством Modbus.";
+"ui::panel::config::modbus::state_closed" = "Закрыто";
+"ui::panel::config::modbus::state_connected" = "Подключено";
+"ui::panel::config::modbus::state_not_connected" = "Не подключено";
+"ui::panel::config::modbus::state_open" = "Открыто";
+"ui::panel::config::modbus::status_summary" = "{units, plural,\
+ one {# устройство}\
+ few {# устройства}\
+ many {# устройств}\
+ other {# устройств}\
+} на {total, plural,\
+ one {# подключении}\
+ other {# подключениях}\
+}";
+"ui::panel::config::modbus::title" = "Modbus";
+"ui::panel::config::modbus::transport::serial" = "Последовательный порт";
+"ui::panel::config::modbus::transport::tcp" = "TCP";
+"ui::panel::config::modbus::transport::udp" = "UDP";
+"ui::panel::config::modbus::units" = "{count, plural,\
+ one {Устройство {ids}}\
+ other {Устройств {ids}}\
+}";
+"ui::panel::config::modbus::view_serial_port" = "Просмотреть этот порт в разделе \"Последовательные порты\"";
+"ui::panel::config::mqtt::config_flow" = "Подключение";
+"ui::panel::config::mqtt::config_flow_description" = "Настройки подключения к брокеру";
+"ui::panel::config::mqtt::description_listen" = "Подписаться на топик";
+"ui::panel::config::mqtt::description_publish" = "Опубликовать данные";
+"ui::panel::config::mqtt::device_count" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+}";
+"ui::panel::config::mqtt::devices" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+}";
+"ui::panel::config::mqtt::entity_count" = "{count, plural,\
+  one {# объект}\
+  few {# объекта}\
+  many {# объектов}\
+  other {# объектов}\
+}";
+"ui::panel::config::mqtt::json_formatting" = "Форматировать содержимое JSON";
+"ui::panel::config::mqtt::listening_to" = "Подписано на";
+"ui::panel::config::mqtt::message_received" = "Сообщение {id} получено в {time} из {topic}:";
+"ui::panel::config::mqtt::my_network_title" = "Моя сеть";
+"ui::panel::config::mqtt::not_configured_description" = "Подключение Home Assistant к брокеру MQTT для публикации и получения сообщений.";
+"ui::panel::config::mqtt::not_configured_title" = "MQTT не настроен";
+"ui::panel::config::mqtt::option_flow" = "Настройки MQTT";
+"ui::panel::config::mqtt::option_flow_description" = "Настройка параметров обнаружения";
+"ui::panel::config::mqtt::payload" = "Значение (включая шаблоны)";
+"ui::panel::config::mqtt::publish" = "Опубликовать";
+"ui::panel::config::mqtt::qos" = "QoS";
+"ui::panel::config::mqtt::retain" = "Сохранять";
+"ui::panel::config::mqtt::set_up" = "Настройка MQTT";
+"ui::panel::config::mqtt::show_map" = "Карта сети";
+"ui::panel::config::mqtt::start_listening" = "Подписаться";
+"ui::panel::config::mqtt::status_offline" = "Не в сети";
+"ui::panel::config::mqtt::status_online" = "В сети";
+"ui::panel::config::mqtt::stop_listening" = "Отписаться";
+"ui::panel::config::mqtt::subscribe_to" = "Топик";
+"ui::panel::config::mqtt::title" = "MQTT";
+"ui::panel::config::mqtt::topic" = "Топик";
+"ui::panel::config::mqtt::visualization::artifact_device_trigger" = "Триггер устройства";
+"ui::panel::config::mqtt::visualization::artifact_tag" = "Тег";
+"ui::panel::config::mqtt::visualization::broker" = "Брокер";
+"ui::panel::config::mqtt::visualization::child_device" = "Дочернее устройство";
+"ui::panel::config::mqtt::visualization::config_view::copy_config" = "Копировать конфигурацию";
+"ui::panel::config::mqtt::visualization::config_view::copy_discovery_topic" = "Копировать топик обнаружения";
+"ui::panel::config::mqtt::visualization::config_view::device_config" = "Конфигурация устройства";
+"ui::panel::config::mqtt::visualization::config_view::device_discovery_payload" = "Данные для обнаружения устройства";
+"ui::panel::config::mqtt::visualization::config_view::device_discovery_topic" = "Топик обнаружения устройства";
+"ui::panel::config::mqtt::visualization::config_view::discovery_payload" = "Данные для обнаружения";
+"ui::panel::config::mqtt::visualization::config_view::discovery_topic" = "Топик обнаружения";
+"ui::panel::config::mqtt::visualization::config_view::entity_config" = "Конфигурация объекта";
+"ui::panel::config::mqtt::visualization::config_view::load_failed" = "Не удалось загрузить конфигурацию.";
+"ui::panel::config::mqtt::visualization::config_view::no_config" = "Для этого элемента нет известной конфигурации.";
+"ui::panel::config::mqtt::visualization::config_view::no_unique_id" = "Конфигурация не может быть показана, так как у этого объекта не указан unique_id в YAML.";
+"ui::panel::config::mqtt::visualization::config_view::origin" = "Происхождение";
+"ui::panel::config::mqtt::visualization::config_view::reconfigure_subentry" = "Перенастроить устройство";
+"ui::panel::config::mqtt::visualization::config_view::show_as_yaml" = "Показать в формате YAML";
+"ui::panel::config::mqtt::visualization::config_view::subentry_device" = "Это устройство было добавлено в веб-интерфейсе.";
+"ui::panel::config::mqtt::visualization::config_view::support" = "Поддержка";
+"ui::panel::config::mqtt::visualization::config_view::yaml_device" = "Это устройство конфигурируется в YAML-файле его объектов.";
+"ui::panel::config::mqtt::visualization::connected" = "Подключено";
+"ui::panel::config::mqtt::visualization::device" = "Устройство";
+"ui::panel::config::mqtt::visualization::disconnected" = "Отключено";
+"ui::panel::config::mqtt::visualization::entity" = "Объект";
+"ui::panel::config::mqtt::visualization::go_to_device" = "Перейти к устройству";
+"ui::panel::config::mqtt::visualization::header" = "Карта сети MQTT";
+"ui::panel::config::mqtt::visualization::last_received" = "Последнее получение";
+"ui::panel::config::mqtt::visualization::last_sent" = "Последнее отправление";
+"ui::panel::config::mqtt::visualization::no_linked_device" = "Нет связанного устройства";
+"ui::panel::config::mqtt::visualization::node_id" = "Идентификатор узла";
+"ui::panel::config::mqtt::visualization::not_loaded" = "MQTT не загружен.";
+"ui::panel::config::mqtt::visualization::not_supported" = "Эта версия Home Assistant пока не поддерживает карту MQTT.";
+"ui::panel::config::mqtt::visualization::publish_topic" = "Опубликованный топик";
+"ui::panel::config::mqtt::visualization::select_topic" = "Выберите, чтобы отображать сообщения в режиме реального времени";
+"ui::panel::config::mqtt::visualization::show_config" = "Показать конфигурацию";
+"ui::panel::config::mqtt::visualization::show_more_info" = "Показать дополнительную информацию";
+"ui::panel::config::mqtt::visualization::source" = "Источник";
+"ui::panel::config::mqtt::visualization::source_discovery" = "Другие обнаруженные";
+"ui::panel::config::mqtt::visualization::source_subentries" = "Добавлено в веб-интерфейс";
+"ui::panel::config::mqtt::visualization::source_yaml" = "YAML";
+"ui::panel::config::mqtt::visualization::state" = "Состояние";
+"ui::panel::config::mqtt::visualization::subscribe_topic" = "Подписанный топик";
+"ui::panel::config::mqtt::visualization::toggle_tree_layout" = "Деревовидная структура";
+"ui::panel::config::mqtt::visualization::topic_count" = "{count, plural,\
+  one {# топик}\
+  few {# топика}\
+  many {# топиков}\
+  other {# топиков}\
+}";
+"ui::panel::config::mqtt::visualization::topic_view::change_added" = "Добавлено";
+"ui::panel::config::mqtt::visualization::topic_view::change_changed" = "Изменено";
+"ui::panel::config::mqtt::visualization::topic_view::change_current" = "Текущее";
+"ui::panel::config::mqtt::visualization::topic_view::change_previous" = "Предыдущее";
+"ui::panel::config::mqtt::visualization::topic_view::change_removed" = "Удалено";
+"ui::panel::config::mqtt::visualization::topic_view::changes" = "Изменения по сравнению с предыдущим сообщением";
+"ui::panel::config::mqtt::visualization::topic_view::copy_payload" = "Копировать полезные данные";
+"ui::panel::config::mqtt::visualization::topic_view::listening" = "Прослушивание на уровне QoS {qos}";
+"ui::panel::config::mqtt::visualization::topic_view::live" = "В реальном времени";
+"ui::panel::config::mqtt::visualization::topic_view::messages" = "{count, plural,\
+  one {# сообщение}\
+  few {# сообщения}\
+  many {# сообщений}\
+  other {# сообщений}\
+}";
+"ui::panel::config::mqtt::visualization::topic_view::no_messages" = "Пока нет полученных сообщений. Новые сообщения будут появляться здесь в режиме реального времени.";
+"ui::panel::config::mqtt::visualization::topic_view::no_messages_sent" = "Пока нет отправленных сообщений. Новые сообщения будут появляться здесь в режиме реального времени.";
+"ui::panel::config::mqtt::visualization::topic_view::no_previous" = "Нет предыдущего сообщения, с которым можно было бы сравнить.";
+"ui::panel::config::mqtt::visualization::topic_view::not_listening" = "Не прослушивает";
+"ui::panel::config::mqtt::visualization::topic_view::payload" = "Полезные данные";
+"ui::panel::config::mqtt::visualization::topic_view::pretty_print" = "Формат JSON";
+"ui::panel::config::mqtt::visualization::topic_view::qos" = "QoS {qos}";
+"ui::panel::config::mqtt::visualization::topic_view::retained" = "Сохранено";
+"ui::panel::config::mqtt::visualization::topic_view::unchanged" = "Полезные данные не изменились.";
+"ui::panel::config::mqtt::visualization::unavailable" = "Недоступно";
+"ui::panel::config::mqtt::visualization::version" = "Версия";
+"ui::panel::config::radio_frequency::devices_count" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::radio_frequency::devices_navigation" = "Устройства";
+"ui::panel::config::radio_frequency::devices_online_summary" = "{online}/{total} устройств в сети";
+"ui::panel::config::radio_frequency::frequencies" = "Частоты";
+"ui::panel::config::radio_frequency::last_used" = "Последнее использование";
+"ui::panel::config::radio_frequency::loading_error" = "Не удалось загрузить радиочастотные устройства";
+"ui::panel::config::radio_frequency::name" = "Название";
+"ui::panel::config::radio_frequency::no_devices" = "Радиочастотные устройства не найдены";
+"ui::panel::config::radio_frequency::status_offline" = "Не в сети";
+"ui::panel::config::radio_frequency::status_online" = "В сети";
+"ui::panel::config::radio_frequency::title" = "Радиочастотные устройства";
+"ui::panel::config::radio_frequency::type" = "Тип";
+"ui::panel::config::thread::add_dataset" = "Добавить набор данных Thread";
+"ui::panel::config::thread::add_dataset_button" = "Добавить набор данных";
+"ui::panel::config::thread::add_dataset_from_tlv" = "Добавить набор данных из TLV";
+"ui::panel::config::thread::add_dataset_label" = "Оперативный набор данных TLV";
+"ui::panel::config::thread::add_open_thread_border_router" = "Добавить граничный маршрутизатор OpenThread";
+"ui::panel::config::thread::add_to_my_network" = "Добавить в предпочитаемую сеть";
+"ui::panel::config::thread::border_routers" = "{count} {count, plural,\
+  one {граничный маршрутизатор}\
+  few {граничных маршрутизатора}\
+  many {граничных маршрутизаторов}\
+  other {граничных маршрутизаторов}\
+}";
+"ui::panel::config::thread::change_channel" = "Изменить канал";
+"ui::panel::config::thread::change_channel_initiated_text" = "Смена канала начата и завершится через {delay} {delay, plural,\
+  one {минуту}\
+  few {минуты}\
+  many {минут}\
+  other {минут}\
+}.";
+"ui::panel::config::thread::change_channel_initiated_title" = "Выполняется смена канала";
+"ui::panel::config::thread::change_channel_invalid" = "Недопустимый канал";
+"ui::panel::config::thread::change_channel_label" = "Канал";
+"ui::panel::config::thread::change_channel_multiprotocol_enabled_text" = "Чтобы изменить канал, когда адаптер Thread работает в многопротокольном режиме, используйте меню настроек оборудования.";
+"ui::panel::config::thread::change_channel_multiprotocol_enabled_title" = "На адаптере Thread включен многопротокольный режим";
+"ui::panel::config::thread::change_channel_range" = "Канал должен быть в диапазоне от 11 до 26";
+"ui::panel::config::thread::change_channel_text" = "Инициирование смены канала для вашей сети Home Assistant Thread должно выполняться с осторожностью. Некоторые устройства Thread могут не перейти автоматически на новый канал, и, если новый канал будет перегружен, ваши устройства Thread могут стать временно недоступными. Некоторые устройства могут потребовать ручного повторного подключения к вашей сети Thread, прежде чем они снова появятся в Home Assistant. Это действие нельзя отменить (без выполнения другой смены канала).";
+"ui::panel::config::thread::confirm_delete_dataset" = "Удалить набор данных \"{name}\"?";
+"ui::panel::config::thread::confirm_delete_dataset_text" = "Эта сеть будет удалена из Home Assistant.";
+"ui::panel::config::thread::confirm_reset_border_router" = "Сбросить граничный маршрутизатор?";
+"ui::panel::config::thread::confirm_reset_border_router_text" = "Home Assistant создаст новую сеть Thread. Все устройства, которые в настоящее время подключены к этой сети Thread Home Assistant, необходимо будет подключить заново.";
+"ui::panel::config::thread::confirm_set_dataset_border_router" = "Перенастроить граничный маршрутизатор?";
+"ui::panel::config::thread::confirm_set_dataset_border_router_text" = "Home Assistant присоединится к существующей сети Thread. Все устройства, которые в настоящее время подключены к этой сети Home Assistant Thread, необходимо будет подключить заново.";
+"ui::panel::config::thread::default_router" = "Используется для учётных данных Android + iOS";
+"ui::panel::config::thread::default_router_not_found" = "Не удалось найти граничный маршрутизатор, используемый для получения учётных данных Android и iOS для этой сети.";
+"ui::panel::config::thread::managed_by_home_assistant" = "Управляется Home Assistant";
+"ui::panel::config::thread::more_info" = "Дополнительная информация";
+"ui::panel::config::thread::my_network" = "Предпочитаемая сеть";
+"ui::panel::config::thread::network_info::active_dataset_tlvs" = "Активные TLV-файлы набора данных";
+"ui::panel::config::thread::network_info::channel" = "Канал";
+"ui::panel::config::thread::network_info::dataset_id" = "Идентификатор набора данных";
+"ui::panel::config::thread::network_info::description" = "Просмотр сведений о канале и наборе данных";
+"ui::panel::config::thread::network_info::extended_pan_id" = "Расширенный идентификатор PAN";
+"ui::panel::config::thread::network_info::loading_otbr" = "Загрузка сведений о граничном маршрутизаторе…";
+"ui::panel::config::thread::network_info::nav_label" = "Сетевая информация {name}";
+"ui::panel::config::thread::network_info::network_name" = "Название сети";
+"ui::panel::config::thread::network_info::not_found" = "Сеть не найдена";
+"ui::panel::config::thread::network_info::otbr_url" = "URL граничного маршрутизатора OpenThread";
+"ui::panel::config::thread::network_info::pan_id" = "Идентификатор PAN";
+"ui::panel::config::thread::network_info::title" = "Информация о сети";
+"ui::panel::config::thread::no_border_routers" = "Граничные маршрутизаторы не найдены";
+"ui::panel::config::thread::no_preferred_network" = "У вас ещё нет предпочтительной сети.";
+"ui::panel::config::thread::no_preferred_router" = "Предпочтительный граничный маршрутизатор не определен";
+"ui::panel::config::thread::no_routers_otbr_network" = "Не обнаружено ни одного граничного маршрутизатора. Убедитесь, что ваш граничный маршрутизатор правильно настроен, или сбросьте его до заводских настроек.";
+"ui::panel::config::thread::operational_dataset" = "Оперативный набор данных";
+"ui::panel::config::thread::otbr_config_failed" = "Не удалось настроить граничный маршрутизатор";
+"ui::panel::config::thread::other_networks" = "Другие сети";
+"ui::panel::config::thread::reset_border_router" = "Сброс граничного маршрутизатора";
+"ui::panel::config::thread::set_default_router" = "Использовать маршрутизатор для учётных данных Android и iOS";
+"ui::panel::config::thread::thread_network_delete_credentials" = "Удалить учётные данные сети Thread";
+"ui::panel::config::thread::thread_network_make_preferred" = "Сделать предпочитаемой сетью";
+"ui::panel::config::thread::thread_network_send_credentials_ha" = "Отправить учетные данные в Home Assistant";
+"ui::panel::config::thread::thread_network_send_credentials_ha_description" = "Импортируйте учетные данные сети Thread со своего телефона в Home Assistant. Используйте эту функцию, если у вас уже настроена сеть Thread через другую платформу, например, Apple Home или Google Home.";
+"ui::panel::config::thread::thread_network_send_credentials_phone" = "Отправить учетные данные на телефон";
+"ui::panel::config::thread::thread_network_send_credentials_phone_description" = "Передайте учетные данные сети Thread на свой телефон, что позволит ему напрямую подключать новые устройства Thread к вашей сети.";
+"ui::panel::config::zha::add_device" = "Добавить устройство";
+"ui::panel::config::zha::add_device_page::discovered_text" = "Устройства отобразятся здесь после подключения.";
+"ui::panel::config::zha::add_device_page::no_devices_found" = "Устройства не подключились. Убедитесь, что они находятся в режиме сопряжения, и не переводите их в спящий режим, пока сеть открыта для подключения.";
+"ui::panel::config::zha::add_device_page::pairing_mode" = "Убедитесь, что подключаемые устройства находятся в режиме сопряжения. Чтобы узнать, как активировать режим сопряжения, ознакомьтесь с инструкциями или {documentation_link} для вашего устройства.";
+"ui::panel::config::zha::add_device_page::pairing_mode_link" = "документацией";
+"ui::panel::config::zha::add_device_page::search_again" = "Повторить";
+"ui::panel::config::zha::add_device_page::spinner" = "Ожидание подключения Zigbee устройств…";
+"ui::panel::config::zha::change_channel_dialog::change_channel" = "Изменить канал";
+"ui::panel::config::zha::change_channel_dialog::channel_auto" = "Интеллектуальный выбор";
+"ui::panel::config::zha::change_channel_dialog::channel_has_been_changed" = "Канал сети изменён";
+"ui::panel::config::zha::change_channel_dialog::description" = "Меняйте канал Zigbee только после того, как снизите помехи в диапазоне 2,4 ГГц. Например, используя USB-удлинитель разместите координатор подальше от устройств USB 3.0, SSD и источников сигнала Wi‑Fi.";
+"ui::panel::config::zha::change_channel_dialog::devices_will_rejoin" = "Со временем устройства снова подключатся к сети. Это может занять несколько минут.";
+"ui::panel::config::zha::change_channel_dialog::migration_warning" = "Миграция канала Zigbee является экспериментальной функцией и во многом зависит от поддержки со стороны устройств. Некоторые устройства могут не перейти на новый канал. Обновление всех поддерживаемых устройств может занять до часа.";
+"ui::panel::config::zha::change_channel_dialog::migration_warning_title" = "Экспериментальная функция";
+"ui::panel::config::zha::change_channel_dialog::new_channel" = "Новый канал";
+"ui::panel::config::zha::change_channel_dialog::smart_explanation" = "Когда конфигурация будет оптимизирована, рекомендуется использовать опцию \"Интеллектуальный выбор\": она сканирует все каналы Zigbee и выбирает лучший, но делает это только один раз и в дальнейшем канал не меняет.";
+"ui::panel::config::zha::change_channel_dialog::title" = "Изменение канала Zigbee";
+"ui::panel::config::zha::cluster_attributes::attributes_of_cluster" = "Атрибуты выбранного кластера";
+"ui::panel::config::zha::cluster_attributes::header" = "Атрибуты кластера";
+"ui::panel::config::zha::cluster_attributes::introduction" = "Просмотр и редактирование атрибутов кластера.";
+"ui::panel::config::zha::cluster_attributes::read_zigbee_attribute" = "Получить значение";
+"ui::panel::config::zha::cluster_attributes::write_zigbee_attribute" = "Записать значение";
+"ui::panel::config::zha::cluster_commands::commands_of_cluster" = "Команды выбранного кластера";
+"ui::panel::config::zha::cluster_commands::header" = "Команды кластера";
+"ui::panel::config::zha::cluster_commands::help_command_dropdown" = "Выберите команду для взаимодействия.";
+"ui::panel::config::zha::cluster_commands::introduction" = "Просмотр и выдача команд кластеров.";
+"ui::panel::config::zha::cluster_commands::issue_zigbee_command" = "Выдать команду Zigbee";
+"ui::panel::config::zha::clusters::change_cluster" = "Изменить кластер";
+"ui::panel::config::zha::clusters::cluster_description" = "Идентификатор конечной точки: {endpoint} · Идентификатор: {id} · Тип: {type}";
+"ui::panel::config::zha::clusters::header" = "Кластеры";
+"ui::panel::config::zha::clusters::load_failed" = "Не удалось загрузить кластеры";
+"ui::panel::config::zha::clusters::no_clusters" = "Кластеры не найдены";
+"ui::panel::config::zha::clusters::tabs::attributes" = "Атрибуты";
+"ui::panel::config::zha::clusters::tabs::commands" = "Команды";
+"ui::panel::config::zha::common::clusters" = "Кластеры";
+"ui::panel::config::zha::common::manufacturer_code_override" = "Переназначить код производителя";
+"ui::panel::config::zha::common::value" = "Значение";
+"ui::panel::config::zha::configuration_page::backup_failed" = "Не удалось создать резервную копию";
+"ui::panel::config::zha::configuration_page::backup_incomplete_text" = "Резервная копия создана, но она неполная и не может быть восстановлена. Это ограничение прошивки вашего адаптера.";
+"ui::panel::config::zha::configuration_page::backup_incomplete_title" = "Резервное копирование не завершено";
+"ui::panel::config::zha::configuration_page::backup_restore_description" = "Создайте резервную копию или восстановите данные адаптера Zigbee. Резервная копия содержит информацию только о вашей сети.";
+"ui::panel::config::zha::configuration_page::backup_restore_description_short" = "Скачайте или перенесите резервную копию сети Zigbee";
+"ui::panel::config::zha::configuration_page::backup_restore_title" = "Резервное копирование и восстановление";
+"ui::panel::config::zha::configuration_page::baudrate" = "Скорость передачи данных";
+"ui::panel::config::zha::configuration_page::change_channel" = "Изменить канал";
+"ui::panel::config::zha::configuration_page::channel_description" = "Канал Zigbee, используемый сетью.";
+"ui::panel::config::zha::configuration_page::channel_dialog::text" = "Zigbee и Thread используют один и тот же адаптер и должны использовать один общий канал. Измените канал обеих сетей, перенастроив мультипротокол в меню оборудования.";
+"ui::panel::config::zha::configuration_page::channel_dialog::title" = "Используется мультипротокольное приложение";
+"ui::panel::config::zha::configuration_page::channel_label" = "Канал";
+"ui::panel::config::zha::configuration_page::consider_unavailable_battery_description" = "Через какое время считать устройство с автономным питанием недоступным, если оно перестает отвечать";
+"ui::panel::config::zha::configuration_page::consider_unavailable_battery_label" = "Считать устройства с автономным питанием недоступными через";
+"ui::panel::config::zha::configuration_page::consider_unavailable_mains_description" = "Через какое время считать устройство с питанием от сети недоступным, если оно перестает отвечать";
+"ui::panel::config::zha::configuration_page::consider_unavailable_mains_label" = "Считать устройства с питанием от сети недоступными через";
+"ui::panel::config::zha::configuration_page::custom_seconds" = "Индивидуально";
+"ui::panel::config::zha::configuration_page::default_light_transition_description" = "Время перехода по умолчанию для изменения освещенности (в секундах)";
+"ui::panel::config::zha::configuration_page::default_light_transition_label" = "Время перехода освещения";
+"ui::panel::config::zha::configuration_page::device_count" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::zha::configuration_page::devices" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::zha::configuration_page::devices_offline" = "{count} не в сети";
+"ui::panel::config::zha::configuration_page::download_backup" = "Скачать резервную копию";
+"ui::panel::config::zha::configuration_page::download_backup_action" = "Скачать";
+"ui::panel::config::zha::configuration_page::download_backup_description" = "Сохраните конфигурацию вашей сети Zigbee в файл";
+"ui::panel::config::zha::configuration_page::enable_identify_on_join_description" = "Отображает эффект идентификации устройств при их подключении к сети";
+"ui::panel::config::zha::configuration_page::enable_identify_on_join_label" = "Идентификация при присоединении";
+"ui::panel::config::zha::configuration_page::enable_mains_startup_polling_description" = "Получение при запуске Home Assistant текущего состояния устройств, работающих от сети";
+"ui::panel::config::zha::configuration_page::enable_mains_startup_polling_label" = "Обновлять при запуске состояние устройств, работающих от сети";
+"ui::panel::config::zha::configuration_page::enhanced_light_transition_description" = "Свет плавно переходит к выбранному цвету или теплоте без кратковременной вспышки предыдущей настройки";
+"ui::panel::config::zha::configuration_page::enhanced_light_transition_label" = "Плавный переход при включении";
+"ui::panel::config::zha::configuration_page::entity_count" = "{count} {count, plural,\
+  one {объект}\
+  few {объекта}\
+  many {объектов}\
+  other {объектов}\
+}";
+"ui::panel::config::zha::configuration_page::group_count" = "{count} {count, plural,\
+  one {группа}\
+  few {группы}\
+  many {групп}\
+  other {групп}\
+}";
+"ui::panel::config::zha::configuration_page::group_members_assume_state_description" = "Состояние группового объекта оптимистично основывается на состояниях его участников";
+"ui::panel::config::zha::configuration_page::group_members_assume_state_label" = "Предполагаемое состояние группы";
+"ui::panel::config::zha::configuration_page::light_transitioning_flag_description" = "Удерживает ползунок яркости на выбранном уровне во время плавного изменения освещения, чтобы он не прыгал";
+"ui::panel::config::zha::configuration_page::light_transitioning_flag_label" = "Предотвращение скачков ползунка во время переходов";
+"ui::panel::config::zha::configuration_page::migrate_radio" = "Переход на новый адаптер";
+"ui::panel::config::zha::configuration_page::migrate_radio_action" = "Перенести";
+"ui::panel::config::zha::configuration_page::migrate_radio_description" = "Перемещение сети Zigbee на другой адаптер";
+"ui::panel::config::zha::configuration_page::my_network_title" = "Моя сеть";
+"ui::panel::config::zha::configuration_page::network_health_attention" = "{count, plural,\
+  one {# устройство требует}\
+  few {# устройства требуют}\
+  many {# устройств требуют}\
+  other {# устройств требуют}\
+} внимания";
+"ui::panel::config::zha::configuration_page::network_health_description" = "Проверка уровня сигнала и доступности ваших устройств";
+"ui::panel::config::zha::configuration_page::network_health_title" = "Работоспособность сети";
+"ui::panel::config::zha::configuration_page::network_info_description" = "Просмотр информации о канале и координаторе";
+"ui::panel::config::zha::configuration_page::network_info_title" = "Информация о сети";
+"ui::panel::config::zha::configuration_page::options_description" = "Настройка поведения устройств и тайм-ауты сети";
+"ui::panel::config::zha::configuration_page::options_title" = "Параметры";
+"ui::panel::config::zha::configuration_page::radio_type" = "Тип радиомодуля";
+"ui::panel::config::zha::configuration_page::serial_port" = "Последовательный порт";
+"ui::panel::config::zha::configuration_page::show_map" = "Карта сети";
+"ui::panel::config::zha::configuration_page::status_offline" = "Не в сети";
+"ui::panel::config::zha::configuration_page::status_online" = "В сети";
+"ui::panel::config::zha::configuration_page::status_title" = "статус";
+"ui::panel::config::zha::configuration_page::timeout_12_hours" = "12 часов{default}";
+"ui::panel::config::zha::configuration_page::timeout_1_hour" = "1 час{default}";
+"ui::panel::config::zha::configuration_page::timeout_24_hours" = "24 часа{default}";
+"ui::panel::config::zha::configuration_page::timeout_2_hours" = "2 часа{default}";
+"ui::panel::config::zha::configuration_page::timeout_30_min" = "30 минут{default}";
+"ui::panel::config::zha::configuration_page::timeout_6_hours" = "6 часов{default}";
+"ui::panel::config::zha::configuration_page::timeout_custom" = "Индивидуально";
+"ui::panel::config::zha::configuration_page::timeout_default" = "по умолчанию";
+"ui::panel::config::zha::configuration_page::update_button" = "Обновить конфигурацию";
+"ui::panel::config::zha::device_binding::bind" = "Связать";
+"ui::panel::config::zha::device_binding::header" = "Привязка устройства";
+"ui::panel::config::zha::device_binding::introduction" = "Свяжите это устройство с другим устройством Zigbee или удалите эту привязку.";
+"ui::panel::config::zha::device_binding::picker_label" = "Привязываемые устройства";
+"ui::panel::config::zha::device_binding::unbind" = "Отвязать";
+"ui::panel::config::zha::device_page::bindings_error" = "Не удалось загрузить параметры привязки";
+"ui::panel::config::zha::device_page::heading" = "Управление устройством Zigbee";
+"ui::panel::config::zha::device_page::ieee" = "IEEE";
+"ui::panel::config::zha::device_page::information" = "Информация об устройстве";
+"ui::panel::config::zha::device_page::no_bindings" = "Отсутствуют устройства и группы, доступные для привязки";
+"ui::panel::config::zha::device_page::not_found" = "Устройство Zigbee не найдено";
+"ui::panel::config::zha::device_page::nwk" = "NWK";
+"ui::panel::config::zha::device_page::src_id" = "Идентификатор источника";
+"ui::panel::config::zha::device_page::tab_descriptions::neighbors" = "Просмотр соседних Zigbee-устройств, о которых сообщает данное устройство.";
+"ui::panel::config::zha::device_page::tab_descriptions::signature" = "Просмотр необработанной подписи Zigbee для этого устройства.";
+"ui::panel::config::zha::device_page::tabs::bindings" = "Привязки";
+"ui::panel::config::zha::device_page::tabs::clusters" = "Кластеры";
+"ui::panel::config::zha::device_page::tabs::neighbors" = "Соседние узлы";
+"ui::panel::config::zha::device_page::tabs::signature" = "Подпись";
+"ui::panel::config::zha::device_pairing_card::CONFIGURED" = "Настройка завершена";
+"ui::panel::config::zha::device_pairing_card::CONFIGURED_status_text" = "Инициализация";
+"ui::panel::config::zha::device_pairing_card::INITIALIZED" = "Инициализация завершена";
+"ui::panel::config::zha::device_pairing_card::INITIALIZED_status_text" = "Устройство готово к использованию";
+"ui::panel::config::zha::device_pairing_card::INTERVIEW_COMPLETE" = "Опрос завершен";
+"ui::panel::config::zha::device_pairing_card::INTERVIEW_COMPLETE_status_text" = "Настройка";
+"ui::panel::config::zha::device_pairing_card::PAIRED" = "Найдено устройство";
+"ui::panel::config::zha::device_pairing_card::PAIRED_status_text" = "Опрос начат";
+"ui::panel::config::zha::group_binding::bind_button_help" = "Привяжите выбранную группу к выбранным кластерам устройств.";
+"ui::panel::config::zha::group_binding::bind_button_label" = "Привязать группу";
+"ui::panel::config::zha::group_binding::cluster_selection_help" = "Выберите кластеры для привязки к выбранной группе.";
+"ui::panel::config::zha::group_binding::group_picker_help" = "Выберите группу, чтобы выполнить команду привязки.";
+"ui::panel::config::zha::group_binding::group_picker_label" = "Связываемые группы";
+"ui::panel::config::zha::group_binding::header" = "Привязка групп";
+"ui::panel::config::zha::group_binding::introduction" = "Привязывайте и отвязывайте группы.";
+"ui::panel::config::zha::group_binding::unbind_button_help" = "Отвяжите выбранную группу от выбранных кластеров устройств.";
+"ui::panel::config::zha::group_binding::unbind_button_label" = "Отвязать группу";
+"ui::panel::config::zha::groups::add_group" = "Создать группу";
+"ui::panel::config::zha::groups::add_members" = "Добавить устройства";
+"ui::panel::config::zha::groups::associated_entities" = "Связанные объекты";
+"ui::panel::config::zha::groups::caption" = "Группы";
+"ui::panel::config::zha::groups::create" = "Создать группу";
+"ui::panel::config::zha::groups::create_group" = "Создать группу";
+"ui::panel::config::zha::groups::create_group_details" = "Введите необходимые данные для создания новой группы Zigbee";
+"ui::panel::config::zha::groups::creating_group" = "Создание группы";
+"ui::panel::config::zha::groups::delete" = "Удалить группу";
+"ui::panel::config::zha::groups::endpoint" = "Конечная точка";
+"ui::panel::config::zha::groups::entity_count" = "{count} объект";
+"ui::panel::config::zha::groups::entity_count_plural" = "{count} объектов";
+"ui::panel::config::zha::groups::group_details" = "Здесь приведена вся доступная информация о выбранной группе Zigbee.";
+"ui::panel::config::zha::groups::group_id" = "Идентификатор группы";
+"ui::panel::config::zha::groups::group_id_placeholder" = "Идентификатор группы (необязательно)";
+"ui::panel::config::zha::groups::group_info" = "Информация о группе";
+"ui::panel::config::zha::groups::group_name_placeholder" = "Название группы";
+"ui::panel::config::zha::groups::group_not_found" = "Группа не найдена!";
+"ui::panel::config::zha::groups::groups" = "Группы";
+"ui::panel::config::zha::groups::load_failed" = "При загрузке групп произошла неизвестная ошибка.";
+"ui::panel::config::zha::groups::members" = "Устройства";
+"ui::panel::config::zha::groups::no_associated_entities" = "У этой конечной точки нет связанных объектов";
+"ui::panel::config::zha::groups::no_devices_found" = "Устройства не найдены";
+"ui::panel::config::zha::groups::no_devices_to_add" = "Нет устройств для добавления";
+"ui::panel::config::zha::groups::no_entities" = "Нет объектов";
+"ui::panel::config::zha::groups::no_members" = "В этой группе нет устройств";
+"ui::panel::config::zha::groups::open_device" = "Открыть устройство";
+"ui::panel::config::zha::groups::remove_members" = "Удалить устройства";
+"ui::panel::config::zha::groups::removing_members" = "Удаление устройств";
+"ui::panel::config::zha::neighbors::depth" = "Глубина";
+"ui::panel::config::zha::neighbors::load_failed" = "Не удалось загрузить соседние узлы";
+"ui::panel::config::zha::neighbors::lqi" = "LQI";
+"ui::panel::config::zha::neighbors::name" = "Название";
+"ui::panel::config::zha::neighbors::no_neighbors" = "Соседние узлы не найдены";
+"ui::panel::config::zha::neighbors::relationship" = "Отношение";
+"ui::panel::config::zha::network::caption" = "Zigbee";
+"ui::panel::config::zha::network_health::attention_title" = "{count, plural,\
+  one {# устройство требует}\
+  few {# устройства требуют}\
+  many {# устройств требуют}\
+  other {# устройств требуют}\
+} внимания";
+"ui::panel::config::zha::network_health::joined" = "присоединилось {time}";
+"ui::panel::config::zha::network_health::last_seen" = "последнее появление {time}";
+"ui::panel::config::zha::network_health::loading_error" = "Не удалось загрузить список устройств";
+"ui::panel::config::zha::network_health::low_battery" = "Низкий заряд батареи";
+"ui::panel::config::zha::network_health::low_battery_advice" = "Замените батарею до того, как устройство выключится.";
+"ui::panel::config::zha::network_health::low_battery_count" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+} с разряженной батареей";
+"ui::panel::config::zha::network_health::low_battery_tip" = "Уровень заряда может резко снизиться. Слабый сигнал ускоряет разряд батареи.";
+"ui::panel::config::zha::network_health::lqi_value" = "LQI {lqi}";
+"ui::panel::config::zha::network_health::network_title" = "Ваша сеть Zigbee";
+"ui::panel::config::zha::network_health::no_devices" = "Нет устройств";
+"ui::panel::config::zha::network_health::offline" = "Не в сети";
+"ui::panel::config::zha::network_health::power_battery" = "батарея";
+"ui::panel::config::zha::network_health::power_mains" = "электросеть";
+"ui::panel::config::zha::network_health::setup_unfinished" = "Настройка не завершена";
+"ui::panel::config::zha::network_health::show_map" = "Карта сети";
+"ui::panel::config::zha::network_health::signal_fair" = "{count} удовлетворительный";
+"ui::panel::config::zha::network_health::signal_offline" = "{count} не в сети";
+"ui::panel::config::zha::network_health::signal_strong" = "{count} сильный";
+"ui::panel::config::zha::network_health::signal_weak" = "{count} слабый";
+"ui::panel::config::zha::network_health::snapshot" = "Снимок состояния вашей сети Zigbee. Уровень сигнала часто меняется, поэтому однократное появление слабого сигнала не является проблемой.";
+"ui::panel::config::zha::network_health::title" = "Работоспособность сети";
+"ui::panel::config::zha::network_health::updated" = "Обновлено {relative_time}";
+"ui::panel::config::zha::network_health::via_router" = "через {router}";
+"ui::panel::config::zha::network_health::weak_signal" = "Слабый сигнал";
+"ui::panel::config::zha::network_health::weak_signal_advice" = "Обычно это безвредно. Поможет устройство, установленное между ними и подключённое к электросети.";
+"ui::panel::config::zha::network_health::weak_signal_count" = "{count, plural,\
+  one {# устройство}\
+  few {# устройства}\
+  many {# устройств}\
+  other {# устройств}\
+} со слабым сигналом";
+"ui::panel::config::zha::network_health::weak_signal_tip" = "Как правило, это не представляет опасности. Устройство с питанием от электросети, установленное между устройством со слабым сигналом и его роутером, стабилизирует соединение.";
+"ui::panel::config::zha::network_health::worth_a_look" = "Стоит взглянуть";
+"ui::panel::config::zha::visualization::area" = "Пространство";
+"ui::panel::config::zha::visualization::caption" = "Визуализация";
+"ui::panel::config::zha::visualization::coordinator" = "Координатор";
+"ui::panel::config::zha::visualization::device" = "Устройство";
+"ui::panel::config::zha::visualization::device_not_in_db" = "Устройство отсутствует в 'zigbee.db'";
+"ui::panel::config::zha::visualization::device_type" = "Тип устройства";
+"ui::panel::config::zha::visualization::end_device" = "Конечное устройство";
+"ui::panel::config::zha::visualization::green_power" = "Green Power";
+"ui::panel::config::zha::visualization::header" = "Визуализация сети Zigbee";
+"ui::panel::config::zha::visualization::offline" = "Не в сети";
+"ui::panel::config::zha::visualization::refresh_topology" = "Обновить топологию";
+"ui::panel::config::zha::visualization::router" = "Маршрутизатор";
+"ui::panel::config::zha::visualization::unknown_parent" = "Неизвестное родительское устройство";
+"ui::panel::config::zwave_js::add_node::add_device_failed" = "Не удалось добавить устройство";
+"ui::panel::config::zwave_js::add_node::added_insecure::added_insecurely_text" = "Устройство {deviceName} добавлено без безопасного включения. Вы по-прежнему можете использовать свое устройство.";
+"ui::panel::config::zwave_js::add_node::added_insecure::text" = "Устройство {name} добавлено в вашу сеть Z-Wave.";
+"ui::panel::config::zwave_js::add_node::added_insecure::title" = "Устройство добавлено небезопасным способом";
+"ui::panel::config::zwave_js::add_node::added_insecure::try_again_text" = "Вы можете повторить попытку, удалив устройство и добавив его снова.";
+"ui::panel::config::zwave_js::add_node::added_insecure::view_device" = "Просмотреть устройство";
+"ui::panel::config::zwave_js::add_node::check_logs" = "Проверьте журналы для получения дополнительной информации.";
+"ui::panel::config::zwave_js::add_node::choose_inclusion_strategy" = "Как вы хотите добавить свое устройство";
+"ui::panel::config::zwave_js::add_node::configure_device::add_device" = "Добавить устройство";
+"ui::panel::config::zwave_js::add_node::configure_device::choose_network_type" = "Выберите тип сети";
+"ui::panel::config::zwave_js::add_node::configure_device::device_area" = "Пространство";
+"ui::panel::config::zwave_js::add_node::configure_device::device_name" = "Название";
+"ui::panel::config::zwave_js::add_node::configure_device::long_range_description" = "Прямое подключение к Home Assistant для расширенного покрытия без использования ячеистой сети.";
+"ui::panel::config::zwave_js::add_node::configure_device::mesh_description" = "Устройства ретранслируют сигналы друг другу, повышая покрытие и надежность.";
+"ui::panel::config::zwave_js::add_node::configure_device::mesh_label" = "Ячеистая сеть";
+"ui::panel::config::zwave_js::add_node::configure_device::save_device_failed" = "Не удалось сохранить информацию о новом устройстве";
+"ui::panel::config::zwave_js::add_node::configure_device::title" = "Добавить устройство";
+"ui::panel::config::zwave_js::add_node::follow_device_instructions" = "Следуйте инструкциям, прилагаемым к вашему устройству, чтобы перевести его в режим сопряжения (иногда называемый \"режимом включения\")";
+"ui::panel::config::zwave_js::add_node::getting_device_information" = "Получение информации об устройстве";
+"ui::panel::config::zwave_js::add_node::grant_security_classes::description" = "Устройство запросило следующие классы безопасности";
+"ui::panel::config::zwave_js::add_node::grant_security_classes::title" = "Классы безопасности";
+"ui::panel::config::zwave_js::add_node::inclusion_failed" = "Не удалось добавить устройство.";
+"ui::panel::config::zwave_js::add_node::qr::invalid_code" = "Неверный QR-код ({code})";
+"ui::panel::config::zwave_js::add_node::qr::manual::placeholder" = "Код";
+"ui::panel::config::zwave_js::add_node::qr::manual::text" = "Вы можете отсканировать QR-код другим QR-сканером и вставить его сюда.";
+"ui::panel::config::zwave_js::add_node::qr::manual::title" = "Ввод QR-кода вручную";
+"ui::panel::config::zwave_js::add_node::qr::other_add_options" = "Другие варианты добавления";
+"ui::panel::config::zwave_js::add_node::qr::scan_code" = "Сканирование QR-кода";
+"ui::panel::config::zwave_js::add_node::qr::unsupported_code" = "Этот QR-код не поддерживается \"{code}\"";
+"ui::panel::config::zwave_js::add_node::saving_device" = "Сохранение устройства";
+"ui::panel::config::zwave_js::add_node::searching_devices" = "Поиск устройств";
+"ui::panel::config::zwave_js::add_node::security_options" = "Параметры безопасности";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_manual" = "Ввод QR-кода вручную";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_manual_description" = "Вы можете отсканировать QR-код другим QR-сканером и вставить его.";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_webcam" = "Сканирование QR-кода с помощью камеры";
+"ui::panel::config::zwave_js::add_node::select_method::qr_code_webcam_description" = "Найдите и отсканируйте код на своем устройстве.";
+"ui::panel::config::zwave_js::add_node::select_method::search_device" = "Поиск устройства";
+"ui::panel::config::zwave_js::add_node::select_method::search_device_description" = "Используйте эту опцию, чтобы вручную подключить устройство, не имеющее QR-кода SmartStart.";
+"ui::panel::config::zwave_js::add_node::select_strategy::default_description" = "Требует взаимодействия с пользователем во время включения. Быстро и безопасно с S2 при поддержке. Позволяет вручную выбирать, какие ключи безопасности следует предоставить. При необходимости можно вернуться к устаревшему S0 или отсутствию шифрования.";
+"ui::panel::config::zwave_js::add_node::select_strategy::default_label" = "Безопасная, если это возможно";
+"ui::panel::config::zwave_js::add_node::select_strategy::inclusion_strategy" = "Стратегия включения: {strategy}";
+"ui::panel::config::zwave_js::add_node::select_strategy::insecure_description" = "Не использует шифрование.";
+"ui::panel::config::zwave_js::add_node::select_strategy::insecure_label" = "Небезопасная";
+"ui::panel::config::zwave_js::add_node::select_strategy::s0_description" = "Использует старую систему безопасности S0, которая безопасна, но медленна из-за большого количества накладных расходов. Позволяет безопасно включать устройства с поддержкой S2, которые не могут быть включены в S2.";
+"ui::panel::config::zwave_js::add_node::select_strategy::s0_label" = "Устаревшая безопасная";
+"ui::panel::config::zwave_js::add_node::select_strategy::title" = "Выбор стратегии безопасности";
+"ui::panel::config::zwave_js::add_node::specific_device::add_another_z_wave_device" = "Добавить еще одно устройство Z-Wave";
+"ui::panel::config::zwave_js::add_node::specific_device::close_description" = "Можете закрыть эту страницу, процесс продолжится в фоновом режиме.";
+"ui::panel::config::zwave_js::add_node::specific_device::title" = "Поиск устройства";
+"ui::panel::config::zwave_js::add_node::specific_device::turn_on_device" = "Включите устройство.";
+"ui::panel::config::zwave_js::add_node::specific_device::turn_on_device_description" = "Если устройство уже включено, возможно, потребуется выключить и включить его снова. Обратитесь к руководству по устройству, если вы не уверены.";
+"ui::panel::config::zwave_js::add_node::timeout_error" = "Устройство не найдено после {minutes} минут. Проверьте устройство и попробуйте еще раз.";
+"ui::panel::config::zwave_js::add_node::title" = "Добавить устройство Z-Wave";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::placeholder" = "PIN-код";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::text" = "Найдите ключ на своем устройстве или в инструкции и введите 5-значный PIN-код.";
+"ui::panel::config::zwave_js::add_node::validate_dsk_pin::title" = "Проверка ключа";
+"ui::panel::config::zwave_js::common::add_node" = "Добавить устройство";
+"ui::panel::config::zwave_js::common::back" = "Назад";
+"ui::panel::config::zwave_js::common::cancel_inclusion_exclusion" = "Остановить поиск";
+"ui::panel::config::zwave_js::common::home_id" = "Идентификатор дома";
+"ui::panel::config::zwave_js::common::in_progress_inclusion_exclusion" = "Z-Wave выполняет поиск устройств";
+"ui::panel::config::zwave_js::common::network" = "Сеть";
+"ui::panel::config::zwave_js::common::node_id" = "Идентификатор устройства";
+"ui::panel::config::zwave_js::common::rebuild_network_routes" = "Обнаружить и назначить новые маршруты";
+"ui::panel::config::zwave_js::common::remove_a_node" = "Удалить устройство";
+"ui::panel::config::zwave_js::common::remove_node" = "Удалить постороннее устройство";
+"ui::panel::config::zwave_js::common::source" = "Источник";
+"ui::panel::config::zwave_js::credentials::confirm_delete_all_users" = "Вы уверены, что хотите удалить всех пользователей? Все учетные данные также будут удалены. Это невозможно отменить.";
+"ui::panel::config::zwave_js::credentials::confirm_delete_user" = "Вы уверены, что хотите удалить пользователя {name}? Все учетные данные этого пользователя также будут удалены.";
+"ui::panel::config::zwave_js::credentials::credential_data::password" = "Пароль";
+"ui::panel::config::zwave_js::credentials::credential_data::pin_code" = "PIN-код";
+"ui::panel::config::zwave_js::credentials::credential_data::placeholder" = "{min}-{max} символов";
+"ui::panel::config::zwave_js::credentials::credential_data::placeholder_pin" = "{min}-{max} цифр";
+"ui::panel::config::zwave_js::credentials::credential_data::type" = "Тип учетных данных";
+"ui::panel::config::zwave_js::credentials::credential_types::password" = "Пароль";
+"ui::panel::config::zwave_js::credentials::credential_types::pin_code" = "PIN-код";
+"ui::panel::config::zwave_js::credentials::dialog_title" = "Управление доступом";
+"ui::panel::config::zwave_js::credentials::errors::add_user_failed" = "Не удалось добавить пользователя. {message}.";
+"ui::panel::config::zwave_js::credentials::errors::credential_length" = "Учетные данные должны состоять из {min}-{max} символов.";
+"ui::panel::config::zwave_js::credentials::errors::credential_required" = "Введите значение учетных данных.";
+"ui::panel::config::zwave_js::credentials::errors::empty_response" = "Устройство не ответило. Пожалуйста, попробуйте еще раз.";
+"ui::panel::config::zwave_js::credentials::errors::load_failed" = "Не удалось загрузить информацию об учетных данных.";
+"ui::panel::config::zwave_js::credentials::errors::name_required" = "Введите имя этого пользователя.";
+"ui::panel::config::zwave_js::credentials::errors::no_compatible_credential_types" = "Это устройство не поддерживает типы учетных данных, которыми можно управлять здесь.";
+"ui::panel::config::zwave_js::credentials::errors::no_compatible_user_types" = "На этом устройстве нет типов пользователей, которыми можно было бы здесь управлять. Новые пользователи не могут быть добавлены.";
+"ui::panel::config::zwave_js::credentials::errors::no_user_management" = "Это устройство не поддерживает управление пользователями. Здесь нельзя управлять пользователями и учётными данными.";
+"ui::panel::config::zwave_js::credentials::errors::pin_digits_only" = "PIN-код должен содержать только цифры.";
+"ui::panel::config::zwave_js::credentials::errors::save_failed" = "Не удалось сохранить изменения";
+"ui::panel::config::zwave_js::credentials::manage" = "Управление доступом";
+"ui::panel::config::zwave_js::credentials::users::add" = "Добавить пользователя";
+"ui::panel::config::zwave_js::credentials::users::credential_count" = "{count, plural,\
+  one {# учетные данные}\
+  other {# учетных данных}\
+}";
+"ui::panel::config::zwave_js::credentials::users::delete" = "Удалить пользователя";
+"ui::panel::config::zwave_js::credentials::users::delete_all" = "Удалить всех пользователей";
+"ui::panel::config::zwave_js::credentials::users::edit" = "Редактировать пользователя";
+"ui::panel::config::zwave_js::credentials::users::name" = "Имя";
+"ui::panel::config::zwave_js::credentials::users::no_users" = "Нет настроенных пользователей";
+"ui::panel::config::zwave_js::credentials::users::title" = "Пользователи";
+"ui::panel::config::zwave_js::credentials::users::type" = "Тип";
+"ui::panel::config::zwave_js::credentials::users::unnamed_user" = "Пользователь {index}";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::description" = "Может открыть замок один раз, отключается после первого использования";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::label" = "Одноразовый";
+"ui::panel::config::zwave_js::credentials::users::user_types::duress::description" = "Может открыть замок, но посылает сигнал тревоги на хаб";
+"ui::panel::config::zwave_js::credentials::users::user_types::duress::label" = "Принуждение";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::description" = "Может управлять замком. При первом использовании доступ отключается через некоторое время.";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::label" = "Истекающий";
+"ui::panel::config::zwave_js::credentials::users::user_types::general::description" = "Может управлять замком";
+"ui::panel::config::zwave_js::credentials::users::user_types::general::label" = "Общие";
+"ui::panel::config::zwave_js::credentials::users::user_types::non_access::description" = "Распознается, но не может открыть замок (только отправляются события)";
+"ui::panel::config::zwave_js::credentials::users::user_types::non_access::label" = "Без доступа";
+"ui::panel::config::zwave_js::credentials::users::user_types::programming::description" = "Может программировать устройство, управлять пользователями и замком.";
+"ui::panel::config::zwave_js::credentials::users::user_types::programming::label" = "Программирование";
+"ui::panel::config::zwave_js::credentials::users::user_types::remote_only::description" = "Может управлять замком только дистанционно";
+"ui::panel::config::zwave_js::credentials::users::user_types::remote_only::label" = "Только удаленный доступ";
+"ui::panel::config::zwave_js::dashboard::analytics_description" = "Отправка анонимной телеметрии и статистики Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::analytics_off" = "Выключено";
+"ui::panel::config::zwave_js::dashboard::analytics_on" = "Включено";
+"ui::panel::config::zwave_js::dashboard::analytics_title" = "Аналитика";
+"ui::panel::config::zwave_js::dashboard::data_collection::documentation_link" = "документации по сбору данных Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::data_collection::info" = "Разрешить передачу анонимной телеметрии и статистики в организацию Z-Wave JS. Эти данные будут использоваться для оптимизации разработки и улучшения пользовательского опыта. Информацию о том, какие данные собираются и как они используются, включая пример собранных данных, можно найти в {documentation_link}.";
+"ui::panel::config::zwave_js::dashboard::data_collection::title" = "Аналитика Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::data_collection::toggle_description" = "Отправка анонимной телеметрии и статистики Z-Wave JS";
+"ui::panel::config::zwave_js::dashboard::data_collection::toggle_title" = "Представление данных";
+"ui::panel::config::zwave_js::dashboard::device_count" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::zwave_js::dashboard::devices" = "{count} {count, plural,\
+  one {устройство}\
+  few {устройства}\
+  many {устройств}\
+  other {устройств}\
+}";
+"ui::panel::config::zwave_js::dashboard::devices_offline" = "{count} не в сети";
+"ui::panel::config::zwave_js::dashboard::driver_version" = "Версия драйвера";
+"ui::panel::config::zwave_js::dashboard::entity_count" = "{count} {count, plural,\
+  one {объект}\
+  few {объекта}\
+  many {объектов}\
+  other {объектов}\
+}";
+"ui::panel::config::zwave_js::dashboard::home_id" = "Идентификатор дома";
+"ui::panel::config::zwave_js::dashboard::logs_description" = "Просмотр и скачивание журналов Z-Wave";
+"ui::panel::config::zwave_js::dashboard::network_card_title" = "Моя сеть";
+"ui::panel::config::zwave_js::dashboard::network_info_description" = "Просмотр сведений о драйвере, сервере, идентификаторе дома и регионе радиочастотного диапазона";
+"ui::panel::config::zwave_js::dashboard::network_info_title" = "Информация о сети";
+"ui::panel::config::zwave_js::dashboard::not_included" = "{count} не включено";
+"ui::panel::config::zwave_js::dashboard::not_ready" = "{count} не готово";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::backup_failed" = "Не удалось скачать резервную копию.";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::creating" = "Создание резервной копии";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_action" = "Скачать";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_backup" = "Скачать резервную копию";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::download_backup_description" = "Создание и скачивание резервной копии адаптера Z-Wave";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate" = "Переход на новый адаптер";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_action" = "Перенести";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_description" = "Перемещение сети Z-Wave на другой адаптер";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_action" = "Восстановить";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup" = "Восстановить из резервной копии";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup_description" = "Восстановление из ранее загруженной резервной копии адаптера Z-Wave";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_complete" = "Резервная копия восстановлена";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restore_failed" = "Не удалось восстановить резервную копию.";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::restoring" = "Восстановление резервной копии";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::title" = "Резервное копирование и восстановление";
+"ui::panel::config::zwave_js::dashboard::options_description" = "Управление сетевыми маршрутами и удаление устройств.";
+"ui::panel::config::zwave_js::dashboard::options_title" = "Параметры";
+"ui::panel::config::zwave_js::dashboard::provisioned_count" = "{count} {count, plural,\
+  one {подготовленное устройство}\
+  few {подготовленных устройства}\
+  many {подготовленных устройств}\
+  other {подготовленных устройств}\
+}";
+"ui::panel::config::zwave_js::dashboard::provisioned_devices" = "Подготовленные устройства";
+"ui::panel::config::zwave_js::dashboard::rebuild_routes_action" = "Восстановить";
+"ui::panel::config::zwave_js::dashboard::rebuild_routes_description" = "Перестройка маршрутов создает большой трафик и может снизить производительность на время от нескольких минут до нескольких часов";
+"ui::panel::config::zwave_js::dashboard::remove_node_action" = "Удалить";
+"ui::panel::config::zwave_js::dashboard::remove_node_description" = "Полезно, когда устройство застряло в другой сети и должно быть исключено, прежде чем его можно будет снова подключить.";
+"ui::panel::config::zwave_js::dashboard::rf_region" = "РЧ регион";
+"ui::panel::config::zwave_js::dashboard::server_url" = "URL-адрес сервера";
+"ui::panel::config::zwave_js::dashboard::server_version" = "Версия сервера";
+"ui::panel::config::zwave_js::dashboard::show_map" = "Карта сети";
+"ui::panel::config::zwave_js::dashboard::statistics::can::label" = "CAN";
+"ui::panel::config::zwave_js::dashboard::statistics::can::tooltip" = "Количество коллизий при отправке сообщения адаптеру";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_rx::label" = "Отклонённые RX сообщения";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_rx::tooltip" = "Количество исходящих сообщений, которые были отклонены из-за невозможности их отправки";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_tx::label" = "Отклонённые TX сообщения";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_dropped_tx::tooltip" = "Количество сообщений от адаптера, которые были отклонены хостом";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_rx::label" = "RX сообщения";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_rx::tooltip" = "Количество сообщений, успешно полученных адаптером";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_tx::label" = "TX сообщения";
+"ui::panel::config::zwave_js::dashboard::statistics::messages_tx::tooltip" = "Количество сообщений, успешно отправленных на адаптер";
+"ui::panel::config::zwave_js::dashboard::statistics::nak::label" = "NAK";
+"ui::panel::config::zwave_js::dashboard::statistics::nak::tooltip" = "Количество сообщений, которые адаптер не принял";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_ack::label" = "Тайм-аут ACK";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_ack::tooltip" = "Количество попыток передачи, при которых адаптер не получил ACK";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_callback::label" = "Тайм-аут обратного вызова";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_callback::tooltip" = "Количество попыток передачи, при которых обратный вызов адаптера не пришел вовремя";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_response::label" = "Тайм-аут ответа";
+"ui::panel::config::zwave_js::dashboard::statistics::timeout_response::tooltip" = "Количество попыток передачи, при которых ответ адаптера не пришел вовремя";
+"ui::panel::config::zwave_js::dashboard::statistics::title" = "Статистика адаптера";
+"ui::panel::config::zwave_js::dashboard::statistics_description" = "Просмотр статистики адаптеров и сетевых соединений";
+"ui::panel::config::zwave_js::dashboard::visualization_description" = "Визуализация топологии сети и соединений устройств";
+"ui::panel::config::zwave_js::device_info::custom_device_config" = "Это устройство использует пользовательский файл конфигурации устройства, не предоставляемый Z-Wave JS. Если вы хотите использовать конфигурацию устройства по умолчанию, предоставляемую Z-Wave JS, удалите файл пользовательской конфигурации устройства из папки, из которой считывает Z-Wave JS.";
+"ui::panel::config::zwave_js::device_info::device_config" = "Настроить";
+"ui::panel::config::zwave_js::device_info::hard_reset_controller" = "Сброс к заводским настройкам";
+"ui::panel::config::zwave_js::device_info::highest_security" = "Высочайшая безопасность";
+"ui::panel::config::zwave_js::device_info::node_id" = "Идентификатор";
+"ui::panel::config::zwave_js::device_info::node_ready" = "Готово к работе";
+"ui::panel::config::zwave_js::device_info::node_statistics" = "Статистика";
+"ui::panel::config::zwave_js::device_info::rebuild_routes" = "Перестроить маршруты";
+"ui::panel::config::zwave_js::device_info::refresh_values" = "Обновить значения";
+"ui::panel::config::zwave_js::device_info::reinterview_device" = "Повторный опрос";
+"ui::panel::config::zwave_js::device_info::unknown" = "Неизвестно";
+"ui::panel::config::zwave_js::device_info::update_firmware" = "Обновить";
+"ui::panel::config::zwave_js::device_info::zwave_info" = "Информация о Z-Wave";
+"ui::panel::config::zwave_js::device_info::zwave_plus" = "Z-Wave Plus";
+"ui::panel::config::zwave_js::device_info::zwave_plus_version" = "Версия {version}";
+"ui::panel::config::zwave_js::hard_reset_controller::Done::body" = "Ваш адаптер был сброшен до заводских настроек и перезапущен! Теперь вы можете закрыть это диалоговое окно.";
+"ui::panel::config::zwave_js::hard_reset_controller::Done::title" = "Сброс настроек адаптера завершен";
+"ui::panel::config::zwave_js::hard_reset_controller::InProgress::body" = "Выполняется сброс и перезапуск адаптера. Дождитесь завершения процесса, прежде чем закрыть это диалоговое окно";
+"ui::panel::config::zwave_js::hard_reset_controller::InProgress::title" = "Сброс настроек адаптера";
+"ui::panel::config::zwave_js::hard_reset_controller::NotStarted::body" = "Если вы решите продолжить, то сбросите адаптер к заводским настройкам. В результате адаптер забудет все устройства, с которыми он сопряжен, а все устройства Z-Wave для этой сети будут удалены из Home Assistant. Если после сброса настроек адаптера с ним все еще будут сопряжены какие-либо устройства, то перед повторным сопряжением им придется пройти процедуру исключения. Вы хотите продолжить?";
+"ui::panel::config::zwave_js::hard_reset_controller::NotStarted::title" = "Сброс адаптера к заводским настройкам";
+"ui::panel::config::zwave_js::hard_reset_controller::confirmation" = "Это действие невозможно отменить, если у вас нет резервной копии настроек вашего адаптера.";
+"ui::panel::config::zwave_js::logs::caption" = "Журналы";
+"ui::panel::config::zwave_js::logs::download_logs" = "Скачать журналы";
+"ui::panel::config::zwave_js::logs::log_level" = "Уровень";
+"ui::panel::config::zwave_js::logs::log_level_changed" = "Уровень журнала изменен на: {level}";
+"ui::panel::config::zwave_js::logs::subscribed_to_logs" = "Подписано на сообщения журнала Z-Wave…";
+"ui::panel::config::zwave_js::logs::title" = "Журналы Z-Wave";
+"ui::panel::config::zwave_js::navigation::general" = "Z-Wave";
+"ui::panel::config::zwave_js::navigation::logs" = "Журналы";
+"ui::panel::config::zwave_js::navigation::statistics" = "Статистика";
+"ui::panel::config::zwave_js::navigation::visualization" = "Визуализация сети Z-Wave";
+"ui::panel::config::zwave_js::network_status::offline" = "Не в сети";
+"ui::panel::config::zwave_js::network_status::offline_named" = "{name} не в сети";
+"ui::panel::config::zwave_js::network_status::online" = "В сети";
+"ui::panel::config::zwave_js::network_status::online_named" = "{name} в сети";
+"ui::panel::config::zwave_js::node_config::attribution" = "Параметры конфигурации устройства и описания предоставлены {device_database}";
+"ui::panel::config::zwave_js::node_config::battery_device_notice" = "Чтобы обновить конфигурацию устройства с питанием от батареи, оно должно находиться в активном состоянии. Обратитесь к руководству вашего устройства для получения инструкций о том, как вывести его из спящего режима.";
+"ui::panel::config::zwave_js::node_config::between_min_max" = "Между {min} и {max}";
+"ui::panel::config::zwave_js::node_config::bitfield" = "Битовое поле";
+"ui::panel::config::zwave_js::node_config::bitmask" = "Битовая маска";
+"ui::panel::config::zwave_js::node_config::custom_config" = "Пользовательская конфигурация";
+"ui::panel::config::zwave_js::node_config::custom_config_description" = "В этом разделе можно получить/установить пользовательские параметры конфигурации устройства. Это полезно при работе с устройствами, которые поддерживаются не полностью.";
+"ui::panel::config::zwave_js::node_config::default" = "По умолчанию";
+"ui::panel::config::zwave_js::node_config::endpoint" = "Конечная точка {endpoint}";
+"ui::panel::config::zwave_js::node_config::enumerated" = "Перечисленные";
+"ui::panel::config::zwave_js::node_config::error_device_not_found" = "Устройство не найдено.";
+"ui::panel::config::zwave_js::node_config::error_not_in_range" = "Значение должно находиться в диапазоне от {min} до {max}";
+"ui::panel::config::zwave_js::node_config::error_not_numeric" = "Значение должно быть числом";
+"ui::panel::config::zwave_js::node_config::error_required" = "{entity} требуется";
+"ui::panel::config::zwave_js::node_config::format" = "Формат";
+"ui::panel::config::zwave_js::node_config::get_value" = "Получить значение";
+"ui::panel::config::zwave_js::node_config::header" = "Настройки устройства Z-Wave";
+"ui::panel::config::zwave_js::node_config::introduction" = "Настройка параметров конфигурации выбранного устройства.";
+"ui::panel::config::zwave_js::node_config::parameter" = "Параметр";
+"ui::panel::config::zwave_js::node_config::parameter_is_read_only" = "Этот параметр доступен только для чтения.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::button_label" = "Сбросить до конфигурации по умолчанию";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::cancel" = "Отмена";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::reset" = "Сбросить";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text" = "Все параметры устройства будут сброшены до значений по умолчанию.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_error" = "Что-то пошло не так при сбросе устройства к его значениям по умолчанию. Пожалуйста, проверьте журналы!";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_loading" = "Сброс в процессе…";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::text_success" = "Конфигурация устройства была сброшена до значений по умолчанию.";
+"ui::panel::config::zwave_js::node_config::reset_to_default::dialog::title" = "Сброс до значений по умолчанию";
+"ui::panel::config::zwave_js::node_config::set_param_accepted" = "Параметр обновлен";
+"ui::panel::config::zwave_js::node_config::set_param_error" = "Произошла ошибка";
+"ui::panel::config::zwave_js::node_config::set_param_queued" = "Изменение параметра поставлено в очередь и будет обновлено, когда устройство выйдет из спящего режима";
+"ui::panel::config::zwave_js::node_config::set_value" = "Установить значение";
+"ui::panel::config::zwave_js::node_config::signed" = "Число со знаком";
+"ui::panel::config::zwave_js::node_config::size" = "Размер";
+"ui::panel::config::zwave_js::node_config::unsigned" = "Число без знака";
+"ui::panel::config::zwave_js::node_config::value" = "Значение";
+"ui::panel::config::zwave_js::node_config::zwave_js_device_database" = "базой данных устройств Z-Wave JS";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_rx::label" = "Отклонённые RX команды";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_rx::tooltip" = "# команд от узла, которые были отклонены хостом";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_tx::label" = "Отклонённые TX команды";
+"ui::panel::config::zwave_js::node_statistics::commands_dropped_tx::tooltip" = "# исходящих команд, которые были отклонены из-за невозможности их отправки";
+"ui::panel::config::zwave_js::node_statistics::commands_rx::label" = "RX команды";
+"ui::panel::config::zwave_js::node_statistics::commands_rx::tooltip" = "# команд, полученных от узла, включая ответы на отправленные команды";
+"ui::panel::config::zwave_js::node_statistics::commands_tx::label" = "TX команды";
+"ui::panel::config::zwave_js::node_statistics::commands_tx::tooltip" = "# команд, успешно отправленных на узел";
+"ui::panel::config::zwave_js::node_statistics::lwr" = "Последний рабочий маршрут";
+"ui::panel::config::zwave_js::node_statistics::nlwr" = "Предпоследний рабочий маршрут";
+"ui::panel::config::zwave_js::node_statistics::rssi::label" = "RSSI";
+"ui::panel::config::zwave_js::node_statistics::rssi::tooltip" = "Среднее значение RSSI для кадров, полученных этим узлом (в дБм)";
+"ui::panel::config::zwave_js::node_statistics::rtt::label" = "RTT";
+"ui::panel::config::zwave_js::node_statistics::rtt::tooltip" = "Среднее время прохождения команд к этому узлу в мс туда и обратно";
+"ui::panel::config::zwave_js::node_statistics::timeout_response::label" = "Тайм-аут ответа";
+"ui::panel::config::zwave_js::node_statistics::timeout_response::tooltip" = "# команд типа Get, на которые ответ узла не пришел вовремя";
+"ui::panel::config::zwave_js::node_statistics::title" = "Статистика устройства";
+"ui::panel::config::zwave_js::picker::no_entries" = "Сети Z-Wave не настроены. Сначала настройте интеграцию Z-Wave.";
+"ui::panel::config::zwave_js::picker::title" = "Выберите сеть Z-Wave";
+"ui::panel::config::zwave_js::provisioned::active" = "Активный";
+"ui::panel::config::zwave_js::provisioned::caption" = "Подготовленные устройства";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text" = "Это устройство будет навсегда удалено из вашей сети Z-Wave.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text_included" = "Это устройство будет навсегда удалено из Home Assistant и вашей сети Z-Wave.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_title" = "Удалить устройство?";
+"ui::panel::config::zwave_js::provisioned::dsk" = "DSK";
+"ui::panel::config::zwave_js::provisioned::included" = "Включает";
+"ui::panel::config::zwave_js::provisioned::load_failed" = "При загрузке подготовленных устройств произошла неизвестная ошибка.";
+"ui::panel::config::zwave_js::provisioned::name" = "Название";
+"ui::panel::config::zwave_js::provisioned::not_included" = "Не включает";
+"ui::panel::config::zwave_js::provisioned::security_classes" = "Классы безопасности";
+"ui::panel::config::zwave_js::provisioned::unprovision" = "Отмена подготовки";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::done" = "{count} завершенных устройств";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::failed" = "{count} неработающих устройств";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::no_devices" = "Нет устройств";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::pending" = "{count} ожидающих устройств";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::skipped" = "{count} пропущенных устройств";
+"ui::panel::config::zwave_js::rebuild_network_routes::in_progress" = "Идёт перестройка сетевых маршрутов. Это займет некоторое время.";
+"ui::panel::config::zwave_js::rebuild_network_routes::introduction" = "После запуска все устройства пересчитают свои маршруты к контроллеру. Эта процедура рекомендуется, если Вы переместили в другое место устройства или контроллер.";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::completed" = "{count} завершено";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::failed" = "{count} не удалось";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::in_progress" = "{count} в процессе";
+"ui::panel::config::zwave_js::rebuild_network_routes::progress::skipped" = "{count} пропущено";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_cancelled" = "Перестройка сетевых маршрутов отменена.";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_complete" = "Маршруты перестроены.";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_failed" = "Не удалось перестроить маршруты. Дополнительная информация может быть доступна в журналах.";
+"ui::panel::config::zwave_js::rebuild_network_routes::run_in_background" = "Вы можете закрыть это диалоговое окно, перестройка маршрутов продолжится в фоновом режиме.";
+"ui::panel::config::zwave_js::rebuild_network_routes::start_rebuilding_routes" = "Начать перестройку маршрутов";
+"ui::panel::config::zwave_js::rebuild_network_routes::stop_rebuilding_routes" = "Остановить перестройку маршрутов";
+"ui::panel::config::zwave_js::rebuild_network_routes::title" = "Перестройка маршрутов сети Z-Wave";
+"ui::panel::config::zwave_js::rebuild_network_routes::traffic_warning" = "Во время перенастройки генерируется большой объем трафика в сети Z-Wave. В связи с этим, устройства могут отвечать с задержками (или вообще не отвечать).";
+"ui::panel::config::zwave_js::rebuild_node_routes::in_progress" = "Выполняется перестройка маршрутов {device}.";
+"ui::panel::config::zwave_js::rebuild_node_routes::introduction" = "Назначение новых маршрутов между устройством {device} и адаптером. Это может помочь при проблемах со связью, если вы недавно переместили устройство или адаптер.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_complete" = "Маршруты устройства {device} перестроены.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed" = "Не удалось перестроить маршруты {device}.";
+"ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed_check_logs" = "Дополнительная информация может быть доступна в журналах.";
+"ui::panel::config::zwave_js::rebuild_node_routes::routes_rebuild_in_progress" = "Перестройка маршрутов Z-Wave уже выполняется. Пожалуйста, дождитесь её завершения, прежде чем перестраивать маршруты для отдельного устройства.";
+"ui::panel::config::zwave_js::rebuild_node_routes::start_rebuilding_routes" = "Перестроение маршрутов для устройства";
+"ui::panel::config::zwave_js::rebuild_node_routes::title" = "Перестроение маршрутов для устройства Z-Wave";
+"ui::panel::config::zwave_js::rebuild_node_routes::traffic_warning" = "Во время перенастройки генерируется большой объем трафика в сети Z-Wave. В связи с этим, устройства могут отвечать с задержками (или вообще не отвечать).";
+"ui::panel::config::zwave_js::refresh_node_values::all_values" = "Все значения";
+"ui::panel::config::zwave_js::refresh_node_values::battery_device_warning" = "Устройства с питанием от батареи реагируют только в активном состоянии. Инструкции о том, как разбудить устройство, смотрите в руководстве к вашему устройству.";
+"ui::panel::config::zwave_js::refresh_node_values::capabilities_failed" = "Не удалось загрузить классы команд этого устройства, поэтому можно только обновить все значения: {error}";
+"ui::panel::config::zwave_js::refresh_node_values::introduction" = "Попросите устройство {device} сообщить свои текущие значения. Используйте это, если значения в Home Assistant устарели. Это быстрее, чем повторный опрос, при котором также заново определяется, что поддерживает устройство.";
+"ui::panel::config::zwave_js::refresh_node_values::refresh_failed" = "Не удалось обновить значения устройства {device}.";
+"ui::panel::config::zwave_js::refresh_node_values::refresh_requested" = "Устройство {device} получило запрос на отправку текущих значений. Они обновятся в Home Assistant, как только устройство их передаст.";
+"ui::panel::config::zwave_js::refresh_node_values::sending" = "Запрос на обновление значений устройства {device}.";
+"ui::panel::config::zwave_js::refresh_node_values::start_refresh" = "Обновить значения";
+"ui::panel::config::zwave_js::refresh_node_values::title" = "Обновить значения устройства";
+"ui::panel::config::zwave_js::refresh_node_values::values_to_refresh" = "Значения для обновления";
+"ui::panel::config::zwave_js::reinterview_node::battery_device_warning" = "Перед повторным опросом устройства с батарейным питанием необходимо вывести из спящего режима. О том, как это сделать, вы можете узнать из инструкций к вашему устройству.";
+"ui::panel::config::zwave_js::reinterview_node::in_progress" = "Устройство опрашивается, это может занять некоторое время.";
+"ui::panel::config::zwave_js::reinterview_node::interview_complete" = "Опрос устройства завершен.";
+"ui::panel::config::zwave_js::reinterview_node::interview_failed" = "Опрос устройства не удался. Дополнительная информация может быть получена в журналах.";
+"ui::panel::config::zwave_js::reinterview_node::introduction" = "Повторный опрос устройства в сети Z-Wave. Используйте эту функцию, если это устройство не работает или работает неправильно.";
+"ui::panel::config::zwave_js::reinterview_node::run_in_background" = "Вы можете закрыть это диалоговое окно, опрос продолжится в фоновом режиме.";
+"ui::panel::config::zwave_js::reinterview_node::start_reinterview" = "Начать повторный опрос";
+"ui::panel::config::zwave_js::reinterview_node::title" = "Повторный опрос устройства Z-Wave";
+"ui::panel::config::zwave_js::remove_node::cancel_exclusion" = "Отменить отключение";
+"ui::panel::config::zwave_js::remove_node::exclusion_failed" = "Произошла ошибка. Пожалуйста, проверьте журналы для получения дополнительной информации.";
+"ui::panel::config::zwave_js::remove_node::exclusion_finished" = "Устройство {id} удалено из сети Z-Wave.";
+"ui::panel::config::zwave_js::remove_node::exclusion_intro" = "Полезно, когда устройство застряло в другой сети и должно быть исключено, прежде чем его можно будет снова подключить.";
+"ui::panel::config::zwave_js::remove_node::failed_node_intro" = "{name} не может подключиться к вашей сети Z-wave. Home Assistant может принудительно удалить устройство. После удаления устройства может потребоваться сброс настроек на заводские.";
+"ui::panel::config::zwave_js::remove_node::follow_device_instructions" = "Следуйте инструкциям, прилагаемым к вашему устройству.";
+"ui::panel::config::zwave_js::remove_node::introduction" = "Существует два способа удаления устройства из сети Z-Wave в зависимости от его состояния. Если устройство работает, вы можете удалить его, следуя инструкциям, прилагаемым к устройству, чтобы перевести его в режим исключения. Если устройство недоступно, вы можете принудительно удалить его из сети.";
+"ui::panel::config::zwave_js::remove_node::menu_exclude_device" = "Удалить работающее устройство";
+"ui::panel::config::zwave_js::remove_node::menu_remove_device" = "Принудительно удалить недоступное устройство";
+"ui::panel::config::zwave_js::remove_node::ready_to_remove" = "Устройство готово к удалению.";
+"ui::panel::config::zwave_js::remove_node::removing_device" = "Удаление устройства";
+"ui::panel::config::zwave_js::remove_node::start_exclusion" = "Начать отключение";
+"ui::panel::config::zwave_js::remove_node::title" = "Удалить устройство";
+"ui::panel::config::zwave_js::remove_node::trigger_device_exclusion" = "Чтобы активировать исключение на устройстве:";
+"ui::panel::config::zwave_js::rf_regions::australia_new_zealand" = "Австралия/Новая Зеландия";
+"ui::panel::config::zwave_js::rf_regions::china" = "Китай";
+"ui::panel::config::zwave_js::rf_regions::default_eu" = "По умолчанию (Европа)";
+"ui::panel::config::zwave_js::rf_regions::europe" = "Европа";
+"ui::panel::config::zwave_js::rf_regions::europe_long_range" = "Европа (дальнего действия)";
+"ui::panel::config::zwave_js::rf_regions::hong_kong" = "Гонконг";
+"ui::panel::config::zwave_js::rf_regions::india" = "Индия";
+"ui::panel::config::zwave_js::rf_regions::israel" = "Израиль";
+"ui::panel::config::zwave_js::rf_regions::japan" = "Япония";
+"ui::panel::config::zwave_js::rf_regions::korea" = "Корея";
+"ui::panel::config::zwave_js::rf_regions::russia" = "Россия";
+"ui::panel::config::zwave_js::rf_regions::unknown" = "Неизвестно";
+"ui::panel::config::zwave_js::rf_regions::usa" = "США";
+"ui::panel::config::zwave_js::rf_regions::usa_long_range" = "США (дальнего действия)";
+"ui::panel::config::zwave_js::route_statistics::data_rate::label" = "Скорость передачи данных";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::LongRange_100k" = "100 кбит/с";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_100k" = "100 кбит/с";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_40k" = "40 кбит/с";
+"ui::panel::config::zwave_js::route_statistics::data_rate::protocol_data_rate::ZWave_9k6" = "9,6 кбит/с";
+"ui::panel::config::zwave_js::route_statistics::data_rate::tooltip" = "Скорость передачи данных, используемая для этого маршрута";
+"ui::panel::config::zwave_js::route_statistics::protocol::label" = "Протокол";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::LongRange_100k" = "Z-Wave дальнего радиуса действия";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_100k" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_40k" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::protocol_data_rate::ZWave_9k6" = "Z-Wave";
+"ui::panel::config::zwave_js::route_statistics::protocol::tooltip" = "Протокол для этого маршрута";
+"ui::panel::config::zwave_js::route_statistics::repeaters::direct" = "Нет, прямое подключение";
+"ui::panel::config::zwave_js::route_statistics::repeaters::label" = "Ретрансляторы + RSSI";
+"ui::panel::config::zwave_js::route_statistics::repeaters::repeaters" = "Ретранслятор";
+"ui::panel::config::zwave_js::route_statistics::repeaters::rssi" = "RSSI";
+"ui::panel::config::zwave_js::route_statistics::repeaters::tooltip" = "Какие узлы являются ретрансляторами для данного маршрута и их RSSI";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::label" = "Сбой маршрута между";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::not_applicable" = "Н/Д";
+"ui::panel::config::zwave_js::route_statistics::route_failed_between::tooltip" = "Узлы, между которыми недавно произошел сбой передачи данных";
+"ui::panel::config::zwave_js::route_statistics::rssi::label" = "RSSI";
+"ui::panel::config::zwave_js::route_statistics::rssi::tooltip" = "RSSI кадра ACK, полученного адаптером";
+"ui::panel::config::zwave_js::rssi::rssi_error::NoSignalDetected" = "Сигнал не обнаружен";
+"ui::panel::config::zwave_js::rssi::rssi_error::NotAvailable" = "Недоступно";
+"ui::panel::config::zwave_js::rssi::rssi_error::ReceiverSaturated" = "Приемник перегружен";
+"ui::panel::config::zwave_js::rssi::unit" = "дБм";
+"ui::panel::config::zwave_js::security_classes::None::title" = "Отсутствует";
+"ui::panel::config::zwave_js::security_classes::S0_Legacy::description" = "Например: устаревшие дверные замки без поддержки S2";
+"ui::panel::config::zwave_js::security_classes::S0_Legacy::title" = "Устаревший S0";
+"ui::panel::config::zwave_js::security_classes::S2_AccessControl::description" = "Например: дверные замки и гаражные ворота";
+"ui::panel::config::zwave_js::security_classes::S2_AccessControl::title" = "Контроль доступа S2";
+"ui::panel::config::zwave_js::security_classes::S2_Authenticated::description" = "Например: освещение, сенсоры и системы безопасности";
+"ui::panel::config::zwave_js::security_classes::S2_Authenticated::title" = "Аутентифицированный S2";
+"ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::description" = "То же, что и аутентифицированный S2, но без верификации устройства";
+"ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::title" = "Не аутентифицированный S2";
+"ui::panel::config::zwave_js::update_firmware::abort" = "Прервать обновление прошивки";
+"ui::panel::config::zwave_js::update_firmware::abort_failed" = "Прервать не удалось";
+"ui::panel::config::zwave_js::update_firmware::awake" = "Обновление прошивки должно начать отправляться на {device} в ближайшее время.";
+"ui::panel::config::zwave_js::update_firmware::begin_update" = "Начать обновление прошивки";
+"ui::panel::config::zwave_js::update_firmware::close" = "Если вы закроете это диалоговое окно, обновление продолжится в фоновом режиме.";
+"ui::panel::config::zwave_js::update_firmware::close_queued" = "Если вы закроете это диалоговое окно, обновление будет находиться в очереди в фоновом режиме и запустится автоматически после выхода устройства из спящего режима.";
+"ui::panel::config::zwave_js::update_firmware::confirm_abort" = "Вы уверены, что хотите прервать обновление прошивки {device}?";
+"ui::panel::config::zwave_js::update_firmware::device_asleep" = "Устройство находится в спящем режиме. Разбудите его, чтобы начать обновление.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Aborted" = "Обновление прервано загрузчиком";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Checksum" = "Ошибка проверки контрольной суммы";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InsufficientMemory" = "Недостаточно памяти";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareID" = "Неверный идентификатор прошивки";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareTarget" = "Неверное назначение прошивки";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHardwareVersion" = "Неверная версия аппаратного обеспечения";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderFormat" = "Неверный формат заголовка";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderInformation" = "Неверная информация заголовка";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidManufacturerID" = "Неверный идентификатор производителя";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_NotSupported" = "Обновление прошивки не поддерживается";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_RetryLimitReached" = "Достигнут лимит повторных попыток";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_Timeout" = "Истекло время ожидания";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_TransmissionFailed" = "Передача не удалась";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK" = "Выполнено успешно";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_NoRestart" = "Без перезапуска";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_RestartPending" = "Ожидание перезапуска";
+"ui::panel::config::zwave_js::update_firmware::finished_status::OK_WaitingForActivation" = "Ожидание активации";
+"ui::panel::config::zwave_js::update_firmware::finished_status::done" = "Обновление прошивки завершено! Если вы хотите попробовать ещё раз обновить прошивку на этом устройстве, дождитесь повторного опроса.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::done_controller" = "Обновление прошивки завершено! Ваш адаптер перезагружается, сеть будет временно недоступна.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::error" = "Не удалось обновить прошивку {device}: {message}.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::success" = "Прошивка {device} успешно обновлена: {message}.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::try_again" = "Чтобы попытаться обновить прошивку ещё раз, выберите новый файл прошивки, который вы хотите использовать.";
+"ui::panel::config::zwave_js::update_firmware::firmware_target" = "Назначение прошивки (чип)";
+"ui::panel::config::zwave_js::update_firmware::firmware_target_intro" = "Выберите, для какого чипа предназначена прошивка (0 для чипа Z-Wave, ≥1 для других чипов, при их наличии).";
+"ui::panel::config::zwave_js::update_firmware::in_progress" = "Идет обновление прошивки {device} ({progress}%).";
+"ui::panel::config::zwave_js::update_firmware::introduction" = "Выберите файл прошивки, который вы хотите использовать для обновления {device}.";
+"ui::panel::config::zwave_js::update_firmware::introduction_controller" = "Выберите файл прошивки, который вы хотите использовать для обновления устройства {device}. Обратите внимание, что НЕОБХОДИМО дождаться завершения обновления.";
+"ui::panel::config::zwave_js::update_firmware::queued" = "Обновление готово к отправке на {device} но устройство находится в спящем режиме. Разбудите устройство, чтобы начать обновление.";
+"ui::panel::config::zwave_js::update_firmware::title" = "Обновление прошивки устройства";
+"ui::panel::config::zwave_js::update_firmware::upload_failed" = "Загрузка не удалась";
+"ui::panel::config::zwave_js::update_firmware::upload_firmware" = "Загрузить прошивку";
+"ui::panel::config::zwave_js::update_firmware::uploading" = "Загрузка {name}. Пожалуйста, не закрывайте это диалоговое окно.";
+"ui::panel::config::zwave_js::update_firmware::warning" = "ПРЕДУПРЕЖДЕНИЕ. Обновления прошивки могут привести к поломке вашего устройства, если вы не будете правильно следовать указаниям производителя. Home Assistant и Z-Wave JS не несут никакой ответственности за какие-либо повреждения вашего устройства в результате обновления прошивки и не смогут помочь, если вы заблокируете свое устройство. Вы все еще хотите продолжить?";
+"ui::panel::config::zwave_js::update_firmware::warning_controller" = "ПРЕДУПРЕЖДЕНИЕ. Использование неправильного файла прошивки или прерывание процесса обновления может привести к поломке адаптера. Команды Home Assistant и Z-Wave JS не несут никакой ответственности за какие-либо повреждения вашего адаптера в результате обновления прошивки и не смогут помочь, если вы заблокируете свой адаптер. Вы всё ещё хотите продолжить?";
+"ui::panel::config::zwave_js::visualization::area" = "Пространство";
+"ui::panel::config::zwave_js::visualization::asleep_node" = "Спящий узел";
+"ui::panel::config::zwave_js::visualization::controller" = "Контроллер";
+"ui::panel::config::zwave_js::visualization::data_rate" = "Скорость передачи данных";
+"ui::panel::config::zwave_js::visualization::dead_node" = "Мертвый узел";
+"ui::panel::config::zwave_js::visualization::manufacturer" = "Производитель";
+"ui::panel::config::zwave_js::visualization::model" = "Модель";
+"ui::panel::config::zwave_js::visualization::neighbor" = "В зоне досягаемости друг друга";
+"ui::panel::config::zwave_js::visualization::neighbors_error" = "Не удалось загрузить соседние соединения";
+"ui::panel::config::zwave_js::visualization::node" = "Узел";
+"ui::panel::config::zwave_js::visualization::node_id" = "Идентификатор узла";
+"ui::panel::config::zwave_js::visualization::status" = "Статус";
+"ui::panel::config::zwave_js::visualization::toggle_live" = "Переключить обновления в реальном времени";
+"ui::panel::config::zwave_js::visualization::toggle_neighbors" = "Переключить соединения с соседними узлами. Загрузка данных о соседних узлах временно отключает адаптер Z-Wave.";
+"ui::panel::config::zwave_js::visualization::version" = "Версия";
+"ui::panel::lovelace::editor::card::generic::search" = "Поиск";
+"ui::panel::page-onboarding::welcome::appstore" = "Скачать в App Store";
+"ui::panel::page-onboarding::welcome::playstore" = "Скачать в Google Play";

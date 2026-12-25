@@ -61,7 +61,7 @@ struct NativeSettingsPageViewAutomationsTests {
     }
 
     /// A row of a page (an automation's "Edit" and "Traces", a list's "+") leads to the page at its
-    /// address, read in full. What uses a blueprint has no page yet, and is said to have none.
+    /// address, read in full. What uses a blueprint is the list, filtered by it.
     @Test func aRowLeadsToAnEditorByItsAddress() async {
         let viewModel = await NativeHomeStubServer.install().loadedViewModel()
         var destinations: [String: Bool] = [:]
@@ -80,7 +80,7 @@ struct NativeSettingsPageViewAutomationsTests {
             "/config/script/edit/new": true,
             "/config/scene/edit/new": true,
             "/config/blueprint/edit/homeassistant/motion_light.yaml": true,
-            "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml": false,
+            "/config/automation/dashboard?blueprint=homeassistant%2Fmotion_light.yaml": true,
             "/hacs": false,
         ])
     }

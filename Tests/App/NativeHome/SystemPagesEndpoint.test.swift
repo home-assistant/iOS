@@ -1,16 +1,21 @@
+import AppIntents
 import Foundation
 import HADashboardKit
 @testable import HomeAssistant
 @testable import Shared
 import Testing
 
-/// The REST paths the system's pages reach: the log file, the Supervisor's logs and an entity's
-/// state, each with its own method, written as the pages write them and no other way.
+/// The REST paths the system's pages reach: the log file, the Supervisor's logs, an entity's state,
+/// what listens to events, a backup's upload and an integration's entry, each with its own method, written as the pages
+/// write them and no other way.
 struct SystemPagesEndpointTests {
     @Test func theEndpointsAreTheOnesThePagesReach() {
-        #expect(SystemPagesEndpoint.allCases.map(\.rawValue) == ["error_log", "supervisor_log", "set_state"])
-        #expect(SystemPagesEndpoint.allCases.map(\.method) == ["GET", "GET", "POST"])
-        #expect(SystemPagesEndpoint.allCases.map(\.answersText) == [true, true, false])
+        #expect(SystemPagesEndpoint.allCases.map(\.rawValue) == [
+            "error_log", "supervisor_log", "set_state", "event_listeners", "upload_backup", "delete_config_entry",
+        ])
+        #expect(SystemPagesEndpoint.allCases.map(\.method) == ["GET", "GET", "POST", "GET", "POST", "DELETE"])
+        #expect(SystemPagesEndpoint.allCases.filter(\.answersText) == [.errorLog, .supervisorLog])
+        #expect(SystemPagesEndpoint.allCases.filter(\.takesFile) == [.uploadBackup])
         #expect(SystemPagesEndpoint.stateFields == ["state", "attributes"])
     }
 
@@ -22,6 +27,7 @@ struct SystemPagesEndpointTests {
             }
             let match = try #require(SystemPagesEndpoint.request(method: method.rawValue, path: path), "\(path)")
             #expect(match.endpoint.answersText == request.call.answersText, "\(path)")
+            #expect(match.endpoint.takesFile == (request.call.upload != nil), "\(path)")
             #expect(!match.components.isEmpty)
         }
     }
@@ -45,6 +51,34 @@ struct SystemPagesEndpointTests {
         let state = try #require(SystemPagesEndpoint.request(method: "POST", path: "/api/states/sensor.outside_2"))
         #expect(state.endpoint == .setState)
         #expect(state.components == ["states", "sensor.outside_2"])
+
+        let events = try #require(SystemPagesEndpoint.request(method: "GET", path: "/api/events"))
+        #expect(events.endpoint == .eventListeners)
+        #expect(events.components == ["events"])
+
+        let entry = try #require(
+            SystemPagesEndpoint.request(method: "DELETE", path: "/api/config/config_entries/entry/01JENTRY")
+        )
+        #expect(entry.endpoint == .deleteConfigEntry)
+        #expect(entry.components == ["config", "config_entries", "entry", "01JENTRY"])
+    }
+
+    /// A location is called whatever its integration calls it.
+    @Test func aBackupIsUploadedToTheLocationsItsPathNames() throws {
+        let agents = ["backup.local", "onedrive.Tom & Kim+1", "webdav.a/b?c=d#é"]
+        let call = SystemPagesServerRequest.uploadBackup(BackupUpload(
+            file: URL(fileURLWithPath: "/a.tar"),
+            agentIds: agents
+        ))
+        .call
+        guard case let .rest(method, path) = call.transport else {
+            Issue.record("A backup is not uploaded over REST")
+            return
+        }
+        let upload = try #require(SystemPagesEndpoint.request(method: method.rawValue, path: path))
+        #expect(upload.endpoint == .uploadBackup)
+        #expect(upload.components == ["backup", "upload"])
+        #expect(upload.query == agents.map { URLQueryItem(name: "agent_id", value: $0) })
     }
 
     @Test(arguments: [
@@ -63,6 +97,14 @@ struct SystemPagesEndpointTests {
         ("POST", "/api/states/sensor.outside/x"), ("POST", "/api/services/homeassistant/restart"),
         ("POST", "/api/config/core/check_config"), ("GET", "error_log"), ("GET", "/error_log"),
         ("GET", "/api//error_log"), ("GET", "/api/error_log#x"), ("GET", "/api/"), ("GET", ""),
+        ("POST", "/api/events"), ("GET", "/api/events?x=1"), ("GET", "/api/events/state_changed"),
+        ("POST", "/api/backup/upload"), ("POST", "/api/backup/upload?"), ("POST", "/api/backup/upload?agent_id="),
+        ("POST", "/api/backup/upload?agent_id=a&password=x"), ("POST", "/api/backup/upload?agent_id=a#x"),
+        ("POST", "/api/backup/upload/x?agent_id=a"), ("GET", "/api/backup/upload?agent_id=a"),
+        ("GET", "/api/config/config_entries/entry/01JENTRY"), ("DELETE", "/api/config/config_entries/entry"),
+        ("DELETE", "/api/config/config_entries/entry/"), ("DELETE", "/api/config/config_entries/entry/a%2Fb"),
+        ("DELETE", "/api/config/config_entries/entry/01JENTRY?x=1"), ("DELETE", "/api/config/config_entries/flow/abc"),
+        ("DELETE", "/api/config/config_entries/entry/01JENTRY/reload"),
     ])
     func noOtherRequestIsSent(method: String, path: String) {
         #expect(SystemPagesEndpoint.request(method: method, path: path) == nil)
@@ -81,10 +123,46 @@ struct SystemPagesEndpointTests {
         #expect(body("") == nil)
     }
 
-    @Test func aLogIsSentNothing() throws {
-        for endpoint in [SystemPagesEndpoint.errorLog, .supervisorLog] {
+    @Test func nothingButAStateIsSentABody() throws {
+        for endpoint in SystemPagesEndpoint.allCases where endpoint != .setState {
             let body = try #require(SystemPagesRESTAppIntent.body(for: endpoint, bodyJSON: #"{"state":"x"}"#))
             #expect(body == nil)
+        }
+    }
+
+    // MARK: - The file of an upload
+
+    @Test func aBackupIsUploadedFromWhereItIs() throws {
+        let url = URL(fileURLWithPath: "/tmp/night.tar")
+        let upload = try #require(SystemPagesRESTAppIntent.upload(
+            for: .uploadBackup,
+            file: IntentFile(fileURL: url, filename: "night.tar"),
+            contentType: BackupUpload.contentType
+        ))
+        #expect(upload == HomeAssistantRESTClient.FormUpload(
+            file: url,
+            fileName: "night.tar",
+            contentType: "application/x-tar"
+        ))
+    }
+
+    @Test func anUploadWithoutABackupOnTheDeviceIsRefused() {
+        let backup = IntentFile(fileURL: URL(fileURLWithPath: "/tmp/night.tar"), filename: "night.tar")
+        let inMemory = IntentFile(data: Data([1]), filename: "night.tar")
+        let upload = SystemPagesRESTAppIntent.upload
+        #expect(upload(.uploadBackup, nil, "application/x-tar") == nil)
+        #expect(upload(.uploadBackup, inMemory, "application/x-tar") == nil)
+        #expect(upload(.uploadBackup, backup, nil) == nil)
+        #expect(upload(.uploadBackup, backup, "text/html") == nil)
+    }
+
+    @Test func nothingButAnUploadIsSentAFile() throws {
+        let backup = IntentFile(fileURL: URL(fileURLWithPath: "/tmp/night.tar"), filename: "night.tar")
+        for endpoint in SystemPagesEndpoint.allCases where !endpoint.takesFile {
+            let upload = try #require(SystemPagesRESTAppIntent.upload(for: endpoint, file: nil, contentType: nil))
+            #expect(upload == nil)
+            #expect(SystemPagesRESTAppIntent.upload(for: endpoint, file: backup, contentType: nil) == nil)
+            #expect(SystemPagesRESTAppIntent.upload(for: endpoint, file: nil, contentType: "text/html") == nil)
         }
     }
 

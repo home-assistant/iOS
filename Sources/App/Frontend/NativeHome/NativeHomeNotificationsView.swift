@@ -48,6 +48,7 @@ struct NativeHomeNotificationsView: View {
                 }
             }
         }
+        .haSoftTopEdge()
     }
 }
 

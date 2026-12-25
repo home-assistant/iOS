@@ -222,6 +222,7 @@ struct NativeSettingsPageTests {
         ("/config/backup/backups?type=manual&search=night", .backups(query(("type", "manual"), ("search", "night")))),
         ("/config/backup/details/abc123", .backupDetails(id: "abc123")),
         ("/config/backup/settings", .backupSettings),
+        ("/config/backup/app-update-backups", .backupAppUpdates),
         ("/config/backup/location/backup.local", .backupLocation(agentId: "backup.local")),
         ("/config/general", .general),
         ("/config/logs", .logs(SystemPagesQuery())),
@@ -289,8 +290,8 @@ struct NativeSettingsPageTests {
 
     /// What the kit's route does not draw keeps its note: nothing of the app's stands in for it.
     @Test(arguments: [
-        "/config/tools/action-history", "/config/tools/debug-console", "/config/backup/app-update-backups",
-        "/config/backup/details", "/config/backup/location/", "/config/hardware/other",
+        "/config/tools/action-history", "/config/tools/debug-console", "/config/backup/details",
+        "/config/backup/location/", "/config/hardware/other",
     ])
     func whatTheSystemsRouteDoesNotCoverIsNoPage(address: String) {
         #expect(NativeSettingsPage(address: address) == nil)

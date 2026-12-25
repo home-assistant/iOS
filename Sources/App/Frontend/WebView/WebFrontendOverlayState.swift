@@ -1,5 +1,6 @@
 import Combine
 import Shared
+import SwiftUI
 import UIKit
 
 /// Observable state the `WebViewController` publishes to its SwiftUI host (`HomeAssistantView`) so blocking
@@ -43,6 +44,11 @@ final class WebFrontendOverlayState: ObservableObject {
     /// web view. Nil when there should be no themed bar — i.e. edge-to-edge / full-screen is enabled, or on
     /// Catalyst (where the native status-bar view handles it).
     @Published var statusBarColor: UIColor?
+
+    /// The edges the web view runs to: all of them, or not the top one while the themed bar is there.
+    var ignoredSafeAreaEdges: Edge.Set {
+        statusBarColor == nil ? .all : [.horizontal, .bottom]
+    }
 
     /// Data + actions to render the empty state as a SwiftUI overlay in `HomeAssistantStandByView`. Built by
     /// `WebViewController`, which owns the connection state and the actions (retry / settings / error

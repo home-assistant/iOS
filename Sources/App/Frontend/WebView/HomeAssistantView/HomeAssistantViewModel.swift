@@ -141,7 +141,7 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     var webViewIgnoredSafeAreaEdges: Edge.Set {
-        overlayState.statusBarColor == nil ? .all : [.horizontal, .bottom]
+        overlayState.ignoredSafeAreaEdges
     }
 
     var shouldShowStandByView: Bool {
