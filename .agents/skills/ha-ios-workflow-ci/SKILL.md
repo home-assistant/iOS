@@ -9,7 +9,7 @@ description: The end-to-end change workflow, TestFlight feature gating, companio
 
 1. **Install dependencies**: `bundle install` (SPM dependencies resolve automatically in Xcode)
 2. **Make your changes** in the appropriate `Sources/` directory
-3. **Add strings** to `en.lproj/Localizable.strings` if needed (SwiftGen generates accessors on build; see the `ha-ios-localization` skill)
+3. **Add strings** to `en.lproj/Localizable.strings` if needed, but reuse the frontend's string when it has the same text (SwiftGen generates accessors on build; see the `ha-ios-localization` skill)
 4. **Run autocorrect**: `bundle exec fastlane autocorrect` (see the `ha-ios-code-style` skill)
 5. **Run tests**: `bundle exec fastlane test` (see the `ha-ios-testing` skill); `bundle exec fastlane test_watch` covers the watchOS complication tests, which CI runs in a separate `test-watch` job
 6. **Commit** your changes
@@ -29,7 +29,7 @@ Each item below caught real review comments or follow-up PRs. Go through all of 
 - [ ] You know what happens on the first launch after updating (see the `ha-ios-architecture` skill).
 - [ ] No test waits a fixed time for asynchronous work to finish (a short wait for an inverted expectation is fine), and no `await` or `try` inside `#expect`.
 - [ ] One type per file, tests included. No new PromiseKit code.
-- [ ] User-facing text goes through `L10n`, error messages included, and copy next to the changed behavior still describes it.
+- [ ] User-facing text goes through `L10n`, or `FrontendStrings` when the frontend has the same text, error messages included, and copy next to the changed behavior still describes it.
 - [ ] Nothing secret reaches a log (see the `ha-ios-code-style` skill).
 - [ ] Everything the change adds, updates or removes in the Shortcuts app is listed in the PR description: App Intents, entity and enum types, and the Find actions a listable entity query causes. Their copy is localized, and nothing that shipped is removed without a deprecation (see the `ha-ios-app-intents` skill).
 - [ ] The PR's `Documentation:` line links a docs PR, or the PR says why none is needed.

@@ -1,11 +1,13 @@
 ---
 name: ha-ios-localization
-description: Localization via SwiftGen-generated L10n accessors and the en.lproj .strings files. Use when adding or changing user-facing strings, working with the L10n/CoreStrings/FrontendStrings tables, or dealing with Lokalise-managed translations.
+description: Localization via SwiftGen-generated L10n accessors and the en.lproj .strings files, and reusing the Home Assistant frontend's own strings. Use when adding or changing user-facing strings, building a native version of something the frontend shows, working with the L10n/CoreStrings/FrontendStrings tables, or dealing with Lokalise-managed translations.
 ---
 
 # Localization
 
 ## How Strings Work
+
+If the text also exists in the Home Assistant frontend, stop here and follow [Strings the Frontend Already Has](#strings-the-frontend-already-has) instead. The steps below are for text only the app has.
 
 1. **Add strings** to the English `.strings` file: `Sources/App/Resources/en.lproj/Localizable.strings`
 2. **SwiftGen auto-generates** type-safe accessors in `Sources/Shared/Resources/Swiftgen/Strings.swift` when building the app
@@ -29,6 +31,20 @@ There are multiple string tables:
 All string lookup flows through `Current.localized.string` which handles locale fallback.
 
 > **Important**: Translations for other languages are managed externally via [Lokalise](https://app.lokalise.com/public/834452985a05254348aee2.46389241/). Only add/modify strings in the `en.lproj` files.
+
+## Strings the Frontend Already Has
+
+**When the app shows something the frontend also shows, use the frontend's string. Never add a copy of it to `Localizable.strings`.** The frontend's text is already translated. A copy starts in English in every language, has to be translated again, drifts from the frontend when it is reworded, and adds its size to the app 34 times.
+
+1. **Look for the text** in [`src/translations/en.json`](https://github.com/home-assistant/frontend/blob/dev/src/translations/en.json) of `home-assistant/frontend` before adding any string to a native version of a frontend screen, card or dialog.
+2. **Pick the key of the same place, not just the same English.** Words like "Name" or "Open" have many keys, and their translations differ by context. Find the key the frontend component itself uses. Prefer it over a similar one from another page.
+3. **Use its accessor if the app has it.** In Lokalise and `Frontend.strings` the levels are joined with `::`, so `ui.common.save` is `ui::common::save`, and its accessor is `FrontendStrings.uiCommonSave`.
+4. **If the app does not have it yet, get it linked.** Only keys with the iOS platform in the frontend's Lokalise project are downloaded. A maintainer adds it with the "Lokalise: Add iOS to Frontend Keys" workflow, which takes the keys separated by commas, and then runs "Download Localized Strings". List the keys you need for them. Do not edit `Frontend.strings` by hand, since the download overwrites it, and do not add a temporary copy to `Localizable.strings`.
+
+- **Placeholders and plurals arrive as raw text**, for example `{documentation_link}` or `{count, plural, one {device} other {devices}}`, and the generated accessor takes no arguments. Never show them unformatted. Format them in one shared, tested place, using the plural rules of the user's language, and expect a translation to lack a placeholder.
+- **Add an `L10n` string only for text the frontend does not have**, such as what is specific to the app or the device. Do not reword a frontend string only to make it different.
+- **App Intents are the exception**: what Shortcuts shows needs its key in `Localizable.strings` (see the `ha-ios-app-intents` skill).
+- Packages take their text from the app, so pass them the `FrontendStrings` value.
 
 ## Changing a String
 
