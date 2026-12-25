@@ -13,17 +13,22 @@ public final class ServerHTTP: Sendable {
     public let transport: HAAuthTransport
     private let answers: Answers
 
-    /// - Parameter urls: the server's addresses.
-    public init(urls: [URL], certificate: HAClientCertificate?) {
+    /// - Parameters:
+    ///   - urls: the server's addresses.
+    ///   - configuration: of the sessions that have a certificate to show.
+    public init(urls: [URL], certificate: HAClientCertificate?, configuration: URLSessionConfiguration = .ephemeral) {
         let answers = Answers(urls: urls, certificate: certificate)
         self.certificate = certificate
         self.answers = answers
         self.urlSession = certificate == nil
             ? .shared
-            : URLSession(configuration: .ephemeral, delegate: answers, delegateQueue: nil)
+            : URLSession(configuration: configuration, delegate: answers, delegateQueue: nil)
         self.transport = certificate == nil
             ? HAURLSessionAuthTransport()
-            : HAURLSessionAuthTransport(challengeHandler: { answers.answer(to: $0) })
+            : HAURLSessionAuthTransport(
+                configuration: configuration,
+                challengeHandler: { answers.answer(to: $0) }
+            )
     }
 
     deinit {

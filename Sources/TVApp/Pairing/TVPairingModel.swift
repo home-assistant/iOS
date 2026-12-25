@@ -16,7 +16,9 @@ final class TVPairingModel: ObservableObject {
         case noNetwork
     }
 
-    typealias OnSignedIn = @MainActor (ServerInfo, HATokenInfo, HAClientCertificate?) -> Void
+    /// Keeps a server the TV was signed in to. Hands back what goes on to its home, or `nil` when it could not
+    /// be kept.
+    typealias Keep = @MainActor (ServerInfo, HATokenInfo, HAClientCertificate?) -> (() -> Void)?
 
     @Published private(set) var state: State = .preparing
     /// Why the last sign-in did not work.
@@ -39,10 +41,10 @@ final class TVPairingModel: ObservableObject {
     }
 
     /// Offers codes until the TV is signed in or the task is cancelled, which is when the page goes.
-    func run(onSignedIn: @escaping OnSignedIn) async {
+    func run(keep: @escaping Keep) async {
         while !Task.isCancelled {
             let receiver = PairingReceiver(deviceName: deviceName) { [weak self] grant in
-                await self?.answer(grant, onSignedIn: onSignedIn) ?? .refused
+                await self?.answer(grant, keep: keep) ?? .refused
             }
             defer { receiver.stop() }
             do {
@@ -65,29 +67,38 @@ final class TVPairingModel: ObservableObject {
         }
     }
 
-    private func answer(
+    /// Signs in with what a phone handed over, and says how that went.
+    func answer(
         _ grant: PairingGrant,
-        onSignedIn: @escaping OnSignedIn
+        keep: @escaping Keep
     ) async -> PairingReply {
         let previous = state
         failure = nil
         state = .signingIn(serverName: grant.serverName)
         switch await signIn.signIn(with: grant) {
         case let .signedIn(info, token, certificate):
+            guard let goOn = keep(info, token, certificate) else {
+                return fail(.certificateUnusable, serverName: grant.serverName, state: previous)
+            }
             // The phone is answered before the page goes, and the connection with it.
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
-                onSignedIn(info, token, certificate)
+                goOn()
             }
             return .signedIn
         case let .failed(reply):
-            failure = switch reply {
-            case .refused: L10n.TvApp.Pairing.refused
-            case .certificateUnusable: L10n.TvApp.Pairing.certificateUnusable
-            case .serverUnreachable, .signedIn, .unknown: L10n.TvApp.Pairing.serverUnreachable(grant.serverName)
-            }
-            state = previous
-            return reply
+            return fail(reply, serverName: grant.serverName, state: previous)
         }
+    }
+
+    /// Says what went wrong, and waits for a phone again.
+    private func fail(_ reply: PairingReply, serverName: String, state: State) -> PairingReply {
+        failure = switch reply {
+        case .refused: L10n.TvApp.Pairing.refused
+        case .certificateUnusable: L10n.TvApp.Pairing.certificateUnusable
+        case .serverUnreachable, .signedIn, .unknown: L10n.TvApp.Pairing.serverUnreachable(serverName)
+        }
+        self.state = state
+        return reply
     }
 }

@@ -73,6 +73,12 @@ public final class ServerManager {
         return server
     }
 
+    /// Whether the client certificate of a server is where the next launch will look for it. The keychain does
+    /// not say when it could not keep one.
+    public func isCertificateKept(of server: Server) -> Bool {
+        makeCertificateStore(server.identifier).read() == server.http.certificate
+    }
+
     /// Forgets a server, its tokens and its client certificate. Ending the session on the server is
     /// ``Server/session()``'s.
     public func remove(_ server: Server) {

@@ -137,39 +137,41 @@ final class AppleTVSignInModel: ObservableObject {
             )
         }
         state = .checking
-        let (addresses, isCertificateRequired) = await usable(Self.addresses(of: connection), of: connection)
-        var isCertificateMissing = false
-        if isCertificateRequired, isShown {
-            let material = material(certificate)
-            isCertificateMissing = material == nil
-            if let material, offer.takesCertificate, await copiesCertificate(serverName: name) {
-                return Destination(
-                    name: name,
-                    loginURL: loginURL,
-                    addresses: Self.addresses(of: connection),
-                    exceptions: connection.securityExceptions,
-                    certificate: (certificate, material)
-                )
+        let addresses = Self.addresses(of: connection)
+        let answers = await answers(of: addresses, exceptions: connection.securityExceptions)
+        let loginCandidates = [loginURL] + Self.loginAddresses(of: connection)
+        guard answers.values.contains(where: { $0 != .notFound }) else {
+            throw AppleTVSignInError.serverUnreachable(serverName: name)
+        }
+        // Asked whatever the addresses answered: one may hand out what anyone can read without a certificate,
+        // and want it for the rest.
+        let material = material(certificate)
+        if let material, offer.takesCertificate, isShown, await copiesCertificate(serverName: name) {
+            guard let loginURL = loginCandidates.first(where: { answers[$0] != .notFound }) else {
+                throw AppleTVSignInError.serverUnreachable(serverName: name)
             }
+            return Destination(
+                name: name,
+                loginURL: loginURL,
+                addresses: addresses,
+                exceptions: connection.securityExceptions,
+                certificate: (certificate, material)
+            )
         }
         // Without the certificate the Apple TV can only use the addresses that do without, and the login has
         // to run at one of them too.
-        let candidates = [loginURL] + Self.loginAddresses(of: connection)
-        guard let usableLoginURL = candidates.first(where: addresses.contains) else {
-            guard isCertificateRequired || !addresses.isEmpty else {
-                throw AppleTVSignInError.serverUnreachable(serverName: name)
-            }
-            if isCertificateRequired, !offer.takesCertificate {
+        guard let loginURL = loginCandidates.first(where: { answers[$0] == .found }) else {
+            if !offer.takesCertificate {
                 throw AppleTVSignInError.updateRequired
             }
-            throw isCertificateMissing
+            throw material == nil
                 ? AppleTVSignInError.clientCertificateMissing(serverName: name)
                 : .clientCertificateRequired(serverName: name)
         }
         return Destination(
             name: name,
-            loginURL: usableLoginURL,
-            addresses: addresses,
+            loginURL: loginURL,
+            addresses: addresses.filter { answers[$0] == .found },
             exceptions: connection.securityExceptions
         )
     }
@@ -187,21 +189,17 @@ final class AppleTVSignInModel: ObservableObject {
         certificateAnswer = nil
     }
 
-    /// The addresses that answer without a client certificate, in their order.
-    private func usable(
-        _ addresses: [URL],
-        of connection: ConnectionInfo
-    ) async -> (addresses: [URL], isCertificateRequired: Bool) {
-        let answers = await withTaskGroup(of: (URL, AppleTVAddressCheck.Answer).self) { group in
+    /// What each address answers to a visitor without a client certificate.
+    private func answers(
+        of addresses: [URL],
+        exceptions: SecurityExceptions
+    ) async -> [URL: AppleTVAddressCheck.Answer] {
+        await withTaskGroup(of: (URL, AppleTVAddressCheck.Answer).self) { group in
             for url in addresses {
-                group.addTask { [check] in await (url, check(url, connection.securityExceptions)) }
+                group.addTask { [check] in await (url, check(url, exceptions)) }
             }
             return await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
         }
-        return (
-            addresses.filter { answers[$0] == .found },
-            answers.values.contains(.clientCertificateRequired)
-        )
     }
 
     /// Where the person's password may go, the home network's address first. Not to Home Assistant Link when
@@ -247,6 +245,7 @@ final class AppleTVSignInModel: ObservableObject {
         let details = try OnboardingAuthDetails(baseURL: destination.loginURL)
         details.exceptions = destination.exceptions
         details.clientCertificate = destination.certificate?.login
+        details.clientCertificateURLs = destination.addresses
         details.continuesWithoutClientCertificate = true
 
         state = .loggingIn

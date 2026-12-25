@@ -10,10 +10,21 @@ public struct ServerSignIn: Sendable {
         case failed(PairingReply)
     }
 
+    public typealias MakeHTTP = @Sendable ([URL], HAClientCertificate?) -> ServerHTTP
+
     private let transport: HAAuthTransport?
     private let probe: ServerAddress.Probe?
+    private let makeHTTP: MakeHTTP
 
-    public init(transport: HAAuthTransport? = nil, probe: ServerAddress.Probe? = nil) {
+    /// - Parameters:
+    ///   - transport: sends the token request in place of what `makeHTTP` makes.
+    ///   - probe: looks for the server in place of what `makeHTTP` makes.
+    public init(
+        transport: HAAuthTransport? = nil,
+        probe: ServerAddress.Probe? = nil,
+        makeHTTP: @escaping MakeHTTP = { ServerHTTP(urls: $0, certificate: $1) }
+    ) {
+        self.makeHTTP = makeHTTP
         self.transport = transport
         self.probe = probe
     }
@@ -26,7 +37,7 @@ public struct ServerSignIn: Sendable {
         } catch {
             return .failed(.certificateUnusable)
         }
-        let http = ServerHTTP(urls: grant.serverURLs, certificate: certificate)
+        let http = makeHTTP(grant.serverURLs, certificate)
         // The code can be used once, so where to use it is settled before it is.
         let address = ServerAddress(
             urls: grant.serverURLs,

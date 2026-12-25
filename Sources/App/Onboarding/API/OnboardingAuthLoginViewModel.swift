@@ -73,6 +73,11 @@ final class OnboardingAuthLoginViewModel: HALoginViewModel {
     ) -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         // Handle client certificate challenge (mTLS)
         if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodClientCertificate {
+            let space = challenge.protectionSpace
+            if let urls = authDetails.clientCertificateURLs,
+               !URL.hostAndPortIdentities(of: urls).contains("\(space.host.lowercased()):\(space.port)") {
+                return (.performDefaultHandling, nil)
+            }
             return clientCertificateAnswer(for: authDetails)
         }
 

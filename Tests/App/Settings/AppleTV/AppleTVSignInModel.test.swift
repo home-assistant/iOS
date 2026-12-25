@@ -321,13 +321,14 @@ struct AppleTVSignInModelTests {
         takesCertificate: Bool = true,
         hasMaterial: Bool = true,
         home: AppleTVAddressCheck.Answer = .found,
+        away: AppleTVAddressCheck.Answer = .clientCertificateRequired,
         sent: Sent,
         logins: @escaping (OnboardingAuthLoginViewModel) -> Void = { _ in }
     ) -> AppleTVSignInModel {
         AppleTVSignInModel(
             offer: offer(takesCertificate: takesCertificate),
             material: { [material] _ in hasMaterial ? material : nil },
-            check: { url, _ in url.absoluteString == Self.home ? home : .clientCertificateRequired },
+            check: { url, _ in url.absoluteString == Self.home ? home : away },
             waitForLogin: { page in
                 logins(page)
                 sent.logins.append(page.authDetails.request.serverURL.absoluteString)
@@ -345,13 +346,17 @@ struct AppleTVSignInModelTests {
         copies: Bool
     ) async -> AppleTVSignInModel.CertificateQuestion? {
         let server = makeServer(clientCertificate: certificate)
-        let signIn = Task { await model.signIn(to: server) }
-        while model.certificateQuestion == nil, model.state != .signedIn, model.error == nil {
-            await Task.yield()
+        var isOver = false
+        let signIn = Task {
+            await model.signIn(to: server)
+            isOver = true
         }
+        await LoadTolerantDeadline.waitUntil { model.certificateQuestion != nil || isOver }
         let question = model.certificateQuestion
         model.answerCertificateQuestion(copies: copies)
-        await signIn.value
+        let hasEnded = await LoadTolerantDeadline.waitUntil { isOver }
+        #expect(hasEnded)
+        signIn.cancel()
         return question
     }
 
@@ -363,9 +368,52 @@ struct AppleTVSignInModelTests {
         #expect(question?.serverName == "Test Server")
         #expect(model.state == .signedIn)
         #expect(page?.authDetails.clientCertificate == certificate)
+        #expect(page?.authDetails.clientCertificateURLs?.map(\.absoluteString) == [Self.home, Self.away])
         let grant = try #require(sent.grants.first)
         #expect(grant.certificate == PairingCertificate(pkcs12: Data([1, 2, 3]), password: "secret"))
         #expect(grant.serverURLs.map(\.absoluteString) == [Self.home, Self.away])
+    }
+
+    /// What the check reads may be there for anyone while the rest is not.
+    @Test func aCertificateIsAskedAboutWhateverTheAddressesAnswer() async throws {
+        let sent = Sent()
+        let model = makeCertificateModel(away: .found, sent: sent)
+        let question = await signIn(model, copies: true)
+        #expect(question != nil)
+        #expect(sent.grants.first?.certificate != nil)
+    }
+
+    /// The usual address is of no use from here.
+    @Test(arguments: [(home, away), (away, home)])
+    func theLoginIsAtAnAddressThatAnswers(gone: String, there: String) async throws {
+        let sent = Sent()
+        let model = makeCertificateModel(
+            home: gone == Self.home ? .notFound : .clientCertificateRequired,
+            away: gone == Self.away ? .notFound : .clientCertificateRequired,
+            sent: sent
+        )
+        _ = await signIn(model, copies: true)
+        #expect(sent.logins == [there])
+        let grant = try #require(sent.grants.first)
+        #expect(grant.serverURLs.count == 2)
+    }
+
+    /// Only the address in the clear answers, where the password is not to go.
+    @Test func thereMayBeNowhereToLogIn() async {
+        let sent = Sent()
+        let model = makeCertificateModel(home: .found, away: .notFound, sent: sent)
+        let server = makeServer(security: .mostSecure, clientCertificate: certificate)
+        var isOver = false
+        let signIn = Task {
+            await model.signIn(to: server)
+            isOver = true
+        }
+        defer { signIn.cancel() }
+        await LoadTolerantDeadline.waitUntil { model.certificateQuestion != nil || isOver }
+        model.answerCertificateQuestion(copies: true)
+        await LoadTolerantDeadline.waitUntil { isOver }
+        #expect(model.error == .serverUnreachable(serverName: "Test Server"))
+        #expect(sent.logins.isEmpty)
     }
 
     @Test func withoutItTheAppleTVGetsTheOtherAddresses() async throws {
@@ -409,12 +457,17 @@ struct AppleTVSignInModelTests {
         let sent = Sent()
         let model = makeCertificateModel(sent: sent)
         let server = makeServer(clientCertificate: certificate)
-        let signIn = Task { await model.signIn(to: server) }
-        while model.certificateQuestion == nil {
-            await Task.yield()
+        var isOver = false
+        let signIn = Task {
+            await model.signIn(to: server)
+            isOver = true
         }
+        defer { signIn.cancel() }
+        let isAsked = await LoadTolerantDeadline.waitUntil { model.certificateQuestion != nil }
+        #expect(isAsked)
         model.isShown = false
-        await signIn.value
+        let hasEnded = await LoadTolerantDeadline.waitUntil { isOver }
+        #expect(hasEnded)
         #expect(model.certificateQuestion == nil)
         #expect(model.state == .ready)
         #expect(sent.logins.isEmpty)
