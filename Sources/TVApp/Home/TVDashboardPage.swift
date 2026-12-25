@@ -75,6 +75,7 @@ struct TVDashboardPage: View {
         if let view = model.view(for: route) ?? (path.contains(route) ? model.lastView(for: route) : nil) {
             TVDashboardView(
                 view: view,
+                dashboardBackground: model.background(for: route),
                 title: title(of: view, at: route),
                 theme: model.theme,
                 featuredArea: route == .home(viewPath: NativeHomePath.overview) ? model.featuredArea : nil
