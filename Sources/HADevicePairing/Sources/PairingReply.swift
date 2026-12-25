@@ -8,6 +8,8 @@ public enum PairingReply: String, Codable, Equatable, Sendable {
     case serverUnreachable = "server_unreachable"
     /// The server refused the authorization code, which may have expired.
     case refused
+    /// The TV could not read the client certificate it was sent, or not keep it.
+    case certificateUnusable = "certificate_unusable"
     /// An answer a newer TV app has and this one does not know.
     case unknown
 

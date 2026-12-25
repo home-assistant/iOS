@@ -39,6 +39,38 @@ struct PairingExchangeTests {
         #expect(received == [grant])
     }
 
+    /// One with a whole chain is tens of kilobytes.
+    @Test func handsACertificateOver() async throws {
+        let grants = Grants()
+        let receiver = receiver { grant in
+            _ = await grants.add(grant)
+            return .certificateUnusable
+        }
+        defer { receiver.stop() }
+        let offer = try await receiver.start()
+        #expect(offer.takesCertificate)
+        let certificate = PairingCertificate(pkcs12: Data(repeating: 7, count: 60000), password: "secret")
+        let reply = try await PairingSender(offer: offer).send(PairingGrant(
+            serverName: grant.serverName,
+            serverURLs: grant.serverURLs,
+            authorizationCode: grant.authorizationCode,
+            clientID: grant.clientID,
+            certificate: certificate
+        ))
+        #expect(reply == .certificateUnusable)
+        let received = await grants.received
+        #expect(received.first?.certificate == certificate)
+        #expect(!"\(certificate)".contains("secret"))
+        #expect(!String(reflecting: received).contains("secret"))
+    }
+
+    /// From a phone that knows of no certificates.
+    @Test func aGrantWithoutACertificateIsRead() throws {
+        let json = #"{"serverName":"Demo","serverURLs":["http://192.168.1.2"],"authorizationCode":"a","clientID":"b"}"#
+        let grant = try JSONDecoder().decode(PairingGrant.self, from: Data(json.utf8))
+        #expect(grant.certificate == nil)
+    }
+
     @Test func canBeTriedAgainAfterARefusal() async throws {
         let grants = Grants()
         let receiver = receiver { grant in

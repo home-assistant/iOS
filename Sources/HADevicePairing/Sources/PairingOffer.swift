@@ -26,6 +26,8 @@ public struct PairingOffer: Equatable, Sendable {
     /// A random value naming this offer. It is mixed into the encryption, so a message made for one
     /// offer cannot be opened by another.
     public let sessionID: Data
+    /// Whether the TV can be sent a client certificate. One from before it could does not say so.
+    public let takesCertificate: Bool
 
     private enum Field: String {
         case version = "v"
@@ -34,17 +36,26 @@ public struct PairingOffer: Equatable, Sendable {
         case port = "p"
         case publicKey = "k"
         case sessionID = "s"
+        case takesCertificate = "c"
     }
 
     static let publicKeyLength = 32
     static let sessionIDLength = 16
 
-    public init(deviceName: String, hosts: [String], port: UInt16, publicKey: Data, sessionID: Data) {
+    public init(
+        deviceName: String,
+        hosts: [String],
+        port: UInt16,
+        publicKey: Data,
+        sessionID: Data,
+        takesCertificate: Bool = false
+    ) {
         self.deviceName = deviceName
         self.hosts = hosts
         self.port = port
         self.publicKey = publicKey
         self.sessionID = sessionID
+        self.takesCertificate = takesCertificate
     }
 
     /// Reads the link of a QR code.
@@ -84,7 +95,8 @@ public struct PairingOffer: Equatable, Sendable {
             hosts: hosts,
             port: port,
             publicKey: publicKey,
-            sessionID: sessionID
+            sessionID: sessionID,
+            takesCertificate: values(.takesCertificate).first == "1"
         )
     }
 
@@ -114,6 +126,9 @@ public struct PairingOffer: Equatable, Sendable {
                 URLQueryItem(name: Field.port.rawValue, value: String(port)),
                 URLQueryItem(name: Field.publicKey.rawValue, value: publicKey.base64URLEncodedString()),
                 URLQueryItem(name: Field.sessionID.rawValue, value: sessionID.base64URLEncodedString()),
+            ]
+            + (takesCertificate ? [URLQueryItem(name: Field.takesCertificate.rawValue, value: "1")] : [])
+            + [
                 URLQueryItem(name: Field.name.rawValue, value: deviceName),
             ]
         var components = URLComponents()

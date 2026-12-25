@@ -6,6 +6,9 @@ class OnboardingAuthDetails: Equatable {
     let request: HAAuthorizationRequest
     var exceptions: SecurityExceptions = .init()
     var clientCertificate: ClientCertificate?
+    /// The addresses the client certificate may be shown to. `nil` for whoever asks, a sign-on service on
+    /// another host for one.
+    var clientCertificateURLs: [URL]?
     /// Whether to go on without a client certificate when the server asks for one there is none of: some ask
     /// and do without.
     var continuesWithoutClientCertificate = false
@@ -41,6 +44,7 @@ class OnboardingAuthDetails: Equatable {
         lhs.request == rhs.request &&
             lhs.exceptions == rhs.exceptions &&
             lhs.clientCertificate == rhs.clientCertificate &&
+            lhs.clientCertificateURLs == rhs.clientCertificateURLs &&
             lhs.continuesWithoutClientCertificate == rhs.continuesWithoutClientCertificate
     }
 }
