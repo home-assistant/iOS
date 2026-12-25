@@ -1,0 +1,34 @@
+name: "Lokalise: Add iOS to Frontend Keys"
+# yamllint disable-line rule:truthy
+on:
+  workflow_dispatch:
+    inputs:
+      keys:
+        description: "Frontend key names, like ui::common::save (comma separated, 65,535 characters at most)."
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run: only list the keys that would be updated."
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  add_ios_platform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Add the iOS platform in Lokalise
+        run: bundle exec fastlane add_ios_platform_to_frontend_keys
+        env:
+          HOMEASSISTANT_LOKALIZE_PROJECT_FRONTEND: ${{ secrets.HOMEASSISTANT_LOKALIZE_PROJECT_FRONTEND }}
+          HOMEASSISTANT_LOKALIZE_TOKEN: ${{ secrets.LOKALISE_TOKEN }}
+          LOKALISE_PLATFORM_KEYS: ${{ inputs.keys }}
+          LOKALISE_PLATFORM_DRY_RUN: ${{ inputs.dry_run }}
