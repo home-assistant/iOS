@@ -62,6 +62,16 @@ struct OnboardingAuthLoginViewModelChallengeTests {
         )
     }
 
+    /// For a server that asks for a certificate and does without one.
+    @Test func aClientCertificateChallengeCanBeGoneOnFromWithoutACertificate() throws {
+        let viewModel = try makeViewModel()
+        viewModel.authDetails.continuesWithoutClientCertificate = true
+        #expect(
+            answer(challenge(method: NSURLAuthenticationMethodClientCertificate), on: viewModel)
+                == .performDefaultHandling
+        )
+    }
+
     @Test func aClientCertificateMissingFromTheKeychainIsCancelled() throws {
         let viewModel = try makeViewModel()
         viewModel.authDetails.clientCertificate = ClientCertificate(

@@ -7698,11 +7698,13 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.app_labs.settings_row.subtitle" = "TestFlight-only experiments. They have no planned release and can be removed at any time.";
 "settings.app_labs.testflight_only.body" = "App Labs is only available on TestFlight builds.";
 "settings.app_labs.title" = "App Labs";
+"settings.apple_tv.checking" = "Looking for Home Assistant…";
 "settings.apple_tv.choose_server" = "Which server should the Apple TV sign in to?";
 "settings.apple_tv.description" = "Show your dashboards on your Apple TV. Open Home Assistant on the Apple TV, then scan the code on its screen.";
+"settings.apple_tv.enter_address" = "Enter another address";
 "settings.apple_tv.error.certificate" = "%@ asks for a client certificate, which the Apple TV app does not support yet.";
 "settings.apple_tv.error.invalid_code" = "This is not a code from Home Assistant on an Apple TV.";
-"settings.apple_tv.error.no_server" = "Add a Home Assistant server to this app first, then scan the code again.";
+"settings.apple_tv.error.not_found" = "Home Assistant was not found at %@. Check the address, and that this device can reach it.";
 "settings.apple_tv.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_tv.error.server_unreachable" = "The Apple TV could not reach %@. Check that both are on the same network.";
 "settings.apple_tv.error.title" = "The Apple TV was not signed in";

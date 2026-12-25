@@ -26,11 +26,7 @@ struct AppleTVSettingsView: View {
             )
             Section {
                 Button(L10n.Settings.AppleTv.scan) {
-                    if Current.servers.all.isEmpty {
-                        error = .noServer
-                    } else {
-                        isScanning = true
-                    }
+                    isScanning = true
                 }
             }
         }
