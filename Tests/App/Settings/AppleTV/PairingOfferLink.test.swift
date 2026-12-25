@@ -37,7 +37,8 @@ struct PairingOfferLinkTests {
     }
 
     @Test(arguments: [
-        AppleTVSignInError.invalidCode, .updateRequired, .notFound(address: "a"), .unreachable, .refused,
+        AppleTVSignInError.invalidCode, .updateRequired, .notFound(address: "a"),
+        .clientCertificateMissing(serverName: "a"), .clientCertificateUnusable, .unreachable, .refused,
         .clientCertificateRequired(serverName: "Home"), .serverUnreachable(serverName: "Home"),
     ])
     func everyErrorIsSaid(error: AppleTVSignInError) throws {

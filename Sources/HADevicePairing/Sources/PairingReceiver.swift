@@ -72,7 +72,8 @@ public final class PairingReceiver: @unchecked Sendable {
             hosts: hosts,
             port: port,
             publicKey: privateKey.publicKey.rawRepresentation,
-            sessionID: sessionID
+            sessionID: sessionID,
+            takesCertificate: true
         )
     }
 

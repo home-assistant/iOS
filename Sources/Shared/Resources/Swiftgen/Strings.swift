@@ -20063,11 +20063,29 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "settings.apple_tv.title") }
       /// Apple TV
       public static var unnamedDevice: String { return L10n.tr("Localizable", "settings.apple_tv.unnamed_device") }
-      public enum Error {
-        /// %@ asks for a client certificate, which the Apple TV app does not support yet.
-        public static func certificate(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "settings.apple_tv.error.certificate", String(describing: p1))
+      public enum Certificate {
+        /// Copy Certificate
+        public static var copy: String { return L10n.tr("Localizable", "settings.apple_tv.certificate.copy") }
+        /// Don’t Copy
+        public static var doNotCopy: String { return L10n.tr("Localizable", "settings.apple_tv.certificate.do_not_copy") }
+        /// “%2$@” needs the client certificate of %1$@ to use all of its addresses. The certificate stays on the Apple TV until you sign out there.
+        public static func message(_ p1: Any, _ p2: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.certificate.message", String(describing: p1), String(describing: p2))
         }
+        /// Copy the client certificate to the Apple TV?
+        public static var title: String { return L10n.tr("Localizable", "settings.apple_tv.certificate.title") }
+      }
+      public enum Error {
+        /// Import the client certificate of %@ again in the server’s settings, so that it can be copied to the Apple TV.
+        public static func certificateMissing(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.certificate_missing", String(describing: p1))
+        }
+        /// %@ can only be reached with a client certificate.
+        public static func certificateRequired(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.apple_tv.error.certificate_required", String(describing: p1))
+        }
+        /// The Apple TV could not use the client certificate.
+        public static var certificateUnusable: String { return L10n.tr("Localizable", "settings.apple_tv.error.certificate_unusable") }
         /// This is not a code from Home Assistant on an Apple TV.
         public static var invalidCode: String { return L10n.tr("Localizable", "settings.apple_tv.error.invalid_code") }
         /// Home Assistant was not found at %@. Check the address, and that this device can reach it.
@@ -23176,6 +23194,8 @@ public enum L10n {
       public static var zoomOut: String { return L10n.tr("Localizable", "tv_app.map.zoom_out") }
     }
     public enum Pairing {
+      /// The client certificate could not be used. Scan the code to try again.
+      public static var certificateUnusable: String { return L10n.tr("Localizable", "tv_app.pairing.certificate_unusable") }
       /// QR code to sign in with
       public static var code: String { return L10n.tr("Localizable", "tv_app.pairing.code") }
       /// Connect this Apple TV to your home network to sign in.

@@ -18,10 +18,22 @@ final class TVSession: ObservableObject {
         }
     }
 
-    /// Keeps the server the phone signed the TV in to, and shows its home.
-    func signIn(_ info: ServerInfo, token: HATokenInfo) {
-        notice = nil
-        show(servers.add(info, token: token))
+    /// Keeps the server the phone signed the TV in to.
+    ///
+    /// - Returns: what shows its home, or `nil` when it could not be kept with its client certificate, without
+    ///   which it could not be reached at the next launch.
+    func keep(_ info: ServerInfo, token: HATokenInfo, certificate: HAClientCertificate? = nil) -> (() -> Void)? {
+        let server = servers.add(info, token: token, certificate: certificate)
+        guard servers.isCertificateKept(of: server) else {
+            let session = server.session()
+            servers.remove(server)
+            Task { await session.revoke() }
+            return nil
+        }
+        return { [weak self] in
+            self?.notice = nil
+            self?.show(server)
+        }
     }
 
     /// Ends the session, on the server too, and goes back to the QR code.

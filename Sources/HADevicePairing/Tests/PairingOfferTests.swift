@@ -35,6 +35,25 @@ struct PairingOfferTests {
         #expect(read == offer)
     }
 
+    /// A TV from before it could be sent a client certificate says nothing of it.
+    @Test func saysWhetherItTakesACertificate() throws {
+        let plain = try #require(offer.url)
+        #expect(!plain.absoluteString.contains("c=1"))
+        let older = try PairingOffer(url: plain)
+        #expect(!older.takesCertificate)
+        let taking = PairingOffer(
+            deviceName: offer.deviceName,
+            hosts: offer.hosts,
+            port: offer.port,
+            publicKey: offer.publicKey,
+            sessionID: offer.sessionID,
+            takesCertificate: true
+        )
+        let read = try PairingOffer(url: #require(taking.url))
+        #expect(read == taking)
+        #expect(read.takesCertificate)
+    }
+
     /// The page gets the app for a phone without it. The website is sent the page's address and nothing
     /// of the offer, which is all after the `#`.
     @Test func leadsToTheAppAndTellsTheWebsiteNothing() throws {
