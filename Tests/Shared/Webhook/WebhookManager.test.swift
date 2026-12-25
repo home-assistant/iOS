@@ -779,6 +779,94 @@ class WebhookManagerTests: XCTestCase {
         XCTAssertEqual((result as? [String: Any])?["result"] as? Int, 2)
     }
 
+    func testLiveActivityTokenSendFencesGenerationsAndCancelsMatchingUploadsOnly() throws {
+        // Even when active (`isBackgroundRequestsImmediate == true`), Live Activity tokens use the
+        // regular session (10 s timeout) first so backgrounding mid-flight cannot turn them discretionary.
+        Current.isBackgroundRequestsImmediate = { true }
+        let previousWebhooks = Current.webhooks
+        let dismissSpy = FakeWebhookManager()
+        dismissSpy.sendEphemeralHandler = { _, _ in [:] }
+        Current.webhooks = dismissSpy
+        defer { Current.webhooks = previousWebhooks }
+
+        let matching = WebhookRequest(type: "live_activity_token", data: ["tag": "cancel-me", "push_token": "old"])
+        let unrelated = WebhookRequest(type: "live_activity_token", data: ["tag": "keep-me", "push_token": "keep"])
+
+        let matchingStarted = expectation(description: "matching-started")
+        let matchingBlocking = expectation(description: "matching-blocking")
+        var unrelatedPromise: Promise<Void>?
+        var observedTimeout: TimeInterval?
+
+        let gen1 = manager.advanceLiveActivityGeneration(forTag: "cancel-me")
+        let keepGen = manager.advanceLiveActivityGeneration(forTag: "keep-me")
+
+        stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { [api1] request in
+            XCTAssertEqualWebhookRequest(request.ohhttpStubs_httpBody, unrelated, server: api1!.server)
+            return HTTPStubsResponse(jsonObject: ["result": "ok"], statusCode: 200, headers: nil)
+        })
+
+        var stub1: HTTPStubsDescriptor?
+        stub1 = stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { [manager, api1] request in
+            observedTimeout = request.timeoutInterval
+            XCTAssertEqualWebhookRequest(request.ohhttpStubs_httpBody, matching, server: api1!.server)
+            HTTPStubs.removeStub(stub1!)
+
+            unrelatedPromise = manager!.sendLiveActivityToken(
+                server: api1!.server,
+                request: unrelated,
+                tag: "keep-me",
+                generation: keepGen
+            )
+            // Cancel gen1 directly (no same-server successor) so this specifically exercises
+            // `cancelLiveActivityTokenUploads` without cancelling `unrelated`.
+            _ = manager!.advanceLiveActivityGeneration(forTag: "cancel-me")
+            manager!.cancelLiveActivityTokenUploads(forTag: "cancel-me", upToGeneration: gen1)
+            matchingStarted.fulfill()
+
+            self.wait(for: [matchingBlocking], timeout: 100.0)
+            return HTTPStubsResponse(jsonObject: ["result": "cancelled"], statusCode: 200, headers: nil)
+        })
+
+        let matchingPromise = manager.sendLiveActivityToken(
+            server: api1.server,
+            request: matching,
+            tag: "cancel-me",
+            generation: gen1
+        )
+
+        wait(for: [matchingStarted], timeout: 10.0)
+
+        guard let unrelatedPromise else {
+            XCTFail("expected unrelated promise")
+            return
+        }
+
+        XCTAssertEqual(observedTimeout, WebhookManager.regularSessionTimeout)
+        XCTAssertThrowsError(try hang(matchingPromise)) { error in
+            XCTAssertEqual(error as? WebhookError, .replaced)
+        }
+        matchingBlocking.fulfill()
+        XCTAssertNoThrow(try hang(unrelatedPromise))
+
+        // A send started under an already-superseded generation rejects immediately with zero HTTP calls.
+        HTTPStubs.removeAllStubs()
+        var unexpectedHTTPRequest = false
+        stub(condition: { _ in true }, response: { _ in
+            unexpectedHTTPRequest = true
+            return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
+        })
+        let stalePromise = manager.sendLiveActivityToken(
+            server: api1.server,
+            request: matching,
+            tag: "cancel-me",
+            generation: gen1
+        )
+        XCTAssertThrowsError(try hang(stalePromise)) { error in
+            XCTAssertEqual(error as? WebhookError, .replaced)
+        }
+        XCTAssertFalse(unexpectedHTTPRequest)
+    }
+
     func testSendingPersistentOnRegularSessionWithExistingDoesntCancelEphemeral() throws {
         Current.isBackgroundRequestsImmediate = { false }
 

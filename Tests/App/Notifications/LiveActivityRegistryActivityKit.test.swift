@@ -1,6 +1,7 @@
 #if canImport(ActivityKit)
 import ActivityKit
 import Foundation
+import PromiseKit
 @testable import Shared
 import SharedTesting
 import Testing
@@ -229,14 +230,14 @@ struct LiveActivityRegistryActivityKitTests {
 
             #expect(fixture.webhooks.sent.filter { $0.pushToken == "feed" } == [
                 .init(
-                    passive: true,
+                    passive: false,
                     server: origin.identifier,
                     type: "live_activity_token",
                     tag: tag,
                     pushToken: "feed"
                 ),
             ])
-            #expect(LiveActivityRegistry.hasReportedToken(forTag: tag))
+            #expect(fixture.hasReportedToken(forTag: tag))
 
             // An origin no current server matches (its server was removed) falls back to every server.
             let orphanTag = fixture.tag("token-orphan")
@@ -262,10 +263,14 @@ struct LiveActivityRegistryActivityKitTests {
         // The activity is gone, so a relaunch releases its token and forgets the tag.
         await registry.reattach()
         let released = await fixture.waitUntil {
-            !LiveActivityRegistry.hasReportedToken(forTag: tag)
-                && !LiveActivityRegistry.hasReportedToken(forTag: fixture.tag("token-orphan"))
+            !fixture.hasReportedToken(forTag: tag)
+                && !fixture.hasReportedToken(forTag: fixture.tag("token-orphan"))
         }
         #expect(released)
+        #expect(fixture.webhooks.sent.contains { $0.type == "live_activity_dismissed" && $0.tag == tag })
+        #expect(fixture.webhooks.sent.contains {
+            $0.type == "live_activity_dismissed" && $0.tag == fixture.tag("token-orphan")
+        })
     }
 
     /// A start ActivityKit refuses (here: content over its size limit) is thrown to the caller and
@@ -330,6 +335,248 @@ struct LiveActivityRegistryActivityKitTests {
             await registry.reportPushToken("f00d", for: activity)
             #expect(fixture.notifications.sentIDs == [.liveActivityTokenUnreachable])
             #expect(!fixture.webhooks.sent.contains { $0.pushToken == "f00d" })
+        }
+    }
+
+    /// A failed `sendLiveActivityToken` returns `false` and does not mark the tag reported, and
+    /// ending an activity advances and cancels pending token uploads for its tag only.
+    @available(iOS 17.2, *)
+    @Test func failedTokenReportDoesNotMarkReportedAndEndCancelsPendingUploads() async throws {
+        let fixture = Fixture()
+        fixture.addServer(webhookID: "token-fail")
+        fixture.webhooks.sendError = URLError(.notConnectedToInternet)
+        let tag = fixture.tag("fail")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Timer",
+                serverWebhookId: "token-fail",
+                state: .init(message: "Running"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            let reported = await registry.reportPushToken("abcd", for: activity)
+            #expect(!reported)
+            #expect(!fixture.hasReportedToken(forTag: tag))
+
+            await registry.end(tag: tag, dismissalPolicy: .immediate)
+            #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
+            #expect(!fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == "unrelated-tag" })
+        }
+    }
+
+    /// Reattaching an activity that already has a push token reports it through adoption wiring
+    /// without waiting for `pushTokenUpdates`, retries after server recovery, and also retries a
+    /// rotated token whose first delivery failed even though an older token had succeeded.
+    @available(iOS 17.2, *)
+    @Test func reattachReportsExistingTokenAndRetriesFailedInitialAndRotatedTokens() async throws {
+        let fixture = Fixture()
+        fixture.addServer(webhookID: "token-reattach", reachable: false)
+        let tag = fixture.tag("reattach-token")
+        let tokenBox = TokenBox(Data([0xAB, 0xCD]))
+        let registry = fixture.registry(currentPushToken: { activity in
+            activity.attributes.tag == tag ? tokenBox.value : nil
+        })
+        try await fixture.run {
+            _ = try Fixture.request(tag: tag, startedAt: 100)
+
+            // First reattach adopts the activity while the server is unreachable.
+            await registry.reattach()
+            let warned = await fixture.waitUntil {
+                fixture.notifications.sentIDs.contains(.liveActivityTokenUnreachable)
+            }
+            #expect(warned)
+            #expect(!fixture.hasReportedToken(forTag: tag))
+
+            // Server becomes reachable; next reattach retries the current token.
+            fixture.servers.removeAll()
+            let server = fixture.addServer(webhookID: "token-reattach", reachable: true)
+            await registry.reattach()
+
+            let firstReported = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.pushToken == "abcd" && $0.server == server.identifier }
+            }
+            #expect(firstReported)
+            #expect(fixture.hasReportedToken(forTag: tag))
+
+            // Token rotates to a new value not yet reported; next reattach reports the rotated
+            // token even though the tag already had a previously reported token.
+            tokenBox.value = Data([0xEF, 0x01])
+            await registry.reattach()
+
+            let rotatedReported = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.pushToken == "ef01" && $0.server == server.identifier }
+            }
+            #expect(rotatedReported)
+        }
+    }
+
+    /// Subscribes to `pushTokenUpdates` before sampling `currentToken`, reports the snapshot when no
+    /// stream token has arrived, deduplicates an OS replay, and still reports subsequent rotations.
+    @available(iOS 17.2, *)
+    @Test func observePushTokensReportsInitialTokenAndDeduplicatesReplay() async throws {
+        let fixture = Fixture()
+        let server = fixture.addServer(webhookID: "token-initial")
+        let tag = fixture.tag("initial")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Mower",
+                serverWebhookId: "token-initial",
+                state: .init(message: "Mowing"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            let (updates, continuation) = AsyncStream.makeStream(of: Data.self)
+            let observeTask = Task {
+                await registry.observePushTokens(
+                    currentToken: { Data([0xDE, 0xAD]) },
+                    makeUpdates: { updates },
+                    for: activity
+                )
+            }
+
+            let initialSent = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.tag == tag && $0.pushToken == "dead" }
+            }
+            #expect(initialSent)
+
+            // Empty data and duplicate replay of initial token are ignored; rotation is reported.
+            continuation.yield(Data())
+            continuation.yield(Data([0xDE, 0xAD]))
+            continuation.yield(Data([0xBE, 0xEF]))
+            continuation.finish()
+            await observeTask.value
+
+            #expect(fixture.webhooks.sent.filter {
+                $0.tag == tag && ["", "dead", "beef"].contains($0.pushToken ?? "")
+            } == [
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "dead"
+                ),
+                .init(
+                    passive: false,
+                    server: server.identifier,
+                    type: "live_activity_token",
+                    tag: tag,
+                    pushToken: "beef"
+                ),
+            ])
+        }
+    }
+
+    /// Mid-flight supersession cancels the older upload and prevents stale bookkeeping; a denied
+    /// background assertion skips the report; and stream errors are caught cleanly.
+    @available(iOS 17.2, *)
+    @Test func midFlightSupersessionAndDeniedAssertionPreventStaleTokenDelivery() async throws {
+        let fixture = Fixture()
+        let server = fixture.addServer(webhookID: "token-cancel")
+        let tag = fixture.tag("cancel")
+        let registry = fixture.registry()
+        try await fixture.run {
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Washer",
+                serverWebhookId: "token-cancel",
+                state: .init(message: "Spinning"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let activity = try #require(Fixture.activities(tag).first)
+
+            // Hold the first upload mid-flight, then end the activity so the older upload is cancelled
+            // and never marks the tag reported even if its underlying promise later resolves.
+            let (enteredSend, markEntered) = AsyncStream.makeStream(of: Void.self)
+            let (firstPromise, firstSeal) = Promise<Void>.pending()
+            fixture.webhooks.sendHandler = { _, _, _, _ in
+                markEntered.finish()
+                return firstPromise
+            }
+
+            let inFlight = Task {
+                await registry.reportPushToken("1234", for: activity)
+            }
+            for await _ in enteredSend {}
+            await registry.end(tag: tag, dismissalPolicy: .immediate)
+            firstSeal.fulfill(())
+            let firstResult = await inFlight.value
+            #expect(!firstResult)
+            #expect(!fixture.hasReportedToken(forTag: tag))
+            #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
+
+            // Restart activity and test denied background assertion skips sending.
+            fixture.webhooks.sendHandler = nil
+            try await registry.startOrUpdate(
+                tag: tag,
+                title: "Washer",
+                serverWebhookId: "token-cancel",
+                state: .init(message: "Rinsing"),
+                relevanceScore: nil,
+                alert: false
+            )
+            let restarted = try #require(Fixture.activities(tag).first)
+            let previousRunner = Current.backgroundTask
+            defer { Current.backgroundTask = previousRunner }
+            Current.backgroundTask = DenyingBackgroundTaskRunner()
+            let denied = await registry.reportPushToken("5678", for: restarted)
+            #expect(!denied)
+            #expect(fixture.webhooks.sent.filter { $0.pushToken == "5678" }.isEmpty)
+            Current.backgroundTask = previousRunner
+
+            // Stream throwing a non-cancellation error is caught cleanly after reporting initial token.
+            let failingUpdates = AsyncThrowingStream<Data, Error> { continuation in
+                continuation.finish(throwing: URLError(.networkConnectionLost))
+            }
+            await registry.observePushTokens(
+                currentToken: { Data([0xFA, 0xCE]) },
+                makeUpdates: { failingUpdates },
+                for: restarted
+            )
+            #expect(fixture.webhooks.sent.contains {
+                $0.pushToken == "face" && $0.server == server.identifier && !$0.passive
+            })
+        }
+    }
+
+    private final class TokenBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var storage: Data
+
+        init(_ initial: Data) {
+            self.storage = initial
+        }
+
+        var value: Data {
+            get {
+                lock.lock()
+                defer { lock.unlock() }
+                return storage
+            }
+            set {
+                lock.lock()
+                defer { lock.unlock() }
+                storage = newValue
+            }
+        }
+    }
+
+    private final class DenyingBackgroundTaskRunner: HomeAssistantBackgroundTaskRunner {
+        func callAsFunction<PromiseValue>(
+            withName name: String,
+            requiringAssertion: Bool,
+            wrapping: (TimeInterval?) -> Promise<PromiseValue>
+        ) -> Promise<PromiseValue> {
+            requiringAssertion ? Promise(error: BackgroundTaskError.denied) : wrapping(nil)
         }
     }
 }
