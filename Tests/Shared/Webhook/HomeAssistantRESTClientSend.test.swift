@@ -167,7 +167,7 @@ struct HomeAssistantRESTClientSendTests {
         HomeAssistantRESTClient.FormUpload.chunkSize,
         HomeAssistantRESTClient.FormUpload.chunkSize + 7,
     ])
-    func aFilesFormIsTheSameAsOneInMemory(size: Int) throws {
+    func aFilesFormIsTheSameAsOneInMemory(size: Int) async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -175,7 +175,7 @@ struct HomeAssistantRESTClientSendTests {
         let file = folder.appendingPathComponent("night.tar")
         let form = folder.appendingPathComponent("form")
         try data.write(to: file)
-        try HomeAssistantRESTClient.FormUpload(file: file, fileName: "a\"b.tar", contentType: "application/x-tar")
+        try await HomeAssistantRESTClient.FormUpload(file: file, fileName: "a\"b.tar", contentType: "application/x-tar")
             .writeMultipartBody(boundary: "B", to: form)
         let inMemory = HomeAssistantRESTClient.FormFile(
             data: data,
@@ -184,6 +184,50 @@ struct HomeAssistantRESTClientSendTests {
         )
         let written = try Data(contentsOf: form)
         #expect(written == inMemory.multipartBody(boundary: "B"))
+    }
+
+    /// What a server is sent, byte by byte: the form's head, the file and the closing boundary.
+    @Test func theWholeFormReachesTheServer() async throws {
+        let data = Data((0 ..< HomeAssistantRESTClient.FormUpload.chunkSize + 7).map { UInt8(truncatingIfNeeded: $0) })
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try data.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let receiver = try LoopbackHTTPReceiver()
+        defer { receiver.stop() }
+        let address = try await receiver.start()
+        let server = Server.fake { info in
+            info.connection.set(address: address, for: .external)
+        }
+
+        let answer = try await HomeAssistantRESTClient.upload(
+            .init(file: file, fileName: "night.tar", contentType: "application/x-tar"),
+            server: server,
+            path: ["backup", "upload"],
+            timeout: 10
+        )
+
+        #expect(answer == Data(LoopbackHTTPReceiver.answer.utf8))
+        let received = try #require(receiver.received)
+        #expect(received.head.hasPrefix("POST /api/backup/upload HTTP/1.1"))
+        let boundary = try #require(
+            received.head.components(separatedBy: "boundary=").last?.components(separatedBy: "\r\n").first
+        )
+        let form = HomeAssistantRESTClient.FormFile(
+            data: data,
+            fileName: "night.tar",
+            contentType: "application/x-tar"
+        )
+        let isWhole = received.body == form.multipartBody(boundary: boundary)
+        #expect(isWhole)
+    }
+
+    @Test func aFileThatDoesNotFitTwiceIsRefusedBeforeItIsCopied() throws {
+        let require = HomeAssistantRESTClient.FormUpload.requireStorage
+        #expect(throws: CocoaError(.fileWriteOutOfSpace)) { try require(10, 10) }
+        try require(10, 11)
+        // What the system doesn't say is not held against the file.
+        try require(nil, 1)
+        try require(10, nil)
     }
 
     // MARK: - Refusals

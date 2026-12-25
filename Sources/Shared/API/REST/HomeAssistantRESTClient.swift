@@ -80,7 +80,8 @@ public enum HomeAssistantRESTClient {
     }
 
     /// Posts a file of this device as the `file` part of a multipart form, and returns the raw body
-    /// of the answer. The file is never read into memory as a whole, so it can be of any size.
+    /// of the answer. The file is never read into memory as a whole, so it can be of any size: the form
+    /// is written to the temporary folder first, which needs as much free storage as the file takes.
     ///
     /// `timeout` bounds how long nothing moves, not how long the upload takes.
     public static func upload(
@@ -93,7 +94,7 @@ public enum HomeAssistantRESTClient {
         let boundary = FormFile.newBoundary()
         let body = FileManager.default.temporaryDirectory.appendingPathComponent(boundary)
         defer { try? FileManager.default.removeItem(at: body) }
-        try file.writeMultipartBody(boundary: boundary, to: body)
+        try await file.writeMultipartBody(boundary: boundary, to: body)
 
         let authorized = try await authorizedRequest(
             server: server,
