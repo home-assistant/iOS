@@ -3674,8 +3674,6 @@ public enum L10n {
         }
       }
       public enum Style {
-        /// Digital
-        public static var digital: String { return L10n.tr("Localizable", "kiosk.clock.style.digital") }
         /// Large
         public static var large: String { return L10n.tr("Localizable", "kiosk.clock.style.large") }
       }
@@ -9683,10 +9681,6 @@ public enum L10n {
         }
         /// For proxies: reboot the device
         public static var scannerModeMismatchRemote: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_remote") }
-        /// For UART/onboard adapters: power down the system completely and power it back up
-        public static var scannerModeMismatchUart: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_uart") }
-        /// For USB adapters: unplug and plug back in
-        public static var scannerModeMismatchUsb: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_mode_mismatch_usb") }
         /// State unknown
         public static var scannerStateUnknown: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanner_state_unknown") }
         /// Scanners
@@ -9709,8 +9703,6 @@ public enum L10n {
         public static var scanningModePassiveLabel: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.scanning_mode_passive_label") }
         /// Service data
         public static var serviceData: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.service_data") }
-        /// Service UUIDs
-        public static var serviceUuiDs: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.service_uui_ds") }
         /// Show map
         public static var showMap: String { return L10n.tr("Localizable", "native_home.integrations.bluetooth.show_map") }
         /// Source
@@ -9858,8 +9850,6 @@ public enum L10n {
           public static var thread: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.thread") }
           /// Low-power mesh network
           public static var zha: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.zha") }
-          /// Sub-GHz mesh protocol
-          public static var zwaveJs: String { return L10n.tr("Localizable", "native_home.integrations.common.page_description.zwave_js") }
         }
         public enum PageTitle {
           /// Bluetooth
@@ -9888,8 +9878,6 @@ public enum L10n {
           public static var thread: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.thread") }
           /// Zigbee
           public static var zha: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.zha") }
-          /// Z-Wave
-          public static var zwaveJs: String { return L10n.tr("Localizable", "native_home.integrations.common.page_title.zwave_js") }
         }
       }
       public enum Infrared {
@@ -12611,8 +12599,6 @@ public enum L10n {
         public static var updateFirmwareFinishedStatusErrorChecksum: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_checksum") }
         /// Insufficient memory
         public static var updateFirmwareFinishedStatusErrorInsufficientMemory: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_insufficient_memory") }
-        /// Invalid firmware ID
-        public static var updateFirmwareFinishedStatusErrorInvalidFirmwareId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_firmware_id") }
         /// Invalid firmware target
         public static var updateFirmwareFinishedStatusErrorInvalidFirmwareTarget: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_firmware_target") }
         /// Invalid hardware version
@@ -12621,8 +12607,6 @@ public enum L10n {
         public static var updateFirmwareFinishedStatusErrorInvalidHeaderFormat: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_header_format") }
         /// Invalid header information
         public static var updateFirmwareFinishedStatusErrorInvalidHeaderInformation: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_header_information") }
-        /// Invalid manufacturer ID
-        public static var updateFirmwareFinishedStatusErrorInvalidManufacturerId: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_invalid_manufacturer_id") }
         /// Firmware updates not supported
         public static var updateFirmwareFinishedStatusErrorNotSupported: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.update_firmware_finished_status_error_not_supported") }
         /// Retry limit reached
@@ -13321,8 +13305,6 @@ public enum L10n {
         public static var cancel: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel") }
         /// Cancel all
         public static var cancelAll: String { return L10n.tr("Localizable", "native_home.more_info.script.cancel_all") }
-        /// This script asks for values before it runs. Filling them in has no native version yet.
-        public static var fieldsUnavailable: String { return L10n.tr("Localizable", "native_home.more_info.script.fields_unavailable") }
         /// Idle
         public static var idle: String { return L10n.tr("Localizable", "native_home.more_info.script.idle") }
         /// Run
