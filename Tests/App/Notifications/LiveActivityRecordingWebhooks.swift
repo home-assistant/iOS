@@ -12,15 +12,18 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         let pushToken: String?
     }
 
-    struct Cancellation {
-        let identifier: WebhookResponseIdentifier
-        let predicate: (WebhookRequest) -> Bool
+    struct Cancellation: Equatable {
+        let tag: String
+        let upToGeneration: UInt64
     }
 
     private let lock = NSLock()
     private var recorded: [Sent] = []
     private var cancellations: [Cancellation] = []
+    private var nextGeneration: UInt64 = 0
+    private var latestGenerationByTag: [String: UInt64] = [:]
     private var _sendError: (any Error)?
+    private var _sendHandler: ((Server, WebhookRequest, String, UInt64) -> Promise<Void>)?
 
     var sendError: (any Error)? {
         get {
@@ -35,38 +38,70 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         }
     }
 
+    var sendHandler: ((Server, WebhookRequest, String, UInt64) -> Promise<Void>)? {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return _sendHandler
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            _sendHandler = newValue
+        }
+    }
+
     var sent: [Sent] {
         lock.lock()
         defer { lock.unlock() }
         return recorded
     }
 
-    func didCancel(identifier: WebhookResponseIdentifier, forTag tag: String) -> Bool {
-        let probe = WebhookRequest(type: "live_activity_token", data: ["tag": tag])
+    var cancelledLiveActivityUploads: [Cancellation] {
         lock.lock()
-        let copy = cancellations
-        lock.unlock()
-        return copy.contains { $0.identifier == identifier && $0.predicate(probe) }
+        defer { lock.unlock() }
+        return cancellations
     }
 
-    override func send(
-        identifier: WebhookResponseIdentifier = .unhandled,
+    override func advanceLiveActivityGeneration(forTag tag: String) -> UInt64 {
+        lock.lock()
+        defer { lock.unlock() }
+        nextGeneration &+= 1
+        if nextGeneration == 0 {
+            nextGeneration = 1
+        }
+        latestGenerationByTag[tag] = nextGeneration
+        return nextGeneration
+    }
+
+    override func sendLiveActivityToken(
         server: Server,
-        request: WebhookRequest
+        request: WebhookRequest,
+        tag: String,
+        generation: UInt64
     ) -> Promise<Void> {
+        lock.lock()
+        let isCurrent = latestGenerationByTag[tag] == nil || latestGenerationByTag[tag] == generation
+        let handler = _sendHandler
+        let error = _sendError
+        lock.unlock()
+
+        guard isCurrent else {
+            return .init(error: WebhookError.replaced)
+        }
         record(passive: false, server: server, request: request)
-        if let error = sendError {
+        if let handler {
+            return handler(server, request, tag, generation)
+        }
+        if let error {
             return .init(error: error)
         }
         return .value(())
     }
 
-    override func cancelPending(
-        identifier: WebhookResponseIdentifier,
-        matching predicate: @escaping (WebhookRequest) -> Bool
-    ) {
+    override func cancelLiveActivityTokenUploads(forTag tag: String, upToGeneration maxGeneration: UInt64) {
         lock.lock()
-        cancellations.append(Cancellation(identifier: identifier, predicate: predicate))
+        cancellations.append(Cancellation(tag: tag, upToGeneration: maxGeneration))
         lock.unlock()
     }
 
