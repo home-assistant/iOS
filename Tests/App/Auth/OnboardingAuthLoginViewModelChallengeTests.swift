@@ -62,6 +62,18 @@ struct OnboardingAuthLoginViewModelChallengeTests {
         )
     }
 
+    /// A page may bring in another site, which can ask as well.
+    @Test func aClientCertificateIsNotShownToAnotherHost() throws {
+        let viewModel = try makeViewModel()
+        viewModel.authDetails.clientCertificate = ClientCertificate(keychainIdentifier: "id", displayName: "Mine")
+        viewModel.authDetails.clientCertificateURLs = try [#require(URL(string: "https://home.example.com"))]
+        let challenge = challenge(method: NSURLAuthenticationMethodClientCertificate)
+        #expect(answer(challenge, on: viewModel) == .performDefaultHandling)
+        // The one that asks: it is not in the keychain, which is as far as this goes.
+        viewModel.authDetails.clientCertificateURLs = try [#require(URL(string: "https://127.0.0.1:9"))]
+        #expect(answer(challenge, on: viewModel) == .cancelAuthenticationChallenge)
+    }
+
     /// For a server that asks for a certificate and does without one.
     @Test func aClientCertificateChallengeCanBeGoneOnFromWithoutACertificate() throws {
         let viewModel = try makeViewModel()

@@ -25,6 +25,12 @@ struct TVSettingsView: View {
                     .accessibilityAddTraits(.isHeader)
                 TVSettingsRow(title: L10n.TvApp.Settings.name, value: model.server.info.name)
                 TVSettingsRow(title: L10n.TvApp.Settings.address, value: model.server.activeURL?.host ?? "")
+                if let certificate = model.server.http.certificate {
+                    TVSettingsRow(
+                        title: L10n.Settings.ConnectionSection.ClientCertificate.header,
+                        value: certificate.displayName
+                    )
+                }
                 if let user = model.context.hass.user?.name {
                     TVSettingsRow(title: L10n.TvApp.Settings.user, value: user)
                 }

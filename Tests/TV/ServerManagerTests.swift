@@ -36,6 +36,33 @@ struct ServerManagerTests {
         }
     }
 
+    private final class CertificateStore: ClientCertificateStore {
+        var certificate: HAClientCertificate?
+        func read() -> HAClientCertificate? { certificate }
+        func save(_ certificate: HAClientCertificate) { self.certificate = certificate }
+        func remove() { certificate = nil }
+    }
+
+    /// It is needed at the next launch, and gone once signed out.
+    @Test func theClientCertificateIsKeptAsLongAsTheServer() throws {
+        let certificate = try HAClientCertificate(
+            pkcs12: ClientCertificateFixtures.oneP12,
+            password: ClientCertificateFixtures.password
+        )
+        let kept = CertificateStore()
+        try withDefaults { defaults in
+            func manager() -> ServerManager {
+                ServerManager(defaults: defaults, makeTokenStore: stores.store, makeCertificateStore: { _ in kept })
+            }
+            let server = manager().add(info, token: token, certificate: certificate)
+            #expect(server.http.certificate == certificate)
+            let next = manager()
+            #expect(next.all.first?.http.certificate == certificate)
+            try next.remove(#require(next.all.first))
+            #expect(kept.certificate == nil)
+        }
+    }
+
     @Test func theTokensAreNotInTheDefaults() throws {
         try withDefaults { defaults in
             _ = ServerManager(defaults: defaults, makeTokenStore: stores.store).add(info, token: token)

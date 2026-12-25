@@ -101,6 +101,53 @@ struct AppleTVScreensTests {
         #expect(logins == ["http://10.0.0.5:8123"])
     }
 
+    @Test(arguments: [true, false])
+    func theSheetAsksBeforeACertificateIsCopied(copies: Bool) async throws {
+        var grants: [PairingGrant] = []
+        let taking = PairingOffer(
+            deviceName: offer.deviceName,
+            hosts: offer.hosts,
+            port: offer.port,
+            publicKey: offer.publicKey,
+            sessionID: offer.sessionID,
+            takesCertificate: true
+        )
+        let server = Server.fake { info in
+            info.connection.set(address: URL(string: "http://192.168.1.2:8123"), for: .internal)
+            info.connection.set(address: URL(string: "https://external.example.com"), for: .external)
+            info.connection.clientCertificate = ClientCertificate(keychainIdentifier: "id", displayName: "Mine")
+        }
+        let model = AppleTVSignInModel(offer: taking, material: { _ in
+            ClientCertificateTransferItem(
+                keychainIdentifier: "id",
+                displayName: "Mine",
+                p12Data: Data([1]),
+                password: ""
+            )
+        }, check: { url, _ in
+            url.scheme == "https" ? .clientCertificateRequired : .found
+        }, waitForLogin: { _ in "code" }, send: { _, grant in
+            grants.append(grant)
+            return .signedIn
+        })
+        let screen = await SwiftUIScreenDriver.show(
+            AppleTVSignInView(model: model, servers: [server]),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        await screen.tapRow(IndexPath(item: 0, section: 1))
+        await screen.waitUntil { screen.alert != nil }
+        typealias Strings = L10n.Settings.AppleTv.Certificate
+        #expect(screen.alert?.title == Strings.title)
+        #expect(screen.alert?.message == Strings.message(server.info.name, "Living Room"))
+        await screen.tapAlertButton(copies ? Strings.copy : Strings.doNotCopy)
+
+        await screen.waitUntil { model.state == .signedIn }
+        #expect(grants.count == 1)
+        #expect((grants.first?.certificate != nil) == copies)
+    }
+
     @Test func closingTheAddressWithoutOneChangesNothing() async throws {
         var checks = 0
         let model = AppleTVSignInModel(offer: offer, check: { _, _ in
