@@ -5,6 +5,7 @@ public enum WebhookSensorId: String, CaseIterable {
     case activity = "activity"
     case connectivitySSID = "connectivity_ssid"
     case connectivityBSID = "connectivity_bssid"
+    case connectivityIPAddress = "connectivity_ip_address"
     case connectivityConnectionType = "connectivity_connection_type"
     case geocodedLocation = "geocoded_location"
     case lastUpdateTrigger = "last_update_trigger"

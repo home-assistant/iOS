@@ -8,6 +8,7 @@ struct SensorEntityCategoryTests {
     private static let diagnosticSensorIDs: Set<WebhookSensorId> = [
         .appVersion,
         .connectivityBSID,
+        .connectivityIPAddress,
         .connectivitySSID,
         .connectivityConnectionType,
         .lastUpdateTrigger,
@@ -36,6 +37,7 @@ struct SensorEntityCategoryTests {
         #expect(SensorEntityCategory.category(forSensorUniqueID: "storage") == .diagnostic)
         #expect(SensorEntityCategory.category(forSensorUniqueID: "connectivity_ssid") == .diagnostic)
         #expect(SensorEntityCategory.category(forSensorUniqueID: "connectivity_bssid") == .diagnostic)
+        #expect(SensorEntityCategory.category(forSensorUniqueID: "connectivity_ip_address") == .diagnostic)
         #expect(SensorEntityCategory.category(forSensorUniqueID: "connectivity_connection_type") == .diagnostic)
         #expect(SensorEntityCategory.category(forSensorUniqueID: "app-version") == .diagnostic)
         #expect(SensorEntityCategory.category(forSensorUniqueID: "last_update_trigger") == .diagnostic)
