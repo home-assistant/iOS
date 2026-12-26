@@ -17,8 +17,15 @@ public enum SensorRegistry {
     /// which is what keeps a sensor added later from being read as one that install had chosen: its
     /// denylist cannot mention a sensor that didn't exist yet, and silence there means "enabled".
     /// Nothing is added to this set — a new sensor is opt-in, so its absence here is the point.
-    public static let legacyEraSensorIDs: Set<String> =
-        includingRuntimeFamilies(of: legacyEraWebhookSensorIDs)
+    public static let legacyEraSensorIDs: Set<String> = {
+        let ids = includingRuntimeFamilies(of: legacyEraWebhookSensorIDs)
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        // The catalog also contains metrics added after the allowlist shipped.
+        return ids.subtracting([HealthKitMetric.stepsHistory.uniqueID])
+        #else
+        return ids
+        #endif
+    }()
 
     /// Sensors that must never switch on without the user asking for them, so the migration leaves
     /// them off unless the old denylist proves the user had turned one on. The camera ones turn the

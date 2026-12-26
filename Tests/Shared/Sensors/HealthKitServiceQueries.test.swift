@@ -49,6 +49,7 @@ struct HealthKitServiceQueriesTests {
             aggregation: .cumulativeSum
         )
         try await #expect(service.queryValue(incompatible, start, end) == nil)
+        try await #expect(service.queryDailySums(incompatible, start, end, Current.calendar()).isEmpty)
 
         // An identifier that is neither a quantity nor a category type.
         let unknown = metric(identifier: "NotAHealthKitType", queryUnit: .count, aggregation: .mostRecent)

@@ -77,6 +77,11 @@ class HealthKitSensorTests: XCTestCase {
             }
             return stubbedValue(for: metric.uniqueID)
         }
+        Current.healthKitService.queryDailySums = { [weak self] metric, start, end, _ in
+            self?.recordQuery(metric.uniqueID)
+            self?.recordWindow(start: start, end: end, for: metric.uniqueID)
+            return [:]
+        }
         Current.healthKitService.setObservedMetrics = { _, _ in }
     }
 
@@ -532,6 +537,132 @@ class HealthKitSensorTests: XCTestCase {
         XCTAssertEqual(deepSleepSensor.Name, "Deep Sleep")
         XCTAssertEqual(deepSleepSensor.UnitOfMeasurement, "min")
         XCTAssertEqual(deepSleepSensor.State as? Int, 61)
+    }
+
+    func testLiveStepsAloneDoesNotQueryOrReportHistory() throws {
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: HealthKitMetric.steps.uniqueID)
+        stubbedValues[HealthKitMetric.steps.uniqueID] = 800
+
+        let sensors = try generateSensors()
+
+        XCTAssertEqual(sensor(.steps, in: sensors)?.State as? Int, 800)
+        XCTAssertNil(sensor(.stepsHistory, in: sensors))
+        XCTAssertEqual(queryCount(HealthKitMetric.stepsHistory.uniqueID), 0)
+    }
+
+    func testHistoryUsesSevenCompletedLocalDaysAcrossDaylightSaving() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 12)))
+        let today = calendar.startOfDay(for: now)
+        let start = try XCTUnwrap(calendar.date(byAdding: .day, value: -7, to: today))
+        let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: today))
+        let priorDay = try XCTUnwrap(calendar.date(byAdding: .day, value: -2, to: today))
+        let outOfRange = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: start))
+        Current.calendar = { calendar }
+        Current.date = { now }
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: HealthKitMetric.stepsHistory.uniqueID)
+        Current.healthKitService.queryDailySums = { [weak self] metric, start, end, _ in
+            self?.recordQuery(metric.uniqueID)
+            self?.recordWindow(start: start, end: end, for: metric.uniqueID)
+            return [start: 0, priorDay: 2048.6, yesterday: 3200, today: 800, outOfRange: 111]
+        }
+
+        let sensors = try generateSensors()
+        let history = try XCTUnwrap(sensor(.stepsHistory, in: sensors))
+        let queried = try XCTUnwrap(window(HealthKitMetric.stepsHistory.uniqueID))
+
+        XCTAssertEqual(queried.start, start)
+        XCTAssertEqual(queried.end, today)
+        XCTAssertEqual(queried.end.timeIntervalSince(queried.start), 167 * 3600)
+        XCTAssertEqual(history.State as? Int, 3200)
+        XCTAssertEqual(history.Attributes?["date"] as? String, "2026-03-09")
+        XCTAssertEqual(
+            history.Attributes?["daily_totals"] as? [String: Int],
+            ["2026-03-03": 0, "2026-03-08": 2049, "2026-03-09": 3200]
+        )
+        XCTAssertNil(sensor(.steps, in: sensors))
+        XCTAssertEqual(queryCount(HealthKitMetric.stepsHistory.uniqueID), 1)
+        let json = history.toJSON()
+        XCTAssertTrue(JSONSerialization.isValidJSONObject(json))
+        let attributes = try XCTUnwrap(json["attributes"] as? [String: Any])
+        XCTAssertEqual(
+            attributes["daily_totals"] as? [String: Int],
+            history.Attributes?["daily_totals"] as? [String: Int]
+        )
+    }
+
+    func testMissingYesterdayKeepsEarlierDaysAndLateSamplesRepairTheHistory() throws {
+        let calendar = Current.calendar()
+        let today = calendar.startOfDay(for: Current.date())
+        let previous = try XCTUnwrap(calendar.date(byAdding: .day, value: -2, to: today))
+        let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: today))
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: HealthKitMetric.stepsHistory.uniqueID)
+        Current.healthKitService.queryDailySums = { _, _, _, _ in [previous: 1234] }
+
+        let first = try XCTUnwrap(sensor(.stepsHistory, in: generateSensors()))
+        XCTAssertEqual(first.State as? String, "unavailable")
+        XCTAssertEqual((first.Attributes?["daily_totals"] as? [String: Int])?.count, 1)
+        let date = try XCTUnwrap(first.Attributes?["date"] as? String)
+
+        Current.healthKitService.queryDailySums = { _, _, _, _ in [previous: 1400, yesterday: 3200] }
+        let second = try XCTUnwrap(sensor(.stepsHistory, in: generateSensors()))
+        let totals = try XCTUnwrap(second.Attributes?["daily_totals"] as? [String: Int])
+        XCTAssertEqual(second.State as? Int, 3200)
+        XCTAssertEqual(totals[date], 3200)
+        XCTAssertEqual(Set(totals.values), [1400, 3200])
+    }
+
+    func testFailedHistoryReadIsOmittedAndDisablingClearsTheHistory() throws {
+        Current.sensors.setEnabledForAllServers(true, forUniqueID: HealthKitMetric.stepsHistory.uniqueID)
+        let first = try XCTUnwrap(sensor(.stepsHistory, in: generateSensors()))
+        XCTAssertEqual(first.State as? String, "unavailable")
+        XCTAssertEqual(first.Attributes?["daily_totals"] as? [String: Int], [:])
+
+        Current.healthKitService.queryDailySums = { _, _, _, _ in
+            throw HealthKitService.HealthKitServiceError.unavailable
+        }
+        XCTAssertNil(try sensor(.stepsHistory, in: generateSensors()))
+
+        request.reason = .registration
+        let unavailable = try XCTUnwrap(sensor(.stepsHistory, in: generateSensors()))
+        XCTAssertEqual(unavailable.State as? String, "unavailable")
+
+        Current.sensors.setEnabledForAllServers(false, forUniqueID: HealthKitMetric.stepsHistory.uniqueID)
+        request.reason = .trigger("unit-test")
+        Current.healthKitService.queryDailySums = { _, _, _, _ in
+            XCTFail("Disabled history must not query HealthKit")
+            return [:]
+        }
+        let disabled = try XCTUnwrap(sensor(.stepsHistory, in: generateSensors()))
+        XCTAssertEqual(disabled.State as? String, "unavailable")
+        XCTAssertEqual(disabled.Attributes?["daily_totals"] as? [String: Int], [:])
+        XCTAssertNil(disabled.Attributes?["date"])
+    }
+
+    func testHistoryOnlyReachesTheServerThatEnabledIt() throws {
+        let servers = FakeServerManager()
+        let optedIn = servers.addFake()
+        let other = servers.addFake()
+        Current.servers = servers
+        Current.sensors.register(provider: HealthKitSensor.self)
+        Current.sensors.setEnabled(true, forUniqueID: HealthKitMetric.stepsHistory.uniqueID, on: optedIn)
+
+        let calendar = Current.calendar()
+        let today = calendar.startOfDay(for: Current.date())
+        let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: today))
+        Current.healthKitService.queryDailySums = { _, _, _, _ in [yesterday: 3200] }
+
+        let allowed = try hang(Promise(Current.sensors.sensors(reason: .registration, server: optedIn)))
+        let denied = try hang(Promise(Current.sensors.sensors(reason: .registration, server: other)))
+        let allowedHistory = try XCTUnwrap(sensor(.stepsHistory, in: allowed.sensors))
+        let deniedHistory = try XCTUnwrap(sensor(.stepsHistory, in: denied.sensors))
+        XCTAssertEqual(allowedHistory.State as? Int, 3200)
+        XCTAssertEqual(allowedHistory.Disabled, false)
+        XCTAssertEqual((allowedHistory.Attributes?["daily_totals"] as? [String: Int])?.count, 1)
+        XCTAssertEqual(deniedHistory.State as? String, "unavailable")
+        XCTAssertNil(deniedHistory.Attributes)
+        XCTAssertEqual(deniedHistory.Disabled, true)
     }
 
     func testIsHealthSensorMatchesEveryCatalogEntry() {

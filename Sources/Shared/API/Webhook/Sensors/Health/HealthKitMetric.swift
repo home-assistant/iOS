@@ -34,7 +34,8 @@ public struct HealthKitMetric: Equatable, Hashable, Sendable {
     public let stateClass: SensorStateClass?
     /// How far back a `.mostRecent` metric looks for a sample, a `.sleep` metric for a night, or an
     /// `.activitySummary` goal for the latest summary. Ignored for `.cumulativeSum` and for summary
-    /// progress, which always read the current day.
+    /// progress, which always read the current day. For completed daily sums, this is the number
+    /// of completed calendar days to read.
     public let lookbackDays: Int
     /// Multiplier applied to the raw HealthKit value, e.g. 100 to turn a 0…1 fraction into a percentage.
     public let scale: Double

@@ -18,6 +18,7 @@ struct HealthKitServiceStoreSeamTests {
         private(set) var stopped = 0
         private(set) var enabled: [String] = []
         private(set) var disabled: [String] = []
+        var onStatisticsCollectionQuery: ((HKStatisticsCollectionQuery) -> Void)?
 
         func authorizationStatus(for type: HKObjectType) -> HKAuthorizationStatus { status(type) }
 
@@ -30,6 +31,9 @@ struct HealthKitServiceStoreSeamTests {
 
         func execute(_ query: HKQuery) {
             executed.append((query as? HKObserverQuery)?.objectType?.identifier ?? "?")
+            if let collectionQuery = query as? HKStatisticsCollectionQuery {
+                onStatisticsCollectionQuery?(collectionQuery)
+            }
         }
 
         func stop(_ query: HKQuery) { stopped += 1 }
@@ -88,6 +92,41 @@ struct HealthKitServiceStoreSeamTests {
 
             let stepCount = try #require(HKObjectType.quantityType(forIdentifier: .stepCount))
             #expect(store.requestedReadTypes == [stepCount])
+        }
+    }
+
+    @Test func historyQueriesOneCollectionAndHandlesAnEmptyAnswer() async throws {
+        try await withStore { store in
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kolkata"))
+            let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 19)))
+            let end = try #require(calendar.date(byAdding: .day, value: 7, to: start))
+            store.onStatisticsCollectionQuery = { query in
+                #expect(query.anchorDate == start)
+                #expect(query.intervalComponents.day == 1)
+                #expect(query.options == .cumulativeSum)
+                query.initialResultsHandler?(query, nil, nil)
+            }
+
+            let totals = try await service.queryDailySums(.stepsHistory, start, end, calendar)
+            #expect(totals.isEmpty)
+            #expect(store.executed.count == 1)
+        }
+    }
+
+    @Test func historyQueryPropagatesStoreErrors() async throws {
+        try await withStore { store in
+            let calendar = Calendar(identifier: .gregorian)
+            let end = calendar.startOfDay(for: Date())
+            let start = try #require(calendar.date(byAdding: .day, value: -7, to: end))
+            store.onStatisticsCollectionQuery = { query in
+                query.initialResultsHandler?(query, nil, DeliveryRefused())
+            }
+
+            await #expect(throws: DeliveryRefused.self) {
+                try await service.queryDailySums(.stepsHistory, start, end, calendar)
+            }
+            #expect(store.executed.count == 1)
         }
     }
 

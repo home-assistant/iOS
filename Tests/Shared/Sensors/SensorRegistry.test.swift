@@ -59,7 +59,7 @@ class SensorRegistryTests: XCTestCase {
         ] + PedometerSensor.allSensorIDs {
             XCTAssertTrue(SensorRegistry.legacyEraSensorIDs.contains(uniqueID), uniqueID)
         }
-        for metric in HealthKitMetric.all {
+        for metric in HealthKitMetric.all where metric != .stepsHistory {
             XCTAssertTrue(SensorRegistry.legacyEraSensorIDs.contains(metric.uniqueID), metric.uniqueID)
         }
     }
@@ -67,6 +67,8 @@ class SensorRegistryTests: XCTestCase {
     /// What keeps a new sensor from being read as one an upgrading install had chosen. Nothing is
     /// added to the frozen set, so this holds for every sensor added from here on.
     func testLegacyEraSensorIDsExcludeSensorsAddedAfterTheAllowlist() {
+        XCTAssertFalse(SensorRegistry.legacyEraSensorIDs.contains(HealthKitMetric.stepsHistory.uniqueID))
+        XCTAssertTrue(SensorRegistry.optInSensorIDs.contains(HealthKitMetric.stepsHistory.uniqueID))
         XCTAssertFalse(SensorRegistry.legacyEraSensorIDs.contains(WebhookSensorId.focusName.rawValue))
         XCTAssertTrue(SensorRegistry.staticSensorIDs.contains(WebhookSensorId.focusName.rawValue))
     }
