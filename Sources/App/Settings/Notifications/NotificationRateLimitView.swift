@@ -155,8 +155,9 @@ final class NotificationRateLimitViewModel: ObservableObject {
     }
 
     func refresh() async {
+        guard !isRefreshing else { return }
+
         isRefreshing = true
-        defer { isRefreshing = false }
 
         do {
             let response: RateLimitResponse
@@ -166,11 +167,13 @@ final class NotificationRateLimitViewModel: ObservableObject {
             } else {
                 response = try await Self.newPromise().asyncValue
             }
+            isRefreshing = false
             state = .loaded(response)
             onChange(response)
             updateResetsIn()
         } catch {
             Current.Log.error("couldn't load rate limit: \(error)")
+            isRefreshing = false
             state = .error(error.localizedDescription)
         }
     }
