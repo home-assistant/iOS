@@ -33,7 +33,7 @@
 "ui::common::no" = "Nej";
 "ui::common::refresh" = "Opdatér";
 "ui::common::remove" = "Fjern";
-"ui::common::retry" = "Retry";
+"ui::common::retry" = "Prøv igen";
 "ui::common::save" = "Gem";
 "ui::common::submit" = "Indsend";
 "ui::common::unknown_error" = "Ukendt fejl";
@@ -546,7 +546,7 @@
 "ui::panel::config::mqtt::qos" = "QoS";
 "ui::panel::config::mqtt::retain" = "Gem hos brokeren";
 "ui::panel::config::mqtt::set_up" = "Set up MQTT";
-"ui::panel::config::mqtt::show_map" = "Show map";
+"ui::panel::config::mqtt::show_map" = "Vis kort";
 "ui::panel::config::mqtt::start_listening" = "Begynd at lytte";
 "ui::panel::config::mqtt::status_offline" = "Offline";
 "ui::panel::config::mqtt::status_online" = "Online";
@@ -571,14 +571,14 @@
 "ui::panel::config::mqtt::visualization::config_view::no_unique_id" = "Konfigurationen kan ikke vises, fordi der mangler en værdi for »unique_id« i entitetens YAML-konfiguration.";
 "ui::panel::config::mqtt::visualization::config_view::origin" = "Origin";
 "ui::panel::config::mqtt::visualization::config_view::reconfigure_subentry" = "Genkonfigurér enhed";
-"ui::panel::config::mqtt::visualization::config_view::show_as_yaml" = "Show as YAML";
+"ui::panel::config::mqtt::visualization::config_view::show_as_yaml" = "Vis som YAML";
 "ui::panel::config::mqtt::visualization::config_view::subentry_device" = "This device was added in the UI.";
 "ui::panel::config::mqtt::visualization::config_view::support" = "Support";
 "ui::panel::config::mqtt::visualization::config_view::yaml_device" = "Enheden er konfigureret i YAML-koden for dens entiteter.";
 "ui::panel::config::mqtt::visualization::connected" = "Connected";
-"ui::panel::config::mqtt::visualization::device" = "Device";
+"ui::panel::config::mqtt::visualization::device" = "Enhed";
 "ui::panel::config::mqtt::visualization::disconnected" = "Disconnected";
-"ui::panel::config::mqtt::visualization::entity" = "Entity";
+"ui::panel::config::mqtt::visualization::entity" = "Entitet";
 "ui::panel::config::mqtt::visualization::go_to_device" = "Go to device";
 "ui::panel::config::mqtt::visualization::header" = "MQTT map";
 "ui::panel::config::mqtt::visualization::last_received" = "Last received";
@@ -590,7 +590,7 @@
 "ui::panel::config::mqtt::visualization::publish_topic" = "Emne, der udgives beskeder på";
 "ui::panel::config::mqtt::visualization::select_topic" = "Select to show live messages";
 "ui::panel::config::mqtt::visualization::show_config" = "Show configuration";
-"ui::panel::config::mqtt::visualization::show_more_info" = "Show more info";
+"ui::panel::config::mqtt::visualization::show_more_info" = "Vis flere oplysninger";
 "ui::panel::config::mqtt::visualization::source" = "Source";
 "ui::panel::config::mqtt::visualization::source_discovery" = "Other discovered";
 "ui::panel::config::mqtt::visualization::source_subentries" = "Added in the UI";
@@ -618,7 +618,7 @@
 "ui::panel::config::mqtt::visualization::topic_view::no_messages" = "No messages received yet. New messages show up here live.";
 "ui::panel::config::mqtt::visualization::topic_view::no_messages_sent" = "No messages sent yet. New messages show up here live.";
 "ui::panel::config::mqtt::visualization::topic_view::no_previous" = "There is no previous message to compare with.";
-"ui::panel::config::mqtt::visualization::topic_view::not_listening" = "Not listening";
+"ui::panel::config::mqtt::visualization::topic_view::not_listening" = "Lytter ikke";
 "ui::panel::config::mqtt::visualization::topic_view::payload" = "Payload";
 "ui::panel::config::mqtt::visualization::topic_view::pretty_print" = "Format JSON";
 "ui::panel::config::mqtt::visualization::topic_view::qos" = "QoS {qos}";
@@ -796,7 +796,7 @@
   other {# devices need}\
 } attention";
 "ui::panel::config::zha::configuration_page::network_health_description" = "Check signal strength and reachability of your devices";
-"ui::panel::config::zha::configuration_page::network_health_title" = "Network health";
+"ui::panel::config::zha::configuration_page::network_health_title" = "Netværkshelbred";
 "ui::panel::config::zha::configuration_page::network_info_description" = "Se oplysninger om kanalen og koordinatoren";
 "ui::panel::config::zha::configuration_page::network_info_title" = "Netværksoplysninger";
 "ui::panel::config::zha::configuration_page::options_description" = "Indstil enhedernes adfærd og netværkets tidsgrænser";
@@ -903,19 +903,19 @@
 }";
 "ui::panel::config::zha::network_health::low_battery_tip" = "Batteriniveauet kan falde pludseligt. Et svagt signal øger batteriforbruget.";
 "ui::panel::config::zha::network_health::lqi_value" = "LQI {lqi}";
-"ui::panel::config::zha::network_health::network_title" = "Your Zigbee network";
+"ui::panel::config::zha::network_health::network_title" = "Dit Zigbee-netværk";
 "ui::panel::config::zha::network_health::no_devices" = "No devices";
 "ui::panel::config::zha::network_health::offline" = "Offline";
 "ui::panel::config::zha::network_health::power_battery" = "battery";
 "ui::panel::config::zha::network_health::power_mains" = "mains";
 "ui::panel::config::zha::network_health::setup_unfinished" = "Setup not finished";
-"ui::panel::config::zha::network_health::show_map" = "Show map";
+"ui::panel::config::zha::network_health::show_map" = "Vis kort";
 "ui::panel::config::zha::network_health::signal_fair" = "{count} fair";
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
 "ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
-"ui::panel::config::zha::network_health::title" = "Network health";
+"ui::panel::config::zha::network_health::title" = "Netværkshelbred";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
 "ui::panel::config::zha::network_health::weak_signal" = "Weak signal";
@@ -970,7 +970,7 @@
 "ui::panel::config::zwave_js::add_node::qr::unsupported_code" = "QR-koden »{code}« understøttes ikke";
 "ui::panel::config::zwave_js::add_node::saving_device" = "Saving device";
 "ui::panel::config::zwave_js::add_node::searching_devices" = "Søger efter enheder…";
-"ui::panel::config::zwave_js::add_node::security_options" = "Security options";
+"ui::panel::config::zwave_js::add_node::security_options" = "Sikkerhedsindstillinger";
 "ui::panel::config::zwave_js::add_node::select_method::qr_code_manual" = "Enter QR code manually";
 "ui::panel::config::zwave_js::add_node::select_method::qr_code_manual_description" = "You can scan the QR code with another QR scanner and paste the code.";
 "ui::panel::config::zwave_js::add_node::select_method::qr_code_webcam" = "Scan QR code using webcam";
@@ -1303,7 +1303,7 @@
 "ui::panel::config::zwave_js::rf_regions::australia_new_zealand" = "Australia/New Zealand";
 "ui::panel::config::zwave_js::rf_regions::china" = "China";
 "ui::panel::config::zwave_js::rf_regions::default_eu" = "Default (Europe)";
-"ui::panel::config::zwave_js::rf_regions::europe" = "Europe";
+"ui::panel::config::zwave_js::rf_regions::europe" = "Europa";
 "ui::panel::config::zwave_js::rf_regions::europe_long_range" = "Europe (Long Range)";
 "ui::panel::config::zwave_js::rf_regions::hong_kong" = "Hong Kong";
 "ui::panel::config::zwave_js::rf_regions::india" = "India";
