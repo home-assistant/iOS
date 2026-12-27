@@ -39,6 +39,9 @@ final class AppContainerCoordinator: AppCoordinator {
     /// (same or different servers) don't overwrite each other and leave callers hanging.
     private var pendingOpens: [Identifier<Server>: [(any WebFrontend) -> Void]] = [:]
 
+    /// The page this window was asked for with, when that arrived before the hooks were set.
+    private var pendingPage: NewWindowPage?
+
     /// Sets the hooks above. Built in the view they would capture it, and with it the `@State` holding this.
     @MainActor
     func bind(state: OnboardingStateObservable, viewModel: ContainerViewModel, appSettings: AppSettingsPresenter) {
@@ -54,6 +57,10 @@ final class AppContainerCoordinator: AppCoordinator {
         onShowDownloadManager = { [weak viewModel] in viewModel?.presentDownloadManager($0) }
         onShowOnboardingPermissions = { [weak viewModel] in
             viewModel?.presentOnboardingPermissions(server: $0, steps: $1)
+        }
+        if let page = pendingPage {
+            pendingPage = nil
+            open(page)
         }
     }
 
@@ -136,6 +143,34 @@ final class AppContainerCoordinator: AppCoordinator {
         pendingOpens[server.identifier, default: []].append(seal)
         onOpenServer?(server)
         return promise
+    }
+
+    /// Opens the page this window was asked for with, when its activity names one.
+    @MainActor
+    func openPage(of activity: NSUserActivity) {
+        guard let page = NewWindowPage(activity: activity) else { return }
+        // The activity can arrive before the view appears, when there is nothing to switch servers with.
+        guard onOpenServer != nil else {
+            pendingPage = page
+            return
+        }
+        open(page)
+    }
+
+    /// Goes to the page without clearing the screen as a link does: this window was just opened, with
+    /// nothing presented yet, and clearing would close what is presented in the other windows.
+    @MainActor
+    private func open(_ page: NewWindowPage) {
+        guard let server = Current.servers.all.first(where: { $0.identifier.rawValue == page.serverId }) else {
+            return
+        }
+        // The page is what the user asked for, so switching home by location must not replace it.
+        LocationBasedServerSwitcher.shared.deepLinkWillOpen()
+        let destination = AppConstants.normalizedNavigationDestination(page.path)
+        Task { @MainActor [weak self] in
+            guard let self, let url = await server.webviewURL(from: destination) else { return }
+            open(server: server).done { $0.open(inline: url, avoidUnnecessaryReload: true) }
+        }
     }
 
     func activate(server: Server) {

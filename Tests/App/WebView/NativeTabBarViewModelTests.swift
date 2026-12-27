@@ -108,6 +108,28 @@ struct NativeTabBarViewModelTests {
         #expect(sut.showsFrontend)
     }
 
+    @Test("A page of the More list opens in a window of its own, where the device has several windows")
+    func openInNewWindow() throws {
+        let sut = makeFixture("newWindow").sut
+        var opened: [NewWindowPage] = []
+        sut.onOpenNewWindow = { opened.append($0) }
+        let map = try item("map", in: sut)
+        let assist = try item(assist, in: sut)
+
+        sut.supportsMultipleWindows = { false }
+        #expect(!sut.canOpenInNewWindow(map))
+        sut.supportsMultipleWindows = { true }
+        #expect(sut.canOpenInNewWindow(map))
+        #expect(!sut.canOpenInNewWindow(assist))
+
+        sut.openInNewWindow(assist)
+        #expect(opened.isEmpty)
+        sut.openInNewWindow(map)
+        #expect(opened == [NewWindowPage(serverId: ServerFixture.standard.identifier.rawValue, path: "/map")])
+        // This window stays where it was.
+        #expect(sut.selection == .panel(id: "home"))
+    }
+
     @Test("The sidebar order decides which pages are tabs")
     func sidebarOrderDecidesTabs() {
         let sut = makeFixture("order", panelOrder: ["map", "energy", "home", "alpha"]).sut

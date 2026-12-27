@@ -8693,6 +8693,8 @@ public enum L10n {
       public static var customize: String { return L10n.tr("Localizable", "tab_bar.more.customize") }
       /// Edit profile
       public static var editProfile: String { return L10n.tr("Localizable", "tab_bar.more.edit_profile") }
+      /// Open in new window
+      public static var openInNewWindow: String { return L10n.tr("Localizable", "tab_bar.more.open_in_new_window") }
       /// Other servers
       public static var otherServers: String { return L10n.tr("Localizable", "tab_bar.more.other_servers") }
       /// More
