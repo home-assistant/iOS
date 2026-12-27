@@ -549,6 +549,13 @@ final class SwiftUIScreenDriver {
         presented as? UIAlertController
     }
 
+    /// What the confirmation dialog on top points at, in the window's coordinates: the frame of the
+    /// button or row it is attached to.
+    var alertAnchor: CGRect? {
+        guard let popover = alert?.popoverPresentationController, let source = popover.sourceView else { return nil }
+        return source.convert(popover.sourceRect, to: window)
+    }
+
     /// Taps the button of the alert on top whose title is `title` (the first one when `nil`).
     func tapAlertButton(_ title: String? = nil) async {
         guard let alert else { return }

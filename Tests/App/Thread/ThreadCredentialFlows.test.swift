@@ -355,6 +355,33 @@ struct ThreadCredentialFlowsTests {
         #expect(shows("Expand", in: driver))
     }
 
+    @Test func aCredentialIsDeletedAfterItsRowAsks() async throws {
+        let environment = Environment()
+        defer { environment.restore() }
+        environment.client.credentials = [Self.credential("home"), Self.credential("office")]
+        let driver = await SwiftUIScreenDriver.show(
+            ThreadCredentialsManagementView(),
+            size: CGSize(width: 390, height: 844)
+        )
+        defer { driver.close() }
+        _ = await driver.accessibilityLabels()
+        try await requireEventually { shows("Apple Keychain", in: driver) }
+
+        // Answering "No" deletes nothing.
+        await #expect(driver.performAccessibilityAction(L10n.delete))
+        try await #require(driver.waitUntil { driver.alert != nil })
+        // The question points at the credential's row, not at the whole list.
+        let anchor = try #require(driver.alertAnchor)
+        #expect(anchor.height < 100, "points at \(anchor)")
+        await driver.tapAlertButton(L10n.noLabel)
+        #expect(environment.client.deleted.isEmpty)
+
+        await #expect(driver.performAccessibilityAction(L10n.delete))
+        try await #require(driver.waitUntil { driver.alert != nil })
+        await driver.tapAlertButton(L10n.yesLabel)
+        try await requireEventually { environment.client.deleted == ["mac-home"] }
+    }
+
     private func showDetails(_ environment: Environment) async -> (SwiftUIScreenDriver, String) {
         let viewModel = ThreadCredentialsManagementViewModel()
         let driver = await SwiftUIScreenDriver.show(
