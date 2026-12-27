@@ -124,6 +124,7 @@ public struct HealthKitService {
             return [:]
         }
 
+        let store = healthStore
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
                 quantityType: quantityType,
@@ -139,15 +140,14 @@ public struct HealthKitService {
                 }
 
                 var totals = [Date: Double]()
-                collection?.enumerateStatistics(from: start, to: end) { statistics, _ in
-                    if statistics.startDate >= start, statistics.startDate < end,
-                       let quantity = statistics.sumQuantity() {
-                        totals[statistics.startDate] = quantity.doubleValue(for: unit)
+                for (date, quantity) in store.dailyStatistics(in: collection, from: start, to: end) {
+                    if date >= start, date < end, let quantity {
+                        totals[date] = quantity.doubleValue(for: unit)
                     }
                 }
                 continuation.resume(returning: totals)
             }
-            healthStore.execute(query)
+            store.execute(query)
         }
     }
 

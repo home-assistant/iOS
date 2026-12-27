@@ -19,6 +19,8 @@ struct HealthKitServiceStoreSeamTests {
         private(set) var enabled: [String] = []
         private(set) var disabled: [String] = []
         var onStatisticsCollectionQuery: ((HKStatisticsCollectionQuery) -> Void)?
+        var statisticsBuckets: [(startDate: Date, quantity: HKQuantity?)] = []
+        private(set) var statisticsReads: [(start: Date, end: Date)] = []
 
         func authorizationStatus(for type: HKObjectType) -> HKAuthorizationStatus { status(type) }
 
@@ -37,6 +39,17 @@ struct HealthKitServiceStoreSeamTests {
         }
 
         func stop(_ query: HKQuery) { stopped += 1 }
+
+        // HealthKit constructs the collection itself. Supply its enumerated buckets at the store seam,
+        // without replacing queryDailySums or the service's date filtering and quantity conversion.
+        func dailyStatistics(
+            in collection: HKStatisticsCollection?,
+            from start: Date,
+            to end: Date
+        ) -> [(startDate: Date, quantity: HKQuantity?)] {
+            statisticsReads.append((start, end))
+            return statisticsBuckets
+        }
 
         func enableBackgroundDelivery(
             for type: HKObjectType,
@@ -114,6 +127,61 @@ struct HealthKitServiceStoreSeamTests {
         }
     }
 
+    @Test func historyExtractsPopulatedBucketsWithinTheCompletedDays() async throws {
+        try await withStore { store in
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kolkata"))
+            let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 19)))
+            let days = try (0 ... 7).map { offset in
+                try #require(calendar.date(byAdding: .day, value: offset, to: start))
+            }
+            let end = days[7]
+            let before = try #require(calendar.date(byAdding: .day, value: -1, to: start))
+            let after = try #require(calendar.date(byAdding: .day, value: 1, to: end))
+
+            store.statisticsBuckets = [
+                (before, HKQuantity(unit: .count(), doubleValue: 900)),
+                (start, HKQuantity(unit: .count(), doubleValue: 1234.5)),
+                (days[1], nil),
+                (days[2], HKQuantity(unit: .count(), doubleValue: 0)),
+                (days[6], HKQuantity(unit: .count(), doubleValue: 4321)),
+                (end, HKQuantity(unit: .count(), doubleValue: 400)),
+                (after, HKQuantity(unit: .count(), doubleValue: 800)),
+            ]
+            store.onStatisticsCollectionQuery = { query in
+                query.initialResultsHandler?(query, nil, nil)
+            }
+
+            let totals = try await service.queryDailySums(.stepsHistory, start, end, calendar)
+
+            #expect(totals == [start: 1234.5, days[2]: 0, days[6]: 4321])
+            #expect(store.executed.count == 1)
+            #expect(store.statisticsReads.count == 1)
+            #expect(store.statisticsReads.first?.start == start)
+            #expect(store.statisticsReads.first?.end == end)
+        }
+    }
+
+    @Test func dailySumsConvertQuantitiesToTheMetricUnit() async throws {
+        try await withStore { store in
+            let metric = try #require(HealthKitMetric.activityMetrics.first {
+                $0.identifier == HKQuantityTypeIdentifier.distanceWalkingRunning.rawValue
+            })
+            let calendar = Calendar(identifier: .gregorian)
+            let end = calendar.startOfDay(for: Date())
+            let start = try #require(calendar.date(byAdding: .day, value: -7, to: end))
+            store.statisticsBuckets = [(start, HKQuantity(unit: .meter(), doubleValue: 1250))]
+            store.onStatisticsCollectionQuery = { query in
+                query.initialResultsHandler?(query, nil, nil)
+            }
+
+            let totals = try await service.queryDailySums(metric, start, end, calendar)
+
+            #expect(totals == [start: 1.25])
+            #expect(store.executed.count == 1)
+        }
+    }
+
     @Test func historyQueryPropagatesStoreErrors() async throws {
         try await withStore { store in
             let calendar = Calendar(identifier: .gregorian)
@@ -127,6 +195,7 @@ struct HealthKitServiceStoreSeamTests {
                 try await service.queryDailySums(.stepsHistory, start, end, calendar)
             }
             #expect(store.executed.count == 1)
+            #expect(store.statisticsReads.isEmpty)
         }
     }
 
