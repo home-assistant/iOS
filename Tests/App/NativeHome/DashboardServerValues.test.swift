@@ -34,6 +34,13 @@ struct DashboardServerValuesTests {
         }
     }
 
+    /// Reading a long reply on the main actor stops the animation of the page that asked for it.
+    @MainActor
+    @Test func aReplyIsReadAwayFromTheMainActor() async {
+        let isOnMainThread = await HADashboardValue.reading(reply: "") { _ in .bool(Thread.isMainThread) }
+        #expect(isOnMainThread == false)
+    }
+
     @Test func aValueIsWrittenAsJSONTextWhenItCanBe() throws {
         let text = try #require(HADashboardValue.object(["name": "Desk", "on": true]).jsonText)
         #expect(HADashboardValue(jsonText: text) == ["name": "Desk", "on": true])
