@@ -230,6 +230,11 @@ final class NativeHomeRouter: ObservableObject {
         if remaining != path {
             path = remaining
         }
+        // So does the sheet of an area another device removed.
+        if let route = areaSheet?.route, route.hasPrefix(NativeHomePath.areaViewPrefix),
+           !dataSource.hasView(atPath: route) {
+            leaveArea(String(route.dropFirst(NativeHomePath.areaViewPrefix.count)))
+        }
         if let viewPath = pendingViewPath {
             pendingViewPath = nil
             show(viewPath: viewPath)

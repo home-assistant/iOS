@@ -461,6 +461,33 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.areaSheet == nil)
     }
 
+    /// An area deleted on another device is noticed when the home is generated again.
+    @Test func theSheetOfAnAreaAnotherDeviceDeletedCloses() {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+
+        fixture.router.dashboardDidChange()
+        #expect(fixture.router.areaSheet?.route == "areas-kitchen")
+
+        fixture.dataSource.homeViews.remove("areas-kitchen")
+        fixture.router.dashboardDidChange()
+        #expect(fixture.router.areaSheet == nil)
+    }
+
+    @Test func theSheetOfAnAreaAnotherDeviceDeletedStaysUntilTheEditorOverItCloses() {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.openPage("/config/automation/edit/1")
+
+        fixture.dataSource.homeViews.remove("areas-kitchen")
+        fixture.router.dashboardDidChange()
+        #expect(fixture.router.editor != nil)
+        #expect(fixture.router.areaSheet?.route == "areas-kitchen")
+
+        fixture.router.editor = nil
+        #expect(fixture.router.areaSheet == nil)
+    }
+
     /// An area deleted on another device leaves an open editor alone, and its sheet goes after it.
     @Test func theSheetOfADeletedAreaClosesAfterTheEditorOverIt() {
         let fixture = makeFixture()
