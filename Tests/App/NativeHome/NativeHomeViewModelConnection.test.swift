@@ -182,6 +182,43 @@ struct NativeHomeViewModelConnectionTests {
         }
     }
 
+    /// The answer that is under way when the connection comes back is from before the change.
+    @Test func aDashboardBeingReadWhenTheConnectionComesBackIsReadOnceMore() async throws {
+        try await withViewModel { stub, viewModel in
+            await viewModel.start()
+            await viewModel.loadDashboard(urlPath: "rooms")
+            try #require((viewModel.userDashboards["rooms"]?.views.count ?? 0) > 1)
+
+            stub.connection.heldCommands = [DashboardServerCommand.dashboardConfiguration.rawValue]
+            let load = Task { await viewModel.loadDashboard(urlPath: "rooms") }
+            let isUnderWay = await waitUntil { stub.connection.heldAnswers.count == 1 }
+            try #require(isUnderWay)
+            stub.dashboards["rooms"] = HAData(value: [
+                "title": "Rooms",
+                "views": [["title": "Only", "path": "only", "cards": [[String: Any]]()]],
+            ])
+
+            // The issues are asked for right after the dashboards.
+            let issueReads = { stub.connection.sentCommands.filter { $0 == "repairs/list_issues" }.count }
+            let before = issueReads()
+            for state in [HAConnectionState.disconnected(reason: .disconnected), .ready(version: "1.0-stub")] {
+                stub.connection.state = state
+                NotificationCenter.default.post(
+                    name: HAConnectionState.didTransitionToStateNotification,
+                    object: stub.connection
+                )
+            }
+            let isBack = await waitUntil { issueReads() > before }
+            try #require(isBack)
+            try? await Task.sleep(for: .milliseconds(50))
+            stub.connection.releaseAnswers()
+
+            await load.value
+            let readAgain = await waitUntil { viewModel.userDashboards["rooms"]?.views.count == 1 }
+            #expect(readAgain)
+        }
+    }
+
     @Test func aServerThatIsStillStartingDoesNotKeepPagesNobodyShows() async throws {
         let previousIcons = Current.entityComponentIcons
         Current.entityComponentIcons = { NativeHomeIconsStub() }
