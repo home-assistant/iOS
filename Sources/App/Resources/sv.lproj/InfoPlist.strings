@@ -1,6 +1,6 @@
 "NFCReaderUsageDescription" = "Läsning och skrivning till NFC-taggar möjliggör att du startar händelser.";
 "NSCameraUsageDescription" = "Ta bilder och skicka dem till din Home Assistant-server.";
-"NSCrossWebsiteTrackingUsageDescription" = "Det är möjligt att tillåta kors-spårning av webbplatser om dina inställningar tillåter det.";
+"NSCrossWebsiteTrackingUsageDescription" = "Du kan aktivera spårning mellan webbplatser om din konfiguration kräver det.";
 "NSFocusStatusUsageDescription" = "Rapportera din fokusstatus som en sensor.";
 "NSHealthShareUsageDescription" = "Läs utvalda Apple Health-mätvärden så att de kan delas med Home Assistant som sensorer.";
 "NSHealthUpdateUsageDescription" = "Home Assistant skriver ingen data till Apple Health.";
