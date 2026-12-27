@@ -17,8 +17,13 @@ public extension HomeAssistantRESTClient {
         /// How much of the file is in memory at once.
         static let chunkSize = 1024 * 1024
 
-        /// Writes the form's body to a file, a part of this one at a time.
-        public func writeMultipartBody(boundary: String, to destination: URL) throws {
+        /// Writes the form's body to a file, a part of this one at a time, letting other work run
+        /// after each part. It takes as much storage as the file, until the upload is done.
+        public func writeMultipartBody(boundary: String, to destination: URL) async throws {
+            try Self.requireStorage(
+                for: file.resourceValues(forKeys: [.fileSizeKey]).fileSize.map(Int64.init),
+                available: Self.availableStorage(at: destination.deletingLastPathComponent())
+            )
             let source = try FileHandle(forReadingFrom: file)
             defer { try? source.close() }
             try FormFile.head(boundary: boundary, fileName: fileName, contentType: contentType).write(to: destination)
@@ -27,8 +32,29 @@ public extension HomeAssistantRESTClient {
             try body.seekToEnd()
             while try autoreleasepool(invoking: { try Self.copyChunk(from: source, to: body) }) {
                 try Task.checkCancellation()
+                await Task.yield()
             }
             try body.write(contentsOf: FormFile.tail(boundary: boundary))
+        }
+
+        /// Fails before anything is copied when the form would not fit. What is not known is not held
+        /// against it: the copy fails by itself when the storage is full.
+        static func requireStorage(for size: Int64?, available: Int64?) throws {
+            if let size, let available, size >= available {
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
+        }
+
+        /// How much can be stored for something the user asked for; `nil` when the system doesn't say.
+        private static func availableStorage(at folder: URL) -> Int64? {
+            #if os(iOS)
+            let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
+            let available = try? folder.resourceValues(forKeys: [key]).volumeAvailableCapacityForImportantUsage
+            // A simulator says nothing is available.
+            return available.flatMap { $0 > 0 ? $0 : nil }
+            #else
+            return nil
+            #endif
         }
 
         /// Copies the next part, and says whether there was one.

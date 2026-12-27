@@ -149,6 +149,7 @@
   one {teavitus}\
   other {teavitust}\
 }";
+"ui::panel::config::bluetooth::area" = "Ala";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {ühendus}\
   other {ühendust}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Minu võrk";
 "ui::panel::config::bluetooth::name" = "Nimi";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Teavitused";
+"ui::panel::config::bluetooth::navigation::connections" = "Ühendused";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualiseerimine";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Sobivaid Bluetoothi avaldusi ei leitud";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Kuulab Bluetooth-ülekandeid aga ei saa seadmetega ühendust luua";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configure {integration} options";
 "ui::panel::config::bluetooth::status_offline" = "Võrguühenduseta";
 "ui::panel::config::bluetooth::status_online" = "Ühendatud";
+"ui::panel::config::bluetooth::status_warning" = "Hoiatus";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Tundmatud seadmed";
 "ui::panel::config::bluetooth::updated" = "Uuendatud";

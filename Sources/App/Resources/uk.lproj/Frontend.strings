@@ -157,6 +157,7 @@
   many {оголошень}\
   other {оголошення}\
 }";
+"ui::panel::config::bluetooth::area" = "Приміщення";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {з’єднання}\
   few {з’єднання}\
@@ -173,6 +174,7 @@
 "ui::panel::config::bluetooth::my_network" = "Моя мережа";
 "ui::panel::config::bluetooth::name" = "Назва";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Оголошення";
+"ui::panel::config::bluetooth::navigation::connections" = "З'єднання";
 "ui::panel::config::bluetooth::navigation::visualization" = "Візуалізація";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Не знайдено відповідної Bluetooth реклами";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Може прослуховувати трансляції Bluetooth, але не може підключитися до пристроїв";
@@ -204,6 +206,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Налаштувати {integration} опції";
 "ui::panel::config::bluetooth::status_offline" = "Офлайн";
 "ui::panel::config::bluetooth::status_online" = "Онлайн";
+"ui::panel::config::bluetooth::status_warning" = "Попередження";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Невідомі пристрої";
 "ui::panel::config::bluetooth::updated" = "Оновлено";

@@ -149,6 +149,7 @@
   one {quảng cáo}\
   other {quảng cáo}\
 }";
+"ui::panel::config::bluetooth::area" = "Khu vực";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {kết nối}\
   other {kết nối}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Mạng của tôi";
 "ui::panel::config::bluetooth::name" = "Tên";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Quảng cáo";
+"ui::panel::config::bluetooth::navigation::connections" = "Kết nối";
 "ui::panel::config::bluetooth::navigation::visualization" = "Trực quan";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Không tìm thấy quảng cáo Bluetooth phù hợp";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Có thể nghe các tín hiệu Bluetooth nhưng không thể kết nối với thiết bị.";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Cấu hình tùy chọn {integration}";
 "ui::panel::config::bluetooth::status_offline" = "Ngoại tuyến";
 "ui::panel::config::bluetooth::status_online" = "Trực tuyến";
+"ui::panel::config::bluetooth::status_warning" = "Cảnh báo";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Thiết bị không xác định";
 "ui::panel::config::bluetooth::updated" = "Đã cập nhật";

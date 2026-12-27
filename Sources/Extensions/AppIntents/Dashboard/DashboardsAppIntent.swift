@@ -46,7 +46,8 @@ struct DashboardsAppIntent: AppIntent, DashboardServerAppIntent {
         // The user's sidebar and multi-factor authentication.
         .frontendUserData, .setFrontendUserData, .setupMFA,
         // The energy configuration.
-        .energyPreferences, .saveEnergyPreferences, .energyInfo, .validateEnergy, .statisticIds, .configEntries,
+        .energyPreferences, .saveEnergyPreferences, .energyInfo, .validateEnergy, .statisticIds, .statisticsMetadata,
+        .configEntries,
     ]
 
     /// The commands whose fields are in no log: a whole dashboard, and what is typed to set up a

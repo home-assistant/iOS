@@ -149,6 +149,7 @@
   one {publicació}\
   other {publicacions}\
 }";
+"ui::panel::config::bluetooth::area" = "Àrea";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {connexió}\
   other {connexions}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "La meva xarxa";
 "ui::panel::config::bluetooth::name" = "Nom";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Publicacions ('advertisements')";
+"ui::panel::config::bluetooth::navigation::connections" = "Connexions";
 "ui::panel::config::bluetooth::navigation::visualization" = "Visualització";
 "ui::panel::config::bluetooth::no_advertisements_found" = "No s'han trobat publicacions ('advertisements') Bluetooth coincidents";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Es poden escoltar emissions Bluetooth però no es pot connectar a dispositius";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configura les opcions de {integration}";
 "ui::panel::config::bluetooth::status_offline" = "Fora de línia";
 "ui::panel::config::bluetooth::status_online" = "En línia";
+"ui::panel::config::bluetooth::status_warning" = "Avís";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Dispositius desconeguts";
 "ui::panel::config::bluetooth::updated" = "Actualitzat";

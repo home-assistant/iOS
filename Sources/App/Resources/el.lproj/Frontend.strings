@@ -149,6 +149,7 @@
   one {advertisement}\
   other {advertisements}\
 }";
+"ui::panel::config::bluetooth::area" = "Περιοχή";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {σύνδεση}\
   other {συνδέσεις}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "Το δίκτυό μου";
 "ui::panel::config::bluetooth::name" = "Ονομα";
 "ui::panel::config::bluetooth::navigation::advertisements" = "Advertisements";
+"ui::panel::config::bluetooth::navigation::connections" = "Συνδέσεις";
 "ui::panel::config::bluetooth::navigation::visualization" = "Οπτικοποίηση";
 "ui::panel::config::bluetooth::no_advertisements_found" = "Δεν βρέθηκαν αντίστοιχα Bluetooth advertisements";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "Μπορεί να ακούει εκπομπές Bluetooth, αλλά δεν μπορεί να συνδεθεί σε συσκευές";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configure {integration} options";
 "ui::panel::config::bluetooth::status_offline" = "Εκτός σύνδεσης";
 "ui::panel::config::bluetooth::status_online" = "Σε σύνδεση";
+"ui::panel::config::bluetooth::status_warning" = "Προειδοποίηση";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "Αγνωστες συσκευές";
 "ui::panel::config::bluetooth::updated" = "Ενημερώθηκε";

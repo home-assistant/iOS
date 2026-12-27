@@ -24,6 +24,7 @@ extension DashboardsServerRequest {
             .startMFASetup(moduleId: "totp"), .submitMFASetup(flowId: "flow1", userInput: ["code": "123456"]),
             .energyPreferences, .saveEnergyPreferences(["energy_sources": [], "device_consumption": []]),
             .energyInfo, .validateEnergy, .statisticIds(type: nil), .statisticIds(type: .sum),
+            .statisticsMetadata(ids: ["sensor.energy"]),
             .configEntries(domain: "forecast_solar", types: ["service"]),
         ]
     }
@@ -33,7 +34,7 @@ extension DashboardsServerRequest {
         [
             .updateEntityOptions(entityId: "light.desk", domain: "light", options: ["favorite_colors": []]),
             .entityRegistryEntry(entityId: "light.desk"), .vacuumSegments(entityId: "vacuum.robot"),
-            .statisticsMetadata(ids: ["sensor.energy"]), .disableMFA(moduleId: "totp"),
+            .disableMFA(moduleId: "totp"),
         ]
     }
 

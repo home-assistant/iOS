@@ -149,6 +149,7 @@
   one {פרסום}\
   other {פרסומים}\
 }";
+"ui::panel::config::bluetooth::area" = "מרחב";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {חיבור}\
   other {חיבורים}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "הרשת שלי";
 "ui::panel::config::bluetooth::name" = "שם";
 "ui::panel::config::bluetooth::navigation::advertisements" = "שידורי איתות";
+"ui::panel::config::bluetooth::navigation::connections" = "חיבורים";
 "ui::panel::config::bluetooth::navigation::visualization" = "ויזואליזציה";
 "ui::panel::config::bluetooth::no_advertisements_found" = "לא נמצאו שידורי איתות תואמים של Bluetooth";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "יכול להאזין לשידורים דרך Bluetooth אך לא להתחבר למכשירים";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "הגדרת האפשרויות של {integration}";
 "ui::panel::config::bluetooth::status_offline" = "לא מקוון";
 "ui::panel::config::bluetooth::status_online" = "מקוון";
+"ui::panel::config::bluetooth::status_warning" = "אזהרה";
 "ui::panel::config::bluetooth::title" = "Bluetooth";
 "ui::panel::config::bluetooth::unknown_devices" = "מכשירים לא ידועים";
 "ui::panel::config::bluetooth::updated" = "מעודכן";

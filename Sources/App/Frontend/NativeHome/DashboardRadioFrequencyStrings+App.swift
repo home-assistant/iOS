@@ -1,24 +1,28 @@
 import HADashboardPanelsKit
 import Shared
 
-private typealias Words = L10n.NativeHome.Integrations.RadioFrequency
-
 extension DashboardRadioFrequencyStrings {
     /// The radio frequency panel's words in the user's language, from the app's translations.
     static var app: DashboardRadioFrequencyStrings {
         var strings = DashboardRadioFrequencyStrings()
-        strings.title = Words.title
-        strings.statusOnline = Words.statusOnline
-        strings.statusOffline = Words.statusOffline
-        strings.devicesOnlineSummary = { Words.devicesOnlineSummary($0, $1) }
-        strings.devicesCount = { $0 == 1 ? Words.DevicesCount.one($0) : Words.DevicesCount.other($0) }
-        strings.noDevices = Words.noDevices
-        strings.loadingError = Words.loadingError
-        strings.name = Words.name
-        strings.type = Words.type
-        strings.frequencies = Words.frequencies
-        strings.lastUsed = Words.lastUsed
-        strings.devicesNavigation = Words.devicesNavigation
+        strings.title = FrontendStrings.uiPanelConfigRadioFrequencyTitle
+        strings.statusOnline = FrontendStrings.uiPanelConfigRadioFrequencyStatusOnline
+        strings.statusOffline = FrontendStrings.uiPanelConfigRadioFrequencyStatusOffline
+        strings.devicesOnlineSummary = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRadioFrequencyDevicesOnlineSummary,
+            ["online": $0, "total": $1]
+        ) }
+        strings.devicesCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRadioFrequencyDevicesCount,
+            ["count": $0]
+        ) }
+        strings.noDevices = FrontendStrings.uiPanelConfigRadioFrequencyNoDevices
+        strings.loadingError = FrontendStrings.uiPanelConfigRadioFrequencyLoadingError
+        strings.name = FrontendStrings.uiPanelConfigRadioFrequencyName
+        strings.type = FrontendStrings.uiPanelConfigRadioFrequencyType
+        strings.frequencies = FrontendStrings.uiPanelConfigRadioFrequencyFrequencies
+        strings.lastUsed = FrontendStrings.uiPanelConfigRadioFrequencyLastUsed
+        strings.devicesNavigation = FrontendStrings.uiPanelConfigRadioFrequencyDevicesNavigation
         return strings
     }
 }

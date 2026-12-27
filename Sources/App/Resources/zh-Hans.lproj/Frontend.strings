@@ -149,6 +149,7 @@
   one {个广播}\
   other {个广播}\
 }";
+"ui::panel::config::bluetooth::area" = "区域";
 "ui::panel::config::bluetooth::connections_count" = "{count} {count, plural,\
   one {个连接}\
   other {个连接}\
@@ -163,6 +164,7 @@
 "ui::panel::config::bluetooth::my_network" = "我的网络";
 "ui::panel::config::bluetooth::name" = "名称";
 "ui::panel::config::bluetooth::navigation::advertisements" = "广播";
+"ui::panel::config::bluetooth::navigation::connections" = "连接";
 "ui::panel::config::bluetooth::navigation::visualization" = "可视化";
 "ui::panel::config::bluetooth::no_advertisements_found" = "未找到匹配的蓝牙公告";
 "ui::panel::config::bluetooth::no_connection_slot_allocations" = "可以监听蓝牙广播，但无法连接到设备";
@@ -194,6 +196,7 @@
 "ui::panel::config::bluetooth::source_option_flow" = "Configure {integration} options";
 "ui::panel::config::bluetooth::status_offline" = "离线";
 "ui::panel::config::bluetooth::status_online" = "在线";
+"ui::panel::config::bluetooth::status_warning" = "警告";
 "ui::panel::config::bluetooth::title" = "蓝牙";
 "ui::panel::config::bluetooth::unknown_devices" = "未知设备";
 "ui::panel::config::bluetooth::updated" = "已更新";

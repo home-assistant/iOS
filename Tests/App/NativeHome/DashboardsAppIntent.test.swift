@@ -20,7 +20,7 @@ struct DashboardsAppIntentTests {
         }
         // And nothing is allowed that no page sends.
         #expect(commands == DashboardsAppIntent.commands)
-        #expect(DashboardsAppIntent.commands.count == 25)
+        #expect(DashboardsAppIntent.commands.count == 26)
     }
 
     @Test func whatNoPageSendsYetIsRefused() throws {
@@ -145,6 +145,10 @@ struct DashboardsAppIntentTests {
         #expect(!allows(["anything": []]))
         #expect(DashboardsAppIntent.allows(.statisticIds, fields: ["statistic_type": NSNull()]))
         #expect(!DashboardsAppIntent.allows(.statisticIds, fields: ["statistic_ids": ["a"]]))
+        #expect(DashboardsAppIntent.allows(.statisticsMetadata, fields: ["statistic_ids": ["sensor.energy"]]))
+        #expect(!DashboardsAppIntent.allows(.statisticsMetadata, fields: [:]))
+        #expect(!DashboardsAppIntent.allows(.statisticsMetadata, fields: ["statistic_ids": NSNull()]))
+        #expect(!DashboardsAppIntent.allows(.statisticsMetadata, fields: ["statistic_ids": ["a"], "url_path": "b"]))
         #expect(DashboardsAppIntent.allows(.configEntries, fields: ["type_filter": ["service"], "domain": "a"]))
         #expect(!DashboardsAppIntent.allows(.configEntries, fields: ["entry_id": "a"]))
         #expect(DashboardsAppIntent.allows(.dashboardConfiguration, fields: ["url_path": NSNull(), "force": false]))
@@ -157,7 +161,7 @@ struct DashboardsAppIntentTests {
             "url_path", "mode", "title", "icon", "require_admin", "show_in_sidebar", "dashboard_id", "force",
             "config", "key", "value", "res_type", "url", "resource_id", "mfa_module_id", "flow_id", "user_input",
             "energy_sources", "device_consumption", "device_consumption_water", "device_consumption_gas",
-            "device_consumption_heat", "fixed_costs", "statistic_type", "type_filter", "domain",
+            "device_consumption_heat", "fixed_costs", "statistic_type", "statistic_ids", "type_filter", "domain",
         ])
         #expect(DashboardsRequestField.storageMode == "storage")
         // Every command of the intent has its fields said, and no other command has.

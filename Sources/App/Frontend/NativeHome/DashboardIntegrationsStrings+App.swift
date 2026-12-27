@@ -12,69 +12,81 @@ extension DashboardIntegrationsStrings {
     @MainActor
     private static func translated() -> DashboardIntegrationsStrings {
         let strings = DashboardIntegrationsStrings()
-        strings.connectivityTitle = Words.connectivityTitle
-        strings.connectivityDescription = Words.connectivityDescription
+        strings.connectivityTitle = FrontendStrings.uiPanelConfigDashboardConnectivityMain
+        strings.connectivityDescription = FrontendStrings.uiPanelConfigDashboardConnectivitySecondary
         strings.pageTitle = { value in
             switch value {
-            case .matter: Words.PageTitle.matter
-            case .zha: Words.PageTitle.zha
-            case .zwaveJS: Words.PageTitle.zwaveJs
-            case .knx: Words.PageTitle.knx
-            case .lorawan: Words.PageTitle.lorawan
-            case .mqtt: Words.PageTitle.mqtt
-            case .thread: Words.PageTitle.thread
-            case .bluetooth: Words.PageTitle.bluetooth
-            case .serial: Words.PageTitle.serial
-            case .modbus: Words.PageTitle.modbus
-            case .infrared: Words.PageTitle.infrared
-            case .radioFrequency: Words.PageTitle.radioFrequency
-            case .insteon: Words.PageTitle.insteon
-            case .tags: Words.PageTitle.tags
+            case .matter: FrontendStrings.uiPanelConfigDashboardMatterMain
+            case .zha: FrontendStrings.uiPanelConfigDashboardZhaMain
+            case .zwaveJS: FrontendStrings.uiPanelConfigDashboardZwaveJsMain
+            case .knx: FrontendStrings.uiPanelConfigDashboardKnxMain
+            case .lorawan: FrontendStrings.uiPanelConfigDashboardLorawanMain
+            case .mqtt: FrontendStrings.uiPanelConfigDashboardMqttMain
+            case .thread: FrontendStrings.uiPanelConfigDashboardThreadMain
+            case .bluetooth: FrontendStrings.uiPanelConfigDashboardBluetoothMain
+            case .serial: FrontendStrings.uiPanelConfigDashboardSerialMain
+            case .modbus: FrontendStrings.uiPanelConfigDashboardModbusMain
+            case .infrared: FrontendStrings.uiPanelConfigDashboardInfraredMain
+            case .radioFrequency: FrontendStrings.uiPanelConfigDashboardRadioFrequencyMain
+            case .insteon: FrontendStrings.uiPanelConfigDashboardInsteonMain
+            case .tags: FrontendStrings.uiPanelConfigDashboardTagsMain
             }
         }
         strings.pageDescription = { value in
             switch value {
-            case .matter: Words.PageDescription.matter
-            case .zha: Words.PageDescription.zha
-            case .zwaveJS: Words.PageDescription.zwaveJs
-            case .knx: Words.PageDescription.knx
-            case .lorawan: Words.PageDescription.lorawan
-            case .mqtt: Words.PageDescription.mqtt
-            case .thread: Words.PageDescription.thread
-            case .bluetooth: Words.PageDescription.bluetooth
-            case .serial: Words.PageDescription.serial
-            case .modbus: Words.PageDescription.modbus
-            case .infrared: Words.PageDescription.infrared
-            case .radioFrequency: Words.PageDescription.radioFrequency
-            case .insteon: Words.PageDescription.insteon
-            case .tags: Words.PageDescription.tags
+            case .matter: FrontendStrings.uiPanelConfigDashboardMatterSecondary
+            case .zha: FrontendStrings.uiPanelConfigDashboardZhaSecondary
+            case .zwaveJS: FrontendStrings.uiPanelConfigDashboardZwaveJsSecondary
+            case .knx: FrontendStrings.uiPanelConfigDashboardKnxSecondary
+            case .lorawan: FrontendStrings.uiPanelConfigDashboardLorawanSecondary
+            case .mqtt: FrontendStrings.uiPanelConfigDashboardMqttSecondary
+            case .thread: FrontendStrings.uiPanelConfigDashboardThreadSecondary
+            case .bluetooth: FrontendStrings.uiPanelConfigDashboardBluetoothSecondary
+            case .serial: FrontendStrings.uiPanelConfigDashboardSerialSecondary
+            case .modbus: FrontendStrings.uiPanelConfigDashboardModbusSecondary
+            case .infrared: FrontendStrings.uiPanelConfigDashboardInfraredSecondary
+            case .radioFrequency: FrontendStrings.uiPanelConfigDashboardRadioFrequencySecondary
+            case .insteon: FrontendStrings.uiPanelConfigDashboardInsteonSecondary
+            case .tags: FrontendStrings.uiPanelConfigDashboardTagsSecondary
             }
         }
         strings.failedToLoad = Words.failedToLoad
-        strings.yes = Words.yes
-        strings.no = Words.no
-        strings.save = Words.save
-        strings.delete = Words.delete
-        strings.remove = Words.remove
-        strings.refresh = Words.refresh
-        strings.continueLabel = Words.continueLabel
-        strings.back = Words.back
-        strings.next = Words.next
-        strings.done = Words.done
-        strings.copy = Words.copy
-        strings.unknown = Words.unknown
-        strings.search = Words.search
-        strings.name = Words.name
-        strings.menu = Words.menu
-        strings.submit = Words.submit
-        strings.and = Words.and
-        strings.integrationPageOpenConfigPanel = { Words.integrationPageOpenConfigPanel($0) }
-        strings.integrationPageAddDevice = Words.integrationPageAddDevice
-        strings.configFlowMissingTitle = { Words.configFlowMissingTitle($0) }
-        strings.configFlowMissingZwaveZigbee = { Words.configFlowMissingZwaveZigbee($0, $1, $2) }
-        strings.configFlowMissingMatter = { Words.configFlowMissingMatter($0, $1, $2) }
-        strings.configFlowSupportedHardware = Words.configFlowSupportedHardware
-        strings.configFlowProceed = Words.configFlowProceed
+        strings.yes = FrontendStrings.uiCommonYes
+        strings.no = FrontendStrings.uiCommonNo
+        strings.save = FrontendStrings.uiCommonSave
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.remove = FrontendStrings.uiCommonRemove
+        strings.refresh = FrontendStrings.uiCommonRefresh
+        strings.continueLabel = FrontendStrings.uiCommonContinue
+        strings.back = FrontendStrings.uiCommonBack
+        strings.next = FrontendStrings.uiCommonNext
+        strings.done = FrontendStrings.uiPanelConfigCloudAccountOnboardingDone
+        strings.copy = FrontendStrings.uiCommonCopy
+        strings.unknown = FrontendStrings.stateDefaultUnknown
+        strings.search = FrontendStrings.uiComponentsDataTableSearch
+        strings.name = FrontendStrings.uiCommonName
+        strings.menu = FrontendStrings.uiCommonMenu
+        strings.submit = FrontendStrings.uiCommonSubmit
+        strings.and = FrontendStrings.uiCommonAnd
+        strings.integrationPageOpenConfigPanel = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsIntegrationPageOpenConfigPanel,
+            ["name": $0]
+        ) }
+        strings.integrationPageAddDevice = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageAddDevice
+        strings.configFlowMissingTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingZwaveZigbeeTitle,
+            ["integration": $0]
+        ) }
+        strings.configFlowMissingZwaveZigbee = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingZwaveZigbee,
+            ["brand": $0, "supported_hardware_link": $1, "integration": $2]
+        ) }
+        strings.configFlowMissingMatter = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigFlowMissingMatter,
+            ["brand": $0, "integration": $1, "supported_hardware_link": $2]
+        ) }
+        strings.configFlowSupportedHardware = FrontendStrings.uiPanelConfigIntegrationsConfigFlowSupportedHardware
+        strings.configFlowProceed = FrontendStrings.uiPanelConfigIntegrationsConfigFlowProceed
         strings.zha = .app
         strings.zwaveJS = .app
         strings.matter = .app
