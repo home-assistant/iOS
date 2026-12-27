@@ -177,6 +177,66 @@ struct NativeHomePageRenderTests {
         }
     }
 
+    /// An automation is edited over the whole screen, over a sheet too, and what its editor asks
+    /// for is pushed inside it or presented over it.
+    @Test(arguments: [false, true])
+    func anAutomationsEditorCoversTheScreen(isOverASheet: Bool) async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            if isOverASheet {
+                viewModel.router.navigate(to: "areas-kitchen")
+                let sheet = await driver.waitUntil { driver.presented != nil }
+                try #require(sheet)
+                await driver.settle()
+            }
+
+            viewModel.router.openPage("/config/automation/edit/new")
+            let covered = await driver.waitUntil { driver.isCovered }
+            #expect(covered)
+            #expect(driver.depth == 1)
+
+            viewModel.router.navigate(to: "areas-kitchen")
+            let pushed = await driver.waitUntil { driver.depth == 2 }
+            #expect(pushed)
+            #expect(viewModel.router.editorPath == ["areas-kitchen"])
+
+            let cover = driver.presented
+            viewModel.showSearch()
+            let search = await driver.waitUntil { driver.presented !== cover }
+            #expect(search)
+            #expect(viewModel.router.editor != nil)
+            viewModel.router.isShowingSearch = false
+            let back = await driver.waitUntil { driver.presented === cover }
+            #expect(back)
+
+            viewModel.router.editor = nil
+            let closed = await driver.waitUntil {
+                !driver.isCovered && (driver.presented != nil) == isOverASheet
+            }
+            #expect(closed)
+            #expect((viewModel.router.areaSheet != nil) == isOverASheet)
+        }
+    }
+
+    /// "Edit" in an automation's details closes them for its editor.
+    @Test func anAutomationsEditorTakesThePlaceOfItsDetails() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            viewModel.router.moreInfo = DashboardMoreInfoTarget(entityId: "automation.morning", sourceID: nil)
+            let details = await driver.waitUntil { driver.presented != nil }
+            try #require(details)
+            await driver.settle()
+
+            viewModel.router.navigate(to: "/config/automation/edit/1")
+
+            let covered = await driver.waitUntil { driver.isCovered }
+            #expect(covered)
+            #expect(viewModel.router.moreInfo == nil)
+        }
+    }
+
     @Test func anEntitysDetailsAndACameraArePresented() async throws {
         try await withPage(address: "/home") { stub, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }

@@ -214,8 +214,16 @@ enum NativeSettingsPage: Hashable {
     var needsTheSheetsWayOut: Bool {
         switch self {
         case let .registries(route): !route.isEditor
-        case .automations(.automationEditor), .automations(.scriptEditor), .automations(.sceneEditor): false
-        default: true
+        default: !isAutomationEditor
+        }
+    }
+
+    /// Whether the page is the editor of an automation, a script or a scene, which is shown over
+    /// the whole screen.
+    var isAutomationEditor: Bool {
+        switch self {
+        case .automations(.automationEditor), .automations(.scriptEditor), .automations(.sceneEditor): true
+        default: false
         }
     }
 

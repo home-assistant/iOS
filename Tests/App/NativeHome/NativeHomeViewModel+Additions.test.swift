@@ -72,7 +72,8 @@ struct NativeHomeViewModelAdditionsTests {
         let page = try #require(NativeSettingsPage(address: "/config/automation/edit/new"))
         viewModel.add(.automation)
         #expect(viewModel.router.addition == nil)
-        #expect(viewModel.router.path == [page.route])
+        #expect(viewModel.router.editor?.route == page.route)
+        #expect(viewModel.router.path.isEmpty)
         viewModel.stop()
     }
 

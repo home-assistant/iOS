@@ -7,18 +7,25 @@ import SwiftUI
 /// no native version yet.
 ///
 /// A sheet presents from the screen on top. The pages, a page shown over them and the sheet over
-/// either all carry this modifier, and each only answers while it is the one on top.
+/// either all carry this modifier, and each only answers while it is the one on top. An editor over
+/// the whole screen is presented by whichever is, and answers in its place while it is up.
 struct NativeHomePresentations: ViewModifier {
     @ObservedObject var viewModel: NativeHomeViewModel
     let transitionNamespace: Namespace.ID
     /// Whether this copy is the one on the screen on top, which is the one that answers.
     let isOnTop: Bool
+    /// Whether this copy is the one inside an automation's, a script's or a scene's editor.
+    var isInEditor = false
+
+    private var answers: Bool {
+        isOnTop && (isInEditor || viewModel.router.editor == nil)
+    }
 
     func body(content: Content) -> some View {
         content
             // An entity's details, out of the card or badge that was tapped.
             .sheet(item: Binding(
-                get: { isOnTop ? viewModel.router.moreInfo : nil },
+                get: { answers ? viewModel.router.moreInfo : nil },
                 set: { viewModel.router.moreInfo = $0 }
             )) { target in
                 DashboardMoreInfoView(
@@ -41,7 +48,7 @@ struct NativeHomePresentations: ViewModifier {
             // A camera, in the app's own player over the whole screen, out of the card that was
             // tapped.
             .fullScreenCover(item: Binding(
-                get: { isOnTop ? viewModel.router.camera : nil },
+                get: { answers ? viewModel.router.camera : nil },
                 set: { viewModel.router.camera = $0 }
             )) { target in
                 CameraPlayerView(
@@ -62,7 +69,7 @@ struct NativeHomePresentations: ViewModifier {
             }
             // Assist, which is a screen of the app's own.
             .fullScreenCover(item: Binding(
-                get: { isOnTop ? viewModel.router.assist : nil },
+                get: { answers ? viewModel.router.assist : nil },
                 set: { viewModel.router.assist = $0 }
             )) { request in
                 AssistView.build(
@@ -75,7 +82,7 @@ struct NativeHomePresentations: ViewModifier {
             }
             // The search, which the tab bar's search button and the menu open.
             .sheet(isPresented: Binding(
-                get: { isOnTop && viewModel.router.isShowingSearch },
+                get: { answers && viewModel.router.isShowingSearch },
                 set: { viewModel.router.isShowingSearch = $0 }
             )) {
                 NativeHomeSearchView(viewModel: viewModel)
@@ -85,7 +92,7 @@ struct NativeHomePresentations: ViewModifier {
             // The home dashboard's editor, which its menu opens. Its link to the areas' page
             // closes it and goes there.
             .sheet(isPresented: Binding(
-                get: { isOnTop && viewModel.router.isEditingHome },
+                get: { answers && viewModel.router.isEditingHome },
                 set: { viewModel.router.isEditingHome = $0 }
             )) {
                 DashboardEditHomeSheet(host: viewModel, onOpenAreas: {
@@ -97,7 +104,7 @@ struct NativeHomePresentations: ViewModifier {
             }
             // The security summary's editor, which its page's menu opens.
             .sheet(isPresented: Binding(
-                get: { isOnTop && viewModel.router.isEditingSecurity },
+                get: { answers && viewModel.router.isEditingSecurity },
                 set: { viewModel.router.isEditingSecurity = $0 }
             )) {
                 DashboardEditSecuritySheet(host: viewModel)
@@ -106,7 +113,7 @@ struct NativeHomePresentations: ViewModifier {
             // An area's editor, which its page and its card's sheet open. An area deleted from it
             // takes its page along.
             .sheet(item: Binding(
-                get: { isOnTop ? viewModel.router.editedArea : nil },
+                get: { answers ? viewModel.router.editedArea : nil },
                 set: { viewModel.router.editedArea = $0 }
             )) { area in
                 RegistriesAreaEditorSheet(host: viewModel, areaId: area.id, onDeleted: {
@@ -116,7 +123,7 @@ struct NativeHomePresentations: ViewModifier {
             }
             // What the bar's "+" adds to Home Assistant.
             .sheet(item: Binding(
-                get: { isOnTop ? viewModel.router.addition : nil },
+                get: { answers ? viewModel.router.addition : nil },
                 set: { viewModel.router.addition = $0 }
             )) { addition in
                 NativeHomeAdditionSheet(viewModel: viewModel, addition: addition)
@@ -125,7 +132,7 @@ struct NativeHomePresentations: ViewModifier {
             // The editor of one of the user's dashboards, which its page's menu opens, over the
             // whole screen.
             .fullScreenCover(item: Binding(
-                get: { isOnTop ? viewModel.router.editedDashboard : nil },
+                get: { answers ? viewModel.router.editedDashboard : nil },
                 set: { viewModel.router.editedDashboard = $0 }
             )) { edited in
                 DashboardEditorScreen(
@@ -142,9 +149,16 @@ struct NativeHomePresentations: ViewModifier {
                 )
                 .nativeHomeEnvironment(viewModel)
             }
+            // The editor of an automation, a script or a scene, over the whole screen.
+            .fullScreenCover(item: Binding(
+                get: { isOnTop && !isInEditor ? viewModel.router.editor : nil },
+                set: { viewModel.router.editor = $0 }
+            )) { editor in
+                NativeHomeEditorView(viewModel: viewModel, editor: editor)
+            }
             // The server's notifications, where the frontend has a panel beside its sidebar.
             .sheet(isPresented: Binding(
-                get: { isOnTop && viewModel.router.isShowingNotifications },
+                get: { answers && viewModel.router.isShowingNotifications },
                 set: { viewModel.router.isShowingNotifications = $0 }
             )) {
                 NativeHomeNotificationsView(viewModel: viewModel)
@@ -164,7 +178,7 @@ struct NativeHomePresentations: ViewModifier {
             .modifier(NativeHomeAlerts(
                 router: viewModel.router,
                 context: viewModel.context,
-                isActive: isOnTop
+                isActive: answers
                     && viewModel.router.moreInfo == nil
                     && viewModel.router.camera == nil
             ))
