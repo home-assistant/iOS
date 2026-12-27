@@ -73,6 +73,10 @@
  one {avlarmad}\
  other {avlarmade}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {på}\
+ other {på}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {olåst}\
  other {olåsta}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Tänd lampor i område";
 "ui::card_features::area_controls::switch::off" = "Slå av brytare i område";
 "ui::card_features::area_controls::switch::on" = "Slå på brytare i område";
+"ui::common::add" = "Lägg till";
 "ui::common::and" = "och";
 "ui::common::apply" = "Tillämpa";
 "ui::common::back" = "Tillbaka";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Område";
 "ui::components::target-picker::type::areas" = "Områden";
 "ui::components::target-picker::type::device" = "Enhet";
+"ui::components::target-picker::type::devices" = "Enheter";
 "ui::components::target-picker::type::entities" = "Entiteter";
 "ui::components::target-picker::type::entity" = "Entitet";
 "ui::components::target-picker::type::floor" = "Våning";
@@ -510,10 +516,10 @@
 "ui::dialogs::entity_registry::editor::hidden_cause" = "Dold av {cause}.";
 "ui::dialogs::entity_registry::editor::hidden_explanation" = "Dolda entiteter kommer inte att inkluderas i auto-genererade kontrollpaneler eller när deras område, enhet eller etikett refereras till. Deras historik spåras fortfarande och du kan fortfarande interagera med dem via åtgärder.";
 "ui::dialogs::entity_registry::editor::icon" = "Ikon";
-"ui::dialogs::entity_registry::editor::main_entity" = "Enhetens huvudenhet ({device})";
+"ui::dialogs::entity_registry::editor::main_entity" = "Enhetens huvudentitet ({device})";
 "ui::dialogs::entity_registry::editor::main_entity_description" = "Representerar enhetens huvudfunktion och har inget eget namn.";
 "ui::dialogs::entity_registry::editor::name" = "Namn";
-"ui::dialogs::entity_registry::editor::no_aliases" = "Konfigurera alias och exponeringsinställningar för röstassistenter";
+"ui::dialogs::entity_registry::editor::no_aliases" = "Konfigurera alias och välj vilka röstassistenter entiteten ska exponeras för";
 "ui::dialogs::entity_registry::editor::open_device_settings" = "Öppna enhetsinställningar";
 "ui::dialogs::entity_registry::editor::precision" = "Visningsprecision";
 "ui::dialogs::entity_registry::editor::precision_default" = "Standard ({value})";
@@ -527,7 +533,7 @@
 "ui::dialogs::entity_registry::editor::use_device_area" = "Använd enhetens område";
 "ui::dialogs::entity_registry::editor::use_device_area_confirm_text" = "Denna entitet finns i {area}. Som huvudenhet kommer den istället att använda sin enhets yta.";
 "ui::dialogs::entity_registry::editor::use_device_area_confirm_title" = "Vill du använda enhetens område?";
-"ui::dialogs::entity_registry::editor::use_device_area_required" = "En huvudenhet använder alltid området för sin enhet. Du kan {link} i enhetens inställningar.";
+"ui::dialogs::entity_registry::editor::use_device_area_required" = "En huvudentitet använder alltid området för sin enhet. Du kan {link} i enhetens inställningar.";
 "ui::dialogs::entity_registry::editor::visible_label" = "Synlig";
 "ui::dialogs::entity_registry::faq" = "dokumentation";
 "ui::dialogs::entity_registry::no_unique_id" = "Den här entiteten (”{entity_id}”) har inget unikt ID, därför kan dess inställningar inte hanteras från användargränssnittet. Se {faq_link} för mer detaljer.";
@@ -560,7 +566,7 @@
 "ui::dialogs::helper_settings::input_text::pattern_helper" = "Används för validering på klientsidan";
 "ui::dialogs::helper_settings::input_text::pattern_label" = "Reguljärt uttryck";
 "ui::dialogs::helper_settings::input_text::text" = "Text";
-"ui::dialogs::helper_settings::platform_not_loaded" = "Integrationen {platform} är inte inläst. Lägg till integrationen genom att lägga till 'default_config:' eller ''{platform}:'' till din konfiguration.";
+"ui::dialogs::helper_settings::platform_not_loaded" = "Integrationen {platform} är inte inläst. Lägg till den i konfigurationen genom att lägga till antingen 'default_config:' eller '{platform}:'.";
 "ui::dialogs::helper_settings::required_error_msg" = "Det här fältet krävs";
 "ui::dialogs::helper_settings::schedule::block_label" = "{day}, {from} till {to}";
 "ui::dialogs::helper_settings::schedule::block_label_with_data" = "{day}, {from} till {to}, med ytterligare data";
@@ -584,7 +590,7 @@
 "ui::dialogs::helper_settings::schedule::start" = "Start";
 "ui::dialogs::helper_settings::timer::duration" = "Varaktighet";
 "ui::dialogs::helper_settings::timer::restore" = "Återställ tillstånd och tid när Home Assistant startar";
-"ui::dialogs::helper_settings::yaml_not_editable" = "Inställningarna för denna entitet kan inte ändras från användargränssnittet. Enbart entiteter uppsatta från användargränssnittet är konfigurerbara från användargränssnittet.";
+"ui::dialogs::helper_settings::yaml_not_editable" = "Inställningarna för den här entiteten kan inte ändras i användargränssnittet. Endast entiteter som har konfigurerats där kan ändras där.";
 "ui::dialogs::http_pending_config::auto_revert" = "Inställningarna återställs automatiskt om {time}.";
 "ui::dialogs::http_pending_config::changes_label" = "Ändrade inställningar:";
 "ui::dialogs::http_pending_config::close" = "Stäng";
@@ -648,7 +654,7 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Min enhet är helt ny eller fabriksåterställd.";
 "ui::dialogs::matter-add-device::main::header" = "Lägg till Matter-enhet";
 "ui::dialogs::matter-add-device::main::question" = "Är din enhet redan tillagd till en annan Matter-styrenhet?";
-"ui::dialogs::matter-add-device::new::download_app" = "Installera den från Google Play Store eller App Store om du inte har den. Om du redan använder iOS appen, se till att din iPhone eller iPad kör iOS 16 eller senare.";
+"ui::dialogs::matter-add-device::new::download_app" = "Installera den från Google Play Store eller App Store om du inte har den. Om du redan använder iOS-appen ska du kontrollera att din iPhone eller iPad kör iOS 16 eller senare.";
 "ui::dialogs::matter-add-device::new::note" = "Du måste använda Home Assistant Companion-appen på din mobiltelefon för att lägga till Matter-enheter.";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Skapa som en ny åtgärd";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Skapa som ett nytt villkor";
@@ -850,8 +856,8 @@
 "ui::dialogs::zha_device_info::manuf" = "av {manufacturer}";
 "ui::dialogs::zha_device_info::no_area" = "Inget område";
 "ui::dialogs::zha_device_info::power_source" = "Strömkälla";
-"ui::dialogs::zha_device_info::quirk" = "Quirk";
-"ui::dialogs::zha_device_info::services::reconfigure" = "Konfigurera om ZHA-enheten (läka enhet). Använd detta om du har problem med enheten. Om enheten i fråga är en batteridriven enhet, se till att den är vaken och accepterar kommandon när du använder den här åtgärden.";
+"ui::dialogs::zha_device_info::quirk" = "Klass för enhetsanpassning";
+"ui::dialogs::zha_device_info::services::reconfigure" = "Konfigurera om ZHA-enheten om du har problem med den. Om enheten är batteridriven ska du se till att den är vaken och tar emot kommandon när du använder den här åtgärden.";
 "ui::dialogs::zha_device_info::services::remove" = "Ta bort en enhet från Zigbee-nätverket.";
 "ui::dialogs::zha_device_info::services::updateDeviceName" = "Ange ett anpassat namn för den här enheten i enhetsregistret.";
 "ui::dialogs::zha_device_info::services::zigbee_information" = "Visa Zigbee-informationen för enheten.";
@@ -985,7 +991,7 @@
 "ui::panel::config::apps::dashboard::capability::label::ingress" = "Ingress";
 "ui::panel::config::apps::dashboard::capability::label::rating" = "Gradering";
 "ui::panel::config::apps::dashboard::capability::label::signed" = "Signerad";
-"ui::panel::config::apps::dashboard::capability::rating::description" = "Detta visar appens säkerhetsklassificering på en skala från 1 till {max}.Högre är bättre.";
+"ui::panel::config::apps::dashboard::capability::rating::description" = "Detta visar appens säkerhetsklassificering på en skala från 1 till {max}. Ett högre värde är bättre.";
 "ui::panel::config::apps::dashboard::capability::rating::title" = "Säkerhetsklassificering";
 "ui::panel::config::apps::dashboard::capability::role::admin" = "administratör";
 "ui::panel::config::apps::dashboard::capability::role::backup" = "säkerhetskopiering";
@@ -1056,7 +1062,7 @@
 "ui::panel::config::apps::documentation::get_documentation" = "Kunde inte hämta dokumentation: {error}";
 "ui::panel::config::apps::error_loading" = "Fel vid laddning av appar";
 "ui::panel::config::apps::info::dismiss" = "Visa inte igen";
-"ui::panel::config::apps::info::installation_hint" = "Appar kräver operativsystemet Home Assistant. Läs mer om installationsmetoder i dokumentationen.";
+"ui::panel::config::apps::info::installation_hint" = "Appar kräver Home Assistant Operating System. Läs mer om installationsmetoderna i dokumentationen.";
 "ui::panel::config::apps::info::learn_more" = "Läs mer";
 "ui::panel::config::apps::info::what_is_an_app" = "Vad är en app?";
 "ui::panel::config::apps::info::what_is_an_app_description" = "Appar körs tillsammans med Home Assistant och erbjuder extra funktioner som nätverksövervakning, kodredigerare, databashantering med mera.";
@@ -1196,8 +1202,8 @@
 "ui::panel::config::automation::editor::actions::type::device_id::label" = "Enhet";
 "ui::panel::config::automation::editor::actions::type::event::description::full" = "Utlös händelse {name} manuellt";
 "ui::panel::config::automation::editor::actions::type::event::label" = "Utlös manuell händelse";
-"ui::panel::config::automation::editor::actions::type::if::description::if" = "Utför en åtgärd villkorligt";
-"ui::panel::config::automation::editor::actions::type::if::description::if_else" = "Utför en åtgärd villkorligt, kör annars en annan åtgärd";
+"ui::panel::config::automation::editor::actions::type::if::description::if" = "Utför en åtgärd om ett villkor är uppfyllt";
+"ui::panel::config::automation::editor::actions::type::if::description::if_else" = "Utför en åtgärd om ett villkor är uppfyllt, kör annars en annan åtgärd";
 "ui::panel::config::automation::editor::actions::type::if::else" = "Annars";
 "ui::panel::config::automation::editor::actions::type::if::if" = "Om";
 "ui::panel::config::automation::editor::actions::type::if::label" = "Om-då";
@@ -1222,7 +1228,7 @@
 "ui::panel::config::automation::editor::actions::type::sequence::label" = "Kör i sekvens";
 "ui::panel::config::automation::editor::actions::type::service::description::service" = "Utför en åtgärd";
 "ui::panel::config::automation::editor::actions::type::service::description::target_every_entity" = "alla entiteter";
-"ui::panel::config::automation::editor::actions::type::service::has_optional_response" = "Den här åtgärden kan returnera ett svar, om du vill använda svaret anger du namnet på en variabel som svaret ska sparas i";
+"ui::panel::config::automation::editor::actions::type::service::has_optional_response" = "Den här åtgärden kan returnera ett svar. Om du vill använda svaret anger du namnet på variabeln där det ska sparas.";
 "ui::panel::config::automation::editor::actions::type::service::label" = "Utför åtgärd";
 "ui::panel::config::automation::editor::actions::type::service::response_variable" = "Svarsvariabel";
 "ui::panel::config::automation::editor::actions::type::set_conversation_response::description::full" = "Ange svar för konversation till ”{response}”";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Kölängd";
 "ui::panel::config::automation::editor::migrate" = "Migrera";
 "ui::panel::config::automation::editor::missing_name" = "Kan inte spara automatisering utan ett namn";
+"ui::panel::config::automation::editor::modes::label" = "Läge";
 "ui::panel::config::automation::editor::modes::parallel" = "Parallell";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Starta en ny, oberoende körning parallellt med tidigare körningar.";
 "ui::panel::config::automation::editor::modes::queued" = "På kö";
@@ -1420,7 +1427,7 @@ other {}\
 "ui::panel::config::automation::editor::triggers::type::webhook::local_only" = "Endast tillgänglig från det lokala nätverket";
 "ui::panel::config::automation::editor::triggers::type::webhook::webhook_id" = "Webhook-ID";
 "ui::panel::config::automation::editor::triggers::type::webhook::webhook_id_helper" = "Behandla detta ID som ett lösenord: håll det hemligt och gör det svårt att gissa.";
-"ui::panel::config::automation::editor::triggers::type::zone::enter" = "Ankommer";
+"ui::panel::config::automation::editor::triggers::type::zone::enter" = "Går in";
 "ui::panel::config::automation::editor::triggers::type::zone::entity" = "Entitet med plats";
 "ui::panel::config::automation::editor::triggers::type::zone::leave" = "Lämnar";
 "ui::panel::config::automation::editor::triggers::unsupported_platform" = "Inget stöd för visuell redigerare för plattform: {platform}";
@@ -1473,7 +1480,7 @@ other {}\
 "ui::panel::config::automation::trace::messages::stopped_error" = "Stoppad för att ett fel påträffades, den {time} (körtid: {executiontime} sekunder)";
 "ui::panel::config::automation::trace::messages::stopped_failed_conditions" = "Stoppad för att ett villkor inte uppfylldes, den {time} (körtid: {executiontime} sekunder)";
 "ui::panel::config::automation::trace::messages::stopped_failed_max_runs" = "Stoppad för att maximalt antal parallella körningar uppnåddes, den {time} (körtid: {executiontime} sekunder)";
-"ui::panel::config::automation::trace::messages::stopped_failed_single" = "Stoppad för att endast en enda körning är tillåten, den {time} (körtid: {executiontime} sekunder)";
+"ui::panel::config::automation::trace::messages::stopped_failed_single" = "Stoppad vid {time} eftersom endast en körning är tillåten (körtid: {executiontime} sekunder)";
 "ui::panel::config::automation::trace::messages::stopped_unknown_reason" = "Stoppad av okänd anledning {reason}, den {time} (körtid: {executiontime} sekunder)";
 "ui::panel::config::automation::trace::newer_trace" = "Nyare spårning";
 "ui::panel::config::automation::trace::no_traces_found" = "Inga spår hittades";
@@ -1557,7 +1564,7 @@ other {}\
 "ui::panel::config::backup::details::summary::created" = "Skapad";
 "ui::panel::config::backup::details::summary::error::failed_apps" = "Appar som inte kunde säkerhetskopieras";
 "ui::panel::config::backup::details::summary::error::failed_folders" = "Mappar som inte kunde säkerhetskopieras";
-"ui::panel::config::backup::details::summary::error::failed_locations" = "Misslyckade platser";
+"ui::panel::config::backup::details::summary::error::failed_locations" = "Platser där säkerhetskopieringen misslyckades";
 "ui::panel::config::backup::details::summary::error::title" = "Den här säkerhetskopian har inte skapats korrekt. Vissa data saknas.";
 "ui::panel::config::backup::details::summary::size" = "Storlek";
 "ui::panel::config::backup::details::summary::title" = "Säkerhetskopia";
@@ -1577,7 +1584,7 @@ other {}\
 "ui::panel::config::backup::dialogs::download::description" = "Den här säkerhetskopian är krypterad med en annan krypteringsnyckel än den aktuella. Ange krypteringsnyckeln för den här säkerhetskopian.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "ladda ner säkerhetskopian krypterad";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Krypteringsnyckel";
-"ui::panel::config::backup::dialogs::download::error_check_description" = "Ett fel uppstod när säkerhetskopian kontrollerades, försök igen. Felmeddelande: {error}";
+"ui::panel::config::backup::dialogs::download::error_check_description" = "Ett fel uppstod när säkerhetskopian kontrollerades. Försök igen. Felmeddelande: {error}";
 "ui::panel::config::backup::dialogs::download::error_check_title" = "Fel vid kontroll av säkerhetskopia";
 "ui::panel::config::backup::dialogs::download::incorrect_encryption_key" = "Felaktig krypteringsnyckel";
 "ui::panel::config::backup::dialogs::download::title" = "Ladda ner säkerhetskopia";
@@ -1969,8 +1976,8 @@ other {}\
 "ui::panel::config::cloud::account::google::http_use_ssl_warning_title" = "Lokal kommunikation inte tillgänglig";
 "ui::panel::config::cloud::account::google::info" = "Med Google Home integrationen för Home Assistant Link kan du styra alla dina Home Assistant enheter via vilken enhet som helst med stöd för Google Home.";
 "ui::panel::config::cloud::account::google::info_state_reporting" = "Om du aktiverar tillståndsrapportering skickar Home Assistant alla tillståndsändringar för exponerade entiteter till Google. Detta gör röstkommandon snabbare och låter dig alltid se de senaste tillstånden i Google-appen.";
-"ui::panel::config::cloud::account::google::manual_config" = "Redigering via användargränssnittet av vilka entiteter som exponeras är inaktiverat eftersom du har konfigurerat entitetsfilter i configuration.yaml.";
-"ui::panel::config::cloud::account::google::not_configured_text" = "För att börja använda Google Home lägger du till tjänsten ”Home Assistant Cloud by Nabu Link” i Google Home appen på din smartphone.";
+"ui::panel::config::cloud::account::google::manual_config" = "Redigering av vilka entiteter som exponeras via användargränssnittet är inaktiverad eftersom du har konfigurerat entitetsfilter i configuration.yaml.";
+"ui::panel::config::cloud::account::google::not_configured_text" = "För att börja använda Google Home lägger du till tjänsten ”Home Assistant Link by Nabu Casa” i Google Home-appen på din smartphone.";
 "ui::panel::config::cloud::account::google::not_configured_title" = "Fortsätt konfigurera Google Home";
 "ui::panel::config::cloud::account::google::security_devices" = "Säkerhetsenheter";
 "ui::panel::config::cloud::account::google::show_entities" = "Visa entiteter";
@@ -2244,6 +2251,7 @@ other {}\
 "ui::panel::config::devices::automation::no_automations" = "Inga automatiseringar";
 "ui::panel::config::devices::automation::related_heading" = "Relaterat";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Inga utlösare";
+"ui::panel::config::devices::caption" = "Enheter";
 "ui::panel::config::devices::child_devices::heading" = "Underenheter";
 "ui::panel::config::devices::confirm_delete" = "Är du säker på att du vill ta bort den här enheten?";
 "ui::panel::config::devices::confirm_delete_integration" = "Är du säker på att du vill ta bort den här enheten från {integration}?";
@@ -2532,11 +2540,11 @@ other {}\
 "ui::panel::config::energy::grid::grid_connections" = "Nätanslutningar";
 "ui::panel::config::energy::grid::learn_more" = "Mer information om hur du kommer igång";
 "ui::panel::config::energy::grid::remove_co2_signal" = "Ta bort integrationen Electricity Maps";
-"ui::panel::config::energy::grid::sub" = "Konfigurera mängden energi du förbrukar från elnätet och, om du producerar eller lagrar energi, matar in till elnätet. Detta gör att Home Assistant kan följa hela ditt hems energianvändning.";
+"ui::panel::config::energy::grid::sub" = "Ange hur mycket energi du tar ut från elnätet och, om du producerar energi, hur mycket du matar in på nätet. Det gör att Home Assistant kan följa hela hemmets energianvändning.";
 "ui::panel::config::energy::grid::title" = "Elnät";
 "ui::panel::config::energy::heat::add_heat_source" = "Lägg till värmekälla";
 "ui::panel::config::energy::heat::delete_heat_source" = "Ta bort värmekällan";
-"ui::panel::config::energy::heat::dialog::cost_entity_helper" = "Varje enhet med en entitet av {currency}/(giltig energienhet) (som {currency}/kWh eller {currency}/GJ) kan användas och kommer att konverteras automatiskt.";
+"ui::panel::config::energy::heat::dialog::cost_entity_helper" = "Alla entiteter vars enhet är {currency} per giltig energienhet (till exempel {currency}/kWh eller {currency}/GJ) kan användas. Värdena konverteras automatiskt.";
 "ui::panel::config::energy::heat::dialog::cost_para" = "Välj hur Home Assistant ska hålla koll på kostnaderna för den förbrukade värmen.";
 "ui::panel::config::energy::heat::dialog::entity_para" = "Välj en sensor som mäter värmeförbrukningen i någon av {unit}.";
 "ui::panel::config::energy::heat::dialog::header" = "Konfigurera värmeförbrukning";
@@ -2567,7 +2575,7 @@ other {}\
 "ui::panel::config::energy::integral::water::create_item" = "Home Assistant kan skapa {name}, som beräknar vattenvolymen från {rate}.";
 "ui::panel::config::energy::integral::water::sensor_name" = "{name} Vatten";
 "ui::panel::config::energy::integral::water::use_item" = "{total} redan beräknad vattenvolymen från {rate}.";
-"ui::panel::config::energy::new_device_info" = "Efter att du konfigurerat en ny enhet kan det ta upp till 2 timmar för ny data att komma in i din energikontrollpanel.";
+"ui::panel::config::energy::new_device_info" = "Efter att du har konfigurerat en ny enhet kan det ta upp till 2 timmar innan nya data visas i energikontrollpanelen.";
 "ui::panel::config::energy::save_config_failed" = "Det gick inte att spara konfigurationen: {error}";
 "ui::panel::config::energy::solar::add_solar_production" = "Lägg till solenergiproduktion";
 "ui::panel::config::energy::solar::delete_solar_production" = "Ta bort solenergiproduktion";
@@ -2692,6 +2700,7 @@ other {}\
 "ui::panel::config::hardware::system_hardware::search" = "Sök hårdvara";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Delsystem";
 "ui::panel::config::hardware::system_hardware::title" = "Systemhårdvara";
+"ui::panel::config::helpers::caption" = "Hjälpare";
 "ui::panel::config::helpers::dialog::categories::input" = "Indata";
 "ui::panel::config::helpers::dialog::categories::time" = "Tid";
 "ui::panel::config::helpers::dialog::create" = "Skapa";
@@ -2751,6 +2760,7 @@ other {}\
 "ui::panel::config::integrations::add_integration" = "Lägg till integration";
 "ui::panel::config::integrations::add_matter_device" = "Lägg till Matter-enhet";
 "ui::panel::config::integrations::browse_by::category" = "Kategori";
+"ui::panel::config::integrations::caption" = "Integrationer";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Om du raderar dem måste du ange autentiseringsuppgifter när du konfigurerar integrationen igen. Om du behåller dem kommer de att användas automatiskt när du ställer in integrationen igen eller så kan de hämtas från menyn 'Autentiseringsuppgifter för appar'.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Det gick inte att radera appens autentiseringsuppgifter";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Vill du även radera appens autentiseringsuppgifter för den här integrationen?";
@@ -2775,7 +2785,7 @@ other {}\
   one {post}\
   other {poster}\
 }";
-"ui::panel::config::integrations::config_entry::firmware" = "Firmware: {version}";
+"ui::panel::config::integrations::config_entry::firmware" = "Fast programvara: {version}";
 "ui::panel::config::integrations::config_entry::hardware" = "Hårdvara: {version}";
 "ui::panel::config::integrations::config_entry::health::disabled" = "Inaktiverad";
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Denna version av Home Assistant kan inte strömma loggmeddelanden.";
@@ -2814,7 +2824,7 @@ other {}\
 "ui::panel::config::integrations::config_flow::external_step::description" = "Det här steget kräver att du besöker en extern webbplats för att slutföra.";
 "ui::panel::config::integrations::config_flow::external_step::open_site" = "Öppna webbplats";
 "ui::panel::config::integrations::config_flow::finish" = "Slutför";
-"ui::panel::config::integrations::config_flow::missing_matter" = "För att lägga till en {brand}-enhet behöver du först {integration}-integrationen och {supported_hardware_link}. Vill du fortsätta med installationen av {integration}?";
+"ui::panel::config::integrations::config_flow::missing_matter" = "För att lägga till en {brand}-enhet behöver du först {integration}-integrationen och {supported_hardware_link}. Vill du fortsätta med att konfigurera {integration}?";
 "ui::panel::config::integrations::config_flow::missing_zwave_zigbee" = "För att lägga till en {brand}-enhet, behöver du först {supported_hardware_link} och integrationen {integration} installerad. Om du redan har hårdvaran kan du fortsätta ställa in {integration}.";
 "ui::panel::config::integrations::config_flow::missing_zwave_zigbee_title" = "{integration} är inte konfigurerad";
 "ui::panel::config::integrations::config_flow::next" = "Nästa";
@@ -2932,8 +2942,8 @@ other {}\
 "ui::panel::config::lovelace::dashboards::detail::require_admin" = "Endast-administratörer";
 "ui::panel::config::lovelace::dashboards::detail::set_default_admin_only_text" = "Den här kontrollpanelen är inställd som endast för administratörer. Inaktivera den här begränsningen innan du anger den som standard.";
 "ui::panel::config::lovelace::dashboards::detail::set_default_admin_only_title" = "Kan inte ställa in som standard";
-"ui::panel::config::lovelace::dashboards::detail::set_default_confirm_note" = "Användare som har valt en specifik instrumentpanel i sin profil kommer inte att påverkas. De måste ställa tillbaka den till \"Auto (använd systeminställningar)\" för att använda den här instrumentpanelen.";
-"ui::panel::config::lovelace::dashboards::detail::set_default_confirm_text" = "Den här instrumentpanelen kommer att visas för alla användare när Home Assistant öppnas.";
+"ui::panel::config::lovelace::dashboards::detail::set_default_confirm_note" = "Användare som har valt en specifik kontrollpanel i sin profil kommer inte att påverkas. De måste ställa tillbaka den till \"Auto (använd systeminställningar)\" för att använda den här kontrollpanelen.";
+"ui::panel::config::lovelace::dashboards::detail::set_default_confirm_text" = "Den här kontrollpanelen kommer att visas för alla användare när Home Assistant öppnas.";
 "ui::panel::config::lovelace::dashboards::detail::set_default_confirm_title" = "Ange som standardkontrollpanel?";
 "ui::panel::config::lovelace::dashboards::detail::show_sidebar" = "Lägg till i sidofältet";
 "ui::panel::config::lovelace::dashboards::detail::title" = "Rubrik";
@@ -2950,7 +2960,7 @@ other {}\
 "ui::panel::config::lovelace::dashboards::dialog_new::strategy::map::description" = "Visa personer och dina enheter på en karta";
 "ui::panel::config::lovelace::dashboards::dialog_new::strategy::overview-legacy::description" = "Ger en översikt över alla dina entiteter och områdena de befinner sig i";
 "ui::panel::config::lovelace::dashboards::dialog_new::strategy::overview-legacy::title" = "Översikt (äldre)";
-"ui::panel::config::lovelace::dashboards::duplicate_failed" = "Denna instrumentpanel kunde inte dupliceras.";
+"ui::panel::config::lovelace::dashboards::duplicate_failed" = "Denna kontrollpanel kunde inte dupliceras.";
 "ui::panel::config::lovelace::dashboards::duplicate_title" = "{title} (kopiera)";
 "ui::panel::config::lovelace::dashboards::panel_detail::edit_panel" = "Redigera panel";
 "ui::panel::config::lovelace::dashboards::panel_detail::require_admin_helper" = "Kan inte aktiveras eftersom den här kontrollpanelen är inställd som standard";
@@ -2962,7 +2972,7 @@ other {}\
 "ui::panel::config::lovelace::dashboards::picker::headers::default" = "Standard";
 "ui::panel::config::lovelace::dashboards::picker::headers::require_admin" = "Endast administratörer";
 "ui::panel::config::lovelace::dashboards::picker::headers::sidebar" = "I sidofältet";
-"ui::panel::config::lovelace::dashboards::picker::load_failed" = "Ett okänt fel uppstod vid inläsning av instrumentpaneler.";
+"ui::panel::config::lovelace::dashboards::picker::load_failed" = "Ett okänt fel uppstod vid inläsning av kontrollpaneler.";
 "ui::panel::config::lovelace::dashboards::picker::open" = "Öppna";
 "ui::panel::config::lovelace::dashboards::picker::set_as_default" = "Ange som standard";
 "ui::panel::config::lovelace::dashboards::picker::type::built_in" = "Inbyggd";
@@ -2974,7 +2984,7 @@ other {}\
 "ui::panel::config::lovelace::resources::detail::new_resource" = "Lägg till ny resurs";
 "ui::panel::config::lovelace::resources::detail::type" = "Resurstyp";
 "ui::panel::config::lovelace::resources::detail::warning_header" = "Var försiktig!";
-"ui::panel::config::lovelace::resources::detail::warning_text" = "Att lägga till resurser kan vara farligt, se till att du känner till källan till resursen och litar på dem. Illasinnade resurser kan allvarligt skada ditt system.";
+"ui::panel::config::lovelace::resources::detail::warning_text" = "Att lägga till resurser kan vara farligt. Se till att du känner till resursens källa och litar på den. Felaktiga resurser kan allvarligt skada ditt system.";
 "ui::panel::config::lovelace::resources::picker::add_resource" = "Lägg till resurs";
 "ui::panel::config::lovelace::resources::picker::no_resources" = "Inga resurser";
 "ui::panel::config::lovelace::resources::types::css" = "Stilmall";
@@ -2983,7 +2993,7 @@ other {}\
 "ui::panel::config::lovelace::resources::types::module" = "JavaScript-modul";
 "ui::panel::config::lovelace::resources::unavailable" = "Resurser är inte tillgängliga";
 "ui::panel::config::lovelace::resources::unavailable_safe_mode" = "Resurser är inte tillgängliga i felsäkert läge";
-"ui::panel::config::matter::device_actions::manage_fabrics" = "Hantera nätstrukturer";
+"ui::panel::config::matter::device_actions::manage_fabrics" = "Hantera Matter-nätverk";
 "ui::panel::config::matter::device_actions::manage_lock" = "Hantera åtkomst";
 "ui::panel::config::matter::device_actions::open_commissioning_window" = "Dela enhet";
 "ui::panel::config::matter::device_actions::ping_device" = "Pinga enhet";
@@ -3021,13 +3031,13 @@ other {}\
 "ui::panel::config::matter::lock::errors::no_user_management" = "Det här låset stöder inte användarhantering. Användare och autentiseringsuppgifter kan inte hanteras här.";
 "ui::panel::config::matter::lock::errors::not_supported" = "Den här funktionen stöds inte av ditt lås";
 "ui::panel::config::matter::lock::errors::pin_digits_only" = "PIN-koden får endast innehålla siffror.";
-"ui::panel::config::matter::lock::errors::pin_length" = "PIN-koden måste vara {min}-{max} siffror.";
+"ui::panel::config::matter::lock::errors::pin_length" = "PIN-koden måste bestå av {min}–{max} siffror.";
 "ui::panel::config::matter::lock::errors::pin_not_supported" = "Det här låset stöder inte PIN-koder. Du kan fortfarande visa och hantera befintliga användare.";
 "ui::panel::config::matter::lock::errors::pin_placeholder" = "{min}-{max} siffror";
 "ui::panel::config::matter::lock::errors::pin_required" = "Ange en PIN-kod.";
 "ui::panel::config::matter::lock::errors::save_failed" = "Det gick inte att spara ändringarna";
 "ui::panel::config::matter::lock::errors::user_not_found" = "Användaren hittades inte";
-"ui::panel::config::matter::lock::events::no_events" = "Inga aktuella händelser";
+"ui::panel::config::matter::lock::events::no_events" = "Inga nya händelser";
 "ui::panel::config::matter::lock::events::sources::auto" = "Automatiskt";
 "ui::panel::config::matter::lock::events::sources::manual" = "Manuellt";
 "ui::panel::config::matter::lock::events::sources::pin" = "PIN";
@@ -3069,12 +3079,12 @@ other {}\
 "ui::panel::config::matter::lock::users::user_types::disposable_user::label" = "Engångsåtkomst";
 "ui::panel::config::matter::lock::users::user_types::unrestricted_user::description" = "Kan låsa och låsa upp när som helst, dygnet runt";
 "ui::panel::config::matter::lock::users::user_types::unrestricted_user::label" = "Full åtkomst";
-"ui::panel::config::matter::manage_fabrics::fabrics" = "Hantera nätstrukturer som har tillgång till denna enhet.";
-"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_header" = "Ta bort {fabric}-nätstruktur från enheten?";
-"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_text" = "Är du säker på att du vill ta bort {fabric} från enheten? Du kommer inte att kunna styra/komma åt enheten från det ekosystemet/nätstrukturen efter den här åtgärden!";
-"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_header" = "Borttagning av {fabric}-nätstruktur misslyckades";
+"ui::panel::config::matter::manage_fabrics::fabrics" = "Hantera de Matter-nätverk som har åtkomst till den här enheten.";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_header" = "Ta bort Matter-nätverket {fabric} från enheten?";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_confirm_text" = "Är du säker på att du vill ta bort Matter-nätverket {fabric} från enheten? Därefter kan du inte styra eller komma åt enheten från det ekosystemet!";
+"ui::panel::config::matter::manage_fabrics::remove_fabric_failed_header" = "Det gick inte att ta bort Matter-nätverket {fabric}";
 "ui::panel::config::matter::manage_fabrics::remove_fabric_failed_text" = "Åtgärden misslyckades, kontrollera loggarna för mer information.";
-"ui::panel::config::matter::manage_fabrics::title" = "Anslutna nätstrukturer";
+"ui::panel::config::matter::manage_fabrics::title" = "Anslutna Matter-nätverk";
 "ui::panel::config::matter::network_type::ethernet" = "Ethernet";
 "ui::panel::config::matter::network_type::thread" = "Thread";
 "ui::panel::config::matter::network_type::unknown" = "Okänd";
@@ -3082,7 +3092,7 @@ other {}\
 "ui::panel::config::matter::node_type::bridge" = "Brygga";
 "ui::panel::config::matter::node_type::end_device" = "Slutenhet";
 "ui::panel::config::matter::node_type::routing_end_device" = "Routande slutenhet";
-"ui::panel::config::matter::node_type::sleepy_end_device" = "Sömnig slutenhet";
+"ui::panel::config::matter::node_type::sleepy_end_device" = "Vilande slutenhet";
 "ui::panel::config::matter::node_type::unknown" = "Okänd";
 "ui::panel::config::matter::open_commissioning_window::add_to_apple_home" = "Lägg till i Apple Home";
 "ui::panel::config::matter::open_commissioning_window::copy_code" = "Kopiera kod";
@@ -3091,14 +3101,14 @@ other {}\
 "ui::panel::config::matter::open_commissioning_window::in_progress" = "Vi kommunicerar med enheten. Detta kan ta lite tid.";
 "ui::panel::config::matter::open_commissioning_window::new_code" = "Hämta ny kod";
 "ui::panel::config::matter::open_commissioning_window::prevent_misuse_description" = "Obs: Tryck inte på den fysiska inställningsknappen på enheten eftersom den då återställs.";
-"ui::panel::config::matter::open_commissioning_window::scan_code" = "Läs av QR-kod med deras app eller skriv in delningskoden nedan för att slutföra installationen.";
-"ui::panel::config::matter::open_commissioning_window::scan_code_add_to_apple_home" = "Om du använder Apple Home på den här enheten väljer du ”{button} ”. I annat fall skannar du QR-koden eller anger delningskoden nedan i den andra appen för att slutföra installationen.";
+"ui::panel::config::matter::open_commissioning_window::scan_code" = "Skanna QR-koden eller ange delningskoden nedan i den andra plattformens app för att slutföra installationen.";
+"ui::panel::config::matter::open_commissioning_window::scan_code_add_to_apple_home" = "Om du använder Apple Home på den här enheten väljer du ”{button}”. I annat fall skannar du QR-koden eller anger delningskoden nedan i den andra appen för att slutföra installationen.";
 "ui::panel::config::matter::open_commissioning_window::scan_code_share_with_app" = "Om den andra appen, till exempel Google Home, finns på den här enheten väljer du ”{button}”. Annars kan du skanna QR-koden eller ange delningskoden nedan i den appen för att slutföra inställningen.";
 "ui::panel::config::matter::open_commissioning_window::share_expired" = "Den här koden har gått ut.";
 "ui::panel::config::matter::open_commissioning_window::share_failed" = "Det gick inte att dela enheten. Försök igen eller stäng den här dialogrutan för att få en ny kod.";
 "ui::panel::config::matter::open_commissioning_window::share_with_app" = "Dela med app";
 "ui::panel::config::matter::open_commissioning_window::start_commissioning" = "Dela enhet";
-"ui::panel::config::matter::open_commissioning_window::success" = "Din enhet kan nu läggas till en annan Matter-kontroller.";
+"ui::panel::config::matter::open_commissioning_window::success" = "Din enhet kan nu läggas till på en annan Matter-plattform.";
 "ui::panel::config::matter::open_commissioning_window::title" = "Dela enhet";
 "ui::panel::config::matter::panel::add_device" = "Lägg till enhet";
 "ui::panel::config::matter::panel::add_shared_device" = "Lägg till delad enhet";
@@ -3120,7 +3130,7 @@ other {}\
   one {# entitet}\
   other {# entiteter}\
 }";
-"ui::panel::config::matter::panel::mobile_app_commisioning" = "Lägg till med Companion appen";
+"ui::panel::config::matter::panel::mobile_app_commisioning" = "Lägg till med Companion-appen";
 "ui::panel::config::matter::panel::mobile_app_commisioning_action" = "Starta";
 "ui::panel::config::matter::panel::mobile_app_commisioning_description" = "Lägg till en enhet genom att skanna dess installationskod";
 "ui::panel::config::matter::panel::my_network_title" = "Mitt nätverk";
@@ -3143,13 +3153,13 @@ other {}\
 "ui::panel::config::matter::panel::prompts::set_thread::title" = "Ställ in Thread-autentiseringsuppgifter";
 "ui::panel::config::matter::panel::set_thread_credentials" = "Ställ in Thread-autentiseringsuppgifter";
 "ui::panel::config::matter::panel::set_thread_credentials_action" = "Ställ in";
-"ui::panel::config::matter::panel::set_thread_credentials_description" = "Ställ in Thread Operational Dataset för Matter-enheter";
+"ui::panel::config::matter::panel::set_thread_credentials_description" = "Ställ in Active Operational Dataset för Matter-enheter";
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Ställ in Wi-Fi-autentiseringsuppgifter";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Ställ in";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Ange Wi-Fi-autentiseringsuppgifterna för Matter-enheter";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
-"ui::panel::config::matter::panel::thread_panel" = "Thread inställningar";
+"ui::panel::config::matter::panel::thread_panel" = "Thread-inställningar";
 "ui::panel::config::matter::panel::thread_panel_description" = "Hantera Thread-nätverksinställningar";
 "ui::panel::config::matter::ping_node::battery_device_warning" = "Observera att detta kan ta ett tag, särskilt för batteridrivna enheter. Du kan behöva väcka batteridrivna enheter innan du startar pingningen för att påskynda processen. Se enhetens bruksanvisning för instruktioner om hur du väcker enheten.";
 "ui::panel::config::matter::ping_node::in_progress" = "Enheten pingas. Detta kan ta lite tid.";
@@ -3159,12 +3169,12 @@ other {}\
 "ui::panel::config::matter::ping_node::ping_failed" = "Det gick inte att pinga enheten. Ytterligare information kan finnas tillgänglig i loggarna.";
 "ui::panel::config::matter::ping_node::start_ping" = "Börja pinga";
 "ui::panel::config::matter::ping_node::title" = "Pinga en Matter-enhet";
-"ui::panel::config::matter::reinterview_node::battery_device_warning" = "Du kommer behöva väcka batteridrivna enheter innan du startar en ny intervju. Titta i enhetens manual för instruktioner om hur du väcker enheten.";
+"ui::panel::config::matter::reinterview_node::battery_device_warning" = "Du behöver väcka batteridrivna enheter innan du startar en ny intervju. Se enhetens manual för instruktioner om hur du väcker den.";
 "ui::panel::config::matter::reinterview_node::in_progress" = "Enheten håller på att intervjuas. Detta kan ta lite tid.";
 "ui::panel::config::matter::reinterview_node::interview_complete" = "Enhetsintervjun slutförd.";
 "ui::panel::config::matter::reinterview_node::interview_failed" = "Enhetsintervjun misslyckades. Ytterligare information kan finnas tillgänglig i loggarna.";
 "ui::panel::config::matter::reinterview_node::introduction" = "Utför en full återintervju av en Matter-enhet. Använd bara detta val om din enhet saknar funktioner eller inte fungerar korrekt.";
-"ui::panel::config::matter::reinterview_node::run_in_background" = "Du kan stänga denna dialog, intervjun kommer fortsätta i bakgrunden.";
+"ui::panel::config::matter::reinterview_node::run_in_background" = "Du kan stänga den här dialogrutan. Intervjun fortsätter i bakgrunden.";
 "ui::panel::config::matter::reinterview_node::start_reinterview" = "Starta ny intervju";
 "ui::panel::config::matter::reinterview_node::title" = "Återintervjua en Matter-enhet";
 "ui::panel::config::matter::visualization::area" = "Område";
@@ -3207,7 +3217,7 @@ other {}\
 "ui::panel::config::matter::visualization::unknown_device" = "Okänd enhet";
 "ui::panel::config::matter::visualization::unknown_devices" = "Okända enheter";
 "ui::panel::config::matter::visualization::via_route_table" = "Hämtat från routingtabellen";
-"ui::panel::config::matter::visualization::wifi_ap" = "Wi-Fi accesspunkt";
+"ui::panel::config::matter::visualization::wifi_ap" = "Wi-Fi-åtkomstpunkt";
 "ui::panel::config::mcp::apis_header" = "Enskilda webbadresser";
 "ui::panel::config::mcp::configure" = "Konfigurera";
 "ui::panel::config::mcp::copy_url" = "Kopiera URL";
@@ -3271,7 +3281,7 @@ other {}\
 "ui::panel::config::mqtt::not_configured_title" = "MQTT är inte konfigurerat";
 "ui::panel::config::mqtt::option_flow" = "MQTT-alternativ";
 "ui::panel::config::mqtt::option_flow_description" = "Ställ in upptäcktsalternativ";
-"ui::panel::config::mqtt::payload" = "Nyttolast (mall tillåtet)";
+"ui::panel::config::mqtt::payload" = "Nyttolast (mallar tillåtna)";
 "ui::panel::config::mqtt::publish" = "Publicera";
 "ui::panel::config::mqtt::qos" = "QoS";
 "ui::panel::config::mqtt::retain" = "Behåll";
@@ -3310,7 +3320,7 @@ other {}\
 "ui::panel::config::mqtt::visualization::disconnected" = "Frånkopplad";
 "ui::panel::config::mqtt::visualization::entity" = "Entitet";
 "ui::panel::config::mqtt::visualization::go_to_device" = "Gå till enhet";
-"ui::panel::config::mqtt::visualization::header" = "MQTT karta";
+"ui::panel::config::mqtt::visualization::header" = "MQTT-karta";
 "ui::panel::config::mqtt::visualization::last_received" = "Senast mottagen";
 "ui::panel::config::mqtt::visualization::last_sent" = "Senast skickat";
 "ui::panel::config::mqtt::visualization::no_linked_device" = "Ingen länkad enhet";
@@ -3318,16 +3328,16 @@ other {}\
 "ui::panel::config::mqtt::visualization::not_loaded" = "MQTT är inte inläst.";
 "ui::panel::config::mqtt::visualization::not_supported" = "Den här versionen av Home Assistant har ännu inte stöd för MQTT-kartan.";
 "ui::panel::config::mqtt::visualization::publish_topic" = "Publicerat ämne";
-"ui::panel::config::mqtt::visualization::select_topic" = "Välj att visa live meddelanden";
+"ui::panel::config::mqtt::visualization::select_topic" = "Välj för att visa meddelanden i realtid";
 "ui::panel::config::mqtt::visualization::show_config" = "Visa konfiguration";
 "ui::panel::config::mqtt::visualization::show_more_info" = "Visa mer information";
 "ui::panel::config::mqtt::visualization::source" = "Källa";
-"ui::panel::config::mqtt::visualization::source_discovery" = "Övrigt upptäckt";
+"ui::panel::config::mqtt::visualization::source_discovery" = "Annan upptäcktskälla";
 "ui::panel::config::mqtt::visualization::source_subentries" = "Lagt till i användargränssnittet";
 "ui::panel::config::mqtt::visualization::source_yaml" = "YAML";
 "ui::panel::config::mqtt::visualization::state" = "Tillstånd";
 "ui::panel::config::mqtt::visualization::subscribe_topic" = "Prenumererat ämne";
-"ui::panel::config::mqtt::visualization::toggle_tree_layout" = "Träd vy";
+"ui::panel::config::mqtt::visualization::toggle_tree_layout" = "Trädvy";
 "ui::panel::config::mqtt::visualization::topic_count" = "{count, plural,\
   one {# ämne}\
   other {# ämnen}\
@@ -3547,6 +3557,7 @@ other {}\
 "ui::panel::config::scene::picker::add_scene" = "Skapa scen";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Radera scen?";
 "ui::panel::config::scene::picker::delete_scene" = "Radera scen";
+"ui::panel::config::scene::picker::duplicate" = "Duplicera";
 "ui::panel::config::scene::picker::duplicate_scene" = "Duplicera scen";
 "ui::panel::config::scene::picker::empty_header" = "Skapa din första scen";
 "ui::panel::config::scene::picker::empty_text" = "Scener fångar entiteters tillstånd, så att du kan återuppleva samma scen senare. Till exempel en \"Titta på TV\"-scen som dimrar vardagsrumsbelysningen, ställer in en varmvit färg och slår på TV:n.";
@@ -3659,7 +3670,7 @@ other {}\
   other {routrar}\
 }";
 "ui::panel::config::thread::change_channel" = "Byt kanal";
-"ui::panel::config::thread::change_channel_initiated_text" = "Kanalbytet har påbörjats och kommer slutföras om {delay} {delay, plural,\
+"ui::panel::config::thread::change_channel_initiated_text" = "Kanalbytet har påbörjats och kommer att slutföras om {delay} {delay, plural,\
   one {minut}\
   other {minuter}\
 }.";
@@ -4091,7 +4102,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zha::add_device_page::pairing_mode" = "Se till att dina enheter är i parkopplingsläge. Se instruktionerna för din enhet eller {documentation_link} för hur du gör det.";
 "ui::panel::config::zha::add_device_page::pairing_mode_link" = "dokumentationen";
 "ui::panel::config::zha::add_device_page::search_again" = "Försök igen";
-"ui::panel::config::zha::add_device_page::spinner" = "Väntar på att Zigbee enheter ska ansluta…";
+"ui::panel::config::zha::add_device_page::spinner" = "Väntar på att Zigbee-enheter ska ansluta…";
 "ui::panel::config::zha::change_channel_dialog::change_channel" = "Ändra kanal";
 "ui::panel::config::zha::change_channel_dialog::channel_auto" = "Smart";
 "ui::panel::config::zha::change_channel_dialog::channel_has_been_changed" = "Nätverkskanal har ändrats";
@@ -4123,7 +4134,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zha::common::manufacturer_code_override" = "Överskrid tillverkarens kod";
 "ui::panel::config::zha::common::value" = "Värde";
 "ui::panel::config::zha::configuration_page::backup_failed" = "Det gick inte att skapa en säkerhetskopia";
-"ui::panel::config::zha::configuration_page::backup_incomplete_text" = "En säkerhetskopia har skapats, men den är ofullständig och kan inte återställas. Detta beror på en begränsning i din adapters firmware.";
+"ui::panel::config::zha::configuration_page::backup_incomplete_text" = "En säkerhetskopia har skapats, men den är ofullständig och kan inte återställas. Det beror på en begränsning i adapterns fasta programvara.";
 "ui::panel::config::zha::configuration_page::backup_incomplete_title" = "Säkerhetskopian är ofullständig";
 "ui::panel::config::zha::configuration_page::backup_restore_description" = "Säkerhetskopiera eller återställ din Zigbee-adapter. Säkerhetskopian innehåller endast din nätverksinformation.";
 "ui::panel::config::zha::configuration_page::backup_restore_description_short" = "Ladda ner eller migrera din Zigbee-nätverkssäkerhetskopia";
@@ -4157,7 +4168,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zha::configuration_page::enable_identify_on_join_label" = "Identifiera vid anslutning";
 "ui::panel::config::zha::configuration_page::enable_mains_startup_polling_description" = "Hämta aktuellt tillstånd för nätanslutna enheter när Home Assistant startar";
 "ui::panel::config::zha::configuration_page::enable_mains_startup_polling_label" = "Uppdatera nätanslutna enheter tillstånd vid uppstart";
-"ui::panel::config::zha::configuration_page::enhanced_light_transition_description" = "Ljuset tonas in direkt i den valda färgen eller värmen, utan att kort blinka till den gamla inställningen";
+"ui::panel::config::zha::configuration_page::enhanced_light_transition_description" = "Ljuset tonas in direkt i den valda färgen eller färgtemperaturen utan att kort blinka i den tidigare inställningen";
 "ui::panel::config::zha::configuration_page::enhanced_light_transition_label" = "Smidig övergång vid strömpåslagning";
 "ui::panel::config::zha::configuration_page::entity_count" = "{count} {count, plural,\
  one {entitet}\
@@ -4273,8 +4284,8 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zha::neighbors::relationship" = "Förhållande";
 "ui::panel::config::zha::network::caption" = "Zigbee";
 "ui::panel::config::zha::network_health::attention_title" = "{count, plural,\
-  one {# enheten kräver uppmärksamhet}\
-  other {# enheterna kräver uppmärksamhet}\
+  one {# enhet kräver uppmärksamhet}\
+  other {# enheter kräver uppmärksamhet}\
 }";
 "ui::panel::config::zha::network_health::joined" = "anslöt sig {time}";
 "ui::panel::config::zha::network_health::last_seen" = "senast sedd {time}";
@@ -4643,7 +4654,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::provisioned::security_classes" = "Säkerhetsklasser";
 "ui::panel::config::zwave_js::provisioned::unprovision" = "Avveckla";
 "ui::panel::config::zwave_js::rebuild_network_routes::details::done" = "{count} färdigställda enheter";
-"ui::panel::config::zwave_js::rebuild_network_routes::details::failed" = "{count} misslyckade enheter";
+"ui::panel::config::zwave_js::rebuild_network_routes::details::failed" = "{count} enheter med misslyckad ruttombyggnad";
 "ui::panel::config::zwave_js::rebuild_network_routes::details::no_devices" = "Inga enheter";
 "ui::panel::config::zwave_js::rebuild_network_routes::details::pending" = "{count} väntande enheter";
 "ui::panel::config::zwave_js::rebuild_network_routes::details::skipped" = "{count} hoppade över enheter";
@@ -4655,14 +4666,14 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::rebuild_network_routes::progress::skipped" = "{count} hoppade över";
 "ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_cancelled" = "Ombyggnaden av nätverksrutter har avbrutits.";
 "ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_complete" = "Rutterna har byggts om.";
-"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_failed" = "Återuppbyggnaden av rutt misslyckades. Ytterligare information kan finnas tillgänglig i loggarna.";
-"ui::panel::config::zwave_js::rebuild_network_routes::run_in_background" = "Du kan stänga den här dialogrutan och återskapandet av nätverksrutterna fortsätter i bakgrunden.";
+"ui::panel::config::zwave_js::rebuild_network_routes::rebuilding_routes_failed" = "Det gick inte att bygga om rutten. Ytterligare information kan finnas tillgänglig i loggarna.";
+"ui::panel::config::zwave_js::rebuild_network_routes::run_in_background" = "Du kan stänga den här dialogrutan. Ombyggnaden av nätverksrutterna fortsätter i bakgrunden.";
 "ui::panel::config::zwave_js::rebuild_network_routes::start_rebuilding_routes" = "Börja bygga om rutter";
 "ui::panel::config::zwave_js::rebuild_network_routes::stop_rebuilding_routes" = "Sluta återskapa rutter";
 "ui::panel::config::zwave_js::rebuild_network_routes::title" = "Återskapa rutter för ditt Z-Wave-nätverk";
 "ui::panel::config::zwave_js::rebuild_network_routes::traffic_warning" = "Återuppbyggnadsprocessen genererar en stor mängd trafik i Z-Wave-nätverket. Detta kan leda till att enheter reagerar långsamt (eller inte alls) medan återuppbyggnaden pågår.";
 "ui::panel::config::zwave_js::rebuild_node_routes::in_progress" = "Återskapande av {device} rutter pågår.";
-"ui::panel::config::zwave_js::rebuild_node_routes::introduction" = "Be {device} att uppdatera sina rutter tillbaka till styrenheten. Detta kan hjälpa till med kommunikationsproblem om du nyligen har flyttat enheten eller styrenheten.";
+"ui::panel::config::zwave_js::rebuild_node_routes::introduction" = "Tilldela nya rutter mellan {device} och adaptern. Det kan hjälpa vid kommunikationsproblem om du nyligen har flyttat enheten eller adaptern.";
 "ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_complete" = "{device}-rutter har återskapats.";
 "ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed" = "{device} rutter kunde inte återskapas.";
 "ui::panel::config::zwave_js::rebuild_node_routes::rebuilding_routes_failed_check_logs" = "Ytterligare information kan finnas tillgänglig i loggarna.";
@@ -4739,7 +4750,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::route_statistics::rssi::label" = "RSSI";
 "ui::panel::config::zwave_js::route_statistics::rssi::tooltip" = "RSSI för ACK-ramen som tagits emot av adaptern";
 "ui::panel::config::zwave_js::rssi::rssi_error::NoSignalDetected" = "Ingen signal hittades";
-"ui::panel::config::zwave_js::rssi::rssi_error::NotAvailable" = "Ej tillgänglig";
+"ui::panel::config::zwave_js::rssi::rssi_error::NotAvailable" = "Inte tillgänglig";
 "ui::panel::config::zwave_js::rssi::rssi_error::ReceiverSaturated" = "Mottagaren mättad";
 "ui::panel::config::zwave_js::rssi::unit" = "dBm";
 "ui::panel::config::zwave_js::security_classes::None::title" = "Ingen";
@@ -4751,10 +4762,10 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::security_classes::S2_Authenticated::title" = "S2 Autentiserad";
 "ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::description" = "Som S2 Autentiserad, fast utan verifiering om att rätt enhet ingår";
 "ui::panel::config::zwave_js::security_classes::S2_Unauthenticated::title" = "S2 Ej autentiserad";
-"ui::panel::config::zwave_js::update_firmware::abort" = "Avbryt uppdatering av firmware";
+"ui::panel::config::zwave_js::update_firmware::abort" = "Avbryt uppdatering av den fasta programvaran";
 "ui::panel::config::zwave_js::update_firmware::abort_failed" = "Kunde inte avbryta";
-"ui::panel::config::zwave_js::update_firmware::awake" = "Firmwareuppdateringen bör börja skickas till {device} inom kort.";
-"ui::panel::config::zwave_js::update_firmware::begin_update" = "Starta uppdatering av firmware";
+"ui::panel::config::zwave_js::update_firmware::awake" = "Uppdateringen av den fasta programvaran bör börja skickas till {device} inom kort.";
+"ui::panel::config::zwave_js::update_firmware::begin_update" = "Starta uppdatering av den fasta programvaran";
 "ui::panel::config::zwave_js::update_firmware::close" = "Om du stänger denna dialogrutan, kommer uppdateringen fortsätta i bakgrunden.";
 "ui::panel::config::zwave_js::update_firmware::close_queued" = "Om du stänger den här dialogrutan ligger uppdateringen kvar i kön i bakgrunden och startar automatiskt när enheten vaknar.";
 "ui::panel::config::zwave_js::update_firmware::confirm_abort" = "Är du säker på att du vill avbryta uppdateringen av den fasta programvaran på {device}?";
@@ -4762,13 +4773,13 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_Aborted" = "Uppdateringen avbröts av bootloader";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_Checksum" = "Fel i kontrollsumman";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_InsufficientMemory" = "Otillräckligt minne";
-"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareID" = "Ogiltigt ID för firmware";
-"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareTarget" = "Ogiltigt mål för firmware";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareID" = "Ogiltigt ID för den fasta programvaran";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidFirmwareTarget" = "Ogiltigt mål för den fasta programvaran";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHardwareVersion" = "Ogiltig maskinvaruversion";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderFormat" = "Ogiltigt format för adressinformation";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidHeaderInformation" = "Ogiltig adressinformation";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_InvalidManufacturerID" = "Ogiltigt tillverkar-ID";
-"ui::panel::config::zwave_js::update_firmware::finished_status::Error_NotSupported" = "Firmwareuppdateringar stöds inte";
+"ui::panel::config::zwave_js::update_firmware::finished_status::Error_NotSupported" = "Uppdateringar av fast programvara stöds inte";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_RetryLimitReached" = "Gränsen för nya försök har uppnåtts";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_Timeout" = "Timeout";
 "ui::panel::config::zwave_js::update_firmware::finished_status::Error_TransmissionFailed" = "Överföring misslyckades";
@@ -4776,23 +4787,23 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::config::zwave_js::update_firmware::finished_status::OK_NoRestart" = "Ingen omstart";
 "ui::panel::config::zwave_js::update_firmware::finished_status::OK_RestartPending" = "Omstart väntar";
 "ui::panel::config::zwave_js::update_firmware::finished_status::OK_WaitingForActivation" = "Väntar på aktivering";
-"ui::panel::config::zwave_js::update_firmware::finished_status::done" = "Uppdateringen av firmware är klar! Om du vill göra en till firmware-uppdatering på den här enheten, vänta tills den intervjuas på nytt.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::done" = "Uppdateringen av den fasta programvaran är klar! Vänta tills enheten har intervjuats på nytt innan du försöker uppdatera den fasta programvaran igen.";
 "ui::panel::config::zwave_js::update_firmware::finished_status::done_controller" = "Uppdateringen av den fasta programvaran är klar! Din adapter startas om och nätverket kommer tillfälligt att vara otillgängligt.";
 "ui::panel::config::zwave_js::update_firmware::finished_status::error" = "Det går inte att uppdatera den fasta programvaran på {device}: {message}.";
-"ui::panel::config::zwave_js::update_firmware::finished_status::success" = "Uppdaterade firmware på {device}: {message}.";
+"ui::panel::config::zwave_js::update_firmware::finished_status::success" = "Den fasta programvaran på {device} har uppdaterats: {message}.";
 "ui::panel::config::zwave_js::update_firmware::finished_status::try_again" = "För att försöka uppdatera den fasta programvaran igen, välj den nya firmwarefilen du vill använda.";
-"ui::panel::config::zwave_js::update_firmware::firmware_target" = "Mål för firmware (chip)";
+"ui::panel::config::zwave_js::update_firmware::firmware_target" = "Mål för den fasta programvaran (chip)";
 "ui::panel::config::zwave_js::update_firmware::firmware_target_intro" = "Välj mål för den fasta programvaran (0 för Z-Wave-chippet, ≥1 för andra chips om de finns) för den här uppdateringen.";
 "ui::panel::config::zwave_js::update_firmware::in_progress" = "Uppdateringen av den fasta programvaran på {device} pågår ({progress} %).";
-"ui::panel::config::zwave_js::update_firmware::introduction" = "Välj den firmware-fil som du vill använda för att uppdatera {device}.";
-"ui::panel::config::zwave_js::update_firmware::introduction_controller" = "Välj den firmware-fil som du vill använda för att uppdatera {device}. Observera att när du har startat en firmwareuppdatering, MÅSTE du vänta på att uppdateringen ska slutföras.";
-"ui::panel::config::zwave_js::update_firmware::queued" = "Firmwareuppdateringen är redo att skickas till {device} men enheten är i viloläge, väck enheten för att uppdatera.";
-"ui::panel::config::zwave_js::update_firmware::title" = "Uppdatera enhetens firmware";
+"ui::panel::config::zwave_js::update_firmware::introduction" = "Välj filen med fast programvara som du vill använda för att uppdatera {device}.";
+"ui::panel::config::zwave_js::update_firmware::introduction_controller" = "Välj filen med fast programvara som du vill använda för att uppdatera {device}. Observera att du MÅSTE vänta tills en påbörjad uppdatering av den fasta programvaran är klar.";
+"ui::panel::config::zwave_js::update_firmware::queued" = "Uppdateringen av den fasta programvaran är redo att skickas till {device}, men enheten är i viloläge. Väck enheten för att starta uppdateringen.";
+"ui::panel::config::zwave_js::update_firmware::title" = "Uppdatera enhetens fasta programvara";
 "ui::panel::config::zwave_js::update_firmware::upload_failed" = "Uppladdningen misslyckades";
-"ui::panel::config::zwave_js::update_firmware::upload_firmware" = "Ladda upp firmware";
+"ui::panel::config::zwave_js::update_firmware::upload_firmware" = "Ladda upp fast programvara";
 "ui::panel::config::zwave_js::update_firmware::uploading" = "Laddar upp {name}. Stäng inte den här dialogrutan.";
-"ui::panel::config::zwave_js::update_firmware::warning" = "VARNING: Uppdateringar av firmware kan orsaka problem med enheten om du inte följer tillverkarens anvisningar. Teamet för Home Assistant och Z-Wave JS tar inget ansvar för eventuella skador på din enhet till följd av uppdateringen av den fasta programvaran och kommer inte att kunna hjälpa dig om du förstör din enhet. Vill du fortfarande fortsätta?";
-"ui::panel::config::zwave_js::update_firmware::warning_controller" = "VARNING: Firmware-uppdateringar kan blockera din styrenhet om du inte använder rätt firmware-filer, eller om du försöker stoppa uppdateringen av den fasta programvaran innan den är klar. Home Assistant- och Z-Wave JS-teamen tar inget ansvar för eventuella skador på din kontroller till följd av firmwareuppdateringen och kommer inte att kunna hjälpa dig om du murar din kontroller. Vill du fortfarande vilja fortsätta?";
+"ui::panel::config::zwave_js::update_firmware::warning" = "VARNING: Uppdateringar av den fasta programvaran kan göra enheten obrukbar om du inte följer tillverkarens anvisningar. Home Assistant- och Z-Wave JS-teamen tar inget ansvar för skador på enheten till följd av uppdateringen och kan inte hjälpa dig om enheten blir obrukbar. Vill du ändå fortsätta?";
+"ui::panel::config::zwave_js::update_firmware::warning_controller" = "VARNING: Uppdateringar av den fasta programvaran kan göra adaptern obrukbar om du använder fel filer eller försöker stoppa uppdateringen innan den är klar. Home Assistant- och Z-Wave JS-teamen tar inget ansvar för skador på adaptern till följd av uppdateringen och kan inte hjälpa dig om adaptern blir obrukbar. Vill du ändå fortsätta?";
 "ui::panel::config::zwave_js::visualization::area" = "Område";
 "ui::panel::config::zwave_js::visualization::asleep_node" = "Sovande nod";
 "ui::panel::config::zwave_js::visualization::controller" = "Styrenhet";
@@ -4856,7 +4867,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::home::editor::shortcut::path" = "Sökväg";
 "ui::panel::home::editor::suggested_entities" = "Föreslagna entiteter";
 "ui::panel::home::editor::suggested_entities_description" = "Visa entiteter du använder ofta bredvid dina favoriter.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Dina favoriter fyller redan avsnittet. Ta bort en favorit för att göra plats för förslag.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Dina favoriter fyller redan avsnittet. Ta bort en eller flera favoriter för att göra plats för förslag.";
 "ui::panel::home::editor::summaries" = "Sammanfattningar";
 "ui::panel::home::editor::summaries_description" = "Anpassa sammanfattningarna på din översiktssidan.";
 "ui::panel::home::editor::title" = "Redigera översiktssida";
@@ -5060,8 +5071,9 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::lovelace::editor::move_section::success" = "Sektionen har flyttats";
 "ui::panel::lovelace::editor::save_config::empty_config" = "Börja med en tom kontrollpanel";
 "ui::panel::lovelace::editor::save_config::header" = "Ta kontroll över din kontrollpanel";
-"ui::panel::lovelace::editor::save_config::para" = "Denna kontrollpanel sköts för närvarande av Home Assistant. Den uppdateras automatiskt när nya entiteter eller kontrollpanelskomponenter blir tillgängliga. Om du tar över kontrollen kommer denna kontrollpanel inte längre att uppdateras automatiskt. Du kan alltid skapa en ny kontrollpanel i inställningar att leka runt med.";
+"ui::panel::lovelace::editor::save_config::para" = "Home Assistant underhåller för närvarande den här kontrollpanelen. Den uppdateras automatiskt när nya entiteter eller kontrollpanelskomponenter blir tillgängliga. Om du tar över kontrollen uppdateras den inte längre automatiskt. Du kan alltid skapa en ny kontrollpanel i inställningarna att experimentera med.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Är du säker på att du vill ta kontroll över ditt användargränssnitt?";
+"ui::panel::lovelace::editor::save_config::save" = "Ta kontroll";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Om du vill ta kontroll i YAML-läge skapar du en YAML-fil med det namn du angav i konfigurationen för den här kontrollpanelen eller standard \"ui-lovelace.yaml\".";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Du använder YAML-läge för den här kontrollpanelen, vilket betyder att du inte kan ändra din kontrollpanelskonfiguration från användargränssnittet. Om du vill hantera den här kontrollpanelen från användargränssnittet, ta bort 'mode: yaml' från din kontrollpanelskonfiguration i 'configuration.yaml'";
 "ui::panel::lovelace::editor::section::add_badge" = "Lägg till märke";
@@ -5125,6 +5137,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alla enheter är organiserade";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tilldela område";
 "ui::panel::lovelace::strategy::home::automations" = "Automatiseringar";
+"ui::panel::lovelace::strategy::home::devices" = "Enheter";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoriter";
 "ui::panel::lovelace::strategy::home::others" = "Andra";
 "ui::panel::lovelace::strategy::home::scenes" = "Scener";
@@ -5187,6 +5200,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::profile::date_format::formats::custom" = "Anpassat format";
 "ui::panel::profile::date_format::formats::language" = "Auto (använd språkinställning)";
 "ui::panel::profile::date_format::formats::system" = "Använd systemets språkinställning";
+"ui::panel::profile::date_format::header" = "Datumformat";
 "ui::panel::profile::edit_profile::name" = "Namn";
 "ui::panel::profile::edit_profile::name_error_msg" = "Namn krävs";
 "ui::panel::profile::edit_profile::name_helper" = "Detta namn används även för personen som är kopplad till din användare.";
@@ -5261,6 +5275,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::profile::themes::dark_mode::dark" = "Mörkt";
 "ui::panel::profile::themes::dark_mode::light" = "Ljust";
 "ui::panel::profile::themes::error_no_theme" = "Inga teman finns tillgängliga.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Läs mer om teman";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" har endast mörkt läge.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" har endast ljust läge.";
@@ -5270,6 +5285,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::profile::themes::theme_mode" = "Temaläge";
 "ui::panel::profile::themes::use_default" = "Använd standardtema";
 "ui::panel::profile::time_format::description" = "Välj hur tider formateras.";
+"ui::panel::profile::time_format::header" = "Tidsformat";
 "ui::panel::profile::time_zone::description" = "Välj tidszon för att visa tider.";
 "ui::panel::profile::time_zone::options::local" = "Använd din lokala tidszon ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Använd serverns tidszon ({timezone})";
@@ -5309,9 +5325,9 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::startup_progress::slowest" = "De långsammaste integrationerna";
 "ui::startup_progress::started" = "Home Assistant startade på {seconds} s.";
 "ui::startup_progress::started_with_issues" = "Home Assistant startade på {seconds} s. {count, plural,\
-  one {# Integrationen}\
-  other {# Integrationerna}\
-} kräver uppmärksamhet.";
+  one {# integration kräver}\
+  other {# integrationer kräver}\
+} uppmärksamhet.";
 "ui::startup_progress::starting" = "Home Assistant startar";
 "ui::startup_progress::starting_secondary" = "Vissa funktioner kanske inte är tillgängliga ännu";
 "ui::weekdays::friday" = "Fredag";

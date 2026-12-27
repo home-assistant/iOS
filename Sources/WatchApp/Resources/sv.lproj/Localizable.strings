@@ -33,13 +33,13 @@
 "app_intents.controls.assist.parameter.with_voice" = "Med rösten";
 "app_intents.controls.assist.title" = "Assistent i appen";
 "app_intents.dialog.closed" = "Stängt %@";
-"app_intents.dialog.locked" = "Låst %@";
+"app_intents.dialog.locked" = "Låste %@";
 "app_intents.dialog.opened" = "Öppnat %@";
 "app_intents.dialog.set_brightness" = "Ställ in %1$@ till %2$li%%";
 "app_intents.dialog.set_temperature" = "Ställ in %1$@ till %2$@";
 "app_intents.dialog.toggled" = "Växlade %@";
-"app_intents.dialog.turned_off" = "Avstängd %@";
-"app_intents.dialog.turned_on" = "Påslagen %@";
+"app_intents.dialog.turned_off" = "Stängde av %@";
+"app_intents.dialog.turned_on" = "Slog på %@";
 "app_intents.dimmable_light.type_name" = "Dimbar lampa";
 "app_intents.entity.property.area" = "Område";
 "app_intents.entity.property.device" = "Enhet";
@@ -59,7 +59,7 @@
 "app_intents.find.lock.description" = "Hittar dina lås efter namn, område, enhet, våningsplan eller server";
 "app_intents.find.script.description" = "Hittar dina skript efter namn, område, enhet, våningsplan eller server";
 "app_intents.find.server.description" = "Hittar de Home Assistant-servrar som du har konfigurerat i appen";
-"app_intents.find.switchable_entity.description" = "Hittar belysning, strömbrytare, fläktar och andra enheter som du kan slå på eller stänga av, samt hela områden med sådana enheter, efter namn, område, enhet, våning eller server";
+"app_intents.find.switchable_entity.description" = "Hittar belysning, strömbrytare, fläktar och andra entiteter som du kan slå på eller stänga av, samt hela områden med sådana entiteter, efter namn, område, enhet, våning eller server";
 "app_intents.find.thermostat.description" = "Hittar dina termostater efter namn, område, enhet, våning eller server";
 "app_intents.fire_event.description" = "Utlös en händelse på en Home Assistant-server";
 "app_intents.fire_event.error.invalid_payload" = "Det gick inte att analysera händelsedata";
@@ -81,7 +81,7 @@
 "app_intents.lock.parameter.entity" = "Lås";
 "app_intents.lock.parameter.entity.description" = "Låset att låsa, till exempel ett dörrlås";
 "app_intents.lock.title" = "Lås";
-"app_intents.notify_when_run.description" = "Visar avisering efter körd";
+"app_intents.notify_when_run.description" = "Visar en avisering när kommandot har körts";
 "app_intents.notify_when_run.title" = "Avisera vid körning";
 "app_intents.open_app_settings.description.v2" = "Öppnar inställningarna för Home Assistant-appen";
 "app_intents.open_app_settings.title" = "Öppna appinställningar";
@@ -90,8 +90,8 @@
 "app_intents.open_close.action.name" = "Åtgärd";
 "app_intents.open_close.action.open" = "Öppna";
 "app_intents.open_close.description" = "Öppnar eller stänger en jalusi i Home Assistant";
-"app_intents.open_close.dialog.closed" = "Stängt %@";
-"app_intents.open_close.dialog.opened" = "Öppnat %@";
+"app_intents.open_close.dialog.closed" = "Stängde %@";
+"app_intents.open_close.dialog.opened" = "Öppnade %@";
 "app_intents.open_close.entity.description" = "Ett skydd som kan öppnas och stängas, till exempel en persienn, en gardin, en garageport eller en grind";
 "app_intents.open_close.entity.name" = "Jalusi";
 "app_intents.open_close.title" = "Öppna eller stäng";
@@ -255,7 +255,7 @@
 "restored_registrations.held_back_notification.title" = "Home Assistant får inga uppdateringar från den här enheten";
 "retry_label" = "Försök igen";
 "save_label" = "Spara";
-"sensors.active.setting.time_until_idle" = "Tid till inaktiv";
+"sensors.active.setting.time_until_idle" = "Tid till inaktivitet";
 "sensors.geocoded_location.setting.use_zones" = "Använd zonnamn";
 "settings.connection_section.client_certificate.expired" = "Certifikatet har löpt ut";
 "settings.connection_section.client_certificate.expires_at" = "Upphör att gälla %@";
@@ -418,7 +418,7 @@ Ingen URL anses vara säker, men data från den här servern synkroniseras inte 
 "watch.light_controls.power" = "På/Av";
 "watch.light_controls.temperature" = "Temperatur";
 "watch.lock_controls.lock" = "Lås";
-"watch.lock_controls.open" = "Öppen";
+"watch.lock_controls.open" = "Öppna";
 "watch.lock_controls.open_confirmation.title" = "Är du säker på att du vill öppna \"%@\"?";
 "watch.lock_controls.unlock" = "Lås upp";
 "watch.relay.unanswered.message" = "iPhone tog emot begäran men svarade inte i tid. Kontrollera om den kördes innan du försöker igen.";

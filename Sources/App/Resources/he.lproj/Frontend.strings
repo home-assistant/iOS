@@ -73,6 +73,10 @@
  one {מנוטרל}\
  other {מנוטרלים}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {פועל}\
+ other {פועלים}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {אינו נעול}\
  other {אינם נעולים}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "הדלקת אורות המרחב";
 "ui::card_features::area_controls::switch::off" = "כיבוי מתגי המרחב";
 "ui::card_features::area_controls::switch::on" = "הפעלת מתגי המרחב";
+"ui::common::add" = "הוספה";
 "ui::common::and" = "וגם";
 "ui::common::apply" = "החלה";
 "ui::common::back" = "חזרה";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "מרחב";
 "ui::components::target-picker::type::areas" = "מרחבים";
 "ui::components::target-picker::type::device" = "מכשיר";
+"ui::components::target-picker::type::devices" = "מכשירים";
 "ui::components::target-picker::type::entities" = "ישויות";
 "ui::components::target-picker::type::entity" = "ישות";
 "ui::components::target-picker::type::floor" = "קומה";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "אורך התור";
 "ui::panel::config::automation::editor::migrate" = "העברה";
 "ui::panel::config::automation::editor::missing_name" = "לא ניתן לשמור אוטומציה ללא שם";
+"ui::panel::config::automation::editor::modes::label" = "מצב";
 "ui::panel::config::automation::editor::modes::parallel" = "במקביל";
 "ui::panel::config::automation::editor::modes::parallel_description" = "התחלת ריצה חדשה ועצמאית במקביל לריצות קודמות.";
 "ui::panel::config::automation::editor::modes::queued" = "בתור";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "אין אוטומציות";
 "ui::panel::config::devices::automation::related_heading" = "קשורים";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "אין טריגרים";
+"ui::panel::config::devices::caption" = "מכשירים";
 "ui::panel::config::devices::child_devices::heading" = "מכשירי משנה";
 "ui::panel::config::devices::confirm_delete" = "האם בוודאות ברצונך להסיר מכשיר זה?";
 "ui::panel::config::devices::confirm_delete_integration" = "האם בוודאות ברצונך להסיר את המכשיר הזה מ-{integration}?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "חיפוש חומרה";
 "ui::panel::config::hardware::system_hardware::subsystem" = "תת מערכת";
 "ui::panel::config::hardware::system_hardware::title" = "חומרת המערכת";
+"ui::panel::config::helpers::caption" = "עוזרים";
 "ui::panel::config::helpers::dialog::categories::input" = "קלטים";
 "ui::panel::config::helpers::dialog::categories::time" = "זמן";
 "ui::panel::config::helpers::dialog::create" = "יצירה";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "הוספת שילוב";
 "ui::panel::config::integrations::add_matter_device" = "הוספת מכשיר Matter";
 "ui::panel::config::integrations::browse_by::category" = "קטגוריה";
+"ui::panel::config::integrations::caption" = "שילובים";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "אם החלטת למחוק אותם, ידרש להזין אישורים שוב בעת הגדרת השילוב. אם החלטת לשמור אותם, הם ישמשו באופן אוטומטי בעת הגדרת השילוב שוב או שהם עשויים לקבל אותם מתפריט אישורי יישום.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "מחיקת אישורי יישום נכשלה";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "האם ברצונך למחוק גם אישורי יישום עבור שילוב זה?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "יצירת סצנה";
 "ui::panel::config::scene::picker::delete_confirm_title" = "למחוק סצנה?";
 "ui::panel::config::scene::picker::delete_scene" = "מחק סצנה";
+"ui::panel::config::scene::picker::duplicate" = "שיכפול";
 "ui::panel::config::scene::picker::duplicate_scene" = "שכפל סצנה";
 "ui::panel::config::scene::picker::empty_header" = "יצירת הסצינה הראשונה שלך";
 "ui::panel::config::scene::picker::empty_text" = "סצינות לוכדות מצבים של ישויות, כך שיהיה ניתן לחוות מחדש את אותה סצנה מאוחר יותר. לדוגמה, סצנת \"צפייה בטלוויזיה\" המעמעמת את אורות הסלון, קובעת צבע לבן חם ומפעילה את הטלוויזיה.";
@@ -5062,6 +5073,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "נטילת שליטה על לוח המחוונים שלך";
 "ui::panel::lovelace::editor::save_config::para" = "לוח מחוונים זה מתוחזק כעת על ידי Home Assistant. הוא מתעדכן באופן אוטומטי כאשר ישויות חדשות או רכיבי לוח מחוונים הופכים לזמינים. בשימוש בשליטה ידנית, לוח מחוונים זה לא יעודכן עוד באופן אוטומטי. באפשרותך תמיד ליצור לוח מחוונים חדש בהגדרות כדי לשחק איתו.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "האם בוודאות ברצונך לקחת שליטה על ממשק המשתמש?";
+"ui::panel::lovelace::editor::save_config::save" = "קח שליטה";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "כדי להשתלט על מצב YAML, יש ליצור קובץ YAML עם השם שציינת בתצורה שלך עבור לוח המחוונים הזה, או ברירת המחדל 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "כעת השימוש הוא בתצורת YAML עבור לוח מחוונים זה, כלומר אין באפשרותך לשנות את תצורת לוח המחוונים ממשק המשתמש. אם ברצונך לנהל לוח מחוונים זה מממשק המשתמש, יש להסיר את 'mode: yaml' מתצורת לוח המחוונים שלך ב- 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "הוספת תג";
@@ -5125,6 +5137,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "כל המכשירים מאורגנים";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "הקצאת מרחב";
 "ui::panel::lovelace::strategy::home::automations" = "אוטומציות";
+"ui::panel::lovelace::strategy::home::devices" = "מכשירים";
 "ui::panel::lovelace::strategy::home::favorites" = "מועדפים";
 "ui::panel::lovelace::strategy::home::others" = "אחרים";
 "ui::panel::lovelace::strategy::home::scenes" = "סצנות";
@@ -5187,6 +5200,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "אוטומטי (שימוש בהגדרות השפה)";
 "ui::panel::profile::date_format::formats::system" = "שימוש באזור מערכת";
+"ui::panel::profile::date_format::header" = "תבנית תאריך";
 "ui::panel::profile::edit_profile::name" = "שם";
 "ui::panel::profile::edit_profile::name_error_msg" = "שם הוא חובה";
 "ui::panel::profile::edit_profile::name_helper" = "שם זה משמש גם עבור האדם המקושר למשתמש שלך.";
@@ -5261,6 +5275,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "כהה";
 "ui::panel::profile::themes::dark_mode::light" = "בהיר";
 "ui::panel::profile::themes::error_no_theme" = "אין ערכות נושא זמינות.";
+"ui::panel::profile::themes::header" = "ערכת נושא";
 "ui::panel::profile::themes::link_promo" = "לימוד אודות ערכות נושא";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "ל-\"{theme}\" יש מצב כהה בלבד.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "ל-\"{theme}\" יש מצב בהיר בלבד.";
@@ -5270,6 +5285,7 @@
 "ui::panel::profile::themes::theme_mode" = "מצב ערכת נושא";
 "ui::panel::profile::themes::use_default" = "שימוש בעיצוב ברירת המחדל";
 "ui::panel::profile::time_format::description" = "בחירת אופן עיצוב הזמנים.";
+"ui::panel::profile::time_format::header" = "תבנית שעה";
 "ui::panel::profile::time_zone::description" = "יש לבחור את אזור הזמן שישמש להצגת זמנים.";
 "ui::panel::profile::time_zone::options::local" = "שימוש באזור הזמן המקומי שלך ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "שימוש באזור זמן של שרת ({timezone})";

@@ -73,6 +73,10 @@
  one {deaktivert}\
  other {deaktivert}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {på}\
+ other {på}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ulåst}\
  other {ulåst}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Slå på lys i området";
 "ui::card_features::area_controls::switch::off" = "Skru av brytere i området";
 "ui::card_features::area_controls::switch::on" = "Slå på brytere i området";
+"ui::common::add" = "Legg til";
 "ui::common::and" = "og";
 "ui::common::apply" = "Bruk";
 "ui::common::back" = "Tilbake";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Område";
 "ui::components::target-picker::type::areas" = "Områder";
 "ui::components::target-picker::type::device" = "Produkt";
+"ui::components::target-picker::type::devices" = "Produkter";
 "ui::components::target-picker::type::entities" = "Enheter";
 "ui::components::target-picker::type::entity" = "Enhet";
 "ui::components::target-picker::type::floor" = "Etasje";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Kølengde";
 "ui::panel::config::automation::editor::migrate" = "Migrer";
 "ui::panel::config::automation::editor::missing_name" = "Kan ikke lagre automasjon uten navn";
+"ui::panel::config::automation::editor::modes::label" = "Modus";
 "ui::panel::config::automation::editor::modes::parallel" = "Parallell";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Start en ny, uavhengig kjøring parallelt med tidligere kjøringer.";
 "ui::panel::config::automation::editor::modes::queued" = "I kø";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Ingen automasjoner";
 "ui::panel::config::devices::automation::related_heading" = "Relatert";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Ingen utløsere";
+"ui::panel::config::devices::caption" = "Enheter";
 "ui::panel::config::devices::child_devices::heading" = "Underenheter";
 "ui::panel::config::devices::confirm_delete" = "Er du sikker på at du vil slette denne enheten?";
 "ui::panel::config::devices::confirm_delete_integration" = "Er du sikker på at du vil fjerne denne enheten fra {integration} ?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Søk maskinvare";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Delsystem";
 "ui::panel::config::hardware::system_hardware::title" = "Systemmaskinvare";
+"ui::panel::config::helpers::caption" = "Hjelpere";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Opprett";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Legg til integrasjon";
 "ui::panel::config::integrations::add_matter_device" = "Legg til Matter-enhet";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Integrasjoner";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Hvis du sletter dem, må du oppgi påloggingsinformasjon når du konfigurerer integrasjonen på nytt. Hvis du beholder dem, vil de bli brukt automatisk når du konfigurerer integrasjonen på nytt, eller de kan nås fra menyen for programpåloggingsinformasjon.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Kunne ikke slette applegitimasjonen";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Vil du også slette applegitimasjon for denne integrasjonen?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Opprett scene";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Slette scene?";
 "ui::panel::config::scene::picker::delete_scene" = "Slett scene";
+"ui::panel::config::scene::picker::duplicate" = "Duplisere";
 "ui::panel::config::scene::picker::duplicate_scene" = "Dupliser scenen";
 "ui::panel::config::scene::picker::empty_header" = "Lag din første scene";
 "ui::panel::config::scene::picker::empty_text" = "Scener fanger entiteters tilstander, slik at du kan gjenoppleve den samme scenen senere. For eksempel en ''Ser på TV''-scene som demper lyset i stuen, setter inn en varm hvit farge og slår på TV-en.";
@@ -5062,6 +5073,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::editor::save_config::header" = "Ta kontroll over dashbordet";
 "ui::panel::lovelace::editor::save_config::para" = "Dette dashbordet vedlikeholdes for øyeblikket av Home Assistant. Det oppdateres automatisk når nye enheter eller dashbordkomponenter blir tilgjengelige. Hvis du tar kontroll, vil ikke dette dashbordet lenger oppdateres automatisk. Du kan når som helst opprette et nytt dashbord i innstillingene for å eksperimentere med det.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Er du sikker på at du vil ta kontroll over brukergrensesnittet ditt?";
+"ui::panel::lovelace::editor::save_config::save" = "Ta kontroll";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Hvis du vil ta kontroll i YAML-modus, oppretter du en YAML-fil med navnet du angav i konfigurasjonen for dette dashbordet, eller standard 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Du bruker YAML-modus for dette dashbordet, noe som betyr at du ikke kan endre dashbordkonfigurasjonen fra brukergrensesnittet. Hvis du vil administrere dette dashbordet fra brukergrensesnittet, fjern 'mode: yaml' fra dashbordkonfigurasjonen i 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Legg til merke";
@@ -5125,6 +5137,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alle enheter er organisert";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tildel område";
 "ui::panel::lovelace::strategy::home::automations" = "Automasjoner";
+"ui::panel::lovelace::strategy::home::devices" = "Enheter";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoritter";
 "ui::panel::lovelace::strategy::home::others" = "Andre";
 "ui::panel::lovelace::strategy::home::scenes" = "Scener";
@@ -5187,6 +5200,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Auto (bruk språkinnstilling)";
 "ui::panel::profile::date_format::formats::system" = "Bruk systemspråk";
+"ui::panel::profile::date_format::header" = "Datoformat";
 "ui::panel::profile::edit_profile::name" = "Navn";
 "ui::panel::profile::edit_profile::name_error_msg" = "Navn er obligatorisk";
 "ui::panel::profile::edit_profile::name_helper" = "Dette navnet brukes også for personen som er knyttet til brukeren din.";
@@ -5261,6 +5275,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::profile::themes::dark_mode::dark" = "Mørk";
 "ui::panel::profile::themes::dark_mode::light" = "Lys";
 "ui::panel::profile::themes::error_no_theme" = "Ingen temaer er tilgjengelig.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Lær om temaer";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5270,6 +5285,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::profile::themes::theme_mode" = "Temamodus";
 "ui::panel::profile::themes::use_default" = "Bruk standardtema";
 "ui::panel::profile::time_format::description" = "Velg hvordan tidene skal formateres.";
+"ui::panel::profile::time_format::header" = "Tidsformat";
 "ui::panel::profile::time_zone::description" = "Velg hvilken tidssone som skal brukes for visning av klokkeslett.";
 "ui::panel::profile::time_zone::options::local" = "Bruk din lokale tidssone ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Bruk serverens tidssone ({timezone})";

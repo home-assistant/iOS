@@ -75,6 +75,10 @@
  one {знято з-під охорони}\
  other {знято з-під охорони}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {увімкнено}\
+ other {увімкнено}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {розблоковано}\
  other {розблоковано}\
@@ -212,6 +216,7 @@
 "ui::card_features::area_controls::light::on" = "Увімкнути освітлення приміщення";
 "ui::card_features::area_controls::switch::off" = "Вимкнути перемикачі приміщення";
 "ui::card_features::area_controls::switch::on" = "Увімкнути перемикачі приміщення";
+"ui::common::add" = "Додати";
 "ui::common::and" = "і";
 "ui::common::apply" = "Застосувати";
 "ui::common::back" = "Назад";
@@ -438,6 +443,7 @@
 "ui::components::target-picker::type::area" = "Приміщення";
 "ui::components::target-picker::type::areas" = "Приміщення";
 "ui::components::target-picker::type::device" = "Пристрій";
+"ui::components::target-picker::type::devices" = "Пристрої";
 "ui::components::target-picker::type::entities" = "Сутності";
 "ui::components::target-picker::type::entity" = "Сутність";
 "ui::components::target-picker::type::floor" = "Поверх";
@@ -1338,6 +1344,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Довжина черги";
 "ui::panel::config::automation::editor::migrate" = "Мігрувати";
 "ui::panel::config::automation::editor::missing_name" = "Неможливо зберегти автоматизацію без імені";
+"ui::panel::config::automation::editor::modes::label" = "Режим";
 "ui::panel::config::automation::editor::modes::parallel" = "Паралельний";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Почати новий, незалежний запуск паралельно з попередніми.";
 "ui::panel::config::automation::editor::modes::queued" = "У черзі";
@@ -2292,6 +2299,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Немає автоматизацій";
 "ui::panel::config::devices::automation::related_heading" = "Пов'язані";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Немає тригерів";
+"ui::panel::config::devices::caption" = "Пристрої";
 "ui::panel::config::devices::child_devices::heading" = "Дочірні пристрої";
 "ui::panel::config::devices::confirm_delete" = "Ви впевнені, що хочете видалити цей пристрій?";
 "ui::panel::config::devices::confirm_delete_integration" = "Ви впевнені, що хочете вилучити пристрій з {integration}?";
@@ -2746,6 +2754,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Пошук обладнання";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Підсистема";
 "ui::panel::config::hardware::system_hardware::title" = "Апаратне забезпечення системи";
+"ui::panel::config::helpers::caption" = "Помічники";
 "ui::panel::config::helpers::dialog::categories::input" = "Входи";
 "ui::panel::config::helpers::dialog::categories::time" = "Час";
 "ui::panel::config::helpers::dialog::create" = "Створити";
@@ -2807,6 +2816,7 @@
 "ui::panel::config::integrations::add_integration" = "Додати інтеграцію";
 "ui::panel::config::integrations::add_matter_device" = "Додати пристрій Matter";
 "ui::panel::config::integrations::browse_by::category" = "Категорія";
+"ui::panel::config::integrations::caption" = "Інтеграції";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Якщо ви видалите їх, вам потрібно буде ввести облікові дані під час повторного налаштування інтеграції. Якщо ви збережете їх, вони використовуватимуться автоматично під час повторного налаштування інтеграції або до них можна буде отримати доступ із меню облікових даних.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Не вдалося видалити облікові дані";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Чи бажаєте ви також видалити облікові дані для цієї інтеграції?";
@@ -3613,6 +3623,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Створити сцену";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Видалити сцену?";
 "ui::panel::config::scene::picker::delete_scene" = "Видалити сцену";
+"ui::panel::config::scene::picker::duplicate" = "Дублювати";
 "ui::panel::config::scene::picker::duplicate_scene" = "Дублювати сцену";
 "ui::panel::config::scene::picker::empty_header" = "Створіть свою першу сцену";
 "ui::panel::config::scene::picker::empty_text" = "Сцени фіксують стани сутностей, тож ви можете повторно відтворити ту саму сцену пізніше. Наприклад, сцена \"Перегляд телевізора\", яка приглушує світло у вітальні, встановлює теплий білий колір і вмикає телевізор.";
@@ -5163,6 +5174,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "Контролюйте свою інформаційну панель";
 "ui::panel::lovelace::editor::save_config::para" = "Наразі цю інформаційну панель обслуговує Home Assistant, автоматично додаючи нові сутності та компоненти, якщо вони доступні. Якщо Ви отримаєте контроль над цією інформаційною панеллю, Home Assistant не зможе змінювати її автоматично. Ви завжди можете створити нову інформаційну панель у налаштуваннях, щоб поекспериментувати з нею.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Ви впевнені, що хочете самостійно контролювати інтерфейс користувача?";
+"ui::panel::lovelace::editor::save_config::save" = "Взяти під контроль";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Щоб отримати контроль в режимі YAML, створіть файл з ім'ям, вказаним у налаштуваннях цієї панелі (за замовчуванням 'ui-lovelace.yaml').";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Ви використовуєте режим YAML для цієї інформаційної панелі, що означає, що ви не можете змінити конфігурацію інформаційної панелі з інтерфейсу користувача. Якщо ви хочете керувати цією інформаційною панеллю з інтерфейсу користувача, видаліть 'mode: yaml' із конфігурації інформаційної панелі в 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Додати бейдж";
@@ -5226,6 +5238,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Усі пристрої упорядковані";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Призначити приміщення";
 "ui::panel::lovelace::strategy::home::automations" = "Автоматизація";
+"ui::panel::lovelace::strategy::home::devices" = "Пристрої";
 "ui::panel::lovelace::strategy::home::favorites" = "Вибране";
 "ui::panel::lovelace::strategy::home::others" = "Інше";
 "ui::panel::lovelace::strategy::home::scenes" = "Сцени";
@@ -5288,6 +5301,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Користувацький";
 "ui::panel::profile::date_format::formats::language" = "Авто (використовувати налаштування мови)";
 "ui::panel::profile::date_format::formats::system" = "Використовувати локаль системи";
+"ui::panel::profile::date_format::header" = "Формат дати";
 "ui::panel::profile::edit_profile::name" = "Назва";
 "ui::panel::profile::edit_profile::name_error_msg" = "Назва обов'язкова";
 "ui::panel::profile::edit_profile::name_helper" = "Це ім'я також використовується для особи, пов'язаної з вашим користувачем.";
@@ -5362,6 +5376,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "Темна";
 "ui::panel::profile::themes::dark_mode::light" = "Світла";
 "ui::panel::profile::themes::error_no_theme" = "Немає доступних тем.";
+"ui::panel::profile::themes::header" = "Тема";
 "ui::panel::profile::themes::link_promo" = "Дізнайтеся про теми";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme} \"має лише темний режим.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme} \"має лише світловий режим.";
@@ -5371,6 +5386,7 @@
 "ui::panel::profile::themes::theme_mode" = "Режим теми";
 "ui::panel::profile::themes::use_default" = "Використовувати тему за замовчуванням";
 "ui::panel::profile::time_format::description" = "Виберіть формат часу.";
+"ui::panel::profile::time_format::header" = "Формат часу";
 "ui::panel::profile::time_zone::description" = "Виберіть часовий пояс для відображення часу.";
 "ui::panel::profile::time_zone::options::local" = "Використовувати ваш місцевий часовий пояс ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Використовувати часовий пояс сервера ({timezone})";

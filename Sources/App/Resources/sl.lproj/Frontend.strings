@@ -73,6 +73,10 @@
  one {disarmed}\
  other {disarmed}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {on}\
+ other {on}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {odklenjena}\
  two {odklenjeni}\
@@ -212,6 +216,7 @@
 "ui::card_features::area_controls::light::on" = "Vklopi luči na območju";
 "ui::card_features::area_controls::switch::off" = "Izklopi stikala na območju";
 "ui::card_features::area_controls::switch::on" = "Vklopi stikala na območju";
+"ui::common::add" = "Dodaj";
 "ui::common::and" = "in";
 "ui::common::apply" = "Uporabi";
 "ui::common::back" = "Nazaj";
@@ -438,6 +443,7 @@
 "ui::components::target-picker::type::area" = "Območje";
 "ui::components::target-picker::type::areas" = "Območja";
 "ui::components::target-picker::type::device" = "Naprava";
+"ui::components::target-picker::type::devices" = "Naprave";
 "ui::components::target-picker::type::entities" = "Entitete";
 "ui::components::target-picker::type::entity" = "Entiteta";
 "ui::components::target-picker::type::floor" = "Nadstropje";
@@ -1327,6 +1333,7 @@ few {akcije}\
 "ui::panel::config::automation::editor::max::queued" = "Dolžina čakalne vrste";
 "ui::panel::config::automation::editor::migrate" = "Migriraj";
 "ui::panel::config::automation::editor::missing_name" = "Avtomatizacije ni mogoče shraniti brez naziva";
+"ui::panel::config::automation::editor::modes::label" = "Način";
 "ui::panel::config::automation::editor::modes::parallel" = "Vzporedno";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Začnite nov, neodvisen zagon vzporedno s prejšnjimi zagoni.";
 "ui::panel::config::automation::editor::modes::queued" = "V čakalni vrsti";
@@ -2269,6 +2276,7 @@ few {akcije}\
 "ui::panel::config::devices::automation::no_automations" = "Ni avtomatizacij";
 "ui::panel::config::devices::automation::related_heading" = "Povezano";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Ni sprožilcev";
+"ui::panel::config::devices::caption" = "Naprave";
 "ui::panel::config::devices::child_devices::heading" = "Child devices";
 "ui::panel::config::devices::confirm_delete" = "Ali ste prepričani, da želite odstraniti to napravo?";
 "ui::panel::config::devices::confirm_delete_integration" = "Ali ste prepričani, da želite odstraniti to napravo iz {integration}?";
@@ -2719,6 +2727,7 @@ few {akcije}\
 "ui::panel::config::hardware::system_hardware::search" = "Search hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsystem";
 "ui::panel::config::hardware::system_hardware::title" = "System hardware";
+"ui::panel::config::helpers::caption" = "Pripomočki";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Čas";
 "ui::panel::config::helpers::dialog::create" = "Ustvari";
@@ -2780,6 +2789,7 @@ few {akcije}\
 "ui::panel::config::integrations::add_integration" = "Dodaj integracijo";
 "ui::panel::config::integrations::add_matter_device" = "Dodaj Matter napravo";
 "ui::panel::config::integrations::browse_by::category" = "Kategorija";
+"ui::panel::config::integrations::caption" = "Integracije";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Če jih izbrišete, boste morali pri ponovni nastavitvi integracije vnesti poverilnice. Če jih obdržite, bodo samodejno uporabljeni pri ponovni nastavitvi integracije ali pa do njih lahko dostopate iz menija Poverilnice aplikacije.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Brisanje poverilnic aplikacije ni uspelo";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Ali želite izbrisati tudi poverilnice aplikacije za to integracijo?";
@@ -3591,6 +3601,7 @@ few {akcije}\
 "ui::panel::config::scene::picker::add_scene" = "Dodajanje scene";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Izbrišem sceno?";
 "ui::panel::config::scene::picker::delete_scene" = "Brisanje scene";
+"ui::panel::config::scene::picker::duplicate" = "Podvoji";
 "ui::panel::config::scene::picker::duplicate_scene" = "Podvojena scena";
 "ui::panel::config::scene::picker::empty_header" = "Ustvarite svojo prvo sceno";
 "ui::panel::config::scene::picker::empty_text" = "Scene zajemajo stanja entitet, tako da lahko pozneje ponovno doživite isto sceno. Na primer scena »Gledanje televizije«, ki zatemni luči v dnevni sobi, nastavi toplo belo barvo in vklopi televizor.";
@@ -5124,6 +5135,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::editor::save_config::header" = "Prevzemite nadzor nad lovelace vmesnikom";
 "ui::panel::lovelace::editor::save_config::para" = "To nadzorno ploščo trenutno vzdržuje Home Assistant. Samodejno se posodablja, ko so na voljo nove entitete ali komponente nadzorne plošče. Če prevzamete nadzor, se ta nadzorna plošča ne bo več samodejno posodabljala. V nastavitvah lahko vedno ustvarite novo nadzorno ploščo in se z njo poigrate.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Ali ste prepričani, da želite prevzeti nadzor nad vašim vmesnikom?";
+"ui::panel::lovelace::editor::save_config::save" = "Prevzemite nadzor";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Če želite prevzeti nadzor v načinu YAML, ustvarite datoteko YAML z imenom, ki ste ga določili v konfiguraciji za to nadzorno ploščo, ali privzeto 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Za to nadzorno ploščo uporabljate način YAML, kar pomeni, da ne morete spremeniti konfiguracije Lovelace iz uporabniškega vmesnika. Če želite upravljati to nadzorno ploščo iz uporabniškega vmesnika, iz konfiguracije Lovelace v 'configuration.yaml' odstranite 'mode: yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Dodaj značko";
@@ -5187,6 +5199,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
 "ui::panel::lovelace::strategy::home::automations" = "Avtomatizacije";
+"ui::panel::lovelace::strategy::home::devices" = "Naprave";
 "ui::panel::lovelace::strategy::home::favorites" = "Priljubljene";
 "ui::panel::lovelace::strategy::home::others" = "Ostali";
 "ui::panel::lovelace::strategy::home::scenes" = "Scene";
@@ -5249,6 +5262,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Samodejno (uporabi nastavitve jezika)";
 "ui::panel::profile::date_format::formats::system" = "Uporabi področne nastavitve sistema";
+"ui::panel::profile::date_format::header" = "Oblika datuma";
 "ui::panel::profile::edit_profile::name" = "Ime";
 "ui::panel::profile::edit_profile::name_error_msg" = "Name is required";
 "ui::panel::profile::edit_profile::name_helper" = "To ime se uporablja tudi za osebo, ki je povezana z vašim uporabnikom.";
@@ -5323,6 +5337,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::dark_mode::dark" = "Temni način";
 "ui::panel::profile::themes::dark_mode::light" = "Svetli način";
 "ui::panel::profile::themes::error_no_theme" = "Teme niso na voljo.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Preberite več o temah";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5332,6 +5347,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::theme_mode" = "Način prikaza";
 "ui::panel::profile::themes::use_default" = "Uporabi privzeto temo";
 "ui::panel::profile::time_format::description" = "Izberite, kako so oblikovani časi.";
+"ui::panel::profile::time_format::header" = "Časovni format";
 "ui::panel::profile::time_zone::description" = "Izberite časovni pas, ki se bo uporabljal za prikazovanje časov.";
 "ui::panel::profile::time_zone::options::local" = "Uporabi lokalni časovni pas ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Uporabi časovni pas strežnika ({timezone})";

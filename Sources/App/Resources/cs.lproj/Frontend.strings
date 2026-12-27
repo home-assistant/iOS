@@ -73,6 +73,10 @@
  one {odbezpečeno}\
  other {odbezpečených}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {zapnuto}\
+ other {zapnutých}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {odemknuto}\
  other {odemknutých}\
@@ -206,6 +210,7 @@
 "ui::card_features::area_controls::light::on" = "Zapnout světla v oblasti";
 "ui::card_features::area_controls::switch::off" = "Vypnout spínače v oblasti";
 "ui::card_features::area_controls::switch::on" = "Zapnout spínače v oblasti";
+"ui::common::add" = "Přidat";
 "ui::common::and" = "a";
 "ui::common::apply" = "Použít";
 "ui::common::back" = "Zpět";
@@ -432,6 +437,7 @@
 "ui::components::target-picker::type::area" = "Oblast";
 "ui::components::target-picker::type::areas" = "Oblasti";
 "ui::components::target-picker::type::device" = "Zařízení";
+"ui::components::target-picker::type::devices" = "Zařízení";
 "ui::components::target-picker::type::entities" = "Entity";
 "ui::components::target-picker::type::entity" = "Entita";
 "ui::components::target-picker::type::floor" = "Patro";
@@ -1316,6 +1322,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Délka fronty";
 "ui::panel::config::automation::editor::migrate" = "Migrovat";
 "ui::panel::config::automation::editor::missing_name" = "Nelze uložit automatizaci bez názvu";
+"ui::panel::config::automation::editor::modes::label" = "Režim";
 "ui::panel::config::automation::editor::modes::parallel" = "Paralelně";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Spustí nový, nezávislý běh parelelně s předchozími běhy.";
 "ui::panel::config::automation::editor::modes::queued" = "Fronta";
@@ -2248,6 +2255,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Žádné automatizace";
 "ui::panel::config::devices::automation::related_heading" = "Související";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Žádné spouštěče";
+"ui::panel::config::devices::caption" = "Zařízení";
 "ui::panel::config::devices::child_devices::heading" = "Podřízená zařízení";
 "ui::panel::config::devices::confirm_delete" = "Opravdu chcete toto zařízení odebrat?";
 "ui::panel::config::devices::confirm_delete_integration" = "Opravdu chcete toto zařízení odebrat z {integration}?";
@@ -2696,6 +2704,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Prohledat hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Podsystém";
 "ui::panel::config::hardware::system_hardware::title" = "Systémový hardware";
+"ui::panel::config::helpers::caption" = "Pomocníci";
 "ui::panel::config::helpers::dialog::categories::input" = "Vstupy";
 "ui::panel::config::helpers::dialog::categories::time" = "Čas";
 "ui::panel::config::helpers::dialog::create" = "Vytvořit";
@@ -2755,6 +2764,7 @@
 "ui::panel::config::integrations::add_integration" = "Přidat integraci";
 "ui::panel::config::integrations::add_matter_device" = "Přidat zařízení Matter";
 "ui::panel::config::integrations::browse_by::category" = "Kategorie";
+"ui::panel::config::integrations::caption" = "Integrace";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Pokud je smažete, budete muset při opětovném nastavování integrace zadat přihlašovací údaje. Pokud si je ponecháte, budou automaticky použity při opětovném nastavování integrace nebo k nim budete moci přistupovat z nabídky Přihlašovací údaje aplikace.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Smazání přihlašovacích údajů aplikace se nezdařilo";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Chcete také smazat přihlašovací údaje aplikace pro tuto integraci?";
@@ -3551,6 +3561,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Vytvořit scénu";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Smazat scénu?";
 "ui::panel::config::scene::picker::delete_scene" = "Smazat scénu";
+"ui::panel::config::scene::picker::duplicate" = "Duplikovat";
 "ui::panel::config::scene::picker::duplicate_scene" = "Duplikovat scénu";
 "ui::panel::config::scene::picker::empty_header" = "Vytvořte svou první scénu";
 "ui::panel::config::scene::picker::empty_text" = "Scény zachycují stavy entit, takže stejnou scénu můžete později znovu použít. Například scéna \"Sledování televize\", která ztlumí světla v obývacím pokoji, nastaví teplou bílou barvu a zapne televizi.";
@@ -5069,6 +5080,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::editor::save_config::header" = "Převzít kontrolu nad ovládacím panelem";
 "ui::panel::lovelace::editor::save_config::para" = "Tento ovládací panel aktuálně spravuje Home Assistant. Je automaticky aktualizován při přidání nové entity nebo komponenty ovládacího panelu. Pokud převezmete kontrolu, ovládací panel již nebude automaticky aktualizován. Vždy si můžete v nastavení vytvořit nový ovládací panel na hraní.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Opravdu chcete převzít kontrolu nad uživatelským rozhraním?";
+"ui::panel::lovelace::editor::save_config::save" = "Převzít kontrolu";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Chcete-li převzít kontrolu v režimu YAML, vytvořte soubor YAML s názvem, který jste uvedli ve svém nastavení pro tento ovládací panel, nebo výchozí \"ui-lovelace.yaml\".";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Používáte režim YAML, což znamená, že nemůžete změnit nastavení ovládacího panelu z uživatelského rozhraní. Pokud chcete měnit tento ovládací panel z uživatelského rozhraní, odeberte \"mode: yaml\" z vašeho nastavení v configuration.yaml.";
 "ui::panel::lovelace::editor::section::add_badge" = "Přidat odznak";
@@ -5132,6 +5144,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Všechna zařízení jsou uspořádána";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Přiřadit oblast";
 "ui::panel::lovelace::strategy::home::automations" = "Automatizace";
+"ui::panel::lovelace::strategy::home::devices" = "Zařízení";
 "ui::panel::lovelace::strategy::home::favorites" = "Oblíbené";
 "ui::panel::lovelace::strategy::home::others" = "Ostatní";
 "ui::panel::lovelace::strategy::home::scenes" = "Scény";
@@ -5194,6 +5207,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::profile::date_format::formats::custom" = "Vlastní";
 "ui::panel::profile::date_format::formats::language" = "Automaticky (podle jazyku)";
 "ui::panel::profile::date_format::formats::system" = "Podle systému";
+"ui::panel::profile::date_format::header" = "Formát data";
 "ui::panel::profile::edit_profile::name" = "Jméno";
 "ui::panel::profile::edit_profile::name_error_msg" = "Jméno je povinné";
 "ui::panel::profile::edit_profile::name_helper" = "Toto jméno se používá také pro osobu propojenou s vaším uživatelem.";
@@ -5268,6 +5282,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::profile::themes::dark_mode::dark" = "Tmavý";
 "ui::panel::profile::themes::dark_mode::light" = "Světlý";
 "ui::panel::profile::themes::error_no_theme" = "Nejsou dostupné žádné motivy.";
+"ui::panel::profile::themes::header" = "Motiv";
 "ui::panel::profile::themes::link_promo" = "Více o motivech";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" nabízí pouze tmavý režim.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" nabízí pouze světlý režim.";
@@ -5277,6 +5292,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::profile::themes::theme_mode" = "Režim motivu";
 "ui::panel::profile::themes::use_default" = "Použít výchozí motiv";
 "ui::panel::profile::time_format::description" = "Zvolte způsob formátování času.";
+"ui::panel::profile::time_format::header" = "Formát času";
 "ui::panel::profile::time_zone::description" = "Vyberte časové pásmo, které chcete použít pro zobrazení časů.";
 "ui::panel::profile::time_zone::options::local" = "Místní časové pásmo ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Časové pásmo serveru ({timezone})";
