@@ -5,7 +5,11 @@ import Shared
 import WatchKit
 
 /// The home dashboard of one server on the watch: what it is made of comes from the phone
-/// (`WatchHomeDashboardStore`), and the states straight from the server, asked for while a page is shown.
+/// (`WatchHomeDashboardStore`), and the states straight from the server.
+///
+/// The entities on screen are each polled like everywhere else on the watch
+/// (`WatchHomeDashboardEntityPollers`). All of the states, which take long to get in a large home, are only
+/// read for what needs them: which entities there are to list, and what counts across them.
 @MainActor
 final class WatchHomeDashboardModel: ObservableObject {
     /// What a tap needs the screen for.
@@ -17,9 +21,12 @@ final class WatchHomeDashboardModel: ObservableObject {
         case message(String)
     }
 
-    private static let refreshInterval: TimeInterval = 15
-    /// How old the states can get before they are said to be.
-    private static let staleInterval: TimeInterval = 30
+    /// How often all of the states are read.
+    private static let refreshInterval: TimeInterval = 60
+    /// The same until they were once, as there is nothing to show before.
+    private static let firstRefreshInterval: TimeInterval = 15
+    /// How long the first can take before the server is said to be out of reach.
+    private static let firstRefreshTimeout: TimeInterval = 30
     /// How long after an action the states are read again, for the server to have carried it out.
     private static let actionDelay: TimeInterval = 1
     private static let defaultLanguage = "en"
@@ -40,10 +47,11 @@ final class WatchHomeDashboardModel: ObservableObject {
     /// Changes when the pages were generated again.
     @Published private(set) var version = 0
     @Published private(set) var isReady = false
-    /// Whether the server hasn't answered in a while, or not at all.
-    @Published private(set) var isStale = false
+    /// Whether there is nothing to show because the server doesn't answer.
+    @Published private(set) var isUnreachable = false
     /// Opens what a tap leads to. Set by the page on screen.
     var open: ((Request) -> Void)?
+    let entityPollers: WatchHomeDashboardEntityPollers
 
     private let icons = DashboardComponentIcons()
     private let generator = DashboardGenerator(strings: .app)
@@ -53,7 +61,7 @@ final class WatchHomeDashboardModel: ObservableObject {
     private var entityIds: Set<String>?
     private var latestLoad = 0
     private var latestRefresh = 0
-    private var lastUpdate: Date?
+    private var lastRefresh = Date.distantPast
     private var startedAt = Current.date()
     private var pagesOnScreen = 0
     private var timer: Timer?
@@ -61,6 +69,7 @@ final class WatchHomeDashboardModel: ObservableObject {
     init(serverId: String) {
         self.serverId = serverId
         self.context = DashboardContext(strings: .app, describer: .app(icons: icons))
+        self.entityPollers = WatchHomeDashboardEntityPollers(serverId: serverId, states: context.states)
         context.perform = { [weak self] in self?.handle($0) }
         // Whether the server was starting is only known from when the phone last asked. What it has shows
         // in its states.
@@ -130,15 +139,12 @@ final class WatchHomeDashboardModel: ObservableObject {
 
     // MARK: - States
 
-    /// Follows the states for as long as a page is on screen.
+    /// Reads all of the states now and then for as long as a page is on screen.
     func pageDidAppear() {
         pagesOnScreen += 1
         guard timer == nil else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.updateStaleness()
-                self?.refresh()
-            }
+        timer = Timer.scheduledTimer(withTimeInterval: Self.firstRefreshInterval, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.refreshIfNeeded() }
         }
         retry()
     }
@@ -153,13 +159,23 @@ final class WatchHomeDashboardModel: ObservableObject {
     /// Reads the states now, giving the server the time it had at first to answer.
     func retry() {
         startedAt = Current.date()
-        lastUpdate = nil
-        isStale = false
+        isUnreachable = false
         refresh()
+    }
+
+    private func refreshIfNeeded() {
+        if entityIds == nil {
+            // An answer that never comes is no failure to go by.
+            isUnreachable = isUnreachable || Current.date().timeIntervalSince(startedAt) >= Self.firstRefreshTimeout
+            refresh()
+        } else if Current.date().timeIntervalSince(lastRefresh) >= Self.refreshInterval {
+            refresh()
+        }
     }
 
     private func refresh() {
         guard let server else { return }
+        lastRefresh = Current.date()
         latestRefresh += 1
         let refresh = latestRefresh
         WatchEntityStateFetcher.fetchStates(server: server) { [weak self] data in
@@ -171,29 +187,22 @@ final class WatchHomeDashboardModel: ObservableObject {
                 // A later refresh has the newer states.
                 guard let self, refresh == latestRefresh else { return }
                 if let entities {
-                    lastUpdate = Current.date()
-                    isStale = false
+                    isUnreachable = false
                     apply(entities)
                 } else if entityIds == nil {
-                    // There is nothing to show meanwhile.
-                    isStale = true
-                } else {
-                    updateStaleness()
+                    isUnreachable = true
                 }
             }
         }
     }
 
-    /// Evaluated with every refresh too: an answer that never comes is no failure to go by.
-    private func updateStaleness() {
-        let isStale = Current.date().timeIntervalSince(lastUpdate ?? startedAt) >= Self.staleInterval
-        guard isStale != self.isStale else { return }
-        self.isStale = isStale
-    }
-
     func apply(_ entities: [HAEntity]) {
         context.states.update(HACachedStates(entitiesDictionary: Dictionary(
-            entities.map { ($0.entityId, $0) },
+            entities.map { entity in
+                // The entities on screen are asked for more often, so what is known can be the newer.
+                let known = context.states.entity(entity.entityId)
+                return (entity.entityId, known.map { $0.lastUpdated > entity.lastUpdated ? $0 : entity } ?? entity)
+            },
             uniquingKeysWith: { first, _ in first }
         )))
         // Which entities there are decides what the home lists; the state they are in does not.
@@ -201,14 +210,6 @@ final class WatchHomeDashboardModel: ObservableObject {
         if entityIds != self.entityIds {
             self.entityIds = entityIds
             regenerate()
-        }
-    }
-
-    private func refresh(after delay: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            // The page may be gone by then, and the next one reads them anyway.
-            guard let self, pagesOnScreen > 0 else { return }
-            refresh()
         }
     }
 
@@ -261,7 +262,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         ) { [weak self] succeeded in
             guard let self else { return }
             if succeeded {
-                refresh(after: Self.actionDelay)
+                entityPollers.refresh(after: Self.actionDelay)
             } else {
                 WKInterfaceDevice.current().play(.failure)
                 open?(.message(L10n.Watch.Home.Dashboard.actionFailed))
