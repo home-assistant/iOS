@@ -130,6 +130,8 @@ final class NativeHomeViewModel: ObservableObject {
     private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
     private var awaitedDashboards: Set<String> = []
+    /// The connection was away: the dashboards read before may have been changed meanwhile.
+    private var hasOutdatedDashboards = false
     private var hasStarted = false
     /// True once the server has been asked for the first time since following it began: from
     /// then on a connection that comes back is a reason to read it again.
@@ -361,8 +363,7 @@ final class NativeHomeViewModel: ObservableObject {
         case .registries:
             scheduleReload()
         case .dashboards:
-            // The map among them: it may have become a dashboard written card by card.
-            for urlPath in Set(userDashboards.keys).union(mapDashboards) {
+            for urlPath in knownDashboards {
                 Task { [weak self] in
                     await self?.rereadDashboard(urlPath: urlPath)
                 }
@@ -372,6 +373,12 @@ final class NativeHomeViewModel: ObservableObject {
                 await self?.loadRepairs()
             }
         }
+    }
+
+    /// Every dashboard read so far. The ones there was nothing to draw of are among them, and the
+    /// map: either may have become a dashboard written card by card.
+    private var knownDashboards: Set<String> {
+        answeredDashboards.union(userDashboards.keys).union(mapDashboards)
     }
 
     /// Stops following the server, for when the feature is switched off. What was loaded stays,
@@ -473,10 +480,11 @@ final class NativeHomeViewModel: ObservableObject {
         }
         regenerate()
         scheduleSave()
-        // The user's dashboards drawn from last time, and the ones asked for before the server
-        // could be, are read now that it can.
-        let drawnLastTime = Set(userDashboards.keys).union(mapDashboards)
-        for urlPath in awaitedDashboards.union(isFirstAnswer ? drawnLastTime : []) {
+        // The user's dashboards from before the server could be reached, and the ones asked for
+        // meanwhile, are read now that it can.
+        let isOutdated = isFirstAnswer || hasOutdatedDashboards
+        hasOutdatedDashboards = false
+        for urlPath in awaitedDashboards.union(isOutdated ? knownDashboards : []) {
             Task { [weak self] in
                 await self?.loadDashboard(urlPath: urlPath)
             }
@@ -800,6 +808,7 @@ final class NativeHomeViewModel: ObservableObject {
         connectionMonitor.opened
             .sink { [weak self] in
                 guard let self, isFollowingServer else { return }
+                hasOutdatedDashboards = true
                 scheduleReload()
             }
             .store(in: &observations)
@@ -979,6 +988,11 @@ final class NativeHomeViewModel: ObservableObject {
         guard value != nil || !isShowingCachedData else {
             return
         }
+        // Nor does one because the connection was lost: it is asked for again once that is back.
+        guard value != nil || isConnected else {
+            awaitedDashboards.insert(urlPath)
+            return
+        }
         let isMap = Self.isMap(value)
         if isMap != mapDashboards.contains(urlPath) {
             if isMap {
@@ -1013,6 +1027,13 @@ final class NativeHomeViewModel: ObservableObject {
             dashboardValues[urlPath] = value
             scheduleSave()
         }
+    }
+
+    private var isConnected: Bool {
+        guard case .ready = Current.api(for: server)?.connection.state else {
+            return false
+        }
+        return true
     }
 
     /// Whether a dashboard is one this user may edit: one kept in a file is edited in the file.

@@ -154,6 +154,34 @@ struct NativeHomeViewModelConnectionTests {
         }
     }
 
+    @Test func aDashboardChangedWhileTheConnectionWasAwayIsReadAgain() async throws {
+        try await withViewModel { stub, viewModel in
+            await viewModel.start()
+            await viewModel.loadDashboard(urlPath: "rooms")
+            let drawn = try #require(viewModel.userDashboards["rooms"])
+
+            // Without a connection there is no answer, which leaves what is drawn.
+            stub.connection.state = .disconnected(reason: .disconnected)
+            stub.dashboards["rooms"] = nil
+            await viewModel.loadDashboard(urlPath: "rooms")
+            #expect(viewModel.userDashboards["rooms"] == drawn)
+
+            stub.dashboards["rooms"] = HAData(value: [
+                "title": "Rooms",
+                "views": [["title": "Only", "path": "only", "cards": [[String: Any]]()]],
+            ])
+            for state in [HAConnectionState.disconnected(reason: .disconnected), .ready(version: "1.0-stub")] {
+                stub.connection.state = state
+                NotificationCenter.default.post(
+                    name: HAConnectionState.didTransitionToStateNotification,
+                    object: stub.connection
+                )
+            }
+            let readAgain = await waitUntil { viewModel.userDashboards["rooms"]?.views.count == 1 }
+            #expect(readAgain)
+        }
+    }
+
     @Test func aServerThatIsStillStartingDoesNotKeepPagesNobodyShows() async throws {
         let previousIcons = Current.entityComponentIcons
         Current.entityComponentIcons = { NativeHomeIconsStub() }
