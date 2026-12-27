@@ -39,7 +39,8 @@ struct ZHAPagesTests {
         _ = server.answer(.removeDevice(ieee: DashboardZHAPreviewFixtures.buttonIEEE))
         #expect(server.devices.count == 5)
         _ = server.answer(.updateConfiguration(["zha_options": ["enable_identify_on_join": false]]))
-        #expecttry (!ZHAConfiguration(value: server.answer(.configuration).get()).bool(.enableIdentifyOnJoin))
+        let configuration = try ZHAConfiguration(value: server.answer(.configuration).get())
+        #expect(!configuration.bool(.enableIdentifyOnJoin))
     }
 
     @Test func theHostRecordsWhatWasAsked() async {
@@ -47,7 +48,8 @@ struct ZHAPagesTests {
         _ = await host.integrations(.zha(.networkSettings))
         #expect(host.integrationsServer.requests == [.zha(.networkSettings)])
         host.integrationsServer.refusal = DashboardPanelError(message: "No")
-        #expectawait (host.integrations(.zha(.devices)) == .failure(DashboardPanelError(message: "No")))
+        let refused = await host.integrations(.zha(.devices))
+        #expect(refused == .failure(DashboardPanelError(message: "No")))
     }
 
     @Test func thePairingMessagesAreADeviceBeingSetUp() {

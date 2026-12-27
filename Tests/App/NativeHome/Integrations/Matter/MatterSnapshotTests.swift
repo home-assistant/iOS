@@ -37,10 +37,8 @@ struct MatterSnapshotTests {
         #expect(!diagnostics.canRemove(diagnostics.activeFabrics[0]))
         #expect(diagnostics.canRemove(diagnostics.activeFabrics[1]))
         _ = server.answer(.removeFabric(deviceId: "d", fabricIndex: 2))
-        #expecttry (
-            MatterNodeDiagnostics(value: server.answer(.nodeDiagnostics(deviceId: "d")).get()).activeFabrics
-                .count == 2
-        )
+        let diagnostics = try MatterNodeDiagnostics(value: server.answer(.nodeDiagnostics(deviceId: "d")).get())
+        #expect(diagnostics.activeFabrics.count == 2)
         let ping = try MatterPingResult(value: server.answer(.pingNode(deviceId: "d")).get())
         #expect(ping.entries.map(\.isReachable) == [true, false])
         let window = try MatterCommissioningParameters(

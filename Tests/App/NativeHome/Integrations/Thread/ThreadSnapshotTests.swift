@@ -81,14 +81,12 @@ struct ThreadSnapshotTests {
         let otbr = try OTBRInfo.dictionary(from: server.answer(.otbrInfo).get())
         #expect(datasets.first.flatMap { OTBRInfo.find(in: otbr, for: $0) }?.channel == 15)
         _ = server.answer(.setPreferredDataset(datasetId: "01THREADOLD"))
-        #expecttry (ThreadDataset.list(from: server.answer(.listDatasets).get()).map(\.isPreferred) == [false, true])
+        let afterwards = try ThreadDataset.list(from: server.answer(.listDatasets).get())
+        #expect(afterwards.map(\.isPreferred) == [false, true])
         _ = server.answer(.deleteDataset(datasetId: "01THREADHOME"))
         #expect(server.datasets.count == 1)
-        #expecttry (
-            OTBRInfo
-                .channelChangeMinutes(from: server.answer(.otbrSetChannel(extendedAddress: "a", channel: 20)).get()) ==
-                5
-        )
+        let answer = try server.answer(.otbrSetChannel(extendedAddress: "a", channel: 20)).get()
+        #expect(OTBRInfo.channelChangeMinutes(from: answer) == 5)
     }
 }
 #endif
