@@ -16,7 +16,7 @@ extension DashboardServerClient {
         intent.dataJSON = request.data.jsonText ?? "{}"
         do {
             let reply = try await intent.perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: \(request.command) failed: \(error)")
             return .failure(Self.dashboardsError(error))

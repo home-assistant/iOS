@@ -31,7 +31,7 @@ extension DashboardServerClient {
         do {
             let reply = try await VoiceAppIntent(serverId: serverId, command: command, dataJSON: dataJSON)
                 .perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.automationsFailureLog(command.rawValue, error: error))
             return .failure(DashboardPanelError(message: error.localizedDescription))
@@ -55,7 +55,7 @@ extension DashboardServerClient {
                 path: path,
                 bodyJSON: bodyJSON
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.automationsFailureLog("\(method.rawValue) \(path)", error: error))
             // What the server said of what it refused is what the page shows.

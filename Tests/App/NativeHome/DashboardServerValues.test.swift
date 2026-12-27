@@ -25,6 +25,15 @@ struct DashboardServerValuesTests {
         #expect(HADashboardValue(jsonText: nil) == nil)
     }
 
+    @Test func aReplyIsReadOrNull() async {
+        let read = await HADashboardValue.reading(reply: #"{"a":[1,"b"]}"#)
+        #expect(read == ["a": [1, "b"]])
+        for unreadable in [nil, "{not json"] {
+            let value = await HADashboardValue.reading(reply: unreadable)
+            #expect(value == .null)
+        }
+    }
+
     @Test func aValueIsWrittenAsJSONTextWhenItCanBe() throws {
         let text = try #require(HADashboardValue.object(["name": "Desk", "on": true]).jsonText)
         #expect(HADashboardValue(jsonText: text) == ["name": "Desk", "on": true])
