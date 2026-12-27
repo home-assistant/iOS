@@ -1213,6 +1213,8 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "native_home.configuration.disconnected.footer" = "Where the pages say the server is out of reach.";
 "native_home.configuration.disconnected.header" = "Not connected";
 "native_home.configuration.disconnected.subtitle" = "Line under the title";
+"native_home.configuration.platform_components.footer" = "Shows Apple's own text fields, menus, sliders and switches instead of Home Assistant's.";
+"native_home.configuration.platform_components.title" = "Use platform components";
 "native_home.configuration.view_picker.bottom_menu" = "Bottom tab menu picker";
 "native_home.configuration.view_picker.bottom_segmented" = "Bottom segmented picker";
 "native_home.configuration.view_picker.footer" = "Where a dashboard with several views lets you go between them.";

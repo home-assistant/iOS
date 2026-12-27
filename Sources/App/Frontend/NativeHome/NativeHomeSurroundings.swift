@@ -23,6 +23,8 @@ struct NativeHomeSurroundings: ViewModifier {
             // The theme's color is for controls, not for the spinners.
             .haSystemSpinners()
             .haSoftTopEdge()
+            // The frontend's fields, sliders and switches, or the system's.
+            .haComponentStyle(configuration.componentStyle)
             .environment(\.dashboardWebFrame) { address in
                 AnyView(viewModel.webFrame(for: .address(address)))
             }
