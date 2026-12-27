@@ -143,6 +143,23 @@ struct MacSidebarViewModelConnectionTests {
         }
     }
 
+    @Test("What is followed is asked for again however long the connection was away")
+    func subscriptionsOutliveALongDisconnect() async throws {
+        try await withViewModel { context in
+            context.viewModel.start()
+            let commands = [
+                "frontend/subscribe_user_data",
+                "frontend/subscribe_system_data",
+                "persistent_notification/subscribe",
+            ]
+            let followed = context.connection.pendingSubscriptions.map(\.request)
+                .filter { commands.contains($0.type.command) }
+
+            #expect(followed.count == 4)
+            #expect(followed.allSatisfy { $0.shouldRetry && $0.retryDuration == nil })
+        }
+    }
+
     @Test("The page that is opened on follows a change made on another device")
     func subscribedDefaultPanelIsFollowed() async throws {
         try await withViewModel { context in

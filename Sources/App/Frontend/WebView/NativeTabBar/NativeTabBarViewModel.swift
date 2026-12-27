@@ -152,6 +152,16 @@ final class NativeTabBarViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
+        // Which page can't be hidden is asked of the sidebar when it is drawn.
+        sidebar.$defaultPanelPath
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
+
         sidebar.$accentColor
             .receive(on: DispatchQueue.main)
             .sink { [weak self] accentColor in
