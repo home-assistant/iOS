@@ -325,20 +325,36 @@ def lokalise_keys_page!(token:, project_id:, page:)
 end
 
 def lokalise_collect_keys!(keys:, key_names:, found:)
+  requested = key_names.to_set
   keys.each do |key|
-    match = key_names.find { |name| lokalise_key_names(key).include?(name) }
+    match = lokalise_key_names(key).find { |name| requested.include?(name) }
     found[match] = key if match
   end
 end
 
 def lokalise_delete_keys!(token:, project_id:, key_ids:)
-  lokalise_request!(
-    project_id: project_id,
-    token: token,
-    http_method: :delete,
-    path: '/keys',
-    body: { keys: key_ids }
-  )
+  key_ids.each_slice(LOKALISE_KEYS_PAGE_LIMIT) do |batch|
+    lokalise_request!(
+      project_id: project_id,
+      token: token,
+      http_method: :delete,
+      path: '/keys',
+      body: { keys: batch }
+    )
+  end
+end
+
+# The keys come in a file when there may be thousands: an environment variable cannot hold that many on Linux.
+def requested_keys_to_delete
+  file = ENV.fetch('LOKALISE_DELETE_KEYS_FILE', '')
+  raw_keys = if file.empty?
+               ENV.fetch('LOKALISE_DELETE_KEYS') { prompt(text: 'Keys to delete (comma or newline separated)') }
+             else
+               File.read(file)
+             end
+  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
+  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names
 end
 
 LOKALISE_PLATFORM_UPDATE_BATCH = 100
@@ -601,11 +617,7 @@ lane :delete_lokalise_keys do
     )
   end
 
-  raw_keys = ENV.fetch('LOKALISE_DELETE_KEYS') do
-    prompt(text: 'Keys to delete (comma or newline separated)')
-  end
-  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
-  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names = requested_keys_to_delete
 
   dry_run = ENV.fetch('LOKALISE_DELETE_DRY_RUN', 'true').to_s.strip.downcase != 'false'
   confirmation = ENV.fetch('LOKALISE_DELETE_CONFIRMATION', '').to_s.strip
@@ -742,11 +754,7 @@ end
 
 desc 'Remove keys from all Localizable.strings files and regenerate SwiftGen output'
 lane :delete_local_strings do
-  raw_keys = ENV.fetch('LOKALISE_DELETE_KEYS') do
-    prompt(text: 'Keys to delete (comma or newline separated)')
-  end
-  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
-  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names = requested_keys_to_delete
 
   key_set = key_names.to_set
   files = Dir.glob(File.expand_path("../#{LOCALIZABLE_STRINGS_GLOB}"))
