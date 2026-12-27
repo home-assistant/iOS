@@ -23,10 +23,12 @@ final class WatchHomeDashboardModel: ObservableObject {
 
     /// How often all of the states are read.
     private static let refreshInterval: TimeInterval = 60
-    /// The same until they were once, as there is nothing to show before.
-    private static let firstRefreshInterval: TimeInterval = 15
-    /// How long the first can take before the server is said to be out of reach.
-    private static let firstRefreshTimeout: TimeInterval = 30
+    /// The same after it failed, and until it worked once.
+    private static let retryInterval: TimeInterval = 15
+    /// How old they can get before that is said of what goes by them.
+    private static let staleInterval: TimeInterval = 90
+    /// How long the server has to answer once a page is opened, before anything is said of it.
+    private static let answerTimeout: TimeInterval = 30
     /// How long after an action the states are read again, for the server to have carried it out.
     private static let actionDelay: TimeInterval = 1
     private static let defaultLanguage = "en"
@@ -61,7 +63,8 @@ final class WatchHomeDashboardModel: ObservableObject {
     private var entityIds: Set<String>?
     private var latestLoad = 0
     private var latestRefresh = 0
-    private var lastRefresh = Date.distantPast
+    private var lastUpdate: Date?
+    private var hasFailed = false
     private var startedAt = Current.date()
     private var pagesOnScreen = 0
     private var timer: Timer?
@@ -143,7 +146,7 @@ final class WatchHomeDashboardModel: ObservableObject {
     func pageDidAppear() {
         pagesOnScreen += 1
         guard timer == nil else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: Self.firstRefreshInterval, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: Self.retryInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshIfNeeded() }
         }
         retry()
@@ -159,23 +162,35 @@ final class WatchHomeDashboardModel: ObservableObject {
     /// Reads the states now, giving the server the time it had at first to answer.
     func retry() {
         startedAt = Current.date()
-        isUnreachable = false
+        hasFailed = false
+        updateStaleness()
         refresh()
     }
 
     private func refreshIfNeeded() {
-        if entityIds == nil {
-            // An answer that never comes is no failure to go by.
-            isUnreachable = isUnreachable || Current.date().timeIntervalSince(startedAt) >= Self.firstRefreshTimeout
-            refresh()
-        } else if Current.date().timeIntervalSince(lastRefresh) >= Self.refreshInterval {
-            refresh()
+        updateStaleness()
+        let age = lastUpdate.map { Current.date().timeIntervalSince($0) } ?? .infinity
+        guard hasFailed || age >= Self.refreshInterval else { return }
+        refresh()
+    }
+
+    /// Evaluated with every refresh too: an answer that never comes is no failure to go by.
+    private func updateStaleness() {
+        let now = Current.date()
+        let isWaiting = !hasFailed && now.timeIntervalSince(startedAt) < Self.answerTimeout
+        let isUnreachable = entityIds == nil && !isWaiting
+        if self.isUnreachable != isUnreachable {
+            self.isUnreachable = isUnreachable
+        }
+        let isOld = lastUpdate.map { now.timeIntervalSince($0) >= Self.staleInterval } ?? false
+        let isStale = isOld && !isWaiting
+        if context.states.isStale != isStale {
+            context.states.isStale = isStale
         }
     }
 
     private func refresh() {
         guard let server else { return }
-        lastRefresh = Current.date()
         latestRefresh += 1
         let refresh = latestRefresh
         WatchEntityStateFetcher.fetchStates(server: server) { [weak self] data in
@@ -186,12 +201,12 @@ final class WatchHomeDashboardModel: ObservableObject {
                 }.value
                 // A later refresh has the newer states.
                 guard let self, refresh == latestRefresh else { return }
+                hasFailed = entities == nil
                 if let entities {
-                    isUnreachable = false
+                    lastUpdate = Current.date()
                     apply(entities)
-                } else if entityIds == nil {
-                    isUnreachable = true
                 }
+                updateStaleness()
             }
         }
     }

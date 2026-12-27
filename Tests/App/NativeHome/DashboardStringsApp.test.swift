@@ -46,6 +46,7 @@ struct DashboardStringsAppTests {
         #expect(strings.weatherCardinalDirection(.sw) == L10n.NativeHome.Weather.CardinalDirection.sw)
         #expect(strings.relatedKind(.script) == L10n.NativeHome.MoreInfo.Related.script)
         #expect(strings.summaryText(.lights(on: 0)) == L10n.NativeHome.Status.Lights.allOff)
+        #expect(strings.staleState == L10n.Watch.EntityDetails.stale)
         #expect(strings.home == .app)
     }
 
