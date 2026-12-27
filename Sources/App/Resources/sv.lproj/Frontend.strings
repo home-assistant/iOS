@@ -33,7 +33,7 @@
 "ui::common::no" = "Nej";
 "ui::common::refresh" = "Uppdatera";
 "ui::common::remove" = "Ta bort";
-"ui::common::retry" = "Försöka igen";
+"ui::common::retry" = "Försök igen";
 "ui::common::save" = "Spara";
 "ui::common::submit" = "Bekräfta";
 "ui::common::unknown_error" = "Okänt fel";
@@ -226,9 +226,9 @@
 "ui::panel::config::dashboard::tags::main" = "Taggar";
 "ui::panel::config::dashboard::tags::secondary" = "Konfigurera NFC-taggar och QR-koder";
 "ui::panel::config::dashboard::thread::main" = "Thread";
-"ui::panel::config::dashboard::thread::secondary" = "Mesh-nätverk som ofta används för Matter-enheter";
+"ui::panel::config::dashboard::thread::secondary" = "Mesh-nätverk för Matter, ESPHome och andra IoT-enheter";
 "ui::panel::config::dashboard::zha::main" = "Zigbee";
-"ui::panel::config::dashboard::zha::secondary" = "Mesh-nätverk med låg effekt";
+"ui::panel::config::dashboard::zha::secondary" = "Mesh-nätverk med låg strömförbrukning";
 "ui::panel::config::dashboard::zwave_js::main" = "Z-Wave";
 "ui::panel::config::dashboard::zwave_js::secondary" = "Sub-GHz mesh-protokoll";
 "ui::panel::config::infrared::devices_count" = "{count} {count, plural,\
@@ -279,17 +279,17 @@
 "ui::panel::config::matter::device_info::network_type" = "Nätverkstyp";
 "ui::panel::config::matter::device_info::node_id" = "Nod-ID";
 "ui::panel::config::matter::device_info::node_type" = "Enhetstyp";
-"ui::panel::config::matter::lock::confirm_delete_credential" = "Är du säker på att du vill radera dessa inloggningsuppgifter?";
-"ui::panel::config::matter::lock::confirm_delete_user" = "Är du säker på att du vill radera användaren {name}? Alla inloggningsuppgifter för den här användaren kommer också att raderas";
-"ui::panel::config::matter::lock::credentials::add" = "Lägg till inloggningsuppgift";
+"ui::panel::config::matter::lock::confirm_delete_credential" = "Vill du verkligen radera den här autentiseringsuppgiften?";
+"ui::panel::config::matter::lock::confirm_delete_user" = "Vill du verkligen radera användaren {name}? Alla autentiseringsuppgifter för den här användaren raderas också.";
+"ui::panel::config::matter::lock::credentials::add" = "Lägg till autentiseringsuppgift";
 "ui::panel::config::matter::lock::credentials::data" = "PIN-kod";
-"ui::panel::config::matter::lock::credentials::delete" = "Radera inloggningsuppgift";
-"ui::panel::config::matter::lock::credentials::edit" = "Redigera inloggningsuppgift";
+"ui::panel::config::matter::lock::credentials::delete" = "Radera autentiseringsuppgift";
+"ui::panel::config::matter::lock::credentials::edit" = "Redigera autentiseringsuppgift";
 "ui::panel::config::matter::lock::credentials::pin" = "PIN";
 "ui::panel::config::matter::lock::credentials::type" = "Typ";
-"ui::panel::config::matter::lock::credentials::types::aliro_credential" = "Aliro autentiseringsuppgifter";
-"ui::panel::config::matter::lock::credentials::types::aliro_evictable" = "Aliro kan vräkas";
-"ui::panel::config::matter::lock::credentials::types::aliro_non_evictable" = "Aliro kan inte vräkas";
+"ui::panel::config::matter::lock::credentials::types::aliro_credential" = "Aliro-autentiseringsuppgift";
+"ui::panel::config::matter::lock::credentials::types::aliro_evictable" = "Aliro (kan tas bort vid platsbrist)";
+"ui::panel::config::matter::lock::credentials::types::aliro_non_evictable" = "Aliro (kan inte tas bort vid platsbrist)";
 "ui::panel::config::matter::lock::credentials::types::face" = "Ansikte";
 "ui::panel::config::matter::lock::credentials::types::finger_vein" = "Fingerven";
 "ui::panel::config::matter::lock::credentials::types::fingerprint" = "Fingeravtryck";
@@ -300,7 +300,7 @@
 "ui::panel::config::matter::lock::errors::load_failed" = "Misslyckades med att ladda låsinformationen";
 "ui::panel::config::matter::lock::errors::name_required" = "Ange ett namn för den här användaren.";
 "ui::panel::config::matter::lock::errors::no_credential_types_supported" = "Det här låset stöder inte några autentiseringsuppgifter som kan hanteras här. Du kan fortfarande se befintliga användare.";
-"ui::panel::config::matter::lock::errors::no_user_management" = "Det här låset stöder inte användarhantering. Användare och inloggningsuppgifter kan inte hanteras här.";
+"ui::panel::config::matter::lock::errors::no_user_management" = "Det här låset stöder inte användarhantering. Användare och autentiseringsuppgifter kan inte hanteras här.";
 "ui::panel::config::matter::lock::errors::not_supported" = "Den här funktionen stöds inte av ditt lås";
 "ui::panel::config::matter::lock::errors::pin_digits_only" = "PIN-koden får endast innehålla siffror.";
 "ui::panel::config::matter::lock::errors::pin_length" = "PIN-koden måste vara {min}-{max} siffror.";
@@ -323,9 +323,9 @@
 "ui::panel::config::matter::lock::manage" = "Hantera åtkomst";
 "ui::panel::config::matter::lock::users::add" = "Lägg till användare";
 "ui::panel::config::matter::lock::users::credential_rule" = "Regel för autentiseringsuppgifter";
-"ui::panel::config::matter::lock::users::credential_rules::dual" = "Dubbla behörigheter";
-"ui::panel::config::matter::lock::users::credential_rules::single" = "Enkel behörighet";
-"ui::panel::config::matter::lock::users::credential_rules::tri" = "Trippel behörighet";
+"ui::panel::config::matter::lock::users::credential_rules::dual" = "Två autentiseringsuppgifter";
+"ui::panel::config::matter::lock::users::credential_rules::single" = "En autentiseringsuppgift";
+"ui::panel::config::matter::lock::users::credential_rules::tri" = "Tre autentiseringsuppgifter";
 "ui::panel::config::matter::lock::users::credentials" = "Autentiseringsuppgifter";
 "ui::panel::config::matter::lock::users::delete" = "Radera användare";
 "ui::panel::config::matter::lock::users::edit" = "Redigera användare";
@@ -337,10 +337,10 @@
 "ui::panel::config::matter::lock::users::user_status::available" = "Tillgänglig";
 "ui::panel::config::matter::lock::users::user_status::occupied_disabled" = "Inaktiverad";
 "ui::panel::config::matter::lock::users::user_status::occupied_enabled" = "Aktiverad";
-"ui::panel::config::matter::lock::users::user_type::disposable_user" = "Disponibel";
-"ui::panel::config::matter::lock::users::user_type::expiring_user" = "Upphör";
-"ui::panel::config::matter::lock::users::user_type::forced_user" = "Tvingad";
-"ui::panel::config::matter::lock::users::user_type::non_access_user" = "Icke åtkomst";
+"ui::panel::config::matter::lock::users::user_type::disposable_user" = "Engångsåtkomst";
+"ui::panel::config::matter::lock::users::user_type::expiring_user" = "Tidsbegränsad åtkomst";
+"ui::panel::config::matter::lock::users::user_type::forced_user" = "Under tvång";
+"ui::panel::config::matter::lock::users::user_type::non_access_user" = "Ingen åtkomst";
 "ui::panel::config::matter::lock::users::user_type::programming_user" = "Programmering";
 "ui::panel::config::matter::lock::users::user_type::remote_only_user" = "Endast fjärrstyrning";
 "ui::panel::config::matter::lock::users::user_type::schedule_restricted_user" = "Schemabegränsad";
@@ -574,16 +574,16 @@
 "ui::panel::config::mqtt::visualization::config_view::subentry_device" = "Den här enheten lades till i användargränssnittet.";
 "ui::panel::config::mqtt::visualization::config_view::support" = "Stödläge";
 "ui::panel::config::mqtt::visualization::config_view::yaml_device" = "Den här enheten har konfigurerats i entiteternas YAML-konfiguration.";
-"ui::panel::config::mqtt::visualization::connected" = "Upp kopplad";
+"ui::panel::config::mqtt::visualization::connected" = "Ansluten";
 "ui::panel::config::mqtt::visualization::device" = "Enhet";
-"ui::panel::config::mqtt::visualization::disconnected" = "Ner kopplad";
+"ui::panel::config::mqtt::visualization::disconnected" = "Frånkopplad";
 "ui::panel::config::mqtt::visualization::entity" = "Entitet";
 "ui::panel::config::mqtt::visualization::go_to_device" = "Gå till enhet";
 "ui::panel::config::mqtt::visualization::header" = "MQTT karta";
 "ui::panel::config::mqtt::visualization::last_received" = "Senast mottagen";
 "ui::panel::config::mqtt::visualization::last_sent" = "Senast skickat";
 "ui::panel::config::mqtt::visualization::no_linked_device" = "Ingen länkad enhet";
-"ui::panel::config::mqtt::visualization::node_id" = "Nod ID";
+"ui::panel::config::mqtt::visualization::node_id" = "Nod-ID";
 "ui::panel::config::mqtt::visualization::not_loaded" = "MQTT är inte inläst.";
 "ui::panel::config::mqtt::visualization::not_supported" = "Denna version av Home Assistant har ännu inte stöd för MQTT mappning.";
 "ui::panel::config::mqtt::visualization::publish_topic" = "Publicerat ämne";
@@ -594,7 +594,7 @@
 "ui::panel::config::mqtt::visualization::source_discovery" = "Övrigt upptäckt";
 "ui::panel::config::mqtt::visualization::source_subentries" = "Lagt till i användargränssnittet";
 "ui::panel::config::mqtt::visualization::source_yaml" = "YAML";
-"ui::panel::config::mqtt::visualization::state" = "Ange";
+"ui::panel::config::mqtt::visualization::state" = "Tillstånd";
 "ui::panel::config::mqtt::visualization::subscribe_topic" = "Prenumererat ämne";
 "ui::panel::config::mqtt::visualization::toggle_tree_layout" = "Träd vy";
 "ui::panel::config::mqtt::visualization::topic_count" = "{count, plural,\
@@ -619,7 +619,7 @@
 "ui::panel::config::mqtt::visualization::topic_view::no_previous" = "Det finns inget tidigare meddelande att jämföra med.";
 "ui::panel::config::mqtt::visualization::topic_view::not_listening" = "Lyssnar inte";
 "ui::panel::config::mqtt::visualization::topic_view::payload" = "Nyttolast";
-"ui::panel::config::mqtt::visualization::topic_view::pretty_print" = "Format JSON";
+"ui::panel::config::mqtt::visualization::topic_view::pretty_print" = "Formatera JSON";
 "ui::panel::config::mqtt::visualization::topic_view::qos" = "QoS {qos}";
 "ui::panel::config::mqtt::visualization::topic_view::retained" = "Behållen";
 "ui::panel::config::mqtt::visualization::topic_view::unchanged" = "Nyttolasten ändrades inte.";
@@ -661,7 +661,7 @@
 "ui::panel::config::thread::change_channel_multiprotocol_enabled_text" = "När multiprotokoll är aktiverat på Thread-adaptern ändrar du kanalen via menyn för hårdvaruinställningar.";
 "ui::panel::config::thread::change_channel_multiprotocol_enabled_title" = "Thread-radion har multiprotokoll igång";
 "ui::panel::config::thread::change_channel_range" = "Kanalen måste vara i intervallet 11 till 26";
-"ui::panel::config::thread::change_channel_text" = "Startar ett kanalbyte för ditt Thread-nätverk. Detta är en avancerad operation som kan göra ditt Thread-nätverk ohanterbart om den nya kanalen är överbelastad. Beroende på de nuvarande inställningarna i nätverket, så kanske flera av dina enheter inte byter kanal och kan därför kräva en återanslutning innan de börjar fungera igen. Använd med försiktighet.";
+"ui::panel::config::thread::change_channel_text" = "Var försiktig när du byter kanal för ditt Thread-nätverk i Home Assistant. Vissa Thread-enheter kanske inte byter till den nya kanalen automatiskt. Om den nya kanalen är överbelastad kan dina Thread-enheter tidvis bli otillgängliga. Du kan behöva återansluta vissa enheter manuellt till Thread-nätverket innan de visas i Home Assistant igen. Åtgärden kan bara återställas genom att du byter kanal igen.";
 "ui::panel::config::thread::confirm_delete_dataset" = "Radera datamängden {name}?";
 "ui::panel::config::thread::confirm_delete_dataset_text" = "Detta nätverk kommer att tas bort från Home Assistant.";
 "ui::panel::config::thread::confirm_reset_border_router" = "Återställ gränsrouter?";
@@ -675,15 +675,15 @@
 "ui::panel::config::thread::my_network" = "Föredraget nätverk";
 "ui::panel::config::thread::network_info::active_dataset_tlvs" = "TLV:er för aktivt datamängd";
 "ui::panel::config::thread::network_info::channel" = "Kanal";
-"ui::panel::config::thread::network_info::dataset_id" = "Dataset ID";
+"ui::panel::config::thread::network_info::dataset_id" = "Datamängds-ID";
 "ui::panel::config::thread::network_info::description" = "Visa information om kanal och datamängd";
-"ui::panel::config::thread::network_info::extended_pan_id" = "Utökat PAN ID";
+"ui::panel::config::thread::network_info::extended_pan_id" = "Utökat PAN-ID";
 "ui::panel::config::thread::network_info::loading_otbr" = "Läser in information om gränsroutern…";
 "ui::panel::config::thread::network_info::nav_label" = "Nätverksinformation för {name}";
 "ui::panel::config::thread::network_info::network_name" = "Nätverksnamn";
 "ui::panel::config::thread::network_info::not_found" = "Nätverket hittades inte";
 "ui::panel::config::thread::network_info::otbr_url" = "URL för OpenThread-gränsrouter";
-"ui::panel::config::thread::network_info::pan_id" = "PAN ID";
+"ui::panel::config::thread::network_info::pan_id" = "PAN-ID";
 "ui::panel::config::thread::network_info::title" = "Nätverksinformation";
 "ui::panel::config::thread::no_border_routers" = "Inga gränsroutrar hittades";
 "ui::panel::config::thread::no_preferred_network" = "Du har inte ett föredraget nätverk ännu.";
@@ -696,10 +696,10 @@
 "ui::panel::config::thread::set_default_router" = "Använd router för Android + iOS-autentiseringsuppgifter";
 "ui::panel::config::thread::thread_network_delete_credentials" = "Radera autentiseringsuppgifter för Threadnätverk";
 "ui::panel::config::thread::thread_network_make_preferred" = "Gör till föredraget nätverk";
-"ui::panel::config::thread::thread_network_send_credentials_ha" = "Skicka inloggningsuppgifter till Home Assistant";
-"ui::panel::config::thread::thread_network_send_credentials_ha_description" = "Importera Thread nätverksuppgifter från din telefon till Home Assistant. Använd detta om du redan har ett Thread nätverk konfigurerat via en annan plattform, som Apple Home eller Google Home.";
-"ui::panel::config::thread::thread_network_send_credentials_phone" = "Skicka inloggningsuppgifter till telefonen";
-"ui::panel::config::thread::thread_network_send_credentials_phone_description" = "Dela dina Thread nätverksuppgifter med din telefon, så att den kan driftsätta nya Thread enheter direkt i ditt nätverk.";
+"ui::panel::config::thread::thread_network_send_credentials_ha" = "Skicka Thread-autentiseringsuppgifter till Home Assistant";
+"ui::panel::config::thread::thread_network_send_credentials_ha_description" = "Importera Thread-nätverkets autentiseringsuppgifter från din telefon till Home Assistant. Använd detta om du redan har konfigurerat ett Thread-nätverk via en annan plattform, till exempel Apple Home eller Google Home.";
+"ui::panel::config::thread::thread_network_send_credentials_phone" = "Skicka Thread-autentiseringsuppgifter till telefonen";
+"ui::panel::config::thread::thread_network_send_credentials_phone_description" = "Dela Thread-nätverkets autentiseringsuppgifter med din telefon så att den kan driftsätta nya Thread-enheter direkt i nätverket.";
 "ui::panel::config::zha::add_device" = "Lägg till enhet";
 "ui::panel::config::zha::add_device_page::discovered_text" = "Enheter visas här när de ansluter.";
 "ui::panel::config::zha::add_device_page::no_devices_found" = "Inga enheter anslöts. Se till att de är i parkopplingsläge och håll dem vakna medan nätverket är öppet för anslutning.";
@@ -710,7 +710,7 @@
 "ui::panel::config::zha::change_channel_dialog::change_channel" = "Ändra kanal";
 "ui::panel::config::zha::change_channel_dialog::channel_auto" = "Smart";
 "ui::panel::config::zha::change_channel_dialog::channel_has_been_changed" = "Nätverkskanal har ändrats";
-"ui::panel::config::zha::change_channel_dialog::description" = "Ändra bara din Zigbee kanal efter att du har minskat andra 2,4 GHz störningar, till exempel genom att använda en USB förlängningskabel och hålla koordinatorn borta från USB 3.0 enheter, SSDs, och närliggande Wi-Fi.";
+"ui::panel::config::zha::change_channel_dialog::description" = "Ändra bara Zigbee-kanalen när du har minskat andra störningar på 2,4 GHz, till exempel genom att använda en USB-förlängningskabel och hålla koordinatorn borta från USB 3.0-enheter, SSD-enheter och närliggande Wi-Fi-nätverk.";
 "ui::panel::config::zha::change_channel_dialog::devices_will_rejoin" = "Enheter kommer att återansluta till nätverket med tiden. Detta kan ta några minuter.";
 "ui::panel::config::zha::change_channel_dialog::migration_warning" = "Zigbee-kanalmigrering är experimentell och beror på enhetsstöd. Vissa enheter kanske inte migrerar. Det kan ta upp till en timme innan alla enheter som stöds har uppdaterats.";
 "ui::panel::config::zha::change_channel_dialog::migration_warning_title" = "Experimentell funktion";
@@ -787,8 +787,8 @@
 "ui::panel::config::zha::configuration_page::light_transitioning_flag_description" = "Håller ljusreglage på den valda nivån under ljusavmattning så att det inte hoppar runt";
 "ui::panel::config::zha::configuration_page::light_transitioning_flag_label" = "Förhindra att reglaget hoppar under övergångar";
 "ui::panel::config::zha::configuration_page::migrate_radio" = "Migrera adapter";
-"ui::panel::config::zha::configuration_page::migrate_radio_action" = "Flytta";
-"ui::panel::config::zha::configuration_page::migrate_radio_description" = "Flytta ditt Zigbee nätverk till en annan adapter";
+"ui::panel::config::zha::configuration_page::migrate_radio_action" = "Migrera";
+"ui::panel::config::zha::configuration_page::migrate_radio_description" = "Migrera Zigbee-nätverket till en annan adapter";
 "ui::panel::config::zha::configuration_page::my_network_title" = "Mitt nätverk";
 "ui::panel::config::zha::configuration_page::network_health_attention" = "{count, plural,\
   one {# enhet kräver}\
@@ -872,7 +872,7 @@
 "ui::panel::config::zha::groups::groups" = "Grupper";
 "ui::panel::config::zha::groups::load_failed" = "Ett okänt fel uppstod vid inläsning av grupper.";
 "ui::panel::config::zha::groups::members" = "Enheter";
-"ui::panel::config::zha::groups::no_associated_entities" = "Denna slutpunkt har inga associerade enheter";
+"ui::panel::config::zha::groups::no_associated_entities" = "Denna slutpunkt har inga associerade entiteter";
 "ui::panel::config::zha::groups::no_devices_found" = "Inga enheter hittades";
 "ui::panel::config::zha::groups::no_devices_to_add" = "Inga enheter att lägga till";
 "ui::panel::config::zha::groups::no_entities" = "Inga entiteter";
@@ -966,7 +966,7 @@
 "ui::panel::config::zwave_js::add_node::qr::manual::title" = "Ange QR-kod manuellt";
 "ui::panel::config::zwave_js::add_node::qr::other_add_options" = "Andra alternativ för att lägga till";
 "ui::panel::config::zwave_js::add_node::qr::scan_code" = "Skanna QR-kod";
-"ui::panel::config::zwave_js::add_node::qr::unsupported_code" = "Denna QR-kod stöds inte \"{code}\"";
+"ui::panel::config::zwave_js::add_node::qr::unsupported_code" = "Denna QR-kod stöds inte ”{code}”";
 "ui::panel::config::zwave_js::add_node::saving_device" = "Sparar enhet";
 "ui::panel::config::zwave_js::add_node::searching_devices" = "Söker efter enheter";
 "ui::panel::config::zwave_js::add_node::security_options" = "Säkerhetsalternativ";
@@ -1005,8 +1005,8 @@
 "ui::panel::config::zwave_js::common::remove_a_node" = "Ta bort en enhet";
 "ui::panel::config::zwave_js::common::remove_node" = "Ta bort främmande enhet";
 "ui::panel::config::zwave_js::common::source" = "Källa";
-"ui::panel::config::zwave_js::credentials::confirm_delete_all_users" = "Är du säker på att du vill ta bort alla användare? Alla inloggningsuppgifter kommer också att tas bort. Detta kan inte ångras.";
-"ui::panel::config::zwave_js::credentials::confirm_delete_user" = "Är du säker på att du vill ta bort användaren {name}? Alla inloggningsuppgifter för den här användaren kommer också att raderas.";
+"ui::panel::config::zwave_js::credentials::confirm_delete_all_users" = "Vill du verkligen radera alla användare? Alla autentiseringsuppgifter raderas också. Det går inte att ångra detta.";
+"ui::panel::config::zwave_js::credentials::confirm_delete_user" = "Vill du verkligen radera användaren {name}? Alla autentiseringsuppgifter för den här användaren raderas också.";
 "ui::panel::config::zwave_js::credentials::credential_data::password" = "Lösenord";
 "ui::panel::config::zwave_js::credentials::credential_data::pin_code" = "PIN-kod";
 "ui::panel::config::zwave_js::credentials::credential_data::placeholder" = "{min}-{max} tecken";
@@ -1016,21 +1016,21 @@
 "ui::panel::config::zwave_js::credentials::credential_types::pin_code" = "PIN-kod";
 "ui::panel::config::zwave_js::credentials::dialog_title" = "Hantera åtkomst";
 "ui::panel::config::zwave_js::credentials::errors::add_user_failed" = "Kunde inte lägga till användare. {message}.";
-"ui::panel::config::zwave_js::credentials::errors::credential_length" = "Autentiseringen måste vara {min}-{max} tecken.";
-"ui::panel::config::zwave_js::credentials::errors::credential_required" = "Ange ett autentiseringsuppgifter.";
+"ui::panel::config::zwave_js::credentials::errors::credential_length" = "Autentiseringsuppgiften måste vara {min}–{max} tecken lång.";
+"ui::panel::config::zwave_js::credentials::errors::credential_required" = "Ange värdet för en autentiseringsuppgift.";
 "ui::panel::config::zwave_js::credentials::errors::empty_response" = "Enheten returnerade inget svar. Försök igen.";
-"ui::panel::config::zwave_js::credentials::errors::load_failed" = "Misslyckades med att ladda inloggningsuppgifter";
+"ui::panel::config::zwave_js::credentials::errors::load_failed" = "Det gick inte att läsa in autentiseringsuppgifterna";
 "ui::panel::config::zwave_js::credentials::errors::name_required" = "Ange ett namn för den här användaren.";
 "ui::panel::config::zwave_js::credentials::errors::no_compatible_credential_types" = "Den här enheten har inte stöd för några autentiseringsuppgifter som kan hanteras här.";
 "ui::panel::config::zwave_js::credentials::errors::no_compatible_user_types" = "Den här enheten har inga användartyper som kan hanteras här. Nya användare kan inte läggas till.";
-"ui::panel::config::zwave_js::credentials::errors::no_user_management" = "Den här enheten stöder inte användarhantering. Användare och inloggningsuppgifter kan inte hanteras här.";
+"ui::panel::config::zwave_js::credentials::errors::no_user_management" = "Den här enheten stöder inte användarhantering. Användare och autentiseringsuppgifter kan inte hanteras här.";
 "ui::panel::config::zwave_js::credentials::errors::pin_digits_only" = "PIN-koden får endast innehålla siffror.";
 "ui::panel::config::zwave_js::credentials::errors::save_failed" = "Det gick inte att spara ändringarna";
 "ui::panel::config::zwave_js::credentials::manage" = "Hantera åtkomst";
 "ui::panel::config::zwave_js::credentials::users::add" = "Lägg till användare";
 "ui::panel::config::zwave_js::credentials::users::credential_count" = "{count, plural,\
-  one {# referens}\
-  other {# referenser}\
+  one {# autentiseringsuppgift}\
+  other {# autentiseringsuppgifter}\
 }";
 "ui::panel::config::zwave_js::credentials::users::delete" = "Ta bort användare";
 "ui::panel::config::zwave_js::credentials::users::delete_all" = "Ta bort alla användare";
@@ -1040,12 +1040,12 @@
 "ui::panel::config::zwave_js::credentials::users::title" = "Användare";
 "ui::panel::config::zwave_js::credentials::users::type" = "Typ";
 "ui::panel::config::zwave_js::credentials::users::unnamed_user" = "Användare {index}";
-"ui::panel::config::zwave_js::credentials::users::user_types::disposable::description" = "Kan öppnas en gång, inaktiveras efter första användningen";
-"ui::panel::config::zwave_js::credentials::users::user_types::disposable::label" = "Disponibel";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::description" = "Kan öppna låset en gång, därefter inaktiveras åtkomsten";
+"ui::panel::config::zwave_js::credentials::users::user_types::disposable::label" = "Engångsåtkomst";
 "ui::panel::config::zwave_js::credentials::users::user_types::duress::description" = "Kan öppna låset, men skickar ett larm till hubben";
-"ui::panel::config::zwave_js::credentials::users::user_types::duress::label" = "Tvinga";
-"ui::panel::config::zwave_js::credentials::users::user_types::expiring::description" = "Kan använda låset. Åtkomsten inaktiveras efter en viss tid vid första användningen.";
-"ui::panel::config::zwave_js::credentials::users::user_types::expiring::label" = "Upphör";
+"ui::panel::config::zwave_js::credentials::users::user_types::duress::label" = "Tvång";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::description" = "Kan använda låset. Åtkomsten inaktiveras en viss tid efter den första användningen.";
+"ui::panel::config::zwave_js::credentials::users::user_types::expiring::label" = "Tidsbegränsad åtkomst";
 "ui::panel::config::zwave_js::credentials::users::user_types::general::description" = "Kan hantera låset";
 "ui::panel::config::zwave_js::credentials::users::user_types::general::label" = "Allmänt";
 "ui::panel::config::zwave_js::credentials::users::user_types::non_access::description" = "Känns igen, men kan inte öppna låset (skickar endast händelser)";
@@ -1091,7 +1091,7 @@
 "ui::panel::config::zwave_js::dashboard::nvm_backup::download_backup_description" = "Skapa och ladda ner en säkerhetskopia av din Z-Wave-adapter";
 "ui::panel::config::zwave_js::dashboard::nvm_backup::migrate" = "Migrera adapter";
 "ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_action" = "Migrera";
-"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_description" = "Flytta ditt Z-Wave nätverk till en annan adapter";
+"ui::panel::config::zwave_js::dashboard::nvm_backup::migrate_description" = "Flytta ditt Z-Wave-nätverk till en annan adapter";
 "ui::panel::config::zwave_js::dashboard::nvm_backup::restore_action" = "Återställ";
 "ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup" = "Återställ från säkerhetskopia";
 "ui::panel::config::zwave_js::dashboard::nvm_backup::restore_backup_description" = "Återställ en tidigare nedladdad säkerhetskopia till din Z-Wave-adapter";
@@ -1107,7 +1107,7 @@
   }";
 "ui::panel::config::zwave_js::dashboard::provisioned_devices" = "Etablerade enheter";
 "ui::panel::config::zwave_js::dashboard::rebuild_routes_action" = "Återuppbygg";
-"ui::panel::config::zwave_js::dashboard::rebuild_routes_description" = "Ombyggnad av rutter skapar tung trafik och kan försämra prestandan i minuter till timmar";
+"ui::panel::config::zwave_js::dashboard::rebuild_routes_description" = "Ombyggnad av rutterna ger upphov till omfattande trafik och kan försämra prestandan i allt från minuter till timmar";
 "ui::panel::config::zwave_js::dashboard::remove_node_action" = "Ta bort";
 "ui::panel::config::zwave_js::dashboard::remove_node_description" = "Användbart när en enhet har fastnat i ett annat nätverk och måste exkluderas innan den kan inkluderas igen.";
 "ui::panel::config::zwave_js::dashboard::rf_region" = "Radiofrekvensregion";
@@ -1135,7 +1135,7 @@
 "ui::panel::config::zwave_js::dashboard::statistics::title" = "Statistik för adapter";
 "ui::panel::config::zwave_js::dashboard::statistics_description" = "Visa statistik för adapter och nätverkskommunikation";
 "ui::panel::config::zwave_js::dashboard::visualization_description" = "Visualisera nätverkstopologin och enhetsanslutningarna";
-"ui::panel::config::zwave_js::device_info::custom_device_config" = "Den här enheten använder en anpassad enhetskonfigureringsfil som inte tillhandahålls av Z-Wave JS. Om du vill använda den standardkonfigurering för enheten som tillhandahålls av Z-Wave JS måste du ta bort den anpassade enhetskonfigureringssfilen från mappen som Z-Wave JS läser från.";
+"ui::panel::config::zwave_js::device_info::custom_device_config" = "Den här enheten använder en anpassad enhetskonfigurationsfil som inte tillhandahålls av Z-Wave JS. Om du vill använda standardkonfigurationsfilen för enheten från Z-Wave JS måste du ta bort den anpassade filen från mappen som Z-Wave JS läser från.";
 "ui::panel::config::zwave_js::device_info::device_config" = "Konfigurera";
 "ui::panel::config::zwave_js::device_info::hard_reset_controller" = "Fabriksåterställning";
 "ui::panel::config::zwave_js::device_info::highest_security" = "Högsta säkerhet";
@@ -1229,8 +1229,8 @@
 "ui::panel::config::zwave_js::picker::title" = "Välj Z-Wave-nätverk";
 "ui::panel::config::zwave_js::provisioned::active" = "Aktiv";
 "ui::panel::config::zwave_js::provisioned::caption" = "Provisionerade enheter";
-"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text" = "Den här enheten kommer att tas bort permanent från ditt Z-Wave nätverk.";
-"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text_included" = "Den här enheten kommer att tas bort permanent från Home Assistant och ditt Z-Wave nätverk.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text" = "Den här enheten kommer att tas bort permanent från ditt Z-Wave-nätverk.";
+"ui::panel::config::zwave_js::provisioned::confirm_unprovision_text_included" = "Den här enheten kommer att tas bort permanent från Home Assistant och ditt Z-Wave-nätverk.";
 "ui::panel::config::zwave_js::provisioned::confirm_unprovision_title" = "Ta bort enhet?";
 "ui::panel::config::zwave_js::provisioned::dsk" = "DSK";
 "ui::panel::config::zwave_js::provisioned::included" = "Inkluderad";
@@ -1289,7 +1289,7 @@
 "ui::panel::config::zwave_js::remove_node::exclusion_failed" = "Ett fel uppstod. Kontrollera loggarna för mer information.";
 "ui::panel::config::zwave_js::remove_node::exclusion_finished" = "Enheten {id} har tagits bort från ditt Z-Wave-nätverk.";
 "ui::panel::config::zwave_js::remove_node::exclusion_intro" = "Användbart när en enhet har fastnat i ett annat nätverk och måste exkluderas innan den kan inkluderas igen.";
-"ui::panel::config::zwave_js::remove_node::failed_node_intro" = "{name} inte kan ansluta till ditt Z-Wave nätverk. Home Assistant kan tvångsavlägsna en enhet åt dig. När du har tagit bort den kan du behöva fabriksåterställa din enhet.";
+"ui::panel::config::zwave_js::remove_node::failed_node_intro" = "{name} kan inte ansluta till ditt Z-Wave-nätverk. Home Assistant kan ta bort en enhet med tvång åt dig. När du har tagit bort den kan du behöva fabriksåterställa din enhet.";
 "ui::panel::config::zwave_js::remove_node::follow_device_instructions" = "Följ anvisningarna som medföljde din enhet.";
 "ui::panel::config::zwave_js::remove_node::introduction" = "Det finns två sätt att ta bort en enhet från ditt Z-Wave-nätverk beroende på enhetens tillstånd. Om enheten fungerar kan du ta bort den genom att följa instruktionerna som medföljde enheten för att försätta den i undantagsläge. Om enheten är otillgänglig kan du tvinga borttagning av den från nätverket.";
 "ui::panel::config::zwave_js::remove_node::menu_exclude_device" = "Ta bort en fungerande enhet";
