@@ -2812,6 +2812,17 @@ public enum L10n {
     }
   }
 
+  public enum DashboardPreview {
+    /// Show a dashboard image saved on this device within the last 24 hours while connecting. Camera images and other private details can appear before sign-in. Local HTTP is unencrypted and may work on any Wi-Fi if no home network is set.
+    public static var details: String { return L10n.tr("Localizable", "dashboard_preview.details") }
+    /// Dismiss the preview to see the connection screen.
+    public static var dismiss: String { return L10n.tr("Localizable", "dashboard_preview.dismiss") }
+    /// Preview
+    public static var label: String { return L10n.tr("Localizable", "dashboard_preview.label") }
+    /// Dashboard preview
+    public static var title: String { return L10n.tr("Localizable", "dashboard_preview.title") }
+  }
+
   public enum Database {
     public enum Problem {
       /// Delete Database & Quit App
@@ -8355,17 +8366,6 @@ public enum L10n {
       /// Settings
       public static var header: String { return L10n.tr("Localizable", "notifications_configurator.settings.header") }
     }
-  }
-
-  public enum OfflineDashboard {
-    /// Save a picture of the visible dashboard, including custom cards and camera images, on this device for up to 24 hours. It may appear before sign-in. Local HTTP is unencrypted and may work on any Wi-Fi if no home network is set.
-    public static var details: String { return L10n.tr("Localizable", "offline_dashboard.details") }
-    /// Show connection options
-    public static var options: String { return L10n.tr("Localizable", "offline_dashboard.options") }
-    /// Offline
-    public static var saved: String { return L10n.tr("Localizable", "offline_dashboard.saved") }
-    /// Offline dashboard summary
-    public static var title: String { return L10n.tr("Localizable", "offline_dashboard.title") }
   }
 
   public enum OhfBranding {

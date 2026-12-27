@@ -13,17 +13,19 @@ final class WebFrontendOverlayState: ObservableObject {
     /// Non-nil while the disconnected/unauthenticated empty state should be shown.
     @Published var emptyState: EmptyStateContent?
 
-    @Published var offlineDashboard: OfflineDashboard.Entry?
+    @Published var dashboardPreview: DashboardPreviewStore.Preview?
     var dashboardRequestURL: URL?
-    var dashboardImage: UIImage?
-    var offlineRead: Task<Void, Never>?
+    var dashboardRead: Task<Void, Never>?
+
+    func cancelDashboardRead() {
+        dashboardRead?.cancel()
+        dashboardRead = nil
+        dashboardRequestURL = nil
+    }
 
     func resetDashboard() {
-        offlineRead?.cancel()
-        offlineRead = nil
-        dashboardImage = nil
-        dashboardRequestURL = nil
-        if offlineDashboard != nil { offlineDashboard = nil }
+        cancelDashboardRead()
+        if dashboardPreview != nil { dashboardPreview = nil }
     }
 
     @Published var isLoading = false

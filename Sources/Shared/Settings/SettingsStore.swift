@@ -307,14 +307,15 @@ public class SettingsStore {
     }
 
     #if os(iOS)
-    public static let offlineDashboardSettingDidChange = Notification.Name("OfflineDashboardSettingDidChange")
+    public static let dashboardPreviewSettingDidChange = Notification.Name("DashboardPreviewSettingDidChange")
 
-    public var offlineDashboardEnabled: Bool {
+    // Keep the opt-in from earlier preview builds. New installs start with it off.
+    public var dashboardPreviewEnabled: Bool {
         get { prefs.bool(forKey: "offlineDashboardPreviewEnabled") }
         set {
             prefs.set(newValue, forKey: "offlineDashboardPreviewEnabled")
-            if !newValue { OfflineDashboard.Store.clear() }
-            NotificationCenter.default.post(name: Self.offlineDashboardSettingDidChange, object: nil)
+            if !newValue { DashboardPreviewStore.clear() }
+            NotificationCenter.default.post(name: Self.dashboardPreviewSettingDidChange, object: nil)
         }
     }
     #endif

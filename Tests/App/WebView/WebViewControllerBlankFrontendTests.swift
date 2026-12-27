@@ -37,7 +37,7 @@ final class WebViewControllerBlankFrontendTests: XCTestCase {
 
         let hasRendered = await sut.hasRenderedFrontend()
 
-        XCTAssertFalse(hasRendered)
+        XCTAssertEqual(hasRendered, false)
     }
 
     func testRenderProbeReportsRenderedForAPageWithContent() async throws {
@@ -48,7 +48,7 @@ final class WebViewControllerBlankFrontendTests: XCTestCase {
 
         let hasRendered = await sut.hasRenderedFrontend()
 
-        XCTAssertTrue(hasRendered)
+        XCTAssertEqual(hasRendered, true)
     }
 
     func testRenderProbeReportsNothingRenderedForAnEmptyPage() async throws {
@@ -59,7 +59,7 @@ final class WebViewControllerBlankFrontendTests: XCTestCase {
 
         let hasRendered = await sut.hasRenderedFrontend()
 
-        XCTAssertFalse(hasRendered)
+        XCTAssertEqual(hasRendered, false)
     }
 
     func testRenderProbeUsesTheInjectedCheckWhenThereIsOne() async {
@@ -68,7 +68,7 @@ final class WebViewControllerBlankFrontendTests: XCTestCase {
 
         let hasRendered = await sut.hasRenderedFrontend()
 
-        XCTAssertTrue(hasRendered)
+        XCTAssertEqual(hasRendered, true)
     }
 
     func testRecoveringABlankFrontendCleansItsCacheBeforeReloading() {

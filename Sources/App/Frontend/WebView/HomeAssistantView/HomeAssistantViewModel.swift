@@ -70,6 +70,7 @@ final class HomeAssistantViewModel: ObservableObject {
     // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
     // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
     private var loaderCycleID = UUID()
+    private(set) var dashboardPreviewDeadline = Date.distantPast
     private var loaderMinimumDurationTask: Task<Void, Never>?
     private var loaderWatchdogTask: Task<Void, Never>?
 
@@ -412,12 +413,13 @@ final class HomeAssistantViewModel: ObservableObject {
 
     private func bindOverlayState() {
         // The loader may be unmounted or switching between the saved and live views when a
-        // logout arrives. Invalidate the summary and any pending read for the whole session.
-        NotificationCenter.default.publisher(for: OfflineDashboard.Store.cleared)
+        // logout arrives. Invalidate the preview and any pending read for the whole session.
+        NotificationCenter.default.publisher(for: DashboardPreviewStore.cleared)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] notification in
                 guard let self else { return }
                 if let id = notification.object as? String, id != server.identifier.rawValue { return }
+                webViewController?.cancelDashboardCapture()
                 overlayState.resetDashboard()
             }
             .store(in: &cancellables)
@@ -478,6 +480,9 @@ final class HomeAssistantViewModel: ObservableObject {
             isWebViewCoveredByStandBy = true
         }
         loaderMinimumDurationElapsed = false
+        // Keep the original deadline when a rotation or window resize replaces the picture.
+        // Settings on the underlying connection screen becomes available at five seconds.
+        dashboardPreviewDeadline = Current.date().addingTimeInterval(5)
         overlayState.connectionState = .unknown
         loaderCycleID = cycleID
         // Weak, like the two tasks below: holding the model would keep it, and the controller it still
@@ -499,11 +504,14 @@ final class HomeAssistantViewModel: ObservableObject {
         connectionState: FrontEndConnectionState? = nil,
         hasEmptyState: Bool? = nil
     ) {
-        // The summary already shows useful content. Hand off as soon as the live panel is ready.
-        if overlayState.offlineDashboard != nil, connectionState == .loaded {
+        // Never delay an error or the hand-off to a usable panel for a decorative loader.
+        let needsRecovery = hasEmptyState == true || connectionState == .authInvalid
+        if overlayState.dashboardPreview != nil || overlayState.dashboardRead != nil,
+           needsRecovery || connectionState.map(didReachLoaderReadyState) == true {
             loaderMinimumDurationTask?.cancel()
             loaderMinimumDurationElapsed = true
         }
+        if needsRecovery { overlayState.resetDashboard() }
         guard isFullScreenLoaderMounted, loaderMinimumDurationElapsed else { return }
 
         if hasEmptyState ?? (overlayState.emptyState != nil) {
@@ -517,6 +525,8 @@ final class HomeAssistantViewModel: ObservableObject {
         guard isFullScreenLoaderVisible,
               didReachLoaderReadyState(connectionState ?? overlayState.connectionState) else { return }
 
+        // A late disk read must not cover an already visible frontend.
+        overlayState.cancelDashboardRead()
         let finishingCycleID = loaderCycleID
         isWebViewCoveredByStandBy = false
         withAnimation(DesignSystem.Animation.default) {
@@ -561,8 +571,14 @@ final class HomeAssistantViewModel: ObservableObject {
 
         let hasRendered = await webViewController.hasRenderedFrontend()
 
-        guard loaderCycleID == cycleID, isFullScreenLoaderMounted, isFullScreenLoaderVisible,
+        guard !Task.isCancelled, loaderCycleID == cycleID, isFullScreenLoaderMounted, isFullScreenLoaderVisible,
               overlayState.emptyState == nil, !overlayState.showsNoActiveURL else { return }
+        guard let hasRendered else {
+            // A stalled process tells us nothing about the document. Offer a retry
+            // without discarding the user's restored path or clearing the asset cache.
+            webViewController.showBlankFrontendEmptyState()
+            return
+        }
         guard !hasRendered else {
             webViewController.resetBlankFrontendRecovery()
             dismissStandByView()

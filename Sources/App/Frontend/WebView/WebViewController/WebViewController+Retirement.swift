@@ -15,8 +15,7 @@ extension WebViewController {
     func retireFrontend() {
         guard !isRetired else { return }
         isRetired = true
-        dashboardCaptureTask?.cancel()
-        dashboardCaptureTask = nil
+        cancelDashboardCapture()
         overlayState?.resetDashboard()
         Current.Log.info("Retiring the frontend of \(server.identifier.rawValue)")
 

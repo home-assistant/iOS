@@ -19,6 +19,7 @@ struct GeneralSettingsViewTests {
     @Test func searchIndexesRememberLastPageWhereTheToggleShows() {
         let titles = GeneralSettingsView.settingsSearchEntries.map(\.title)
         #expect(titles.contains(L10n.SettingsDetails.General.Restoration.title) == !Current.isCatalyst)
+        #expect(titles.contains(L10n.DashboardPreview.title) == !Current.isCatalyst)
     }
 
     @Test func dashboardSwitchEnablesAndDisablesSavedPreviews() async throws {
@@ -33,19 +34,32 @@ struct GeneralSettingsViewTests {
         // Without HTTP servers there is no Enhanced Security section after the page settings.
         Current.servers = FakeServerManager()
         store.prefs.removeObject(forKey: key)
-        #expect(!store.offlineDashboardEnabled)
+        #expect(!store.dashboardPreviewEnabled)
+        let otherWindow = await SwiftUIScreenDriver.show(GeneralSettingsView())
+        defer { otherWindow.close() }
+        let otherRow = try #require(otherWindow.rows.last)
         for enabled in [true, false] {
-            // Reopen the screen so each switch reads back the persisted setting.
-            let driver = await SwiftUIScreenDriver.show(GeneralSettingsView(), size: CGSize(width: 430, height: 3000))
+            // Reopen the screen and reach the switch by scrolling, as on a phone.
+            let driver = await SwiftUIScreenDriver.show(GeneralSettingsView(), size: CGSize(width: 390, height: 540))
             defer { driver.close() }
+            let list = try #require(driver.list)
             let row = try #require(driver.rows.last)
-            let cell = try #require(driver.list?.cellForItem(at: row))
+            list.scrollToItem(at: row, at: .centeredVertically, animated: false)
+            await driver.settle()
+            let offset = list.contentOffset.y
+            let cell = try #require(list.cellForItem(at: row))
             let toggle = try #require(driver.views(of: UISwitch.self, in: cell).first)
             #expect(toggle.isOn == !enabled)
             toggle.setOn(enabled, animated: false)
             toggle.sendActions(for: .valueChanged)
             await driver.settle()
-            #expect(store.offlineDashboardEnabled == enabled)
+            #expect(store.dashboardPreviewEnabled == enabled)
+            #expect(driver.list === list)
+            #expect(abs(list.contentOffset.y - offset) < 1)
+            #expect(list.indexPathsForVisibleItems.contains(row))
+            await otherWindow.settle()
+            let otherCell = try #require(otherWindow.list?.cellForItem(at: otherRow))
+            #expect(otherWindow.views(of: UISwitch.self, in: otherCell).first?.isOn == enabled)
         }
     }
 
@@ -82,21 +96,30 @@ struct GeneralSettingsViewTests {
         prefs.set(OpenInBrowser.Firefox.rawValue, forKey: keys.openInBrowser.rawValue)
         prefs.set(false, forKey: keys.openInPrivateTab.rawValue)
 
-        let driver = await SwiftUIScreenDriver.show(GeneralSettingsView())
-        defer { driver.close() }
-
-        // Each switch redraws the whole screen, so they are looked up again before every flip.
-        let pinch = store.pinchToZoom
-        let count = driver.views(of: UISwitch.self, in: driver.topView).count
-        #expect(count >= 6)
-        for index in 0 ..< count {
-            let switches = driver.views(of: UISwitch.self, in: driver.topView)
-            guard index < switches.count else { break }
-            switches[index].setOn(!switches[index].isOn, animated: false)
-            switches[index].sendActions(for: .valueChanged)
+        // A switch redraws the entire list. Take the rows from one stable layout
+        // and reopen it for each change, as for the pickers below.
+        let preview = store.dashboardPreviewEnabled
+        let initial = await SwiftUIScreenDriver.show(GeneralSettingsView())
+        let rows = initial.rows.filter { row in
+            guard let cell = initial.list?.cellForItem(at: row) else { return false }
+            return !initial.views(of: UISwitch.self, in: cell).isEmpty
+        }
+        initial.close()
+        #expect(rows.count >= 7)
+        for row in rows {
+            let driver = await SwiftUIScreenDriver.show(GeneralSettingsView())
+            defer { driver.close() }
+            let cell = try #require(driver.list?.cellForItem(at: row))
+            let toggle = try #require(driver.views(of: UISwitch.self, in: cell).first)
+            toggle.setOn(!toggle.isOn, animated: false)
+            toggle.sendActions(for: .valueChanged)
             await driver.settle()
         }
-        #expect(store.pinchToZoom != pinch)
+        #expect(store.pinchToZoom != saved.pinchToZoom)
+        #expect(store.restoreLastURL != saved.restoreLastURL)
+        #expect(store.fullScreen != saved.fullScreen)
+        #expect(store.refreshWebViewAfterInactive != saved.refresh)
+        #expect(store.dashboardPreviewEnabled != preview)
         #expect(prefs.bool(forKey: keys.openInPrivateTab.rawValue))
     }
 

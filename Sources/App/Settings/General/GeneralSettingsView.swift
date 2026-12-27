@@ -10,6 +10,7 @@ enum GeneralSettingsUserDefaultKey: String {
 struct GeneralSettingsView: View {
     /// Helper variable to force redraw view
     @State private var redrawHelper: UUID = .init()
+    @State private var dashboardPreviewEnabled = Current.settingsStore.dashboardPreviewEnabled
 
     var body: some View {
         List {
@@ -47,16 +48,18 @@ struct GeneralSettingsView: View {
                 fullScreen
                 refreshAfterInactive
                 rememberLastPage
-                if !Current.isCatalyst {
-                    Toggle(isOn: .init(get: {
-                        Current.settingsStore.offlineDashboardEnabled
+            }
+
+            if !Current.isCatalyst {
+                Section {
+                    Toggle(L10n.DashboardPreview.title, isOn: .init(get: {
+                        dashboardPreviewEnabled
                     }, set: { enabled in
-                        Current.settingsStore.offlineDashboardEnabled = enabled
-                        redrawView()
-                    })) {
-                        Text(L10n.OfflineDashboard.title)
-                        Text(L10n.OfflineDashboard.details).font(.footnote)
-                    }
+                        Current.settingsStore.dashboardPreviewEnabled = enabled
+                    }))
+                } footer: {
+                    Text(L10n.DashboardPreview.details)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -64,6 +67,10 @@ struct GeneralSettingsView: View {
         }
         .id(redrawHelper)
         .listTopContentMargin()
+        // Keep open settings windows in sync without replacing the list and losing its scroll position.
+        .onReceive(NotificationCenter.default.publisher(for: SettingsStore.dashboardPreviewSettingDidChange)) { _ in
+            dashboardPreviewEnabled = Current.settingsStore.dashboardPreviewEnabled
+        }
     }
 
     @ViewBuilder
@@ -324,7 +331,7 @@ extension GeneralSettingsView: SettingsScreenSearchable {
         ]
         if !Current.isCatalyst {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.Restoration.title))
-            entries.append(SettingsSearchEntry(L10n.OfflineDashboard.title))
+            entries.append(SettingsSearchEntry(L10n.DashboardPreview.title))
         }
         return entries
     }

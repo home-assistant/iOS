@@ -344,32 +344,62 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertTrue(sut.isFullScreenLoaderVisible)
     }
 
-    func testPreviewRetryAndConnectionOptionsAreSeparateActions() async throws {
-        let server = Server.fake()
-        let model = HomeAssistantViewModel(server: server)
-        let state = model.overlayState
-        let size = CGSize(width: 390, height: 844)
-        var retries = 0
-        state.dashboardImage = UIGraphicsImageRenderer(size: size).image { _ in }
-        state.offlineDashboard = .example
-        model.loaderMinimumDurationElapsed = true
-        state.emptyState = emptyStateContent(server: server) { retries += 1 }
+    private func preview(size: CGSize = CGSize(width: 390, height: 844)) -> DashboardPreviewStore.Preview {
+        let image = UIGraphicsImageRenderer(size: size).image { _ in }
+        return .init(image: image, savedAt: Date(), windowSize: size)
+    }
+
+    func testDismissingPreviewRevealsTheSameLoader() async throws {
+        let model = HomeAssistantViewModel(server: .fake())
+        model.overlayState.dashboardPreview = preview()
         let driver = await SwiftUIScreenDriver.show(
             FrontendStandByLayer(viewModel: model),
-            size: size,
+            size: CGSize(width: 390, height: 844),
             inNavigationStack: false
         )
         defer { driver.close() }
         let labels = await driver.accessibilityLabels()
-        let indicator = try XCTUnwrap(labels.first { $0.contains(L10n.OfflineDashboard.saved) }, "\(labels)")
+        let indicator = try XCTUnwrap(labels.first { $0.contains(L10n.DashboardPreview.label) }, "\(labels)")
+        await driver.tapButton(titled: indicator)
+        XCTAssertNil(model.overlayState.dashboardPreview)
+        XCTAssertTrue(model.isFullScreenLoaderVisible)
+    }
+
+    func testAPreviewNeverHidesTheConnectionErrorOrItsRetryButton() async throws {
+        let model = HomeAssistantViewModel(server: .fake())
+        var retries = 0
+        model.overlayState.dashboardPreview = preview()
+        model.overlayState.emptyState = emptyStateContent(server: model.server) { retries += 1 }
+        XCTAssertNil(model.overlayState.dashboardPreview)
+        XCTAssertNotNil(model.displayedEmptyState)
+        let driver = await SwiftUIScreenDriver.show(
+            FrontendStandByLayer(viewModel: model),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
         await driver.tapButton(titled: L10n.WebView.EmptyState.retryButton)
         XCTAssertEqual(retries, 1)
-        XCTAssertNotNil(state.offlineDashboard)
-        await driver.tapButton(titled: indicator)
-        XCTAssertNil(state.offlineDashboard)
-        XCTAssertNil(state.dashboardImage)
-        XCTAssertNotNil(state.emptyState)
-        XCTAssertEqual(retries, 1)
+    }
+
+    func testOlderServerCanHandOffFromPreviewOnConnected() {
+        let model = HomeAssistantViewModel(server: server(version: Version(major: 2026, minor: 7, patch: 0)))
+        model.overlayState.dashboardPreview = preview()
+        model.overlayState.connectionState = .connected
+        XCTAssertFalse(model.isFullScreenLoaderVisible)
+    }
+
+    func testLatePreviewReadIsCancelledWhenTheLoaderFades() {
+        let model = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus))
+        let task = Task<Void, Never> { try? await Task.sleep(for: .seconds(30)) }
+        defer { task.cancel() }
+        model.overlayState.dashboardRead = task
+        model.overlayState.connectionState = .connected
+        XCTAssertFalse(task.isCancelled)
+        model.overlayState.connectionState = .loaded
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertFalse(model.isFullScreenLoaderVisible)
+        XCTAssertNil(model.overlayState.dashboardRead)
     }
 
     func testMismatchedPreviewLeavesStandByGesturesAvailable() async throws {
@@ -380,8 +410,7 @@ final class HomeAssistantViewTests: XCTestCase {
         controller.webViewGestureHandler.webView = web
         model.webViewController = controller
         let portrait = CGSize(width: 390, height: 844)
-        model.overlayState.dashboardImage = UIGraphicsImageRenderer(size: portrait).image { _ in }
-        model.overlayState.offlineDashboard = .example
+        model.overlayState.dashboardPreview = preview(size: portrait)
         let driver = await SwiftUIScreenDriver.show(
             FrontendStandByLayer(viewModel: model),
             size: CGSize(width: 844, height: 390),
@@ -398,7 +427,7 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertTrue(web.openInBrowserCalled)
     }
 
-    func testMountedHomeClearsOnlyItsOwnOfflineSummary() async throws {
+    func testMountedHomeClearsOnlyItsOwnDashboardPreview() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let server = Server.fake()
         let overlay = WebFrontendOverlayState()
@@ -413,19 +442,19 @@ final class HomeAssistantViewTests: XCTestCase {
             window.rootViewController = nil
         }
         host.view.layoutIfNeeded()
-        overlay.offlineDashboard = .example
+        overlay.dashboardPreview = preview()
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
-        OfflineDashboard.Store.clear(serverID: "another-server")
+        DashboardPreviewStore.clear(serverID: "another-server")
         await drainDashboardNotifications()
-        XCTAssertNotNil(overlay.offlineDashboard)
-        OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
+        XCTAssertNotNil(overlay.dashboardPreview)
+        DashboardPreviewStore.clear(serverID: server.identifier.rawValue)
         await drainDashboardNotifications()
-        XCTAssertNil(overlay.offlineDashboard)
+        XCTAssertNil(overlay.dashboardPreview)
         host.view.layoutIfNeeded()
     }
 
-    func testResetCancelsPendingOfflineReadEvenWithoutMountedLoader() async {
+    func testResetCancelsPendingDashboardReadEvenWithoutMountedLoader() async {
         let overlay = WebFrontendOverlayState()
         let model = HomeAssistantViewModel(server: Server.fake(), overlayState: overlay)
         let task = Task<Void, Never> { try? await Task.sleep(nanoseconds: 30_000_000_000) }
@@ -433,13 +462,13 @@ final class HomeAssistantViewTests: XCTestCase {
             task.cancel()
             withExtendedLifetime(model) {}
         }
-        overlay.offlineRead = task
-        overlay.offlineDashboard = .example
-        OfflineDashboard.Store.clear()
+        overlay.dashboardRead = task
+        overlay.dashboardPreview = preview()
+        DashboardPreviewStore.clear()
         await drainDashboardNotifications()
         XCTAssertTrue(task.isCancelled)
-        XCTAssertNil(overlay.offlineDashboard)
-        XCTAssertNil(overlay.offlineRead)
+        XCTAssertNil(overlay.dashboardPreview)
+        XCTAssertNil(overlay.dashboardRead)
     }
 
     // Wait for the delivery queued by Combine, independent of simulator load and frame rate.
@@ -449,10 +478,10 @@ final class HomeAssistantViewTests: XCTestCase {
         }
     }
 
-    func testOfflineSummarySkipsMinimumWaitOnlyAfterThePanelIsReady() {
+    func testDashboardPreviewSkipsMinimumWaitOnlyAfterThePanelIsReady() {
         let state = WebFrontendOverlayState()
         let model = HomeAssistantViewModel(server: server(version: .frontendLoadedExternalBus), overlayState: state)
-        state.offlineDashboard = .example
+        state.dashboardPreview = preview()
         state.connectionState = .connected
         XCTAssertTrue(model.isFullScreenLoaderVisible)
         XCTAssertFalse(model.loaderMinimumDurationElapsed)
@@ -815,6 +844,28 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertNil(sut.initialPath)
         XCTAssertTrue(sut.isFullScreenLoaderMounted)
         XCTAssertTrue(sut.shouldShowStandByView)
+    }
+
+    func testWatchdogOffersRetryWithoutDiscardingThePathWhenWebKitDoesNotReply() async {
+        let overlay = WebFrontendOverlayState()
+        let model = HomeAssistantViewModel(
+            server: server(version: .frontendLoadedExternalBus),
+            initialPath: "/lovelace/0",
+            overlayState: overlay
+        )
+        model.loaderWatchdogTimeout = .milliseconds(20)
+        let controller = webViewController(overlayState: overlay, hasRenderedFrontend: false)
+        controller.hasRenderedFrontendCheck = { _ in }
+        model.webViewController = controller
+        overlay.isLoading = true
+        overlay.dashboardPreview = preview()
+        overlay.isLoading = false
+
+        await waitUntil { overlay.emptyState != nil }
+        XCTAssertEqual(model.initialPath, "/lovelace/0")
+        XCTAssertEqual(controller.blankFrontendRecoveryAttempts, 0)
+        XCTAssertEqual(overlay.emptyState?.style, .disconnected)
+        XCTAssertNil(overlay.dashboardPreview)
     }
 
     func testWatchdogShowsTheEmptyStateWhenABlankPageIsBeyondRecovery() async {

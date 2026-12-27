@@ -92,6 +92,7 @@ extension WebViewController {
         guard onscreenEntityId == entityId else { return }
         onscreenEntityId = nil
         updateOnscreenContent()
+        scheduleDashboardCapture()
     }
 
     /// A new document means any dialog that was up is gone, and the frontend is in no position to say

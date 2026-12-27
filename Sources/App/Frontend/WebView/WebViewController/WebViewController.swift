@@ -74,16 +74,17 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     var dashboardViewport: CGSize = .zero
+    var dashboardInsets: UIEdgeInsets = .zero
     var dashboardCaptureTask: Task<Void, Never>?
 
     var connectionState: FrontEndConnectionState = .unknown {
         didSet {
-            if oldValue.isReadyForDisplay != connectionState.isReadyForDisplay {
+            if oldValue.isReadyForDisplay != connectionState.isReadyForDisplay || connectionState == .loaded {
                 scheduleDashboardCapture()
             }
             if connectionState == .authInvalid {
                 overlayState?.resetDashboard()
-                OfflineDashboard.Store.clear(serverID: server.identifier.rawValue)
+                DashboardPreviewStore.clear(serverID: server.identifier.rawValue)
             }
         }
     }
@@ -465,7 +466,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(scheduleDashboardCapture),
-            name: SettingsStore.offlineDashboardSettingDidChange,
+            name: SettingsStore.dashboardPreviewSettingDidChange,
             object: nil
         )
         updateWebViewSettings(reason: .initial)
@@ -483,8 +484,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        updateDashboardViewport()
         updateWindowControlsInset()
+        updateDashboardViewport()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -521,6 +522,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        cancelDashboardCapture()
         userActivity?.resignCurrent()
     }
 

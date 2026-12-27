@@ -102,6 +102,7 @@ extension WebViewController {
         Current.Log.verbose("Reload webView requested")
         markDisconnectedForHardReload()
         webView.reload()
+        restoreDashboardPreview(for: webView.url)
     }
 
     func showSettingsViewController() {

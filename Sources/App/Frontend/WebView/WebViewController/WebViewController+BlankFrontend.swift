@@ -8,10 +8,11 @@ extension WebViewController {
     static let blankPageURLString = "about:blank"
     static let maximumBlankFrontendRecoveryAttempts = 1
 
-    func hasRenderedFrontend() async -> Bool {
+    /// A missing reply is different from confirmation that the page is blank.
+    func hasRenderedFrontend() async -> Bool? {
         if let hasRenderedFrontendCheck {
-            return await withCheckedContinuation { continuation in
-                hasRenderedFrontendCheck { continuation.resume(returning: $0) }
+            return await Self.webKitReply { reply in
+                hasRenderedFrontendCheck { reply($0) }
             }
         }
 
@@ -19,9 +20,9 @@ extension WebViewController {
             return false
         }
 
-        return await withCheckedContinuation { continuation in
+        return await Self.webKitReply { reply in
             webView.evaluateJavaScript(WebViewJavascriptCommands.frontendRenderedProbe) { result, error in
-                continuation.resume(returning: Self.hasRenderedFrontend(probeResult: result, error: error))
+                reply(Self.hasRenderedFrontend(probeResult: result, error: error))
             }
         }
     }

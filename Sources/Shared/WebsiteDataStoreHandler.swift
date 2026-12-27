@@ -40,7 +40,7 @@ final class WebsiteDataStoreHandler: WebsiteDataStoreHandlerProtocol {
         Self.onMainThread {
             #if os(iOS)
             if dataTypes == WKWebsiteDataStore.allWebsiteDataTypes() {
-                OfflineDashboard.Store.clear()
+                DashboardPreviewStore.clear()
             }
             #endif
             self.removeData(dataTypes) {

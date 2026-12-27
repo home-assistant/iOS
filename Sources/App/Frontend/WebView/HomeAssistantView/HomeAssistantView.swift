@@ -13,6 +13,7 @@ struct HomeAssistantView: View, WebFrontendView {
     @ObservedObject private var nativeTabBar = NativeTabBarState.shared
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     init(server: Server, onWebViewController: @escaping (WebViewController) -> Void) {
         self.init(server: server, initialPath: nil, onWebViewController: onWebViewController)
     }
@@ -60,6 +61,7 @@ struct HomeAssistantView: View, WebFrontendView {
                     frontendIgnoredSafeAreaEdges: viewModel.webViewIgnoredSafeAreaEdges,
                     onNeedsWebViewController: { [weak viewModel] in viewModel?.ensureWebViewController() }
                 )
+                .accessibilityHidden(viewModel.isStandByViewVisible)
             }
             // The frontend chrome keeps one structural identity whichever App Labs layout is on, so its
             // appear/disappear fades never race each other when a layout is toggled.
@@ -103,6 +105,7 @@ struct HomeAssistantView: View, WebFrontendView {
                 if !isNativeTabBarActive {
                     homeAssistant
                         .opacity(viewModel.webViewContentOpacity)
+                        .accessibilityHidden(viewModel.isStandByViewVisible)
                 }
                 pullToRefreshIndicator
                 macTitleBar
