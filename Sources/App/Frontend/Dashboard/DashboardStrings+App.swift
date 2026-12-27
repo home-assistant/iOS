@@ -27,6 +27,7 @@ extension DashboardStrings {
         strings.sirenDuration = L10n.NativeHome.MoreInfo.Siren.duration
         strings.turnOn = L10n.Component.StateToggle.turnOn
         strings.turnOff = L10n.Component.StateToggle.turnOff
+        strings.staleState = L10n.Watch.EntityDetails.stale
         strings.calendarUpcomingEvents = L10n.NativeHome.MoreInfo.Calendar.upcomingEvents
         strings.calendarNoUpcomingEvents = L10n.NativeHome.MoreInfo.Calendar.noEvents
         strings.calendarToday = L10n.NativeHome.Calendar.today

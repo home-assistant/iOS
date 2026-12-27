@@ -545,6 +545,7 @@ lane :update_strings do
   end
 
   sh('cd ../ && ./Tools/build_tool swiftgen')
+  sh('cd ../ && python3 Tools/watch_strings.py')
 end
 
 desc 'Upload localized strings to Lokalise'
@@ -695,7 +696,7 @@ lane :add_ios_platform_to_frontend_keys do
   UI.success("Added iOS to #{pending.count} key(s) in the frontend Lokalise project.")
 end
 
-LOCALIZABLE_STRINGS_GLOB = 'Sources/App/Resources/*.lproj/Localizable.strings'.freeze
+LOCALIZABLE_STRINGS_GLOB = 'Sources/{App,WatchApp}/Resources/*.lproj/Localizable.strings'.freeze
 
 # Index of the last physical line of the .strings entry starting at `start`.
 # Entries may span lines via trailing-backslash continuation; the last line ends with ';'.
