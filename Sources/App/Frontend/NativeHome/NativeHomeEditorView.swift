@@ -17,7 +17,8 @@ struct NativeHomeEditorView: View {
                 route: editor.route,
                 isHomeRoot: false,
                 showsMenu: false,
-                isSheetRoot: true
+                isSheetRoot: true,
+                initialConfig: editor.initialConfig
             ) {
                 barItems(for: editor.route)
             }

@@ -222,6 +222,24 @@ struct NativeHomePageRenderTests {
         }
     }
 
+    /// A copy of an automation opens in the editor with what was copied.
+    @Test func anAutomationsEditorStartsWithACopy() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, _ in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            viewModel.router.openEditor(
+                .automationEditor(id: nil),
+                initialConfig: .object(["alias": "Copied lights", "triggers": .array([]), "actions": .array([])])
+            )
+
+            let covered = await driver.waitUntil { driver.isCovered }
+            #expect(covered)
+            let isShown = await isLabelled("Copied lights", in: driver)
+            #expect(isShown)
+        }
+    }
+
     /// "Edit" in an automation's details closes them for its editor.
     @Test func anAutomationsEditorTakesThePlaceOfItsDetails() async throws {
         try await withPage(address: "/home") { _, viewModel, driver, _ in

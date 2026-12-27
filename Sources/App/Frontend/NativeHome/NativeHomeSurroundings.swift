@@ -35,6 +35,7 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardAutomationsStrings, words.automations)
             // The look of the automation editor the experiment's configuration asks for.
             .environment(\.dashboardAutomationEditorStyle, configuration.automationEditorStyle.dashboardStyle)
+            .environment(\.dashboardAutomationEditor, automationEditor)
             .environment(\.dashboardVoiceStrings, words.voice)
             .environment(\.dashboardIntegrationsStrings, words.integrations)
             .environment(\.dashboardAppsStrings, words.apps)
@@ -58,5 +59,17 @@ struct NativeHomeSurroundings: ViewModifier {
                     AnyView(NativeSettingsPageView(viewModel: viewModel, page: page).nativeHomeEnvironment(viewModel))
                 }
             })
+    }
+
+    /// Opens an automation's editor over the whole screen from a page that would push it, inside a
+    /// sheet as well. From inside an editor there is none: a second one would take the place of the
+    /// first, and of what was changed in it, so it is pushed. The settings are an administrator's.
+    private var automationEditor: DashboardAutomationEditorAction? {
+        guard viewModel.router.editor == nil, viewModel.context.hass.user?.isAdmin == true else {
+            return nil
+        }
+        return DashboardAutomationEditorAction { route, initialConfig in
+            viewModel.router.openEditor(route, initialConfig: initialConfig)
+        }
     }
 }

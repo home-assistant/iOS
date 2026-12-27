@@ -62,6 +62,9 @@ final class NativeHomeRouter: ObservableObject {
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
     @Published var areaSheet: NativeHomeSheet? {
         didSet {
+            if areaSheet != oldValue {
+                closesAreaSheetAfterEditor = false
+            }
             if areaSheet == nil, !sheetPath.isEmpty {
                 sheetPath = []
             }
@@ -75,11 +78,21 @@ final class NativeHomeRouter: ObservableObject {
     /// was opened from: a sheet over the pages and the app's settings among them.
     @Published var editor: NativeHomeSheet? {
         didSet {
-            if editor == nil, !editorPath.isEmpty {
+            guard editor == nil else {
+                return
+            }
+            if !editorPath.isEmpty {
                 editorPath = []
+            }
+            if closesAreaSheetAfterEditor {
+                areaSheet = nil
             }
         }
     }
+
+    /// Whether the area in the sheet was deleted while an editor was over it: closing the sheet then
+    /// would take the editor down with what is not saved, so it closes after it.
+    private var closesAreaSheetAfterEditor = false
 
     /// The screens pushed inside that editor.
     @Published var editorPath: [String] = []
@@ -217,6 +230,11 @@ final class NativeHomeRouter: ObservableObject {
         if remaining != path {
             path = remaining
         }
+        // So does the sheet of an area another device removed.
+        if let route = areaSheet?.route, route.hasPrefix(NativeHomePath.areaViewPrefix),
+           !dataSource.hasView(atPath: route) {
+            leaveArea(String(route.dropFirst(NativeHomePath.areaViewPrefix.count)))
+        }
         if let viewPath = pendingViewPath {
             pendingViewPath = nil
             show(viewPath: viewPath)
@@ -242,7 +260,11 @@ final class NativeHomeRouter: ObservableObject {
         sheetPath.removeAll { $0 == viewPath }
         editorPath.removeAll { $0 == viewPath }
         if areaSheet?.route == viewPath {
-            areaSheet = nil
+            if editor == nil {
+                areaSheet = nil
+            } else {
+                closesAreaSheetAfterEditor = true
+            }
         }
     }
 
@@ -623,7 +645,7 @@ final class NativeHomeRouter: ObservableObject {
     private func push(route: String) {
         closeWhatCoversThePage()
         if editor == nil, NativeSettingsPage(route: route)?.isAutomationEditor == true {
-            editor = NativeHomeSheet(route: route, sourceID: nil)
+            presentEditor(route: route)
         } else if let covering {
             if self[keyPath: covering.path].last ?? covering.route != route {
                 self[keyPath: covering.path].append(route)
@@ -633,6 +655,20 @@ final class NativeHomeRouter: ObservableObject {
         } else if path.last != route {
             path.append(route)
         }
+    }
+
+    /// Opens the editor of an automation, a script or a scene over the whole screen, for a page that
+    /// leads to it from a stack of its own: an entity's details, or the app's settings.
+    ///
+    /// - Parameter initialConfig: what a new one starts with, when it is made from another or from a
+    ///   blueprint.
+    func openEditor(_ route: AutomationsRoute, initialConfig: HADashboardValue? = nil) {
+        closeWhatCoversThePage()
+        presentEditor(route: NativeSettingsPage.automations(route).route, initialConfig: initialConfig)
+    }
+
+    private func presentEditor(route: String, initialConfig: HADashboardValue? = nil) {
+        editor = NativeHomeSheet(route: route, sourceID: nil, initialConfig: initialConfig)
     }
 
     /// What is over the pages with a stack of its own, an editor before the sheet it may be over:
