@@ -58,4 +58,6 @@ public enum InteractiveImmediateResponses: String, CaseIterable {
     /// Phone → watch: reply to `httpRequest`, carrying a `WatchHTTPResponsePayload` — either the
     /// server's own status/headers/body, or why the phone couldn't produce one.
     case httpRequestResponse
+    /// Watch → phone: reply to `watchSignIn`, `WatchSignInPayload`.
+    case watchSignInResponse
 }

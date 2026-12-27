@@ -47,6 +47,7 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
                 isLoaded = true
             }
+            AppleWatchSignInSection()
             layoutSection
             areasSection
             itemsSection

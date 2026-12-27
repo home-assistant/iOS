@@ -187,6 +187,9 @@ public class AppEnvironment {
             ))
             Current.modelManager.unsubscribe()
             Current.api(for: server)?.connection.disconnect()
+            #if os(watchOS)
+            server.endWatchSession()
+            #endif
             Current.onboardingObservation.needed(.unauthenticated(server.identifier.rawValue, statusCode))
         }
 

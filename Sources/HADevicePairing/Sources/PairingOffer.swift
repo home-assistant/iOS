@@ -8,10 +8,7 @@ import Foundation
 /// own scanner; one that has not is taken to the App Store. What comes after the `#` stays on the phone:
 /// a browser does not send it.
 public struct PairingOffer: Equatable, Sendable {
-    /// The page the link is to. The app is associated with it, whichever its build.
-    private static let page = (scheme: "https", host: "www.home-assistant.io", path: "/get-mobile-app")
-    /// What the part after the `#` starts with, which tells it from a plain link to the page.
-    private static let fragmentPrefix = "pair-device?"
+    private static let link = PairingLink(kind: "pair-device")
     /// The version of what the two apps say to each other. One that is not known is refused, rather
     /// than half understood.
     public static let currentVersion = 1
@@ -64,12 +61,9 @@ public struct PairingOffer: Equatable, Sendable {
     ///   ``PairingError/invalidOffer`` for one that is not a pairing link or leads anywhere but the
     ///   local network.
     public init(url: URL) throws {
-        guard let query = Self.query(of: url) else {
+        guard let items = Self.link.fields(of: url) else {
             throw PairingError.invalidOffer
         }
-        var components = URLComponents()
-        components.percentEncodedQuery = query
-        let items = components.queryItems ?? []
         func values(_ field: Field) -> [String] {
             items.filter { $0.name == field.rawValue }.compactMap(\.value)
         }
@@ -102,25 +96,12 @@ public struct PairingOffer: Equatable, Sendable {
 
     /// Whether a link is an offer, readable or not, rather than any other link to the app.
     public static func isOffer(_ url: URL) -> Bool {
-        query(of: url) != nil
-    }
-
-    /// The fields of an offer's link, `nil` for any other link.
-    private static func query(of url: URL) -> String? {
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.scheme?.lowercased() == page.scheme,
-              components.host?.lowercased() == page.host,
-              [page.path, page.path + "/"].contains(components.path),
-              let fragment = components.percentEncodedFragment, fragment.hasPrefix(fragmentPrefix) else {
-            return nil
-        }
-        return String(fragment.dropFirst(fragmentPrefix.count))
+        link.fields(of: url) != nil
     }
 
     /// The link to put in the QR code.
     public var url: URL? {
-        var fields = URLComponents()
-        fields.queryItems = [URLQueryItem(name: Field.version.rawValue, value: String(Self.currentVersion))]
+        let fields = [URLQueryItem(name: Field.version.rawValue, value: String(Self.currentVersion))]
             + hosts.map { URLQueryItem(name: Field.host.rawValue, value: $0) }
             + [
                 URLQueryItem(name: Field.port.rawValue, value: String(port)),
@@ -131,11 +112,6 @@ public struct PairingOffer: Equatable, Sendable {
             + [
                 URLQueryItem(name: Field.name.rawValue, value: deviceName),
             ]
-        var components = URLComponents()
-        components.scheme = Self.page.scheme
-        components.host = Self.page.host
-        components.path = Self.page.path
-        components.percentEncodedFragment = fields.percentEncodedQuery.map { Self.fragmentPrefix + $0 }
-        return components.url
+        return Self.link.url(fields: fields)
     }
 }

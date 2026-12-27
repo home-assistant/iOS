@@ -74,4 +74,7 @@ public enum InteractiveImmediateMessages: String, CaseIterable {
     /// reachable from inside the LAN at all (a router without NAT loopback). Letting the phone
     /// dial makes the URL choice and the network vantage point the same device.
     case httpRequest
+    /// Phone → watch, unlike the others: a sign-in for the watch, `WatchSignInPayload`, encrypted for the
+    /// QR code on its screen. The watch replies with `watchSignInResponse` once it has signed in, or not.
+    case watchSignIn
 }

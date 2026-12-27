@@ -2,16 +2,19 @@ import CryptoKit
 import Foundation
 
 /// Encrypts what the two devices say to each other, with a key only the two of them can work out:
-/// Curve25519 between the TV's key, read off its screen, and one the phone makes for the occasion.
+/// Curve25519 between the key of the TV or watch, read off its screen, and one the phone makes for the
+/// occasion.
 ///
-/// Reading the TV's key off the screen is what tells the phone it is talking to that TV and nobody
-/// in between.
+/// Reading that key off the screen is what tells the phone it is talking to that device and nobody in
+/// between.
 struct PairingCipher {
     /// Which way a message goes. Each way has a key of its own, so that a message cannot be sent back
     /// to whoever wrote it as if it were an answer.
     enum Direction: String {
         case toTV = "home-assistant-pairing-to-tv"
         case toPhone = "home-assistant-pairing-to-phone"
+        case toWatch = "home-assistant-pairing-to-watch"
+        case watchToPhone = "home-assistant-pairing-watch-to-phone"
     }
 
     private let secret: SharedSecret

@@ -225,6 +225,8 @@ final class WatchCommunicatorService {
                 Current.crashReporter.setUserProperty(value: modelIdentifier, name: "PairedAppleWatch")
             }
 
+            MainActor.assumeIsolated { AppleWatchSignInStore.shared.update(from: context.content) }
+
             Current.apis.forEach({ $0.UpdateSensors(trigger: .watchContext).cauterize() })
         }
 
@@ -287,6 +289,8 @@ final class WatchCommunicatorService {
                     handleVacuumCleanableAreas(message: message)
                 case .httpRequest:
                     handleHTTPRequest(message: message)
+                case .watchSignIn:
+                    Current.Log.error("Received a sign-in, which only goes to the watch")
                 }
             }
     }

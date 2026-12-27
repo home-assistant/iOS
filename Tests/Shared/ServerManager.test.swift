@@ -183,9 +183,12 @@ class ServerManagerTests: XCTestCase {
         XCTAssertEqual(servers.server(for: "fake2")?.info, with(info2) {
             $0.sortOrder = 1000
             $0.setSetting(value: "Fake Server 2", for: .localName)
+            // new to this instance after the removal, so the session it came with is not taken over
+            $0.token = ServerInfo.mirrorPlaceholderToken
         })
         XCTAssertEqual(servers.server(for: "fake3")?.info, with(info3) {
             $0.sortOrder = 2000
+            $0.token = ServerInfo.mirrorPlaceholderToken
         })
 
         let server2_afterRestore = try XCTUnwrap(servers.server(for: "fake2"))
@@ -221,10 +224,13 @@ class ServerManagerTests: XCTestCase {
 
         XCTAssertEqual(servers.server(for: "fake1")?.info, with(info1) {
             $0.sortOrder = 0
+            $0.token = ServerInfo.mirrorPlaceholderToken
         })
         XCTAssertEqual(servers.server(for: "fake2")?.info, with(info2) {
             $0.sortOrder = 1000
             $0.setSetting(value: "Fake Server 2", for: .localName)
+            // new to this instance after the removal, so the session it came with is not taken over
+            $0.token = ServerInfo.mirrorPlaceholderToken
         })
         XCTAssertNil(servers.server(for: "fake3"))
 
@@ -232,6 +238,54 @@ class ServerManagerTests: XCTestCase {
         servers.removeAll()
         XCTAssertTrue(servers.all.isEmpty)
         XCTAssertTrue(keychain.data.isEmpty)
+    }
+
+    /// A watch signs in to its iPhone's servers itself, so the iPhone's session does not come with a new one.
+    func testRestoreStateLeavesTheSessionOfANewServerBehind() throws {
+        try setupRegular()
+        try servers.restoreState(encoder.encode(["fake1": ServerInfo.fake()]))
+        let server = try XCTUnwrap(servers.server(for: "fake1"))
+        XCTAssertEqual(server.info.watchSignIn, .signedOut)
+
+        try servers.restoreState(encoder.encode(["fake1": ServerInfo.fake()]))
+        XCTAssertEqual(server.info.watchSignIn, .signedOut)
+    }
+
+    func testRestoreStateKeepsTheSessionOfTheWatch() throws {
+        try setupRegular(["fake1": .fake()])
+        let server = try XCTUnwrap(servers.server(for: "fake1"))
+        XCTAssertEqual(server.info.watchSignIn, .iPhone)
+        server.keepWatchSession(.init(accessToken: "own", refreshToken: "own-refresh", expiration: .distantPast))
+
+        try servers.restoreState(encoder.encode(["fake1": ServerInfo.fake()]))
+        XCTAssertEqual(server.info.watchSignIn, .own)
+        XCTAssertEqual(server.info.token.accessToken, "own")
+
+        // It is still there when the app is opened again.
+        servers = ServerManagerImpl(keychain: keychain, historicKeychain: historicKeychain, mirrorStore: mirrorStore)
+        servers.setup()
+        XCTAssertEqual(servers.server(for: "fake1")?.info.watchSignIn, .own)
+        XCTAssertEqual(servers.server(for: "fake1")?.info.token.refreshToken, "own-refresh")
+    }
+
+    /// An iPhone launched before it was first unlocked has no servers to send, which is not the same as none.
+    func testServersThatCannotBeReadAreNotSentAsNone() throws {
+        try setupRegular(["fake1": .fake()])
+        let state = servers.restorableState()
+        XCTAssertFalse(state.isEmpty)
+        try keychain.removeAll()
+        servers = ServerManagerImpl(keychain: keychain, historicKeychain: historicKeychain, mirrorStore: mirrorStore)
+        XCTAssertTrue(servers.restorableState().isEmpty)
+
+        let watch = ServerManagerImpl(
+            keychain: FakeServerManagerKeychain(),
+            historicKeychain: FakeServerManagerKeychain(),
+            mirrorStore: FakeServerManagerMirrorStore()
+        )
+        watch.setup()
+        watch.restoreState(state)
+        watch.restoreState(servers.restorableState())
+        XCTAssertEqual(watch.all.map(\.identifier), ["fake1"])
     }
 
     func testRestoreStateKeepsFresherExistingTokenButUpdatesOtherFields() throws {

@@ -140,6 +140,7 @@ struct HomeAssistantView: View, WebFrontendView {
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 launchMessages.askAboutRestoredRegistrationsAgain()
+                launchMessages.askAboutWatchSignIn()
             }
         }
         .onChange(of: reduceMotion) { reduceMotion in
@@ -153,6 +154,12 @@ struct HomeAssistantView: View, WebFrontendView {
             switch message {
             case let .restoredRegistrations(servers):
                 RestoredRegistrationsView(viewModel: launchMessages.restoredRegistrationsViewModel(for: servers))
+            case let .watchSignIn(offer):
+                AppleWatchSignInView(offer: offer)
+                    .onAppear { AppleWatchSignInStore.shared.pendingOffer = nil }
+            case .watchSignInAnnouncement:
+                AppleWatchSignInAnnouncementView()
+                    .onAppear { AppleWatchSignInStore.shared.markAnnouncementShown() }
             case let .whatsNew(release):
                 WhatsNewView(release: release) { WhatsNewEngine().markSeen(release) }
             case let .testFlight(message):

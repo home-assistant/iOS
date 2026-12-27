@@ -306,6 +306,10 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
         Communicator.shared.interactiveImmediateMessage.observations.store[.init(queue: .main)] = { message in
             Current.Log.verbose("Received message: \(message.identifier)")
 
+            if message.identifier == InteractiveImmediateMessages.watchSignIn.rawValue {
+                MainActor.assumeIsolated { WatchSignInModel.shared.receive(message) }
+            }
+
             self.endWatchConnectivityBackgroundTaskIfNecessary()
         }
 
