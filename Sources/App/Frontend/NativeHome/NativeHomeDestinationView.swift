@@ -15,6 +15,8 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
     private let showsMenu: Bool
     /// Whether the screen is the root of a sheet rather than pushed on a stack.
     private let isSheetRoot: Bool
+    /// What an editor starts with, for a new automation, script or scene made from something else.
+    private let initialConfig: HADashboardValue?
     private let barItems: BarItems
     /// What this screen's bell is called as a transition source.
     @State private var notificationsSourceID = NativeHomeMenuItem.newNotificationsSourceID()
@@ -25,6 +27,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         isHomeRoot: Bool,
         showsMenu: Bool = true,
         isSheetRoot: Bool = false,
+        initialConfig: HADashboardValue? = nil,
         @ToolbarContentBuilder barItems: () -> BarItems
     ) {
         self.viewModel = viewModel
@@ -32,6 +35,7 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         self.isHomeRoot = isHomeRoot
         self.showsMenu = showsMenu
         self.isSheetRoot = isSheetRoot
+        self.initialConfig = initialConfig
         self.barItems = barItems()
     }
 
@@ -41,14 +45,19 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
         Group {
             if let page = NativeSettingsPage(route: route) {
                 // One of the settings' pages, drawn the way the app's settings are.
-                NativeSettingsPageView(viewModel: viewModel, page: page, isPushed: !isSheetRoot)
-                    .toolbar {
-                        // At the root of a sheet, a page that draws no way out of its own is
-                        // given the sheet's.
-                        if isSheetRoot, page.needsTheSheetsWayOut {
-                            barItems
-                        }
+                NativeSettingsPageView(
+                    viewModel: viewModel,
+                    page: page,
+                    isPushed: !isSheetRoot,
+                    initialConfig: initialConfig
+                )
+                .toolbar {
+                    // At the root of a sheet, a page that draws no way out of its own is
+                    // given the sheet's.
+                    if isSheetRoot, page.needsTheSheetsWayOut {
+                        barItems
                     }
+                }
             } else if let location = NativeHomePath.dashboardLocation(forRoute: route) {
                 NativeDashboardScreen(
                     viewModel: viewModel,

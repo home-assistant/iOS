@@ -623,7 +623,7 @@ final class NativeHomeRouter: ObservableObject {
     private func push(route: String) {
         closeWhatCoversThePage()
         if editor == nil, NativeSettingsPage(route: route)?.isAutomationEditor == true {
-            editor = NativeHomeSheet(route: route, sourceID: nil)
+            presentEditor(route: route)
         } else if let covering {
             if self[keyPath: covering.path].last ?? covering.route != route {
                 self[keyPath: covering.path].append(route)
@@ -633,6 +633,20 @@ final class NativeHomeRouter: ObservableObject {
         } else if path.last != route {
             path.append(route)
         }
+    }
+
+    /// Opens the editor of an automation, a script or a scene over the whole screen, for a page that
+    /// leads to it from a stack of its own: an entity's details, or the app's settings.
+    ///
+    /// - Parameter initialConfig: what a new one starts with, when it is made from another or from a
+    ///   blueprint.
+    func openEditor(_ route: AutomationsRoute, initialConfig: HADashboardValue? = nil) {
+        closeWhatCoversThePage()
+        presentEditor(route: NativeSettingsPage.automations(route).route, initialConfig: initialConfig)
+    }
+
+    private func presentEditor(route: String, initialConfig: HADashboardValue? = nil) {
+        editor = NativeHomeSheet(route: route, sourceID: nil, initialConfig: initialConfig)
     }
 
     /// What is over the pages with a stack of its own, an editor before the sheet it may be over:
