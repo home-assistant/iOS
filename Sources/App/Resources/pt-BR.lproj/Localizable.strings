@@ -2212,7 +2212,6 @@ Atualmente, o mTLS é compatível apenas com iOS 17+, pode apresentar problemas 
 "native_home.config.automations_empty_title" = "Começar a automatizar";
 "native_home.config.automations_heading" = "Automações";
 "native_home.config.automations_none" = "Nenhuma automação";
-"native_home.config.automations_none_found" = "Não encontramos nenhuma automação";
 "native_home.config.automations_search.one" = "Pesquisar %li automação";
 "native_home.config.automations_search.other" = "Pesquisar %li automações";
 "native_home.config.automations_title" = "Automações";
@@ -2351,7 +2350,6 @@ Atualmente, o mTLS é compatível apenas com iOS 17+, pode apresentar problemas 
 "native_home.config.scenes_empty_title" = "Criar sua primeira cena";
 "native_home.config.scenes_heading" = "Cenas";
 "native_home.config.scenes_none" = "Nenhuma cena";
-"native_home.config.scenes_none_found" = "Não encontramos nenhuma cena";
 "native_home.config.scenes_search.one" = "Pesquisar %li cena";
 "native_home.config.scenes_search.other" = "Pesquisar %li cenas";
 "native_home.config.scenes_title" = "Cenas";
@@ -2359,7 +2357,6 @@ Atualmente, o mTLS é compatível apenas com iOS 17+, pode apresentar problemas 
 "native_home.config.scripts_empty_title" = "Criar seu primeiro script";
 "native_home.config.scripts_heading" = "Scripts";
 "native_home.config.scripts_none" = "Nenhum script";
-"native_home.config.scripts_none_found" = "Não encontramos nenhum script";
 "native_home.config.scripts_search.one" = "Pesquisar %li script";
 "native_home.config.scripts_search.other" = "Pesquisar %li scripts";
 "native_home.config.scripts_title" = "Scripts";
@@ -4493,7 +4490,6 @@ Adicione seu texto aqui, variáveis de template são compatíveis ✨";
 "native_home.system.actions_action" = "Ação";
 "native_home.system.actions_all_parameters" = "Todos os parâmetros disponíveis";
 "native_home.system.actions_copy_template" = "Copiar para a área de transferência como template";
-"native_home.system.actions_data" = "Dados da ação (YAML, opcional)";
 "native_home.system.actions_description" = "A ferramenta de ações permite executar qualquer ação disponível no Home Assistant.";
 "native_home.system.actions_failed" = "Falha ao executar a ação %@.";
 "native_home.system.actions_fill_examples" = "Preencher com dados de exemplo";
@@ -4765,7 +4761,6 @@ Dica: Inscreva-se em um tipo de evento mais específico ou use o filtro para res
 "native_home.system.storage_lifetime" = "Vida útil";
 "native_home.system.storage_lifetime_description" = "%@ consumida";
 "native_home.system.storage_lifetime_info" = "O nível de desgaste da unidade é exibido em porcentagem, com base nos indicadores de durabilidade informados pelo dispositivo via NVMe SMART ou nos campos de estimativa de vida útil do eMMC.";
-"native_home.system.storage_no_supervisor" = "Só é possível verificar a ocupação do disco no Home Assistant OS.";
 "native_home.system.storage_title" = "Armazenamento";
 "native_home.system.storage_used" = "Espaço usado";
 "native_home.system.storage_used_space" = "Armazenamento";

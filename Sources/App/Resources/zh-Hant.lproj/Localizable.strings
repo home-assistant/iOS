@@ -2212,7 +2212,6 @@
 "native_home.config.automations_empty_title" = "開始自動化";
 "native_home.config.automations_heading" = "自動化";
 "native_home.config.automations_none" = "沒有自動化";
-"native_home.config.automations_none_found" = "沒有任何自動化";
 "native_home.config.automations_search.one" = "搜尋%li個自動化";
 "native_home.config.automations_search.other" = "搜尋%li個自動化";
 "native_home.config.automations_title" = "自動化";
@@ -2351,7 +2350,6 @@
 "native_home.config.scenes_empty_title" = "建立第一個場景";
 "native_home.config.scenes_heading" = "場景";
 "native_home.config.scenes_none" = "沒有場景";
-"native_home.config.scenes_none_found" = "找不到任何場景";
 "native_home.config.scenes_search.one" = "搜尋 %li 場景";
 "native_home.config.scenes_search.other" = "搜尋%li個場景";
 "native_home.config.scenes_title" = "場景";
@@ -2359,7 +2357,6 @@
 "native_home.config.scripts_empty_title" = "建立第一個腳本";
 "native_home.config.scripts_heading" = "腳本";
 "native_home.config.scripts_none" = "沒有腳本";
-"native_home.config.scripts_none_found" = "找不到任何腳本";
 "native_home.config.scripts_search.one" = "搜尋 %li 個腳本";
 "native_home.config.scripts_search.other" = "搜尋 %li 個腳本";
 "native_home.config.scripts_title" = "腳本";
@@ -4493,7 +4490,6 @@
 "native_home.system.actions_action" = "操作";
 "native_home.system.actions_all_parameters" = "所有可用參數";
 "native_home.system.actions_copy_template" = "複製至剪貼簿作為模板";
-"native_home.system.actions_data" = "操作資料（YAML，選填）";
 "native_home.system.actions_description" = "操作工具允許執行任何 Home Assistant 中可用操作。";
 "native_home.system.actions_failed" = "執行操作失敗：%@";
 "native_home.system.actions_fill_examples" = "填寫範例資料";
@@ -4765,7 +4761,6 @@
 "native_home.system.storage_lifetime" = "使用壽命";
 "native_home.system.storage_lifetime_description" = "%@ 已使用";
 "native_home.system.storage_lifetime_info" = "根據裝置透過 NVMe SMART 或 eMMC 壽命估計欄位報告的耐久性指標，磁碟的磨損程度以百分比顯示。";
-"native_home.system.storage_no_supervisor" = "只有在 Home Assistant OS 上才能讀取磁碟的使用量。";
 "native_home.system.storage_title" = "儲存空間";
 "native_home.system.storage_used" = "已用空間";
 "native_home.system.storage_used_space" = "儲存空間";
