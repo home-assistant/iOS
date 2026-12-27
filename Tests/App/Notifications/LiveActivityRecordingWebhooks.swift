@@ -78,7 +78,8 @@ final class LiveActivityRecordingWebhooks: WebhookManager, @unchecked Sendable {
         server: Server,
         request: WebhookRequest,
         tag: String,
-        generation: UInt64
+        generation: UInt64,
+        activityID: String? = nil
     ) -> Promise<Void> {
         lock.lock()
         let isCurrent = latestGenerationByTag[tag] == nil || latestGenerationByTag[tag] == generation

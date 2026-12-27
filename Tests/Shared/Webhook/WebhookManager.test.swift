@@ -784,25 +784,30 @@ class WebhookManagerTests: XCTestCase {
         // regular session (10 s timeout) first so backgrounding mid-flight cannot turn them discretionary.
         Current.isBackgroundRequestsImmediate = { true }
         let previousWebhooks = Current.webhooks
+        let previousGen = Current.settingsStore.prefs.object(forKey: WebhookManager.liveActivityGenerationPrefsKey)
         let dismissSpy = FakeWebhookManager()
         dismissSpy.sendEphemeralHandler = { _, _ in [:] }
         Current.webhooks = dismissSpy
-        defer { Current.webhooks = previousWebhooks }
+        defer {
+            Current.webhooks = previousWebhooks
+            Current.settingsStore.prefs.set(previousGen, forKey: WebhookManager.liveActivityGenerationPrefsKey)
+        }
 
         let matching = WebhookRequest(type: "live_activity_token", data: ["tag": "cancel-me", "push_token": "old"])
+        let replacement = WebhookRequest(type: "live_activity_token", data: ["tag": "cancel-me", "push_token": "new"])
         let unrelated = WebhookRequest(type: "live_activity_token", data: ["tag": "keep-me", "push_token": "keep"])
 
         let matchingStarted = expectation(description: "matching-started")
         let matchingBlocking = expectation(description: "matching-blocking")
         var unrelatedPromise: Promise<Void>?
+        var replacementPromise: Promise<Void>?
         var observedTimeout: TimeInterval?
 
         let gen1 = manager.advanceLiveActivityGeneration(forTag: "cancel-me")
         let keepGen = manager.advanceLiveActivityGeneration(forTag: "keep-me")
 
-        stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { [api1] request in
-            XCTAssertEqualWebhookRequest(request.ohhttpStubs_httpBody, unrelated, server: api1!.server)
-            return HTTPStubsResponse(jsonObject: ["result": "ok"], statusCode: 200, headers: nil)
+        stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { _ in
+            HTTPStubsResponse(jsonObject: ["result": "ok"], statusCode: 200, headers: nil)
         })
 
         var stub1: HTTPStubsDescriptor?
@@ -815,11 +820,19 @@ class WebhookManagerTests: XCTestCase {
                 server: api1!.server,
                 request: unrelated,
                 tag: "keep-me",
-                generation: keepGen
+                generation: keepGen,
+                activityID: "activity-keep"
             )
-            // Cancel gen1 directly (no same-server successor) so this specifically exercises
-            // `cancelLiveActivityTokenUploads` without cancelling `unrelated`.
-            _ = manager!.advanceLiveActivityGeneration(forTag: "cancel-me")
+            // Start a successor generation for the same tag/server to exercise synchronous tracked-task
+            // cancellation before resume, plus `cancelLiveActivityTokenUploads` without cancelling `unrelated`.
+            let gen2 = manager!.advanceLiveActivityGeneration(forTag: "cancel-me")
+            replacementPromise = manager!.sendLiveActivityToken(
+                server: api1!.server,
+                request: replacement,
+                tag: "cancel-me",
+                generation: gen2,
+                activityID: "activity-1"
+            )
             manager!.cancelLiveActivityTokenUploads(forTag: "cancel-me", upToGeneration: gen1)
             matchingStarted.fulfill()
 
@@ -831,13 +844,14 @@ class WebhookManagerTests: XCTestCase {
             server: api1.server,
             request: matching,
             tag: "cancel-me",
-            generation: gen1
+            generation: gen1,
+            activityID: "activity-1"
         )
 
         wait(for: [matchingStarted], timeout: 10.0)
 
-        guard let unrelatedPromise else {
-            XCTFail("expected unrelated promise")
+        guard let unrelatedPromise, let replacementPromise else {
+            XCTFail("expected promises")
             return
         }
 
@@ -846,25 +860,218 @@ class WebhookManagerTests: XCTestCase {
             XCTAssertEqual(error as? WebhookError, .replaced)
         }
         matchingBlocking.fulfill()
+        XCTAssertNoThrow(try hang(replacementPromise))
         XCTAssertNoThrow(try hang(unrelatedPromise))
 
-        // A send started under an already-superseded generation rejects immediately with zero HTTP calls.
+        // Generation counter persists across manager re-instantiation so restored uploads never outrank new launches.
+        let relaunchedManager = WebhookManager()
+        let relaunchedGen = relaunchedManager.advanceLiveActivityGeneration(forTag: "cancel-me")
+        XCTAssertGreaterThan(relaunchedGen, keepGen)
+
+        // A send started under an already-superseded or directly cancelled generation rejects with zero HTTP calls.
         HTTPStubs.removeAllStubs()
+        let stubLock = NSLock()
         var unexpectedHTTPRequest = false
         stub(condition: { _ in true }, response: { _ in
+            stubLock.lock()
             unexpectedHTTPRequest = true
+            stubLock.unlock()
             return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
         })
         let stalePromise = manager.sendLiveActivityToken(
             server: api1.server,
             request: matching,
             tag: "cancel-me",
-            generation: gen1
+            generation: gen1,
+            activityID: "activity-1"
         )
         XCTAssertThrowsError(try hang(stalePromise)) { error in
             XCTAssertEqual(error as? WebhookError, .replaced)
         }
-        XCTAssertFalse(unexpectedHTTPRequest)
+        let directCancelGen = manager.advanceLiveActivityGeneration(forTag: "cancel-direct")
+        manager.cancelLiveActivityTokenUploads(forTag: "cancel-direct", upToGeneration: directCancelGen)
+        let cancelledBeforeStart = manager.sendLiveActivityToken(
+            server: api1.server,
+            request: WebhookRequest(type: "live_activity_token", data: ["tag": "cancel-direct", "push_token": "x"]),
+            tag: "cancel-direct",
+            generation: directCancelGen,
+            activityID: "activity-direct"
+        )
+        XCTAssertThrowsError(try hang(cancelledBeforeStart)) { error in
+            XCTAssertEqual(error as? WebhookError, .replaced)
+        }
+        stubLock.lock()
+        let hadUnexpectedHTTP = unexpectedHTTPRequest
+        stubLock.unlock()
+        XCTAssertFalse(hadUnexpectedHTTP)
+
+        // Held-back registration ownership rejects before starting any network call.
+        try withRegistrationOfAnotherDevice(api1.server) {
+            let heldGen = manager.advanceLiveActivityGeneration(forTag: "held")
+            let heldPromise = manager.sendLiveActivityToken(
+                server: api1.server,
+                request: WebhookRequest(type: "update_location", data: ["tag": "held"]),
+                tag: "held",
+                generation: heldGen
+            )
+            XCTAssertThrowsError(try hang(heldPromise)) { error in
+                XCTAssertEqual(error as? RegistrationOwnershipError, .registeredByAnotherDevice)
+            }
+        }
+    }
+
+    func testLiveActivityTokenBypassesUnavailableCloudhookAndFallsBackToActiveURL() throws {
+        let previousWebhooks = Current.webhooks
+        let previousGen = Current.settingsStore.prefs.object(forKey: WebhookManager.liveActivityGenerationPrefsKey)
+        let dismissSpy = FakeWebhookManager()
+        let reconciledDismissExpectation: XCTestExpectation?
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        if #available(iOS 17.2, *) {
+            reconciledDismissExpectation = expectation(description: "reconciled dismiss for cloud-bypass")
+        } else {
+            reconciledDismissExpectation = nil
+        }
+        #else
+        reconciledDismissExpectation = nil
+        #endif
+        dismissSpy.sendEphemeralHandler = { _, request in
+            if request.type == "live_activity_dismissed",
+               (request.data as? [String: Any])?["tag"] as? String == "cloud-bypass" {
+                reconciledDismissExpectation?.fulfill()
+            }
+            return [:]
+        }
+        Current.webhooks = dismissSpy
+        defer {
+            Current.webhooks = previousWebhooks
+            Current.settingsStore.prefs.set(previousGen, forKey: WebhookManager.liveActivityGenerationPrefsKey)
+            if let defaults = UserDefaults(suiteName: AppConstants.AppGroupID) {
+                if var tags = defaults.stringArray(forKey: "liveActivityReportedTokenTags") {
+                    tags.removeAll { $0 == "cloud-bypass" || $0 == "internal-cloud-bypass" }
+                    defaults.set(tags, forKey: "liveActivityReportedTokenTags")
+                }
+                if var records = defaults.dictionary(forKey: "liveActivityReportedTokenRecords") {
+                    records.removeValue(forKey: "cloud-bypass")
+                    records.removeValue(forKey: "internal-cloud-bypass")
+                    defaults.set(records, forKey: "liveActivityReportedTokenRecords")
+                }
+            }
+        }
+
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/la-cloudhook"))
+        api1.server.info.connection.cloudhookURL = cloudhookURL
+        useNetworkAwayFromHome()
+
+        let request = WebhookRequest(type: "live_activity_token", data: ["tag": "cloud-bypass", "push_token": "abcd"])
+        let countLock = NSLock()
+        var cloudhookAttempts = 0
+        var activeAttempts = 0
+        stub(condition: { req in req.url == cloudhookURL }, response: { _ in
+            countLock.lock()
+            cloudhookAttempts += 1
+            countLock.unlock()
+            return HTTPStubsResponse(data: Data(), statusCode: 503, headers: [:])
+        })
+        stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { _ in
+            countLock.lock()
+            activeAttempts += 1
+            let attempt = activeAttempts
+            countLock.unlock()
+            if attempt == 1 {
+                // Transient error on regular active URL triggers background fallback on active URL (not cloudhook).
+                return HTTPStubsResponse(error: URLError(.timedOut))
+            }
+            return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
+        })
+
+        let gen = manager.advanceLiveActivityGeneration(forTag: "cloud-bypass")
+        XCTAssertNoThrow(try hang(manager.sendLiveActivityToken(
+            server: api1.server,
+            request: request,
+            tag: "cloud-bypass",
+            generation: gen,
+            activityID: "activity-cloud"
+        )))
+        XCTAssertEqual(cloudhookAttempts, 1)
+        XCTAssertEqual(activeAttempts, 2)
+        if let reconciledDismissExpectation {
+            wait(for: [reconciledDismissExpectation], timeout: 5.0)
+        }
+
+        // Internal URL unreachable -> remote cloudhook 503 -> bypasses both to external URL.
+        HTTPStubs.removeAllStubs()
+        let urls = try useInternalURLAtHome()
+        var internalAttempts = 0
+        var remoteCloudAttempts = 0
+        var externalAttempts = 0
+        stub(condition: { req in req.url == urls.internal }, response: { _ in
+            countLock.lock()
+            internalAttempts += 1
+            countLock.unlock()
+            return HTTPStubsResponse(error: URLError(.cannotConnectToHost))
+        })
+        stub(condition: { req in req.url == cloudhookURL }, response: { _ in
+            countLock.lock()
+            remoteCloudAttempts += 1
+            countLock.unlock()
+            return HTTPStubsResponse(data: Data(), statusCode: 503, headers: [:])
+        })
+        stub(condition: { req in req.url == urls.external }, response: { _ in
+            countLock.lock()
+            externalAttempts += 1
+            countLock.unlock()
+            return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
+        })
+        let internalBypassReq = WebhookRequest(
+            type: "live_activity_token",
+            data: ["tag": "internal-cloud-bypass", "push_token": "ef01"]
+        )
+        let internalGen = manager.advanceLiveActivityGeneration(forTag: "internal-cloud-bypass")
+        XCTAssertNoThrow(try hang(manager.sendLiveActivityToken(
+            server: api1.server,
+            request: internalBypassReq,
+            tag: "internal-cloud-bypass",
+            generation: internalGen,
+            activityID: "activity-internal-cloud"
+        )))
+        XCTAssertEqual(internalAttempts, 1)
+        XCTAssertEqual(remoteCloudAttempts, 1)
+        XCTAssertEqual(externalAttempts, 1)
+
+        // When no active URL exists, a 404 cloudhook fails directly without retrying the dead cloudhook.
+        HTTPStubs.removeAllStubs()
+        useNetworkAwayFromHome()
+        api1.server.info.connection = ConnectionInfo(
+            externalURL: nil,
+            internalURL: nil,
+            cloudhookURL: cloudhookURL,
+            remoteUIURL: nil,
+            webhookID: "given_id",
+            webhookSecret: nil,
+            internalSSIDs: nil,
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .undefined
+        )
+        var noActiveCloudhookAttempts = 0
+        stub(condition: { req in req.url == cloudhookURL }, response: { _ in
+            countLock.lock()
+            noActiveCloudhookAttempts += 1
+            countLock.unlock()
+            return HTTPStubsResponse(data: Data(), statusCode: 404, headers: [:])
+        })
+        let gen2 = manager.advanceLiveActivityGeneration(forTag: "cloud-bypass")
+        XCTAssertThrowsError(try hang(manager.sendLiveActivityToken(
+            server: api1.server,
+            request: request,
+            tag: "cloud-bypass",
+            generation: gen2,
+            activityID: "activity-cloud"
+        ))) { error in
+            XCTAssertEqual(error as? WebhookError, .unacceptableStatusCode(404))
+        }
+        XCTAssertEqual(noActiveCloudhookAttempts, 1)
     }
 
     func testSendingPersistentOnRegularSessionWithExistingDoesntCancelEphemeral() throws {

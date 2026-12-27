@@ -397,20 +397,78 @@ struct LiveActivityRegistryActivityKitTests {
             await registry.reattach()
 
             let firstReported = await fixture.waitUntil {
-                fixture.webhooks.sent.contains { $0.pushToken == "abcd" && $0.server == server.identifier }
+                fixture.hasReportedToken(forTag: tag)
+                    && fixture.webhooks.sent.contains { $0.pushToken == "abcd" && $0.server == server.identifier }
             }
             #expect(firstReported)
-            #expect(fixture.hasReportedToken(forTag: tag))
 
-            // Token rotates to a new value not yet reported; next reattach reports the rotated
-            // token even though the tag already had a previously reported token.
+            // Token rotates to a new value; hold the first report pending (as if awaiting a background
+            // fallback) and verify a subsequent `reattach()` replaces it immediately (`forceRetry`).
             tokenBox.value = Data([0xEF, 0x01])
+            let (enteredPending, markEnteredPending) = AsyncStream.makeStream(of: Void.self)
+            let (pendingPromise, pendingSeal) = Promise<Void>.pending()
+            fixture.webhooks.sendHandler = { _, _, _, _ in
+                markEnteredPending.finish()
+                return pendingPromise
+            }
             await registry.reattach()
+            for await _ in enteredPending {}
+
+            fixture.webhooks.sendHandler = nil
+            await registry.reattach()
+            pendingSeal.reject(WebhookError.replaced)
 
             let rotatedReported = await fixture.waitUntil {
-                fixture.webhooks.sent.contains { $0.pushToken == "ef01" && $0.server == server.identifier }
+                fixture.webhooks.sent.filter {
+                    $0.pushToken == "ef01" && $0.server == server.identifier
+                }.count == 2
             }
             #expect(rotatedReported)
+            #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
+        }
+    }
+
+    /// For an unknown-origin activity targeting multiple servers, `reattach()` retries only the
+    /// servers that have not yet acknowledged `(activity.id, tokenHex)` without re-sending to servers
+    /// that already succeeded.
+    @available(iOS 17.2, *)
+    @Test func reattachRetriesOnlyUnacknowledgedServersForUnknownOriginActivity() async throws {
+        let fixture = Fixture()
+        let serverA = fixture.addServer(webhookID: "multi-a")
+        let serverB = fixture.addServer(webhookID: "multi-b")
+        let tag = fixture.tag("reattach-multi")
+        let registry = fixture.registry(currentPushToken: { activity in
+            activity.attributes.tag == tag ? Data([0xCA, 0xFE]) : nil
+        })
+        try await fixture.run {
+            _ = try Fixture.request(tag: tag, startedAt: 100)
+
+            // Server A succeeds while Server B fails on initial attach.
+            fixture.webhooks.sendHandler = { server, _, _, _ in
+                if server.identifier == serverB.identifier {
+                    return Promise(error: URLError(.notConnectedToInternet))
+                }
+                return .value(())
+            }
+            await registry.reattach()
+            let partialRecorded = await fixture.waitUntil {
+                fixture.hasReportedToken(forTag: tag)
+                    && fixture.webhooks.sent.contains { $0.server == serverB.identifier && $0.pushToken == "cafe" }
+            }
+            #expect(partialRecorded)
+            let serverASentCount = {
+                fixture.webhooks.sent.filter { $0.server == serverA.identifier && $0.pushToken == "cafe" }.count
+            }
+            #expect(serverASentCount() == 1)
+
+            // Server B recovers; next reattach sends only to Server B and skips Server A.
+            fixture.webhooks.sendHandler = nil
+            await registry.reattach()
+            let recovered = await fixture.waitUntil {
+                fixture.webhooks.sent.filter { $0.server == serverB.identifier && $0.pushToken == "cafe" }.count == 2
+            }
+            #expect(recovered)
+            #expect(serverASentCount() == 1)
         }
     }
 
@@ -514,7 +572,7 @@ struct LiveActivityRegistryActivityKitTests {
             #expect(!fixture.hasReportedToken(forTag: tag))
             #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
 
-            // Restart activity and test denied background assertion skips sending.
+            // Restart activity and test caller Task cancellation propagates to worker & webhook cancel.
             fixture.webhooks.sendHandler = nil
             try await registry.startOrUpdate(
                 tag: tag,
@@ -525,13 +583,42 @@ struct LiveActivityRegistryActivityKitTests {
                 alert: false
             )
             let restarted = try #require(Fixture.activities(tag).first)
+
+            let (enteredCancel, markEnteredCancel) = AsyncStream.makeStream(of: Void.self)
+            let (cancelPromise, cancelSeal) = Promise<Void>.pending()
+            fixture.webhooks.sendHandler = { _, _, _, _ in
+                markEnteredCancel.finish()
+                return cancelPromise
+            }
+            let cancellableCaller = Task {
+                await registry.reportPushToken("9999", for: restarted)
+            }
+            for await _ in enteredCancel {}
+            let cancellationsBefore = fixture.webhooks.cancelledLiveActivityUploads.count
+            cancellableCaller.cancel()
+            cancelSeal.fulfill(())
+            let cancelledResult = await cancellableCaller.value
+            #expect(!cancelledResult)
+            #expect(!fixture.hasReportedToken(forTag: tag))
+            #expect(fixture.webhooks.cancelledLiveActivityUploads.count > cancellationsBefore)
+
+            // Denied background assertion starts zero unprotected connectivity/network work.
+            fixture.webhooks.sendHandler = nil
             let previousRunner = Current.backgroundTask
-            defer { Current.backgroundTask = previousRunner }
+            let previousRefresh = Current.connectivity.refreshNetworkInformation
+            var refreshCalled = false
+            defer {
+                Current.backgroundTask = previousRunner
+                Current.connectivity.refreshNetworkInformation = previousRefresh
+            }
+            Current.connectivity.refreshNetworkInformation = { refreshCalled = true }
             Current.backgroundTask = DenyingBackgroundTaskRunner()
             let denied = await registry.reportPushToken("5678", for: restarted)
             #expect(!denied)
+            #expect(!refreshCalled)
             #expect(fixture.webhooks.sent.filter { $0.pushToken == "5678" }.isEmpty)
             Current.backgroundTask = previousRunner
+            Current.connectivity.refreshNetworkInformation = previousRefresh
 
             // Stream throwing a non-cancellation error is caught cleanly after reporting initial token.
             let failingUpdates = AsyncThrowingStream<Data, Error> { continuation in
