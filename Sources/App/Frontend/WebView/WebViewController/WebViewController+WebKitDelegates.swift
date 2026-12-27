@@ -13,6 +13,7 @@ extension WebViewController {
         overlayState?.isLoading = true
         didHandleServerErrorResponse = false
         didReceiveClientCertificateChallenge = false
+        nativeAudioBridge.resetPage()
         webViewExternalMessageHandler.stopImprovScanIfNeeded()
         forgetOnscreenEntity()
     }
@@ -28,6 +29,7 @@ extension WebViewController {
             didReceiveClientCertificateChallenge = true
         }
         let result = server.info.connection.evaluate(challenge)
+        nativeAudioWebSession.record(challenge: challenge, disposition: result.0, credential: result.1)
         completionHandler(result.0, result.1)
     }
 
@@ -133,6 +135,7 @@ extension WebViewController {
         initialURL = nil
 
         updateWebViewSettings(reason: .load)
+        nativeAudioBridge.ensureRemoteControl(for: webView)
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {

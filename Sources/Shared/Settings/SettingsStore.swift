@@ -18,6 +18,7 @@ public class SettingsStore {
 
     /// These will only be posted on the main thread
     public static let webViewRelatedSettingDidChange: Notification.Name = .init("webViewRelatedSettingDidChange")
+    public static let nativeAudioPreferenceDidChange: Notification.Name = .init("nativeAudioPreferenceDidChange")
     public static let menuRelatedSettingDidChange: Notification.Name = .init("menuRelatedSettingDidChange")
     public static let locationRelatedSettingDidChange: Notification.Name = .init("locationRelatedSettingDidChange")
 
@@ -402,6 +403,30 @@ public class SettingsStore {
         set {
             prefs.set(newValue, forKey: "fullScreen")
             NotificationCenter.default.post(name: Self.webViewRelatedSettingDidChange, object: nil)
+        }
+    }
+
+    /// Selects the native player as the preferred local output for audio in the Home Assistant frontend.
+    /// Disabled by default so existing installs continue using the browser player.
+    public var preferNativeAudioPlayer: Bool {
+        get {
+            prefs.bool(forKey: "preferNativeAudioPlayer")
+        }
+        set {
+            prefs.set(newValue, forKey: "preferNativeAudioPlayer")
+            NotificationCenter.default.post(name: Self.nativeAudioPreferenceDidChange, object: nil)
+        }
+    }
+
+    /// Allows Home Assistant to control the current native audio session.
+    /// Disabled by default so remote playback control is always opt-in.
+    public var allowHomeAssistantPlaybackControl: Bool {
+        get {
+            prefs.bool(forKey: "allowHomeAssistantPlaybackControl")
+        }
+        set {
+            prefs.set(newValue, forKey: "allowHomeAssistantPlaybackControl")
+            NotificationCenter.default.post(name: Self.nativeAudioPreferenceDidChange, object: nil)
         }
     }
 

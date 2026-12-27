@@ -21,6 +21,20 @@ struct GeneralSettingsViewTests {
         #expect(titles.contains(L10n.SettingsDetails.General.Restoration.title) == !Current.isCatalyst)
     }
 
+    @Test func searchIndexesNativeAudioPreferenceOnlyOnIOS() {
+        let titles = GeneralSettingsView.settingsSearchEntries.map(\.title)
+        #expect(
+            titles.filter {
+                $0 == L10n.SettingsDetails.General.PreferNativeAudioPlayer.title
+            }.count == (Current.isCatalyst ? 0 : 1)
+        )
+        #expect(
+            titles.filter {
+                $0 == L10n.SettingsDetails.General.AllowHomeAssistantPlaybackControl.title
+            }.count == (Current.isCatalyst ? 0 : 1)
+        )
+    }
+
     /// Every switch on the screen writes its setting (the screen redraws after each); with a
     /// browser that has private tabs picked, its private tab switch shows too.
     @Test func switchesWriteTheirSettings() async throws {
@@ -28,6 +42,8 @@ struct GeneralSettingsViewTests {
         let keys = GeneralSettingsUserDefaultKey.self
         let saved = (
             restoreLastURL: store.restoreLastURL,
+            preferNativeAudioPlayer: store.preferNativeAudioPlayer,
+            allowHomeAssistantPlaybackControl: store.allowHomeAssistantPlaybackControl,
             pinchToZoom: store.pinchToZoom,
             fullScreen: store.fullScreen,
             refresh: store.refreshWebViewAfterInactive,
@@ -39,6 +55,8 @@ struct GeneralSettingsViewTests {
         let previousCatalyst = Current.isCatalyst
         defer {
             store.restoreLastURL = saved.restoreLastURL
+            store.preferNativeAudioPlayer = saved.preferNativeAudioPlayer
+            store.allowHomeAssistantPlaybackControl = saved.allowHomeAssistantPlaybackControl
             store.pinchToZoom = saved.pinchToZoom
             store.fullScreen = saved.fullScreen
             store.refreshWebViewAfterInactive = saved.refresh
@@ -49,24 +67,21 @@ struct GeneralSettingsViewTests {
             Current.isCatalyst = previousCatalyst
         }
         Current.isCatalyst = false
+        store.preferNativeAudioPlayer = false
+        store.allowHomeAssistantPlaybackControl = false
         prefs.set(OpenInBrowser.Firefox.rawValue, forKey: keys.openInBrowser.rawValue)
         prefs.set(false, forKey: keys.openInPrivateTab.rawValue)
 
         let driver = await SwiftUIScreenDriver.show(GeneralSettingsView())
         defer { driver.close() }
 
-        // Each switch redraws the whole screen, so they are looked up again before every flip.
         let pinch = store.pinchToZoom
         let count = driver.views(of: UISwitch.self, in: driver.topView).count
         #expect(count >= 6)
-        for index in 0 ..< count {
-            let switches = driver.views(of: UISwitch.self, in: driver.topView)
-            guard index < switches.count else { break }
-            switches[index].setOn(!switches[index].isOn, animated: false)
-            switches[index].sendActions(for: .valueChanged)
-            await driver.settle()
-        }
+        await driver.toggleSwitches()
         #expect(store.pinchToZoom != pinch)
+        #expect(store.preferNativeAudioPlayer)
+        #expect(store.allowHomeAssistantPlaybackControl)
         #expect(prefs.bool(forKey: keys.openInPrivateTab.rawValue))
     }
 

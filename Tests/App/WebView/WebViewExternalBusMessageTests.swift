@@ -88,6 +88,7 @@ final class WebViewExternalBusMessageTests: XCTestCase {
         // Expected keys currently defined in WebViewExternalBusMessage.configResult
         let expectedKeys: Set<String> = [
             "hasSettingsScreen",
+            "nativeAudio",
             "hasSidebar",
             "canWriteTag",
             "canCommissionMatter",
@@ -109,6 +110,32 @@ final class WebViewExternalBusMessageTests: XCTestCase {
 
         let actualKeys = Set(result.keys)
         XCTAssertEqual(actualKeys, expectedKeys)
+    }
+
+    @MainActor func testNativeAudioConfigIncludesPreferredPlayerSetting() throws {
+        let original = Current.settingsStore.preferNativeAudioPlayer
+        let originalRemoteControl = Current.settingsStore.allowHomeAssistantPlaybackControl
+        let previousCatalyst = Current.isCatalyst
+        defer {
+            Current.settingsStore.preferNativeAudioPlayer = original
+            Current.settingsStore.allowHomeAssistantPlaybackControl = originalRemoteControl
+            Current.isCatalyst = previousCatalyst
+        }
+        Current.isCatalyst = false
+        Current.settingsStore.preferNativeAudioPlayer = true
+        Current.settingsStore.allowHomeAssistantPlaybackControl = true
+
+        let nativeAudio = try XCTUnwrap(
+            WebViewExternalBusMessage.configResult["nativeAudio"] as? [String: Any]
+        )
+        XCTAssertEqual(nativeAudio["prefer_native_player"] as? Bool, true)
+        XCTAssertEqual(nativeAudio["allow_remote_control"] as? Bool, true)
+
+        Current.settingsStore.preferNativeAudioPlayer = false
+        let browserOnly = try XCTUnwrap(
+            WebViewExternalBusMessage.configResult["nativeAudio"] as? [String: Any]
+        )
+        XCTAssertEqual(browserOnly["allow_remote_control"] as? Bool, false)
     }
 
     @MainActor func testConfigResultReportsWhetherMatterDevicesCanBeSharedToAppleHome() {

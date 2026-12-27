@@ -42,6 +42,14 @@ enum WebViewExternalBusMessage: String, CaseIterable {
     @MainActor static var configResult: [String: Any] {
         [
             "hasSettingsScreen": !Current.isCatalyst,
+            "nativeAudio": Current.isCatalyst ? [:] : [
+                "version": 1,
+                "queue": true,
+                "remote_control": true,
+                "prefer_native_player": Current.settingsStore.preferNativeAudioPlayer,
+                "allow_remote_control": Current.settingsStore.preferNativeAudioPlayer
+                    && Current.settingsStore.allowHomeAssistantPlaybackControl,
+            ],
             "hasSidebar": AppLabsFeature.isNativeTabBarActive,
             "canWriteTag": Current.tags.isNFCAvailable,
             "canCommissionMatter": Current.matter.isAvailable,

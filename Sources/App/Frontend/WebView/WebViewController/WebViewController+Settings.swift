@@ -63,6 +63,38 @@ extension WebViewController {
         updateWebViewSettings(reason: .settingChange)
     }
 
+    @objc func updateNativeAudioPreferenceForNotification() {
+        if !Current.settingsStore.preferNativeAudioPlayer
+            || !Current.settingsStore.allowHomeAssistantPlaybackControl {
+            NativeAudioRemoteController.shared.revoke()
+        }
+        guard isViewLoaded else { return }
+        nativeAudioBridge.ensureRemoteControl(for: webView)
+        guard let url = webView.url,
+              let scheme = url.scheme, let host = url.host,
+              ServerOriginValidator(server: server).isAllowedOrigin(
+                  scheme: scheme, host: host, port: url.port
+              ) else {
+            return
+        }
+        let preference = Current.settingsStore.preferNativeAudioPlayer
+        let allowRemoteControl = preference
+            && Current.settingsStore.allowHomeAssistantPlaybackControl
+        let script = """
+        window.dispatchEvent(new CustomEvent("companion-native-audio-preference-change", {
+          detail: {
+            preferNativePlayer: \(preference),
+            allowRemoteControl: \(allowRemoteControl)
+          }
+        }));
+        """
+        webView.evaluateJavaScript(script) { _, error in
+            if let error {
+                Current.Log.error("Failed to update native audio settings in frontend: \(error.localizedDescription)")
+            }
+        }
+    }
+
     /// The themed colour for the top status-bar area (web app theme, or header background on older cores).
     func themedStatusBarColor() -> UIColor {
         let cachedColors = ThemeColors.cachedThemeColors(for: traitCollection)

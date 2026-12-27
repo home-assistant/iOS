@@ -49,6 +49,32 @@ struct GeneralSettingsView: View {
                 rememberLastPage
             }
 
+            if !Current.isCatalyst {
+                Section {
+                    Toggle(isOn: .init(get: {
+                        Current.settingsStore.preferNativeAudioPlayer
+                    }, set: { newValue in
+                        Current.settingsStore.preferNativeAudioPlayer = newValue
+                        redrawView()
+                    })) {
+                        Text(L10n.SettingsDetails.General.PreferNativeAudioPlayer.title)
+                    }
+                    Toggle(isOn: .init(get: {
+                        Current.settingsStore.allowHomeAssistantPlaybackControl
+                    }, set: { newValue in
+                        Current.settingsStore.allowHomeAssistantPlaybackControl = newValue
+                        redrawView()
+                    })) {
+                        Text(L10n.SettingsDetails.General.AllowHomeAssistantPlaybackControl.title)
+                    }
+                } header: {
+                    Text(L10n.SettingsDetails.General.MediaPlayback.title)
+                } footer: {
+                    Text(L10n.SettingsDetails.General.PreferNativeAudioPlayer.footer)
+                    Text(L10n.SettingsDetails.General.AllowHomeAssistantPlaybackControl.footer)
+                }
+            }
+
             EnhancedWebSecuritySettingsRow(viewModel: .init())
         }
         .id(redrawHelper)
@@ -313,6 +339,8 @@ extension GeneralSettingsView: SettingsScreenSearchable {
         ]
         if !Current.isCatalyst {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.Restoration.title))
+            entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.PreferNativeAudioPlayer.title))
+            entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.AllowHomeAssistantPlaybackControl.title))
         }
         return entries
     }

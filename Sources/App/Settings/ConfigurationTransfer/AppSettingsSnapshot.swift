@@ -45,6 +45,8 @@ struct AppSettingsSnapshot: Codable, Equatable {
     var macNativeFeaturesOnly: Bool?
     var receiveDebugNotifications: Bool?
     var notifyOnLocalPushStateChanges: Bool?
+    var preferNativeAudioPlayer: Bool?
+    var allowHomeAssistantPlaybackControl: Bool?
     /// Seconds between periodic sensor updates. A negative value means "disabled", matching how
     /// `SettingsStore.periodicUpdateInterval` stores a nil interval.
     var periodicUpdateIntervalSeconds: Double?
@@ -91,6 +93,8 @@ struct AppSettingsSnapshot: Codable, Equatable {
             macNativeFeaturesOnly: store.macNativeFeaturesOnly,
             receiveDebugNotifications: store.receiveDebugNotifications,
             notifyOnLocalPushStateChanges: store.notifyOnLocalPushStateChanges,
+            preferNativeAudioPlayer: store.preferNativeAudioPlayer,
+            allowHomeAssistantPlaybackControl: store.allowHomeAssistantPlaybackControl,
             periodicUpdateIntervalSeconds: store.periodicUpdateInterval ?? -1,
             locationVisibility: store.locationVisibility.rawValue,
             menuItemTemplate: menuItemTemplateText,
@@ -163,8 +167,17 @@ struct AppSettingsSnapshot: Codable, Equatable {
         if let macNativeFeaturesOnly { store.macNativeFeaturesOnly = macNativeFeaturesOnly }
         if let receiveDebugNotifications { store.receiveDebugNotifications = receiveDebugNotifications }
         if let notifyOnLocalPushStateChanges { store.notifyOnLocalPushStateChanges = notifyOnLocalPushStateChanges }
+        applyNativeAudioSettings(store: store)
         if let gestures { store.gestures = gestures }
         if let carPlayAssistDebugSettings { store.carPlayAssistDebugSettings = carPlayAssistDebugSettings }
+    }
+
+    @MainActor
+    private func applyNativeAudioSettings(store: SettingsStore) {
+        if let preferNativeAudioPlayer { store.preferNativeAudioPlayer = preferNativeAudioPlayer }
+        if let allowHomeAssistantPlaybackControl {
+            store.allowHomeAssistantPlaybackControl = allowHomeAssistantPlaybackControl
+        }
     }
 
     @MainActor

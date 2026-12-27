@@ -34,4 +34,32 @@ final class AppSettingsSnapshotTests: XCTestCase {
         snapshot.apply()
         XCTAssertEqual(Current.settingsStore.widgetTileActionDefaults, defaults)
     }
+
+    func testNativeAudioPreferenceIsCapturedAndApplied() {
+        let original = Current.settingsStore.preferNativeAudioPlayer
+        defer { Current.settingsStore.preferNativeAudioPlayer = original }
+
+        Current.settingsStore.preferNativeAudioPlayer = true
+        XCTAssertTrue(AppSettingsSnapshot.capture().preferNativeAudioPlayer ?? false)
+
+        Current.settingsStore.preferNativeAudioPlayer = false
+        var snapshot = AppSettingsSnapshot()
+        snapshot.preferNativeAudioPlayer = true
+        snapshot.apply()
+        XCTAssertTrue(Current.settingsStore.preferNativeAudioPlayer)
+    }
+
+    func testHomeAssistantPlaybackControlIsCapturedAndApplied() {
+        let original = Current.settingsStore.allowHomeAssistantPlaybackControl
+        defer { Current.settingsStore.allowHomeAssistantPlaybackControl = original }
+
+        Current.settingsStore.allowHomeAssistantPlaybackControl = true
+        XCTAssertTrue(AppSettingsSnapshot.capture().allowHomeAssistantPlaybackControl ?? false)
+
+        Current.settingsStore.allowHomeAssistantPlaybackControl = false
+        var snapshot = AppSettingsSnapshot()
+        snapshot.allowHomeAssistantPlaybackControl = true
+        snapshot.apply()
+        XCTAssertTrue(Current.settingsStore.allowHomeAssistantPlaybackControl)
+    }
 }
