@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# One at a time with the strings download, which would upload the keys again while they are deleted.
+concurrency:
+  group: lokalise-strings
+  cancel-in-progress: false
+
 jobs:
   # Detect unused L10n keys with the same script the CI unused-strings check uses.
   detect:

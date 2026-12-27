@@ -649,6 +649,8 @@ lane :delete_lokalise_keys do
     UI.user_error!("Confirmation required: set LOKALISE_DELETE_CONFIRMATION to 'DELETE' to proceed.")
   end
 
+  # Tells the workflow that keys may be gone, even if a later batch fails.
+  File.write(ENV['GITHUB_OUTPUT'], "deleting=true\n", mode: 'a') if ENV['GITHUB_OUTPUT']
   lokalise_delete_keys!(token: token, project_id: project_id, key_ids: found.values)
   UI.success("Deleted #{found.count} key(s) from Lokalise project #{project_id}.")
 end

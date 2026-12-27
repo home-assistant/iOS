@@ -11,6 +11,11 @@ env:
 permissions:
   contents: read
 
+# One at a time with the workflows that delete keys.
+concurrency:
+  group: lokalise-strings
+  cancel-in-progress: false
+
 jobs:
   # Keys that are deleted from Lokalise but still in the app would be uploaded again, and come back
   # without their translations.

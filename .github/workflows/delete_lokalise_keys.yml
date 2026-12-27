@@ -41,9 +41,17 @@ on:
 permissions:
   contents: read
 
+# One at a time with the strings download, which would upload the keys again while they are deleted.
+# When another workflow calls this one, that one is already in the group.
+concurrency:
+  group: ${{ inputs.keys_artifact && format('lokalise-delete-{0}', github.run_id) || 'lokalise-strings' }}
+  cancel-in-progress: false
+
 jobs:
   delete_keys:
     runs-on: ubuntu-latest
+    outputs:
+      deleting: ${{ steps.delete.outputs.deleting }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
@@ -56,6 +64,7 @@ jobs:
           name: ${{ inputs.keys_artifact }}
           path: ${{ runner.temp }}/keys
       - name: Delete keys from Lokalise
+        id: delete
         run: bundle exec fastlane delete_lokalise_keys
         env:
           HOMEASSISTANT_LOKALIZE_PROJECT_ID: ${{ secrets.HOMEASSISTANT_LOKALIZE_PROJECT_ID }}
@@ -65,12 +74,15 @@ jobs:
           LOKALISE_DELETE_DRY_RUN: ${{ inputs.dry_run }}
           LOKALISE_DELETE_CONFIRMATION: ${{ inputs.confirmation }}
 
-  # Only after a real (non-dry-run) deletion succeeds: remove the same keys from
+  # Only after a real (non-dry-run) deletion, also one that failed halfway: the keys that are gone
+  # must not be uploaded again, and the next download brings back the others. Remove the same keys from
   # the local Localizable.strings files, regenerate Strings.swift via SwiftGen,
   # and open a PR. Uses the default GITHUB_TOKEN (same as download_localized_strings).
   open_cleanup_pr:
     needs: delete_keys
-    if: ${{ inputs.dry_run == false }}
+    if: >-
+      ${{ always() && inputs.dry_run == false &&
+      (needs.delete_keys.result == 'success' || needs.delete_keys.outputs.deleting == 'true') }}
     runs-on: xcode-27
     permissions:
       contents: write
