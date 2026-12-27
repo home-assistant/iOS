@@ -8,7 +8,7 @@ import SwiftUI
 import Testing
 
 /// Draws every page of the Zigbee panel on the fixture host, in light and dark. Recorded as the
-/// other pages are: on an iPhone 17 simulator running iOS 27.0.
+/// other pages are: on an iPhone 17 simulator running iOS 27.2.
 @Suite(.serialized, .sharedState)
 @MainActor
 struct ZHASnapshotTests {

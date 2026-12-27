@@ -8,7 +8,7 @@ import SwiftUI
 import Testing
 
 /// Draws the pages of the infrared and radio frequency panels on the fixture host, in light and
-/// dark. Recorded as the other pages are: on an iPhone 17 simulator running iOS 27.0.
+/// dark. Recorded as the other pages are: on an iPhone 17 simulator running iOS 27.2.
 @Suite(.serialized, .sharedState)
 @MainActor
 struct InfraredAndRadioFrequencySnapshotTests {

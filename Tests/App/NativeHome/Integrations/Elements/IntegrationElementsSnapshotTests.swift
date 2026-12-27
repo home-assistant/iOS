@@ -10,7 +10,7 @@ import Testing
 
 /// Draws what the integrations' panels add to an integration's page and to a device's page, on
 /// the fixture host, in light and dark. Recorded as the other pages are: on an iPhone 17 simulator
-/// running iOS 27.0. The answers are the frontend's types; no radio, Matter server or broker
+/// running iOS 27.2. The answers are the frontend's types; no radio, Matter server or broker
 /// stands behind them.
 @Suite(.serialized, .sharedState)
 @MainActor
