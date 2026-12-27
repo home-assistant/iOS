@@ -481,12 +481,12 @@ final class NativeHomeViewModel: ObservableObject {
         regenerate()
         scheduleSave()
         // The user's dashboards from before the server could be reached, and the ones asked for
-        // meanwhile, are read now that it can.
+        // meanwhile, are read now that it can. A read still under way may be from before.
         let isOutdated = isFirstAnswer || hasOutdatedDashboards
         hasOutdatedDashboards = false
         for urlPath in awaitedDashboards.union(isOutdated ? knownDashboards : []) {
             Task { [weak self] in
-                await self?.loadDashboard(urlPath: urlPath)
+                await self?.rereadDashboard(urlPath: urlPath)
             }
         }
 

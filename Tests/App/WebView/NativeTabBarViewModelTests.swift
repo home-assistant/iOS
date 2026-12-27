@@ -1,6 +1,9 @@
+import Combine
 import Foundation
+import HAKit
+import HAKit_Mocks
 @testable import HomeAssistant
-import Shared
+@testable import Shared
 import SharedTesting
 import Testing
 
@@ -47,12 +50,12 @@ struct NativeTabBarViewModelTests {
         hiddenPanels: [String]? = nil,
         isAdmin: Bool = true,
         isNativeHome: Bool = false,
+        server: Server = ServerFixture.standard,
         additionalServers: [Server] = []
     ) -> Fixture {
         let suiteName = "NativeTabBarViewModelTests.\(name)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
-        let server = ServerFixture.standard
 
         let snapshotStore = MacSidebarSnapshotStore(userDefaults: defaults)
         snapshotStore.store(
@@ -272,6 +275,51 @@ struct NativeTabBarViewModelTests {
         #expect(sut.canHide(searchItem))
         #expect(sut.canHide(assistItem))
         #expect(!sut.canHide(NativeTabBarItem(kind: .panel(settings))))
+    }
+
+    @Test("A default page that changes without moving a tab is drawn")
+    func defaultPageChangeIsDrawn() async throws {
+        let previousCachedApis = Current.cachedApis
+        defer { Current.cachedApis = previousCachedApis }
+        // Only a server with an address is asked for its default page.
+        let sut = makeFixture(
+            "defaultPageChange",
+            panelOrder: ["home", "alpha", "energy", "map"],
+            server: .fake()
+        ).sut
+        let sidebar = sut.sidebar
+        let api = HomeAssistantAPI(server: sidebar.server)
+        let connection = HAMockConnection()
+        api.connection = connection
+        Current.setCachedApi(api, for: sidebar.server.identifier)
+        sidebar.start()
+        defer {
+            sidebar.stop()
+            connection.pendingRequests.removeAll()
+            connection.pendingSubscriptions.removeAll()
+        }
+        let tabs = sut.tabItems.map(\.id)
+        let alpha = try item("alpha", in: sut)
+        try #require(sut.canHide(alpha))
+        var wasToldWhileDefault = false
+        let changes = sut.objectWillChange.sink { [weak sut] in
+            wasToldWhileDefault = wasToldWhileDefault || sut?.canHide(alpha) == false
+        }
+        defer { changes.cancel() }
+
+        let subscription = try #require(connection.pendingSubscriptions.first {
+            $0.request.type.command == "frontend/subscribe_system_data"
+        })
+        subscription.handler(subscription.cancellable, .dictionary([
+            "value": [FrontendDefaultPanelData.defaultPanelKey: "alpha"],
+        ]))
+
+        let deadline = Date().addingTimeInterval(10)
+        while !wasToldWhileDefault, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(wasToldWhileDefault)
+        #expect(sut.tabItems.map(\.id) == tabs)
     }
 
     @Test("Hiding a page removes it from More; showing it again appends it to More")

@@ -30,7 +30,9 @@ final class MacSidebarViewModel: ObservableObject {
     var readLocalStorage: ((_ key: String, _ completion: @escaping (String?) -> Void) -> Void)?
 
     private var panels: [HAPanel] = []
-    private var defaultPanelPath = MacSidebarItemsBuilder.fallbackDefaultPanelPath
+    /// The page that is opened on. Published on its own: it decides which page can't be hidden, and can change
+    /// without any of the items doing so.
+    @Published private(set) var defaultPanelPath = MacSidebarItemsBuilder.fallbackDefaultPanelPath
     private var sidebarUserData = FrontendSidebarUserData()
     private var legacyPanelOrder: [String]?
     private var legacyHiddenPanels: [String]?
@@ -176,7 +178,7 @@ final class MacSidebarViewModel: ObservableObject {
 
         tokens.append(connection.subscribe(
             to: HATypedSubscription<PersistentNotificationsMessage>(
-                request: .init(type: "persistent_notification/subscribe")
+                request: .init(type: "persistent_notification/subscribe", retryDuration: nil)
             ),
             handler: { [weak self] _, message in
                 Self.onMain { [weak self] in
@@ -378,10 +380,13 @@ final class MacSidebarViewModel: ObservableObject {
     }
 
     private func rebuild() {
-        defaultPanelPath = MacSidebarItemsBuilder.resolveDefaultPanelPath(
+        let defaultPanelPath = MacSidebarItemsBuilder.resolveDefaultPanelPath(
             preferred: userDefaultPanel ?? systemDefaultPanel ?? legacyDefaultPanel,
             panels: panels
         )
+        if self.defaultPanelPath != defaultPanelPath {
+            self.defaultPanelPath = defaultPanelPath
+        }
         let userData = effectiveUserData
         let mainItems = MacSidebarItemsBuilder.mainItems(
             panels: panels,
