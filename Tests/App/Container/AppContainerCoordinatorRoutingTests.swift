@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
@@ -302,11 +303,54 @@ struct AppContainerCoordinatorRoutingTests {
     @Test func aNewWindowOpensThePageItWasAskedForWith() async {
         await withWorld(serverCount: 2) { world in
             let page = NewWindowPage(serverId: world.servers.all[0].identifier.rawValue, path: "/energy")
+            world.coordinator.onOpenServer = { _ in }
 
             world.coordinator.openPage(of: page.activity)
 
             let hasOpened = await waitUntil { !world.frontend.openedInlineURLs.isEmpty }
             #expect(hasOpened)
+            #expect(world.frontend.openedInlineURLs.map(\.path) == ["/energy"])
+        }
+    }
+
+    /// What is presented in the windows that were already open stays.
+    @Test func aNewWindowLeavesTheOtherWindowsAsTheyAre() async {
+        await withWorld { world in
+            var dismissals = 0
+            let listener = AppPresentationDismisser.shared.dismissAllPublisher.sink { dismissals += 1 }
+            defer { listener.cancel() }
+            world.coordinator.onOpenServer = { _ in }
+
+            world.coordinator.openPage(of: NewWindowPage(
+                serverId: world.servers.all[0].identifier.rawValue,
+                path: "/energy"
+            ).activity)
+
+            let hasOpened = await waitUntil { !world.frontend.openedInlineURLs.isEmpty }
+            #expect(hasOpened)
+            #expect(dismissals == 0)
+        }
+    }
+
+    /// The page can be asked for before the window's view appears: it is opened once it does.
+    @Test func aPageAskedForBeforeTheWindowIsUpWaitsForIt() async {
+        await withWorld { world in
+            world.coordinator.openPage(of: NewWindowPage(
+                serverId: world.servers.all[0].identifier.rawValue,
+                path: "/energy"
+            ).activity)
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            #expect(world.frontend.openedInlineURLs.isEmpty)
+
+            let state = OnboardingStateObservable()
+            let viewModel = ContainerViewModel()
+            for _ in 1 ... 2 {
+                world.coordinator.bind(state: state, viewModel: viewModel, appSettings: world.presenter)
+            }
+
+            let hasOpened = await waitUntil { !world.frontend.openedInlineURLs.isEmpty }
+            #expect(hasOpened)
+            try? await Task.sleep(nanoseconds: 100_000_000)
             #expect(world.frontend.openedInlineURLs.map(\.path) == ["/energy"])
         }
     }
@@ -335,6 +379,7 @@ struct AppContainerCoordinatorRoutingTests {
 
     @Test func aWindowWithoutAPageOrOfAnUnknownServerStaysAsItIs() async {
         await withWorld { world in
+            world.coordinator.onOpenServer = { _ in }
             world.coordinator.openPage(of: SceneActivity.webView.activity(with: [:]))
             world.coordinator.openPage(of: NewWindowPage(serverId: "gone", path: "/energy").activity)
 
